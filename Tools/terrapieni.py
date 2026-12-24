@@ -6,8 +6,11 @@ in basso (Santa Maria al Bagno: "lungomare"). A Leuca ci sono tutte e due: "pass
 "rifai" = [x, y, raggio], riva alta da rifare con le quote misurate anche lontano dai muri.
 
 Otranto ha strati e lungomare insieme: "scartaSotto" e "scartaSopra" = [a, b, distanza, quota, (1 = solo fuori dalle mura)], misure da non contare
-lungo un tratto di mura; "vieScostate" = le strade a filo del muro si spostano dentro; "viadotti" lo legge genera_rilievo.py: strade vere alte
-sopra una valle, che nel gioco ci scendono dentro.
+lungo un tratto di mura; "vieScostate" = le strade a filo del muro si spostano dentro.
+"viadotti" (la tangenziale di Otranto) = strade che passano alte sopra una valle: "asse" = [x, y, quota] del piano, da una testata all'altra, "largo" =
+metri fra un bordo e l'altro, "rilevati" = gli accessi, [x, y, quota]: lì è il terreno a mettersi alla quota della strada. Ogni tratto dell'asse è uno
+strato di genere "viadotto" (Viadotti.Impalcato), in fondo agli altri; le testate vanno ad almeno 50 m da quello che passa sotto, se no la griglia da 25 m
+lo tira su. Le vie che ci passano sotto si tagliano ai fianchi: il pezzo di mezzo va in "sottovie". Alberi e case sotto il piano spariscono.
 
 Una cava di pietra accanto a un paese (Melpignano) è uno strato di genere "cava": come un fossato, ma con la parete dritta tagliata
 nella roccia, senza scarpa né parapetto; "quote" = il fondo, "porte" = i lati da cui si entra in piano, "recinti" = [{alto, punti}] i muri di cinta sull'orlo.
@@ -47,7 +50,7 @@ M_LAT, M_LON = 110574.0, 111320.0
 MURO, PORTA, VARCO, ARCATA, ARCHI, SCALA = 0, 1, 2, 3, 4, 5      # ARCATA: fianco di un ponte, lo costruisce Mura.Ponte; ARCHI: muro
 # sull'acqua con le arcate; SCALA: apertura nel muretto del lungomare, con la scaletta che scende (Mura.Scaletta)
 COPERTO = 9            # solo qui: lato contro un muro più alto di un altro strato. Nel gioco è una porta (niente muro), ma le quote non si legano
-GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare", "cava", "canale")
+GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare", "cava", "canale", "viadotto")
 SCAVI = ("fossato", "cava", "canale")      # strati più bassi del terreno attorno: il muro guarda dentro
 # passerella: ponte senza parapetto; strada: via rialzata su muri di sostegno, col parapetto a pilastrini
 SALITA = 0.14          # pendenza massima delle vie che dalla porta salgono sul pianoro
@@ -72,9 +75,28 @@ def quote_vie(paese):
         m = np.array(json.load(open(f, encoding="utf-8")), float)
     else:
         m = np.array(json.load(open(os.path.join(QUI, "ctr_cache", paese + ".json"), encoding="utf-8"))["piedi"], float)
-    for g in sorgenti().get(paese, {}).get("quoteSbagliate", []):
+    s = sorgenti().get(paese, {})
+    for g in s.get("quoteSbagliate", []):
         m = m[~dentro(g, m[:, 0], m[:, 1])]
+    for v in s.get("viadotti", []):                    # prese sull'impalcato: il terreno sta molto più in basso
+        for a, b, *_ in tratti_viadotto(v):
+            u = ((m[:, 0] - a[0]) * (b[0] - a[0]) + (m[:, 1] - a[1]) * (b[1] - a[1])) / math.dist(a[:2], b[:2]) ** 2
+            m = m[(u < 0) | (u > 1) | (distanza([(a[:2], b[:2])], m[:, 0], m[:, 1]) > v["largo"] / 2 + 4) | (m[:, 2] < min(a[2], b[2]) - 6)]
     return m
+
+
+def tratti_viadotto(v):
+    """I pezzi dritti di un viadotto: [(a, b, giro)], coi capi dell'asse e i quattro angoli (sinistra di a, sinistra di b, destra di b, destra di a).
+    Dove l'asse gira i due pezzi si toccano a metà angolo."""
+    asse, m = [np.array(p, float) for p in v["asse"]], v["largo"] / 2
+    versi = [(b - a)[:2] / math.dist(a[:2], b[:2]) for a, b in zip(asse, asse[1:])]
+    lato = []
+    for i, p in enumerate(asse):
+        d, e = versi[max(0, i - 1)], versi[min(i, len(versi) - 1)]
+        n = np.array([-d[1] - e[1], d[0] + e[0]])
+        n *= m / (n @ np.array([-d[1], d[0]]))
+        lato.append([tuple(round(float(c), 2) for c in p[:2] + n * k) for k in (1, -1)])
+    return [(tuple(a), tuple(b), [lato[i][0], lato[i + 1][0], lato[i + 1][1], lato[i][1]]) for i, (a, b) in enumerate(zip(v["asse"], v["asse"][1:]))]
 
 
 def lungo_vie(paese, x, y, oltre=2.5):
@@ -1074,6 +1096,59 @@ def riva_vera(metri, h, alto, X, Z, paese, terra):
     print(f"  {paese['id']}, scogli senza muro: {si.sum()} nodi di riva alla quota misurata, da {alto[i[si], j[si]].min():.1f} a {alto[i[si], j[si]].max():.1f} m")
 
 
+def viadotti(s, h, X, Z, paese, primo):
+    """I viadotti di un paese, un pezzo per ogni tratto dritto: il piano è lo strato, sotto resta il terreno normale. Alle testate e lungo i
+    "rilevati" i nodi delle facce toccate dalla strada salgono alla sua quota (in h). primo = quanti strati ha già il paese."""
+    x0, z0, cella = X[0, 0] - paese["cx"], Z[0, 0] - paese["cz"], X[0, 1] - X[0, 0]
+    pezzi = []
+
+    def facce(a, b, largo):                            # i nodi (riga, colonna) delle facce toccate dalla striscia fra a e b
+        lungo = math.dist(a, b)
+        n = (-(b[1] - a[1]) / lungo, (b[0] - a[0]) / lungo)
+        nodi = set()
+        for u in np.linspace(0, 1, int(lungo) + 2):
+            for o in np.linspace(-largo / 2, largo / 2, max(2, int(largo) + 1)) if largo else (0.0,):
+                gx, gz = (a[0] + (b[0] - a[0]) * u + n[0] * o - x0) / cella, (a[1] + (b[1] - a[1]) * u + n[1] * o - z0) / cella
+                i, j = int(gz), int(gx)
+                nodi |= {(i, j), (i + 1, j + 1), (i, j + 1) if gx - j >= gz - i else (i + 1, j)}
+        return nodi
+
+    def piano(a, b, x, y):                             # la quota della strada fra a e b, prolungata
+        u = ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / math.dist(a[:2], b[:2]) ** 2
+        return a[2] + (b[2] - a[2]) * u
+    for v in s["viadotti"]:
+        tratti = tratti_viadotto(v)
+        for r in v.get("rilevati", []):
+            for a, b in zip(r, r[1:]):
+                for i, j in facce(a[:2], b[:2], v["largo"]):
+                    x, y = x0 + j * cella, z0 + i * cella
+                    h[i, j] = min(max(piano(a, b, x, y), min(a[2], b[2])), max(a[2], b[2]))
+        for a, b, g in (tratti[0], tratti[-1]):
+            for p, q, si in ((g[3], g[0], a == tratti[0][0]), (g[1], g[2], b == tratti[-1][1])):
+                for i, j in facce(p, q, 0.0) if si else ():
+                    h[i, j] = piano(a, b, x0 + j * cella, z0 + i * cella)
+        sotto = []
+        for k, (a, b, g) in enumerate(tratti):
+            qui = primo + len(pezzi) + 1
+            seg = [(g[0], g[1], ARCATA, 0), (g[1], g[2], PORTA, qui + 1 if k + 1 < len(tratti) else 0),
+                   (g[2], g[3], ARCATA, 0), (g[3], g[0], PORTA, qui - 1 if k else 0)]
+            c0, r0 = (int((min(p[i] for p in g) - o) // cella) for i, o in ((0, x0), (1, z0)))
+            c1, r1 = (int((max(p[i] for p in g) - o) // cella) + 1 for i, o in ((0, x0), (1, z0)))
+            colonne, righe = np.meshgrid(np.arange(c0, c1 + 1), np.arange(r0, r1 + 1))
+            pezzi.append(("viadotto", seg, paese, (c0, r0, piano(a, b, x0 + colonne * cella, z0 + righe * cella))))
+            for u in np.linspace(0, 1, 60):
+                x, y = a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u
+                gx, gz = (x - x0) / cella, (y - z0) / cella
+                i, j = int(gz), int(gx)
+                fx, fz = gx - j, gz - i
+                t = h[i, j] * (1 - max(fx, fz)) + (h[i, j + 1] if fx >= fz else h[i + 1, j]) * abs(fx - fz) + h[i + 1, j + 1] * min(fx, fz)
+                sotto.append(a[2] + (b[2] - a[2]) * u - t)
+        print(f"  {paese['id']}, viadotto {v['nome']}: {sum(math.dist(a[:2], b[:2]) for a, b, _ in tratti):.0f} m, alto fino a {max(sotto):.1f} m")
+        if min(sotto) < -0.3:
+            print(f"  ATTENZIONE viadotto {v['nome']}: il terreno sporge dal piano di {-min(sotto):.1f} m")
+    return pezzi
+
+
 def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
     """Tutti i paesi chiusi da mura: rifà h attorno a ognuno e restituisce i pezzi per scrivi(). alto = il terreno prima che la
     costa scendesse a zero (per i lungomare)."""
@@ -1101,6 +1176,8 @@ def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
             pezzi.append(("pianoro", [l + (0,) for l in lati(s)], per_id[k], q))
             pezzi += [(t["genere"], [(a, b, PORTA if tipo == COPERTO else tipo, 0) for a, b, tipo in lati(t)], per_id[k], z)
                       for t, z in aggiunti(s, h, X, Z, per_id[k], q)]
+        if "viadotti" in s:
+            pezzi += viadotti(s, h, X, Z, per_id[k], sum(p[2] is per_id[k] for p in pezzi))
     return pezzi
 
 
@@ -1324,6 +1401,70 @@ def senza(poli, buco):
     return fuori
 
 
+def sotto_i_viadotti(d, s):
+    """Le vie che passano sotto un viadotto si fermano a un palmo dai suoi fianchi, se no il gioco le porta sul piano; il pezzo di mezzo va in
+    "sottovie" (lo stende Mura.Sottovia sul terreno). Via anche gli alberi che ci stanno sotto o contro. Prima ricuce i tagli già fatti."""
+    vie = d["ways"]
+    for t in d.get("sottovie", []):
+        q = coppie(t["points"])
+        a = next((w for w in vie if tuple(w["points"][-2:]) == q[0]), None)
+        b = next((w for w in vie if tuple(w["points"][:2]) == q[-1]), None)
+        if a and b:
+            p, tagli = coppie(a["points"]) + q[1:] + coppie(b["points"])[1:], (q[0], q[-1])
+            # i punti messi dal taglio spariscono: la via torna quella di prima, e il taglio nuovo cade nello stesso posto
+            a["points"] = piatti([p[0]] + [y for x, y, z in zip(p, p[1:], p[2:]) if y not in tagli or float(distanza([(x, z)], *y)) > 0.03] + [p[-1]])
+            vie.remove(b)
+    d["sottovie"], nuove = [], []
+    fianchi = [l for v in s["viadotti"] for _, _, g in tratti_viadotto(v) for l in ((g[0], g[1]), (g[3], g[2]))]
+    for w in vie:
+        q = coppie(w["points"])
+        metri = np.concatenate([[0], np.cumsum([math.dist(a, b) for a, b in zip(q, q[1:])])])
+        tagli = []
+        for i, (a, b) in enumerate(zip(q, q[1:])):
+            for c, e in fianchi:
+                t = incrocio(a, b, c, e)
+                if t is not None:                      # di sbieco lo spigolo della via arriva prima del suo asse
+                    seno = abs((b[0] - a[0]) * (e[1] - c[1]) - (b[1] - a[1]) * (e[0] - c[0])) / math.dist(a, b) / math.dist(c, e)
+                    tagli.append((metri[i] + t * math.dist(a, b), 0.15 + w["width"] / 2 * math.sqrt(1 - min(seno, 1.0) ** 2) / seno))
+        tagli.sort()
+        if len(tagli) % 2 or tagli and w["kind"] == "rail":
+            raise SystemExit(f"viadotti: la via {w['kind']} che parte da {q[0]} non passa da parte a parte")
+
+        def tratto(da, a):
+            capo = lambda m: tuple(round(float(np.interp(m, metri, [p[i] for p in q])), 2) for i in (0, 1))
+            return [capo(da)] + [p for p, m in zip(q, metri) if da + 0.05 < m < a - 0.05] + [capo(a)]
+        da = 0.0
+        for (u, x), (v, y) in zip(tagli[::2], tagli[1::2]):
+            nuove.append(dict(w, points=piatti(tratto(da, u - x))))
+            d["sottovie"].append({"kind": w["kind"], "name": w.get("name", ""), "width": w["width"], "points": piatti(tratto(u - x, v + y))})
+            da = v + y
+        nuove.append(dict(w, points=piatti(tratto(da, metri[-1]))) if tagli else w)
+    d["ways"] = nuove
+    giri = [g for v in s["viadotti"] for _, _, g in tratti_viadotto(v)]
+    piante = [d["piante"][i:i + 4] for i in range(0, len(d.get("piante", [])), 4)]
+    restano = [p for p in piante if not any(bool(dentro(g, *p[1:3])) or float(distanza(list(zip(g, g[1:] + g[:1])), *p[1:3])) < p[3] / 2 + 0.3 for g in giri)]
+    d["piante"] = [v for p in restano for v in p]
+    if d.get("natura"):                                # sotto la strada il verde non c'era: ora lì accanto è terreno, e resterebbe lastricato
+        n, lato, cella = d["natura"]["tratti"], d["natura"]["lato"], d["natura"]["cella"]
+        classe = np.repeat(np.array(n[::2]), n[1::2]).reshape(lato, lato)
+        c = (np.arange(lato) - lato / 2 + 0.5) * cella
+        x, y = np.meshgrid(c, c)
+        capi = [(tratti_viadotto(v)[0][2], tratti_viadotto(v)[-1][2]) for v in s["viadotti"]]
+        testate = [l for primo, ultimo in capi for l in ((primo[0], primo[3]), (ultimo[1], ultimo[2]))]
+        sotto = np.any([dentro(g, x, y) for g in giri], axis=0) | (distanza(fianchi, x, y) < 6) & (distanza(testate, x, y) > 6)
+        altre = [(a, b, w["width"] / 2 + 1.5) for w in nuove + d["sottovie"] for q in [coppie(w["points"])] for a, b in zip(q, q[1:])
+                 if min(float(distanza(fianchi, *p)) for p in (a, b)) < 60 and not any(bool(dentro(g, *p)) for g in giri for p in (a, b))]
+        for a, b, m in altre:
+            sotto &= distanza([(a, b)], x, y) > m
+        verde = np.argwhere((classe != 0) & (classe < 7))
+        for i, j in np.argwhere(sotto & (classe == 0)):
+            classe[i, j] = -classe[tuple(verde[((verde - (i, j)) ** 2).sum(axis=1).argmin()])]
+        v = np.abs(classe).ravel()
+        capi = np.concatenate([[0], np.flatnonzero(np.diff(v)) + 1, [len(v)]])
+        d["natura"]["tratti"] = [int(k) for p in zip(v[capi[:-1]], np.diff(capi)) for k in p]
+    print(f"  viadotti: {len(d['sottovie'])} vie passano sotto, {len(piante) - len(restano)} alberi tolti")
+
+
 def sistema_strati(nome, s):
     """Come sistema(), per un paese con più strati. In più: le case addossate alle mura si staccano quanto basta per il parapetto
     e la loro altezza si conta dalla strada che hanno davvero davanti (nel DBT, sul mare, partiva dalla banchina)."""
@@ -1540,6 +1681,8 @@ def sistema_strati(nome, s):
     d["rampe"] = [{"largo": r["largo"], "punti": [round(v, 2) for p in r["punti"] for v in p]} for r in s.get("rampe", [])]
     d["archi"] = [{"sinistra": piatti(a["sinistra"]), "destra": piatti(a["destra"]), "alto": a["alto"], "luce": a["luce"],
                    "passaggio": a["passaggio"]} for a in s.get("archi", [])]
+    if "viadotti" in s:
+        sotto_i_viadotti(d, s)
     json.dump(d, open(percorso, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"{nome}: {tolti} muri sostituiti dalle mura, {tagliate} vie tagliate, {spostate} case staccate dai muri, {rialte} altezze"
           f" ricontate, {prima - len(d['oggetti'])} oggetti tolti, {len(d['rampe'])} rampe, {len(d['archi'])} porte, {prati} prati tagliati sotto i ponti")

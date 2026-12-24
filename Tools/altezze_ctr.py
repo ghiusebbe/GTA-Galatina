@@ -22,6 +22,8 @@ Rilanciarlo non cambia niente.
 Uso:   python3 Tools/altezze_ctr.py galatina [altri paesi...]      (oppure: --tutti)
        (senza python: blender -b --python Tools/altezze_ctr.py -- galatina)
        --scarica    scarica soltanto i fogli e prepara Tools/ctr_cache/<paese>.json
+       --mancanti   dà soltanto l'altezza alle case che non l'hanno, dove la carta segna il tetto ma fuori dalle sue sagome (le altre non
+                    si muovono: si può lanciare anche dopo stacca_case.py e terrapieni.py)
        --curve      scrive soltanto Tools/ctr_cache/<paese>_curve.json: le curve di livello, un punto [x, y, quota] ogni 8 metri. Le usa
                     genera_rilievo.py nei paesi con "curve": true in sorgenti/terrapieni.json (pendii e canaloni, dove non ci sono vie né case)
 Fogli: http://cartografia.sit.puglia.it/download/CTR/SHP/<foglio>/<elemento>_ctr.zip, tenuti in Tools/ctr_cache/fogli/ (non
@@ -56,7 +58,9 @@ CURVE = "262"           # curve di livello, ogni 5 metri
 ALTEZZA_MIN, ALTEZZA_MAX = 2.5, 50.0
 DISTINTE = 2.0          # sotto questa differenza due gronde sono lo stesso corpo
 ATTACCO = 0.8           # un divisorio "tocca" il bordo se ci arriva a meno di tanto (la sagoma del gioco è arrotondata)
+CAPANNI = {"shed", "hut", "kiosk", "garage", "garages", "service", "ruins", "greenhouse", "tent", "allotment_house", "farm_auxiliary", "pajaru"}
 AREA_MINIMA = 25.0
+ORFANE = 25.0           # metri entro cui si cerca il piede di una gronda che non ce l'ha
 RADO = 800.0            # m2 per gronda oltre i quali la carta non è entrata nell'isolato (centro di Gallipoli): può aver segnato
                         # proprio la casetta bassa nel cortile, quindi nel centro storico vale la gronda più alta della sagoma
 CONDOMINIO = 16.0       # ... ma non quella di un condominio moderno: accanto al grattacielo di Gallipoli (50 m) un isolato intero di
@@ -471,7 +475,12 @@ def sgomberi(nome, mondo, cos0, paese):
     return out
 
 
-def elabora(nome, mondo, cos0):
+def capanno(b, a):
+    """Come OsmTownBuilder.Capanno: tipi piccoli e stanzini senza altezza, che il gioco fa già a un piano."""
+    return not b.get("height") and not b.get("levels") and (b["kind"] in CAPANNI or a < 25 and b["kind"] in ("yes", "dbt", "residential"))
+
+
+def elabora(nome, mondo, cos0, mancanti=False):
     file = os.path.join(RES, "towns", nome + ".json")
     d = json.load(open(file, encoding="utf-8"))
     c = carta(nome, d, cos0)
@@ -549,6 +558,17 @@ def elabora(nome, mondo, cos0):
         z = max(voti, key=voti.get) if voti else None
         return z if z is not None and voti[z] > 0.35 * len(prove) else None
 
+    def orfana(g):
+        """La carta segna un tetto qui, ma fuori dalle sue sagome (o senza il piede): il piede è quello più vicino, a pochi passi."""
+        sole = []
+        for q in gronde.vicino(g, 0):
+            if q not in misurate and dentro(q, g):
+                w = min((w for w in piedi.vicino([q], ORFANE) if math.dist(q[:2], w[:2]) < ORFANE), key=lambda w: math.dist(q[:2], w[:2]), default=None)
+                if w and ALTEZZA_MIN <= q[2] - w[2] <= CONDOMINIO:
+                    sole.append((q[2], q[2] - w[2]))
+        # una casetta alta come un palazzo: è la gronda di quello accanto
+        return media(sole) if sole and max(sole)[0] - min(sole)[0] <= DISTINTE and (abs(area(g)) > 45 or max(sole)[1] < 7) else None
+
     def sopra(g, z, h):
         """Altezza dal terreno più alto attorno (il gioco posa la casa lì), mai sotto un piano."""
         prove = terra.vicino(g, 3)
@@ -574,12 +594,29 @@ def elabora(nome, mondo, cos0):
 
     out, conto = [], {"altezze": 0, "divisi": 0, "pezzi": 0, "doppie": 0}
     prima = dopo = superficie = 0.0
+
+    def misura(n, p, z, bottega):
+        """Scrive in n le misure del pezzo p: z = (quota del tetto, altezza)."""
+        minima = BOTTEGA if bottega else ALTEZZA_MIN
+        n["height"], n["gronda"] = round(max(minima, min(ALTEZZA_MAX, z[1])), 1), round(z[0], 1)
+        s = max(minima, sopra(p, z[0], n["height"]))
+        n.pop("sopra", None)
+        if abs(s - n["height"]) >= 0.5:
+            n["sopra"] = s
+        conto["altezze"] += 1
     for b in d["buildings"]:
         g = coppie(b["points"])
         chiuso = len(g) > 3 and g[0] == g[-1]
         g = g[:-1] if chiuso else g
         if len(g) < 3 or b["kind"] in SPECIALI or b["kind"] == "procedurale" or any(dentro(l, g) for l in liberi):
             out.append(b)
+            continue
+        if mancanti:
+            z = orfana(g) if "gronda" not in b and gronda_di(g, [q for q in gronde.vicino(g) if dentro(q, g)], b["kind"] == "dbt") is None else None
+            n = dict(b)
+            if z and not capanno(b, abs(area(g))):
+                misura(n, g, z, any(attacco(q, g)[0] < 0.6 for q in negozi.vicino(g)))
+            out.append(n)
             continue
         if doppia(b, g):
             conto["doppie"] += 1
@@ -612,18 +649,13 @@ def elabora(nome, mondo, cos0):
                 n.pop("comuni", None)
                 if any(m):
                     n["comuni"] = [i for i, x in enumerate(m) if x]
+            if z is None and not capanno(b, abs(area(p))):
+                z = orfana(p)
             if z:
-                minima = BOTTEGA if any(attacco(q, p)[0] < 0.6 for q in vetrine) else ALTEZZA_MIN
-                h = round(max(minima, min(ALTEZZA_MAX, z[1])), 1)
-                s = max(minima, sopra(p, z[0], h))
-                a = abs(area(p))
+                misura(n, p, z, any(attacco(q, p)[0] < 0.6 for q in vetrine))
                 if b.get("height"):
-                    prima, dopo, superficie = prima + a * b["height"], dopo + a * h, superficie + a
-                n["height"], n["gronda"] = h, round(z[0], 1)
-                n.pop("sopra", None)
-                if abs(s - h) >= 0.5:
-                    n["sopra"] = s
-                conto["altezze"] += 1
+                    a = abs(area(p))
+                    prima, dopo, superficie = prima + a * b["height"], dopo + a * n["height"], superficie + a
             out.append(n)
     d["buildings"] = out
     json.dump(d, open(file, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -667,7 +699,7 @@ def main(argv):
         elif "--scarica" in argv:
             carta(n, json.load(open(os.path.join(RES, "towns", n + ".json"), encoding="utf-8")), cos0)
         else:
-            elabora(n, mondo, cos0)
+            elabora(n, mondo, cos0, "--mancanti" in argv)
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ poi cerca `error CS` nel log.
 | `World/Colture.cs` | Che cosa c'è in ogni campo (vigne, orti, serre, casolari, fichi d'India, pali della luce): solo attorno alla camera, tutto dal caso fisso di `Campi.Campo.Caso`. Gli alberi di `CountrysideGenerator` ci girano attorno (`Punto`, `UsoDi`) |
 | `World/MurettiCampi.cs` | Muretti veri sui confini dei campi, creati solo attorno alla camera |
 | `World/Muretto.cs` | Muretto a secco a pezzi: nucleo con collisione + pietre in instancing entro 80 m |
-| `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`) |
+| `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`); `Impalcato` = i viadotti alti dentro i paesi (strati `Rilievo.Terrapieno.Viadotto`, li chiama `Mura.cs`). Un materiale per geometria già alla quota vera si chiede con `SalentoMaterials.Posato` |
 | `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |
 | `World/Carta.cs`, `Missions/CartaDisegno.cs`, `Missions/SalentoMinimap.Grande.cs` | Mappa grande (Tab): geometria e colori (in un altro thread, niente oggetti di Unity), disegno in una RenderTexture (`Carta.shader`), icone, nomi e comandi. Sfondo piatto: il rilievo disegnato l'utente lo trova illeggibile. I colori di `Carta.cs` li legge anche `Tools/genera_minimappa.py`: se cambiano, rilancialo. Icone: `Tools/genera_icone_mappa.py` |
 | `World/Rilievo.cs` | Quota del terreno (`rilievo.bytes`): `Quota`, `Su`, `A`; `Posa` taglia la geometria sulle facce del terreno |
