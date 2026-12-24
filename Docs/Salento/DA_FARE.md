@@ -134,6 +134,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Terminale con mouse, tastiera e pad: le quote si raggiungono bene, i numeri scrivono l'importo.
     - [ ] Il biglietto esce dalla fessura della stampante e il cambio di giornata col terminale aperto non dà scatti.
     - [ ] Diretta: tabellone e fasce restano dentro il televisore, anche su schermi larghi.
+  - 24/12/2026, menu di pausa, scelto dall'utente per primo fra le migliorie proposte. Fatto dal cloud, **da provare in Unity**: `MissionHUD.Pausa.cs` (tempo e suoni fermi, partita, opzioni, comandi), `Core/Opzioni.cs` (le scelte, a parte dal salvataggio). Sul pad **Start** ora è la pausa, **Back** la mappa, e il diario si apre dalla pausa. Fuori da Unity il codice vero è stato disegnato e provato con tastiera, clic e pad (oltre 2.000 schermate a caso in 10 formati senza sovrapposizioni).
+    - [ ] In pausa si ferma tutto (traffico, polizia, radio, acqua, scene) e riprendendo riparte da dov'era, radio compresa.
+    - [ ] Chiusa la pausa o un altro menu, il mouse torna alla visuale senza dover cliccare, e il clic non spara.
+    - [ ] I volumi si sentono giusti: a 7 come prima, a 10 non gracchiano. Mouse e levetta: 5 è come prima.
+    - [ ] Scheda Comandi: col pad PS4 collegato le icone sono quelle PlayStation (R2, quadrato, croce) anche se si sta usando la tastiera.
+    - [ ] Icone dei tasti: giocando, nei menu, sulla mappa e in SalentoBet sono nitide e giuste, e cambiano quando si passa dalla tastiera al pad e viceversa.
+    - [ ] Schermo intero e finestra nell'eseguibile; quanto pesa l'immagine nitida.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, "Riprova" e riepilogo a fine missione, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
