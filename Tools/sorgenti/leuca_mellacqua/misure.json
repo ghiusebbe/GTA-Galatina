@@ -1,0 +1,31 @@
+{
+ "nota": "Metri; x = destra guardando la facciata nord, distanze dal centro della villa, z = 0 a terra. Nomi dei campi: vedi le costanti in cima alla ricetta.",
+ "risolte": {
+  "A": 7.35,
+  "B": 6.45,
+  "dy": -0.03,
+  "dx": -0.09,
+  "R": 1.38,
+  "zl": 9.93,
+  "zp": 11.02,
+  "zb1": 4.27,
+  "zb0": 3.97,
+  "za": 15.15,
+  "xw": 3.66,
+  "hw": 0.94,
+  "hl": 1.89,
+  "zht": 9.26,
+  "zwt": 8.98,
+  "zhb": 7.5,
+  "zhb2": 7.55,
+  "zs": 5.19,
+  "sw": 0.66,
+  "zr": 6.0,
+  "xl": -0.06,
+  "yp": 0.0,
+  "v1": 2.78,
+  "v2": -0.06,
+  "v3": -2.72,
+  "hv": 0.89
+ }
+}
