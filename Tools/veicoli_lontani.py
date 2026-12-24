@@ -43,7 +43,7 @@ LATI_RUOTA = 12
 # Categoria del vertice, scritta nella trasparenza del colore: la legge VeicoloLontano.shader
 FISSO, LUCE, ROSSO, VETRO, VERNICE = 0, 64, 128, 191, 255
 # Stesso ordine di Looks.s_bodyPaints: il primo che il modello ha è quello che si vernicia
-VERNICI = ("vernice", "blu_cc", "azzurro_ps", "giallo_taxi", "bianco_auto", "verde_fse")
+VERNICI = ("vernice", "blu_cc", "azzurro_ps", "giallo_taxi", "bianco_auto", "verde_fse", "arancio_trattore")
 
 
 def impronta(fbx):

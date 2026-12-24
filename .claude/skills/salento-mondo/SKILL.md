@@ -54,7 +54,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   centro). Usali quando il cerchio taglia un'isola o un molo e attorno c'è solo mare (Gallipoli vecchia, molo di Castro). Nei
   programmi la distanza dal bordo si chiede a `Tools/zona.py` (`fuori`, `norma`, `mezzo`), in C# a `Zona` e a
   `OsmTownData.Fuori`: mai un confronto diretto con `radius`. Un lobo conta come centro storico, tranne con
-  `"lobiModerni": true` (il quartiere della stazione di Tuglie e Salice).
+  `"lobiModerni": true` (il quartiere della stazione di Tuglie e Salice, la cava di Melpignano). Un lobo aggiunto dopo l'importazione:
+  `terrapieni.py`, `natura_paesi.py`, di nuovo `terrapieni.py`, `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>`.
 - **Paesi vicini in una zona sola** (Santa Maria al Bagno e Santa Caterina): `"frazioni"` in `world.json`, ognuna con id, nome, punto e
   raggio; nome a schermo, cartelli d'ingresso e nomi sulla mappa vengono dalla frazione. `"moderno": true` = niente centro storico
   (marine del Novecento). `"esce"` in una strada dice da quali vie uscire da un paese (`"pezzo di nome|altro pezzo"`), se da sola sbaglia.
@@ -74,7 +75,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   Un paese può avere un solo `giro` (Gallipoli) o più `strati` (Otranto): `pianoro`, `fossato`, `basamento` (castello), `torre`,
   `ponte` e `passerella` (senza parapetto), in ordine di precedenza: dove si sovrappongono vale il primo, quindi ponti e castello
   prima di città e fossato. `cava` (Melpignano) = scavo con le pareti tagliate dritte nella pietra, senza parapetto: fondo da `quote` e dalle curve,
-  `porte` lungo i lati da cui si esce in piano (**almeno uno**, se no chi cade non risale), `recinti` = muri di cinta sull'orlo dove passa una strada.
+  `porte` lungo i lati da cui si esce in piano (**almeno uno**, se no chi cade non risale), `recinti` = muri di cinta sull'orlo dove passa una strada,
+  `cataste` = blocchi di pietra accatastati, `vieCorrette` = una via disegnata spostata, o tagliata al vecchio bordo di un paese allargato con un lobo.
   I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,
   `archi` = porte a volta. Si può rilanciare quante volte si vuole: non deve cambiare niente. Nessuna riga "ATTENZIONE".
 - **Piazza su più livelli** nell'entroterra (Tuglie): stesso file, voce con `assi` (misure lungo la facciata: x a destra, d verso la piazza),

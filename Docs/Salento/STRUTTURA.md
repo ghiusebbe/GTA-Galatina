@@ -75,7 +75,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   proiezione.py         da coordinate vere a coordinate di gioco, la stessa formula di GeoProjection.cs
   genera_cartelli.py    cartelli delle superstrade e loro posizioni (cartelli.json): dopo genera_minimappa.py se cambiano le strade
   porti.py              riva vera e porti dei paesi di mare: scogli, spiagge, banchine, pontili, barche, fanali (dati in Tools/sorgenti/porti.json)
-  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma e Piazza Umberto I a Casarano, attorno al castello di Ugento) e lungomari sopra il muro della riva (Santa Maria al Bagno, piazza Malta e lungomare Marconi a Gallipoli, Leuca, Otranto, San Foca, Torre San Giovanni), anche a più piani uno sopra l'altro (porto di Castro), e la cava di Melpignano; Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
+  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma e Piazza Umberto I a Casarano, attorno al castello di Ugento) e lungomari sopra il muro della riva (Santa Maria al Bagno, piazza Malta e lungomare Marconi a Gallipoli, Leuca, Otranto, San Foca, Torre San Giovanni), anche a più piani uno sopra l'altro (porto di Castro), e le cave di Melpignano coi blocchi accatastati; Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura
@@ -103,7 +103,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stacca_case.py        divide le case della mappa che entrano in parte sotto il modello di un luogo (Piazza Salandra a Nardò, Piazza Duomo a Lecce, campanile di Otranto, Sogliano, Noha): dopo altezze_ctr.py
   tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia (in pixel e in metri), contorni, linee seguite sul tratto, vetri, e confronto delle sagome col modello
   foto_veicolo.py       misura un veicolo da foto vere quando il disegno non c'è: da dove è stata scattata ogni foto, viste raddrizzate, larghezze, e quanto il modello ci combacia
-  foto_simmetria.py     misura auto, furgoni e camion da 4-5 foto dello stesso mezzo, usando i pezzi uguali a destra e a sinistra
+  foto_simmetria.py     misura auto, furgoni, camion e trattori da 4-8 foto dello stesso mezzo, usando i pezzi uguali a destra e a sinistra
   officina_viste.py     render di controllo di un veicolo dell'officina: viste con sole e ombre, viste dritte, un colore per pezzo, triangoli (con Blender)
   sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)

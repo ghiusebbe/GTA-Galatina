@@ -2098,7 +2098,7 @@
     { "id": "sogliano",     "name": "Sogliano Cavour",       "dialectName": "Sujanu",        "lat": 40.14882, "lon": 18.19523, "radius": 360, "density": 0.6 },
     { "id": "cutrofiano",   "name": "Cutrofiano",            "dialectName": "Cutrufianu",    "lat": 40.12618, "lon": 18.20156, "radius": 450, "density": 0.65 },
     { "id": "corigliano",   "name": "Corigliano d'Otranto",  "dialectName": "Coriàna",       "lat": 40.15962, "lon": 18.25943, "radius": 420, "density": 0.7 },
-    { "id": "melpignano",   "name": "Melpignano",            "dialectName": "Melpignanu",    "lat": 40.15708, "lon": 18.29308, "radius": 440, "density": 0.6 },
+    { "id": "melpignano",   "name": "Melpignano",            "dialectName": "Melpignanu",    "lat": 40.15708, "lon": 18.29308, "radius": 440, "lobi": [430, -65, 70], "lobiModerni": true, "density": 0.6 },
     { "id": "maglie",       "name": "Maglie",                "dialectName": "Maje",          "lat": 40.11846, "lon": 18.29885, "radius": 880, "density": 0.75 },
     { "id": "lecce",        "name": "Lecce",                 "dialectName": "Lecce",         "lat": 40.35267, "lon": 18.17266, "radius": 1120, "density": 0.9 },
     { "id": "copertino",    "name": "Copertino",             "dialectName": "Cupirtinu",     "lat": 40.27168, "lon": 18.05025, "radius": 600, "density": 0.7 },

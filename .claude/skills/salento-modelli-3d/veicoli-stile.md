@@ -100,7 +100,7 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
     sull'ingombro (il manubrio non è simmetrico: la ruota era rimasta 5 cm di lato). Si controlla guardando la moto **di fronte**:
     centro della gomma uguale in alto e in basso, manopole alla stessa altezza; poi si rimisura `"manubrio"`;
   - marchi veri dentro una texture dipinta: campo `"cancella"` (rettangoli in pixel, riempiti col colore attorno);
-  - moto fatte da noi (481 e 523, `Modelli/officina/` con `kit_moto.py`, metodo in `salento-veicolo-da-disegni/moto-dalle-foto.md`): campo
+  - moto fatte da noi (481, 523 e, con `"quad": true`, il trattore 531, `Modelli/officina/` con `kit_moto.py`, metodo in `salento-veicolo-da-disegni/moto-dalle-foto.md`): campo
     `"nostra": true`, che salta colori, scala e raddrizzamento e toglie solo le facce che non si vedono da nessun punto;
   - in gioco (`Car.cs`) ruote e pilota piegano con la moto; il quad (ruote distanti più di 30 cm) tiene la sua carreggiata e non piega.
 - Altri campi del JSON: senza `"muso"` lo capisce dai nomi delle ruote FL/RL; le ruote si raggruppano per posizione

@@ -90,6 +90,53 @@ namespace Salento.World
                 foreach (var r in data.rampe) Rampa(r, centro, solid, mats, nav);
             if (data.archi != null)
                 foreach (var a in data.archi) Arco(a, centro, solid, mats);
+            if (data.cataste != null)
+                foreach (var c in data.cataste) Catasta(c, centro, solid, mats);
+        }
+
+        /// <summary>Blocchi di pietra leccese appena tagliati, in file e a strati come li lascia il muletto: qua e là in cima ne manca
+        /// qualcuno. Ogni colonna poggia sul terreno che ha sotto.</summary>
+        static void Catasta(OsmCatasta c, Vector3 centro, MeshBatcher solid, SalentoMaterials mats)
+        {
+            const float Lungo = 2.2f, Largo = 1.15f, Alto = 1.05f, Giunta = 0.05f;
+            var mb = solid.Get(c.vecchia ? mats.BlocchiVecchi : mats.PareteCava); mb.posata = true;
+            float g = c.giro * Mathf.Deg2Rad;
+            Vector2 u = new Vector2(Mathf.Cos(g), Mathf.Sin(g)), v = new Vector2(-u.y, u.x), o = new Vector2(centro.x + c.x, centro.z + c.y);
+            var rng = new System.Random((int)(c.x * 31f + c.y * 17f));
+            var strati = new int[c.blocchi, c.file];
+            var piede = new float[c.blocchi, c.file];
+            Vector2 Posto(int i, int j, float du, float dv) => o + u * ((i - (c.blocchi - 1) * 0.5f) * Lungo + du) + v * ((j - (c.file - 1) * 0.5f) * Largo + dv);
+            for (int i = 0; i < c.blocchi; i++)
+                for (int j = 0; j < c.file; j++)
+                {
+                    double caso = rng.NextDouble();
+                    strati[i, j] = caso < 0.05 ? c.alta - 2 : caso < 0.2 ? c.alta - 1 : c.alta;
+                    float q = float.MaxValue;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        Vector2 p = Posto(i, j, k < 2 ? -Lungo * 0.5f : Lungo * 0.5f, k % 2 == 0 ? -Largo * 0.5f : Largo * 0.5f);
+                        q = Mathf.Min(q, Rilievo.Quota(p.x, p.y));
+                    }
+                    piede[i, j] = q - 0.05f;
+                }
+            float Cima(int i, int j) => i < 0 || j < 0 || i >= c.blocchi || j >= c.file || strati[i, j] <= 0 ? float.MinValue : piede[i, j] + strati[i, j] * Alto;
+            for (int i = 0; i < c.blocchi; i++)
+                for (int j = 0; j < c.file; j++)
+                    for (int k = 0; k < strati[i, j]; k++)
+                    {
+                        // un blocco chiuso da tutti i lati non si vede: si fanno solo quelli di fuori e quelli in cima
+                        float giu = piede[i, j] + k * Alto, su = giu + Alto - 0.03f;
+                        if (k < strati[i, j] - 1 && Mathf.Min(Mathf.Min(Cima(i - 1, j), Cima(i + 1, j)), Mathf.Min(Cima(i, j - 1), Cima(i, j + 1))) > su - 0.3f) continue;
+                        float du = (float)rng.NextDouble() * 0.12f - 0.06f, dv = (float)rng.NextDouble() * 0.05f - 0.025f, s = (float)rng.NextDouble() * MetriTex;
+                        float hu = Lungo * 0.5f - Giunta - 0.05f, hv = Largo * 0.5f - Giunta;
+                        Vector3 P(float a, float b, float y) { Vector2 p = Posto(i, j, du + a, dv + b); return new Vector3(p.x, y, p.y); }
+                        Vector3 nu = new Vector3(u.x, 0f, u.y), nv = new Vector3(v.x, 0f, v.y);
+                        Faccia(mb, P(-hu, -hv, giu), P(-hu, -hv, su), P(hu, -hv, su), P(hu, -hv, giu), -nv, s, s + Lungo);
+                        Faccia(mb, P(-hu, hv, giu), P(-hu, hv, su), P(hu, hv, su), P(hu, hv, giu), nv, s, s + Lungo);
+                        Faccia(mb, P(-hu, -hv, giu), P(-hu, -hv, su), P(-hu, hv, su), P(-hu, hv, giu), -nu, s, s + Largo);
+                        Faccia(mb, P(hu, -hv, giu), P(hu, -hv, su), P(hu, hv, su), P(hu, hv, giu), nu, s, s + Largo);
+                        Faccia(mb, P(-hu, -hv, su), P(-hu, hv, su), P(hu, hv, su), P(hu, -hv, su), Vector3.up, s, s + Lungo);
+                    }
         }
 
         /// <summary>I muri di uno strato: un pianoro li ha verso fuori, un fossato o una cava verso dentro.</summary>

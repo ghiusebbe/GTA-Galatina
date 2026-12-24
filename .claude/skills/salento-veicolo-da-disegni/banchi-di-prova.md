@@ -338,3 +338,17 @@ Cosa ha insegnato:
 - **gomme**: il dépliant le disegna cariche d'aria (0,43), le foto dicono 0,405. Vale la foto, e si abbassa tutto il mezzo;
 - **cabina senza cofano**: la paratia e il taglio degli sportelli erano pensati per le auto. Opzioni nuove `"verso": "dietro"`, `"paratia"` e `"schegge"`
   (`salento-modelli-3d/sportelli.md`). La paratia che bucava il muso si vedeva solo nel render EEVEE dell'FBX accanto alla 406: quel controllo non si salta.
+
+## 21. Lamborghina Trattore R1: un trattore a motore scoperto, solo dalle foto (dicembre 2026)
+
+Modello `531`, trattore scoperto del 1961. Otto foto da 2200 pixel dello stesso esemplare, nessun disegno: errore medio 1,3-2,3 pixel. Passo 1,60, gomme
+0,69 e 1,19 m. Fatto con `kit_moto.py` e consegnato come una moto (`"moto": {"nostra": true, "quad": true}`), senza texture. 34.500 triangoli nell'FBX, 2.800 da lontano.
+
+Cosa ha insegnato:
+- **zoom diversi da foto a foto**: con una focale sola l'errore non scendeva. Ora ogni foto di `foto_simmetria.py` può avere la sua `"focale"`;
+- **ruote sterzate e fanali montati storti** non sono simmetrici: come punti "uguali a destra e a sinistra" rovinano il conto di tutte le foto. Si tolgono;
+- **`foto_simmetria.py vista`** raddrizza una foto su un piano con la griglia da 5 cm: il motore si legge lì, pezzo per pezzo, come su un disegno;
+- **ruote di due misure**: `Car.cs` dava a tutte il raggio di quella davanti, e quelle dietro sarebbero affondate di 25 cm. Ora ogni ruota ha il suo;
+- **colori fissi**: con `vernice` il traffico lo avrebbe dipinto a caso. L'arancio e l'azzurro sono materiali loro (`arancio_trattore`, `blu_trattore`), e l'officina
+  del gioco può comunque ridipingere l'arancio;
+- **stemma**: `posa_stemmi.py` lo cerca basso, sul paraurti, che qui non c'è: quota data a mano in `QUOTE`.

@@ -11,6 +11,8 @@ sopra una valle, che nel gioco ci scendono dentro.
 
 Una cava di pietra accanto a un paese (Melpignano) è uno strato di genere "cava": come un fossato, ma con la parete dritta tagliata
 nella roccia, senza scarpa né parapetto; "quote" = il fondo, "porte" = i lati da cui si entra in piano, "recinti" = [{alto, punti}] i muri di cinta sull'orlo.
+"vieCorrette" = [{nome, da, punti}]: una via che OpenStreetMap disegna spostata, o tagliata al vecchio bordo del paese: dopo il vertice "da" passa da "punti".
+"cataste" = [x, y, verso, blocchi in fila, file, strati, 1 = vecchi]: blocchi di pietra accatastati accanto a una cava (Mura.Catasta).
 
 Attorno a un giro solo si mettono altri pezzi in "aggiunti" (Gallipoli): genere "strada" (via rialzata) o "lungomare" (terra sopra il muro
 della riva). "misurato": true = usa le quote vere delle vie (dbt_cache/<paese>_quote.json); "quote" = [x, y, quota] a mano; "coperti" = lati
@@ -1283,6 +1285,13 @@ def sistema_strati(nome, s):
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     paese = next(t for t in mondo["towns"] if t["id"] == nome)
     cos0 = math.cos(math.radians(mondo["origin"]["lat"]))
+    d.update({k: paese[k] for k in ("lobi", "lobiModerni") if k in paese})      # quanto è grande il paese lo dice world.json
+    for v in s.get("vieCorrette", []):                 # una via disegnata male o tagliata al vecchio bordo: dal vertice "da" in poi passa da "punti"
+        for w in [w for w in d["ways"] if w.get("name") == v["nome"]]:
+            q = coppie(w["points"])
+            i = next((i for i, p in enumerate(q) if math.dist(p, v["da"]) < 0.3), None)
+            if i is not None:
+                w["points"] = piatti(entro_il_bordo(d, q[:i + 1] + [tuple(p) for p in v["punti"]])[0])
     ss, quale = prepara(s)
     generi = [""] + [t["genere"] for t in ss]
     # lati col muro: (a, b, tipo, strato in alto, strato in basso, normale verso l'alto)
@@ -1354,6 +1363,16 @@ def sistema_strati(nome, s):
         tolti += 1
         nuovi += [dict(m, points=piatti(p)) for p in resto if sum(math.dist(a, b) for a, b in zip(p, p[1:])) > 2.5
                   and not any(math.dist(p[0], v) < 0.3 for v in s.get("muriVia", []))]
+    if s.get("cataste"):                               # blocchi di pietra accanto a una cava: [x, y, verso, blocchi in fila, file, strati, 1 = vecchi]
+        d["cataste"] = [dict(zip(("x", "y", "giro", "blocchi", "file", "alta"), c), vecchia=len(c) > 6) for c in s["cataste"]]
+        def su_una_catasta(x, y):
+            for a, b, g, n, m, *_ in s["cataste"]:
+                u, v, g = x - a, y - b, math.radians(g)
+                if abs(u * math.cos(g) + v * math.sin(g)) < n * 1.1 + 1.5 and abs(v * math.cos(g) - u * math.sin(g)) < m * 0.6 + 1.5:
+                    return True
+            return False
+        p = [d["piante"][i:i + 4] for i in range(0, len(d.get("piante", [])), 4)]
+        d["piante"] = [v for q in p if not su_una_catasta(*q[1:3]) for v in q]
     # il muro di cinta sull'orlo di una cava, dove accanto passa una strada
     d["muri"] = nuovi + [{"kind": "muro", "height": r["alto"], "points": piatti(r["punti"])} for r in s.get("recinti", [])]
 

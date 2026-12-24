@@ -15,7 +15,7 @@ diversi, quindi qui si rendono tutti uguali:
 
 Campi di "moto" nel JSON (misure in metri sulla moto finita: muso verso -Y, sinistra +X, terra a z = 0):
   nostra           true per i mezzi fatti in officina (Modelli/officina/kit_moto.py): sono già dritti, in metri e coi materiali del
-                   gioco, e gira con la ruota quello che si chiama Wheel_F... o Wheel_R...; servono solo le facce sistemate
+                   gioco, e gira con la ruota quello che si chiama Wheel_F... o Wheel_R... (col "quad" Wheel_FL, FR, RL, RR); servono solo le facce sistemate
   interasse        distanza fra i perni delle ruote: dà la scala
   materiali        [[espressione su "oggetto|materiale", materiale del gioco], ...]: vince la prima; "?" = dal colore, "?luci" = dal colore ma il rosso è un fanale
   tinta            colore della carrozzeria nella texture, "rosso" o "blu": diventa "vernice"
@@ -50,9 +50,9 @@ COLORI = {
     "interni": (0.10, 0.09, 0.09), "interni_cuoio": (0.33, 0.17, 0.08), "cerchione": (0.70, 0.71, 0.73),
     "cerchione_nero": (0.13, 0.13, 0.14), "alluminio": (0.52, 0.53, 0.55), "disco_freno": (0.55, 0.56, 0.58), "ottone": (0.72, 0.55, 0.26),
     "vetro_auto": (0.04, 0.07, 0.10), "fanale": (0.95, 0.93, 0.85), "fanale_rosso": (0.72, 0.05, 0.04),
-    "fanale_freccia": (0.93, 0.42, 0.05),
+    "fanale_freccia": (0.93, 0.42, 0.05), "arancio_trattore": (0.87, 0.27, 0.06), "blu_trattore": (0.03, 0.42, 0.61),
 }
-PEZZO = {"vernice": "Scocca", "bianco_auto": "Scocca", "vetro_auto": "Vetro_Parabrezza", "fanale": "FariAnt",
+PEZZO = {"vernice": "Scocca", "arancio_trattore": "Scocca", "bianco_auto": "Scocca", "vetro_auto": "Vetro_Parabrezza", "fanale": "FariAnt",
          "fanale_rosso": "FariPost", "fanale_freccia": "Frecce", "targa": "Targhe", "bianco_auto_pizza": "Adesivi"}
 
 
@@ -235,6 +235,13 @@ def trova_ruote(m, spec):
         m.V[..., 1] -= (m.V[..., 1].min() + m.V[..., 1].max()) / 2 - spec.get("sposta", 0.0)
         m.V[..., 2] -= m.V[..., 2].min()
         m.assi = {}
+        if spec.get("quad"):                # il trattore: Wheel_FL, FR, RL, RR, ognuna della sua misura
+            m.quattro = []
+            for k, nome in enumerate(("Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR")):
+                m.gira[[s.startswith(nome) for s in m.src]] = 10 + k
+                p = m.V[(m.gira == 10 + k) & (m.mat == "gomma")].reshape(-1, 3)
+                m.quattro.append(((p.min(0) + p.max(0)) / 2, np.ptp(p[:, 2]) / 2))
+            return
         for k, nome in ((0, "Wheel_F"), (2, "Wheel_R")):
             m.gira[[s.startswith(nome) for s in m.src]] = k
             p = m.V[(m.gira == k) & (m.mat == "gomma")].reshape(-1, 3)

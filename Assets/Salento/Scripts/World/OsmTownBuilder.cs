@@ -77,6 +77,16 @@ namespace Salento.World
         public bool gradini;
     }
 
+    /// <summary>Catasta di blocchi di pietra accanto a una cava: x, y del centro, verso del lato lungo dei blocchi (gradi da est, antiorari),
+    /// quanti blocchi in fila, quante file e quanti strati; "vecchia" = pietra annerita dalle piogge.</summary>
+    [Serializable]
+    public class OsmCatasta
+    {
+        public float x, y, giro;
+        public int blocchi = 4, file = 3, alta = 2;
+        public bool vecchia;
+    }
+
     /// <summary>Porta di città: le due bocche (due punti l'una, x e y; il primo della sinistra è davanti al primo della destra),
     /// la quota della cima, la larghezza e l'altezza del passaggio a volta.</summary>
     [Serializable]
@@ -151,6 +161,8 @@ namespace Salento.World
         public List<OsmRampa> rampe = new List<OsmRampa>();
         /// <summary>Porte della città murata (Mura.cs).</summary>
         public List<OsmArco> archi = new List<OsmArco>();
+        /// <summary>Blocchi di pietra accatastati accanto alle cave (Mura.cs).</summary>
+        public List<OsmCatasta> cataste = new List<OsmCatasta>();
         public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
         public List<OsmSegnale> segnali = new List<OsmSegnale>();
         /// <summary>Vernice sull'asfalto, targhe sui muri e posti auto lungo le vie (x, y, verso), da Tools/segnali_minori.py.</summary>
