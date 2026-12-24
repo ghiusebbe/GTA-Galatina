@@ -147,6 +147,34 @@
       "lon": 17.746279,
       "ispirato_a": "La Zattera da Pompilio",
       "fonte": "overture"
+    },
+    {
+      "id": "torrecolimena_fraticello",
+      "kind": "deli",
+      "nome": "Alimentari",
+      "titolo": "FRATICELLO",
+      "motto": "prodotti tipici",
+      "icona": "formaggio",
+      "sfondo": "#26394d",
+      "testo": "#f2e6c9",
+      "lat": 40.29797,
+      "lon": 17.743837,
+      "ispirato_a": "Monachello Alimentari",
+      "fonte": "overture"
+    },
+    {
+      "id": "torrecolimena_casa_della_crosta",
+      "kind": "deli",
+      "nome": "Formaggi",
+      "titolo": "CASA DELLA CROSTA",
+      "motto": "pecorino · ricotta forte",
+      "icona": "formaggio",
+      "sfondo": "#e8c98f",
+      "testo": "#4a2c12",
+      "lat": 40.297611,
+      "lon": 17.745274,
+      "ispirato_a": "Casa del Formaggio",
+      "fonte": "overture"
     }
   ]
 }

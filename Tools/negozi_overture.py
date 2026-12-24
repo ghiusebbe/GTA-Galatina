@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-Aggiunge a Tools/negozi_<paese>.json i bar e i locali veri che OpenStreetMap non ha, presi da Overture Maps
-(tema "places", licenza CDLA-Permissive 2.0): dove si mangia e si beve, cioè bar, caffè, pizzerie, ristoranti, pub, gelaterie,
-pasticcerie e panifici. Poi genera_negozi.py --senza-insegne --fermi li mette sulle facciate.
+Aggiunge a Tools/negozi_<paese>.json i locali veri che OpenStreetMap non ha, presi da Overture Maps (tema "places", licenza
+CDLA-Permissive 2.0): dove si mangia e si beve (bar, caffè, pizzerie, ristoranti, pub, gelaterie, pasticcerie, panifici) e, con
+--negozi, le altre botteghe (alimentari, tabacchi, abbigliamento, parrucchieri, ferramenta...). Poi genera_negozi.py
+--senza-insegne --fermi li mette sulle facciate.
 
 Uso:
   python3 Tools/negozi_overture.py --scarica [2026-12-16.0]      (serve pyarrow; 1,5 MB in Tools/overture_cache/, non in git)
-  python3 Tools/negozi_overture.py <paese> [paese...] [--prova]   (--prova: elenca soltanto)
+  python3 Tools/negozi_overture.py <paese> [paese...] [--negozi] [--sicuro 0.9] [--prova]   (--prova: elenca soltanto)
 
-Scarta: i chiusi, quelli poco sicuri (confidence < 0,7), quelli con l'indirizzo in un altro comune o lontano dalla loro via, i
+Scarta: i chiusi, quelli poco sicuri (confidence sotto 0,7, o il numero dopo --sicuro), quelli con l'indirizzo in un altro comune o lontano dalla loro via, i
 doppioni fra loro e con quelli che il paese ha già, e i nomi in "scartati" nel file del paese (non sono locali, o non sono lì).
 I nomi storpiati sono automatici (negozi_auto.py): vanno riletti e corretti a mano. Le voci già presenti non si toccano.
 """
@@ -40,6 +41,26 @@ TIPI = {
     "ice_cream_shop": "ice_cream", "gelato_shop": "ice_cream", "frozen_yogurt_shop": "ice_cream",
     "bakery": "bakery", "dessert_shop": "pastry", "cupcake_shop": "pastry", "chocolatier": "pastry",
     "bistro": "restaurant", "tapas_bar": "restaurant", "steakhouse": "restaurant", "cafeteria": "restaurant",
+}
+# con --negozi: le botteghe. Restano fuori uffici, banche, medici, magazzini edili, concessionarie e i "shopping" senza un mestiere
+BOTTEGHE = {
+    "clothing_store": "clothes", "womens_clothing_store": "clothes", "mens_clothing_store": "clothes", "childrens_clothing_store": "clothes",
+    "fashion_and_apparel_store": "clothes", "lingerie_store": "clothes", "swimwear_store": "clothes", "bridal_shop": "clothes",
+    "fashion_boutique": "boutique", "fabric_store": "clothes", "sewing_and_alterations": "clothes", "shoe_store": "shoes",
+    "fashion_accessories_store": "bag", "luggage_store": "bag", "jewelry_store": "jewelry", "eyewear_store": "optician",
+    "grocery_store": "convenience", "food_and_beverage_store": "convenience", "specialty_foods_store": "deli", "health_food_store": "deli",
+    "cheese_shop": "deli", "delicatessen": "deli", "butcher_shop": "butcher", "fishmonger": "seafood", "produce_store": "greengrocer",
+    "liquor_store": "wine", "tobacco_shop": "tobacco", "smoke_and_vape_store": "tobacco", "newspaper_and_magazines_store": "newsagent",
+    "bookstore": "books", "office_supply_store": "stationery", "arts_crafts_and_hobby_store": "stationery", "printing_service": "copyshop",
+    "toy_store": "toys", "gift_shop": "gift", "flowers_and_gifts_store": "florist", "florist": "florist", "nursery_and_gardening_store": "florist",
+    "furniture_store": "furniture", "mattress_store": "furniture", "lighting_store": "furniture", "home_goods_store": "variety_store",
+    "department_store": "variety_store", "hardware_store": "hardware", "home_improvement_store": "hardware", "electronics_store": "electronics",
+    "computer_store": "electronics", "appliance_store": "electronics", "mobile_phone_store": "mobile_phone",
+    "beauty_supply_store": "cosmetics", "cosmetics_and_fragrance_store": "cosmetics", "drugstore": "cosmetics", "pet_store": "pet",
+    "pet_groomer": "pet", "sporting_goods_store": "sports", "sportswear_store": "sports", "bike_store": "sports", "hunting_and_fishing_store": "sports",
+    "musical_instrument_store": "music", "camera_and_photography_store": "photo", "event_photography_service": "photo", "photography_service": "photo",
+    "hair_salon": "hairdresser", "barber": "hairdresser", "beauty_salon": "beauty", "laundromat": "laundry", "dry_cleaning": "laundry",
+    "laundry_service": "laundry",
 }
 # il comune scritto nell'indirizzo, dove non è il nome del paese
 COMUNI = {"noha": "galatina", "torrecolimena": "manduria", "santamaria": "nardo", "sanfoca": "melendugno", "torresangiovanni": "ugento",
@@ -110,7 +131,7 @@ def scarica(versione):
         out = []
         for r in righe.to_pylist():
             lon, lat, t = r["bbox"]["xmin"], r["bbox"]["ymin"], r["taxonomy"] or {}
-            if x0 <= lon <= x1 and y0 <= lat <= y1 and (t.get("hierarchy") or [""])[0] == "food_and_drink" and (r["names"] or {}).get("primary"):
+            if x0 <= lon <= x1 and y0 <= lat <= y1 and ((t.get("hierarchy") or [""])[0] == "food_and_drink" or t.get("primary") in BOTTEGHE) and (r["names"] or {}).get("primary"):
                 via = (r["addresses"] or [{}])[0]
                 out.append({"nome": r["names"]["primary"], "tipo": t["primary"], "sicuro": round(r["confidence"], 3), "stato": r["operating_status"],
                             "lat": round(lat, 6), "lon": round(lon, 6), "via": via.get("freeform") or "", "comune": via.get("locality") or ""})
@@ -121,7 +142,7 @@ def scarica(versione):
         posti = [p for l in ex.map(leggi, pezzi) for p in l]
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     json.dump({"versione": versione, "posti": posti}, open(CACHE, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    print(f"Overture {versione}: {len(posti)} posti dove si mangia o si beve -> {CACHE}")
+    print(f"Overture {versione}: {len(posti)} locali e botteghe -> {CACHE}")
 
 
 def parole(nome):
@@ -153,7 +174,7 @@ def dalla_via(x, y, via, vie):
     return min(d) if d else None
 
 
-def candidati(paese, mondo, posti, spec):
+def candidati(paese, mondo, posti, spec, negozi=False, sicuro=SICURO):
     d = next(t for t in mondo["towns"] if t["id"] == paese)
     cos0 = math.cos(math.radians(mondo["origin"]["lat"]))
     vie = json.load(open(os.path.join(RES, "towns", paese + ".json"), encoding="utf-8"))["ways"]
@@ -163,8 +184,8 @@ def candidati(paese, mondo, posti, spec):
     presi = [(n["ispirato_a"], *qui(n["lat"], n["lon"])) for n in spec["negozi"] if "lat" in n and n.get("ispirato_a")]
     out = []
     for p in sorted(posti, key=lambda p: -p["sicuro"]):
-        tipo = TIPI.get(p["tipo"], "restaurant" if p["tipo"].endswith("restaurant") else None)
-        if not tipo or p["stato"] == "permanently_closed" or p["sicuro"] < SICURO or p["nome"] in spec.get("scartati", ()):
+        tipo = BOTTEGHE.get(p["tipo"]) if negozi else TIPI.get(p["tipo"], "restaurant" if p["tipo"].endswith("restaurant") else None)
+        if not tipo or p["stato"] == "permanently_closed" or p["sicuro"] < sicuro or p["nome"] in spec.get("scartati", ()):
             continue
         x, y = qui(p["lat"], p["lon"])
         if zona.fuori(d, x, y) > 0:
@@ -193,7 +214,8 @@ def scrivi(spec, percorso):
 
 
 def main():
-    arg = [a for a in sys.argv[1:] if not a.startswith("--")]
+    arg = [a for a, prima in zip(sys.argv[1:], sys.argv) if not a.startswith("--") and prima != "--sicuro"]
+    sicuro = float(sys.argv[sys.argv.index("--sicuro") + 1]) if "--sicuro" in sys.argv else SICURO
     if "--scarica" in sys.argv:
         return scarica(arg[0] if arg else None)
     if not arg:
@@ -203,7 +225,7 @@ def main():
     for paese in arg:
         percorso = os.path.join(HERE, f"negozi_{paese}.json")
         spec = json.load(open(percorso, encoding="utf-8")) if os.path.exists(percorso) else {"town": paese, "note": NOTA, "negozi": []}
-        nuovi, usati = candidati(paese, mondo, posti, spec), {n["id"] for n in spec["negozi"]}
+        nuovi, usati = candidati(paese, mondo, posti, spec, "--negozi" in sys.argv, sicuro), {n["id"] for n in spec["negozi"]}
         print(f"{paese}: {len(nuovi)} locali nuovi, {len(spec['negozi'])} già presenti")
         for p in nuovi:
             if "--prova" in sys.argv:

@@ -331,12 +331,12 @@ Due strade corrette:
 
 ![Insegne di Galatina](insegne_galatina.png)
 
-Circa **2.150 attività vere** dei 29 paesi (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco
+Circa **2.700 attività vere** dei 29 paesi (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco
 **nella loro posizione reale**, con il **nome storpiato** e un'**insegna originale** (non il logo vero). I dati vengono da OpenStreetMap
-e, per i bar e i locali che lì mancano, da Overture Maps (voci con `"fonte": "overture"`).
+e, per i bar, i locali e i negozi che lì mancano, da Overture Maps (voci con `"fonte": "overture"`).
 
 - **Galatina**: nomi scelti a mano e insegne fatte una per una (`Resources/Salento/Insegne/real_*.png`).
-- **I 450 locali da Overture** (22 paesi, dicembre 2026): nomi storpiati scritti a mano, uno per uno.
+- **I 1.024 da Overture** (22 paesi, dicembre 2026: 450 bar e locali, 574 negozi): nomi storpiati scritti a mano, uno per uno.
 - **Tutti gli altri**: nomi generati in automatico da `Tools/negozi_auto.py`. Per le parole comuni usa un sinonimo
   (Sole → Luna, Porto → Molo), per le catene una storpiatura fissa (Conad → Conat) e per i nomi propri scambia una
   lettera simile (Girone → Gilone). L'insegna la compone il gioco: pannello colorato, testi e icona da `_icone.png`.
@@ -358,19 +358,21 @@ python3 Tools/negozi_auto.py lecce Tools/osm_cache/lecce.osm
 python3 Tools/genera_negozi.py --senza-insegne --fermi
 ```
 
-**Bar e locali da Overture Maps**: in molti paesi OpenStreetMap ne ha pochissimi (a Galatone nessuno).
+**Bar, locali e negozi da Overture Maps**: in molti paesi OpenStreetMap ne ha pochissimi (a Galatone nessuno).
 
 ```bash
 python3 Tools/negozi_overture.py --scarica            # una volta; serve pyarrow
 python3 Tools/negozi_overture.py maglie --prova       # elenco: che cosa aggiungerebbe
 python3 Tools/negozi_overture.py maglie               # lo scrive in Tools/negozi_maglie.json
+python3 Tools/negozi_overture.py maglie --negozi      # lo stesso con le botteghe: alimentari, tabacchi, parrucchieri...
 python3 Tools/genera_negozi.py --senza-insegne --fermi
 ```
 
 I nomi che scrive sono automatici: vanno rifatti a mano, corti (fino a 12 lettere restano grandi sull'insegna) e diversi da
-qualunque locale vero. Quello che non è un locale (patronati, sale scommesse, distributori) si toglie da `negozi` e il suo nome vero
+qualunque locale vero. Con `--negozi` restano fuori uffici, banche, medici e
+concessionarie; nei paesi grandi `--sicuro 0.98` prende solo i più sicuri (fatto a Nardò e Casarano). Quello che non è un locale (patronati, sale scommesse, distributori) si toglie da `negozi` e il suo nome vero
 va in `scartati`, così non torna. Questi locali prendono solo facciate buone: casa alta almeno 3,9 m, davanti libero, niente
-muro di cinta né monumento, vetrina rivolta verso una via. Se non ce n'è una entro 40 m lo script scrive ATTENZIONE e il locale resta fuori (sono 12).
+muro di cinta né monumento, vetrina rivolta verso una via. Se non ce n'è una entro 40 m lo script scrive ATTENZIONE e il locale resta fuori (sono 30).
 Maglie, Gallipoli, Otranto, Tricase, San Foca, Lecce e Galatina non sono stati toccati: ne avevano già di più, o quanti Galatina.
 
 ### Grafiche fatte a mano con l'IA (Nano Banana)

@@ -174,6 +174,76 @@
    "lon": 18.294399,
    "ispirato_a": "Kalì",
    "fonte": "overture"
+  },
+  {
+   "id": "melpignano_temporale",
+   "kind": "florist",
+   "nome": "Fiori",
+   "titolo": "TEMPORALE",
+   "motto": "fiori · piante",
+   "icona": "frutta",
+   "sfondo": "#1f4e79",
+   "testo": "#f1ead8",
+   "lat": 40.160931,
+   "lon": 18.29344,
+   "ispirato_a": "Arcobaleno",
+   "fonte": "overture"
+  },
+  {
+   "id": "melpignano_gaetanino",
+   "kind": "optician",
+   "nome": "Ottica",
+   "titolo": "GAETANINO",
+   "motto": "occhiali · lenti",
+   "icona": "occhiali",
+   "sfondo": "#5b2a1d",
+   "testo": "#f3e2c0",
+   "lat": 40.15836,
+   "lon": 18.293398,
+   "ispirato_a": "Gaetani Ottica",
+   "fonte": "overture"
+  },
+  {
+   "id": "melpignano_fior_di_mollica",
+   "kind": "bakery",
+   "nome": "Panificio",
+   "titolo": "FIOR DI MOLLICA",
+   "motto": "pane · friselle · pizzi",
+   "icona": "pane",
+   "sfondo": "#7a1f2b",
+   "testo": "#f6e7c8",
+   "lat": 40.157024,
+   "lon": 18.28911,
+   "ispirato_a": "Panificio Fior Di Pane",
+   "fonte": "overture"
+  },
+  {
+   "id": "melpignano_fabio_er",
+   "kind": "hairdresser",
+   "nome": "Parrucchiere",
+   "titolo": "FABIO ER",
+   "motto": "taglio · colore · piega",
+   "icona": "forbici",
+   "sfondo": "#8b1a1a",
+   "testo": "#ffe3b3",
+   "lat": 40.156384,
+   "lon": 18.293135,
+   "ispirato_a": "Fabio Hair Design",
+   "fonte": "overture"
+  },
+  {
+   "id": "melpignano_tucson",
+   "kind": "stationery",
+   "nome": "Cartoleria",
+   "titolo": "TUCSON",
+   "motto": "cartoleria · scuola",
+   "icona": "matita",
+   "sfondo": "#0e5a64",
+   "testo": "#e6f6f4",
+   "lat": 40.155777,
+   "lon": 18.293087,
+   "ispirato_a": "Texun Shop",
+   "fonte": "overture"
   }
  ]
 }

@@ -622,6 +622,62 @@
       "lon": 18.0005,
       "ispirato_a": "Trattoria Al Riccio",
       "fonte": "overture"
+    },
+    {
+      "id": "santamaria_mercato_scoperto",
+      "kind": "deli",
+      "nome": "Alimentari",
+      "titolo": "MERCATO SCOPERTO",
+      "motto": "salumi · formaggi · pane",
+      "icona": "formaggio",
+      "sfondo": "#f6d9e0",
+      "testo": "#6b2140",
+      "lat": 40.141594,
+      "lon": 17.985912,
+      "ispirato_a": "Mercato Coperto Santa Maria Al Bagno",
+      "fonte": "overture"
+    },
+    {
+      "id": "santamaria_lo_sfizietto",
+      "kind": "convenience",
+      "nome": "Market",
+      "titolo": "LO SFIZIETTO",
+      "motto": "alimentari · casa",
+      "icona": "carrello",
+      "sfondo": "#1b2f5b",
+      "testo": "#ffffff",
+      "lat": 40.131756,
+      "lon": 17.997345,
+      "ispirato_a": "Sfizioseria da Ivana",
+      "fonte": "overture"
+    },
+    {
+      "id": "santamaria_oltremonte",
+      "kind": "furniture",
+      "nome": "Arredamento",
+      "titolo": "OLTREMONTE",
+      "motto": "mobili · arredo",
+      "icona": "casa",
+      "sfondo": "#f1ead8",
+      "testo": "#7a1f2b",
+      "lat": 40.140148,
+      "lon": 17.984591,
+      "ispirato_a": "Oltremare",
+      "fonte": "overture"
+    },
+    {
+      "id": "santamaria_strisce",
+      "kind": "convenience",
+      "nome": "Market",
+      "titolo": "STRISCE",
+      "motto": "alimentari · casa",
+      "icona": "carrello",
+      "sfondo": "#f1ead8",
+      "testo": "#7a1f2b",
+      "lat": 40.12944,
+      "lon": 17.995853,
+      "ispirato_a": "Market Stripi",
+      "fonte": "overture"
     }
   ],
   "scartati": [

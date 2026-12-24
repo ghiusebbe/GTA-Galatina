@@ -262,8 +262,8 @@ python3 Tools/correggi_vie.py <id paese>                            # poi, se il
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 
-Bar e locali: OpenStreetMap ne ha pochi fuori dai centri turistici. Per un paese nuovo prendili anche da Overture Maps con
-`Tools/negozi_overture.py` (come si fa: `Docs/Salento/MODELLI.md`, "Bar e locali da Overture Maps") e **riscrivi i nomi a mano**.
+Bar e negozi: OpenStreetMap ne ha pochi fuori dai centri turistici. Per un paese nuovo prendili anche da Overture Maps con
+`Tools/negozi_overture.py` (come si fa: `Docs/Salento/MODELLI.md`, "Bar, locali e negozi da Overture Maps"; `--negozi` per le botteghe) e **riscrivi i nomi a mano**.
 Per aggiungerne a un paese già fatto usa sempre `genera_negozi.py --senza-insegne --fermi`, che lascia dov'è quello che c'è.
 
 `viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta/fondo` (`fondo`: 1 = asfalto anche nel centro storico, 2 = pietra

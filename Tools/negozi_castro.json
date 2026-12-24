@@ -625,9 +625,52 @@
    "lon": 18.423172,
    "ispirato_a": "Lu picciu",
    "fonte": "overture"
+  },
+  {
+   "id": "castro_annetta",
+   "kind": "beauty",
+   "nome": "Estetica",
+   "titolo": "ANNETTA",
+   "motto": "bellezza · benessere",
+   "icona": "goccia",
+   "sfondo": "#0e5a64",
+   "testo": "#e6f6f4",
+   "lat": 40.005253,
+   "lon": 18.424076,
+   "ispirato_a": "Centro estetico Anna Maria",
+   "fonte": "overture"
+  },
+  {
+   "id": "castro_fumo_di_faro",
+   "kind": "tobacco",
+   "nome": "Tabacchi",
+   "titolo": "FUMO DI FARO",
+   "motto": "sali e tabacchi",
+   "icona": "T",
+   "sfondo": "#7a1f2b",
+   "testo": "#f6e7c8",
+   "lat": 40.00201,
+   "lon": 18.42519,
+   "ispirato_a": "IQOS PARTNER - Tabacchi Edicola Valguarnera, Castro di Lecce",
+   "fonte": "overture"
+  },
+  {
+   "id": "castro_a_u",
+   "kind": "supermarket",
+   "nome": "Supermercato",
+   "titolo": "A&U",
+   "motto": "spesa di tutti i giorni",
+   "icona": "carrello",
+   "sfondo": "#7a1f2b",
+   "testo": "#f6e7c8",
+   "lat": 40.003773,
+   "lon": 18.426472,
+   "ispirato_a": "A&O Supermercati",
+   "fonte": "overture"
   }
  ],
  "scartati": [
-  "Mondo MareVivo"
+  "Mondo MareVivo",
+  "Valguarnera Emilio"
  ]
 }
