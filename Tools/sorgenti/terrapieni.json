@@ -91,6 +91,9 @@
     ]
   },
   "otranto": {
+    "curve": true,
+    "curveDalleVie": 30,
+    "_noteCurve": "Valli e colline attorno: curve di livello della Carta Tecnica (Tools/ctr_cache/otranto_curve.json); 30 m dalle vie perché la tangenziale e Via Cannime corrono in trincea o a mezza costa e con 22 si storcevano.",
     "nome": "Otranto vecchia",
     "misurato": true,
     "lungomare": [
