@@ -92,7 +92,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Soleto**: la Guglia di Raimondello.
   - **Otranto**: la Basilica di San Pietro, chiesetta bizantina coi tetti di coppi, il tamburo tondo e le tre absidi.
   - **Corigliano d'Otranto**: la Chiesa Madre di San Nicola, con la torre di guardia diventata campanile, il portale scolpito del 1573 e la scala fra le due aiuole.
-  - **Gallipoli**: la Cattedrale di Sant'Agata; San Francesco d'Assisi sulla Riviera, con la facciata curva, il portico dove si entra a piedi e la cappella a otto lati.
+  - **Gallipoli**: la Cattedrale di Sant'Agata; San Francesco d'Assisi sulla Riviera, con la facciata curva, il portico dove si entra a piedi e la cappella a otto lati; poco più in là, davanti alla spiaggia, Santa Maria della Purità, la chiesa bianca degli scaricatori del porto, coi tre pannelli di maiolica in facciata, la croce di ferro della Passione e il campanile a vela.
   - **Galatone**: il Santuario del Crocifisso, la Chiesa Madre dell'Assunta col suo campanile a tre piani, il Castello con la torre a scarpa, il portale a bugne e il cortile dove si entra a piedi, e tutto il suo centro storico.
   - **Maglie**: il Duomo, con la facciata ondulata e il campanile di 47 m.
   - **Santa Maria al Bagno**: le Quattro Colonne, i bastioni della Torre del Fiume rimasti in piedi dopo il crollo. Dalla scala accanto alla rotonda si sale sulla terrazza e si gira fra le torri.

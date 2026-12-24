@@ -93,14 +93,14 @@ def cantonale(mat, w, z0, z1, seme, s, d=0.0, corso=0.36):
         box(mat, *sorted((s * w, s * (w - ln))), a + 0.008, b - 0.008, d - 0.03, d + 0.014)
 
 
-def salva(nome, t):
+def salva(nome, t, prefisso="casarano_ca_"):
     """scrive la texture del materiale in Modelli/textures."""
     n = t.shape[0]
     if nome in bpy.data.images:
         bpy.data.images.remove(bpy.data.images[nome])
     img = bpy.data.images.new(nome, n, n)
     img.pixels[:] = np.concatenate([np.clip(t, 0, 1), np.ones((n, n, 1))], axis=2).astype(np.float32).ravel()
-    img.filepath_raw = os.path.join(kit.HERE, "textures", "casarano_ca_" + nome.split("_", 1)[1] + ".png")
+    img.filepath_raw = os.path.join(kit.HERE, "textures", prefisso + nome.split("_", 1)[1] + ".png")
     img.file_format = "PNG"
     img.save()
     return img
@@ -115,7 +115,7 @@ def nuvole(rng, n, celle):
     return t
 
 
-def tufo(nome, corsi, lungo, var, buchi, giunto, seme, n=256):
+def tufo(nome, corsi, lungo, var, buchi, giunto, seme, n=256, prefisso="casarano_ca_"):
     """muro di conci veri: corsi di altezza diversa, conci lunghi a caso, pietra bucherellata dal tempo. lungo = in quadretti, buchi = quanti."""
     rng = np.random.default_rng(seme)
     y, x = np.mgrid[0:n, 0:n]
@@ -140,7 +140,7 @@ def tufo(nome, corsi, lungo, var, buchi, giunto, seme, n=256):
     c = np.array(kit.COLORS[nome]) * t[..., None]
     c[..., 0] += caldo
     c[..., 2] -= caldo
-    return salva(nome, c)
+    return salva(nome, c, prefisso)
 
 
 def pietrame(nome, celle, seme, n=256):
