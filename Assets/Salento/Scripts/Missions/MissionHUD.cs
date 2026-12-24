@@ -522,14 +522,7 @@ namespace Salento.Missions
                 if (!m_icone.TryGetValue(me.Weapon, out var icona))
                     m_icone[me.Weapon] = icona = Resources.Load<Texture2D>("Salento/Hud/arma_" + me.Weapon);
                 var ri = new Rect(x0 - lato - 10f * u, 10f * u, lato, lato);
-                if (icona != null)
-                {
-                    // le armi lunghe stanno di sbieco, come sulle icone di GTA
-                    var m = GUI.matrix;
-                    if (me.Weapon != 0 && me.Weapon != 346) GUIUtility.RotateAroundPivot(-28f, ri.center);
-                    GUI.DrawTexture(ri, icona, ScaleMode.ScaleToFit, true);
-                    GUI.matrix = m;
-                }
+                if (icona != null) GUI.DrawTexture(ri, icona, ScaleMode.ScaleToFit, true);   // le armi lunghe sono già di sbieco nell'immagine
                 if (Time.time < m_armaFino)
                     Contorno(new Rect(ri.x - 60f * u, ri.yMax - 4f * u, lato + 120f * u, 20f * u), Weapons.Get(me.Weapon).name, 17f * u,
                         Color.white, TextAnchor.MiddleCenter);
