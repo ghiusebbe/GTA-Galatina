@@ -526,7 +526,7 @@ namespace Salento.Missions
             {
                 if (!Menu.Voce(i, m_mete[i].dove.town, null, m_mete[i].prezzo, Hud.Tufo)) continue;
                 if (!save.TrySpend(Prezzo(m_mete[i].km))) { SetStatus("Non hai abbastanza soldi per il biglietto!"); continue; }
-                StartCoroutine(Viaggia(qui, m_mete[i].dove));
+                Viaggia(qui, m_mete[i].dove);
                 ClosePanel();
                 return;
             }
@@ -554,7 +554,7 @@ namespace Salento.Missions
             Menu.Dato(new Rect(x, y + 162f * u, larga, 54f * u), "Biglietto", prezzo, Hud.Tufo);
         }
 
-        /// <summary>Lo schermo nero col paese dove si va, durante il viaggio.</summary>
+        /// <summary>Lo schermo nero con le due scritte: il paese dove si va, o quanto tempo è passato.</summary>
         void Viaggio()
         {
             float u = Hud.U, W = Screen.width, H = Screen.height, cap = 96f * u;

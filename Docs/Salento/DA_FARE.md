@@ -161,7 +161,15 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Inseguiti in auto: ambra quando colpiscono la carrozzeria, rosso quando colpiscono Uccio.
     - [ ] Pugni, investimento, esplosione vicina, caduta (solo i bordi, senza arco), avieri che sparano al jet.
     - [ ] Quanto è forte il rosso ai bordi, di giorno e di notte.
-  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, telefonino.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere.
+  - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
+    - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
+    - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.
+    - [ ] Gino: la Pandora arriva in un posto libero sulla strada, dentro Gallipoli e Otranto vecchie e in campagna.
+    - [ ] Taxi: si arriva in un posto buono, l'ora va avanti, la schermata nera non resta.
+    - [ ] Don Mimmo ripara l'auto lasciata ammaccata, senza spostarla.
+    - [ ] Una telefonata di missione (*Cavallo de ritornu*, *Pasticciotti e bionde*): squilla, spunta la faccia giusta e va via quando finisce.
+    - [ ] Suoneria su vibra e su silenzioso.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
@@ -201,6 +209,15 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Fanuri e Acca Muta (Torre Colimena): il muro lì è alto meno di 3 m, l'insegna può sporgere sopra il tetto;
     - la rete della porta del Gran Caffè dello Sport (Gallipoli) e i capelli di Coiffeuse Manuela (Corsano): sono fili sottili, da lontano possono tremolare;
     - le lettere sole sul muro: Capolinea (Leuca), Fabio Er (Melpignano), Molo (Lecce), Niente Pesca (Porto Cesareo).
+  - Quarto giro, stesso giorno: altre 67, in tutti i paesi tranne Galatina. **Non provate in gioco.** Da guardare:
+    - Oceano Vivo (Castro), U Purpitiellu (Torre San Giovanni) e Summer Light (Torre Colimena): il muro lì è basso, l'insegna può arrivare al tetto;
+    - gli aculei de La Ricciara (San Cataldo), i denti di Glem (Copertino) e i raggi della bicicletta di Doppio Zero (Lecce): sono fili sottili, da lontano possono tremolare;
+    - quelle senza fondo, sul colore di quella casa: Nicolino (Galatone), Aqua (Otranto), Tu Mancia (San Foca), La Gorgone (Leuca).
+  - Quinto giro, stesso giorno: le catene. 49 disegni per 125 negozi: adesso ogni marchio con più di una sede ha la sua insegna, uguale dappertutto. **Non provate in gioco.** Da guardare:
+    - la stessa insegna in due paesi (Conat City a Lecce e Nardò, Vodafon a Tricase e Otranto): che sia uguale e che ci stia tutte e due le volte;
+    - Yamamai (Otranto), Fusci Fusci (Lecce) e Ultima Edicola (Torre San Giovanni): il muro lì è basso;
+    - la ragnatela di Fasdweb, le corde della racchetta di Tezenys e le stecche de Il Rinascimento: sono fili sottili, da lontano possono tremolare;
+    - i 22 negozi che hanno cambiato nome per averne uno solo in tutta la catena (Primigi Bottega → Plimigi, United Colors of Benettone → Benettone, Bojo Panino → Buio Burger...).
   - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
@@ -464,6 +481,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [x] **Noha, Torre dell'orologio e Casiceddhre**: due modelli (`noha_orologio`, `noha_casiceddhre`); da provare in gioco. Da guardare: la torre sta sul filo di Piazza San Michele e le case accanto non le entrano dentro; in Via Castello le tre casette si vedono dalla strada sopra il muro; dove la casa bassa è stata divisa non resta un buco. Servono foto del pianterreno della torre dopo il restauro e delle casette viste dal terrazzo
 - [x] **Casarano, Santa Maria della Croce (Casaranello)**: modello `casarano_casaranello`; da provare in gioco. Da guardare: la facciata sta sul sagrato e non sulla strada, il fianco nord è sul filo del marciapiede, dietro non restano pezzi della vecchia sagoma. Servono foto del lato sud e del campaniletto a vela visto dal giardino
 - [x] **Casarano, Chiesa di Maria Santissima Annunziata**: modello nuovo (`casarano_annunziata`); da provare in gioco. Da guardare: si salgono gli otto gradini fino alla porta passando fra i paracarri; via Bonifacio IX passa in auto fra la scalinata e la casa di fronte (due punti spostati di circa tre metri); a sinistra il vicolo Chiesa è stretto ma ci si passa a piedi; dietro non restano pezzi della vecchia sagoma
+- [x] **Casarano, Castello Pio**: modello nuovo (`casarano_castello_pio`); da provare in gioco. Da guardare: dal cancello si sale il piazzale, che è un dosso leggero, e poi la scala fino alla loggia; si sale anche dalla rampa verde; in auto si passa sotto i due corpi di fianco e si arriva al cortile dietro; sulla strada non restano due muri, quello liscio della mappa e quello merlato. Servono foto del fianco a levante
 - [x] **Torre di San Foca**: modello suo (`sanfoca_torre`), sul porto; da provare in gioco. Da guardare: dalla strada si sale a piedi sulla piazzola fino alla porta (chiusa) e si gira attorno alla torre; dal 24/12/2026 la terrazza è alla quota vera, col muro verso il porto: controllare che i muretti del modello e quelli della terrazza non si taglino male; siepi e agavi stanno a terra e non dentro la pietra
 - [x] **Chiesa Madre di Galatone**: modello suo (`galatone_chiesa_madre`), in Largo Chiesa; da provare in gioco. Da guardare: le auto passano davanti ai gradini senza incastrarsi (la via è stretta anche nella realtà), a piedi si sale fino alla porta (chiusa), la casa attaccata al fianco destro non spunta dal muro
 - [x] **Castello di Galatone**: modello suo (`galatone_castello`), in Piazza Santissimo Crocifisso; da provare in gioco

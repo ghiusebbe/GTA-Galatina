@@ -6,7 +6,7 @@ Uso:  python3 Tools/insegne_installa.py <cartella> [id...]
 
 Per ogni PNG della cartella: lo copia in Tools/grafiche_ia/insegne/ (così genera_negozi.py lo tiene al posto del pannello semplice) e in
 Assets/Salento/Resources/Salento/Insegne/, col suo .meta. Quelle a bandiera scendono a 400 px al metro, la misura che legge il gioco.
-Se arriva <id>_bandiera.png e c'era <id>.png, la vecchia viene tolta. Le catene (CATENE in insegne_elenco.py: stesso nome e stesso mestiere in più paesi) hanno un'insegna sola, copiata in tutti i loro negozi.
+Se arriva <id>_bandiera.png e c'era <id>.png, la vecchia viene tolta. Le catene (Tools/sorgenti/insegne/catene.json) hanno un'insegna sola, copiata in tutte le loro sedi.
 Alla fine riscrive l'elenco di quelle fatte (Tools/insegne_elenco.py). Non sostituisce quelle già presenti in Tools/grafiche_ia/insegne, a meno di scriverne l'id: possono essere fatte a mano.
 Serve: pip install pillow
 """
@@ -41,15 +41,14 @@ def fai_meta(nome):
 def catene():
     """L'insegna di una catena in tutti i suoi negozi: quella disegnata è la sorgente, le altre sono copie."""
     _, elenco, _ = insegne_elenco.carica()
-    negozi = [n for v in elenco.values() for n in v if n["scheda"].get("titolo") in insegne_elenco.CATENE]
-    tipo = lambda n: (n["scheda"]["titolo"], n["scheda"]["nome"])
-    vere = {tipo(n): n["file"] for n in negozi if n["file"] and not n["file"].endswith("_bandiera") and os.path.exists(os.path.join(SORGENTI, n["file"] + ".png"))}
-    for n in negozi:
-        vera = vere.get(tipo(n))
-        if vera and vera != n["id"] and (not n["file"] or n["file"] == n["id"]):
-            shutil.copyfile(os.path.join(GIOCO, vera + ".png"), os.path.join(GIOCO, n["id"] + ".png"))
-            fai_meta(n["id"])
-            print("catena", n["id"], "come", vera)
+    mia = lambda n: n["file"] and os.path.exists(os.path.join(SORGENTI, n["file"] + ".png"))
+    for v in insegne_elenco.sedi(elenco).values():
+        vere = [n["file"] for _, n in v if mia(n) and not n["file"].endswith("_bandiera")]
+        for _, n in v:
+            if vere and not mia(n):
+                shutil.copyfile(os.path.join(GIOCO, vere[0] + ".png"), os.path.join(GIOCO, n["id"] + ".png"))
+                fai_meta(n["id"])
+                print("catena", n["id"], "come", vere[0])
 
 
 def main(cartella, *quali):

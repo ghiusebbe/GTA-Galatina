@@ -35,6 +35,16 @@ namespace Salento.Missions
             return null;
         }
 
+        /// <summary>È fra quelli che recitano nella missione in corso? 'lui' è null se non è (ancora) in giro.</summary>
+        public bool NelCast(string nome, out Ped lui)
+        {
+            lui = null;
+            if (ActiveMission == null || ActiveMission.cast == null || !ActiveMission.cast.Exists(c => c.name == nome)) return false;
+            lui = SpeakerPed(nome);
+            if (lui != null && lui.IsDead) lui = null;
+            return true;
+        }
+
         int m_stepIndex;
         readonly List<Ped> m_passeggeri = new List<Ped>();
 
@@ -207,7 +217,7 @@ namespace Salento.Missions
                 {
                     // prima telefonata della scena: squilla, Uccio (se è fermo a piedi) si porta il telefono all'orecchio
                     squillato = true;
-                    SalentoAudio.PlayUi("squillo");
+                    onSquillo(line.speaker);     // suoneria e telefono sullo schermo: MissionHUD.Telefono.cs
                     if (player != null && !player.IsInVehicle && !cine) { player.Gesto("Telefono"); telefonoInMano = true; }
                     float fine = Time.time + 1.3f;
                     while (Time.time < fine) { if (CheckFail()) { EndScene(cam, fov); yield break; } yield return null; }

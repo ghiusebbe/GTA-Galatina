@@ -3,7 +3,7 @@
   "uso": "blender -b --python Tools/genera_folla_rocketbox.py -- --rocketbox <cartella_Microsoft-Rocketbox> --ual Assets/Salento/Resources/Salento/Personaggi/uccio.fbx [--solo id1,id2] [--viso: testa *_facial, bocca ed espressioni animate]",
   "personaggi": [
     {"id": "zio_cosimo", "testa": "Adults/Male_Adult_14", "corpo": "Professions/Business_Male_06", "texSize": 1024, "note": "Zio Cosimo, pasticciere in camicia bianca"},
-    {"id": "nonna_tetta", "testa": "Adults/Female_Adult_14", "corpo": "Adults/Female_Adult_14", "texSize": 1024, "note": "Nonna Tetta, anziana di Galatina"},
+    {"id": "nonna_tetta", "testa": "Adults/Female_Adult_14", "corpo": "Adults/Female_Adult_14", "texSize": 1024, "trucco": true, "note": "Nonna Tetta, anziana di Galatina: capelli bianchi e rughe (Tools/personaggi_trucco.py)"},
     {"id": "ninetta", "testa": "Adults/Female_Adult_08", "corpo": "Adults/Female_Adult_08", "texSize": 1024, "note": "Ninetta, giornalista di Radio Grecia"},
     {"id": "don_toto", "testa": "Professions/Business_Male_07", "corpo": "Adults/Male_Adult_14", "texSize": 1024, "trucco": true, "note": "Don Totò, contadino dell'Arneo: baffi bianchi, gilet e cappello di paglia (Tools/personaggi_trucco.py)"},
     {"id": "mamma_nzina", "testa": "Professions/Business_Female_03", "corpo": "Professions/Chef_Female_01", "texSize": 1024, "trucco": true, "note": "Mamma Nzina dietro il bancone del Bar Sport: capelli brizzolati, camicetta e grembiule (Tools/personaggi_trucco.py)"},

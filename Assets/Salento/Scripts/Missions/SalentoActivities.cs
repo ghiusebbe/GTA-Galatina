@@ -478,7 +478,7 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ treno
 
-        string m_viaggio, m_partenza;      // dove si va, sullo schermo nero durante il viaggio; null = non si viaggia
+        string m_viaggio, m_partenza;      // le due scritte sullo schermo nero (dove si va, da dove); null = non c'è
         float m_nero;
 
         static float Km(ActivitySpot a, ActivitySpot b)
@@ -495,35 +495,45 @@ namespace Salento.Missions
         /// <summary>Con le fermate, la littorina fa una quarantina di chilometri all'ora.</summary>
         static int Minuti(float km) => 5 + Mathf.RoundToInt(km * 1.5f);
 
-        System.Collections.IEnumerator Viaggia(ActivitySpot da, ActivitySpot a)
+        void Viaggia(ActivitySpot da, ActivitySpot a) => StartCoroutine(Nero("Da " + da.town + " a", a.town, Minuti(Km(da, a)), () =>
         {
-            float km = Km(da, a);
-            m_partenza = "Da " + da.town + " a";
-            m_viaggio = a.town;
+            SalentoWorld.Instance.TryGetPoi(a.poi, out _, out var rot);
+            Sposta(Rilievo.A(a.worldPos), rot);
+        }, a.worldPos));
+
+        /// <summary>Lo schermo diventa nero, il tempo passa, e si torna a giocare: il treno, il taxi, un'auto riparata per strada.</summary>
+        /// <param name="carica">Il paese da costruire mentre non si vede niente.</param>
+        System.Collections.IEnumerator Nero(string sopra, string titolo, int minuti, Action nelBuio, Vector3? carica = null)
+        {
+            m_partenza = sopra;
+            m_viaggio = titolo;
             SalentoAudio.PlayUi("ui_ok");
             for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 2f) yield return null;
             m_nero = 1f;
             yield return null;      // lo schermo nero si vede prima che il gioco si fermi a costruire il paese
-            var world = SalentoWorld.Instance;
-            var ped = Ped.Instance;
-            world.LoadTownsAround(a.worldPos, 50f);
+            if (carica.HasValue) SalentoWorld.Instance.LoadTownsAround(carica.Value, 50f);
             yield return new WaitForSecondsRealtime(1.2f);
-            if (ped != null && !ped.IsDead)
+            if (Ped.Instance != null && !Ped.Instance.IsDead)
             {
-                var cc = ped.GetComponent<CharacterController>();
-                if (cc != null) cc.enabled = false;
-                world.TryGetPoi(a.poi, out _, out var rot);
-                ped.transform.SetPositionAndRotation(Rilievo.A(a.worldPos) + Vector3.up * 0.4f, rot);
-                if (cc != null) cc.enabled = true;
-                Physics.SyncTransforms();
+                nelBuio();
                 if (SalentoAtmosphere.Instance != null)
                 {
-                    int ora = Mathf.RoundToInt(SalentoAtmosphere.Instance.Hours * 60f) + Minuti(km);
+                    int ora = Mathf.RoundToInt(SalentoAtmosphere.Instance.Hours * 60f) + minuti;
                     SalentoGame.SetHour(ora / 60 % 24, ora % 60);
                 }
             }
             for (; m_nero > 0f; m_nero -= Time.unscaledDeltaTime * 2f) yield return null;
             m_viaggio = null;
+        }
+
+        static void Sposta(Vector3 p, Quaternion verso)
+        {
+            var ped = Ped.Instance;
+            var cc = ped.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            ped.transform.SetPositionAndRotation(p + Vector3.up * 0.4f, verso);
+            if (cc != null) cc.enabled = true;
+            Physics.SyncTransforms();
         }
 
         // ------------------------------------------------------------------ logica Sala Slot & Virtualini
