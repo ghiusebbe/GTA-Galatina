@@ -63,6 +63,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`) e confronto in scala con gli altri
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
+  negozi_overture.py    bar, locali e negozi veri che OpenStreetMap non ha, da Overture Maps
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
   genera_pubblicita.py  disegna i cartelloni da pubblicita.json
   costa_osm.py          costa della terraferma da OpenStreetMap (natural=coastline) per world.json

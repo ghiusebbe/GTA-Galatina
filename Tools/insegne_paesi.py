@@ -1,5 +1,5 @@
 """Le insegne dei locali più in vista negli altri paesi (quelli vicini ai punti delle missioni), una funzione per insegna.
-Le altre 1.600 le compone il gioco da sole: pannello colorato, nome e icona. Se qui c'è un'immagine, vince lei.
+Le altre 2.600 le compone il gioco da sole: pannello colorato, nome e icona. Se qui c'è un'immagine, vince lei.
 
 Uso:  blender -b -t 1 --python Tools/insegne_paesi.py -- <cartella> [--prova] [id...]
       python3 Tools/insegne_installa.py <cartella>
