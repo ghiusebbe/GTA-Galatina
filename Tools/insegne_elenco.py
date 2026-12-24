@@ -107,23 +107,30 @@ def carica():
 
 def tavola(paesi, elenco):
     from PIL import Image, ImageDraw, ImageFont
-    col, cw, ch, titolo = 5, 300, 104, 46
+    col, cw, ch, titolo = 6, 300, 104, 46
     font = ImageFont.truetype(os.path.join(QUI, "caratteri", "Poppins-Medium.ttf"), 24)
     gruppi = [(paesi[t]["name"], [n for n in v if n["file"] and not catena(n)]) for t, v in elenco.items()]
     gruppi = sorted(((a, b) for a, b in gruppi if b), key=lambda g: g[0])
     una = {n["scheda"]["titolo"]: n for v in elenco.values() for n in v if n["file"] and catena(n)}
     gruppi.append(("Catene, uguali in tutti i loro negozi", list(una.values())))
-    alta = sum(titolo + -(-len(b) // col) * ch for _, b in gruppi) + 16
-    im = Image.new("RGB", (col * cw + 20, alta), (190, 178, 152))
-    d, y = ImageDraw.Draw(im), 6
+    file, pieno = [], col      # i paesi con poche insegne stanno fianco a fianco sulla stessa fila
     for nome, fatte in gruppi:
-        d.text((18, y + 6), f"{nome} · {len(fatte)}", font=font, fill=(60, 36, 20))
-        y += titolo
-        for i, n in enumerate(sorted(fatte, key=lambda n: (n["file"].endswith("_bandiera"), n["nome"]))):
-            g = Image.open(os.path.join(RES, "Insegne", n["file"] + ".png")).convert("RGBA")
-            g.thumbnail((cw - 14, ch - 10), Image.LANCZOS)
-            im.paste(g, (10 + i % col * cw + (cw - g.width) // 2, y + i // col * ch + (ch - g.height) // 2), g)
-        y += -(-len(fatte) // col) * ch
+        if pieno + len(fatte) > col:
+            file.append([])
+            pieno = 0
+        file[-1].append((pieno, nome, sorted(fatte, key=lambda n: (n["file"].endswith("_bandiera"), n["nome"]))))
+        pieno += len(fatte)
+    righe = [-(-max(len(f) for _, _, f in fila) // col) for fila in file]
+    im = Image.new("RGB", (col * cw + 20, sum(titolo + r * ch for r in righe) + 16), (190, 178, 152))
+    d, y = ImageDraw.Draw(im), 6
+    for fila, r in zip(file, righe):
+        for x0, nome, fatte in fila:
+            d.text((18 + x0 * cw, y + 6), f"{nome} · {len(fatte)}", font=font, fill=(60, 36, 20))
+            for i, n in enumerate(fatte):
+                g = Image.open(os.path.join(RES, "Insegne", n["file"] + ".png")).convert("RGBA")
+                g.thumbnail((cw - 14, ch - 10), Image.LANCZOS)
+                im.paste(g, (10 + (x0 + i % col) * cw + (cw - g.width) // 2, y + titolo + i // col * ch + (ch - g.height) // 2), g)
+        y += titolo + r * ch
     im.save(TAVOLA, quality=84)
 
 

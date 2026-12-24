@@ -1042,8 +1042,8 @@ def f():
     x, y = -.92, .04
     for i in range(8):                                                            # una margherita a cui manca un petalo: è già per terra
         if i != 7:
-            pezzo(gira([[(.165 + .115 * math.cos(math.radians(a)), .062 * math.sin(math.radians(a))) for a in range(0, 360, 12)]], 45 * i + 10), rosa, z, x=x, y=y)
-    pezzo(disco(x, y, .070), vernice(tinta("#f2b92a"), .03), z + .002)
+            pezzo(gira([[(.165 + .115 * math.cos(math.radians(a)), .062 * math.sin(math.radians(a))) for a in range(0, 360, 12)]], 45 * i + 10), rosa, z + .0009 * i, x=x, y=y)
+    pezzo(disco(x, y, .070), vernice(tinta("#f2b92a"), .03), z + .009)
     pezzo(gira([[(.110 * math.cos(math.radians(a)), .058 * math.sin(math.radians(a))) for a in range(0, 360, 12)]], -18), rosa, z, x=-.48, y=-.285)
     testo("Petalo", PACIFICO, .38, .06, z, 1.25, rosa, "rilievo", .42)
     sotto("fiori · piante", .38, -.27, z, .85, verde, alt=.092)
