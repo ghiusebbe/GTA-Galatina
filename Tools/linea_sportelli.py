@@ -303,7 +303,8 @@ def prova(cartella, mid, gradi=64):
                 if any(c.name.startswith("Verso_Su") for c in o.children):       # si alza: la coda dello sportello va in su
                     giro = Matrix.Rotation(math.radians(gradi), 4, "X")
                 else:
-                    giro = Matrix.Rotation(math.radians(-gradi if o.name == "Porta0" else gradi), 4, "Z")
+                    dietro = any(c.name.startswith("Verso_Dietro") for c in o.children)      # controvento: gira al contrario
+                    giro = Matrix.Rotation(math.radians(-gradi if (o.name == "Porta0") != dietro else gradi), 4, "Z")
                 perno = Matrix.Translation(m.translation)
                 o.matrix_world = perno @ giro @ perno.inverted() @ m
         cam.location, cam.data.lens = da, lente

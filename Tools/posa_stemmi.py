@@ -37,7 +37,7 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 # 408: lo stemma al centro del cofano appena sopra il bordo, la scritta sul portellone sopra i fanali, come nel disegno.
 # 412: lo stemma al centro del gradino sotto il parabrezza, come quella vera.
 # 482: lo stemma al centro della mascherina, la scritta sulla porta dietro di destra all'altezza della maniglia, come nel disegno.
-QUOTE = {"482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76},
+QUOTE = {"499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76},
          "507": {"ant": 0.415}, "585": {"ant": 0.45}, "580": {"ant": 0.184, "post": 0.625}, "467": {"ant": 0.361}}
 
 
@@ -135,6 +135,8 @@ def misura(path, targhe):
         hit = next((h for h in vicini if h and abs(h[1].dot(up)) < 0.35 and h[0].dot(fwd) > fuori - 0.012), hit)
     if hit:
         out["ant"] = coord(*hit)
+        if "lato" in QUOTE.get(n, {}):       # stemma piu' piccolo (o piu' grande) di quello solito del tipo di mezzo
+            out["ant"]["lato"] = QUOTE[n]["lato"]
     # dietro: sopra il paraurti posteriore, spostata verso il lato di Ruota1
     hz = bbox(ob["ParaurtiPost"])[1].z + 0.12 if "ParaurtiPost" in ob else c.z + 0.35
     meta_l = abs((w[1] - w[0]).dot(lat)) / 2

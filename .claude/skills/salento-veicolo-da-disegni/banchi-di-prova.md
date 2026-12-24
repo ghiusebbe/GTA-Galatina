@@ -322,3 +322,19 @@ Cosa ha insegnato:
   vanno legate all'angolo quota per quota: con la y fissa si scavalcano, e se la maglia si incrocia `kit.passaruota` restituisce il vuoto;
 - **filo della porta**: dove la fiancata è molto curva il convertitore toglie i tratti più lunghi di 3 cm (li prende per schegge). Passo 0.026;
 - **fari appoggiati su uno spigolo tondo**: servono 5 anelli e 15 mm di spessore, sennò la vernice buca il vetro.
+
+## 20. OMM Gattino: un camion senza disegno, da cinque foto e un dépliant (dicembre 2026)
+
+Modello `499`, la prima serie degli anni '50 a passo corto. Nessun disegno a più viste abbastanza grande: cabina da cinque foto (1400 x 1050) dello stesso
+esemplare, cassone e telaio dal dépliant quotato (281 px/m, fianco e pianta). Errore medio 0,9-2,8 pixel per foto; fuori dai conti, tetto (2,07 m) e cabina
+tornano col dépliant. Misure: 4,89 x 2,00 (2,12 con gli specchi) x 2,07 m, passo 2,60. Triangoli: 20.600 nella zip, 25.400 nell'FBX, circa 2.300 da lontano.
+
+Cosa ha insegnato:
+- **la simmetria vale il doppio delle foto**: lo stesso faro a destra e a sinistra sono due punti noti. Con `Tools/foto_simmetria.py` bastano 20 pezzi e la
+  posizione di ogni linea esce in metri, senza ruote perfettamente di fianco e senza conoscere la macchina fotografica;
+- **il render va sopra le foto** dalla stessa posizione (`camere <json> <camere.json>`): ha scoperto il tetto 4-6 cm basso e gli specchi 9 cm avanti, che nelle
+  viste dritte sembravano giusti;
+- **un allestimento diverso non disturba** (qui era una cisterna), se la parte che manca si prende da un'altra fonte quotata;
+- **gomme**: il dépliant le disegna cariche d'aria (0,43), le foto dicono 0,405. Vale la foto, e si abbassa tutto il mezzo;
+- **cabina senza cofano**: la paratia e il taglio degli sportelli erano pensati per le auto. Opzioni nuove `"verso": "dietro"`, `"paratia"` e `"schegge"`
+  (`salento-modelli-3d/sportelli.md`). La paratia che bucava il muso si vedeva solo nel render EEVEE dell'FBX accanto alla 406: quel controllo non si salta.

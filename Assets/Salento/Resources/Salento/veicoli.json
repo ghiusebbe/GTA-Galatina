@@ -12,6 +12,7 @@
     { "id": "trattore",    "tipo": "trattore", "size": [1.80, 2.40, 3.40], "seat": [0.0,   0.90, -0.50],"mass": 2500, "torque": 4200,  "maxSpeed": 14, "steer": 30, "wheelRadius": 0.60, "fwdGrip": 2.00, "sideGrip": 1.80, "showsDriver": true  },
     { "id": "furgone",     "tipo": "furgone",  "size": [2.00, 2.40, 5.00], "seat": [-0.45, 0.50, 1.40], "mass": 2100, "torque": 3400,  "maxSpeed": 36, "steer": 30, "wheelRadius": 0.36, "fwdGrip": 1.55, "sideGrip": 1.75, "showsDriver": false },
     { "id": "camion",      "tipo": "camion",   "size": [2.40, 3.00, 7.00], "seat": [-0.55, 1.00, 2.40], "mass": 5600, "torque": 7200,  "maxSpeed": 28, "steer": 28, "wheelRadius": 0.50, "fwdGrip": 1.60, "sideGrip": 1.70, "showsDriver": false },
+    { "id": "camioncino",  "tipo": "camion",   "size": [2.00, 2.10, 4.90], "seat": [-0.40, 0.95, 1.20], "mass": 3200, "torque": 4100,  "maxSpeed": 22, "steer": 30, "wheelRadius": 0.40, "fwdGrip": 1.50, "sideGrip": 1.70, "showsDriver": false },
     { "id": "bus",         "tipo": "bus",      "size": [2.50, 3.10, 11.0], "seat": [-0.70, 0.90, 4.60], "mass": 8200, "torque": 10200, "maxSpeed": 28, "steer": 26, "wheelRadius": 0.50, "fwdGrip": 1.65, "sideGrip": 1.80, "showsDriver": false }
   ],
   "veicoli": [
@@ -34,7 +35,7 @@
     { "model": 482, "marca": "Fiet",        "modello": "Scudetto",         "ispirato_a": "Fiat Scudo",               "peso": 3,  "tipo": "furgone", "classe": "furgone" },
     { "model": 440, "marca": "Iveko",       "modello": "Weekly",           "ispirato_a": "Iveco Daily",              "peso": 2,  "tipo": "furgone", "classe": "furgone", "targa": "bianca" },
     { "model": 498, "marca": "Iveko",       "modello": "Mensile",          "ispirato_a": "Iveco Daily (furgone)",    "peso": 1,  "tipo": "furgone", "classe": "furgone" },
-    { "model": 499, "marca": "OMM",         "modello": "Gattino",          "ispirato_a": "OM Leoncino",              "peso": 1,  "tipo": "furgone", "classe": "furgone", "targa": "nera" },
+    { "model": 499, "marca": "OMM",         "modello": "Gattino",          "ispirato_a": "OM Leoncino",              "peso": 1,  "tipo": "camion", "classe": "camioncino", "targa": "nera" },
     { "model": 588, "marca": "Citrona",     "modello": "Acca Pasticceria", "ispirato_a": "Citroën Type H (furgone del pane)", "peso": 1, "tipo": "furgone", "classe": "furgone", "targa": "nera" },
     { "model": 455, "marca": "Fiet",        "modello": "682 Ribaltabile",  "ispirato_a": "Fiat 682",                 "peso": 0,  "tipo": "camion", "classe": "camion", "targa": "nera" },
     { "model": 422, "marca": "Mitsubushi",  "modello": "L201",             "ispirato_a": "Mitsubishi L200",          "peso": 3,  "classe": "berlina", "maxSpeed": 37.5, "targa": "bianca" },

@@ -578,7 +578,7 @@ class Sportello:
             p.facce, p.isola = resta, isole
             self.scocca_pelle += [(*f[:3], f[3] + base, *f[4:]) for f, k in zip(resta, isole)
                                   if (nome, k) not in self.accessori]
-        self.mie = mie = [f for f in mie if not self._scheggia(f)]
+        self.mie = mie = [f for f in mie if self.dati.get("schegge") == "tieni" or not self._scheggia(f)]
         if not mie:
             raise RuntimeError(f"{self.voce['id']}: nessuna faccia per lo sportello {self.i}")
 
@@ -959,14 +959,19 @@ class Sportello:
                  if self.z0 + 0.15 * (zc - self.z0) < p[1] < zc and p[0] < self.y0 + 0.35 * (self.y1 - self.y0)]
         y = self.dati.get("cerniera_y") or float(np.median([q[0] for q in mezzo])) + 0.02
         x = float(np.median([q[1] for q in mezzo if q[0] < y + 0.03] or [q[1] for q in mezzo])) - 0.02
+        if self.dati.get("verso") == "dietro":               # controvento: la cerniera sta sul bordo dietro
+            mezzo = [(p[0], x) for p, x in zip(self.G, self.xd)
+                     if self.z0 + 0.15 * (zc - self.z0) < p[1] < zc and p[0] > self.y1 - 0.35 * (self.y1 - self.y0)]
+            y = float(np.median([q[0] for q in mezzo])) - 0.02
+            x = float(np.median([q[1] for q in mezzo])) - 0.02
         perno = Vector((self.lato * x, y, (self.z0 + zc) / 2))
         me.transform(Matrix.Translation(-perno))
         porta.location = perno
         self.finali.append(porta)
         if self.vetro_facce:
             self._lastra(porta, perno)
-        if self.dati.get("verso") == "su":                   # segno per CarParts: lo sportello si alza invece di girare
-            segno = bpy.data.objects.new(f"Verso_Su{self.i}", None)
+        if self.dati.get("verso") in ("su", "dietro"):       # segno per CarParts: lo sportello si alza, o gira controvento
+            segno = bpy.data.objects.new(f"Verso_{self.dati['verso'].capitalize()}{self.i}", None)
             bpy.context.scene.collection.objects.link(segno)
             segno.parent = porta
         bpy.context.view_layer.update()
@@ -1042,7 +1047,7 @@ def _abitacolo(finali, pezzi, porte, materiale):
                 resta.append(g)
                 isole.append(k)
         pz.facce, pz.isola = resta, isole
-    y_av, z_giu = p0.y0 - 0.12, p0.z0
+    y_av, z_giu = p0.dati.get("paratia", p0.y0 - 0.12), p0.z0      # "paratia": cabina senza cofano, davanti alla porta c'è subito il muso
     prima = len(pz.facce)
     acc = {k for p in porte for k in p.accessori}
     for nome, p in pezzi.items():
@@ -1095,7 +1100,7 @@ def _abitacolo(finali, pezzi, porte, materiale):
         quadro([(-larga, p0.y0 - 0.12, z_pav), (larga, p0.y0 - 0.12, z_pav), (larga, y_fine, z_pav), (-larga, y_fine, z_pav)], (0, 0, 1))
     zs = np.linspace(z_pav + 0.05, zc, 6)
     ym = (p0.y0 + p0.y1) / 2
-    for y, d in ((p0.y0 - 0.10, -1), (y_fine - 0.01, 1)):
+    for y, d in ((y_av + 0.02, -1), (y_fine - 0.01, 1)):
         if buchi([(x, ym, z) for x in np.linspace(-larga * 0.8, larga * 0.8, 6) for z in zs], (0, d, 0), abs(y - ym) + 0.25) > 0.08:
             xq = larga if d > 0 else min(p.riga(z) for p in porte for z in (z_giu + 0.05, zc)) - 0.03
             pelle = [p0.pelle_x(p0.skin, y, z)[0] for z in np.linspace(z_pav - 0.03, zc, 7)]
