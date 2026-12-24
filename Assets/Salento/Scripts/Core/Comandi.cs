@@ -142,6 +142,8 @@ namespace Salento.Core
                     case KeyCode.Mouse1: return "Click dx";
                     case KeyCode.Space: return "Spazio";
                     case KeyCode.LeftShift: return "Shift";
+                    case KeyCode.Return: return "Invio";
+                    case KeyCode.Escape: return "Esc";
                     default: return tasto.ToString();
                 }
             bool ps = PlayStation;

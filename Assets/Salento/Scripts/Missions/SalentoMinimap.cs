@@ -309,10 +309,10 @@ namespace Salento.Missions
             foreach (var t in world.Data.towns)
             {
                 if (t.frazioni == null || t.frazioni.Count == 0)
-                    m_nomi.Add(new NomePaese { testo = t.name.ToUpperInvariant(), centro = world.GetTownCenter(t.id), raggio = t.radius });
+                    m_nomi.Add(new NomePaese { testo = t.name, centro = world.GetTownCenter(t.id), raggio = t.radius });
                 else
                     foreach (var f in t.frazioni)          // più località nella stessa zona: un nome per ognuna
-                        m_nomi.Add(new NomePaese { testo = f.name.ToUpperInvariant(), centro = world.GetTownCenter(t.id) + new Vector3(f.x, 0f, f.y), raggio = f.radius });
+                        m_nomi.Add(new NomePaese { testo = f.name, centro = world.GetTownCenter(t.id) + new Vector3(f.x, 0f, f.y), raggio = f.radius });
             }
             m_nomi.Sort((x, y) => y.raggio.CompareTo(x.raggio));
         }

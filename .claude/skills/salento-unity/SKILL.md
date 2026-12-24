@@ -47,6 +47,7 @@ poi cerca `error CS` nel log.
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/Hud.cs` | Gli attrezzi con cui si disegna tutta la HUD (`Scritta` = lettere di tufo, `Riga`/`Paragrafo` = testo col contorno, `Invito` = tasto e frase, `Obiettivo`, `Titolo`, `Quadrante`): le scritte nuove sullo schermo passano da qui, con le misure per `Hud.U`. **Niente si deve sovrapporre** (chiesto dall'utente): un pezzo nuovo ha la sua voce in `Hud.Posto` (in ordine di importanza) e prima di disegnarsi chiede il rettangolo a `Posa` (si sposta o aspetta) o a `Occupa` (posto fisso); se risponde falso non si disegna. L'utente l'ha approvata sulle bozze: `Docs/Salento/hud/` |
+| `Missions/Menu.cs` | Il telaio di tutti i menu (diario, negozi, officina, treno, briscola): `Apri` dà lo spazio dentro la cornice, poi `Schede`, `Elenco` + `Voce`, `Regola`, `Bottone`, `Dato`, in fondo `Comando` e `Chiudi`. Mouse, tastiera e pad li gestisce lui: un menu nuovo si fa così, non con `GUILayout`. `PadMenu.cs` serve ormai solo a `SalaBet` |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |
 | `Editor/` | Menu "Salento": scena, prefab dei monumenti dai modelli |
 

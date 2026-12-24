@@ -63,6 +63,16 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 
 ### Nei menu
 
-Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario): il pulsante scelto è giallo, **croce o levetta sinistra** spostano la scelta, **A** conferma, **B** torna indietro.
+Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario): la voce scelta è color oro.
+
+| | Tastiera | Pad |
+|---|---|---|
+| Spostare la scelta | **frecce** o **WASD** | **croce o levetta sinistra** |
+| Confermare | **Invio** | **A** |
+| Cambiare scheda | **Q** / **E** | **LB** / **RB** |
+| Alzare o abbassare la puntata | **destra** / **sinistra** | **croce destra / sinistra** |
+| Tornare indietro o chiudere | **Esc** | **B** |
+
+Col mouse: un clic sulla voce, sulla scheda o sul tasto disegnato in basso; la rotellina scorre gli elenchi. In officina il primo clic sceglie e mostra il pezzo sull'auto, il secondo lo compra.
 
 Col pad la mira si aggancia al nemico più facilmente che col mouse.
