@@ -53,8 +53,13 @@ def sorgenti():
 
 
 def quote_vie(paese):
-    """Le quote di vie e case del DBT (dbt_cache/<paese>_quote.json) senza quelle sbagliate all'origine: "quoteSbagliate" = giri."""
-    m = np.array(json.load(open(os.path.join(QUI, "dbt_cache", paese + "_quote.json"), encoding="utf-8")), float)
+    """Le quote di vie e case del DBT (dbt_cache/<paese>_quote.json) senza quelle sbagliate all'origine: "quoteSbagliate" = giri.
+    Dove il DBT non è stato letto, i piedi delle case della Carta Tecnica."""
+    f = os.path.join(QUI, "dbt_cache", paese + "_quote.json")
+    if os.path.exists(f):
+        m = np.array(json.load(open(f, encoding="utf-8")), float)
+    else:
+        m = np.array(json.load(open(os.path.join(QUI, "ctr_cache", paese + ".json"), encoding="utf-8"))["piedi"], float)
     for g in sorgenti().get(paese, {}).get("quoteSbagliate", []):
         m = m[~dentro(g, m[:, 0], m[:, 1])]
     return m
@@ -1015,7 +1020,7 @@ def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
     costa scendesse a zero (per i lungomare)."""
     pezzi = []
     for k, s in sorgenti().items():
-        if k not in per_id:
+        if k not in per_id or not {"giro", "strati", "lungomare"} & set(s):      # Melpignano e Lecce: solo le curve di livello
             continue
         if "strati" in s and s.get("misurato") and "nodi" not in s:      # Otranto: la città murata e, più in là, i muri del porto e della riviera
             quote, ss = livelli(s, h, alto, X, Z, per_id[k], terra, (), prepara(s)[0])
@@ -1665,7 +1670,7 @@ def sistema_lungomare(nome, s):
 
 if __name__ == "__main__":
     for nome, s in sorgenti().items():
-        if len(sys.argv) < 2 or nome in sys.argv[1:]:
+        if (len(sys.argv) < 2 or nome in sys.argv[1:]) and {"giro", "strati", "lungomare"} & set(s):
             if "strati" in s and "lungomare" in s:     # Leuca: la cascata e, attorno, lungomare e porto. Otranto: la città murata, porto e riviera
                 (sistema_gradoni if "nodi" in s else sistema_strati)(nome, s)
             (sistema_lungomare if "lungomare" in s else sistema_gradoni if "nodi" in s else sistema_strati if "strati" in s else sistema)(nome, s)

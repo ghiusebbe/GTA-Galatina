@@ -212,6 +212,7 @@
     ]
   },
   "tuglie": {
+    "curve": true,
     "_note": "Piazza Garibaldi: la piazza a 78,4 m, la strada alta dietro il muro ad archi (84,1 in cima alla scalinata, 83,3 all'angolo della chiesa) e la via che scende dietro la chiesa fino a 80,8. Quote dal Database Topografico. Misure in metri dalla facciata della Chiesa Madre (x a destra, d verso la piazza): Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md. Muri, scalinata e parapetti: Modelli/tuglie_terrazza.py. I nodi oltre i 400 m sono le vie verso la stazione, che la provinciale e i binari tiravano su o giù anche di sei metri.",
     "pesoCortili": 0.3,
     "assi": {"origine": [-19.807, -41.149], "heading": 27.043},
@@ -239,6 +240,8 @@
     ]
   },
   "casarano": {
+    "curve": true,
+    "curveDalleVie": 28,
     "_note": "Via Roma corre quasi in piano fra 101,8 e 103,2 m; la collina di Via Vitali sta due metri e mezzo più su, corte II Vitali uno, Via Principe Amedeo scende di poco. Piazza Umberto I: il viale e il passeggio alberato stanno fino a un metro e mezzo sopra la strada lungo le case, col muro e una scala. Corte III Mazzini scende fra due muri. Quote dei vertici del Database Topografico della Regione Puglia, metri dal centro del paese: Tools/sorgenti/casarano_via_roma/LEGGIMI.md. I giri stanno 22 cm dentro le facciate. Dove la via si torce i livelli sono triangoli coi vertici in comune. Scale e muri: Tools/modelli/casarano_scalinate.py, che legge da qui le quote (rampe 6 cm sotto i gradini).",
     "pesoCortili": 0.3,
     "strati": [
@@ -407,6 +410,7 @@
     ]
   },
   "ugento": {
+    "curve": true,
     "_note": "Il castello e Via Castello stanno due metri e più sopra Via dei Cesari, che è in cresta; Via Monterotto corre fra le due, e verso levante i vicoli scendono a gradini. Quote dei vertici del Database Topografico della Regione Puglia, metri dal centro del paese: Tools/sorgenti/ugento_muri/LEGGIMI.md. I muri, i parapetti e le scale sono il modello ugento_muri (Tools/modelli/ugento_muri.py), che legge da qui le quote. Le rampe stanno 6 cm sotto lo spigolo interno dei gradini. La cattedrale e il castello hanno un livello loro, nascosto dentro i muri (per il castello anche sotto il cortile e fino alla soglia del portone): così il gioco spiana solo quello (Rilievo.Spiana) e le vie attorno restano in discesa.",
     "strati": [
       {"nome": "castello, sotto il pavimento e il cortile", "quota": 103.7,
@@ -578,6 +582,8 @@
     ]
   },
   "santamaria": {
+    "curve": true,
+    "curveDalleVie": 28,
     "_note": "Marina col lungomare in alto e la riva in basso (dic 2026). Il filo è il muro di sostegno, con la terra a sinistra: OpenStreetMap (barrier=city_wall) e, davanti al ristorante di Santa Caterina e sul belvedere a sud, il bordo misurato del DBT. dietro = da dove finisce il filo si torna all'inizio passando nel paese, ad almeno 70 m dal muro: lì i due livelli hanno la stessa quota. Quote: dbt_cache/santamaria_quote.json (vie) e santamaria_riva.json (scogli, spiagge, moli), da quote_vie.py. Il piede del muro non è misurato dappertutto: dove manca è stimato dalla distanza dal mare. varchi = capi delle rampe; scale = un punto per ogni scaletta che scende agli scogli (la fa il gioco), con la larghezza; muriBassi = quanto sono alti gli altri muri della stessa linea (moli)",
     "lungomare": [
       {"nome": "Santa Caterina", "dietro": [[80, 84], [80, 230], [10, 330], [-60, 420], [-130, 540], [-300, 520], [-420, 470], [-560, 480], [-635, 428], [-700, 372], [-735, 300]],
@@ -590,7 +596,7 @@
     "muriBassi": 1.2,
     "rampe": [
       {"nome": "parcheggio del molo di Santa Caterina", "largo": 4.8, "senza": -1, "punti": [[-385.6, 272.4, 5.4], [-376.5, 277.6, 4.5], [-368.0, 282.2, 3.16]]},
-      {"nome": "spiaggia di Santa Caterina", "largo": 3.6, "senza": -1, "punti": [[-197.5, 458.0, 4.4], [-194.3, 451.5, 3.3], [-192.4, 440.0, 1.6], [-191.4, 430.0, 0.59]]},
+      {"nome": "spiaggia di Santa Caterina", "largo": 3.6, "senza": -1, "punti": [[-197.5, 458.0, 4.69], [-194.3, 451.5, 3.45], [-192.4, 440.0, 1.6], [-191.4, 430.0, 0.59]]},
       {"nome": "molo e spiaggia di Santa Maria", "largo": 5.0, "punti": [[437.3, -626.0, 3.87], [436.7, -620.5, 3.1], [439.6, -614.6, 2.3], [446.0, -612.0, 1.75]]}
     ]
   }
