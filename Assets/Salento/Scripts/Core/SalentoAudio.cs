@@ -68,10 +68,12 @@ namespace Salento.Core
         bool m_nearSea;
         AudioClip m_desiredAmbient;
 
-        public static float RadioVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.radio : 0.5f;
-        public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene : 0.4f;
-        public static float AmbienteVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.ambiente : 0.5f;
-        public static float SfxVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sfx : 0.7f;
+        public static float RadioVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.radio * Opzioni.Radio : 0.5f;
+        public static float SirenVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sirene * Opzioni.Effetti : 0.4f;
+        public static float AmbienteVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.ambiente * Opzioni.Ambiente : 0.5f;
+        public static float SfxVolume => Instance != null ? Instance.m_vol.master * Instance.m_vol.sfx * Opzioni.Effetti : 0.7f;
+        static float MotoriVolume => Instance.m_vol.master * Instance.m_vol.motori * Opzioni.Effetti;
+        static float UiVolume => Instance.m_vol.master * Instance.m_vol.ui * Opzioni.Effetti;
 
         void Awake() => EnsureInitialized();
 
@@ -84,6 +86,7 @@ namespace Salento.Core
             LoadConfig();
             BuildSources();
             WarmClips();
+            Opzioni.Applica();
         }
 
         void OnDestroy()
@@ -131,6 +134,7 @@ namespace Salento.Core
             }
 
             m_uiSource = CreateLoopSource("Audio_UI", 0f, false);
+            m_uiSource.ignoreListenerPause = true;      // i menu si sentono anche in pausa
             m_engineSource = CreateLoopSource("Audio_Motore", 0f, true);
             m_skidSource = CreateLoopSource("Audio_Gomme", 0f, true);
             m_ambientSource = CreateLoopSource("Audio_Ambiente", 0f, true);
@@ -211,7 +215,7 @@ namespace Salento.Core
         {
             var world = SalentoWorld.Instance;
             var ped = Ped.Instance;
-            if (world == null || !world.IsBuilt || ped == null) return;
+            if (world == null || !world.IsBuilt || ped == null || AudioListener.pause) return;
 
             UpdateEngineAndSkid(ped);
             UpdateFootsteps(ped);
@@ -251,7 +255,7 @@ namespace Salento.Core
                 if (!m_engineSource.isPlaying) m_engineSource.Play();
                 FadeOutSkid();
                 m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, Mathf.Lerp(0.62f, 1.35f, jet.Motore) + jet.Speed * 0.0012f, Time.deltaTime * 2.5f);
-                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, m_vol.master * m_vol.motori * Mathf.Lerp(0.35f, 0.85f, jet.Motore) * uiDuck, Time.deltaTime * 3f);
+                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, MotoriVolume * Mathf.Lerp(0.35f, 0.85f, jet.Motore) * uiDuck, Time.deltaTime * 3f);
                 return;
             }
 
@@ -263,7 +267,7 @@ namespace Salento.Core
                 float rpmB = Mathf.Clamp01(0.20f + Mathf.Abs(boat.throttle) * 0.45f + absB / 28f * 0.40f);
                 float baseB = boat.Kind == "motoscafo" ? 1.15f : 0.78f;
                 m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, baseB * Mathf.Lerp(0.75f, 1.75f, rpmB), Time.deltaTime * 6f);
-                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, m_vol.master * m_vol.motori * Mathf.Lerp(0.26f, 0.68f, rpmB) * uiDuck, Time.deltaTime * 6f);
+                m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, MotoriVolume * Mathf.Lerp(0.26f, 0.68f, rpmB) * uiDuck, Time.deltaTime * 6f);
                 return;
             }
 
@@ -302,14 +306,14 @@ namespace Salento.Core
 
             float rpm = Mathf.Clamp01(0.18f + gearPhase * 0.52f + throttle * 0.32f + Mathf.Clamp01(absSpeed / 50f) * 0.18f);
             m_engineSource.pitch = Mathf.Lerp(m_engineSource.pitch, basePitch * Mathf.Lerp(0.72f, 1.82f, rpm), Time.deltaTime * 8f);
-            float targetVol = m_vol.master * m_vol.motori * Mathf.Lerp(0.26f, 0.70f, rpm) * uiDuck;
+            float targetVol = MotoriVolume * Mathf.Lerp(0.26f, 0.70f, rpm) * uiDuck;
             m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, targetVol, Time.deltaTime * 8f);
 
             bool skidding = !PlayerController.UiOpen && absSpeed > 6f && (car.IsDrifting || car.handBrake || (car.accelerator < -0.5f && car.Speed > 8f));
             if (skidding)
             {
                 if (!m_skidSource.isPlaying) m_skidSource.Play();
-                m_skidSource.volume = Mathf.Lerp(m_skidSource.volume, m_vol.master * m_vol.sfx * 0.34f, Time.deltaTime * 10f);
+                m_skidSource.volume = Mathf.Lerp(m_skidSource.volume, SfxVolume * 0.34f, Time.deltaTime * 10f);
                 m_skidSource.pitch = Mathf.Lerp(0.9f, 1.15f, Mathf.Clamp01(absSpeed / 28f));
             }
             else
@@ -396,7 +400,7 @@ namespace Salento.Core
             float mult = storming ? 0.90f : (m_nearSea ? 0.82f : (night ? 0.22f : 0.55f));
             if (ped.IsInVehicle) mult *= 0.45f;
             if (atmo != null && atmo.IsIndoors) mult *= 0.35f;
-            m_ambientSource.volume = Mathf.Lerp(m_ambientSource.volume, m_vol.master * m_vol.ambiente * mult, Time.deltaTime * 2f);
+            m_ambientSource.volume = Mathf.Lerp(m_ambientSource.volume, AmbienteVolume * mult, Time.deltaTime * 2f);
         }
 
         // ------------------------------------------------------------------ API pubbliche
@@ -423,7 +427,7 @@ namespace Salento.Core
             if (Instance == null) return;
             var clip = GetClip(kill ? "hit_kill" : "hit");
             if (clip != null)
-                Instance.m_uiSource.PlayOneShot(clip, Instance.m_vol.master * Instance.m_vol.ui * (kill ? 0.75f : 0.50f));
+                Instance.m_uiSource.PlayOneShot(clip, UiVolume * (kill ? 0.75f : 0.50f));
         }
 
         public static void PlayDoor(Vector3 pos)
@@ -456,7 +460,7 @@ namespace Salento.Core
             if (Instance == null) return;
             var clip = GetClip("thunder");
             if (clip != null)
-                Instance.m_uiSource.PlayOneShot(clip, Instance.m_vol.master * Instance.m_vol.ambiente * Mathf.Clamp01(vol) * 2.2f);
+                Instance.m_uiSource.PlayOneShot(clip, AmbienteVolume * Mathf.Clamp01(vol) * 2.2f);
         }
 
         /// <summary>Botto di un'auto che esplode: doppietta molto bassa + lamiere.</summary>
@@ -481,7 +485,17 @@ namespace Salento.Core
             if (Instance == null) return;
             var clip = GetClip(id);
             if (clip != null)
-                Instance.m_uiSource.PlayOneShot(clip, Instance.m_vol.master * Instance.m_vol.ui * 0.7f);
+                Instance.m_uiSource.PlayOneShot(clip, UiVolume * 0.7f);
+        }
+
+        /// <summary>Un assaggio del volume appena scelto nelle opzioni: il gioco è in pausa e il resto tace.</summary>
+        public static void Assaggio(Opzioni.Voce volume)
+        {
+            if (Instance == null) return;
+            var clip = GetClip(volume == Opzioni.Voce.Effetti ? "horn" : volume == Opzioni.Voce.Ambiente ? "cicadas" : "ui_ok");
+            if (clip == null) return;
+            Instance.m_uiSource.Stop();      // tenendo premuto non si ammucchiano
+            Instance.m_uiSource.PlayOneShot(clip, volume == Opzioni.Voce.Radio ? RadioVolume : volume == Opzioni.Voce.Ambiente ? AmbienteVolume : volume == Opzioni.Voce.Effetti ? SfxVolume * 0.72f : UiVolume);
         }
 
         void Play3D(string id, Vector3 pos, float volume, float pitch)
@@ -513,7 +527,7 @@ namespace Salento.Core
             src.transform.position = pos;
             src.pitch = pitch;
             src.clip = clip;
-            src.volume = Mathf.Clamp01(volume * m_vol.master * m_vol.sfx);
+            src.volume = Mathf.Clamp01(volume * SfxVolume);
             src.Play();
         }
 

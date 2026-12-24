@@ -476,6 +476,9 @@ namespace Salento.Missions
             GUI.DrawTexture(new Rect(0f, s, s, H - 2f * s), m_white); GUI.DrawTexture(new Rect(W - s, s, s, H - 2f * s), m_white);
             GUI.color = Color.white;
             Menu.Legno(new Rect(m - 2f, m - 2f, W - 2f * m + 4f, H - 2f * m + 4f), true);
+            // la N lascia il posto a un'icona che si vede comunque (missione, obiettivo...)
+            var nord = new Rect(W * 0.5f - 18f * u, (Bordo + 4f) * u, 36f * u, 40f * u);
+            for (int i = 0; i < m_messi.Count; i++) if (m_messi[i].r.Overlaps(nord)) return;
             Hud.Scritta("N", W * 0.5f, (Bordo + 36f) * u, 28f * u, Hud.Rosso, 0.5f);
         }
 
@@ -611,7 +614,7 @@ namespace Salento.Missions
             for (int k = 0; k < 2; k++)
             {
                 var p = new Vector2(k == 0 ? r.xMax + 5f * u + w * 0.5f : r.x - 5f * u - w * 0.5f, r.center.y);
-                var posto = new Rect(p.x - w * 0.5f, p.y - h * 0.5f, w, h);
+                var posto = new Rect(p.x - w * 0.5f - corpo * 0.12f, p.y - h * 0.5f, w + corpo * 0.24f, h);      // col suo contorno
                 if (!Libero(posto)) continue;
                 m_posti.Add(posto);
                 m_scritteNomi.Add(new Voce { testo = s.nome, p = p, corpo = corpo, colore = Color.Lerp(s.colore, Color.black, 0.45f), alone = s_alone });
@@ -799,7 +802,7 @@ namespace Salento.Missions
         // nome: come si chiama il gesto; altrimenti il tasto (None = quello che apre la mappa). Senza "cosa" sta attaccato a quello dopo
         static readonly (string nome, KeyCode tasto, string cosa)[] s_tastiMouse =
         {
-            ("Rotellina", KeyCode.None, "Zoom"), ("Trascina", KeyCode.None, "Sposta"), ("Clic", KeyCode.None, "Segnaposto"), (null, KeyCode.C, "Torna da te"), (null, KeyCode.None, "Chiudi"),
+            ("Rotellina", KeyCode.None, "Zoom"), ("Trascina", KeyCode.None, "Sposta"), ("Click sx", KeyCode.None, "Segnaposto"), (null, KeyCode.C, "Torna da te"), (null, KeyCode.None, "Chiudi"),
         }, s_tastiPad =
         {
             (null, KeyCode.Q, null), (null, KeyCode.Plus, "Zoom"), (null, KeyCode.W, "Sposta"), (null, KeyCode.Return, "Segnaposto"), (null, KeyCode.H, null), (null, KeyCode.R, "Elenco"), (null, KeyCode.None, "Chiudi"),
@@ -862,11 +865,14 @@ namespace Salento.Missions
         }
 
         /// <summary>"Via Roma, Galatina": la via più vicina al punto e il paese.</summary>
-        string Dove(Vector2 p)
+        string Dove(Vector2 p) => Dove(p, Mathf.Max(9f, 12f / PixelPerMetro), m_vista < 6000f);
+
+        /// <summary>Come si chiama un posto: la via e il paese, la strada, la campagna o il mare.</summary>
+        /// <param name="vicino">Entro quanti metri una via conta.</param>
+        public static string Dove(Vector2 p, float vicino, bool vie)
         {
             var world = SalentoWorld.Instance;
             var q = new Vector3(p.x, 0f, p.y);
-            float vicino = Mathf.Max(9f, 12f / PixelPerMetro);
             var t = world.GetNearestTown(q, out _);
             if (t != null && world.FuoriPaese(t, q) < 0f)
             {
@@ -874,7 +880,7 @@ namespace Salento.Missions
                 Vector3 c = world.GetTownCenter(t.id);
                 var qui = new Vector2(p.x - c.x, p.y - c.z);
                 var f = t.Frazione(qui);
-                if (m_vista < 6000f && world.TryGetOsmTown(t.id, out var dati))
+                if (vie && world.TryGetOsmTown(t.id, out var dati))
                     foreach (var w in dati.ways)
                     {
                         if (string.IsNullOrEmpty(w.name)) continue;

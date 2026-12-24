@@ -240,6 +240,8 @@ namespace Salento.Core
                 float larga = Mathf.Min(largo, Hud.LargaRiga(b.text, 22f * u, mano) + 6f * u), alto = Hud.AltoParagrafo(b.text, largo, 22f * u, mano);
                 var r = new Rect(sp.x - larga * 0.5f, Screen.height - sp.y + 12f * u - alto, larga, alto);
                 if (r.Overlaps(prima) || !Hud.Libero(r)) continue;
+                // si segna, se no un avviso che arriva in questo fotogramma ci finisce sopra
+                Hud.Occupa(Hud.Posto.Frasi, prima.width > 0f ? Rect.MinMaxRect(Mathf.Min(prima.x, r.x), Mathf.Min(prima.y, r.y), Mathf.Max(prima.xMax, r.xMax), Mathf.Max(prima.yMax, r.yMax)) : r);
                 prima = r;
                 Hud.Paragrafo(b.text, sp.x, r.yMax, largo, 22f * u, b.urgent ? Hud.Tufo : Hud.Panna, false, mano);
             }
