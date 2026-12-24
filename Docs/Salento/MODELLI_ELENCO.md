@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 104 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 105 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 20 nostri, 49 da Sketchfab | 4 sono ancora il modello semplice, da rifare |
@@ -76,6 +76,7 @@ Stato dei modelli fatti:
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | San Francesco d'Assisi | `gallipoli_san_francesco` | in gioco | nuova, 23/12/2026, misurata su quattro foto con la fotocamera ricostruita e sulle ortofoto: facciata in carparo del 1736 col portico in cui si entra a piedi, loggia concava coi due archi aperti, balaustre, bassorilievi, attico con guglie e croce; cappella a otto lati con l'intonaco caduto; 30.811 triangoli (11.149 da lontano); stimati fianco nord, retro e altezza delle navatelle; porta chiusa; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_san_francesco` |
 | Gallipoli | Santa Maria della Purità | `gallipoli_purita` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto: facciata bianca col cornicione di carparo, attico con volute e pinnacoli, tre pannelli di maiolica ridisegnati (Madonna col Bambino, San Giuseppe, San Francesco), croce di ferro della Passione, portale del cortile, presbiterio rialzato e campanile a vela; prima era una sagoma alta 8 m. 11 mila triangoli, 4.200 da lontano. Stimati il retro e il nord del presbiterio, la base del campanile e il cortile; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/gallipoli_purita` |
+| Gallipoli | Santuario di Santa Maria del Canneto | `gallipoli_canneto` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme (scarti di 3-4 pixel su 1.920), DBT e ortofoto: loggia color ocra con tre archi, capitelli e ghiere scolpite, cancelli di ferro, volte, portale di pietra scura col timpano spezzato, facciata alta col medaglione dipinto e la croce, campanile di carparo, case bianche attorno e gradinata; prima era una sagoma. 33.926 triangoli, 8.951 da lontano, collisioni 552. Stimati il retro, i lati delle case bianche e i tetti bassi; targhe e cartello senza parole; porte chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_canneto` |
 | Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte alla quota della strada); non ancora visto in gioco |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte e gradini alla quota della strada); non ancora visto in gioco |
 | Castro | Torre Capanne e mura | `castro_torrione` | in gioco | dicembre 2026; rivisto il 24/12/2026 (base e terrazzo sul terreno vero); non ancora visto in gioco; vasi con gazanie CC0 |
@@ -282,7 +283,6 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Paese | Edifici |
 |---|---|
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Teatro Politeama Greco |
-| Gallipoli | Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Maria Santissima Annunziata, Castello Pio |
 | Otranto | Torre dell'Orologio |
