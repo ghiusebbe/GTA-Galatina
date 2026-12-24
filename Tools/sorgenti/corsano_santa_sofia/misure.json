@@ -1,0 +1,72 @@
+{
+ "_note": "Metri. x dall'asse della facciata, d verso chi guarda (0 = muro del frontone), z dalla strada. Tre foto risolte insieme; la scala viene dalle ortofoto e dalla Carta Tecnica.",
+ "_misure": "A0-B2 = spigoli della facciata dall'esterno verso l'asse, dp/dn = sporgenze delle paraste, zc/za = cornice bassa, zb/zq = rampe, zt = torrini, zg = colmo del frontone, zs/ze = archetti, rr/zr = rosone (raggio, centro), px/pz/pd = portale, yT/zT/wT/T = transetto, yF/xs/zf = casa vicina usata come riferimento",
+ "misure": {
+  "A0": 9.448,
+  "A1": 8.603,
+  "A2": 7.793,
+  "B1": 4.442,
+  "B2": 3.586,
+  "dp": 0.294,
+  "dn": 0.076,
+  "db": 0.455,
+  "oc": 0.371,
+  "ot": 0.322,
+  "zc": 11.541,
+  "za": 11.616,
+  "zb": 13.196,
+  "zq": 15.308,
+  "zt": 18.102,
+  "zg": 20.345,
+  "zs": 17.423,
+  "ze": 15.314,
+  "og": 0.347,
+  "zcf": 13.2,
+  "rr": 2.026,
+  "zr": 12.458,
+  "dr": 0.037,
+  "px": 2.326,
+  "pz": 6.214,
+  "pd": 0.161,
+  "zp": 1.239,
+  "pl": 0.296,
+  "yT": -12.826,
+  "zT": 17.068,
+  "wT": 2.161,
+  "T": 9.265,
+  "yF": -31.542,
+  "zf": 11.35,
+  "xs": 3.056,
+  "ya": 0.078
+ },
+ "_foto": "fotocamere: x, d, z, imbardata, beccheggio, rollio (radianti), focale divisa per la larghezza della foto",
+ "foto": {
+  "commons_facciata": [
+   -10.1612,
+   13.6559,
+   1.1272,
+   0.4737,
+   0.4273,
+   0.0198,
+   0.7402
+  ],
+  "commons_verticale": [
+   -11.3193,
+   20.5353,
+   0.5569,
+   0.467,
+   0.326,
+   0.0147,
+   1.6329
+  ],
+  "educo_fianco": [
+   22.9498,
+   9.2223,
+   0.3688,
+   -0.824,
+   0.3038,
+   -0.0212,
+   0.812
+  ]
+ }
+}
