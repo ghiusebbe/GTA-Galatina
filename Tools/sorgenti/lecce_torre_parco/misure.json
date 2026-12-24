@@ -1,0 +1,22 @@
+{
+ "_note": "x lungo il lato ovest della terrazza (0 = spigolo verso la torre, positivo verso sud), z dalla strada, d dal filo della terrazza verso ovest. Le sei macchine sono risolte insieme: torre tonda, merli a passo costante, spigoli di terrazza e archi, pianta di OpenStreetMap; scarti 1-9 pixel. Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   16.49,
+   -4.07
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "sud_est": {"taglia": 9.0, "file": "A.jpg", "lato": [800, 1200], "camera": [0.904397, -0.229449, 2.318648, 0.002724, 1.452, 1.48, -19.297, 0.0, 0.0]},
+  "ponte": {"file": "B.jpg", "lato": [789, 1200], "camera": [0.803293, -0.289231, -3.066303, -0.014179, -17.142, 0.492, -24.786, 0.0, 0.0]},
+  "dalla_terrazza": {"file": "C.jpg", "lato": [869, 1200], "camera": [0.853098, 0.1602, 2.236563, 0.028335, 1.819, 10.266, -24.401, 0.0, 0.0]},
+  "terrazza_da_sud": {"file": "D.jpg", "lato": [1200, 692], "camera": [1.009684, -0.031694, 1.593544, -0.011612, 66.711, 10.393, -8.262, 0.0, 0.0]},
+  "ovest_notte": {"file": "W.jpg", "lato": [1680, 1260], "camera": [1.094905, -0.118527, 1.303899, 0.024679, 19.326, 6.968, 4.822, 0.0, 0.0]},
+  "scala_ovest": {"file": "H.jpg", "lato": [1920, 1281], "camera": [0.522408, -0.036888, 0.74649, -0.008363, 29.729, 4.805, 15.61, 0.0, 0.0]}
+ }
+}

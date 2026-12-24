@@ -55,7 +55,7 @@ VOCE = {
     "Il terzo": ("Italiano (Lecce bene)", "Arrogante"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
-             "Mesciu Rocco": "Maglie", "Compare Rafele": "Tuglie", "Mesciu Chiccu": "Tuglie", "Cummare Ndata": "Tuglie", "Donna Cesira": "Tuglie", "Giuanni": "Tuglie", "Marilena": "Parabita", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
+             "Mesciu Rocco": "Maglie", "Mesciu Tore": "Casarano (meridionale)", "Mesciu Carminu": "Casarano (meridionale)", "Damianu": "Casarano (meridionale)", "Capubanda": "Casarano (meridionale)", "Compare Rafele": "Tuglie", "Mesciu Chiccu": "Tuglie", "Cummare Ndata": "Tuglie", "Donna Cesira": "Tuglie", "Giuanni": "Tuglie", "Marilena": "Parabita", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
              "Turista": "Italiano (Milano)", "Turista inglese": "Inglese (turista straniera)"}
 
 CAPITOLI = {1: "Il ritorno (Galatina)", 2: "I capi (Galatina, le cave, la costa, Lecce)", 3: "Il tradimento (Lecce, la masseria)",

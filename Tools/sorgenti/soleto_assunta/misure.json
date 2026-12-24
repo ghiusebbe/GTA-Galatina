@@ -1,0 +1,13 @@
+{
+ "_note": "x dall'asse della porta (a destra di chi guarda la facciata = sud), z dal piede della Guglia di Raimondello, d dal muro delle navatelle verso chi guarda. Camere risolte sugli spigoli della Guglia (Tools/sorgenti/soleto_guglia/misure.json) e su quelli della chiesa, poi portate in questo riferimento; foto elencate in LEGGIMI.md.",
+ "modello": {"scala": 1.0, "origine": [0, -8], "asse": [1, 0], "terra": 0.0},
+ "foto": {
+  "fronte": {"file": "E960.jpg", "lato": [960, 1280], "camera": [1.355695, -0.460411, 0.100944, 0.015949, 4.19658, -0.864028, 34.218382, -0.001276, -0.001997]},
+  "fianco": {"file": "F.jpg", "lato": [1920, 1407], "camera": [0.902885, -0.340177, -2.245187, -0.039144, -33.720085, 1.94985, -45.917012, 0.006069, 0.000805]},
+  "contrafforti": {"file": "A.jpg", "lato": [1280, 1707], "camera": [3.115255, -0.536499, -2.212565, -0.086309, -30.172205, 1.783476, -24.522739, -0.000124, 0.000144]},
+  "piazza": {"file": "C.jpg", "lato": [960, 1280], "camera": [1.969362, -0.249871, -1.375786, 0.006416, -62.027422, 8.174988, 13.273752, -0.001147, -0.000492]},
+  "radente": {"file": "D.jpg", "lato": [500, 667], "camera": [1.574742, -0.827183, -1.485705, 0.065696, -15.853227, 0.858753, 3.139409, 0.000817, 0.000588]},
+  "strada": {"file": "G.jpg", "lato": [960, 1280], "camera": [1.361735, -0.532062, -0.454878, 0.110207, -13.97943, 0.511623, 35.050734, 0.00061, -0.002248]},
+  "tetti": {"file": "B.jpg", "lato": [960, 1280], "camera": [2.197315, -0.164362, -1.402207, -0.011612, -78.412956, 2.249164, 14.213614, 0.000998, 0.000421]}
+ }
+}

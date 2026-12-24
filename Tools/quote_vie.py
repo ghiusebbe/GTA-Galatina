@@ -14,6 +14,13 @@ in un paese in collina con le vie in cresta (Ugento) il terreno veniva anche qua
 Con --riva scrive Tools/dbt_cache/<paese>_riva.json: le quote dei bordi di spiagge, scogli e moli, sul lato dell'acqua e su quello
 della terra. Servono dove il lungomare ha il suo livello ("lungomare" in sorgenti/terrapieni.json).
 
+    python3 Tools/quote_vie.py --carta torrecolimena      # solo le quote confermate dalla Carta Tecnica
+
+Con --carta tiene, delle quote del DBT, solo quelle che la Carta Tecnica 1:5.000 conferma (bordi delle strade, case e punti a terra,
+entro CONFERMA metri), e ci aggiunge quelle della carta. Serve a Torre Colimena: lì il DBT mescola due rilievi che si incrociano, uno
+storto (un metro e mezzo troppo alto a sud e troppo basso a nord, lo stesso dei piedi delle case) e uno buono. Quello buono concorda
+coi punti a terra della campagna attorno e col satellite dove non ci sono tetti.
+
 I bordi delle vie corrono spesso su un muro: il punto si sposta di 35 cm verso la strada (o fuori dalla casa), così si sa di quale
 livello è la quota. Ogni lato lungo si divide in pezzi da 8 metri. Per riscaricare cancella il file.
 Dati © Regione Puglia - SIT Puglia (DBT Multiscala 2006).
@@ -22,16 +29,21 @@ import json
 import math
 import os
 import sys
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
+import altezze_ctr  # noqa: E402
 import altezze_dbt  # noqa: E402
 import zona  # noqa: E402
 
 VIE = (51, 50, 48)          # circolazione veicolare, pedonale, viabilità mista secondaria
 RIVA = (27, 31)             # spiagge e scogli, opere portuali
 DENTRO, PASSO = 0.35, 8.0
+CARTA_VIE, CARTA_CASE, CARTA_TERRA = ("21630000", "21620000"), ("31110000",), ("67110000",)      # strati della Carta Tecnica con la quota a terra
+CARTA_SUOLI = ("31620000", "31630000", "31670000", "87210000", "87340000", "87410000", "87510000")   # ... marciapiedi, cortili, aiuole, incolto: fino alla riva
+CONFERMA, VICINO = 0.4, 8.0                 # --carta: quanto può scostarsi una quota del DBT da quelle della carta, entro quanti metri
 
 
 def lungo(giro, verso, passo):
@@ -47,6 +59,53 @@ def lungo(giro, verso, passo):
             u = (k + 0.5) / n
             x, y, z = (a[c] + (b[c] - a[c]) * u for c in range(3))
             yield [round(x - (b[1] - a[1]) / lato * s, 1), round(y + (b[0] - a[0]) / lato * s, 1), round(z, 2)]
+
+
+def della_carta(t, cos0):
+    """Quote a terra della Carta Tecnica attorno a un paese: (vie, suoli e punti a terra; case), in metri dal centro."""
+    mezzo = zona.mezzo(t) + 50
+    fogli = json.load(open(os.path.join(altezze_ctr.CACHE, t["id"] + ".json"), encoding="utf-8"))["fogli"]
+    vie, case = set(), set()
+
+    def metri(v):
+        lon, lat = altezze_ctr.da_utm(*v[:2])
+        return (lon - t["lon"]) * 111320.0 * cos0, (lat - t["lat"]) * 110574.0, v[2]
+
+    for e in fogli:
+        f = altezze_ctr.scarica(f"download/CTR/SHP/{e[:3]}/{e}_ctr.zip", os.path.join(altezze_ctr.CACHE, "fogli", e + "_ctr.zip"))
+        if not f:
+            continue
+        z = zipfile.ZipFile(f)
+        for coda, codici, dove in (("_lin", CARTA_VIE, vie), ("_pol", CARTA_CASE, case), ("_pol", CARTA_SUOLI, vie), ("_poi", CARTA_TERRA, vie)):
+            for parti, codice in altezze_ctr.leggi_shp(z, coda):
+                for parte in parti if codice in codici else ():
+                    q = [metri(v) for v in parte]
+                    if max(abs(q[0][0]), abs(q[0][1])) > mezzo:
+                        continue
+                    if len(q) == 1:
+                        dove.add(tuple(round(c, 1) for c in q[0][:2]) + (round(q[0][2], 2),))
+                    for a, b in zip(q, q[1:]):
+                        n = max(1, round(math.dist(a[:2], b[:2]) / PASSO))
+                        for k in range(n):
+                            x, y, h = (a[c] + (b[c] - a[c]) * (k + 0.5) / n for c in range(3))
+                            dove.add((round(x, 1), round(y, 1), round(h, 2)))
+    return vie, case
+
+
+def confermate(t, cos0, punti):
+    """Le quote del DBT che la Carta Tecnica conferma, più quelle delle vie, dei suoli e dei punti a terra della carta."""
+    vie, case = della_carta(t, cos0)
+    celle = {}
+    for p in vie | case:
+        celle.setdefault((int(p[0] // VICINO), int(p[1] // VICINO)), []).append(p)
+    buoni = set(vie)
+    for p in punti:
+        i, j = int(p[0] // VICINO), int(p[1] // VICINO)
+        q = sorted(c[2] for a in (-1, 0, 1) for b in (-1, 0, 1) for c in celle.get((i + a, j + b), ()) if math.dist(c[:2], p[:2]) < VICINO)
+        if q and abs(q[len(q) // 2] - p[2]) < CONFERMA:
+            buoni.add(tuple(p))
+    print(f"{t['id']}: la Carta Tecnica conferma {len(buoni) - len(vie)} quote del DBT su {len(punti)}, e ne aggiunge {len(vie)}")
+    return buoni
 
 
 def riva(argv, paesi, cos0):
@@ -75,7 +134,8 @@ def main(argv):
     if "--riva" in argv:
         riva([a for a in argv if a != "--riva"], paesi, cos0)
         return
-    for nome in argv:
+    carta = "--carta" in argv
+    for nome in (a for a in argv if a != "--carta"):
         t = paesi[nome]
         f = os.path.join(altezze_dbt.CACHE, nome + "_quote.json")
         if os.path.exists(f):
@@ -92,6 +152,8 @@ def main(argv):
         quante = len(punti)
         for casa in altezze_dbt.scarica(nome, t["lat"], t["lon"], t["radius"]):
             punti += [p for r in casa["rings"] for p in lungo(locale(r), -1, 0)]
+        if carta:
+            punti = confermate(t, cos0, sorted({tuple(p) for p in punti}))
         punti = sorted({tuple(p) for p in punti if zona.fuori(t, p[0], p[1]) < 50})
         json.dump(punti, open(f, "w"), separators=(",", ":"))
         print(f"{nome}: {quante} quote sulle vie, {len(punti)} in tutto, {os.path.getsize(f) // 1024} KB")

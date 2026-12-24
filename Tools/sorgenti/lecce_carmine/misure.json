@@ -1,0 +1,88 @@
+{
+ "_note": "x lungo la facciata (positivo a destra di chi guarda), z dalla strada (la terrazza e' a 0,64), d verso piazzetta Tancredi; 0 = filo delle lesene esterne. Le quattro macchine sono risolte insieme con la geometria della facciata; la scala viene dalla larghezza della facciata nel DBT e nell'ortofoto (19,5 m). Il lato verticale delle foto fronte e sinistra e' corretto: erano state raddrizzate da chi le ha pubblicate. Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "fronte": {
+   "file": "30.jpg",
+   "lato": [
+    1920,
+    2812
+   ],
+   "camera": [
+    1.316077,
+    -0.001321,
+    -0.00502,
+    -0.004667,
+    -0.795311,
+    2.29374,
+    29.568472,
+    0.634785,
+    -0.024914
+   ]
+  },
+  "sinistra": {
+   "file": "33.jpg",
+   "lato": [
+    1920,
+    1816
+   ],
+   "camera": [
+    1.052725,
+    -0.416866,
+    -0.041794,
+    -0.019357,
+    -0.687157,
+    1.045204,
+    34.711461,
+    -0.071733,
+    0.015777
+   ]
+  },
+  "lontano": {
+   "file": "24.jpg",
+   "lato": [
+    1920,
+    1439
+   ],
+   "camera": [
+    0.708167,
+    -0.427011,
+    -0.11123,
+    -0.018107,
+    -2.297014,
+    1.71152,
+    23.630446,
+    0.008977,
+    0.000248
+   ]
+  },
+  "basso": {
+   "file": "37.jpg",
+   "lato": [
+    1920,
+    2557
+   ],
+   "camera": [
+    4.816699,
+    -0.465726,
+    0.094288,
+    0.006689,
+    -0.654734,
+    1.590421,
+    33.992877,
+    0.000821,
+    0.009011
+   ]
+  }
+ }
+}

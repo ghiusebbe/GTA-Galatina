@@ -1,0 +1,70 @@
+{
+ "_note": "x lungo la facciata (positivo verso nord, a destra di chi guarda), z dal piede del muro, d verso via Rubichi; 0 = filo delle lesene. Le tre macchine sono risolte insieme con la geometria della facciata; la scala viene dalla larghezza della facciata nel DBT e nell'ortofoto (22,4 m con i risalti). In due foto il lato verticale e' corretto dell'1,7%: erano state raddrizzate da chi le ha pubblicate. Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "fronte": {
+   "file": "39.jpg",
+   "lato": [
+    1920,
+    2147
+   ],
+   "camera": [
+    0.753971,
+    -0.065447,
+    0.011589,
+    0.006537,
+    -1.452705,
+    2.014492,
+    19.646075,
+    0.382166,
+    -0.064438
+   ]
+  },
+  "sud": {
+   "file": "16.jpg",
+   "lato": [
+    1920,
+    1279
+   ],
+   "camera": [
+    0.821652,
+    -0.397112,
+    -0.206848,
+    -0.031365,
+    -8.612941,
+    2.355116,
+    28.503645,
+    -0.002981,
+    0.007327
+   ]
+  },
+  "lontano": {
+   "file": "26.jpg",
+   "lato": [
+    1920,
+    2830
+   ],
+   "camera": [
+    1.460912,
+    -0.01275,
+    -0.187697,
+    -0.000419,
+    -6.862569,
+    1.213516,
+    36.191944,
+    0.466708,
+    -0.011204
+   ]
+  }
+ }
+}

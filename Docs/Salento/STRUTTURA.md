@@ -43,6 +43,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   semafori.py           mette i semafori agli incroci veri (da OpenStreetMap)
   fondi_aerea.py        asfalto o pietra nelle vie del centro, dal colore della foto aerea (sorgenti/fondi_aerea.json): prima di viabilita.py
   viabilita.py          sensi unici, limiti, ZTL, svolte vietate, strisce e cartelli veri (rifà anche i semafori); --mappa disegna il paese
+  correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero, coi loro cartelli (sorgenti/vie.json): dopo viabilita.py
                         (le regole dei segnali minori, delle targhe e della vernice a terra sono in segnali_minori.py)
   segnali_strade.py     cartelli, vernice e delineatori delle strade fra i paesi (segnali_strade.json)
   rete_paesi.py         quale paese si raggiunge da ogni uscita e a quanti km veri: lo usano i cartelli di direzione
@@ -59,7 +60,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   preview_town.py       disegna la pianta di un paese importato
   anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione (porti agganciati alla riva come in gioco); avvisa se un punto cade dentro una casa o in mare
   tempi_strada.py       tempo in auto fra due punti per le strade del gioco, vie di paese comprese (lo usa anteprima_missione.py)
-  anteprima_modello.py  (con Blender) viste di un modello e confronto in scala con gli altri
+  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`) e confronto in scala con gli altri
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
@@ -78,8 +79,10 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
   sposa_vestito.py      vestito bianco della sposa di Tuglie, ridipinto su quello di una passante
+  banda_personaggi.py   musicisti della banda (bandista_01..04.fbx), dai carabinieri senza fondina, radio e pistola
+  casarano_vestiti.py   divisa della banda e del capobanda, e i gilet dei due calzolai di Casarano
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura
-  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, tutti i paesi tranne Torre Colimena; con --riva anche scogli, spiagge e moli in <paese>_riva.json): se il file c'è, genera_rilievo.py lo usa
+  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, tutti i paesi; a Torre Colimena con --carta, solo le quote confermate dalla Carta Tecnica; con --riva anche scogli, spiagge e moli in <paese>_riva.json): se il file c'è, genera_rilievo.py lo usa
   monumenti.py          la forma vera di ogni monumento (statua, busto, croce, caduti...) da OpenStreetMap; lo usa dettagli_citta.py
   natura_paesi.py       verde vero dentro un paese, albero per albero, con spiagge, scoglio, sentieri e scalinate (Leuca, le sei marine e Melpignano): sempre per ultimo, dopo viabilita.py; dove i colori ingannano, zone a mano in Tools/sorgenti/natura_zone.json (--solo-zone)
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia

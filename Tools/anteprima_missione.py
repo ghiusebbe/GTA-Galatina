@@ -279,6 +279,10 @@ def missione(mid, out):
     def segna(poi, off, etichetta, colore, raggio=0):
         punti.setdefault(poi, []).append(((off or {}).get("x", 0), (off or {}).get("y", 0), etichetta, colore, raggio))
 
+    def sposta(poi, off):
+        return pos[poi][0] + (off or {}).get("x", 0), pos[poi][1] + (off or {}).get("y", 0)
+
+    qui_off, qui_passo = m.get("startOffset"), 0
     segna(qui, m.get("startOffset"), "partenza", (60, 200, 90), 3)
     for i, s in enumerate(m.get("steps", []), 1):
         t = s.get("type")
@@ -306,7 +310,12 @@ def missione(mid, out):
                 testo, sec = riga_distanza(w, pos, nomi, qui, s["poi"], vel, mezzo)
                 somma += sec
                 print(f"  passo {i} ({t}): {testo}")
-            qui = s["poi"]
+            elif qui in pos and dist(sposta(qui, qui_off), sposta(qui, s.get("offset"))) > 60:   # tappe nello stesso paese, scritte dallo stesso luogo
+                testo, sec = riga_distanza(w, {**pos, "qui": sposta(qui, qui_off), "li": sposta(qui, s.get("offset"))},
+                                           {"qui": f"passo {qui_passo}", "li": f"passo {i}"}, "qui", "li", vel, mezzo)
+                somma += sec
+                print(f"  passo {i} ({t}): {testo}")
+            qui, qui_off, qui_passo = s["poi"], s.get("offset"), i
         elif t in ("goto", "deliver", "escape", "protect") and s.get("poi"):
             print(f"  passo {i} ({t}): il luogo '{s['poi']}' non si trova: questo tragitto non è contato")
     if timer:

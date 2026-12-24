@@ -29,6 +29,7 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.geometry import delaunay_2d_cdt
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
@@ -53,9 +54,27 @@ def scena(sfondo, energia_cielo=0.9):
     return sc, cam
 
 
+def fossato():
+    """sagoma dello scavo (campo `scavo` del luogo in world.json) nelle coordinate del modello aperto; None se il terreno è intero."""
+    id_ = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
+    with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "world.json"), encoding="utf-8") as f:
+        luogo = next((p for p in json.load(f)["pois"] if p["id"] == id_), {})
+    if not luogo.get("scavo"):
+        return None
+    a = math.radians(luogo.get("heading", 0))
+    pt = [[float(n) for n in c.split(",")] for c in luogo["scavo"].split(";")]
+    return [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in pt]
+
+
 def suolo(x0, x1, y0, y1, colore):
     me = bpy.data.meshes.new("anteprima_suolo")
-    me.from_pydata([(x0, y0, -0.02), (x1, y0, -0.02), (x1, y1, -0.02), (x0, y1, -0.02)], [], [[0, 1, 2, 3]])
+    v, f, buco = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], [[0, 1, 2, 3]], fossato()
+    if buco:                                             # il gioco apre il terreno sopra i fossati: senza buco l'anteprima li coprirebbe
+        n = len(buco)
+        v, _, f, _, _, _ = delaunay_2d_cdt([Vector(p) for p in v + buco], [(i, (i + 1) % 4) for i in range(4)] + [(4 + i, 4 + (i + 1) % n) for i in range(n)], [], 0, 1e-5)
+        dentro = lambda x, y: sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(buco, buco[1:] + buco[:1])) % 2
+        f = [t for t in f if not dentro(sum(v[i].x for i in t) / 3, sum(v[i].y for i in t) / 3)]
+    me.from_pydata([(x, y, -0.02) for x, y in v], [], f)
     me.update()
     o = bpy.data.objects.new("anteprima_suolo", me)
     bpy.context.scene.collection.objects.link(o)
@@ -127,7 +146,7 @@ def scatto(arg):
         sc.eevee.taa_render_samples = 12
     if len(arg) > 5:
         bpy.data.objects["anteprima_sole"].rotation_euler[2] = math.radians(float(arg[5]))
-    suolo(-60, 60, -60, 60, (0.6, 0.57, 0.5))
+    suolo(-160, 160, -160, 160, (0.6, 0.57, 0.5))        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
     rif = bpy.data.collections.get("Riferimento")
     if rif:
         rif.hide_render = True
@@ -161,8 +180,10 @@ def dalle_foto(misure_json, cartella, out, scelte):
     for o in sc.objects:                                 # i vicini di riferimento coprirebbero la vista
         o.hide_render = o.type == "MESH" and o not in dentro
     terra = suolo(-150, 150, -150, 150, (0.6, 0.57, 0.5))
-    terra.data.clear_geometry()
-    terra.data.from_pydata([(0, 0, 0)] * 6, [], [[0, 1, 2, 3], [3, 2, 4, 5]])
+    piana = fossato()                                    # col fossato il terreno resta piano e bucato
+    if not piana:
+        terra.data.clear_geometry()
+        terra.data.from_pydata([(0, 0, 0)] * 6, [], [[0, 1, 2, 3], [3, 2, 4, 5]])
     avanti = max((v[0] - cx) * uy - (v[1] - cy) * ux for o in dentro if o.type == "MESH" for v in (o.matrix_world @ Vector(c) for c in o.bound_box))
     bpy.data.objects["anteprima_sole"].rotation_euler = Vector((0.55 * ux - 1.0 * uy, 0.55 * uy + 1.0 * ux, -1.15)).to_track_quat("-Z", "Y").to_euler()
     file_out, strisce = os.path.abspath(out), []
@@ -179,10 +200,11 @@ def dalle_foto(misure_json, cartella, out, scelte):
         x, z, d = t[4] * S, t[5] * S + mod.get("terra", 0.0), t[6] * S
         cam.matrix_world = Matrix.Translation((cx + ux * x + uy * d, cy + uy * x - ux * d, z)) @ Matrix(assi.tolist()).to_4x4()
         # la piazza vera può essere in pendenza: piana sotto il modello, poi scende fino ai piedi di chi ha fatto la foto
-        giu = min(0.0, (cam.matrix_world.translation.z - 1.5) / max(5.0, d - avanti)) * 150
-        for v, (a, b, q) in zip(terra.data.vertices, ((-200, -150, 0), (200, -150, 0), (200, avanti, 0), (-200, avanti, 0), (200, avanti + 150, giu), (-200, avanti + 150, giu))):
+        giu = 0.0 if piana else min(0.0, (cam.matrix_world.translation.z - 1.5) / max(5.0, d - avanti)) * 150
+        for v, (a, b, q) in zip([] if piana else terra.data.vertices, ((-200, -150, 0), (200, -150, 0), (200, avanti, 0), (-200, avanti, 0), (200, avanti + 150, giu), (-200, avanti + 150, giu))):
             v.co = (cx + ux * a + uy * b, cy + uy * a - ux * b, q - 0.02)
         terra.data.update()
+        cam.data.clip_start = foto.get("taglia", 0.1)    # metri da saltare: una camera stimata mezzo passo dentro un muro
         cam.data.sensor_fit, cam.data.sensor_width = "HORIZONTAL", 36
         cam.data.lens, cam.data.shift_y, cam.data.shift_x = t[0] * 36, t[7], -t[8] if len(t) > 8 else 0.0
         k = 900 / h
