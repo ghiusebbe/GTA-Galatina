@@ -23,6 +23,14 @@ Stato dei modelli fatti:
   **Salento → Crea prefab dei monumenti dai modelli**, poi va rifatto `python3 Tools/genera_rilievo.py`.
   Oggi non ce n'è nessuno.
 
+## In lavorazione
+
+Chi comincia un modello, o ne rifà uno, si segna qui e pusha **prima** di lavorarci; quando finisce toglie la riga.
+Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` guarda tutti i rami e segnala i doppioni.
+
+| Luogo | id | Ramo | Cominciato |
+|---|---|---|---|
+
 ## Fatti
 
 | Paese | Luogo | id | Stato | Note |
@@ -47,7 +55,7 @@ Stato dei modelli fatti:
 | Corigliano d'Otranto | Torre dell'Orologio | `corigliano_torre_orologio` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme, OpenStreetMap, Carta Tecnica e ortofoto: tre ordini, 2,4 m di facciata e 15,7 m di altezza, lapide latina, riccioli agli spigoli, quadrante bianco coi numeri fra quattro testine alate, capitelli a foglie, fregio con le testine, vela coi riccioli e due campane; sul fianco di via Dante lo stemma con la corona, il cartiglio, la cassetta coi licheni gialli e il vecchio quadrante dipinto; prima non c'era. 43.160 triangoli, 19.268 da lontano, collisioni 84. Stimati la parte bassa del fianco, il retro e la scala (margine 8%); non ancora vista in gioco; fonti in `Tools/sorgenti/corigliano_torre_orologio/LEGGIMI.md` |
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
 | Copertino | Castello | `copertino_castello` | in gioco | |
-| Copertino | Basilica di Santa Maria ad Nives (chiesa madre) | `copertino_basilica` | in gioco | nuova, 24/12/2026, misurata su cinque foto, sulla sagoma della mappa e sulla Carta Tecnica: campanile di 35 m con le colonne a coppie, portale rinascimentale coi due leoni e la Madonna, facciata a capanna col portale di bronzo, contrafforti e finestroni a pera, sagrato con tre gradini e vasi; 109.591 triangoli (24.986 da lontano). Abside, fianco sud e facce nascoste del campanile stimati. Non ancora vista in gioco |
+| Copertino | Basilica di Santa Maria ad Nives (chiesa madre) | `copertino_basilica` | in gioco | scelta dall'utente il 24/12/2026 fra due versioni (l'altra sta nel commit `c5ef769e`); nuova, 24/12/2026, misurata su cinque foto, sulla sagoma della mappa e sulla Carta Tecnica: campanile di 35 m con le colonne a coppie, portale rinascimentale coi due leoni e la Madonna, facciata a capanna col portale di bronzo, contrafforti e finestroni a pera, sagrato con tre gradini e vasi; 109.591 triangoli (24.986 da lontano). Abside, fianco sud e facce nascoste del campanile stimati. Non ancora vista in gioco |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Porta Rudiae | `lecce_porta_rudiae` | in gioco | nuova, 24/12/2026, sulle misure di un rilievo pubblicato, su foto e ortofoto: Sant'Oronzo in cima con Sant'Irene e San Domenico, i busti dei fondatori leggendari, le iscrizioni, il lato verso Via Libertini; le auto ci passano sotto. 31 mila triangoli, 2.900 da lontano. Stimati la terrazza e le vesti dei busti. Non ancora vista in gioco |

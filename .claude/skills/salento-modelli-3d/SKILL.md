@@ -59,8 +59,22 @@ Le sezioni qui sotto valgono per tutti.
 
 ## Elenco dei modelli fatti e da fare
 
-- `Docs/Salento/MODELLI_ELENCO.md` tiene il conto: leggilo prima di scegliere un modello nuovo (c'è anche cosa è in lavorazione in altre PR) e aggiornalo nello stesso commit ogni volta che fai, rifai o togli un modello.
+- `Docs/Salento/MODELLI_ELENCO.md` tiene il conto: leggilo prima di scegliere un modello nuovo e aggiornalo nello stesso commit ogni volta che fai, rifai o togli un modello.
   `Tools/validate_salento.py` segnala i modelli presenti su disco ma assenti dall'elenco.
+
+## Tenere traccia: mai due volte lo stesso modello
+
+Chiesto dall'utente il 24/12/2026. Più sessioni lavorano insieme e l'elenco in `main` non fa vedere quello che le altre hanno in mano: la Basilica
+e il Santuario di San Giuseppe di Copertino sono stati fatti due volte ciascuno, ore di lavoro buttate. Quindi **sempre**:
+
+1. **Prima di scegliere**: `bash Tools/modelli_in_corso.sh`. Guarda tutti i rami, non solo `main`. Se il modello è lì, è preso: scegline un altro.
+2. **Prima di cercare foto o scrivere codice**: aggiungi la riga in "In lavorazione" di `MODELLI_ELENCO.md` (luogo, id, ramo, data) e **pushala subito**
+   da sola sul tuo ramo. Finché non è su GitHub le altre sessioni non la vedono. Vale anche per rifare un modello che c'è già. Uno per volta: non prenotare tutta la lista.
+3. **A metà lavoro e prima di consegnare**: rilancia il comando. Deve dire "Nessun doppione".
+4. **Finito**: nello stesso commit togli la riga da "In lavorazione" e scrivi quella in "Fatti". Se lasci perdere, toglila lo stesso e pusha.
+5. **Se esce un doppione**: vince chi si è segnato per primo e l'altra sessione si ferma. Se sono già fatti tutti e due, non sovrascrivere niente: metti le due versioni
+   nella stessa immagine, dalle stesse inquadrature, e **sceglie l'utente**. Scrivi in `MODELLI_ELENCO.md` quale ha scelto e in che commit sta l'altra.
+6. Una riga ferma da più di due giorni su un ramo senza commit nuovi è forse abbandonata: chiedi all'utente prima di prenderla.
 
 ## Controllo visivo obbligatorio prima di dire "fatto"
 

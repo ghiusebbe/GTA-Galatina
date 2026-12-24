@@ -39,7 +39,7 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
 
 ## Passi
 
-1. **Scegli** da `da-fare.md`. Guarda se un'altra sessione ci lavora già: `git fetch`, rami e pull request aperte.
+1. **Scegli** da `da-fare.md`. Guarda se un'altra sessione ci lavora già (`bash Tools/modelli_in_corso.sh`) e segnati in "In lavorazione": regole in `salento-modelli-3d`, "Tenere traccia".
 2. **Foto prima di tutto.** Ne servono almeno tre da punti diversi (fronte, tre quarti, vicino alla figura), meglio col retro. Con una o due
    non si misura: dillo all'utente e chiedigliene (basta il telefono: davanti, di lato, dietro, primo piano della figura) invece di tirare a indovinare.
    Commons da cloud risponde spesso 429: una richiesta ogni 10-15 secondi, larghezze standard (500, 960, 1280), e se insiste riprova più tardi.
