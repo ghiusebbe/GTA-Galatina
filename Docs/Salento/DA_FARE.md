@@ -205,6 +205,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Oceano Vivo (Castro), U Purpitiellu (Torre San Giovanni) e Summer Light (Torre Colimena): il muro lì è basso, l'insegna può arrivare al tetto;
     - gli aculei de La Ricciara (San Cataldo), i denti di Glem (Copertino) e i raggi della bicicletta di Doppio Zero (Lecce): sono fili sottili, da lontano possono tremolare;
     - quelle senza fondo, sul colore di quella casa: Nicolino (Galatone), Aqua (Otranto), Tu Mancia (San Foca), La Gorgone (Leuca).
+  - Quinto giro, stesso giorno: le catene. 49 disegni per 125 negozi: adesso ogni marchio con più di una sede ha la sua insegna, uguale dappertutto. **Non provate in gioco.** Da guardare:
+    - la stessa insegna in due paesi (Conat City a Lecce e Nardò, Vodafon a Tricase e Otranto): che sia uguale e che ci stia tutte e due le volte;
+    - Yamamai (Otranto), Fusci Fusci (Lecce) e Ultima Edicola (Torre San Giovanni): il muro lì è basso;
+    - la ragnatela di Fasdweb, le corde della racchetta di Tezenys e le stecche de Il Rinascimento: sono fili sottili, da lontano possono tremolare;
+    - i 22 negozi che hanno cambiato nome per averne uno solo in tutta la catena (Primigi Bottega → Plimigi, United Colors of Benettone → Benettone, Bojo Panino → Buio Burger...).
   - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano

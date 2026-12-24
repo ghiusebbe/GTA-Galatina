@@ -63,6 +63,11 @@ def chicco(x, y, q, g, mat, buio, z):
     pezzo(sposta(gira(striscia([(-q * .92 + q * 1.84 * t / 8, q * .12 * math.sin(2 * math.pi * t / 8)) for t in range(9)], q * .16), g), x, y), buio, z + .0365)
 
 
+def finestre(x, y, nx, ny, px, py, mat, z, w=.040, h=.052):
+    """File di finestrelle: x, y il centro, px e py i passi."""
+    pezzo([a for i in range(nx) for j in range(ny) for a in sposta([rett(w, h, .003)], x + (i - (nx - 1) / 2) * px, y + (j - (ny - 1) / 2) * py)], mat, z)
+
+
 # ---------------------------------------------------------------- Lecce
 @insegna("lecce_vecchia_edicola_cremonesini")
 def f():
@@ -731,6 +736,1060 @@ def f():
     z = .0705
     testo("Du Paleil au Même", OLEO, 0, -.262, z, 2.92, vernice(tinta("#fff2d8", 1.1), .02), "rilievo", .235, .01)
     sotto("moda donna · uomo", 0, -.470, z, 1.42, vernice(tinta("#ffb45a", 1.1), 0), alt=.080)
+
+
+@insegna("lecce_conat_city")
+def f():
+    """La città fatta con la spesa: cartoni del latte, barattoli e bottiglie con le finestre accese."""
+    scena(tela=(3.2, 1.46))
+    m = lambda c, l=.3: materiale(tinta(c), 0, .35, sporco=.05, lucido=l)
+    luce, y0 = materiale(tinta("#ffe58a", 1.15), 0, .4, sporco=0, acceso=.5), -.150
+    def su(anello, mat, z, a=.050, s=.012):
+        forma(margine([anello], 0, .006), mat, z, a, s)
+        return z + a + 2 * s + .001
+    def scatola(x, w, h, mat, z, nx, ny, fascia_=None):
+        zz = su([(x - w / 2, y0), (x + w / 2, y0), (x + w / 2, y0 + h), (x - w / 2, y0 + h)], mat, z)
+        if fascia_:
+            pezzo([[(x - w / 2 + .008, y0 + h * .80), (x + w / 2 - .008, y0 + h * .80), (x + w / 2 - .008, y0 + h * .92), (x - w / 2 + .008, y0 + h * .92)]], fascia_, zz)
+        finestre(x, y0 + h * .42, nx, ny, w / (nx + .35), h * .72 / ny, luce, zz + .001)
+        return zz
+    scatola(-1.36, .30, .46, m("#c8402a"), .0, 3, 4, vernice(tinta("#ffe9c0"), 0))                 # la scatola di pasta
+    zz = scatola(-1.04, .30, .60, m("#f6f2e6"), .03, 3, 5)                                          # il cartone del latte
+    su([(-1.19, y0 + .60), (-.89, y0 + .60), (-.98, y0 + .755), (-1.10, y0 + .755)], m("#3a86c8"), .03)
+    su([(-1.10, y0 + .74), (-.98, y0 + .74), (-.98, y0 + .82), (-1.10, y0 + .82)], m("#f6f2e6"), .034)
+    vetro = curva([(-.80, y0), (-.80, y0 + .42), (-.74, y0 + .56), (-.705, y0 + .66), (-.705, y0 + .80), (-.615, y0 + .80), (-.615, y0 + .66), (-.58, y0 + .56), (-.52, y0 + .42), (-.52, y0)])   # la bottiglia
+    zz = su(vetro, m("#2f7a48", 1), .0)
+    su([(-.715, y0 + .77), (-.605, y0 + .77), (-.605, y0 + .85), (-.715, y0 + .85)], m("#d8b04a"), .01)
+    finestre(-.66, y0 + .24, 3, 4, .085, .095, luce, zz)
+    for x, w, h, c, z in ((-.30, .34, .44, "#d8a020", .03), (.98, .34, .50, "#b8302a", .03)):        # i barattoli
+        zz = scatola(x, w, h, m(c), z, 3, 4)
+        for y in (y0 + h - .01, y0 + .015):
+            forma([rett(w + .030, .040, .012)], materiale((.72, .72, .75), .7, .25, sporco=.03), z, .062, .012, x, y)
+    zz = scatola(.08, .34, .72, m("#6a3a8a"), .0, 3, 6, vernice(tinta("#ffd0e8"), 0))                # i cereali
+    su(curva([(.30, y0), (.29, y0 + .30), (.36, y0 + .42), (.38, y0 + .54), (.50, y0 + .54), (.52, y0 + .42), (.59, y0 + .30), (.58, y0)]), m("#f0c83a", 1), .03)      # l'olio
+    finestre(.44, y0 + .18, 2, 3, .10, .09, luce, .106)
+    su([(.385, y0 + .53), (.495, y0 + .53), (.495, y0 + .60), (.385, y0 + .60)], m("#2a5a2a"), .032)
+    scatola(.71, .20, .62, m("#2f9ab0"), .0, 2, 5, vernice(tinta("#ffffff"), 0))
+    scatola(1.36, .32, .64, m("#f0862a"), .0, 3, 5, vernice(tinta("#fff2d0"), 0))
+    lampadine([(1.36, y0 + .70)], m("#d8281e"), .04, .035)
+    tubi([[(1.36, y0 + .60), (1.36, y0 + .70)]], ferro(), .04, .010)
+    forma([rett(3.10, .400, .03)], materiale(tinta("#16335e"), 0, .4, tinta("#122a4e"), (2, 2, 2), .06), .070, .040, .010, 0, -.345)
+    z, crema = .1310, vernice(tinta("#fff6e2", 1.12), .02)
+    testo("CONAT CITY", BUNGEE, 0, -.295, z, 2.56, crema, "rilievo", .225, .02)
+    sotto("spesa di tutti i giorni", 0, -.485, z, 1.56, vernice(tinta("#ffd97a", 1.1), 0), alt=.085)
+
+
+@insegna("lecce_vodafon")
+def f():
+    """Il pappagallo al telefono: ripete tutto."""
+    scena(tela=(3.2, 1.46))
+    verde, giallo, rosso, blu = [materiale(tinta(c), 0, .6, tinta(c2), (8, 8, 8), .03, .3) for c, c2 in (("#2fa04a", "#1f8038"), ("#f6c42a", "#e8a818"), ("#e0382a", "#c02a1e"), ("#2a6fc8", "#1c55a4"))]
+    nero, bianco_ = materiale((.03, .03, .035), 0, .15, sporco=0, lucido=1), vernice(tinta("#fffaf0", 1.12), .02)
+    corpo = curva([(-1.42, .30), (-1.36, .53), (-1.12, .625), (-.90, .55), (-.80, .36), (-.80, .02), (-.92, -.28), (-1.10, -.42), (-1.24, -.36), (-1.36, -.10), (-1.44, .10)])
+    for k, (g, q, c) in enumerate(((246, .34, blu), (258, .36, rosso), (270, .32, giallo))):
+        forma(margine(sposta(gira([curva([(0, -.05), (q * .5, -.06), (q, -.015), (q * .97, .035), (q * .5, .06), (0, .05)])], g), -1.12, -.24), 0, .004), c, .0 + .014 * k, .016, .010)
+    forma([corpo], verde, .040, .050, .045)
+    z = .1805
+    forma([curva([(-1.40, .16), (-1.22, .20), (-1.10, .04), (-1.12, -.20), (-1.24, -.40), (-1.34, -.20), (-1.42, .02)])], blu, .150, .030, .020)      # l'ala
+    for k in range(3):
+        tubi([curva([(-1.36 + .05 * k, .06 - .05 * k), (-1.29 + .04 * k, -.08 - .04 * k), (-1.25 + .02 * k, -.24)], False)], giallo, .222, .008)
+    forma([curva([(-1.02, .50), (-.86, .48), (-.80, .34), (-.88, .20), (-1.04, .24), (-1.10, .38)])], bianco_, z - .004, .006, .006)                   # la guancia
+    lampadine([(-.985, .400)], nero, z + .010, .036)
+    lampadine([(-.975, .414)], bianco_, z + .042, .010)
+    forma([curva([(-.86, .46), (-.72, .42), (-.63, .28), (-.655, .14), (-.72, .20), (-.80, .24), (-.87, .28)])], nero, .150, .050, .030)               # il becco
+    forma([curva([(-1.32, .54), (-1.42, .645), (-1.27, .635), (-1.22, .690), (-1.08, .64), (-1.16, .56)])], giallo, .030, .030, .015)
+    osso_ = materiale(tinta("#e03a2a"), 0, .15, sporco=.03, lucido=1)                              # la cornetta
+    tubi([curva([(-.74, .075), (-.60, .0), (-.575, -.15), (-.60, -.30), (-.74, -.375)], False)], osso_, .235, .048)
+    for y, g in ((.070, -28), (-.370, 28)):
+        forma(margine(sposta(gira([rett(.150, .185, .05)], g), -.765, y), 0, .004), osso_, .190, .050, .025)
+        for k in range(5):
+            p = sposta(gira([[(-.02 * (k % 2), .054 - .027 * k)]], g), -.765, y)[0][0]
+            pezzo(disco(p[0], p[1], .010), nero, .2905)
+    tubi([curva([(-.88, -.10), (-.76, -.105), (-.60, -.075)], False), curva([(-.88, -.19), (-.76, -.20), (-.60, -.175)], False)], materiale(tinta("#e8a030"), 0, .4, sporco=0), .300, .022)
+    fumo = margine([[(x + .52, y + .16) for x, y in rett(2.02, .92, .16)], [(-.52, .32), (-.40, .14), (-.62, .20)]], 0, .010, unione=True)
+    forma(margine(fumo, .022, .012), nero, .0, .030, .006)
+    forma(fumo, bianco_, .030, .024, .006)
+    zf = .0675
+    viola = vernice(tinta("#6a1f8a"), .02)
+    testo("VODAFON", TITAN, .53, .235, zf, 1.82, viola, "rilievo", .400, .02)
+    sotto("telefonia · internet", .53, -.120, zf, 1.60, vernice(tinta("#2a2430"), 0), alt=.115)
+    tubi([curva([(-.72, -.42), (-.66, -.505), (-.40, -.47), (-.10, -.51), (.4, -.46), (.9, -.51), (1.30, -.46), (1.50, -.50)], False)], nero, .02, .013)
+
+
+@insegna("lecce_united_colors_of_benettone")
+def f():
+    """Un panettone con la sciarpa."""
+    scena(tela=(3.2, 1.46))
+    r = random.Random(8)
+    pasta, carta, uva, candito = materiale(tinta("#c07a30"), 0, .6, tinta("#8a4a18"), (3, 3, 3), .06, .35, lucido=.2), [materiale(tinta(c), 0, .8, sporco=.04) for c in ("#6a3a1a", "#7a4722")], materiale(tinta("#2a1420"), 0, .3, sporco=0, lucido=.6), materiale(tinta("#f29a2a"), 0, .3, sporco=0, lucido=.6)
+    cupola = curva([(-1.42, -.02), (-1.46, .20), (-1.32, .44), (-.95, .590), (-.40, .650), (.10, .640), (.60, .640), (1.05, .560), (1.36, .40), (1.46, .18), (1.42, -.02)], False)
+    forma(margine([[(x * .955, y) for x, y in cupola + [(1.40, -.02), (-1.40, -.02)]]], 0, .010), pasta, .030, .060, .055)
+    messi = []
+    for _ in range(90):
+        x, y = r.uniform(-1.30, 1.30), r.uniform(.22, .56)
+        if y < .575 - .20 * x * x and all(math.hypot(x - a, y - b) > .13 for a, b in messi):
+            messi.append((x, y))
+            forma(sposta(gira(disco(0, 0, .042, .028), r.uniform(0, 180)), x, y), uva if len(messi) % 5 < 3 else candito, .190, .006, .008)
+    n = 34
+    for k in range(n):                                                                         # il pirottino a pieghe
+        a, b = -1.40 + 2.80 * k / n, -1.40 + 2.80 * (k + 1) / n
+        forma([[(a + .004, -.535 - (.018 if k % 2 else 0)), (b - .004, -.535 - (.018 if k % 2 else 0)), (b - .004, .075 + (.022 if k % 2 else 0)), (a + .004, .075 + (.022 if k % 2 else 0))]], carta[k % 2], .040 + .010 * (k % 2), .060, .004)
+    oro = oro_dipinto()
+    forma([rett(2.10, .440, .22)], vernice(tinta("#fff0d2", 1.1), .03), .150, .070, .006, .12, -.285)
+    pezzo(telaio(2.02, .360, .18, .010), oro, .2330, x=.12, y=-.285)
+    testo("BENETTONE", LILITA, .12, -.235, .2335, 1.76, vernice(tinta("#b01e2a"), .02), "rilievo", .225, .02)
+    sotto("moda donna · uomo", .12, -.417, .2335, 1.16, vernice(tinta("#5a2c14"), 0), alt=.078)
+    lana = [materiale(tinta(c), 0, .95, scuro(tinta(c), .82), (50, 50, 50), .02, .6) for c in ("#d8322a", "#f2b82a", "#2f9a5a", "#2a6fc0", "#e86aa0")]     # la sciarpa a righe
+    linea = lambda x: .115 - .035 * math.cos(x * 1.1)
+    for k in range(26):
+        a, b = -1.44 + 2.88 * k / 26, -1.44 + 2.88 * (k + 1) / 26
+        forma([[(a + .002, linea(a) - .085), (b - .002, linea(b) - .085), (b - .002, linea(b) + .085), (a + .002, linea(a) + .085)]], lana[k % 5], .165, .030, .012)
+    for j, (x, g, lun) in enumerate(((-1.20, 262, .50), (-1.10, 278, .42))):                       # i capi
+        for k in range(5):
+            q = lun / 5
+            forma(sposta(gira([[(q * k + .002, -.085), (q * (k + 1) - .002, -.085), (q * (k + 1) - .002, .085), (q * k + .002, .085)]], g), x, .08), lana[(k + 2 * j) % 5], .205 + .030 * j, .030, .012)
+        for d in (-.06, -.02, .02, .06):
+            p = sposta(gira([[(lun, d), (lun + .07, d * 1.2)]], g), x, .08)
+            tubi(p, lana[(4 + 2 * j) % 5], .225 + .030 * j, .011)
+    forma(sposta(gira([rett(.22, .24, .05)], 8), -1.14, .085), lana[0], .250, .030, .020)
+
+
+@insegna("lecce_mondadoro_bookstore")
+def f():
+    """Un mondo tutto d'oro, con l'anello."""
+    scena(tela=(3.2, 1.46))
+    oro, vecchio, anello = materiale(tinta("#e8b02a"), .55, .28, tinta("#c88a14"), (3, 3, 3), .05), materiale(tinta("#a86a10"), .5, .4, sporco=.05), materiale(tinta("#5a1f6a"), 0, .3, tinta("#4a1858"), (2, 2, 2), .04, lucido=.6)
+    cy, ya = .085, .020
+    dietro = [cerchio(0, ya, 1.52, .520, 80)[:-1], cerchio(0, ya, 1.13, .205, 80)[:-1][::-1]]
+    forma(dietro, anello, -.040, .020, .008)
+    forma(disco(0, cy, .545), oro, .0, .060, .060)
+    z = .1805
+    terre = ([(-.42, .30), (-.20, .40), (.02, .36), (-.04, .22), (-.16, .14), (-.20, .0), (-.32, .06), (-.44, .16)], [(.14, .36), (.32, .34), (.44, .20), (.42, .02), (.28, -.04), (.20, .10), (.10, .20)], [(-.26, -.06), (-.10, -.04), (-.06, -.16), (-.18, -.24), (-.30, -.18)])
+    for t_ in terre:
+        forma([curva([(x * .92, y * .92 + cy) for x, y in t_])], vecchio, z - .006, .006, .006)
+    davanti = [(1.52 * math.cos(math.radians(a)), ya + .520 * math.sin(math.radians(a))) for a in range(180, 361, 3)] + [(1.13 * math.cos(math.radians(a)), ya + .205 * math.sin(math.radians(a))) for a in range(360, 179, -3)]
+    forma([davanti], anello, .170, .030, .010)
+    zz = .2205
+    for q, w in (((1.485, .492), (1.470, .480)), ((1.170, .238), (1.155, .226))):
+        pezzo([[(q[0] * math.cos(math.radians(a)), ya + q[1] * math.sin(math.radians(a))) for a in range(184, 357, 3)] + [(w[0] * math.cos(math.radians(a)), ya + w[1] * math.sin(math.radians(a))) for a in range(356, 183, -3)]], oro_dipinto(), zz)
+    segue = lambda x, y: (x * .985, y * (1 - .16 * (x / 1.3)**2) - .3625 * math.sqrt(max(0, 1 - (x / 1.34)**2)) + .3625)
+    testo("MONDADORO", CINZEL, 0, ya - .3625, zz, 2.02, vernice(tinta("#ffe9b0", 1.15), .02), "rilievo", .205, .02, peso=900, piega=segue)
+    for x, y, q in ((-1.32, .52, .070), (-.98, .62, .040), (1.24, .56, .060), (1.42, .36, .036), (.88, .64, .040), (-1.48, .30, .032)):
+        forma(margine(stella(x, y, q, 5, .45), 0, .003), oro, .0, .010, .005)
+    for s, t_ in ((-1, "libri"), (1, "eventi")):
+        testo(t_, POPPINS, s * 1.26, -.510, .002, .60, vernice(tinta("#5a1f6a"), 0), "rilievo", .125, .03, grasso=.002, contorno=(vernice(tinta("#fff6e2", 1.1), 0), .018))
+
+
+@insegna("lecce_max_go")
+def f():
+    """Un razzo in partenza."""
+    scena(tela=(3.2, 1.36))
+    bianco_, rosso, ferro_ = materiale(tinta("#f4f1ea", 1.1), 0, .2, tinta("#e2ddd2"), (2, 2, 2), .05, lucido=.8), materiale(tinta("#e03a24"), 0, .25, sporco=.03, lucido=.7), materiale((.55, .56, .60), .7, .25, sporco=.05)
+    y0 = .060
+    for k, (q, c) in enumerate(((1., "#ff5a1e"), (.72, "#ffa62a"), (.44, "#fff08a"))):               # la fiammata
+        forma([curva([(-1.02, y0 + .20 * q), (-1.20, y0 + .23 * q), (-1.30 - .10 * q, y0 + .12 * q), (-1.26, y0 + .06 * q), (-1.24 - .32 * q, y0), (-1.26, y0 - .06 * q), (-1.30 - .10 * q, y0 - .12 * q), (-1.20, y0 - .23 * q), (-1.02, y0 - .20 * q)])], materiale(tinta(c, 1.15), 0, .5, sporco=0, acceso=.7), .0 + .024 * k, .012, .006)
+    for s in (-1, 1):                                                                         # gli alettoni
+        forma(margine([[(-.98, y0 + s * .22), (-.46, y0 + s * .30), (-.86, y0 + s * .585), (-1.16, y0 + s * .600), (-1.06, y0 + s * .34)][::-s]], 0, .015), rosso, .020, .040, .016)
+    forma(margine([[(-1.10, y0 - .17), (-.94, y0 - .22), (-.94, y0 + .22), (-1.10, y0 + .17)]], 0, .008), ferro_, .030, .060, .014)
+    corpo = curva([(-.98, y0 + .235), (-.40, y0 + .330), (.30, y0 + .335), (.86, y0 + .260), (1.24, y0 + .130), (1.52, y0 + .0), (1.24, y0 - .130), (.86, y0 - .260), (.30, y0 - .335), (-.40, y0 - .330), (-.98, y0 - .235)], False)
+    forma(margine([corpo], 0, .008), bianco_, .040, .060, .050)
+    z = .2005
+    forma(margine([corpo], 0, .008, meno=[[(-2, -1), (.98, -1), (.98, 1), (-2, 1)]]), rosso, .046, .058, .052)
+    forma(disco(.735, y0 + .010, .150), ferro_, z - .002, .012, .010)
+    forma(disco(.735, y0 + .010, .112), materiale(tinta("#4ab0d8"), 0, .04, tinta("#2a7fb0"), (3, 3, 3), 0, lucido=1), z + .0305, .002, .002)
+    pezzo(margine(striscia([(.735 + .078 * math.cos(math.radians(a)), y0 + .010 + .078 * math.sin(math.radians(a))) for a in range(110, 171, 10)], .022), 0, .003), vernice((1, 1, 1), 0), z + .0370)
+    testo("MAX&GO.", RACING, -.205, y0 + .075, z + .001, 1.42, vernice(tinta("#1c3a7a"), .02), "rilievo", .320, .01)
+    sotto("moda donna · uomo", -.20, y0 - .185, z + .001, 1.20, vernice(tinta("#c02a18"), 0), alt=.088)
+    for x in (-.90, .575):
+        su, giu = da_a(corpo, x)[1], da_a(corpo, x)[0]
+        for k in range(9):
+            lampadine([(x, giu + .06 + (su - giu - .12) * k / 8)], ferro_, z - .004, .009)
+    for x, y, q in ((-.10, .54, .045), (.62, .50, .032), (1.20, .44, .050), (.25, -.44, .036), (.95, -.42, .045), (1.40, -.30, .030)):
+        forma(margine(stella(x, y, q, 5, .45), 0, .002), materiale(tinta("#ffcf3a"), 0, .4, sporco=0), .0, .008, .004)
+
+
+@insegna("lecce_tum")
+def f():
+    """Il tamburo: tum, tum, tum."""
+    scena(tela=(3.2, 1.46))
+    rosso, crema, faggio, ott = materiale(tinta("#c8241e"), 0, .15, tinta("#a81a16"), (2, 2, 2), .04, lucido=1), materiale(tinta("#fbf2dc", 1.1), 0, .6, tinta("#eee0c0"), (2, 2, 2), .05), legno(tinta("#e2b070"), tinta("#c88c48"), .06), ottone(.04)
+    w, y0, y1 = .80, -.330, .270
+    fianco = [(-w, y1)] + [(w * math.cos(math.radians(a)), y0 - .100 + .16 * (math.sin(math.radians(a)) + 0)) for a in range(180, 361, 6)] + [(w, y1)]
+    forma([fianco], rosso, .0, .080, .030)
+    for a, b in ((y1 + .02, .040), ):
+        forma([cerchio(0, a, w + .050, .175, 70)[:-1]], ott, .060, .080, .014)
+        forma([cerchio(0, a + .010, w - .010, .135, 70)[:-1]], crema, .1485, .020, .010)
+    giu = lambda x: y0 - .100 - .16 * math.sqrt(max(0, 1 - (x / w)**2))
+    bordo = [(x, giu(x) + .035) for x in [w * math.cos(math.radians(a)) * 1.02 for a in range(180, 361, 6)]]
+    tubi([bordo], ott, .130, .034)
+    sotto_ = lambda x: y1 + .02 - .175 * math.sqrt(max(0, 1 - (x / (w + .05))**2))
+    n = 8                                                                                      # le corde a zig zag, solo ai lati del nome
+    pts = [(-w * .97 + 2 * w * .97 * k / (2 * n), 0) for k in range(2 * n + 1)]
+    zig = [(x, (sotto_(x) - .01) if k % 2 else giu(x) + .05) for k, (x, _) in enumerate(pts)]
+    tubi([zig], crema, .148, .011)
+    zf = .1600
+    forma([rett(1.16, .390, .06)], crema, zf, .012, .008, 0, -.120)
+    testo("TUM", TITAN, 0, -.118, zf + .0290, 1.00, vernice(tinta("#1f3f8a"), .02), "rilievo", .310, .04)
+    for s in (-1, 1):                                                                         # le bacchette
+        a, b = (s * .62, .690), (s * -.10, .330)
+        tubi([[a, b]], faggio, .200 + .02 * (s + 1), .026, fine=.7)
+        lampadine([b], faggio, .205 + .02 * (s + 1), .046)
+        for x, al, y in ((s * 1.10, .200, .0), (s * 1.40, .130, .16)):                          # il suono che si allontana
+            testo("tum", TITAN, x, y, .002, .50, vernice(tinta("#1f3f8a"), .02), "rilievo", al, .03, contorno=(vernice(tinta("#fff6e2", 1.1), 0), .016), gradi=-s * 12)
+        for q in (.20, .27):
+            tubi([[(s * .98 + s * q * math.cos(math.radians(a_)), .36 + q * math.sin(math.radians(a_))) for a_ in range(-30, 41, 10)]], ott, .02, .010)
+    for s_, t_ in ((-1, "telefonia"), (1, "internet")):
+        testo(t_, POPPINS, s_ * 1.22, -.440, .002, .58, vernice(tinta("#a81a16"), 0), "rilievo", .095 if t_ == "telefonia" else .083, .03, grasso=.002, contorno=(vernice(tinta("#fff6e2", 1.1), 0), .016))
+
+
+@insegna("lecce_sommy_bono")
+def f():
+    """Il microfono di un cantante degli anni Sessanta."""
+    scena(tela=(3.2, 1.30))
+    cromo, nero, rete = materiale((.74, .74, .78), .75, .16, (.60, .60, .64), (2, 2, 2), .03), materiale((.05, .05, .06), 0, .25, sporco=.04, lucido=.7), materiale((.40, .41, .45), .5, .35, sporco=.04)
+    y0, cx = .080, -1.10
+    forma(disco(cx, y0, .420), rete, .0, .060, .070)
+    z = .2005
+    griglia = []                                                                              # la retina
+    for k in range(-6, 7):
+        d = .062 * k
+        h = math.sqrt(max(0, .350**2 - d * d))
+        for g in (45, 135):
+            griglia.append(sposta(gira([[(-h, d), (h, d)]], g), cx, y0)[0])
+    tubi(griglia, cromo, z, .010)
+    tubi([cerchio(cx, y0, .372, n=60)], cromo, z - .020, .026)
+    forma(margine([[(-.80, y0 - .335), (-.66, y0 - .345), (-.66, y0 + .345), (-.80, y0 + .335)]], 0, .012), cromo, .050, .110, .025)
+    corpo = margine([[(-.67, y0 - .300), (1.24, y0 - .215), (1.30, y0 - .15), (1.30, y0 + .15), (1.24, y0 + .215), (-.67, y0 + .300)]], 0, .020)
+    forma(corpo, nero, .040, .060, .050)
+    zc = .2005
+    testo("SOMMY BONO", RIGHTEOUS, .285, y0 + .055, zc + .001, 1.72, vernice(tinta("#ffd23a", 1.12), .02), "rilievo", .270, .02, piega=lambda x, y: (x, y * (1 - .13 * x)))
+    sotto("moda donna · uomo", .285, y0 - .150, zc + .001, 1.20, vernice(tinta("#f2f0ea", 1.1), 0), alt=.084)
+    forma([rett(.090, .250, .02)], cromo, .040, .080, .020, 1.33, y0)
+    tubi([curva([(1.36, y0), (1.48, y0 - .02), (1.545, y0 - .16), (1.44, y0 - .36), (1.10, y0 - .465), (.60, y0 - .43), (.20, y0 - .49), (-.30, y0 - .44), (-.70, y0 - .53), (-1.10, y0 - .50), (-1.44, y0 - .56)], False)], nero, .020, .022)
+    nota = [vernice(tinta(c), .02) for c in ("#d8322a", "#1f6fa8", "#d8322a")]
+    for k, (x, y, g, q) in enumerate(((-.42, .545, 8, 1.), (.40, .520, -10, .85), (1.16, .485, 10, .9))):       # le note
+        m_ = lambda a: sposta(gira([[(px * q, py * q) for px, py in b] for b in a], g), x, y)
+        forma(margine(m_([cerchio(-.075, -.075, .040, .030, 16)[:-1], cerchio(.055, -.055, .040, .030, 16)[:-1], [(-.047, -.075), (-.035, -.075), (-.035, .075), (-.047, .075)], [(.083, -.055), (.095, -.055), (.095, .095), (.083, .095)], [(-.047, .045), (.095, .065), (.095, .105), (-.047, .085)]]), 0, .003, unione=True), nota[k], .0, .014, .005)
+
+
+@insegna("lecce_clai")
+def f():
+    """Il cartone del latte, coricato."""
+    scena(tela=(3.2, 1.36))
+    bianco_, blu, nero, latte = materiale(tinta("#fbf9f2", 1.12), 0, .35, tinta("#eeeadc"), (2, 2, 2), .05, lucido=.4), materiale(tinta("#1f6fc0"), 0, .35, sporco=.04, lucido=.4), vernice(tinta("#26262c"), .02), materiale(tinta("#ffffff", 1.2), 0, .15, sporco=0, lucido=1)
+    y0, h = .110, .420
+    corpo = [(-1.50, y0 - h), (.72, y0 - h), (.72, y0 + h), (-1.50, y0 + h)]
+    forma(margine([[(-1.50, y0 + h - .01), (.72, y0 + h - .01), (.78, y0 + h + .085), (-1.42, y0 + h + .085)]], 0, .006), blu, .0, .050, .008)      # il fianco di sopra
+    forma(margine([corpo], 0, .010), bianco_, .040, .060, .014)
+    z = .1285
+    tetto = [(.72, y0 - h), (1.16, y0 - .23), (1.16, y0 + .23), (.72, y0 + h)]
+    forma(margine([tetto], 0, .010), blu, .036, .060, .014)
+    forma(margine([[(1.13, y0 - .25), (1.34, y0 - .25), (1.34, y0 + .25), (1.13, y0 + .25)]], 0, .010), bianco_, .050, .060, .012)
+    pezzo([[(1.20, y0 - .24), (1.212, y0 - .24), (1.212, y0 + .24), (1.20, y0 + .24)]], vernice(tinta("#a8b4c0"), 0), .1345)
+    forma(disco(.93, y0 + .015, .130), materiale(tinta("#d8281e"), 0, .2, sporco=.02, lucido=.8), .1250, .050, .016)
+    tubi([[(.93 + .118 * math.cos(math.radians(a)), y0 + .015 + .118 * math.sin(math.radians(a))), (.93 + .128 * math.cos(math.radians(a)), y0 + .015 + .128 * math.sin(math.radians(a)))] for a in range(0, 360, 24)], materiale(tinta("#a81a14"), 0, .3, sporco=0), .190, .008)
+    dentro_ = lambda a: margine(a, 0, .010, meno=margine(a, 0, .001, meno=margine([corpo], -.012, .006)))
+    for m_ in ([(-1.50, .42), (-1.30, .53), (-1.10, .56), (-1.06, .42), (-1.22, .36), (-1.36, .26), (-1.52, .28)], [(.42, .58), (.58, .56), (.74, .50), (.74, .30), (.60, .34), (.46, .44)], [(-1.52, -.22), (-1.36, -.12), (-1.24, -.18), (-1.26, -.32), (-1.52, -.36)], [(.44, -.32), (.52, -.16), (.66, -.12), (.76, -.18), (.76, -.34)]):
+        pezzo(dentro_([curva(m_)]), nero, z)                                                   # le macchie della mucca
+    testo("CLAI", TITAN, -.38, y0 + .055, z + .001, 1.54, blu, "gonfia", .450, .05)
+    sotto("spesa di tutti i giorni", -.38, y0 - .290, z + .001, 1.50, nero, alt=.095)
+    forma([curva([(-1.40, -.450), (-.80, -.420), (-.10, -.440), (.60, -.405), (1.20, -.425), (1.48, -.470), (1.30, -.535), (.50, -.520), (-.40, -.540), (-1.20, -.530)])], latte, -.02, .020, .025)
+    for x, y, q in ((1.50, -.30, .036), (1.42, -.38, .024), (-1.50, -.42, .030)):
+        lampadine([(x, y)], latte, .02, q)
+
+
+@insegna("lecce_rucgo")
+def f():
+    """Il bruco con gli occhiali: una lettera per anello."""
+    scena(tela=(3.2, 1.40))
+    verdi = [materiale(tinta(c), 0, .45, tinta(c2), (5, 5, 5), .03, .1, lucido=.3) for c, c2 in (("#7ac03a", "#68ae2c"), ("#5aa62e", "#4c9626"))]
+    scuro_, giallo, nero, bianco_ = materiale(tinta("#2f6a24"), 0, .5, sporco=.03), materiale(tinta("#ffd23a"), 0, .4, sporco=.02), materiale((.03, .03, .035), 0, .15, sporco=0, lucido=1), vernice((1, 1, .97), 0)
+    foglia = curva([(-1.52, -.505), (-1.10, -.375), (-.30, -.345), (.60, -.350), (1.20, -.390), (1.54, -.470), (1.20, -.545), (.40, -.565), (-.50, -.565), (-1.20, -.555)])
+    forma([foglia], scuro_, .0, .024, .012)
+    sotto("occhiali · lenti", .05, -.455, .0495, 1.30, vernice(tinta("#fff6c8", 1.1), 0), alt=.095)
+    for i, c in enumerate("RUCGO"):
+        x, y = -.500 + .425 * i, .050 + (.105 if i % 2 == 0 else .0)
+        for d in (-.10, .10):                                                                   # le zampette
+            forma(disco(x + d, y - .315, .058, .075), giallo, .060, .020, .020)
+        forma(disco(x, y, .310 - .006 * i), verdi[i % 2], .075 + .020 * (i % 2), .050, .055)
+        z = .2360 + .020 * (i % 2)
+        lettera(c, TITAN, x, y, z, .330, bianco_, "rilievo", .36, (-5, 4, -3, 5, -4)[i], contorno=(scuro_, .018))
+    forma(margine([[(1.44, .10), (1.545, .29), (1.36, .22)]], 0, .012), giallo, .060, .020, .010)      # la codina
+    hx, hy = -1.15, .165
+    for s in (-1, 1):
+        tubi([curva([(hx + s * .10, hy + .30), (hx + s * .16, hy + .42), (hx + s * .26, hy + .46)], False)], scuro_, .10, .016)
+        lampadine([(hx + s * .27, hy + .465)], giallo, .10, .040)
+    forma(disco(hx, hy, .385, .365), verdi[0], .120, .060, .060)
+    z = .3010
+    for s in (-1, 1):                                                                         # gli occhiali
+        forma([cerchio(hx + s * .175, hy + .055, .165, n=40)[:-1], cerchio(hx + s * .175, hy + .055, .122, n=40)[:-1][::-1]], materiale(tinta("#d8281e"), 0, .2, sporco=0, lucido=.8), z, .024, .008)
+        pezzo(disco(hx + s * .175, hy + .055, .124), bianco_, z + .002)
+        lampadine([(hx + s * .175 + .030, hy + .045)], nero, z + .006, .048)
+        lampadine([(hx + s * .175 + .046, hy + .066)], bianco_, z + .050, .013)
+    tubi([curva([(hx - .025, hy + .075), (hx, hy + .090), (hx + .025, hy + .075)], False)], materiale(tinta("#d8281e"), 0, .2, sporco=0), z + .020, .014)
+    tubi([curva([(hx - .13, hy - .165), (hx, hy - .225), (hx + .13, hy - .165)], False)], scuro_, z, .013)
+    for s in (-1, 1):
+        pezzo(disco(hx + s * .235, hy - .150, .045, .032), vernice(tinta("#ff9a8a"), 0), z)
+
+
+@insegna("lecce_golosita_del_salentu")
+def f():
+    """Il tagliere, con tutto quello che ci va sopra."""
+    scena(tela=(3.2, 1.40))
+    olivo, scuro_ = legno(tinta("#d8a262"), tinta("#b47a3a"), .06), legno(tinta("#8a5626"), tinta("#6e4018"), .05)
+    y0 = .02
+    asse = curva([(-1.46, y0 - .42), (-1.52, y0), (-1.46, y0 + .42), (-1.20, y0 + .53), (-.3, y0 + .55), (.6, y0 + .53), (.94, y0 + .44), (1.06, y0 + .19), (1.20, y0 + .125), (1.42, y0 + .145), (1.55, y0 + .05), (1.55, y0 - .05), (1.42, y0 - .145), (1.20, y0 - .125), (1.06, y0 - .19), (.94, y0 - .44), (.6, y0 - .53), (-.3, y0 - .55), (-1.20, y0 - .53)])
+    foro = cerchio(1.42, y0, .060, n=28)[:-1][::-1]
+    forma([asse, foro], scuro_, .0, .030, .010)
+    forma(margine([asse], -.022, .010, meno=[cerchio(1.42, y0, .080, n=28)[:-1]]), olivo, .040, .024, .012)
+    z = .0885
+    tubi([curva([(1.44, y0 + .02), (1.50, y0 + .16), (1.42, y0 + .30), (1.36, y0 + .16), (1.40, y0 + .02)])], materiale(tinta("#d8c8a0"), 0, .9, sporco=.03), .070, .012)
+    testo("Golosità", LOBSTER, -.26, y0 + .115, z, 1.60, vernice(tinta("#7a1e14"), .02), "rilievo", .400, .01, contorno=(vernice(tinta("#fff2cc", 1.1), 0), .018))
+    testo("del Salentu", LOBSTER, -.26, y0 - .205, z, 1.06, vernice(tinta("#7a1e14"), .02), "rilievo", .215, .02, contorno=(vernice(tinta("#fff2cc", 1.1), 0), .014))
+    salame, grasso_, pelle = materiale(tinta("#b8362c"), 0, .5, tinta("#a02a22"), (6, 6, 6), .02, lucido=.3), vernice(tinta("#f6d8c8"), 0), materiale(tinta("#7a2018"), 0, .5, sporco=.02)
+    r = random.Random(12)
+    for k, (x, y) in enumerate(((-1.28, .26), (-1.21, .06), (-1.29, -.14), (-1.20, -.33))):         # il salame a fette
+        x, y, zz = x, y + y0, z - .004 + .016 * k
+        forma(disco(x, y, .150), pelle, zz, .008, .004)
+        forma(disco(x, y, .134), salame, zz + .0165, .002, .002)
+        for _ in range(9):
+            a, q = r.uniform(0, 2 * math.pi), .105 * math.sqrt(r.random())
+            pezzo(disco(x + q * math.cos(a), y + q * math.sin(a), r.uniform(.010, .018)), grasso_, zz + .0230)
+    cacio = materiale(tinta("#ffdf8a", 1.08), 0, .5, tinta("#f8cf6a"), (3, 3, 3), .02, lucido=.2)
+    forma(margine([[(.62, y0 + .16), (1.00, y0 + .17), (.84, y0 + .47)]], 0, .012), cacio, z - .004, .060, .014)     # il formaggio
+    for x, y, q in ((.78, .25, .022), (.87, .33, .028), (.89, .22, .016)):
+        pezzo(disco(x, y + y0, q), materiale(tinta("#e0a83a"), 0, .6, sporco=0), z + .0850)
+    oliva, nocciolo = materiale(tinta("#6a8a2a"), 0, .15, tinta("#56761e"), (5, 5, 5), .0, lucido=1), materiale(tinta("#4a1e3a"), 0, .15, sporco=0, lucido=1)
+    for k, (x, y) in enumerate(((.64, -.30), (.74, -.21), (.80, -.35), (.90, -.26), (.70, -.42), (.55, -.40))):
+        forma(sposta(gira(disco(0, 0, .058, .045), 40 * k), x, y + y0), nocciolo if k % 3 == 1 else oliva, z - .004 + .003 * (k % 3), .022, .024)
+    for x, y, g in ((-.80, .42, 20), (-.58, .44, -15), (.22, .42, 30), (.42, .40, -20)):             # i taralli
+        anello = sposta(gira([curva([(.0, .062), (.075, .035), (.085, -.02), (.03, -.055), (-.03, -.055), (-.085, -.02), (-.075, .035)])], g), x, y + y0)[0]
+        tubi([anello + [anello[0]]], materiale(tinta("#e0a050"), 0, .5, tinta("#c8843a"), (9, 9, 9), .02, .2), z + .014, .024)
+
+
+@insegna("lecce_rebirth34")
+def f():
+    """La farfalla appena uscita dal bozzolo."""
+    scena(tela=(3.2, 1.46))
+    nero, arancio, luce_, punti = materiale(tinta("#2a1a2e"), 0, .4, sporco=.03, lucido=.3), materiale(tinta("#f2762a"), 0, .4, tinta("#e85a24"), (3, 3, 3), .03, lucido=.3), materiale(tinta("#ffc23a"), 0, .4, sporco=.02), vernice(tinta("#fff6e2", 1.12), 0)
+    su = curva([(.04, .10), (.30, .42), (.72, .655), (1.20, .690), (1.50, .56), (1.53, .32), (1.36, .08), (1.00, -.06), (.50, -.06), (.04, .02)])
+    giu = curva([(.04, .04), (.45, -.02), (.92, -.10), (1.16, -.26), (1.12, -.48), (.86, -.60), (.52, -.52), (.24, -.30), (.05, -.08)])
+    for s in (-1, 1):
+        m_ = lambda a: gira([a], 0, s < 0)
+        for a, z, col in ((giu, .0, arancio), (su, .040, arancio)):
+            forma(margine(m_(a), 0, .006), nero, z, .024, .010)
+            zz = z + .0450
+            dentro_ = margine(m_(a), -.070, .012)
+            forma(dentro_, col, zz, .004, .004)
+        for t_ in ([(.22, .16), (.62, .44), (.98, .54), (.70, .22)], [(.80, .14), (1.12, .50), (1.36, .42), (1.18, .12)]):         # le macchie chiare
+            pezzo(margine(m_(curva(t_)), 0, .006), luce_, .0975)
+        for t_ in ([(.24, -.16), (.56, -.42), (.70, -.40), (.52, -.14)], [(.64, -.18), (.80, -.46), (.98, -.42), (.92, -.22)]):
+            pezzo(margine(m_(curva(t_)), 0, .006), luce_, .0575)
+        for a, z, passo in ((su, .0650, .115), (giu, .0250, .105)):                              # i puntini bianchi sul bordo
+            for x, y in lungo(margine(m_(a), -.036, .010)[0], passo):
+                if abs(x) > .75 or (z < .05 and abs(x) > .45 and y < -.35):
+                    pezzo(disco(x, y, .017), punti, z + .0205)
+        tubi([curva([(s * .03, .36), (s * .10, .56), (s * .26, .690)], False)], nero, .11, .011)
+        lampadine([(s * .265, .692)], nero, .11, .024)
+    forma([curva([(0, .42), (.060, .34), (.055, .12), (.050, -.20), (0, -.50), (-.050, -.20), (-.055, .12), (-.060, .34)])], nero, .110, .030, .025)
+    testo("REBIRTH34", RIGHTEOUS, 0, .115, .1915, 2.36, vernice(tinta("#fffaf0", 1.15), .02), "rilievo", .330, .02, contorno=(vernice(tinta("#2a1a2e"), 0), .034))
+    forma([rett(1.36, .165, .082)], nero, .172, .024, .008, 0, -.250)
+    sotto("moda · accessori", 0, -.250, .2125, 1.16, vernice(tinta("#ffd87a", 1.12), 0), alt=.098)
+
+
+@insegna("lecce_san_carrino")
+def f():
+    """San Carlino: il carlino, con l'aureola e le ali."""
+    scena(tela=(3.2, 1.46))
+    pelo, muso, nero, oro, piuma = materiale(tinta("#ecc890", 1.05), 0, .8, tinta("#e0b878"), (30, 30, 30), .03, .3), materiale(tinta("#4a3a34"), 0, .8, sporco=.02, rilievo=.2), materiale((.02, .02, .022), 0, .12, sporco=0, lucido=1), materiale(tinta("#ffc83a"), .4, .25, sporco=0, acceso=.1), [materiale(tinta(c, 1.12), 0, .8, sporco=.02) for c in ("#ffffff", "#f0eef4")]
+    piega_ = vernice(tinta("#b88a50"), .02)
+    tubi([curva([(1.34, .16), (1.50, .28), (1.46, .44), (1.32, .44), (1.32, .32), (1.41, .32)], False)], pelo, .080, .060, fine=.7)
+    for x, z in ((1.16, .0), (.72, .0), (-.62, .0)):
+        forma([curva([(x - .13, -.10), (x + .13, -.10), (x + .11, -.40), (x + .13, -.545), (x - .17, -.545), (x - .11, -.40)])], materiale(tinta("#d8ae70"), 0, .8, sporco=.03), z, .040, .025)
+    corpo = curva([(-.98, .30), (-.40, .345), (.30, .325), (.90, .345), (1.30, .27), (1.42, .02), (1.32, -.24), (.90, -.335), (.20, -.325), (-.50, -.335), (-.96, -.26)])
+    forma([corpo], pelo, .050, .060, .065)
+    z = .2405
+    for k, (g, q) in enumerate(((62, .40), (44, .46), (26, .46))):                                # le ali
+        for s, dx in ((1, .44), (-1, -.02)):
+            forma(margine(sposta(gira([curva([(0, -.045), (q * .5, -.075), (q * .95, -.03), (q, .02), (q * .6, .06), (0, .045)])], g if s > 0 else 180 - g), dx + .02, .27), 0, .004), piuma[k % 2], .010 + .014 * k, .014, .010)
+    testo("San Carlino", LOBSTER, .24, .055, z + .001, 1.62, vernice(tinta("#8a2a1a"), .02), "rilievo", .370, .01, contorno=(vernice(tinta("#fff4d8", 1.12), 0), .016))
+    sotto("pizze · rustici · cucina", .24, -.205, z + .001, 1.36, vernice(tinta("#5a3216"), 0), alt=.082)
+    hx, hy = -1.08, .085
+    for s in (-1, 1):                                                                         # la testa
+        forma([curva([(hx + s * .20, hy + .30), (hx + s * .36, hy + .31), (hx + s * .455, hy + .16), (hx + s * .42, hy + .02), (hx + s * .33, hy + .13)][::s])], muso, .245, .020, .016)
+    forma([curva([(hx, hy + .37), (hx + .24, hy + .33), (hx + .38, hy + .13), (hx + .37, hy - .15), (hx + .22, hy - .33), (hx, hy - .37), (hx - .22, hy - .33), (hx - .37, hy - .15), (hx - .38, hy + .13), (hx - .24, hy + .33)])], pelo, .140, .060, .050)
+    zt = .3010
+    forma([curva([(hx, hy + .06), (hx + .12, hy + .02), (hx + .23, hy - .09), (hx + .20, hy - .24), (hx, hy - .29), (hx - .20, hy - .24), (hx - .23, hy - .09), (hx - .12, hy + .02)])], muso, zt - .004, .014, .022)
+    for s in (-1, 1):
+        lampadine([(hx + s * .185, hy + .085)], vernice((1, 1, .97), 0), zt - .012, .075)
+        lampadine([(hx + s * .180, hy + .085)], nero, zt + .010, .062)
+        lampadine([(hx + s * .160, hy + .110)], vernice((1, 1, 1), 0), zt + .068, .013)
+        tubi([curva([(hx, hy - .085), (hx + s * .03, hy - .15), (hx + s * .12, hy - .155)], False)], nero, zt + .054, .010)
+        tubi([curva([(hx + s * .02, hy + .235), (hx + s * .10, hy + .265), (hx + s * .20, hy + .225)], False)], piega_, zt, .010)
+    tubi([curva([(hx - .09, hy + .165), (hx, hy + .190), (hx + .09, hy + .165)], False)], piega_, zt, .010)
+    forma(disco(hx, hy - .055, .058, .040), nero, zt + .050, .010, .012)
+    forma([curva([(hx - .045, hy - .175), (hx + .045, hy - .175), (hx + .040, hy - .285), (hx, hy - .315), (hx - .040, hy - .285)])], materiale(tinta("#f0808a"), 0, .3, sporco=0, lucido=.6), zt + .046, .008, .008)
+    tubi([[(hx + .250 * math.cos(math.radians(a)), .600 + .070 * math.sin(math.radians(a))) for a in range(0, 361, 12)]], oro, .260, .024)
+    for k, x in enumerate((-1.26, -.93)):                                                       # le zampe davanti
+        forma([curva([(x - .10, -.30), (x + .10, -.30), (x + .115, -.44), (x + .150, -.545), (x - .150, -.545), (x - .115, -.44)])], pelo, .110, .050, .035)
+        for d in (-.05, .05):
+            tubi([[(x + d, -.475), (x + d, -.545)]], piega_, .228, .008)
+
+
+@insegna("lecce_fuscinoi")
+def f():
+    """«Fusci fusci», corri corri: la lepre."""
+    scena(tela=(3.2, 1.36))
+    pelo, chiaro, scuro_, nero = materiale(tinta("#b07a44"), 0, .85, tinta("#9a6632"), (24, 24, 24), .04, .4), materiale(tinta("#f4e4c8", 1.1), 0, .9, sporco=.02), materiale(tinta("#7e5026"), 0, .85, sporco=.03, rilievo=.3), materiale((.02, .02, .02), 0, .12, sporco=0, lucido=1)
+    for k, (g, dy) in enumerate(((206, -.10), (196, -.02))):                                       # le zampe di dietro, tese
+        forma(margine(sposta(gira([curva([(0, -.09), (.22, -.085), (.48, -.045), (.60, -.055), (.62, .015), (.46, .035), (.22, .09), (0, .11)])], g), -.86, -.06 + dy), 0, .006), (scuro_, pelo)[k], .0 + .030 * k, .030, .020)
+    for k, (g, x) in enumerate(((-34, .66), (-18, .74))):                                         # quelle davanti
+        forma(margine(sposta(gira([curva([(0, -.075), (.28, -.050), (.56, -.045), (.66, -.03), (.65, .03), (.54, .035), (.28, .05), (0, .08)])], g), x, -.16), 0, .006), (scuro_, pelo)[k], .0 + .030 * k, .030, .020)
+    lampadine([(-1.17, .15)], chiaro, .06, .085)
+    corpo = curva([(-1.14, .02), (-1.02, .24), (-.70, .330), (-.20, .300), (.30, .300), (.74, .360), (.98, .32), (1.02, .06), (.86, -.18), (.40, -.300), (-.20, -.310), (-.74, -.300), (-1.04, -.20)])
+    forma([corpo], pelo, .060, .060, .060)
+    z = .2405
+    for k, (g, m) in enumerate(((166, scuro_), (172, pelo))):                                      # le orecchie, all'indietro
+        a = curva([(0, -.055), (.30, -.085), (.56, -.035), (.62, .01), (.52, .05), (.28, .075), (0, .055)])
+        forma(margine(sposta(gira([a], g), 1.10, .46 - .02 * k), 0, .006), m, .100 + .040 * k, .020, .014)
+        if k:
+            forma(margine(sposta(gira([[(x * .78 + .06, y * .5) for x, y in a]], g), 1.10, .44), 0, .006), vernice(tinta("#f0b8a0"), 0), .190, .002, .002)
+    forma([curva([(.90, .30), (1.02, .48), (1.24, .520), (1.44, .40), (1.545, .26), (1.50, .165), (1.32, .115), (1.08, .10)])], pelo, .130, .060, .045)
+    zt = .2805
+    lampadine([(1.255, .375)], vernice((1, 1, .97), 0), zt - .010, .050)
+    lampadine([(1.272, .377)], nero, zt + .014, .034)
+    pezzo(disco(1.520, .262, .020, .024), nero, zt - .020)
+    lampadine([(1.525, .262)], nero, zt - .050, .034)
+    tubi([curva([(1.49, .200), (1.42, .180), (1.36, .195)], False)], scuro_, zt - .004, .008)
+    for dy in (-.05, .0, .05):
+        tubi([[(1.44, .255 + dy * .3), (1.26, .235 + dy * 1.3)]], chiaro, zt + .006, .005)
+    testo("Fusci Fusci", RACING, -.09, .045, z + .001, 1.62, vernice(tinta("#fff6e0", 1.12), .02), "rilievo", .300, .02, contorno=(vernice(tinta("#4a2a10"), 0), .016))
+    sotto("pizze · rustici · cucina", -.10, -.180, z + .001, 1.30, vernice(tinta("#ffe2a0", 1.1), 0), alt=.080)
+    polvere = materiale(tinta("#f2ead6", 1.1), 0, .95, tinta("#e2d6bc"), (6, 6, 6), .02, .3)
+    for x, y, q in ((-1.46, -.46, .070), (-1.32, -.49, .085), (-1.17, -.47, .060), (-1.50, -.34, .036)):
+        forma(disco(x, y, q), polvere, .080 + .01 * (q > .08), .020, .030)
+    for y, a, b in ((.40, -1.50, -1.02), (.52, -1.36, -.72), (.26, -1.56, -1.26)):
+        forma(striscia([(a + (b - a) * t / 8, y) for t in range(9)], .026), vernice(tinta("#d8502a"), 0), .0, .008, .003)
+    forma([curva([(-1.54, -.560), (-.6, -.545), (.4, -.548), (1.54, -.560), (1.50, -.600), (0, -.606), (-1.50, -.600)])], materiale(tinta("#8a9a3a"), 0, .9, sporco=.05, rilievo=.4), .0, .020, .010)
+
+
+@insegna("lecce_branc_du_nil")
+def f():
+    """Un sarcofago del Nilo, coricato."""
+    scena(tela=(3.2, 1.30))
+    oro, blu, pelle, nero, rosso = materiale(tinta("#eab03a"), .5, .3, tinta("#d29626"), (3, 3, 3), .05), materiale(tinta("#1f4f9a"), 0, .3, sporco=.04, lucido=.4), materiale(tinta("#f0c060"), .3, .35, sporco=.03), vernice((.03, .03, .03), 0), materiale(tinta("#b8321e"), 0, .35, sporco=.04)
+    y0 = .02
+    cassa_ = curva([(-1.52, y0), (-1.46, y0 + .28), (-1.18, y0 + .40), (-.92, y0 + .43), (-.62, y0 + .56), (-.20, y0 + .555), (.50, y0 + .44), (1.10, y0 + .32), (1.24, y0 + .40), (1.42, y0 + .42), (1.51, y0 + .25), (1.51, y0 - .25), (1.42, y0 - .42), (1.24, y0 - .40), (1.10, y0 - .32), (.50, y0 - .44), (-.20, y0 - .555), (-.62, y0 - .56), (-.92, y0 - .43), (-1.18, y0 - .40), (-1.46, y0 - .28)])
+    forma([cassa_], oro, .0, .060, .050)
+    z = .1605
+    dentro = margine([cassa_], -.045, .010)
+    def fetta(a, b, m, zz=z):
+        resto = margine(dentro, 0, .001, meno=[[(a, -2), (b, -2), (b, 2), (a, 2)]])
+        pezzo(margine(dentro, 0, .002, meno=resto), m, zz)
+    for k in range(4):                                                                        # le fasce sul petto e ai piedi
+        fetta(-.545 + .062 * k, -.505 + .062 * k, (blu, rosso)[k % 2])
+        fetta(1.05 + .062 * k, 1.09 + .062 * k, (blu, rosso)[k % 2])
+    m_ = lambda a: [[(-1.02 - y, y0 + x) for x, y in r] for r in a]                                # la testa e disegnata dritta e poi coricata a sinistra
+    nemes = m_([curva([(0, .43), (.22, .39), (.335, .22), (.36, -.02), (.40, -.36), (.19, -.38), (.17, -.20), (-.17, -.20), (-.19, -.38), (-.40, -.36), (-.36, -.02), (-.335, .22), (-.22, .39)])])
+    forma(margine(nemes, 0, .006), blu, .150, .024, .014)
+    zn = .2025
+    for k in range(-5, 7):
+        riga = m_([[(-.5, .055 * k * 1.15), (.5, .055 * k * 1.15), (.5, .055 * k * 1.15 + .026), (-.5, .055 * k * 1.15 + .026)]])[0]
+        resto = margine(nemes, -.012, .001, meno=[riga])
+        pezzo(margine(nemes, -.012, .002, meno=resto), oro, zn)
+    forma(m_([curva([(0, .26), (.15, .235), (.215, .08), (.185, -.10), (.08, -.215), (0, -.235), (-.08, -.215), (-.185, -.10), (-.215, .08), (-.15, .235)])]), pelle, .206, .024, .030)
+    zf = .2905
+    for s in (-1, 1):
+        pezzo(m_([curva([(s * .035, .055), (s * .095, .090), (s * .165, .055), (s * .095, .030)][::s])]), vernice((1, 1, .97), 0), zf)
+        pezzo(m_(disco(s * .095, .058, .024)), nero, zf + .0008)
+        tubi(m_([curva([(s * .030, .052), (s * .095, .096), (s * .170, .056), (s * .225, .062)], False)]), nero, zf, .009)
+        tubi(m_([curva([(s * .030, .052), (s * .095, .026), (s * .170, .056)], False)]), nero, zf, .007)
+        tubi(m_([curva([(s * .030, .135), (s * .095, .160), (s * .175, .130)], False)]), nero, zf, .010)
+    tubi(m_([curva([(-.030, -.045), (0, -.065), (.030, -.045)], False)]), vernice(tinta("#b8842a"), 0), zf, .009)
+    forma(m_([curva([(-.060, -.125), (0, -.110), (.060, -.125), (0, -.160)])]), rosso, zf - .002, .003, .003)
+    forma(margine(m_([[(-.030, -.225), (.030, -.225), (.042, -.40), (-.042, -.40)]]), 0, .010), blu, .240, .030, .014)          # la barba
+    testo("BRANC DU NIL", CINZEL, .385, y0 + .070, z, 1.28, vernice(tinta("#173a78"), .02), "rilievo", .230, .02, peso=900, grasso=.003)
+    sotto("moda donna · uomo", .385, y0 - .130, z, 1.12, vernice(tinta("#8a1e10"), 0), alt=.080)
+    for x in (-.04, .20, .44, .68):                                                            # i segni: onda, sole, foglia
+        k = round((x + .04) / .24)
+        yy = y0 + (.330 - .11 * max(0, x))
+        if k % 2:
+            pezzo(disco(x, yy, .036), rosso, z)
+        else:
+            tubi([[(x - .07 + .0233 * j, yy + (.018 if j % 2 else -.018)) for j in range(7)]], blu, z + .002, .008)
+        yy = y0 - (.330 - .11 * max(0, x))
+        if k % 2 == 0:
+            pezzo(disco(x, yy, .036), rosso, z)
+        else:
+            tubi([[(x - .07 + .0233 * j, yy + (.018 if j % 2 else -.018)) for j in range(7)]], blu, z + .002, .008)
+
+
+@insegna("lecce_wycon_cosmedics")
+def f():
+    """Il mascara, col suo scovolino."""
+    scena(tela=(3.2, 1.30))
+    fucsia, oro, nero, seta = materiale(tinta("#c81e6a"), 0, .15, tinta("#b0185c"), (2, 2, 2), .03, lucido=1), materiale(tinta("#f0c060"), .55, .22, sporco=.03), materiale((.035, .03, .04), 0, .45, sporco=.02), vernice(tinta("#fff4ea", 1.12), .02)
+    y0 = .190
+    forma([[(x - .48, y + y0) for x, y in rett(1.94, .620, .10)]], fucsia, .0, .070, .070)
+    z = .2105
+    forma([[(x + .565, y + y0) for x, y in rett(.150, .650, .03)]], oro, .0, .080, .070)
+    for x in (.655, .700):
+        tubi([[(x, y0 - .19), (x, y0 + .19)]], oro, .100, .022)
+    forma([[(x + .67, y + y0) for x, y in rett(.12, .380, .02)]], oro, .020, .060, .030)
+    tubi([[(.70, y0), (1.02, y0)]], nero, .100, .030)
+    r = random.Random(4)
+    setole = []
+    for k in range(100):                                                                      # lo scovolino
+        x = .99 + .540 * k / 99
+        q = .215 * min(1, .45 + k / 22, 1.18 - (k / 99)**4 * .75)
+        for s in (-1, 1):
+            setole.append([(x, y0), (x + s * .012, y0 + s * q * r.uniform(.96, 1.04))])
+    tubi(setole, nero, .100, .006, fine=.7)
+    testo("WICOM", RIGHTEOUS, -.48, y0 + .065, z, 1.68, seta, "rilievo", .300, .06)
+    testo("COSMETICS", POPPINS, -.48, y0 - .180, z, 1.24, vernice(tinta("#ffd890", 1.1), .02), "rilievo", .100, .16, grasso=.003)
+    for c0 in (-1.12, 1.12):                                                                  # due occhi chiusi, tutti ciglia
+        arco_ = [(c0 + .34 * math.cos(math.radians(a)), -.285 + .150 * math.sin(math.radians(a))) for a in range(200, 341, 10)]
+        tubi([arco_], nero, .010, .017)
+        for a in range(205, 340, 19):
+            p = (c0 + .34 * math.cos(math.radians(a)), -.285 + .150 * math.sin(math.radians(a)))
+            tubi([curva([p, (p[0] + .055 * math.cos(math.radians(a)), p[1] - .055), (p[0] + .16 * math.cos(math.radians(a)), p[1] - .085)], False)], nero, .010, .012, fine=.3)
+    testo("cosmesi · profumi", POPPINS, 0, -.405, .002, 1.34, vernice(tinta("#a0165a"), 0), "rilievo", .115, .03, grasso=.002, contorno=(vernice(tinta("#fff6e8", 1.1), 0), .016))
+
+
+@insegna("lecce_301mila")
+def f():
+    """Il contachilometri di un'auto che ne ha viste tante."""
+    scena(tela=(3.2, 1.36))
+    cromo, nero, vetro, bianco_, rosso = materiale((.74, .74, .78), .75, .16, sporco=.04), materiale(tinta("#24262c"), 0, .5, sporco=.03), materiale(tinta("#1a1c22"), 0, .3, sporco=.02), vernice(tinta("#fff8e8", 1.12), .02), materiale(tinta("#f0402a"), 0, .3, sporco=0, acceso=.2)
+    y0 = .080
+    quadro = curva([(-1.54, y0), (-1.46, y0 + .40), (-1.10, y0 + .555), (-.5, y0 + .54), (0, y0 + .52), (.5, y0 + .54), (1.10, y0 + .555), (1.46, y0 + .40), (1.54, y0), (1.46, y0 - .40), (1.10, y0 - .555), (.5, y0 - .54), (0, y0 - .52), (-.5, y0 - .54), (-1.10, y0 - .555), (-1.46, y0 - .40)])
+    forma([quadro], cromo, .0, .040, .020)
+    forma(margine([quadro], -.035, .010), nero, .060, .020, .008)
+    z = .0965
+    for s, scritte in ((-1, ("0", "5", "10")), (1, ("vuoto", "", "pieno"))):                       # i due orologi: giri e fame
+        cx, cy = s * 1.10, y0 + .015
+        forma([cerchio(cx, cy, .375, n=60)[:-1], cerchio(cx, cy, .335, n=60)[:-1][::-1]], cromo, z - .004, .024, .010)
+        forma(disco(cx, cy, .338), vetro, z - .004, .004, .002)
+        for k in range(11):
+            a = math.radians(210 - 24 * k)
+            pezzo(margine([[(cx + q * math.cos(a) - w * math.sin(a), cy + q * math.sin(a) + w * math.cos(a)) for q, w in ((.255, .008), (.255, -.008), (.312, -.008), (.312, .008))]], 0, .001), rosso if (k > 8 and s < 0) or (k < 2 and s > 0) else bianco_, z + .0045)
+        if s < 0:
+            for t_, a in zip(scritte, (210, 90, -30)):
+                testo(t_, OSWALD, cx + .190 * math.cos(math.radians(a)), cy + .190 * math.sin(math.radians(a)), z + .0045, .12, bianco_, alt=.066)
+        else:
+            testo("fame", POPPINS, cx + .02, cy - .225, z + .0045, .30, bianco_, alt=.060)
+            sotto("0", cx - .130, cy - .150, z + .0045, .1, rosso, alt=.066)
+            sotto("1", cx + .170, cy - .10, z + .0045, .1, bianco_, alt=.066)
+        g = 150 if s < 0 else 188                                                              # la lancetta; quella della fame e una forchetta
+        if s < 0:
+            forma(margine(sposta(gira([[(-.07, -.016), (.265, -.004), (.265, .004), (-.07, .016)]], g - 60), cx, cy), 0, .002), rosso, z + .030, .008, .003)
+        else:
+            fo = [(-.08, -.012), (.12, -.012), (.15, -.045), (.27, -.045), (.27, -.027), (.18, -.022), (.18, -.010), (.27, -.009), (.27, .009), (.18, .010), (.18, .022), (.27, .027), (.27, .045), (.15, .045), (.12, .012), (-.08, .012)]
+            forma(margine(sposta(gira([fo], g), cx, cy), 0, .002), rosso, z + .030, .008, .003)
+        forma(disco(cx, cy, .048), cromo, z + .046, .010, .010)
+    forma([rett(1.300, .560, .05), rett(1.215, .475, .03)[::-1]], cromo, z - .004, .040, .012, 0, y0 + .075)
+    forma([rett(1.225, .485, .03)], vetro, z - .004, .004, .002, 0, y0 + .075)
+    rullo = [materiale(tinta(c), 0, .4, sporco=.03) for c in ("#f6f1e2", "#ece6d4")]
+    inchiostro = vernice(tinta("#1c1c20"), .02)
+    zr = z + .0045
+    larghi = [(-.455, .270, "3"), (-.165, .270, "0"), (.125, .270, "1")]
+    for k, (x, w, c) in enumerate(larghi):                                                       # i rulli coi numeri
+        forma([rett(w, .455, .012)], rullo[0], zr, .012, .006, x, y0 + .075)
+        testo(c, OSWALD, x, y0 + .075, zr + .0245, .20, inchiostro, alt=.330, grasso=.006)
+        for y in (y0 + .280, y0 - .130):
+            pezzo([[(x - w / 2 + .01, y - .010), (x + w / 2 - .01, y - .010), (x + w / 2 - .01, y + .010), (x - w / 2 + .01, y + .010)]], vernice(tinta("#b8b2a0"), 0), zr + .0243)
+    forma([rett(.330, .455, .012)], rosso, zr, .012, .006, .435, y0 + .075)
+    testo("mila", FREDOKA, .435, y0 + .080, zr + .0245, .285, bianco_, "dipinta", alt=.150)
+    sotto("cucina salentina", 0, y0 - .345, z, 1.06, vernice(tinta("#ffd86a", 1.12), 0), alt=.095)
+    lampadine([(-.60, y0 + .430), (.60, y0 + .430)], materiale(tinta("#4ad86a"), 0, .2, sporco=0, acceso=.5), z, .026)
+    sotto("km", 0, y0 + .430, z, .2, bianco_, alt=.066)
+
+
+@insegna("lecce_tezenys")
+def f():
+    """La racchetta da tennis."""
+    scena(tela=(3.2, 1.40))
+    telaio_, bianco_, corda, cuoio, palla = materiale(tinta("#d8384a"), 0, .2, tinta("#c42a3c"), (2, 2, 2), .03, lucido=.9), materiale(tinta("#fbf6ec", 1.12), 0, .3, sporco=.02), vernice(tinta("#efe9da", 1.1), 0), [materiale(tinta(c), 0, .8, sporco=.04) for c in ("#2a3a5a", "#223050")], materiale(tinta("#d8f03a", 1.05), 0, .9, tinta("#c4de2a"), (30, 30, 30), .0, .5)
+    cx, cy, rx, ry = -.58, .090, .960, .585
+    corde = []
+    for k in range(-13, 14):
+        x = cx + .066 * k
+        h = (ry - .03) * math.sqrt(max(0, 1 - ((x - cx) / (rx - .03))**2))
+        corde.append([(x, cy - h), (x, cy + h)])
+    for k in range(-8, 9):
+        y = cy + .066 * k
+        h = (rx - .03) * math.sqrt(max(0, 1 - ((y - cy) / (ry - .03))**2))
+        corde.append([(cx - h, y), (cx + h, y)])
+    tubi(corde, corda, .040, .007)
+    for s in (-1, 1):                                                                         # il cuore della racchetta
+        tubi([curva([(cx + rx * .86, cy + s * ry * .50), (.46, cy + s * .160), (.72, cy + s * .035)], False)], telaio_, .050, .042)
+    forma([cerchio(cx, cy, rx, ry, 90)[:-1], cerchio(cx, cy, rx - .075, ry - .075, 90)[:-1][::-1]], telaio_, .010, .050, .022)
+    pezzo([cerchio(cx, cy, rx - .028, ry - .028, 90)[:-1], cerchio(cx, cy, rx - .046, ry - .046, 90)[:-1][::-1]], bianco_, .1045)
+    forma([[(x + .80, y + cy) for x, y in rett(.24, .120, .03)]], telaio_, .020, .050, .020)
+    n = 11
+    for k in range(n):                                                                        # il manico, con la fascetta girata
+        x = .90 + .60 * k / n
+        forma([[(x, cy - .078), (x + .60 / n + .016, cy - .078), (x + .60 / n + .040, cy + .078), (x + .024, cy + .078)]], cuoio[k % 2], .010 + .004 * (k % 2), .060, .016)
+    forma([[(x + 1.545, y + cy) for x, y in rett(.050, .190, .02)]], cuoio[1], .000, .070, .016)
+    testo("TEZENYS", TITAN, cx, cy + .010, .0800, 1.60, vernice(tinta("#1f3a7a"), .02), "scatola", .340, .02, contorno=(bianco_, .036))
+    bx, by = 1.12, .440
+    forma(disco(bx, by, .175), palla, .020, .040, .060)
+    for s in (-1, 1):
+        tubi([[(bx + s * .29 + .20 * math.cos(math.radians(a)) * -s, by + .20 * math.sin(math.radians(a))) for a in range(-44, 45, 8)]], bianco_, .172, .011)
+    for k, y in enumerate((.60, .50, .40)):
+        forma(striscia([(.50 + .05 * abs(k - 1) + .30 * t / 8, y) for t in range(9)], .022), vernice(tinta("#d8384a"), 0), .0, .008, .003)
+    forma([rett(1.16, .175, .087)], cuoio[0], .010, .024, .008, .94, -.350)
+    sotto("moda donna · uomo", .94, -.350, .0505, 1.00, vernice(tinta("#fff6e2", 1.1), 0), alt=.092)
+
+
+@insegna("lecce_habaianas")
+def f():
+    """L'ananas, sdraiato a prendere il sole."""
+    scena(tela=(3.2, 1.40))
+    buccia, riga, verdi = materiale(tinta("#f2a82a"), 0, .5, tinta("#e2901a"), (4, 4, 4), .04, .3, lucido=.2), materiale(tinta("#a8621a"), 0, .6, sporco=.03), [materiale(tinta(c), 0, .45, tinta(c2), (4, 4, 4), .03, lucido=.2) for c, c2 in (("#3a8f3a", "#2f7e30"), ("#5aaa42", "#4c9a36"))]
+    cx, cy, rx, ry = .36, .070, 1.16, .530
+    for k, (g, q) in enumerate(((128, .62), (232, .62), (146, .80), (214, .80), (163, .90), (197, .90), (180, .82))):       # il ciuffo
+        a = curva([(0, -.075), (q * .35, -.095), (q * .75, -.045), (q, 0), (q * .75, .045), (q * .35, .095), (0, .075)])
+        forma(margine(sposta(gira([a], g), -.66, cy), 0, .008), verdi[k % 2], .010 + .013 * k, .016, .010)
+    corpo = [(cx + rx * math.copysign(abs(math.cos(t))**.86, math.cos(t)), cy + ry * math.copysign(abs(math.sin(t))**.92, math.sin(t))) for t in (2 * math.pi * k / 90 for k in range(90))]
+    forma(margine([corpo], 0, .004), buccia, .060, .060, .070)
+    z = .2605
+    linee = []
+    for s in (-1, 1):                                                                         # la buccia a rombi
+        for k in range(-13, 14):
+            pts = [(cx + .175 * k + s * .30 * t / 20, cy + ry * t / 20) for t in range(-20, 21)]
+            pts = [(x, y) for x, y in pts if ((x - cx) / (rx - .070))**2 + ((y - cy) / (ry - .065))**2 < 1]
+            if len(pts) > 3:
+                linee.append(pts)
+    tubi(linee, riga, z - .004, .010)
+    testo("Habaianas", PACIFICO, cx - .02, cy + .055, z + .012, 1.80, vernice(tinta("#fffaf0", 1.15), .02), "rilievo", .420, .01, contorno=(vernice(tinta("#6a3410"), 0), .034))
+    forma([rett(.96, .150, .075)], materiale(tinta("#6a3410"), 0, .5, sporco=.02), z - .002, .014, .006, cx, cy - .285)
+    sotto("scarpe · borse", cx, cy - .285, z + .0250, .80, vernice(tinta("#ffe2a0", 1.1), 0), alt=.086)
+
+
+@insegna("lecce_64_osteria_contemporanea")
+def f():
+    """Sessantaquattro, come le caselle della scacchiera: e i pezzi sono apparecchiati."""
+    scena(tela=(3.2, 1.46))
+    noce, avorio, ebano, bordo_ = legno(tinta("#6e3a1a"), tinta("#54290e"), .06), materiale(tinta("#f4e8cc", 1.08), 0, .3, tinta("#e8d8b4"), (3, 3, 3), .04, lucido=.5), materiale(tinta("#2c2420"), 0, .25, sporco=.04, lucido=.5), legno(tinta("#a8662e"), tinta("#8a4e1e"), .05)
+    def persp(u, v):
+        """u 0-16 lungo la scacchiera, v 0-2 in profondità."""
+        y = -.115 + .170 * (v / 2)**.85
+        return ((u - 8) * (.186 - .017 * v / 2), y)
+    forma(margine([[(-1.555, -.135), (1.555, -.135), (1.435, .080), (-1.435, .080)]], 0, .006), bordo_, .0, .030, .010)
+    for i in range(16):
+        for j in range(2):
+            a, b, c, d = persp(i, j), persp(i + 1, j), persp(i + 1, j + 1), persp(i, j + 1)
+            pezzo([[a, b, c, d]], (avorio, ebano)[(i + j) % 2], .0505)
+    forma([rett(3.10, .440, .03)], noce, .040, .050, .012, 0, -.345)
+    z = .1150
+    testo("OSTERIA CONTEMPORANEA", RIGHTEOUS, 0, -.290, z, 2.76, vernice(tinta("#ffe6b0", 1.12), .02), "rilievo", .190, .02)
+    sotto("cucina salentina", 0, -.480, z, 1.20, vernice(tinta("#f0b85a", 1.1), 0), alt=.084)
+    testo("64", ALFA, 0, .345, .060, 1.10, materiale(tinta("#d8402a"), 0, .25, tinta("#c03020"), (2, 2, 2), .02, lucido=.6), "scatola", .600, .02, contorno=(ebano, .024))
+    def pezzo_(x, y, meta, m, zz):
+        forma(margine([[(x + a, y + b) for a, b in meta] + [(x - a, y + b) for a, b in reversed(meta)]], 0, .005), m, zz, .040, .022)
+    torre = [(.125, 0), (.125, .045), (.080, .080), (.070, .290), (.105, .320), (.105, .420), (.060, .420), (.060, .385), (.028, .385), (.028, .420)]
+    re = [(.135, 0), (.135, .045), (.080, .090), (.052, .330), (.095, .355), (.055, .385), (.090, .520), (.018, .545), (.018, .575), (.050, .575), (.050, .605), (.018, .605), (.018, .645)]
+    donna = [(.130, 0), (.130, .045), (.078, .090), (.050, .310), (.090, .335), (.052, .360), (.100, .500), (.052, .470), (.022, .525)]
+    pedone = [(.105, 0), (.105, .040), (.060, .075), (.034, .190), (.070, .215), (.040, .235), (.075, .290), (.050, .350), (.0, .372)]
+    bott = [(.095, 0), (.100, .02), (.100, .30), (.075, .375), (.036, .420), (.034, .560), (.042, .565), (.042, .600)]
+    y1 = -.045
+    pezzo_(-1.36, y1, torre, avorio, .060)
+    pezzo_(-.725, y1, re, avorio, .060)
+    pezzo_(-1.075, y1 - .015, bott, materiale(tinta("#2f6a3a"), 0, .06, sporco=.02, lucido=1), .066)
+    forma([rett(.170, .150, .004)], avorio, .148, .004, .002, -1.075, y1 + .155)
+    pezzo_(.725, y1, donna, ebano, .060)
+    pezzo_(1.37, y1, torre, ebano, .060)
+    cavallo = curva([(-.11, 0), (.12, 0), (.105, .09), (.085, .22), (.075, .36), (.01, .455), (-.05, .470), (-.045, .43), (-.11, .37), (-.165, .29), (-.150, .235), (-.10, .235), (-.045, .275), (-.03, .22), (-.085, .11)])
+    forma(margine(sposta([cavallo], 1.055, y1 - .008), 0, .006), ebano, .066, .040, .022)
+    lampadine([(1.030, y1 + .345)], avorio, .146, .014)
+    for x, m in ((-.47, avorio), (.47, ebano)):
+        pezzo_(x, y1 - .045, pedone, m, .100)
+
+
+@insegna("lecce_fasdweb")
+def f():
+    """La ragnatela più veloce del Salento, col ragno in scarpe da ginnastica."""
+    scena(tela=(3.2, 1.46))
+    filo, corpo_, scarpa, bianco_, nero = materiale(tinta("#5a6478"), .2, .4, sporco=.02), materiale(tinta("#3a2a4a"), 0, .8, tinta("#2e203c"), (20, 20, 20), .02, .5), materiale(tinta("#e8382a"), 0, .3, sporco=.02, lucido=.5), vernice(tinta("#fffaf0", 1.15), .02), materiale((.02, .02, .02), 0, .12, sporco=0, lucido=1)
+    cx, cy = -.24, .085
+    angoli = [8, 32, 58, 90, 122, 148, 172, 196, 222, 250, 280, 312, 340]
+    q = lambda a: min(1.34 / max(1e-6, abs(math.cos(math.radians(a)))), .62 / max(1e-6, abs(math.sin(math.radians(a)))), 1.32)
+    tubi([[(cx, cy), (cx + q(a) * math.cos(math.radians(a)), cy + q(a) * math.sin(math.radians(a)))] for a in angoli], filo, .020, .012)
+    giri = []
+    for k in range(1, 7):
+        f_ = k / 6.6
+        pts = []
+        for i, a in enumerate(angoli + [angoli[0] + 360]):
+            b = a % 360
+            p = (cx + q(b) * f_ * math.cos(math.radians(b)), cy + q(b) * f_ * math.sin(math.radians(b)))
+            if pts:
+                m = ((pts[-1][0] + p[0]) / 2, (pts[-1][1] + p[1]) / 2)
+                pts.append((m[0] + (cx - m[0]) * .07, m[1] + (cy - m[1]) * .07))
+            pts.append(p)
+        giri.append(pts)
+    tubi(giri, filo, .024, .008)
+    testo("FASDWEB", BUNGEE, cx - .02, cy + .030, .060, 2.06, materiale(tinta("#ffb81e"), 0, .3, tinta("#f2a010"), (2, 2, 2), .02, lucido=.4), "scatola", .350, .02, contorno=(vernice(tinta("#2a1e38"), 0), .036))
+    rx, ry = 1.20, .070                                                                       # il ragno, a cavallo dell'ultima lettera
+    for s in (-1, 1):
+        for k, (a1, a2) in enumerate(((60, 20), (28, -28), (-6, -58), (-34, -84))):
+            g = (rx + s * (.17 + .15 * math.cos(math.radians(a1))), ry + .20 * math.sin(math.radians(a1)) + .13)
+            p = (max(-9, min(1.52, rx + s * (.29 + .02 * k * (1 if k < 3 else -2)))), ry - .10 - .135 * k + .10)
+            if s > 0:
+                g, p = (min(1.50, g[0]), g[1]), (min(1.50, p[0]), p[1])
+            tubi([curva([(rx + s * .10, ry + .03 - .03 * k), g, p], False)], corpo_, .190, .020)
+            forma(margine([curva([(p[0] - .045, p[1] + .035), (p[0] + .02, p[1] + .040), (p[0] + s * .065, p[1] - .005), (p[0] + s * .060, p[1] - .040), (p[0] - s * .050, p[1] - .040)])], 0, .004), scarpa, .200 + .004 * k, .024, .012)
+    forma(disco(rx, ry + .05, .215, .230), corpo_, .200, .050, .055)
+    zt = .3605
+    for s in (-1, 1):
+        lampadine([(rx + s * .080, ry + .125)], vernice((1, 1, .98), 0), zt - .010, .062)
+        lampadine([(rx + s * .066, ry + .120)], nero, zt + .034, .030)
+    tubi([curva([(rx - .085, ry + .005), (rx, ry - .045), (rx + .085, ry + .005)], False)], bianco_, zt, .012)
+    tubi([[(rx, ry + .27), (rx, .715)]], filo, .20, .008)
+    forma([rett(1.66, .180, .09)], vernice(tinta("#2a1e38"), .03), .060, .024, .008, cx, -.300)
+    sotto("telefonia · internet", cx, -.300, .1005, 1.42, vernice(tinta("#ffe6b0", 1.12), 0), alt=.105)
+
+
+@insegna("lecce_a_rona_l_osteria")
+def f():
+    """Il naso che segue il profumo fino alla pentola."""
+    scena(tela=(3.2, 1.40))
+    pelle, baffo, rame, fumo = materiale(tinta("#eaa884", 1.05), 0, .55, tinta("#e09470"), (4, 4, 4), .02, lucido=.2), materiale(tinta("#3a2418"), 0, .7, tinta("#2c1a10"), (3, 14, 3), .02, .5), materiale(tinta("#d8804a"), .5, .28, tinta("#c06a38"), (3, 3, 3), .05), materiale(tinta("#fff8e6", 1.12), 0, .8, tinta("#f0e6cc"), (3, 3, 3), .03)
+    sbuffi = [(-.97, -.095, .055), (-.88, -.02, .105), (-.72, .10, .170), (-.70, -.06, .160), (-.45, .150, .200), (-.42, -.09, .180), (-.15, .165, .215), (-.12, -.11, .190), (.16, .160, .215), (.18, -.11, .190),
+              (.46, .165, .210), (.48, -.09, .180), (.74, .150, .200), (.78, -.05, .170), (1.00, .06, .190), (1.10, -.12, .160), (1.18, .22, .150), (1.32, .36, .105), (1.42, .475, .072), (1.48, .565, .045)]
+    scia = margine([disco(x, y, q)[0] for x, y, q in sbuffi], 0, .012, unione=True)               # il vapore, a sbuffi
+    forma(margine(scia, .016, .010), materiale(tinta("#d8c8a8"), 0, .8, sporco=.03), .0, .020, .010)
+    forma(scia, fumo, .030, .020, .010)
+    z = .0725
+    testo("Aroma d'Osteria", LOBSTER, .06, .085, z, 1.76, vernice(tinta("#9a2a14"), .02), "rilievo", .290, .01)
+    sotto("cucina salentina", .06, -.135, z, 1.02, vernice(tinta("#7a4a1a"), 0), alt=.080)
+    naso = curva([(-1.40, .620), (-1.24, .600), (-1.17, .40), (-1.07, .18), (-.93, -.02), (-.88, -.16), (-.95, -.285), (-1.08, -.305), (-1.18, -.27), (-1.26, -.325), (-1.42, -.325), (-1.52, -.21), (-1.51, .0), (-1.49, .30), (-1.47, .52)])
+    forma([naso], pelle, .080, .070, .060)
+    zn = .2705
+    forma([curva([(-1.14, -.215), (-1.06, -.175), (-.98, -.205), (-1.03, -.260), (-1.11, -.265)])], vernice(tinta("#7a3422"), 0), zn - .004, .002, .002)
+    tubi([curva([(-1.28, -.05), (-1.375, -.09), (-1.40, -.19), (-1.33, -.27)], False)], materiale(tinta("#c47a58"), 0, .6, sporco=0), zn - .006, .016)
+    for k, (g, q) in enumerate(((8, .52), (-172, .30))):
+        m_ = curva([(0, -.05), (q * .45, -.095), (q * .85, -.045), (q, .055), (q * .78, .030), (q * .40, .045), (0, .06)]) if k == 0 else gira([curva([(0, -.05), (q * .45, -.095), (q * .85, -.045), (q, .055), (q * .78, .030), (q * .40, .045), (0, .06)])], 0, True)[0]
+        forma(margine(sposta([m_], -1.21, -.430), 0, .006), baffo, .180 + .006 * k, .040, .030)
+    px, py = 1.12, -.385                                                                      # la pentola
+    forma(margine([curva([(px - .33, py + .16), (px - .34, py - .06), (px - .25, py - .20), (px, py - .225), (px + .25, py - .20), (px + .34, py - .06), (px + .33, py + .16)], False)], 0, .012), rame, .090, .060, .040)
+    forma([[(px + a, py + .165 + b) for a, b in rett(.760, .070, .03)]], rame, .100, .080, .020)
+    for s in (-1, 1):
+        tubi([curva([(px + s * .33, py + .06), (px + s * .43, py + .075), (px + s * .43, py - .035), (px + s * .32, py - .03)], False)], ferro(), .13, .022)
+
+
+@insegna("lecce_vestobazzo")
+def f():
+    """Il cappello da giullare, coi campanelli d'oro."""
+    scena(tela=(3.2, 1.46))
+    viola, giallo, verde, rosso = [materiale(tinta(c), 0, .75, tinta(c2), (5, 5, 5), .04, .15) for c, c2 in (("#7a2a9a", "#6a2088"), ("#ffc22a", "#f2b01a"), ("#1f9a6a", "#18865a"), ("#e0344a", "#cc283c"))]
+    oro = materiale(tinta("#f2b832"), .55, .22, tinta("#dca020"), (3, 3, 3), .03)
+    corni = [([(-.20, -.10), (-.52, .30), (-.90, .46), (-1.26, .38), (-1.45, .10), (-1.30, .08), (-1.12, .14), (-1.02, .04), (-1.10, -.10)], viola, .0, (-1.42, .015)),
+             ([(.20, -.10), (.52, .30), (.90, .46), (1.26, .38), (1.45, .10), (1.30, .08), (1.12, .14), (1.02, .04), (1.10, -.10)][::-1], rosso, .012, (1.42, .015)),
+             ([(-.98, -.10), (-.86, .20), (-.66, .46), (-.36, .620), (-.04, .600), (-.16, .46), (-.10, .20), (.10, -.10)], giallo, .030, (.020, .560)),
+             ([(.98, -.10), (.86, .16), (.72, .36), (.60, .52), (.66, .640), (.40, .54), (.16, .34), (.0, .12), (-.10, -.10)], verde, .058, (.690, .620))]
+    for a, m, z, (bx, by) in corni:
+        forma(margine([curva(a, False)], 0, .010), m, z, .050, .040)
+        lampadine([(bx, by)], oro, z + .100, .078)
+        tubi([[(bx - .045, by - .030), (bx + .045, by - .030)]], vernice(tinta("#6a4408"), 0), z + .168, .009)
+    n = 13                                                                                   # il colletto a punte
+    for k in range(n):
+        x = -1.38 + 2.76 * k / (n - 1)
+        m = (viola, giallo, rosso, verde)[k % 4]
+        forma(margine([[(x - .125, -.44), (x, -.625), (x + .125, -.44)]], 0, .010), m, .090 + .010 * (k % 2), .024, .012)
+        lampadine([(x, -.640)], oro, .125, .030)
+    onda = lambda x: -.265 + .030 * math.cos(x * 1.05)
+    passi = [-1.46 + 2.92 * k / 30 for k in range(31)]
+    fascia_ = [(x, onda(x) - .215) for x in passi] + [(x, onda(x) + .215) for x in reversed(passi)]
+    forma(margine([fascia_], 0, .030), oro, .150, .030, .016)
+    forma(margine([fascia_], -.026, .020), materiale(tinta("#4a1470"), 0, .5, sporco=.03), .214, .004, .003)
+    z = .2245
+    arco_ = lambda x, y: (x, y + .030 * math.cos(x * 1.05) - .030)
+    testo("VESTOBAZZO", BUNGEE, 0, -.190, z, 2.50, vernice(tinta("#ffd84a", 1.12), .02), "rilievo", .215, .02, piega=arco_)
+    sotto("oro · argento", 0, -.370, z, 1.00, vernice(tinta("#ffeec8", 1.1), 0), alt=.082)
+
+
+@insegna("lecce_primatonna")
+def f():
+    """La scarpetta da ballo, coi nastri al vento."""
+    scena(tela=(3.2, 1.40))
+    raso, dentro_, nastro, suola = materiale(tinta("#f2a8b8", 1.05), 0, .28, tinta("#ea98aa"), (2, 6, 2), .02, lucido=.6), materiale(tinta("#c86a80"), 0, .7, sporco=.03), [materiale(tinta(c), 0, .3, sporco=.02, lucido=.5) for c in ("#f7c0cc", "#e88ca2")], materiale(tinta("#d8b48a"), 0, .8, sporco=.05)
+    for k, (pts, w) in enumerate((([(-1.05, .02), (-1.20, .34), (-.98, .600), (-.60, .520), (-.62, .30), (-.90, .30), (-.80, .500), (-.30, .610), (.20, .460), (.62, .400), (1.00, .540), (1.46, .560)], .095), ([(-.92, .02), (-1.10, .20), (-1.38, .32), (-1.46, .54), (-1.26, .640), (-1.16, .46), (-1.40, .22), (-1.54, .04)], .085))):
+        linea = curva(pts, False)
+        bordo = []
+        for s in (1, -1):
+            lato = []
+            for i, (x, y) in enumerate(linea):
+                a, b = linea[max(0, i - 1)], linea[min(len(linea) - 1, i + 1)]
+                q = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
+                lato.append((x - s * (b[1] - a[1]) / q * w / 2, y + s * (b[0] - a[0]) / q * w / 2))
+            bordo.append(lato)
+        for i in range(len(linea) - 1):                                                       # a pezzetti: il nastro passa sopra se stesso
+            pezzo([[bordo[0][i], bordo[1][i], bordo[1][i + 1], bordo[0][i + 1]]], nastro[(k + (1 if 9 < i % 28 < 19 else 0)) % 2], .010 + .0012 * i + .002 * k)
+    forma([curva([(-1.30, .10), (-.90, .13), (-.40, .15), (.10, .25), (-.10, .02), (-.80, -.04), (-1.22, .0)])], dentro_, .060, .020, .010)
+    scarpa = curva([(-1.36, .12), (-1.44, -.10), (-1.40, -.32), (-1.14, -.42), (-.40, -.41), (.40, -.43), (1.06, -.43), (1.44, -.35), (1.535, -.20), (1.48, -.04), (1.22, .10), (.84, .19), (.42, .245), (.14, .275), (-.10, .15), (-.50, .055), (-.92, .035), (-1.20, .08)])
+    forma([scarpa], raso, .080, .060, .060)
+    z = .2605
+    forma(margine([curva([(-1.32, -.40), (-.80, -.445), (.20, -.460), (1.02, -.465), (1.38, -.41), (1.02, -.440), (.20, -.432), (-.80, -.415)])], 0, .005), suola, .070, .050, .004)
+    punta = [(1.02, -.6), (1.10, -.30), (1.04, .0), (1.16, .5), (2, .5), (2, -.6)]
+    resto = margine([scarpa], -.012, .001, meno=[punta])
+    pezzo(margine([scarpa], -.012, .003, meno=resto), materiale(tinta("#e88ca2"), 0, .3, sporco=.02, lucido=.5), z)
+    testo("Prima Ballerina", PLAYBALL, -.13, -.120, z + .001, 2.10, vernice(tinta("#8a1e40"), .02), "rilievo", .350, .02, grasso=.005)
+    sotto("scarpe · borse", -.13, -.320, z + .001, .96, vernice(tinta("#6a2a40"), 0), alt=.080)
+    forma([curva([(.14, .215), (.24, .270), (.34, .230), (.24, .180)])], nastro[1], .272, .012, .010)      # il fiocchetto
+    for s in (-1, 1):
+        forma(margine(sposta(gira([curva([(0, 0), (.09, .050), (.13, .0), (.09, -.045)])], 90 - 82 * s), .24, .225), 0, .003), nastro[0], .262, .012, .008)
+
+
+@insegna("lecce_alcot")
+def f():
+    """Un ramo di cotone: una lettera per batuffolo."""
+    scena(tela=(3.2, 1.36))
+    ramo, cotone, guscio, foglia = legno(tinta("#7a5230"), tinta("#5e3c20"), .08), materiale(tinta("#fffdf6", 1.18), 0, 1., tinta("#f2eee2"), (14, 14, 14), .0, .7), materiale(tinta("#8a5e34"), 0, .8, sporco=.05, rilievo=.3), [materiale(tinta(c), 0, .5, tinta(c2), (5, 5, 5), .03) for c, c2 in (("#4f8f3e", "#407c32"), ("#6aaa4a", "#5a983e"))]
+    fusto = curva([(-1.54, -.30), (-1.10, -.235), (-.50, -.270), (.10, -.225), (.70, -.265), (1.20, -.215), (1.54, -.260)], False)
+    tubi([fusto], ramo, .030, .034, fine=.6)
+    posti = [(-1.20, .14), (-.60, .19), (.0, .12), (.60, .20), (1.20, .15)]
+    for x, g, k in ((-.90, 60, 0), (-.30, 118, 1), (.30, 62, 0), (.92, 115, 1), (-1.40, 215, 1), (1.24, -28, 0), (-.62, 250, 0), (.62, 288, 1)):
+        a = curva([(0, -.02), (.12, -.085), (.26, -.055), (.36, 0), (.26, .055), (.12, .085), (0, .02)])
+        q = .62 if 180 < g < 300 else .95
+        yy = -.250
+        forma(margine(sposta(gira([[(px * q, py * q) for px, py in a]], g), x, yy), 0, .004), foglia[k], .008 + .004 * k, .010, .010)
+        tubi(sposta(gira([[(.03, 0), (.30 * q, 0)]], g), x, yy), vernice(tinta("#a8d08a"), 0), .044, .006)
+    for i, (c, (x, y)) in enumerate(zip("ALCOT", posti)):
+        tubi([[(x, -.24), (x, y - .20)]], ramo, .040, .024)
+        for g in (200, 235, 270, 305, 340):                                                    # il guscio aperto
+            forma(margine(sposta(gira([curva([(0, -.05), (.20, -.075), (.38, 0), (.20, .075), (0, .05)])], g), x, y), 0, .006), guscio, .050 + .002 * (g % 3), .020, .014)
+        for k, (dx, dy, q) in enumerate(((-.13, .11, .175), (.14, .12, .170), (-.14, -.09, .170), (.14, -.08, .175), (0, .02, .205))):
+            forma(disco(x + dx, y + dy, q), cotone, .078 + .006 * k, .030, .060)
+        lettera(c, TITAN, x, y + .012, .2560, .300, vernice(tinta("#2a5a9a"), .02), "rilievo", .32, (-5, 4, -3, 5, -4)[i])
+    forma([rett(1.50, .175, .087)], vernice(tinta("#2a5a9a"), .03), .060, .024, .008, 0, -.470)
+    sotto("moda donna · uomo", 0, -.470, .1005, 1.26, vernice(tinta("#fffaf0", 1.12), 0), alt=.100)
+
+
+@insegna("lecce_yamamai")
+def f():
+    """La montagna con la neve in cima e il sole rosso dietro."""
+    scena(tela=(3.2, 1.10))
+    blu, neve, rosso, nuvole = materiale(tinta("#2a5a8a"), 0, .5, tinta("#20486f"), (3, 3, 3), .04), materiale(tinta("#fffdf8", 1.15), 0, .6, sporco=.02), materiale(tinta("#e03a2a"), 0, .4, sporco=.02, lucido=.3), [materiale(tinta(c), 0, .5, sporco=.03) for c in ("#fff4e0", "#f6c8b0")]
+    forma(disco(.98, .100, .345), rosso, .0, .030, .020)
+    meta = [(.20, .440), (.26, .400), (.44, .260), (.70, .080), (1.02, -.100), (1.34, -.230), (1.56, -.300)]
+    fianco = curva(meta, False)
+    monte = [(-x, y) for x, y in reversed(fianco)] + [(-.08, .415), (.02, .440), (.10, .418)] + fianco + [(1.56, -.410), (-1.56, -.410)]
+    monte = margine([monte[::-1]], 0, .008)
+    forma(monte, blu, .050, .040, .024)
+    z = .1405
+    dente = [(-2, 1), (-2, .200)] + [(-1.0 + .125 * k, (.205 if k % 2 else .285)) for k in range(17)] + [(2, .200), (2, 1)]
+    resto = margine(monte, 0, .001, meno=[dente[::-1]])
+    forma(margine(monte, -.004, .004, meno=resto), neve, z - .003, .010, .006)
+    testo("YAMAMAI", RIGHTEOUS, 0, .015, z + .001, 1.46, vernice(tinta("#fff6e2", 1.12), .02), "rilievo", .270, .02, contorno=(vernice(tinta("#14304e"), 0), .016))
+    sotto("moda donna · uomo", 0, -.215, z + .001, 1.30, vernice(tinta("#ffd8a0", 1.1), 0), alt=.088)
+    for k, (x, y, w) in enumerate(((-1.10, .200, .72), (-1.26, .115, .50), (1.28, .330, .46), (1.16, .245, .62), (-1.16, -.370, .72), (.90, -.375, 1.10), (-.10, -.440, 1.30))):       # le nuvole a nastro
+        forma([[(a + x, b + y) for a, b in rett(w, .072, .036)]], nuvole[k % 2], (.0 if k < 2 else .062 if k < 4 else .150) + .006 * (k % 2), .016, .008)
+
+
+@insegna("lecce_salmoilaghi_vigano")
+def f():
+    """Due laghi con la montatura, e il salmone che salta dall'uno all'altro."""
+    scena(tela=(3.2, 1.46))
+    monta, cielo_, acqua, monte, rosa, pancia, verde = materiale(tinta("#5a2a1a"), 0, .2, tinta("#8a4a24"), (6, 6, 6), .03, lucido=1), vernice(tinta("#bfe6f4", 1.08), 0), [materiale(tinta(c), 0, .15, sporco=0, lucido=.8) for c in ("#2a8ab8", "#1f6f9e")], vernice(tinta("#5a9a7a"), 0), materiale(tinta("#f2805a"), 0, .3, tinta("#e06a48"), (6, 6, 6), .02, lucido=.6), vernice(tinta("#ffe2d0"), 0), materiale(tinta("#4a8a3a"), 0, .6, sporco=.02)
+    cy, rx, ry = .165, .655, .385
+    for s in (-1, 1):
+        cx = s * .800
+        lente = [(cx + rx * math.copysign(abs(math.cos(t))**.75, math.cos(t)), cy + ry * math.copysign(abs(math.sin(t))**.75, math.sin(t))) for t in (2 * math.pi * k / 72 for k in range(72))]
+        lente = margine([lente], 0, .004)
+        forma(margine(lente, .055, .010) + [[p for p in lente[0]][::-1]], monta, .030, .050, .024)
+        forma(margine(lente, .010, .004), cielo_, .010, .010, .002)
+        def dentro_(a, m, z, alto=.004):
+            resto = margine(lente, .006, .001, meno=[a])
+            forma(margine(lente, .006, .002, meno=resto) if resto else [a], m, z, alto, .001)
+        dentro_([(cx - .8, cy - .02), (cx - .42, cy + .16), (cx - .26, cy + .08), (cx + .02, cy + .24), (cx + .30, cy + .06), (cx + .46, cy + .14), (cx + .8, cy - .02)][::-1], monte, .025)
+        for k in range(2):
+            riva = [(cx - .8 + 1.6 * t / 40, cy + .02 - .19 * k + .018 * math.sin(t * 1.1 + 2 * k + s)) for t in range(41)]
+            dentro_(riva[::-1] + [(cx - .8, -1), (cx + .8, -1)], acqua[k], .032 + .008 * k)
+        for t in (-.36, -.02, .28):
+            tubi([[(cx + t + .024 * k, cy - .075 + .010 * math.sin(k * 1.3)) for k in range(7)]], vernice((1, 1, 1), 0), .040, .006)
+        for x, h in ((s * 1.33, .20), (s * 1.27, .27), (s * 1.21, .17)):                          # le canne sulla riva
+            tubi([curva([(x, cy - .25), (x - s * .01, cy - .25 + h * .5), (x + s * .012, cy - .25 + h)], False)], verde, .056, .010)
+            forma(sposta(gira(disco(0, 0, .036, .014), 88), x + s * .012, cy - .24 + h), monta, .052, .012, .006)
+        tubi([curva([(s * 1.49, cy + .24), (s * 1.545, cy + .22), (s * 1.555, cy + .10)], False)], monta, .050, .036)
+    tubi([curva([(-.17, cy + .12), (0, cy + .19), (.17, cy + .12)], False)], monta, .070, .042)
+    pesciolino(.02, .565, .70, 4, rosa, .130, pancia)
+    for x, y, q in ((-.44, .60, .022), (-.50, .52, .016), (-.40, .50, .014), (.46, .53, .020), (.52, .60, .015)):
+        lampadine([(x, y)], materiale(tinta("#8ad0f0", 1.1), 0, .05, sporco=0, lucido=1), .150, q)
+    forma([rett(3.06, .400, .06)], monta, .0, .040, .012, 0, -.475)
+    z = .0650
+    testo("Salmoilaghi & Viganò", OLEO, 0, -.425, z, 2.80, vernice(tinta("#fff2dc", 1.12), .02), "rilievo", .230, .01)
+    sotto("occhiali · lenti", 0, -.612, z, 1.10, vernice(tinta("#ffb88a", 1.1), 0), alt=.080)
+
+
+@insegna("lecce_aw_officina")
+def f():
+    """La chiave inglese, con gli ingranaggi dietro."""
+    scena(tela=(3.2, 1.40))
+    acciaio, colori, perno = materiale((.70, .71, .74), .7, .24, (.58, .59, .62), (3, 3, 3), .05), [materiale(tinta(c), 0, .3, tinta(c2), (3, 3, 3), .04, lucido=.4) for c, c2 in (("#f2a81e", "#e2981a"), ("#d8382a", "#c42c20"), ("#1f7ab0", "#186a9a"))], materiale((.09, .09, .10), .3, .4, sporco=.04)
+    def ingranaggio(cx, cy, r, n, m, z, g=0):
+        pts = []
+        for k in range(n):
+            for d, q in ((-.30, .86), (-.17, 1.0), (.17, 1.0), (.30, .86)):
+                a = math.radians(g + 360 * (k + d) / n)
+                pts.append((cx + r * q * math.cos(a), cy + r * q * math.sin(a)))
+        forma(margine([pts], 0, .006) + [cerchio(cx, cy, r * .20, n=30)[:-1][::-1]], m, z, .030, .010)
+        for k in range(6):
+            a = math.radians(60 * k + 30 + g)
+            pezzo(disco(cx + r * .54 * math.cos(a), cy + r * .54 * math.sin(a), r * .12), perno, z + .0505)
+    ingranaggio(-.62, .260, .400, 14, colori[0], .0)
+    ingranaggio(.055, .335, .325, 11, colori[1], .0, 10)
+    ingranaggio(.745, .225, .350, 13, colori[2], .0, 4)
+    y0 = -.110
+    corpo = [(-.92, y0 + .215), (.90, y0 + .215), (.90, y0 - .215), (-.92, y0 - .215)]
+    testa = disco(-1.16, y0 + .02, .380)
+    bocca = [sposta(gira([[(-.70, -.150), (.06, -.150), (.13, -.075), (.13, .075), (.06, .150), (-.70, .150)]], -18), -1.16, y0 + .02)[0]]
+    anello = disco(1.16, y0, .360)
+    foro = [(1.16 + .215 * math.cos(math.radians(60 * k + 30)), y0 + .215 * math.sin(math.radians(60 * k + 30))) for k in range(6)]
+    chiave = margine([corpo, *testa, *anello], 0, .060, unione=True)
+    chiave = margine(chiave, 0, .016, meno=[*bocca, foro])
+    forma(chiave, acciaio, .070, .050, .030)
+    z = .1805
+    pezzo(telaio(1.700, .330, .05, .012), perno, z, x=-.01, y=y0)
+    testo("AW OFFICINA", BUNGEE, -.01, y0 + .045, z, 1.52, vernice(tinta("#1c1e24"), .02), "rilievo", .180, .02)
+    sotto("moda · scarpe", -.01, y0 - .105, z, .84, vernice(tinta("#a81e14"), 0), alt=.072)
+    for x, y, q, g in ((-.62, -.520, .110, 0), (.0, -.510, .085, 20), (.62, -.525, .100, 10)):       # i dadi caduti
+        esa = [(x + q * math.cos(math.radians(60 * k + g)), y + q * math.sin(math.radians(60 * k + g))) for k in range(6)]
+        forma(margine([esa], 0, .006) + [cerchio(x, y, q * .50, n=24)[:-1][::-1]], ottone(.04) if g == 20 else acciaio, .0, .030, .012)
+
+
+@insegna("lecce_robe_di_kabba")
+def f():
+    """L'armadio aperto."""
+    scena(tela=(3.2, 1.46))
+    noce, chiaro, buio, ott = legno(tinta("#9a5a2a"), tinta("#7e451c"), .07), legno(tinta("#c08444"), tinta("#a86e34"), .06), vernice(tinta("#3a2416"), .03), ottone(.04)
+    ya, yb = -.160, .610
+    forma([[(-1.10, ya), (1.10, ya), (1.10, yb), (-1.10, yb)]], buio, .0, .010, .004)
+    for s in (-1, 1):                                                                         # le ante spalancate
+        anta = [(s * 1.10, ya), (s * 1.52, ya - .045), (s * 1.52, yb + .060), (s * 1.10, yb)][::s]
+        forma(margine([anta], 0, .008), noce, .020, .040, .012)
+        forma(margine([[(s * 1.17, ya + .07), (s * 1.455, ya + .05), (s * 1.455, yb - .02), (s * 1.17, yb - .06)][::s]], 0, .008), chiaro, .080, .008, .006)
+        lampadine([(s * 1.488, .20)], ott, .085, .026)
+    forma([rett(2.40, .110, .03)], noce, .030, .080, .020, 0, .650)
+    tubi([[(-1.08, .530), (1.08, .530)]], ott, .060, .016)
+    T = lambda c, c2: materiale(tinta(c), 0, .85, tinta(c2), (5, 5, 5), .03, .25)
+    maglia = [(.06, .0), (.20, -.045), (.255, -.26), (.175, -.285), (.140, -.15), (.150, -.52), (-.150, -.52), (-.140, -.15), (-.175, -.285), (-.255, -.26), (-.20, -.045), (-.06, .0)]
+    vestito = [(.07, .0), (.13, -.03), (.10, -.20), (.215, -.60), (-.215, -.60), (-.10, -.20), (-.13, -.03), (-.07, .0)]
+    calzoni = [(.13, -.04), (.155, -.62), (.030, -.62), (.0, -.22), (-.030, -.62), (-.155, -.62), (-.13, -.04)]
+    capi = [(-.86, maglia, T("#d8382a", "#c42c20"), .90), (-.44, vestito, T("#2a8a9a", "#227888"), 1.), (-.06, calzoni, T("#33507a", "#2a4468"), 1.), (.30, maglia, T("#f2b82a", "#e2a81e"), .95), (.70, vestito, T("#d85a8a", "#c44c7a"), .97), (.98, calzoni, T("#7a6a4a", "#6a5a3e"), .62)]
+    for k, (x, a, m, q) in enumerate(capi):
+        yy = .455
+        tubi([curva([(x + .025, .575), (x - .005, .590), (x - .022, .565), (x + .004, .530), (x, yy)], False)], ott, .085, .009)
+        tubi([[(x - .11 * q, yy - .035), (x, yy), (x + .11 * q, yy - .035)]], chiaro, .066, .014)
+        forma(margine([[(x + px * q, yy + py) for px, py in a][::-1]], 0, .010), m, .050 + .016 * (k % 2), .016, .014)
+    for y in (.05, -.03, -.11):                                                                # le righe della maglia
+        pezzo([[(-.86 - .118, y + .10), (-.86 + .118, y + .10), (-.86 + .120, y + .135), (-.86 - .120, y + .135)]], vernice(tinta("#fff2dc"), 0), .0945)
+    for x, y in ((-.44, .14), (-.50, .02), (-.38, .0), (-.46, -.08), (-.33, -.09), (.70, .14), (.63, .02), (.77, .03), (.68, -.08), (.80, -.09)):
+        pezzo(disco(x, y, .020), vernice(tinta("#fff2dc"), 0), .0945 + (.0 if x > 0 else .016))
+    forma([rett(2.86, .500, .03)], noce, .060, .080, .016, 0, -.435)                              # il cassetto col nome
+    z = .1725
+    forma([rett(2.66, .400, .03)], chiaro, z - .004, .010, .010, 0, -.435)
+    z = .2005
+    testo("Robe di Kabba", OLEO, 0, -.375, z, 2.10, vernice(tinta("#6a1a10"), .02), "rilievo", .235, .02)
+    sotto("moda donna · uomo", 0, -.572, z, 1.16, vernice(tinta("#3a2010"), 0), alt=.076)
+    for s in (-1, 1):
+        lampadine([(s * 1.22, -.420)], ott, z + .010, .042)
+        forma([[(x + s * 1.30, y - .695) for x, y in rett(.12, .07, .01)]], noce, .040, .060, .012)
+
+
+@insegna("lecce_rinascinento")
+def f():
+    """La macchina per volare, come nei codici del Rinascimento."""
+    scena(tela=(3.2, 1.46))
+    tela_, asta, corda, pergamena, inchiostro = materiale(tinta("#ecd4a0", 1.06), 0, .8, tinta("#dcc088"), (3, 3, 3), .06, .15), legno(tinta("#8a5628"), tinta("#6e4018"), .06), vernice(tinta("#5a3a1a"), 0), materiale(tinta("#fbecc6", 1.08), 0, .8, tinta("#eed8a4"), (2, 2, 2), .08), vernice(tinta("#5a2412"), .02)
+    spalla = (.16, .270)
+    punte = [(.62, .690), (1.12, .660), (1.50, .430), (1.53, .130), (1.16, -.020), (.72, -.060), (.30, -.020)]
+    for s in (-1, 1):
+        m_ = lambda p: (s * p[0], p[1])
+        orlo = [m_((.10, .420))]
+        for i, p in enumerate(punte):                                                          # l'orlo a festoni fra una stecca e l'altra
+            orlo.append(m_(p))
+            if i < len(punte) - 1:
+                q = punte[i + 1]
+                k = .10 if i < 2 else .16
+                c = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+                for t in (.25, .5, .75):
+                    e = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+                    w = 4 * t * (1 - t) * k
+                    orlo.append(m_((e[0] + (spalla[0] - c[0]) * w, e[1] + (spalla[1] - c[1]) * w)))
+        orlo.append(m_((.06, .060)))
+        ala = [orlo[::s] if s < 0 else orlo[::-1]]
+        forma(margine(ala, 0, .006), tela_, .0, .016, .010)
+        for i, p in enumerate(punte):
+            mezzo_ = ((spalla[0] + p[0]) / 2, (spalla[1] + p[1]) / 2 + .035)
+            tubi([curva([m_(spalla), m_(mezzo_), m_(p)], False)], asta, .044, .020, fine=.5)
+        for q in (.42, .70):
+            tubi([[m_((spalla[0] + (p[0] - spalla[0]) * q, spalla[1] + (p[1] - spalla[1]) * q + .035 * 4 * q * (1 - q))) for p in punte]], corda, .060, .006)
+        lampadine([m_(spalla)], asta, .060, .046)
+    pelle, verde, rosso = materiale(tinta("#eab48c"), 0, .5, sporco=.02), materiale(tinta("#2f6a4a"), 0, .8, tinta("#26583e"), (5, 5, 5), .03, .2), materiale(tinta("#b8281e"), 0, .7, sporco=.03)
+    for s in (-1, 1):                                                                         # l'inventore, che pedala
+        tubi([[(s * .175, .52), (s * .150, -.12)]], asta, .070, .022)
+        tubi([curva([(s * .045, .06), (s * .115, -.02), (s * .050, -.12)], False)], rosso, .110, .034)
+        tubi([curva([(s * .070, .32), (s * .150, .20), (s * .165, .32)], False)], verde, .135, .030)
+        lampadine([(s * .165, .335)], pelle, .150, .032)
+    tubi([[(-.17, .52), (.17, .52)], [(-.15, -.115), (.15, -.115)]], asta, .075, .018)
+    forma(margine([[(-.095, .355), (.095, .355), (.075, .18), (.105, .03), (-.105, .03), (-.075, .18)][::-1]], 0, .016), verde, .100, .040, .024)
+    pezzo([[(-.074, .165), (.074, .165), (.076, .195), (-.076, .195)]], ottone(.05), .1890)
+    forma(disco(0, .440, .078, .088), pelle, .130, .040, .034)
+    forma([curva([(-.050, .400), (.050, .400), (.030, .310), (0, .280), (-.030, .310)])], materiale(tinta("#e8dcc8"), 0, .9, sporco=.02), .200, .010, .012)      # la barba
+    for s in (-1, 1):
+        lampadine([(s * .030, .452)], vernice((.02, .02, .02), 0), .236, .010)
+    forma([curva([(-.105, .505), (-.120, .560), (0, .610), (.130, .580), (.105, .505), (0, .490)])], rosso, .180, .030, .024)
+    tubi([curva([(.08, .575), (.18, .640), (.29, .650)], False)], materiale(tinta("#fff6e2", 1.1), 0, .9, sporco=0), .230, .020, fine=.3)
+    cart = [(-1.24, -.150), (1.24, -.150), (1.24, -.590), (-1.24, -.590)]                         # il cartiglio
+    for s in (-1, 1):
+        forma(margine([[(s * 1.10, -.235), (s * 1.54, -.235), (s * 1.44, -.430), (s * 1.54, -.640), (s * 1.10, -.640)][::-s]], 0, .008), materiale(tinta("#d8bc80"), 0, .8, sporco=.08), .080, .016, .008)
+        tubi([[(s * 1.24, -.165), (s * 1.24, -.575)]], pergamena, .150, .050)
+    forma(margine([cart], 0, .010), pergamena, .120, .024, .010)
+    z = .1645
+    testo("Il Rinascimento", META, 0, -.310, z, 2.16, inchiostro, "rilievo", .215, .02, grasso=.005)
+    sotto("moda donna · uomo", 0, -.500, z, 1.24, vernice(tinta("#7a5a2a"), 0), alt=.084)
+
+
+@insegna("lecce_la_dimora_del_tarallino")
+def f():
+    """La casa col tetto di taralli."""
+    scena(tela=(3.2, 1.46))
+    r = random.Random(5)
+    cotti = [materiale(tinta(c), 0, .5, tinta(c2), (9, 9, 9), .03, .25, lucido=.2) for c, c2 in (("#e2a452", "#c98a3c"), ("#d8943e", "#bc7a2c"), ("#eab868", "#d49c4c"))]
+    muro_, zoccolo, legno_, buio = materiale(tinta("#fff2d6", 1.08), 0, .9, tinta("#f2e0bc"), (4, 4, 4), .07, .2), materiale(tinta("#c89a62"), 0, .9, sporco=.06, rilievo=.3), legno(tinta("#3f7a5a"), tinta("#32684a"), .05), vernice(tinta("#5a3214"), .02)
+    forma([[(-1.36, -.600), (1.36, -.600), (1.36, .160), (-1.36, .160)]], muro_, .0, .050, .010)
+    forma([[(-1.40, -.660), (1.40, -.660), (1.40, -.585), (-1.40, -.585)]], zoccolo, .010, .060, .012)
+    forma([[(.76, .390), (.98, .390), (.98, .630), (.76, .630)]], muro_, .130, .040, .008)              # il camino
+    forma([[(.73, .615), (1.01, .615), (1.01, .665), (.73, .665)]], zoccolo, .130, .055, .008)
+    tetto = [(-1.52, .110), (1.52, .110), (1.18, .585), (-1.18, .585)]
+    forma(margine([tetto], 0, .010), buio, .040, .030, .010)
+    for j in range(5):                                                                        # le file di taralli, dal basso
+        y, largo = .125 + .100 * j, 1.475 - .071 * j * 1.0
+        n = 18 - (j % 2)
+        for k in range(n):
+            x = (k - (n - 1) / 2) * (2 * largo / 17.6)
+            if abs(x) > largo:
+                continue
+            g, q = r.uniform(-14, 14), 1.0
+            a = sposta(gira([curva([(0, .056), (.062, .034), (.074, -.018), (.032, -.052), (-.032, -.052), (-.074, -.018), (-.062, .034)], n=4)], g), x, y)[0]
+            tubi([a + [a[0]]], cotti[r.randrange(3)], .100 - .004 * j + .002 * (k % 2), .024)
+    z = .0805
+    testo("La Dimora", LOBSTER, -.18, -.105, z, 1.16, vernice(tinta("#9a3a14"), .02), "rilievo", .235, .02)
+    testo("del Tarallino", LOBSTER, -.18, -.330, z, 1.40, vernice(tinta("#9a3a14"), .02), "rilievo", .215, .02)
+    sotto("prodotti tipici", -.18, -.525, z, .96, vernice(tinta("#6a4a1e"), 0), alt=.080)
+    porta = [(.80, -.585), (1.20, -.585)] + [(1.00 + .20 * math.cos(math.radians(a)), -.220 + .20 * math.sin(math.radians(a))) for a in range(0, 181, 12)]
+    forma(margine([porta], .035, .006), zoccolo, .065, .024, .008)
+    forma(margine([porta], 0, .004), legno_, .100, .016, .006)
+    pezzo([[(.997, -.585), (1.003, -.585), (1.003, -.03), (.997, -.03)]], buio, .1285)
+    a = curva([(1.00, -.235), (1.075, -.27), (1.085, -.335), (1.03, -.375), (.97, -.375), (.915, -.335), (.925, -.27)])
+    tubi([a + [a[0]]], cotti[0], .140, .024)
+    for y in (-.080, -.400):                                                                  # le finestre tonde
+        forma(disco(-1.13, y, .100), materiale(tinta("#8ac8dc", 1.05), 0, .05, sporco=0, lucido=1), .062, .012, .004)
+        tubi([[(-1.23, y), (-1.03, y)], [(-1.13, y - .10), (-1.13, y + .10)]], muro_, .084, .010)
+        tubi([cerchio(-1.13, y, .118, n=30)], cotti[1], .090, .032)
+    for k, (x, y, q) in enumerate(((1.08, .680, .028), (1.20, .670, .040), (1.36, .640, .054))):
+        lampadine([(x, y)], materiale(tinta("#fffaf0", 1.12), 0, .95, sporco=0), .02, q)
 
 
 # ---------------------------------------------------------------- Gallipoli
@@ -1511,6 +2570,31 @@ def f():
     forma(q(curva([(-.095, .30), (-.080, .40), (-.030, .44), (-.050, .36)])), vernice((.98, .86, .74), 0), .2305, .001, .0005)
 
 
+@insegna("otranto_cometa_d_otranto")
+def f():
+    """La cometa, con la coda che fa da insegna."""
+    scena(tela=(3.2, 1.40))
+    oro, chiaro = materiale(tinta("#ffc02a"), .35, .28, tinta("#f2a01a"), (3, 3, 3), .03, acceso=.08), vernice(tinta("#fff6da", 1.15), .02)
+    blu = [materiale(tinta(c), 0, .4, tinta(c2), (3, 3, 3), .03, lucido=.3) for c, c2 in (("#1f3f8a", "#1a3474"), ("#2f6ab8", "#285ca4"), ("#4a9ad8", "#3e8ac8"))]
+    sx, sy = 1.03, .140
+    code = (([(1.02, .47), (.40, .56), (-.40, .53), (-1.10, .60), (-1.54, .690)], [(-1.42, .46), (-.8, .34), (0, .30), (.6, .20), (1.0, .0)], 2, .0),
+            ([(1.02, -.12), (.50, -.36), (-.20, -.45), (-.90, -.46), (-1.50, -.60)], [(-1.30, -.40), (-1.0, -.24), (-.2, -.14), (.5, -.02), (1.0, .2)], 1, .012),
+            ([(1.04, .40), (.5, .410), (-.30, .375), (-1.0, .36), (-1.56, .24)], [(-1.36, .06), (-1.46, -.14), (-.9, -.225), (-.2, -.225), (.5, -.175), (1.04, -.05)], 0, .040))
+    for su, giu, c, z in code:
+        forma(margine([curva(su, False) + curva(giu, False)], 0, .012), blu[c], z, .024, .014)
+    z = .0925
+    testo("Cometa d'Otranto", PACIFICO, -.47, .100, z, 1.82, chiaro, "rilievo", .330, .01, piega=lambda x, y: (x, y + .020 * x))
+    sotto("idee regalo", -.42, -.150, z, .86, vernice(tinta("#ffd86a", 1.12), 0), alt=.088)
+    forma(margine(stella(sx, sy, .590, 5, .50, 98), 0, .050), oro, .100, .040, .030)
+    zt = .2010
+    for s in (-1, 1):
+        lampadine([(sx + s * .085, sy + .045)], materiale(tinta("#3a2408"), 0, .15, sporco=0, lucido=1), zt, .030)
+        pezzo(disco(sx + s * .150, sy - .040, .035, .025), vernice(tinta("#ff9a5a"), 0), zt)
+    tubi([curva([(sx - .075, sy - .045), (sx, sy - .090), (sx + .075, sy - .045)], False)], vernice(tinta("#5a3408"), 0), zt, .011)
+    for x, y, q, g in ((-1.10, .47, .042, 10), (.30, .47, .040, 5), (-.10, -.34, .042, 0), (.46, -.25, .034, 12), (-.86, -.36, .032, 0)):
+        forma(margine(stella(x, y, q, 5, .42, 90 + g), 0, .002), oro, z - (0 if abs(y) < .3 else .018), .006, .004)
+
+
 # ---------------------------------------------------------------- Maglie
 @insegna("maglie_blums")
 def f():
@@ -1811,6 +2895,345 @@ def f():
     petali, cuore = materiale(tinta("#fffdf6", 1.15), 0, .6, sporco=0), materiale(tinta("#f4b81c"), 0, .7, tinta("#dc9a10"), (30, 30, 30), 0, .5)
     for x, y, q, g in ((-1.30, .255, .150, 0), (-1.04, .345, .105, 14), (.80, -.330, .130, 8), (.56, -.420, .090, 20), (-1.34, -.400, .110, 5)):
         fiore(x, y, q, petali, cuore, .058, 11, g)
+
+
+@insegna("maglie_terraveccia")
+def f():
+    """Terra così vecchia che c'erano ancora i dinosauri."""
+    scena(tela=(3.2, 1.46))
+    pelle, chiaro, scuro_, nero = materiale(tinta("#4f8f86"), 0, .7, tinta("#3a756e"), (6, 6, 6), .05, .45), materiale(tinta("#c8dcb8"), 0, .7, sporco=.03), materiale(tinta("#2f5f5a"), 0, .7, sporco=.03, rilievo=.3), vernice((.02, .02, .02), 0)
+    for x, d in ((-.56, 1), (-.30, 0), (.40, 0), (.66, 1)):
+        forma(margine([curva([(x - .13, -.10), (x + .14, -.10), (x + .115, -.36), (x + .150, -.505), (x - .125, -.505), (x - .105, -.36)])], 0, .008), scuro_ if d else pelle, .0 if d else .060, .050, .030)
+        if not d:
+            for k in range(3):
+                forma(disco(x - .06 + .075 * k, -.488, .026, .020), chiaro, .160, .006, .008)
+    corpo = curva([(-1.54, .02), (-1.30, .07), (-1.02, .16), (-.66, .32), (-.20, .400), (.30, .370), (.66, .300), (.88, .38), (1.00, .52), (1.12, .610), (1.30, .635), (1.46, .585), (1.530, .500), (1.49, .435), (1.34, .425), (1.22, .38), (1.14, .22), (1.02, -.02), (.80, -.20), (.30, -.310), (-.30, -.305), (-.74, -.20), (-1.06, -.05), (-1.32, .0)])
+    cresta = materiale(tinta("#e08a3a"), 0, .6, sporco=.03)
+    for k in range(12):                                                                       # la cresta
+        x = -1.12 + .165 * k
+        su = da_a(corpo, x)[1]
+        h = .050 + .050 * math.sin(math.pi * (k + 1) / 13)
+        forma(margine([curva([(x - .062, su - .03), (x + .062, su - .03), (x + .030, su + h), (x - .030, su + h)])], 0, .010), cresta, .030, .034, .012)
+    forma(margine([corpo], 0, .006), pelle, .050, .055, .045)
+    z = .1955
+    lampadine([(1.300, .555)], vernice((1, 1, .95), 0), z - .008, .036)
+    lampadine([(1.312, .553)], nero, z + .020, .020)
+    pezzo(disco(1.465, .545, .012), nero, z)
+    tubi([curva([(1.505, .490), (1.41, .475), (1.32, .500)], False)], nero, z, .008)
+    for x, y, q in ((-1.12, .06, .036), (-.94, .12, .040), (.98, .30, .040), (1.08, .40, .032), (.94, .10, .036), (1.10, .51, .024), (-1.26, .04, .024)):
+        forma(disco(x, y, q, q * .8), scuro_, z - .002, .003, .003)
+    testo("TERRAVECCIA", RYE, -.05, .090, z + .001, 1.72, vernice(tinta("#fff2cc", 1.12), .02), "rilievo", .275, .01, grasso=.004, contorno=(vernice(tinta("#1f423e"), 0), .016))
+    sotto("moda donna · uomo", -.05, -.150, z + .001, 1.24, vernice(tinta("#ffe09a", 1.1), 0), alt=.092)
+    verde = [materiale(tinta(c), 0, .6, sporco=.03) for c in ("#4f8f34", "#6aa83a")]
+    for x, k in ((-1.30, 1.), (1.28, .9)):                                                    # le felci
+        for j, a in enumerate((150, 120, 90, 60, 30)):
+            forma(margine(sposta(gira([curva([(0, -.012), (.12 * k, -.030), (.27 * k, 0), (.12 * k, .030), (0, .012)])], a), x, -.500), 0, .007), verde[j % 2], .020 + .012 * (j % 3), .006, .006)
+    forma(margine([curva([(-1.52, -.500), (-.8, -.480), (0, -.492), (.8, -.480), (1.52, -.500), (1.50, -.545), (-1.50, -.545)])], 0, .014), materiale(tinta("#8a5a30"), 0, .9, sporco=.06, rilievo=.4), .100, .040, .012)
+
+
+@insegna("maglie_plimigi")
+def f():
+    """Lo skateboard."""
+    scena(tela=(3.2, 1.20))
+    legno_, bordo_, ruota, ferro_ = materiale(tinta("#28a0a8"), 0, .25, tinta("#1c868e"), (2, 2, 2), .05, lucido=.7), [materiale(tinta(c), 0, .5, sporco=.03) for c in ("#f2c89a", "#d8402a", "#f2c89a")], materiale(tinta("#ff8a1e"), 0, .3, tinta("#f2761a"), (2, 2, 2), .03, lucido=.5), materiale((.62, .63, .67), .7, .25, sporco=.05)
+    y0 = .120
+    tavola_ = curva([(-1.52, y0 + .10), (-1.44, y0 + .28), (-1.20, y0 + .345), (-.6, y0 + .335), (0, y0 + .330), (.6, y0 + .335), (1.20, y0 + .345), (1.44, y0 + .28), (1.52, y0 + .10), (1.52, y0 - .10), (1.44, y0 - .28), (1.20, y0 - .345), (.6, y0 - .335), (0, y0 - .330), (-.6, y0 - .335), (-1.20, y0 - .345), (-1.44, y0 - .28), (-1.52, y0 - .10)])
+    for x in (-.92, .92):                                                                     # carrelli e ruote
+        forma(margine([[(x - .17, y0 - .30), (x + .17, y0 - .30), (x + .08, y0 - .44), (x - .08, y0 - .44)]], 0, .010), ferro_, .020, .070, .015)
+        for d in (-.165, .165):
+            forma(disco(x + d, y0 - .485, .140), ruota, .030, .080, .030)
+            forma(disco(x + d, y0 - .485, .060), ferro_, .1685, .006, .006)
+            lampadine([(x + d, y0 - .485)], materiale((.1, .1, .11), 0, .4, sporco=0), .186, .020)
+    for k, m in enumerate(bordo_):                                                            # gli strati di legno
+        forma([[(x, y - .034 + .011 * k) for x, y in tavola_]], m, .040 + .022 * k, .016, .003)
+    forma([tavola_], legno_, .106, .024, .010)
+    z = .1505
+    for k, c in enumerate(("#ffd83a", "#ff8a1e", "#e83a5a")):                                  # le saette dipinte
+        a = margine([tavola_], -.028, .004)
+        for s in (-1, 1):
+            zig = [(s * (1.20 + .085 * k), 1), (s * (1.10 + .085 * k), y0 + .02), (s * (1.20 + .085 * k), y0 + .02), (s * (1.06 + .085 * k), -1), (s * (1.145 + .085 * k), -1), (s * (1.285 + .085 * k), y0 + .02), (s * (1.185 + .085 * k), y0 + .02), (s * (1.285 + .085 * k), 1)]
+            fuori = margine(a, 0, .001, meno=[zig[::s]])
+            pezzo(margine(a, 0, .002, meno=fuori), vernice(tinta(c), .03), z)
+    for x in (-.92, .92):
+        for dx in (-.045, .045):
+            for dy in (.225, .285):
+                lampadine([(x + dx, y0 + dy)], ferro_, z + .002, .014)
+    testo("PLIMIGI", FREDOKA, 0, y0 + .040, z + .001, 1.80, vernice(tinta("#fffaf0", 1.12), .02), "gonfia", .370, .05, contorno=(vernice(tinta("#0f4a50"), 0), .026))
+    sotto("scarpe · borse", 0, y0 - .235, z + .001, 1.00, vernice(tinta("#fff0b8", 1.1), 0), alt=.095)
+
+
+@insegna("maglie_intimissimo")
+def f():
+    """Il paravento: dietro qualcuno si sta cambiando."""
+    scena(tela=(3.2, 1.46))
+    tele = [materiale(tinta(c), 0, .7, tinta(c2), (3, 3, 3), .05, .1) for c, c2 in (("#d87a94", "#cc6c88"), ("#c2607e", "#b45472"))]
+    noce, fiori, crema = legno(tinta("#7a4220"), tinta("#5e3014"), .08), [vernice(tinta(c), 0) for c in ("#ffe2ea", "#ffd0a8")], vernice(tinta("#fff4e8", 1.12), .02)
+    w, y0, y1 = .745, -.430, .440
+    for k in range(4):
+        x = (k - 1.5) * w
+        s = 1 if k % 2 else -1
+        a, b = (.030, -.022) if s > 0 else (-.022, .030)                                        # le ante sono messe a zig zag
+        anta = [(x - w / 2 + .012, y0 + a), (x + w / 2 - .012, y0 + b)] + [(x + w / 2 - .012 - (w - .024) * j / 12, y1 + b + (a - b) * j / 12 + .115 * math.sin(math.pi * j / 12)) for j in range(13)]
+        forma(margine([anta], 0, .006), noce, .0, .050, .014)
+        forma(margine([anta], -.050, .010), tele[k % 2], .060, .014, .005)
+        for px in (x - w / 2 + .05, x + w / 2 - .05):
+            forma([rett(.055, .110, .010)], noce, .0, .050, .012, px, y0 - .030)
+    z = .0850
+    r = random.Random(6)
+    for k in range(4):
+        x = (k - 1.5) * w
+        for dx, dy in ((-.20, .30), (.16, .36), (-.02, -.30), (.22, -.26), (-.22, -.24)):
+            if k in (1, 2) and dy < 0:
+                continue
+            fiore(x + dx, dy + .04, .046, fiori[(k + (dy > 0)) % 2], vernice(tinta("#f2c23a"), 0), z, 6, r.uniform(0, 60))
+    testo("INTIMISSIMO", OLEO, 0, .050, z + .004, 2.72, crema, "rilievo", .330, .01, contorno=(vernice(tinta("#5a1830"), 0), .022))
+    sotto("moda donna · uomo", 0, -.265, z + .004, 1.36, crema, alt=.098)
+    calza = [vernice(tinta(c), .02) for c in ("#2a1a2a", "#fff2ea")]                              # i vestiti buttati sopra
+    for x, g in ((-1.36, 0), (-1.24, 6)):
+        forma(margine(sposta(gira([[(a * .86, b * .74) for a, b in curva([(-.050, .10), (.050, .10), (.045, -.12), (.050, -.26), (.120, -.305), (.110, -.350), (-.020, -.350), (-.045, -.26), (-.040, -.12)])]], g), x, .530), 0, .004), calza[0], .090 + .012 * (g > 0), .006, .005)
+    forma([curva([(.86, .640), (1.24, .650), (1.27, .56), (1.22, .33), (1.10, .24), (1.00, .32), (.92, .27), (.84, .36), (.82, .56)])], materiale(tinta("#3a9aa8"), 0, .8, tinta("#2c8492"), (4, 4, 4), .02, .4), .080, .016, .014)
+    for x in (.93, 1.06, 1.17):
+        tubi([curva([(x, .62), (x + .02, .46), (x - .01, .36)], False)], materiale(tinta("#256f7a"), 0, .8, sporco=0), .124, .007)
+    forma([curva([(-.20, .600), (.20, .600), (.26, .575), (.20, .555), (-.20, .555), (-.26, .575)])], materiale(tinta("#e8c070"), 0, .8, sporco=.03), .090, .010, .008)      # il cappello
+    forma([curva([(-.13, .595), (-.11, .690), (0, .710), (.11, .690), (.13, .595)])], materiale(tinta("#e8c070"), 0, .8, sporco=.03), .088, .012, .010)
+    pezzo([rett(.235, .024, .002)], vernice(tinta("#b02a4a"), 0), .1215, y=.612)
+    pelle = materiale(tinta("#d8946a"), 0, .5, sporco=.02)
+    for x, s in ((.24, 1), (.46, 1)):                                                         # i piedi che spuntano sotto
+        forma([curva([(x - .035, y0 + .02), (x + .035, y0 + .02), (x + .040, y0 - .055), (x + .125, y0 - .085), (x + .120, y0 - .112), (x - .035, y0 - .112), (x - .042, y0 - .05)])], pelle, -.010, .020, .012)
+
+
+@insegna("maglie_rahu")
+def f():
+    """Il nome scritto con una stringa, passata negli occhielli."""
+    scena(tela=(3.2, 1.40))
+    cuoio, bordo_, ott, buio = materiale(tinta("#9a5526"), 0, .5, tinta("#7e4018"), (4, 4, 4), .12, .35, lucido=.25), materiale(tinta("#6a3412"), 0, .6, sporco=.08), ottone(.05), vernice((.02, .015, .01), 0)
+    stringa = materiale(tinta("#fbf4e2", 1.15), 0, .9, tinta("#e2d4b4"), (40, 40, 40), .02, .5)
+    y0 = .100
+    pelle = curva([(-1.50, y0 + .10), (-1.46, y0 + .44), (-1.20, y0 + .52), (-.4, y0 + .53), (.4, y0 + .53), (1.20, y0 + .52), (1.46, y0 + .44), (1.50, y0 + .10), (1.50, y0 - .16), (1.44, y0 - .44), (1.18, y0 - .525), (.4, y0 - .53), (-.4, y0 - .53), (-1.18, y0 - .525), (-1.44, y0 - .44), (-1.50, y0 - .16)])
+    forma([pelle], bordo_, .0, .030, .012)
+    forma(margine([pelle], -.018, .01), cuoio, .040, .012, .010)
+    z = .0725
+    for q in (.050, .066):
+        cuciture(margine([pelle], -q, .01)[0], vernice(tinta("#f0c88a"), 0), z, .060, .008)
+    W, H, fori = .43, .56, []
+    def tratto(x, pts, morbida=False):
+        p = [(x + a * W, y0 + .035 + (b - .5) * H) for a, b in pts]
+        fori.extend((p[0], p[-1]))
+        tubi([curva(p, False) if morbida else p], stringa, z + .034, .046)
+    tratto(-1.21, [(0, 0), (0, 1)])                                                            # R
+    tratto(-1.21, [(0, 1), (.60, 1.0), (.98, .76), (.62, .50), (0, .47)], True)
+    tratto(-1.21, [(.36, .47), (1, 0)])
+    tratto(-.56, [(0, 0), (.50, 1)])                                                           # A
+    tratto(-.56, [(.50, 1), (1, 0)])
+    tratto(-.56, [(.20, .36), (.80, .36)])
+    tratto(.10, [(0, 0), (0, 1)])                                                              # H
+    tratto(.10, [(1, 0), (1, 1)])
+    tratto(.10, [(0, .5), (1, .5)])
+    tratto(.76, [(0, 1), (.0, .40), (.18, .06), (.5, -.03), (.82, .06), (1.0, .40), (1.0, 1)], True)      # U
+    fatti = []
+    for x, y in fori:
+        if all(math.hypot(x - a, y - b) > .05 for a, b in fatti):
+            fatti.append((x, y))
+            forma([cerchio(x, y, .068, n=26)[:-1], cerchio(x, y, .034, n=20)[:-1][::-1]], ott, z, .012, .008)
+            pezzo(disco(x, y, .036), buio, z)
+    capo = curva([(1.19, y0 + .315), (1.36, y0 + .30), (1.42, y0 + .05), (1.30, y0 - .20), (1.38, y0 - .42), (1.46, y0 - .545)], False)
+    tubi([capo], stringa, z + .040, .036)
+    tubi([[capo[-1], (1.485, y0 - .645)]], ott, z + .040, .030)
+    sotto("scarpe · borse", 0, y0 - .395, z, 1.10, vernice(tinta("#ffe0a8", 1.1), 0), alt=.095)
+
+
+@insegna("maglie_emoziomi_sposa")
+def f():
+    """La macchina degli sposi, coi barattoli legati dietro."""
+    scena(tela=(3.2, 1.46))
+    bianco_, crema, cromo, nero = materiale(tinta("#fbf6ec", 1.12), 0, .12, tinta("#ece4d4"), (1.5, 1.5, 1.5), .03, lucido=1), materiale(tinta("#f0dcb8"), 0, .4, sporco=.03), materiale((.76, .76, .80), .75, .14, sporco=.02), materiale((.05, .05, .055), 0, .5, sporco=.04)
+    rosso, rosa = materiale(tinta("#c81e3a"), 0, .2, sporco=.02, lucido=.8), vernice(tinta("#d8406a"), 0)
+    cabina = curva([(-.62, .16), (-.60, .44), (-.44, .620), (-.10, .670), (.24, .640), (.44, .48), (.54, .16)], False) + [(.54, .10), (-.62, .10)]
+    forma(margine([cabina], 0, .012), bianco_, .0, .050, .030)
+    vetro = materiale(tinta("#7ab4c8"), 0, .05, tinta("#a8d4e0"), (2, 2, 2), 0, lucido=1)
+    for v in ([(-.50, .20), (-.48, .42), (-.36, .545), (-.12, .575), (-.12, .20)], [(-.04, .20), (-.04, .578), (.18, .555), (.33, .43), (.41, .20)]):
+        forma(margine([v], 0, .020), vetro, .1105, .003, .002)
+    for x, c in ((-.30, "#fff2ea"), (.12, "#2a2a30")):                                            # i due sposi, di spalle
+        forma(disco(x, .32, .085, .095), materiale(tinta("#5a3218" if c != "#fff2ea" else "#c88a3a"), 0, .6, sporco=0), .1185, .006, .008)
+    forma(margine([curva([(-.40, .40), (-.30, .44), (-.20, .40), (-.18, .24), (-.42, .24)])], 0, .010), vernice(tinta("#ffffff", 1.1), 0), .1420, .003, .003)
+    corpo = curva([(-1.02, -.16), (-1.04, .06), (-.86, .20), (-.40, .225), (.50, .220), (.90, .225), (1.28, .190), (1.40, .06), (1.40, -.14), (1.20, -.250), (.2, -.260), (-.80, -.250)])
+    forma(margine([corpo], 0, .008), bianco_, .040, .070, .040)
+    for x in (-.66, .92):                                                                      # parafanghi e ruote
+        forma(margine([[(x + .345 * math.cos(math.radians(a)), -.265 + .300 * math.sin(math.radians(a))) for a in range(0, 181, 9)]], 0, .010), crema, .150, .030, .012)
+        forma(disco(x, -.330, .200), nero, .150, .060, .022)
+        forma(disco(x, -.330, .118), bianco_, .2545, .006, .006)
+        forma(disco(x, -.330, .072), cromo, .2700, .008, .010)
+    z = .1905
+    testo("Emozioni Sposa", LOBSTER, .13, .085, .2055, 1.86, rosso, "rilievo", .260, .02)
+    forma([rett(.92, .135, .02)], crema, .120, .060, .012, .13, -.330)
+    sotto("moda sposa", .13, -.330, .2045, .78, vernice(tinta("#7a1f30"), 0), alt=.082)
+    lampadine([(1.33, .115)], cromo, .150, .078)
+    forma(disco(1.345, .115, .052), vernice(tinta("#fff2b0", 1.1), 0), .218, .004, .008)
+    forma([rett(.050, .300, .02)], cromo, .080, .060, .012, 1.455, -.150)
+    for s, a in ((-1, 150), (1, 30)):                                                          # il fiocco sul cofano
+        forma(margine(sposta(gira([curva([(0, 0), (.10, .070), (.17, .02), (.10, -.045)])], a), .92, .245), 0, .016), rosa, .120, .020, .014)
+    lampadine([(.92, .245)], rosso, .150, .038)
+    tubi([[(.95, .24), (1.36, .185)], [(.89, .24), (.56, .30)]], rosa, .130, .011)
+    r = random.Random(4)
+    for k, (x, y, c) in enumerate(((-1.24, -.460, "#c84a2a"), (-1.40, -.300, "#2f7a9a"), (-1.16, -.240, "#d8a02a"), (-1.45, -.485, "#4a8f3a"))):      # i barattoli
+        filo = curva([(-1.00, -.13), ((-1.00 + x) / 2, (-.13 + y) / 2 - .05), (x, y)], False)
+        tubi([filo], vernice(tinta("#e8dcc0"), 0), .015, .006)
+        g = r.uniform(-35, 35)
+        forma(sposta(gira([rett(.115, .150, .010)], g), x, y), cromo, .020 + .012 * k, .050, .012)
+        pezzo(sposta(gira([rett(.112, .090, .002)], g), x, y), vernice(tinta(c), .02), .0955 + .012 * k)
+    for x, y, q in ((-1.02, .48, .070), (-1.26, .62, .050), (-1.40, .34, .042), (.90, .56, .060), (1.22, .50, .042)):
+        cuore = [(q * 1.05 * (16 * math.sin(t)**3) / 16, q * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 16) for t in (2 * math.pi * k / 36 for k in range(36))]
+        forma(margine(sposta([cuore[::-1]], x, y), 0, .010), rosa, .0, .022, .004)
+
+
+@insegna("maglie_mumati_gioierri")
+def f():
+    """La corona del re."""
+    scena(tela=(3.2, 1.46))
+    oro, velluto, ermell, nero = materiale(tinta("#f0b42a"), .55, .25, tinta("#d8961a"), (3, 3, 3), .05), materiale(tinta("#8a1230"), 0, .9, tinta("#6e0c24"), (5, 5, 5), .03, .3), materiale(tinta("#fffaf0", 1.15), 0, .95, tinta("#ece4d8"), (20, 20, 20), .03, .5), vernice((.03, .03, .03), 0)
+    gemme = [materiale(tinta(c), .1, .04, tinta(c2), (7, 7, 7), 0, lucido=1) for c, c2 in (("#d81e3a", "#ff5a6a"), ("#1f5fc8", "#5a9aff"), ("#1f9a5a", "#5ad88a"))]
+    forma([curva([(-1.24, .10), (-1.20, .40), (-.60, .56), (0, .610), (.60, .56), (1.20, .40), (1.24, .10)])], velluto, .0, .040, .040)
+    punte = [(-1.40, .655), (-.70, .600), (0, .640), (.70, .600), (1.40, .655)]
+    base = -.060
+    giro_ = [(-1.30, base), (1.30, base)]
+    xs = [1.40, 1.02, .70, .35, 0, -.35, -.70, -1.02, -1.40]
+    ys = [.560, .175, .500, .175, .540, .175, .500, .175, .560]
+    forma(margine([giro_ + list(zip(xs, ys))], 0, .020), oro, .060, .040, .018)
+    for k, (x, y) in enumerate(punte):
+        lampadine([(x, y - .030)], oro, .100, .064)
+        gx = x * .93
+        forma(sposta(gira([rett(.105, .105, .01)], 45), gx, y - .275), gemme[k % 3], .1365, .012, .018)
+    fascia_ = [(x, y + .020 * math.cos(x * .9)) for x, y in rett(2.80, .430, .05)]
+    forma([[(x, y - .140) for x, y in fascia_]], oro, .100, .050, .025)
+    z = .2005
+    for y in (.052, -.330):
+        lampadine([(-1.32 + .0943 * k, y) for k in range(29)], materiale(tinta("#fffaf0", 1.1), 0, .1, sporco=0, lucido=1), z, .020)
+    testo("MUMATTI", CINZEL, -.62, -.135, z, 1.30, vernice(tinta("#6a0c26"), .02), "rilievo", .210, .02, peso=900, grasso=.003)
+    testo("GIOIELLI", CINZEL, .70, -.135, z, 1.16, vernice(tinta("#6a0c26"), .02), "rilievo", .210, .02, peso=900, grasso=.003)
+    forma([curva([(-1.46, -.440), (-1.40, -.345), (0, -.365), (1.40, -.345), (1.46, -.440), (1.40, -.535), (0, -.545), (-1.40, -.535)])], ermell, .120, .050, .045)
+    ze = .2605
+    for x in (-1.28, -1.04, -.80, .80, 1.04, 1.28):
+        forma([curva([(x, -.395), (x + .022, -.440), (x + .012, -.485), (x - .012, -.485), (x - .022, -.440)])], nero, ze - .004, .003, .002)
+    sotto("oro · argento", 0, -.448, ze + .001, 1.20, vernice(tinta("#6a0c26"), 0), alt=.092)
+
+
+@insegna("maglie_brooker")
+def f():
+    """Una cravatta coricata."""
+    scena(tela=(3.2, 1.10))
+    seta, righe, scura = materiale(tinta("#1f3a7a"), 0, .35, tinta("#182e64"), (3, 3, 3), .03, lucido=.4), [vernice(tinta("#d8b04a"), .02), vernice(tinta("#a81e2a"), .02)], materiale(tinta("#14264e"), 0, .5, sporco=.03)
+    y0 = .080
+    forma(margine([[(-1.06, y0 - .110), (.90, y0 - .300), (1.10, y0 - .10), (.90, y0 + .100), (-1.06, y0 + .06)]], 0, .010), scura, .0, .030, .015)            # la coda, dietro
+    pala = [(-1.16, y0 - .125), (1.18, y0 - .400), (1.53, y0), (1.18, y0 + .400), (-1.16, y0 + .125)]
+    forma(margine([pala], 0, .012), seta, .060, .040, .030)
+    z = .1605
+    dentro_ = lambda a: margine(a, 0, .001, meno=margine(a, 0, .001, meno=margine([pala], -.004, .010)))
+    for x0 in (-1.20, -1.06, 1.06, 1.20, 1.34):                                              # le righe, lontane dal nome
+        for j, (d, w) in enumerate(((0, .040), (.060, .018))):
+            pezzo(dentro_([[(x0 + d - .22, -1), (x0 + d - .22 + w, -1), (x0 + d + .30 + w, 1), (x0 + d + .30, 1)]]), righe[j], z)
+    nodo = [(-1.50, y0 - .200), (-1.12, y0 - .125), (-1.12, y0 + .125), (-1.50, y0 + .200)]
+    forma(margine([nodo], 0, .030), seta, .110, .060, .040)
+    tubi([curva([(-1.47, y0 + .12), (-1.34, y0 + .02), (-1.16, y0 - .04)], False)], scura, .245, .010)
+    testo("BROOKER", OLEO, .160, y0 + .050, z + .001, 1.62, vernice(tinta("#fff6e2", 1.12), .02), "rilievo", .330, .03, piega=lambda x, y: (x, y * (1 + .22 * x)))
+    sotto("moda donna · uomo", .330, y0 - .205, z + .001, 1.10, vernice(tinta("#f0d080", 1.1), 0), alt=.078, gradi=-3)
+
+
+@insegna("maglie_solbino")
+def f():
+    """Un limone da sorbetto."""
+    scena(tela=(3.2, 1.40))
+    buccia, foglia, chiaro, polpa = materiale(tinta("#ffd52a", 1.08), 0, .35, tinta("#f6bc14"), (30, 30, 30), .03, .5, lucido=.5), [materiale(tinta(c), 0, .4, tinta(c2), (5, 5, 5), .03, lucido=.3) for c, c2 in (("#3f8f34", "#2f7a28"), ("#58a83e", "#48962e"))], materiale(tinta("#fff4b8", 1.12), 0, .6, sporco=.02), materiale(tinta("#ffe25a", 1.1), 0, .15, tinta("#fff09a"), (12, 12, 12), 0, lucido=1)
+    y0 = .055
+    corpo = curva([(-1.20, y0), (-1.10, y0 + .28), (-.72, y0 + .495), (-.10, y0 + .560), (.42, y0 + .48), (.78, y0 + .26), (.92, y0 + .11), (1.04, y0 + .0), (.92, y0 - .11), (.78, y0 - .26), (.42, y0 - .48), (-.10, y0 - .560), (-.72, y0 - .495), (-1.10, y0 - .28)])
+    for g, k, m, z in ((150, .52, 0, .0), (196, .46, 1, .014)):
+        f_ = [curva([(0, 0), (.16 * k * 2, .13 * k * 2), (.34 * k * 2, .10 * k * 2), (.50 * k * 2, 0), (.34 * k * 2, -.10 * k * 2), (.16 * k * 2, -.12 * k * 2)])]
+        forma(margine(sposta(gira(f_, g), -1.02, y0 + .16), 0, .004), foglia[m], z, .020, .012)
+        nervo = sposta(gira([[(.04, 0), (.44 * k * 2, 0)]], g), -1.02, y0 + .16)
+        tubi(nervo, chiaro, z + .046, .008)
+    tubi([[(-1.17, y0), (-1.30, y0 + .02)]], legno(tinta("#6a4a20"), tinta("#5a3c18"), 0), .05, .030)
+    forma([corpo], buccia, .030, .060, .065)
+    z = .2205
+    testo("Solbino", PACIFICO, -.14, y0 + .070, z + .001, 1.62, vernice(tinta("#2f6a2a"), .02), "rilievo", .460, .01, contorno=(vernice(tinta("#fffbe0", 1.12), 0), .020))
+    sotto("moda donna · uomo", -.14, y0 - .310, z + .001, 1.16, vernice(tinta("#5a4a08"), 0), alt=.088)
+    cx, cy, R = 1.18, -.170, .360                                                              # la fetta
+    forma(disco(cx, cy, R), buccia, .100, .040, .016)
+    forma(disco(cx, cy, R - .030), chiaro, .1645, .006, .004)
+    for k in range(9):
+        a0, a1 = 40 * k + 3.5, 40 * k + 36.5
+        sp = [(cx + .040 * math.cos(math.radians((a0 + a1) / 2)), cy + .040 * math.sin(math.radians((a0 + a1) / 2)))] + [(cx + (R - .062) * math.cos(math.radians(a0 + (a1 - a0) * j / 8)), cy + (R - .062) * math.sin(math.radians(a0 + (a1 - a0) * j / 8))) for j in range(9)]
+        forma(margine([sp], 0, .014), polpa, .1785, .006, .010)
+
+
+@insegna("maglie_tarry_weijl")
+def f():
+    """La palla specchiata della discoteca."""
+    scena(tela=(3.2, 1.46))
+    r = random.Random(77)
+    specchi = [materiale(tinta(c), .55, .10, sporco=0) for c in ("#e8eaf4", "#c8cce0", "#f8f0ff", "#a8b0d0", "#ffc8f0", "#b8f0ff")]
+    nero, rosa = materiale((.06, .05, .09), 0, .4, sporco=.03), vernice(tinta("#ff3a9a", 1.12), .02)
+    cx, cy, R = 0, .110, .560
+    raggi = [materiale(tinta(c, 1.1), 0, .5, sporco=0, acceso=.35) for c in ("#ff5ab4", "#5ad8f0", "#ffe05a", "#a87aff")]
+    for k, a in enumerate((8, 28, 47, 133, 152, 172, 197, 215, 325, 343)):                          # i fasci di luce
+        q = 1.40 if abs(math.cos(math.radians(a))) > .85 else .82
+        forma(margine([[(cx + .3 * math.cos(math.radians(a - 3)), cy + .3 * math.sin(math.radians(a - 3))), (cx + q * math.cos(math.radians(a - 4.5)), max(-.5, min(.70, cy + q * .82 * math.sin(math.radians(a - 4.5))))), (cx + q * math.cos(math.radians(a + 4.5)), max(-.5, min(.70, cy + q * .82 * math.sin(math.radians(a + 4.5)))))]], 0, .006), raggi[k % 4], -.030 - .004 * (k % 3), .006, .003)
+    tubi([[(cx, cy + R - .02), (cx, .720)]], materiale((.6, .6, .64), .7, .2, sporco=0), .0, .014)
+    forma(disco(cx, cy, R), nero, .0, .040, .060)
+    n = 15
+    for i in range(n):                                                                        # gli specchietti, in file come i paralleli
+        la0, la1 = -90 + 180 * i / n, -90 + 180 * (i + 1) / n
+        lam = math.radians((la0 + la1) / 2)
+        m = max(4, round(26 * math.cos(lam)))
+        for j in range(m // 2 + 1):
+            lo0, lo1 = -90 + 360 * j / m, -90 + 360 * (j + 1) / m
+            if lo1 > 91:
+                continue
+            p = [(cx + (R - .02) * math.cos(math.radians(la)) * math.sin(math.radians(lo)), cy + (R - .02) * math.sin(math.radians(la))) for la, lo in ((la0 + .7, lo0 + 1), (la0 + .7, lo1 - 1), (la1 - .7, lo1 - 1), (la1 - .7, lo0 + 1))]
+            if abs(p[1][0] - p[0][0]) < .016:
+                continue
+            forma(margine([p], 0, .003), r.choice(specchi), .1605 + .002 * r.randint(0, 3), .004, .0014)
+    testo("TARRY WEIJL", RIGHTEOUS, 0, .080, .190, 2.86, rosa, "scatola", .330, .02, contorno=(nero, .034))
+    forma([rett(1.76, .185, .092)], nero, .230, .024, .008, 0, -.470)
+    sotto("moda donna · uomo", 0, -.470, .2705, 1.50, vernice(tinta("#ffd8f0", 1.12), 0), alt=.105)
+    for x, y, q in ((-.30, .48, .090), (.36, .34, .070), (-1.30, .52, .060), (1.34, .48, .070)):
+        forma(margine(stella(x, y, q, 4, .20), 0, .003), vernice((1, 1, 1), 0), .2050 if abs(x) < .6 else .0, .004, .0014)
+
+
+@insegna("maglie_thesie")
+def f():
+    """Il telaio, col nome mezzo tessuto."""
+    scena(tela=(3.2, 1.46))
+    noce, chiaro, ordito = legno(tinta("#8a5228"), tinta("#6e3e1a"), .10), legno(tinta("#d8a868"), tinta("#c08c48"), .06), vernice(tinta("#f4ead0", 1.05), 0)
+    for s in (-1, 1):
+        forma([rett(.120, 1.22, .02)], noce, .0, .080, .016, s * 1.46, .085)
+    y1, y0 = .600, -.330                                                                       # i due subbi
+    for y in (y1, y0 - .030):
+        forma([rett(3.02, .125, .05)], chiaro, .030, .080, .035, 0, y)
+        for s in (-1, 1):
+            lampadine([(s * 1.545, y)], noce, .080, .050)
+    r = random.Random(31)
+    for k in range(94):                                                                        # l'ordito
+        x = -1.300 + 2.600 * k / 93
+        pezzo([[(x - .005, .2), (x + .005, .2), (x + .005, .56), (x - .005, .56)]], ordito, .060)
+    lane = [materiale(tinta(c), 0, .95, scuro(tinta(c), .84), (60, 25, 60), .02, .7) for c in ("#b8302a", "#a82824", "#c23a30")]
+    file = 15
+    alto = .565 / file
+    for j in range(file):                                                                      # le passate della trama, una fila un po' storta
+        y = -.300 + alto * j
+        d = r.uniform(-.012, .012) if j < file - 1 else 0
+        forma([[(-1.330 + d, y), (1.330 + d, y), (1.330 + d, y + alto - .002), (-1.330 + d, y + alto - .002)]], lane[j % 3], .055, .012, .008)
+    z = .0840
+    giallo, blu = vernice(tinta("#f2c86a", 1.05), 0), vernice(tinta("#1f4a6a"), 0)
+    for y, m in ((-.255, giallo), (.215, giallo)):                                                # la greca
+        pezzo([[(x + a, y + b) for a, b in ((0, -.026), (.034, 0), (0, .026), (-.034, 0))] for x in (-1.26 + .084 * k for k in range(31))], m, z)
+    testo("THESIE", META, 0, -.010, z, 2.10, vernice(tinta("#fff4dc", 1.12), .02), "rilievo", .320, .04, grasso=.008)
+    forma([rett(2.90, .075, .012)], chiaro, .085, .040, .014, 0, .405)                             # il pettine
+    for k in range(60):
+        x = -1.28 + 2.56 * k / 59
+        pezzo([[(x - .004, .300), (x + .004, .300), (x + .004, .372), (x - .004, .372)]], noce, .100)
+    forma(margine([curva([(.62, .300), (.80, .345), (1.10, .345), (1.28, .300), (1.10, .255), (.80, .255)])], 0, .004), noce, .110, .030, .018)      # la navetta
+    forma([curva([(.80, .300), (.86, .322), (1.04, .322), (1.10, .300), (1.04, .278), (.86, .278)])], lane[0], .1745, .006, .010)
+    tubi([curva([(.66, .300), (.30, .262), (-.60, .285), (-1.28, .268)], False)], lane[2], .110, .008)
+    sotto("moda donna · uomo", 0, -.360, .1810, 1.50, vernice(tinta("#5a2c0c"), 0), alt=.078)
 
 
 # ---------------------------------------------------------------- Nardò
@@ -2889,6 +4312,157 @@ def f():
         pezzo(margine(stella(x, y, q, 4, .16), 0, .002), vernice((1, 1, .96), 0), z + .0018)
 
 
+@insegna("copertino_piazza_italica")
+def f():
+    """L'Italia coricata, col tricolore."""
+    scena(tela=(3.2, 1.46))
+    giro_ = [(7.5, 43.8), (8.2, 44.15), (8.9, 44.4), (9.85, 44.05), (10.3, 43.5), (10.5, 42.95), (11.1, 42.4), (11.8, 42.1), (12.6, 41.45), (13.55, 41.2), (14.2, 40.8), (14.8, 40.65), (14.9, 40.25), (15.3, 40.0), (15.65, 40.05), (16.0, 39.35), (16.2, 38.85), (15.85, 38.65), (15.65, 38.1), (16.05, 37.92), (16.55, 38.7), (17.15, 39.05), (17.1, 39.4), (16.5, 39.7), (16.6, 39.95), (16.85, 40.35), (17.2, 40.45), (17.8, 40.28), (17.98, 40.05), (18.35, 39.8), (18.5, 40.15), (17.98, 40.65), (16.9, 41.13), (16.3, 41.33), (15.9, 41.6), (16.18, 41.88), (15.85, 41.95), (15.0, 42.0), (14.25, 42.47), (13.9, 42.95), (13.55, 43.62), (12.6, 44.05), (12.35, 44.45), (12.5, 44.95), (12.3, 45.4), (12.95, 45.6), (13.75, 45.65), (13.55, 46.0), (13.7, 46.5), (12.3, 46.85), (11.5, 47.0), (10.5, 46.85), (10.1, 46.4), (9.3, 46.5), (9.0, 45.85), (8.2, 46.35), (7.85, 45.9), (6.85, 45.85), (6.65, 45.1), (7.0, 44.65), (7.0, 44.25)]
+    isole_ = ([(8.2, 41.0), (9.2, 41.25), (9.75, 40.5), (9.55, 39.2), (9.0, 38.95), (8.4, 39.1), (8.45, 40.2)], [(12.5, 37.9), (13.4, 38.2), (15.6, 38.25), (15.1, 37.4), (15.1, 36.7), (14.2, 37.05), (12.7, 37.55)])
+    storta = lambda p: gira([[((x - 12.6) * .737, y - 42.6) for x, y in p]], 50)[0]
+    tutti = [q for p in (giro_, *isole_) for q in storta(p)]                                      # poi si stira finche riempie la tela
+    (x0, x1), (b0, b1) = [(min(q[k] for q in tutti), max(q[k] for q in tutti)) for k in (0, 1)]
+    posa = lambda p: [(-1.49 + 2.98 * (x - x0) / (x1 - x0), -.640 + 1.300 * (y - b0) / (b1 - b0)) for x, y in storta(p)]
+    italia = margine([posa(giro_)[::-1]], 0, .006)
+    isole = [posa(p) for p in isole_]
+    blu = materiale(tinta("#1f4f8a"), 0, .35, sporco=.04)
+    forma(margine(italia, .024, .010), blu, .0, .030, .008)
+    zf, bordi = .0465, (-2, -.40, .62, 2)
+    for k, c in enumerate(("#2a8f4a", "#fbf6e6", "#d0302a")):
+        striscia_ = [(bordi[k], -1), (bordi[k + 1], -1), (bordi[k + 1] , 1), (bordi[k], 1)]
+        resto = margine(italia, 0, .001, meno=[striscia_])
+        forma(margine(italia, 0, .003, meno=resto) if resto else italia, materiale(tinta(c, 1.1), 0, .5, sporco=.06), zf, .020, .008)
+    for a in isole:
+        a = margine([a], 0, .010)
+        forma(margine(a, .018, .008), blu, .0, .030, .008)
+        forma(a, materiale(tinta("#e8b040"), 0, .5, sporco=.05), zf, .014, .008)
+    z = .0835
+    testo("PIAZZA ITALICA", RIGHTEOUS, -.02, .120, z, 2.76, vernice(tinta("#fffaf0", 1.15), .02), "scatola", .270, .02, contorno=(vernice(tinta("#14305a"), 0), .034))
+    forma([rett(1.16, .165, .082)], blu, .060, .024, .008, -.96, -.500)
+    sotto("moda donna · uomo", -.96, -.500, .1005, 1.02, vernice(tinta("#fff6e2", 1.1), 0), alt=.090)
+
+
+@insegna("copertino_uvs_kids")
+def f():
+    """I cubi di legno dei bambini."""
+    scena(tela=(3.2, 1.40))
+    r = random.Random(9)
+    faggio, lato_ = materiale(tinta("#f4dcae", 1.12), 0, .6, tinta("#e8c88e"), (1, 9, 1), .04), materiale(tinta("#c8985a"), 0, .7, sporco=.04)
+    colori = [materiale(tinta(c), 0, .35, sporco=.03, lucido=.4) for c in ("#d8322a", "#1f6fb8", "#2f9a4a", "#f29a1e", "#8a3a9e")]
+    posti = list(zip("UVS", (-1.27, -.84, -.41))) + list(zip("KIDS", (.17, .56, .94, 1.31)))
+    h = .345
+    for i, (c, x) in enumerate(posti):
+        g, y = r.uniform(-6, 6), .035 + (.030 if i % 2 else -.010)
+        m_ = lambda a: sposta(gira(a, g), x, y)
+        q = h / 2
+        forma(margine(m_([[(-q, q), (q, q), (q + .055, q + .075), (-q + .055, q + .075)][::-1]]), 0, .008), faggio, .0, .050, .006)      # la faccia di sopra
+        forma(margine(m_([[(q, -q), (q, q), (q + .055, q + .075), (q + .055, -q + .075)][::-1]]), 0, .008), lato_, .002, .050, .006)
+        forma(m_([rett(h, h, .018)]), faggio, .040, .050, .012)
+        z = .1145
+        pezzo(m_(telaio(h - .045, h - .045, .018, .024)), colori[i % 5], z)
+        lettera(c, TITAN, x, y, z, .225, colori[(i + 1) % 5], "rilievo", .23, g)
+    pelo, muso, nero = materiale(tinta("#a8682e"), 0, .9, tinta("#925620"), (30, 30, 30), .02, .5), materiale(tinta("#e8c898"), 0, .9, sporco=.02), vernice((.03, .02, .02), 0)
+    bx, by = -.105, .430                                                                       # l'orsacchiotto
+    for s in (-1, 1):
+        forma(disco(bx + s * .125, by + .125, .070), pelo, .060, .030, .020)
+        forma(disco(bx + s * .125, by + .125, .036), muso, .1285, .004, .004)
+    forma(disco(bx, by, .180, .160), pelo, .080, .040, .040)
+    forma(disco(bx, by - .055, .078, .060), muso, .1975, .010, .012)
+    lampadine([(bx - .062, by + .035), (bx + .062, by + .035)], nero, .200, .018)
+    forma(disco(bx, by - .030, .026, .018), nero, .2305, .004, .004)
+    tubi([curva([(bx - .038, by - .068), (bx, by - .088), (bx + .038, by - .068)], False)], nero, .2325, .005)
+    for s in (-1, 1):
+        forma(margine(sposta(gira([curva([(0, 0), (.09, .055), (.115, 0), (.09, -.055)])], 90 + 90 * s), bx, by - .185), 0, .004), colori[0], .150, .014, .010)
+    forma(margine([[(bx - .11, -.19), (bx + .11, -.19), (bx + .10, .27), (bx - .10, .27)]], 0, .04), pelo, .040, .030, .030)
+    forma([rett(2.02, .185, .092)], colori[1], .060, .024, .008, 0, -.420)
+    sotto("moda per bambini", 0, -.420, .1005, 1.62, vernice(tinta("#fffaf0", 1.12), 0), alt=.108)
+
+
+@insegna("copertino_biancaneve")
+def f():
+    """Sette cappelli dietro l'insegna, e la mela già morsa."""
+    scena(tela=(3.2, 1.46))
+    colori = [materiale(tinta(c), 0, .85, tinta(c2), (6, 6, 6), .03, .2) for c, c2 in (("#d8382a", "#c22c20"), ("#2f8a4a", "#267a3e"), ("#f2b02a", "#e2a01e"), ("#2a6fb0", "#22609c"), ("#8a3a9a", "#7a3088"), ("#e8762a", "#d8681e"), ("#2a9a9a", "#228888"))]
+    pelle, barba, neve, notte, nero = materiale(tinta("#f0b490", 1.04), 0, .6, sporco=.02), materiale(tinta("#fffaf0", 1.12), 0, .95, tinta("#ece6da"), (6, 20, 6), .02, .5), materiale(tinta("#ffffff", 1.18), 0, .85, tinta("#eef2f8"), (9, 9, 9), .0, .25), materiale(tinta("#1f3f7a"), 0, .4, tinta("#1a3466"), (3, 3, 3), .04), materiale((.03, .025, .03), 0, .15, sporco=0, lucido=1)
+    r = random.Random(7)
+    for k in range(7):
+        x, h, g = -1.31 + .315 * k, (.40, .47, .38, .50, .40, .46, .39)[k], r.uniform(-9, 9)
+        z = .0 + .012 * (k % 2)
+        forma(disco(x, .020, .130, .150), pelle, z, .030, .030)
+        cap = curva([(-.155, 0), (-.10, h * .45), (-.02, h * .88), (.05 * (-1)**k, h), (.045, h * .80), (.10, h * .42), (.155, 0), (.0, -.030)])
+        forma(margine(sposta(gira([cap], g), x, .110), 0, .005), colori[k], z + .060, .030, .024)
+        for s in (-1, 1):
+            lampadine([(x + s * .048, .060)], nero, z + .092, .018)
+        lampadine([(x, .010)], materiale(tinta("#e88a70"), 0, .5, sporco=0), z + .100, .042)
+    mx, my = 1.18, .175                                                                       # la mela
+    mela = curva([(0, .245), (.12, .300), (.28, .265), (.355, .08), (.31, -.16), (.16, -.33), (0, -.300), (-.16, -.33), (-.31, -.16), (-.355, .08), (-.28, .265), (-.12, .300)])
+    morso = [p for a in (disco(mx + .385, my + .115, .110), disco(mx + .400, my - .030, .095)) for p in a]
+    intera = sposta([mela], mx, my)
+    forma(margine(intera, 0, .006, meno=morso), materiale(tinta("#d8202a"), 0, .12, tinta("#b8141e"), (2, 2, 2), .02, lucido=1), .040, .050, .050)
+    forma(margine(intera, -.024, .006), materiale(tinta("#fff2c8", 1.1), 0, .5, sporco=0), .030, .030, .010)
+    tubi([curva([(mx, my + .23), (mx + .02, my + .33), (mx + .08, my + .43)], False)], legno(tinta("#6a4420"), tinta("#5a3818"), 0), .12, .020)
+    forma(margine(sposta(gira([curva([(0, 0), (.08, .055), (.20, 0), (.08, -.055)])], 22), mx + .04, my + .345), 0, .003), materiale(tinta("#4a9a3a"), 0, .4, sporco=.02), .110, .012, .010)
+    pezzo([curva([(mx - .25, my + .13), (mx - .20, my + .20), (mx - .13, my + .215), (mx - .19, my + .12), (mx - .22, my + .02)])], vernice(tinta("#ff9a90"), 0), .1905)
+    forma([rett(3.06, .500, .06)], notte, .100, .060, .016, 0, -.400)
+    z = .1925
+    tetto = [(-1.555, -.260)] + [(-1.555, -.130)] + [(-1.555 + 3.11 * k / 30, -.115 + .014 * math.sin(k * 1.9)) for k in range(31)] + [(1.555, -.130), (1.555, -.250)]
+    denti = [(1.555 - 3.11 * k / 26, -.205 - (.060 if k % 4 == 1 else .035 if k % 4 == 3 else 0)) for k in range(1, 26)]
+    forma(margine([curva(tetto + denti)[::-1]], 0, .006), neve, .110, .080, .024)
+    testo("Biancaneve", LOBSTER, 0, -.405, z, 1.80, vernice(tinta("#fffaf4", 1.15), .02), "rilievo", .235, .02)
+    sotto("cosmesi · profumi", 0, -.592, z, 1.16, vernice(tinta("#ffc8c8", 1.1), 0), alt=.080)
+    for x, y, q in ((-1.30, -.45, .030), (-1.16, -.55, .022), (1.20, -.42, .026), (1.34, -.53, .032), (1.08, -.56, .020)):
+        pezzo(margine(stella(x, y, q, 6, .35), 0, .001), vernice((1, 1, 1), 0), z)
+
+
+@insegna("copertino_mister_amburgo")
+def f():
+    """La nave da carico che parte da Amburgo, carica come si deve."""
+    scena(tela=(3.2, 1.46))
+    r = random.Random(20)
+    pane, carne, insalata, cacio, pomo, sesamo = materiale(tinta("#d8903a"), 0, .45, tinta("#c67c2a"), (3, 3, 3), .03, .1, lucido=.4), materiale(tinta("#5a2e18"), 0, .85, tinta("#46220f"), (16, 16, 16), .04, .7), materiale(tinta("#6ab83a"), 0, .5, tinta("#58a42c"), (6, 6, 6), .02), materiale(tinta("#ffc42a"), 0, .35, sporco=.02, lucido=.4), materiale(tinta("#e0382a"), 0, .3, sporco=.02, lucido=.5), vernice(tinta("#fff0cc", 1.1), 0)
+    blu, rosso, bianco_, mare_ = materiale(tinta("#1f3a66"), 0, .4, tinta("#1a3158"), (3, 3, 3), .06), materiale(tinta("#b82a20"), 0, .45, sporco=.08), materiale(tinta("#fbf6ea", 1.1), 0, .4, sporco=.04), [materiale(tinta(c), 0, .3, sporco=.02, lucido=.5) for c in ("#3a9ac0", "#2a7fa6")]
+    scafo = [(-1.42, -.020), (-1.34, -.460), (1.16, -.460), (1.545, .060), (1.22, -.020)]
+    forma(margine([scafo[::-1]], 0, .020), blu, .080, .070, .020)
+    pezzo(margine([[(-1.33, -.425), (1.17, -.425), (1.262, -.310), (-1.352, -.310)]], 0, .004), rosso, .1905)
+    z = .1905
+    testo("Mister Amburgo", ALFA, -.09, -.160, z, 2.22, vernice(tinta("#fff6e2", 1.12), .02), "rilievo", .200, .02)
+    for x in (-1.20, 1.16):
+        forma([cerchio(x, -.150, .058, n=30)[:-1]], bianco_, z - .003, .004, .003)
+        pezzo(disco(x, -.150, .040), mare_[1], z + .0072)
+    xa, xb = -.62, 1.02                                                                       # il carico: un panino a strati
+    cx, w = (xa + xb) / 2, (xb - xa)
+    forma([[(x + cx, y + .050) for x, y in rett(w, .120, .05)]], pane, .070, .060, .035)
+    onda = lambda y, h, q, n, fase=0: [(cx - w * q / 2 + w * q * k / 60, y + h * math.sin(2 * math.pi * n * k / 60 + fase)) for k in range(61)]
+    forma(margine([onda(.185, .012, 1.05, 9)[::-1] + onda(.115, .026, 1.05, 9)], 0, .010), insalata, .080, .070, .018)
+    forma([[(x + cx, y + .235) for x, y in rett(w * .98, .110, .04)]], carne, .070, .060, .030)
+    colata = [(cx - w * .5, .325), (cx - w * .5, .290)] + [(cx - w * .5 + w * k / 16, .290 - (.085 if k % 4 == 2 else .0)) for k in range(1, 16)] + [(cx + w * .5, .290), (cx + w * .5, .325)]
+    forma(margine([colata], 0, .010), cacio, .110, .090, .010)
+    for k in range(5):
+        forma([[(x + cx - w * .38 + w * .19 * k, y + .345) for x, y in rett(w * .18, .055, .024)]], pomo, .080 + .004 * (k % 2), .070, .020)
+    sopra = curva([(cx - w * .51, .385), (cx - w * .47, .52), (cx - w * .28, .630), (cx, .665), (cx + w * .28, .630), (cx + w * .47, .52), (cx + w * .51, .385), (cx, .372)])
+    forma([sopra], pane, .070, .060, .050)
+    semi = []
+    for _ in range(200):
+        x, y = r.uniform(cx - w * .42, cx + w * .42), r.uniform(.45, .62)
+        if (abs(x - cx) / (w * .47))**2.2 + ((y - .385) / .24)**2 < 1 and all(math.hypot(x - a, y - b) > .085 for a, b in semi):
+            semi.append((x, y))
+            forma(sposta(gira(disco(0, 0, .022, .012), r.uniform(0, 180)), x, y), sesamo, .226, .004, .005)
+    forma([[(x - 1.08, y + .150) for x, y in rett(.50, .400, .03)]], bianco_, .060, .070, .015)       # la plancia
+    forma([[(x - 1.08, y + .385) for x, y in rett(.40, .130, .02)]], bianco_, .070, .070, .015)
+    zb = .1705
+    for k in range(4):
+        pezzo([[(x - 1.23 + .10 * k, y + .385) for x, y in rett(.070, .060, .008)]], mare_[1], zb)
+    for k in range(3):
+        pezzo(disco(-1.24 + .16 * k, .170, .040), mare_[1], zb - .010)
+    forma([[(x - 1.12, y + .500) for x, y in rett(.17, .140, .01)]], rosso, .060, .070, .015)          # il fumaiolo con la bombetta
+    nero = materiale((.05, .05, .055), 0, .4, sporco=.03, lucido=.3)
+    forma([[(x - 1.12, y + .575) for x, y in rett(.34, .036, .018)]], nero, .080, .080, .012)
+    forma([curva([(-1.225, .580), (-1.215, .655), (-1.12, .690), (-1.025, .655), (-1.015, .580)])], nero, .085, .060, .020)
+    for k, y in enumerate((-.430, -.520)):                                                     # il mare
+        cresta = [(-1.555 + 3.11 * j / 80, y + .028 * math.sin(j * .78 + 1.6 * k)) for j in range(81)]
+        forma(margine([cresta[::-1] + [(-1.555, -.690), (1.555, -.690)]], 0, .006), mare_[k], .160 + .034 * k, .020, .008)
+    sotto("panini · patatine", 0, -.612, .2310, 1.30, vernice(tinta("#fffaf0", 1.15), 0), alt=.092)
+
+
 # ---------------------------------------------------------------- Aradeo
 @insegna("aradeo_arcivescovo")
 def f():
@@ -3420,6 +4994,65 @@ def f():
         forma(disco(x, y0, .052), ott, z - .001, .006, .006)
     testo("TEMPERINO", RIGHTEOUS, 0, y0 + .055, z, 2.02, vernice(tinta("#fff6e2", 1.12), .02), "rilievo", .285, .04)
     sotto("fritti · pesce · pittule", 0, y0 - .165, z, 1.44, vernice(tinta("#ffd97a", 1.1), 0), alt=.090)
+
+
+@insegna("cutrofiano_ultima_edicola")
+def f():
+    """Il giornale arrotolato con l'elastico."""
+    scena(tela=(3.2, 1.10))
+    carta, bordo_, nero, grigio = materiale(tinta("#f4eedc", 1.1), 0, .8, tinta("#e4dcc4"), (2, 2, 2), .08), materiale(tinta("#c8bea4"), 0, .8, sporco=.06), vernice(tinta("#1e1c1a"), .04), vernice(tinta("#a8a090"), .05)
+    y0, h = .020, .370
+    tubo = [(-1.44, y0 - h)] + [(1.34, y0 - h)] + [(1.34 + .150 * math.cos(math.radians(a)), y0 + h * math.sin(math.radians(a))) for a in range(-90, 91, 6)] + [(-1.44, y0 + h)] + [(-1.44 - .120 * math.cos(math.radians(a)), y0 + h * math.sin(math.radians(a))) for a in range(90, -91, -6)]
+    forma(margine([tubo], 0, .006), carta, .0, .060, .070)
+    z = .2005
+    forma([cerchio(1.335, y0, .150, h - .012, 50)[:-1]], bordo_, z - .004, .003, .002)
+    giri = [(1.335 + (.140 - .0125 * a / 60) * math.cos(math.radians(a)), y0 + (h - .030) * (1 - .0125 * a / 60 / .140) * math.sin(math.radians(a))) for a in range(0, 600, 12)]
+    tubi([giri], carta, z + .006, .010)
+    for y, w in ((y0 + .300, .010), (y0 - .090, .006), (y0 - .108, .006)):
+        pezzo([[(-1.26, y), (1.13, y), (1.13, y + w), (-1.26, y + w)]], nero, z)
+    testo("Ultima Edicola", ABRIL, -.24, y0 + .110, z, 2.00, nero, "dipinta", .300, .02)
+    testo("giornali · riviste", PLAYFAIR, -.24, y0 - .185, z, 1.50, nero, "dipinta", .110, .04)
+    for k in range(6):                                                                        # le colonne, che spariscono girando
+        x = -1.24 + .345 * k
+        for j in range(2):
+            pezzo([rett(.290, .009, .001)], grigio, z - .001, x=x + .145, y=y0 - .280 - .022 * j)
+    elastico = materiale(tinta("#d8322a"), 0, .4, sporco=.03, lucido=.5)
+    forma([[(.94, y0 - h - .012), (1.005, y0 - h - .012), (1.005, y0 + h + .012), (.94, y0 + h + .012)]], elastico, .030, .160, .012)
+
+
+@insegna("cutrofiano_me")
+def f():
+    """La porta del frigorifero, con le calamite."""
+    scena(tela=(3.2, 1.40))
+    smalto, cromo, carta = materiale(tinta("#8fd0c4", 1.08), 0, .15, tinta("#7cc0b4"), (1.5, 1.5, 1.5), .06, lucido=1), materiale((.74, .74, .77), .75, .16, sporco=.03), materiale(tinta("#fffaf0", 1.12), 0, .8, sporco=.05)
+    y0 = .080
+    forma([[(x, y + y0) for x, y in rett(3.02, 1.16, .16)]], smalto, .0, .070, .050)
+    z = .1705
+    pezzo([[(.760, y0 - .555), (.772, y0 - .555), (.772, y0 + .555), (.760, y0 + .555)]], vernice(tinta("#3f7a70"), 0), z)
+    for x, y, h in ((.660, y0, .62), (.870, y0 + .16, .40)):                                     # le maniglie
+        tubi([[(x, y - h / 2), (x, y + h / 2)]], cromo, z + .050, .026)
+        for s in (-1, 1):
+            lampadine([(x, y + s * h / 2)], cromo, z + .020, .040)
+    for c, x, y, g, col in (("M", -.98, .130, 6, "#d8281e"), ("E", -.32, .110, -7, "#1f5fb8")):
+        lettera(c, TITAN, x, y, z + .004, .560, materiale(tinta(col), 0, .15, sporco=.02, lucido=1), "scatola", .62, g)
+    r = random.Random(3)
+    def foglio_(x, y, w, h, g, cal, z1, m=carta):
+        forma(sposta(gira([rett(w, h, .004)], g), x, y), m, z1, .002, .001)
+        lampadine([sposta(gira([[(0, h / 2 - .03)]], g), x, y)[0][0]], materiale(tinta(cal), 0, .2, sporco=0, lucido=1), z1 + .010, .030)
+    foglio_(1.17, .285, .36, .44, -5, "#f2b81e", z)
+    for k, t_ in enumerate(("latte", "pane", "uova", "friselle")):
+        testo(t_, CAVEAT, 1.05 + .012 * k, .390 - .078 * k, z + .0045, .22, vernice(tinta("#26262c"), 0), alt=.050 if t_ != "latte" else .058, ancora="s", gradi=-5)
+    foglio_(1.15, -.230, .40, .30, 7, "#d8281e", z, materiale(tinta("#bfe2f4", 1.05), 0, .8, sporco=.03))
+    q = lambda a: sposta(gira(a, 7), 1.15, -.230)                                                # il disegno del bambino
+    pezzo(q([[(-.19, -.13), (.19, -.13), (.19, -.06), (-.19, -.06)]]), vernice(tinta("#5aa83a"), 0), z + .0045)
+    pezzo(q([[(-.12, -.07), (.02, -.07), (.02, .03), (-.12, .03)]]), vernice(tinta("#f2c89a"), 0), z + .0052)
+    pezzo(q([[(-.15, .03), (.05, .03), (-.05, .10)]]), vernice(tinta("#d8402a"), 0), z + .0059)
+    pezzo(q(disco(.12, .05, .035)), vernice(tinta("#ffd83a"), 0), z + .0052)
+    forma([rett(1.72, .150, .02)], carta, z, .004, .002, -.60, -.355)
+    sotto("spesa di tutti i giorni", -.60, -.355, z + .0085, 1.54, vernice(tinta("#1c4a44"), 0), alt=.098)
+    lampadine([(-1.42, -.355), (.22, -.355)], materiale(tinta("#2f9a4a"), 0, .2, sporco=0, lucido=1), z + .012, .030)
+    for x in (-1.20, 1.20):
+        forma(margine([[(x - .09, -.485), (x + .09, -.485), (x + .06, -.545), (x - .06, -.545)]], 0, .006), cromo, -.010, .040, .010)
 
 
 # ---------------------------------------------------------------- Ugento
@@ -4471,6 +6104,43 @@ def f():
         forma(margine([striscia([(cx + (q0 + (q1 - q0) * t / 6) * math.cos(a), cy + (q0 + (q1 - q0) * t / 6) * math.sin(a)) for t in range(7)], .030)[0]], 0, .003), vernice(tinta("#e0502a"), 0), .1165, .004, .002)
 
 
+@insegna("soleto_decu")
+def f():
+    """Dieci uova nella scatola: decù."""
+    scena(tela=(3.2, 1.46))
+    r = random.Random(10)
+    cartone, scuro_ = materiale(tinta("#a8b4a4"), 0, .95, tinta("#93a090"), (28, 28, 28), .08, .6), materiale(tinta("#7a8878"), 0, .95, sporco=.08, rilievo=.4)
+    coperchio = [(-1.42, .100), (1.42, .100), (1.34, .640), (1.26, .690), (-1.26, .690), (-1.34, .640)]
+    forma(margine([coperchio], 0, .020), cartone, .0, .040, .020)
+    z = .0805
+    etich = [(x * 1.0, y) for x, y in rett(2.36, .440, .03)]
+    forma([[(x, y + .400) for x, y in etich]], vernice(tinta("#f6d03a", 1.05), .05), z, .003, .002)
+    testo("DECÙ", TITAN, 0, .420, z + .0085, 1.60, vernice(tinta("#c0281e"), .02), "rilievo", .370, .05)
+    for s in (-1, 1):
+        testo("10", ALFA, s * 1.00, .375, z + .0085, .22, vernice(tinta("#2f6a3a"), 0), alt=.150)
+        testo("uova", POPPINS, s * 1.00, .262, z + .0085, .22, vernice(tinta("#2f6a3a"), 0), alt=.050)
+    for k in range(10):
+        x = -1.24 + .2755 * k
+        uovo = materiale(tinta(("#e8b48a", "#f4e4cc", "#d89a6a", "#f0c8a0")[(k * 3 + k // 4) % 4], 1.08), 0, .55, sporco=.02)
+        g = r.uniform(-7, 7)
+        forma(sposta(gira([curva([(0, .185), (.080, .130), (.118, .02), (.100, -.10), (0, -.150), (-.100, -.10), (-.118, .02), (-.080, .130)])], g), x, -.010), uovo, .050, .040, .055)
+        if k == 6:                                                                            # uno si è svegliato
+            for s in (-1, 1):
+                lampadine([(x + s * .038, .055)], vernice((1, 1, .98), 0), .198, .024)
+                lampadine([(x + s * .034, .055)], vernice((.02, .02, .02), 0), .216, .012)
+            tubi([curva([(x - .030, .005), (x, -.012), (x + .030, .005)], False)], vernice(tinta("#7a3a20"), 0), .2005, .006)
+    onda = [(-1.42 + 2.84 * k / 160, -.090 + .040 * math.cos((-1.42 + 2.84 * k / 160 + 1.24) / .2755 * 2 * math.pi + math.pi)) for k in range(161)]
+    vasca = onda + [(1.34, -.500), (-1.34, -.500)]
+    forma(margine([vasca], 0, .010), cartone, .110, .060, .030)
+    zv = .2305
+    for k in range(10):
+        x = -1.24 + .2755 * k
+        if k:
+            tubi([[(x - .138, -.150), (x - .138 * .97, -.470)]], scuro_, zv - .006, .010)
+    forma([rett(1.90, .185, .03)], vernice(tinta("#f6d03a", 1.05), .05), zv, .010, .004, 0, -.350)
+    sotto("spesa di tutti i giorni", 0, -.350, zv + .0190, 1.68, vernice(tinta("#2f4a30"), 0), alt=.110)
+
+
 # ---------------------------------------------------------------- Porto Cesareo
 @insegna("portocesareo_paratise_beach_bar")
 def f():
@@ -5105,6 +6775,36 @@ def f():
         testo(t, ARCHIVO, -1.395, y, z, .08, rosso, alt=.060)
     tubi([[(1.52, -.50), (.945, -.075)]], legno(tinta("#c08a48"), tinta("#a06a30"), .05), .150, .017)                          # la bacchetta
     tubi([[(.990, -.108), (.930, -.064)]], rosso, .152, .019)
+
+
+@insegna("melpignano_a_u")
+def f():
+    """Il lupo che ulula alla luna: a-uuu!"""
+    scena(tela=(3.2, 1.46))
+    grigio, scuro_, chiaro = materiale(tinta("#5a6478"), 0, .8, tinta("#465064"), (9, 9, 9), .03, .5), materiale(tinta("#343c50"), 0, .8, sporco=.03, rilievo=.4), materiale(tinta("#aab4c4"), 0, .8, sporco=.03, rilievo=.3)
+    luna, cratere, notte = materiale(tinta("#ffe9a0", 1.12), 0, .7, tinta("#f8d878"), (3, 3, 3), .03, .15, acceso=.12), materiale(tinta("#f0ca68"), 0, .8, sporco=0), vernice(tinta("#1c2f6a"), .02)
+    cx, cy = .74, .115
+    forma(disco(cx, cy, .540), luna, .0, .040, .050)
+    for x, y, q in ((cx - .32, cy + .29, .065), (cx + .36, cy + .24, .045), (cx + .26, cy - .36, .055), (cx - .18, cy - .38, .036), (cx + .06, cy + .40, .040), (cx - .45, cy - .10, .030)):
+        forma(disco(x, y, q), cratere, .1395, .002, .002)
+    testo("A&U", TITAN, cx, cy + .005, .1445, .98, notte, "rilievo", .400, .05)
+    colle = curva([(-1.54, -.20), (-1.20, -.165), (-.80, -.195), (-.30, -.275), (.30, -.330), (.90, -.330), (1.40, -.300), (1.54, -.340)], False)
+    forma(margine([colle + [(1.54, -.545), (-1.54, -.545)]], 0, .010), materiale(tinta("#27406a"), 0, .8, tinta("#1c3054"), (5, 5, 5), .04, .3), .100, .060, .020)
+    coda = curva([(-1.34, -.12), (-1.50, -.02), (-1.52, .16), (-1.44, .26), (-1.38, .10), (-1.26, .0), (-1.16, -.10)])
+    forma([coda], scuro_, .060, .040, .025)
+    corpo = curva([(-1.32, -.20), (-1.36, -.02), (-1.22, .13), (-1.05, .24), (-.97, .36), (-.82, .455), (-.64, .565), (-.47, .650), (-.40, .620), (-.45, .545), (-.53, .465), (-.44, .475), (-.340, .480), (-.36, .435), (-.51, .350), (-.62, .24), (-.64, .10), (-.60, -.06), (-.56, -.22), (-.68, -.24), (-.76, -.08), (-.90, -.10), (-.96, -.23), (-1.10, -.25)])
+    for dx, dy, zz in ((.10, .035, .060), (0, 0, .150)):                                        # le orecchie, all'indietro
+        forma(margine([[(-.90 + dx, .40 + dy), (-1.13 + dx, .52 + dy), (-1.07 + dx, .33 + dy), (-.95 + dx, .28 + dy)]], 0, .008), scuro_, zz, .030, .024)
+    forma(margine([corpo], 0, .004), grigio, .090, .050, .035)
+    z = .2105
+    forma([curva([(-.66, .20), (-.76, .26), (-.82, .12), (-.78, -.04), (-.70, .0), (-.66, .10)])], chiaro, z - .004, .006, .006)
+    tubi([curva([(-.80, .410), (-.75, .432), (-.70, .424)], False)], vernice((.02, .02, .03), 0), z, .011)
+    lampadine([(-.425, .640)], vernice((.02, .02, .03), 0), .190, .036)
+    for k, (x, y, q) in enumerate(((-.24, .570, .10), (-.05, .610, .125), (.13, .610, .11))):
+        testo("u", FREDOKA, x, y, .150 if x > .1 else .02, .2, notte, "rilievo", q, contorno=(vernice(tinta("#fff6e2", 1.1), 0), .014), gradi=12)
+    sotto("spesa di tutti i giorni", .10, -.440, .2015, 1.70, vernice(tinta("#ffe9a0", 1.12), 0), alt=.108)
+    for x, y, q in ((-1.36, .56, .050), (-.20, .32, .040), (1.46, .56, .042), (-.28, .02, .030), (1.46, -.12, .034)):
+        forma(margine(stella(x, y, q, 5, .42), 0, .002), luna, .0, .008, .004)
 
 
 # ---------------------------------------------------------------- Corsano
