@@ -12,6 +12,10 @@ sopra una valle, che nel gioco ci scendono dentro.
 Una cava di pietra accanto a un paese (Melpignano) è uno strato di genere "cava": come un fossato, ma con la parete dritta tagliata
 nella roccia, senza scarpa né parapetto; "quote" = il fondo, "porte" = i lati da cui si entra in piano, "recinti" = [{alto, punti}] i muri di cinta sull'orlo.
 "vieCorrette" = [{nome, da, punti}]: una via che OpenStreetMap disegna spostata, o tagliata al vecchio bordo del paese: dopo il vertice "da" passa da "punti".
+Un canale che attraversa il paese (Torre San Giovanni) è uno strato di genere "canale": muri dritti col muretto basso, il fondo sotto il
+livello del mare ("quota" negativa: l'acqua ce la mette il mare del gioco) e sopra i ponti piatti delle strade (strati "ponte", prima di lui).
+"scalette" = i lati con la scaletta che scende lungo il muro; "coperti" = lati aperti, dove di là c'è il mare o un altro strato; "foce" = i due punti
+della costa dove sbocca: fra l'uno e l'altro niente riva.
 "cataste" = [x, y, verso, blocchi in fila, file, strati, 1 = vecchi]: blocchi di pietra accatastati accanto a una cava (Mura.Catasta).
 
 Attorno a un giro solo si mettono altri pezzi in "aggiunti" (Gallipoli): genere "strada" (via rialzata) o "lungomare" (terra sopra il muro
@@ -41,8 +45,8 @@ M_LAT, M_LON = 110574.0, 111320.0
 MURO, PORTA, VARCO, ARCATA, ARCHI, SCALA = 0, 1, 2, 3, 4, 5      # ARCATA: fianco di un ponte, lo costruisce Mura.Ponte; ARCHI: muro
 # sull'acqua con le arcate; SCALA: apertura nel muretto del lungomare, con la scaletta che scende (Mura.Scaletta)
 COPERTO = 9            # solo qui: lato contro un muro più alto di un altro strato. Nel gioco è una porta (niente muro), ma le quote non si legano
-GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare", "cava")
-SCAVI = ("fossato", "cava")      # strati più bassi del terreno attorno: il muro guarda dentro
+GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare", "cava", "canale")
+SCAVI = ("fossato", "cava", "canale")      # strati più bassi del terreno attorno: il muro guarda dentro
 # passerella: ponte senza parapetto; strada: via rialzata su muri di sostegno, col parapetto a pilastrini
 SALITA = 0.14          # pendenza massima delle vie che dalla porta salgono sul pianoro
 
@@ -189,7 +193,7 @@ def prepara(s):
                     return k + 1
         return 0
 
-    segnati = {tipo: [(tuple(a), tuple(b)) for a, b in s.get(chiave, [])] for tipo, chiave in ((PORTA, "porte"), (VARCO, "varchi"))}
+    segnati = {tipo: [(tuple(a), tuple(b)) for a, b in s.get(chiave, [])] for tipo, chiave in ((PORTA, "porte"), (VARCO, "varchi"), (SCALA, "scalette"), (COPERTO, "coperti"))}
     usati = set()
     for k, t in enumerate(ss):
         t["seg"] = []
@@ -222,8 +226,8 @@ def prepara(s):
                 if qua != k + 1 or qua == la or 0 < la <= k:
                     tipo, la = PORTA, qua if qua != k + 1 else la      # coperto da uno strato di sopra: il lato è suo
                     pari = False
-                elif tipo == PORTA:
-                    pari = True
+                elif tipo in (PORTA, COPERTO):
+                    pari, tipo = tipo == PORTA, PORTA
                 elif "sinistra" in t:
                     pari = la == 0 or ss[la - 1]["genere"] not in SCAVI
                     tipo = PORTA if pari else ARCATA
@@ -239,6 +243,31 @@ def prepara(s):
             if (a, b) not in di_altri and (b, a) not in di_altri and (a, b) not in usati and (b, a) not in usati:
                 raise SystemExit(f"terrapieni.json: porta o varco che non è un lato di nessun giro: {a} {b}")
     return ss, quale
+
+
+def sul_lungomare(s, ss):
+    """Un canale che passa anche sotto il lungomare: i lati degli strati che danno sul lungomare hanno come vicino lui, non il terreno normale
+    (che lì sotto è la riva). I livelli del lungomare vengono dopo gli strati: livelli()."""
+    giri = [t["giro"] for t in giri_lungomare(s)] if "lungomare" in s else []
+    for t in ss if giri else ():
+        nuovi = []
+        for p, q, tipo, la, pari in t["seg"]:
+            tagli = {0.0, 1.0}
+            if la == 0:
+                tagli |= {round(u, 6) for g in giri for c, d in zip(g, g[1:] + g[:1]) for u in [incrocio(p, q, c, d)] if u is not None
+                          and min(u, 1 - u) * math.dist(p, q) > 0.08}
+            tagli = sorted(tagli)
+            punti = [(round(p[0] + (q[0] - p[0]) * u, 2), round(p[1] + (q[1] - p[1]) * u, 2)) for u in tagli]
+            for a, b in zip(punti, punti[1:]):
+                l, m = math.dist(a, b), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                n = ((b[1] - a[1]) / l * 0.04, (a[0] - b[0]) / l * 0.04)
+                if bool(dentro(t["giro"], m[0] + n[0], m[1] + n[1])):
+                    n = (-n[0], -n[1])
+                pari = pari and l > 0.2                  # il fianco di un ponte che sporge un dito dal muro del lungomare: di là c'è la riva, molto più in basso
+                di_la = next((len(ss) + 1 + i for i, g in enumerate(giri) if bool(dentro(g, m[0] + n[0], m[1] + n[1]))), 0) if la == 0 else la
+                nuovi.append((a, b, tipo, di_la, pari))
+        t["seg"] = nuovi
+    return ss
 
 
 def misure(s, ss, quale, paese, cos0):
@@ -1037,7 +1066,7 @@ def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
         if k not in per_id or not {"giro", "strati", "lungomare"} & set(s):      # Melpignano e Lecce: solo le curve di livello
             continue
         if "strati" in s and s.get("misurato") and "nodi" not in s:      # Otranto: la città murata e, più in là, i muri del porto e della riviera
-            quote, ss = livelli(s, h, alto, X, Z, per_id[k], terra, (), prepara(s)[0])
+            quote, ss = livelli(s, h, alto, X, Z, per_id[k], terra, (), sul_lungomare(s, prepara(s)[0]))
             pezzi += [(t["genere"], [l[:4] for l in t["seg"]], per_id[k], q) for t, q in zip(ss, quote)]
         elif "lungomare" in s:
             monumento = []
@@ -1456,7 +1485,7 @@ def sistema_strati(nome, s):
 
     # prati e piazze del fossato: si fermano ai fianchi del ponte, se no l'erba salirebbe sul piano
     prati, aree = 0, []
-    for a in d["areas"]:
+    for a in (a for a in d["areas"] if a["kind"] != "acqua"):
         pezzi = [coppie(a["points"])]
         if not lontana(pezzi[0]):
             for t in ss:
@@ -1472,7 +1501,14 @@ def sistema_strati(nome, s):
         else:
             aree += [dict(a, points=piatti(p)) for p in pezzi
                      if abs(sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(p, p[1:] + p[:1]))) > 4]
-    d["areas"] = aree
+    canali = [t["giro"] for t in ss if t["genere"] == "canale"]
+    d["areas"] = aree + [{"kind": "acqua", "name": "", "points": piatti(g)} for g in canali]     # per le mappe
+    if canali:
+        p = [d["piante"][i:i + 4] for i in range(0, len(d.get("piante", [])), 4)]
+        d["piante"] = [v for q in p if not any(bool(dentro(g, *q[1:3])) or float(distanza(list(zip(g, g[1:] + g[:1])), *q[1:3])) < 0.8 for g in canali) for v in q]
+        d["oggetti"] = [o for o in d["oggetti"] if generi[quale(o["x"], o["y"])] != "canale"]
+    if "foce" in s:
+        d["costa"] = foce(d["costa"], *map(tuple, s["foce"]))
 
     prima = len(d["oggetti"])
     d["oggetti"] = [o for o in d["oggetti"] if lontana([(o["x"], o["y"])]) or generi[quale(o["x"], o["y"])] not in ("basamento", "torre", "passerella")]
@@ -1514,6 +1550,25 @@ def sistema_gradoni(nome, s):
     for x, y in s.get("posti", []):                        # parcheggi disegnati sulle chianche della piazza
         next(a for a in d["areas"] if a["kind"] == "parcheggio" and dentro(coppie(a["points"]), x, y))["pietra"] = 1
     json.dump(d, open(percorso, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
+def foce(costa, a, b):
+    """Apre la costa fra a e b (due punti sulla linea, nel verso in cui è disegnata): lì ci passa l'acqua di un canale. Il tratto
+    diventa "ponte": Riva.cs non ci mette né scogli né banchina."""
+    if any(c["kind"] == "ponte" and math.dist(coppie(c["points"])[0], a) < 0.3 for c in costa):
+        return costa
+    esito = []
+    for c in costa:
+        q = coppie(c["points"])
+        i, j = (min(range(len(q) - 1), key=lambda k: float(distanza([(q[k], q[k + 1])], *p))) for p in (a, b))
+        if max(float(distanza([(q[k], q[k + 1])], *p)) for k, p in ((i, a), (j, b))) > 0.6:
+            esito.append(c)
+            continue
+        assert i < j or i == j and math.dist(q[i], a) < math.dist(q[i], b), "foce: i due punti sono nel verso sbagliato"
+        esito += [dict(c, points=piatti(q[:i + 1] + [a])), dict(c, kind="ponte", points=piatti([a] + q[i + 1:j + 1] + [b])), dict(c, points=piatti([b] + q[j + 1:]))]
+    if len(esito) == len(costa):
+        raise SystemExit("terrapieni.json: la foce non cade sulla costa")
+    return esito
 
 
 def entro_il_bordo(d, q):

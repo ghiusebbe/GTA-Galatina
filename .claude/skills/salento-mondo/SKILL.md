@@ -77,6 +77,11 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   prima di città e fossato. `cava` (Melpignano) = scavo con le pareti tagliate dritte nella pietra, senza parapetto: fondo da `quote` e dalle curve,
   `porte` lungo i lati da cui si esce in piano (**almeno uno**, se no chi cade non risale), `recinti` = muri di cinta sull'orlo dove passa una strada,
   `cataste` = blocchi di pietra accatastati, `vieCorrette` = una via disegnata spostata, o tagliata al vecchio bordo di un paese allargato con un lobo.
+  `canale` (Torre San Giovanni) = scavo col fondo sotto il mare (che è a -0,6: con fondo -1,5 ci si cammina), un solo giro dal mare alla fine, coi `ponte`
+  sopra **prima** nell'elenco (diventano ponti piatti col muretto). `scalette` = aperture da cui si scende lungo la sponda (**almeno due**, se no chi cade
+  non risale), `varchi` = sponde di scoglio senza muretto, `coperti` = il lato aperto sul mare, `foce` = i due punti dove si apre la costa. Il fondo va fatto di
+  `roccia` in `natura_zone.json` solo dove è scoperto: la natura è una pianta sola, sotto i ponti metterebbe sassi sul piano del ponte. I ponti su un
+  lungomare toccano il `filo` coi loro capi, e lì il `filo` ha un `passi`.
   I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,
   `archi` = porte a volta. Si può rilanciare quante volte si vuole: non deve cambiare niente. Nessuna riga "ATTENZIONE".
 - **Piazza su più livelli** nell'entroterra (Tuglie): stesso file, voce con `assi` (misure lungo la facciata: x a destra, d verso la piazza),

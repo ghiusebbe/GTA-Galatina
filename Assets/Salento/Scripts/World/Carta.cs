@@ -252,11 +252,12 @@ namespace Salento.World
         public static List<Strato> Paese(Vector2 centro, OsmTownData dati)
         {
             var esito = new List<Strato>();
-            Foglio parchi = new Foglio(), campi = new Foglio(), verdi = new Foglio(), parcheggi = new Foglio(), piazze = new Foglio();
+            Foglio parchi = new Foglio(), campi = new Foglio(), verdi = new Foglio(), parcheggi = new Foglio(), piazze = new Foglio(), acque = new Foglio();
             foreach (var a in dati.areas)
-                Poligono(a.kind == "parco" ? parchi : a.kind == "campo" ? campi : a.kind == "parcheggio" || a.kind == "banchina" ? parcheggi : a.kind == "piazza" ? piazze : verdi, Punti(a.points, centro));
+                Poligono(a.kind == "parco" ? parchi : a.kind == "campo" ? campi : a.kind == "parcheggio" || a.kind == "banchina" ? parcheggi : a.kind == "piazza" ? piazze : a.kind == "acqua" ? acque : verdi, Punti(a.points, centro));
             Metti(esito, OAree, verdi, Verde, 1600f); Metti(esito, OAree + 1, parchi, Parco, 7000f);
             Metti(esito, OAree + 1, campi, Parco, 5000f); Metti(esito, OAree + 2, parcheggi, Parcheggio, 2600f); Metti(esito, OAree + 3, piazze, Piazza, 6000f);
+            Metti(esito, OAree + 3, acque, MareRiva, 6000f);
 
             Foglio vie = new Foglio(), servizi = new Foglio(), pedoni = new Foglio(), sentieri = new Foglio(), binari = new Foglio(), traverse = new Foglio();
             foreach (var w in dati.ways)

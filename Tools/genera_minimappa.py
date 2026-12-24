@@ -1146,7 +1146,7 @@ def main():
                 return [px(cx + flat[i], cz + flat[i + 1]) for i in range(0, len(flat) - 1, 2)]
 
             for a in data["areas"]:
-                c = C[{"piazza": "Piazza", "parco": "Parco", "campo": "Parco", "verde": "Verde"}.get(a["kind"], "Parcheggio")]
+                c = C[{"piazza": "Piazza", "parco": "Parco", "campo": "Parco", "verde": "Verde", "acqua": "MareRiva"}.get(a["kind"], "Parcheggio")]
                 d.polygon(tp(a["points"]), fill=c)
             vie = [(tp(wy["points"]), wy) for wy in data["ways"] if wy["kind"] != "footway"]
             vie = [(pts, wy) for pts, wy in vie if len(pts) > 1]

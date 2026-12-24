@@ -81,12 +81,13 @@ namespace Salento.World
             /// <summary>Che cos'è lo strato. Passerella = ponte senza parapetto (ce l'ha già il modello che ci sta sopra).
             /// Strada = via rialzata su muri di sostegno, col parapetto a pilastrini (il ponte del Seicento a Gallipoli).
             /// Cava = scavo con le pareti tagliate dritte nella pietra (Melpignano).
+            /// Canale = scavo col fondo sotto il livello del mare, l'unico che scende sotto zero (Torre San Giovanni).
             /// Lungomare = la parte di una marina sopra il muro della riva (Santa Maria al Bagno): il suolo è quello del paese.</summary>
-            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8;
+            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8, Canale = 9;
             public byte genere;
             public bool ponte => genere == Ponte || genere == Passerella;
             /// <summary>Più basso del terreno attorno: il muro guarda dentro.</summary>
-            public bool scavo => genere == Fossato || genere == Cava;
+            public bool scavo => genere == Fossato || genere == Cava || genere == Canale;
             public Vector2[] giro;
             /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono, o il muro è di un
             /// altro strato), varco (muro senza parapetto), arcata (fianco di un ponte), archi (muro sull'acqua con le arcate),
@@ -172,7 +173,7 @@ namespace Salento.World
             }
 
             /// <summary>Quota dello strato (prolungata oltre il giro).</summary>
-            public float Quota(float x, float z) => Interpola(h, nx, nz, (x - s_x0) * s_inv - ix, (z - s_z0) * s_inv - iz);
+            public float Quota(float x, float z) => Interpola(h, nx, nz, (x - s_x0) * s_inv - ix, (z - s_z0) * s_inv - iz, genere == Canale ? -10f : 0f);
         }
 
         static Terrapieno[] s_terrapieni = new Terrapieno[0];
@@ -230,7 +231,7 @@ namespace Salento.World
             return true;
         }
 
-        static float Interpola(float[] h, int nx, int nz, float gx, float gz)
+        static float Interpola(float[] h, int nx, int nz, float gx, float gz, float minimo = 0f)
         {
             int ix = (int)gx, iz = (int)gz;
             if (gx < 0f) ix = 0; else if (ix > nx - 2) ix = nx - 2;
@@ -242,7 +243,7 @@ namespace Salento.World
             float h00 = h[i], h11 = h[i + nx + 1], q;
             if (fx >= fz) { float h10 = h[i + 1]; q = h00 + (h10 - h00) * fx + (h11 - h10) * fz; }
             else { float h01 = h[i + nx]; q = h00 + (h11 - h01) * fx + (h01 - h00) * fz; }
-            return q > 0f ? q : 0f;
+            return q > minimo ? q : minimo;
         }
 
         /// <summary>Quota del terreno (m) nel punto (x, z) della mappa. Mai sotto zero.</summary>

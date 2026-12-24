@@ -7,7 +7,8 @@ namespace Salento.World
     /// Mura di una città (Gallipoli e Otranto vecchie): il muro a scarpa fra la parte bassa e quella alta, il cordone, il
     /// parapetto, le rampe che scendono, i ponti ad archi sul fossato e le porte. Giri e quote stanno in Rilievo.Terrapieni
     /// (Tools/terrapieni.py): a Gallipoli la città e la strada del ponte, a Otranto città, fossato, castello, torri e ponti.
-    /// E il muro del lungomare delle marine (Santa Maria al Bagno), col muretto basso e le scalette che scendono agli scogli.
+    /// E il muro del lungomare delle marine (Santa Maria al Bagno), col muretto basso e le scalette che scendono agli scogli,
+    /// e il canale di Torre San Giovanni coi suoi ponti piatti.
     /// Qui la geometria nasce già alla quota vera: i materiali Mura* li usa solo questa classe.
     /// </summary>
     public static class Mura
@@ -197,6 +198,13 @@ namespace Salento.World
                     if (k % 24 == 23) yield return null;
                     continue;
                 }
+                if (t.genere == Rilievo.Terrapieno.Canale)
+                {
+                    MuroCanale(t, t.altro[i], st, f, tipo, t.lati[prima] != tipo, t.lati[dopo] != tipo, solid, mats);
+                    if (tipo == Rilievo.Terrapieno.Scala) ScalettaCanale(t, t.altro[i], a, b, f, solid, mats, nav);
+                    if (k % 24 == 23) yield return null;
+                    continue;
+                }
                 Tratto(t, t.altro[i], st, f, tipo == Rilievo.Terrapieno.Varco,
                     t.lati[prima] != tipo, t.lati[dopo] != tipo, solid, mats);
                 if (k % 24 == 23) yield return null;
@@ -337,22 +345,28 @@ namespace Salento.World
         /// <summary>Il muro dritto fra la passeggiata e gli scogli, col muretto sopra e la copertina di pietra.</summary>
         static void MuroMarina(Rilievo.Terrapieno t, Punto[] st, Vector2 fuori, bool aperto, bool tappoDa, bool tappoA, MeshBatcher solid, SalentoMaterials mats)
         {
-            var muro = solid.Get(mats.Mura); muro.posata = true;
-            var cordone = solid.Get(mats.MuraCordone); cordone.posata = true;
+            // sotto il muro può esserci un altro strato (a Castro la strada del porto sotto la piazza): vale il più basso
+            float Sotto(Punto x)
+            {
+                float px = x.p.x + x.n.x * 0.6f, pz = x.p.y + x.n.y * 0.6f;
+                return Mathf.Min(Rilievo.QuotaBassa(px, pz), Rilievo.Quota(px, pz)) - 0.5f;
+            }
+            ConMuretto(st, p => t.Quota(p.x, p.y), Sotto, fuori, aperto, tappoDa, tappoA, solid.Get(mats.Mura), solid.Get(mats.MuraCordone));
+        }
+
+        /// <summary>Muro dritto dal piede alla cima, col muretto basso sopra (se non è aperto) e la sua copertina.</summary>
+        static void ConMuretto(Punto[] st, System.Func<Vector2, float> cima, System.Func<Punto, float> piede, Vector2 fuori, bool aperto, bool tappoDa, bool tappoA,
+            MeshBuilder muro, MeshBuilder cordone)
+        {
+            muro.posata = true; cordone.posata = true;
             Vector3 nf = new Vector3(fuori.x, 0f, fuori.y);
             const float S = SpessoMuretto;
             for (int j = 0; j + 1 < st.Length; j++)
             {
                 Punto a = st[j], b = st[j + 1];
-                float qa = t.Quota(a.p.x, a.p.y), qb = t.Quota(b.p.x, b.p.y);
-                // sotto il muro può esserci un altro strato (a Castro la strada del porto sotto la piazza): vale il più basso
-                float Sotto(Punto x)
-                {
-                    float px = x.p.x + x.n.x * 0.6f, pz = x.p.y + x.n.y * 0.6f;
-                    return Mathf.Min(Rilievo.QuotaBassa(px, pz), Rilievo.Quota(px, pz)) - 0.5f;
-                }
+                float qa = cima(a.p), qb = cima(b.p);
                 float su = aperto ? 0f : Muretto;
-                float pa = Sotto(a), pb = Sotto(b);
+                float pa = piede(a), pb = piede(b);
                 if (Mathf.Abs(pa - pb) > 1f) pa = pb = Mathf.Min(pa, pb);       // qui sotto cambia strato: giù fino al più basso
                 Muro(muro, F(a, 0f, Mathf.Min(pa, qa - 0.3f)), F(a, 0f, qa + su), F(b, 0f, qb + su), F(b, 0f, Mathf.Min(pb, qb - 0.3f)), nf, a.s, b.s);
                 if (aperto) continue;
@@ -366,11 +380,93 @@ namespace Salento.World
             if (aperto) return;
             void Capo(Punto x, Vector2 verso)
             {
-                float q = t.Quota(x.p.x, x.p.y);
+                float q = cima(x.p);
                 Muro(muro, F(x, 0.05f, q - 0.5f), F(x, 0.05f, q + Muretto + 0.08f), F(x, -S - 0.05f, q + Muretto + 0.08f), F(x, -S - 0.05f, q - 0.5f), new Vector3(verso.x, 0f, verso.y), 0f, S);
             }
             if (tappoDa) Capo(st[0], st[0].p - st[st.Length - 1].p);
             if (tappoA) Capo(st[st.Length - 1], st[st.Length - 1].p - st[0].p);
+        }
+
+        // ------------------------------------------------------------------ canale (Torre San Giovanni)
+
+        /// <summary>Lo spessore del piano di un ponte sul canale.</summary>
+        const float Soletta = 0.55f;
+
+        /// <summary>Sponda di un canale: muro dritto dalla via al fondo, col muretto basso. Fuori dal lungomare (varco) il canale è
+        /// tagliato nello scoglio: niente muretto.</summary>
+        static void MuroCanale(Rilievo.Terrapieno t, int altro, Punto[] st, Vector2 fuori, byte tipo, bool tappoDa, bool tappoA, MeshBatcher solid, SalentoMaterials mats)
+        {
+            bool scoglio = tipo == Rilievo.Terrapieno.Varco;
+            ConMuretto(st, p => Rilievo.QuotaStrato(p.x, p.y, altro), x => t.Quota(x.p.x, x.p.y) - 0.5f, fuori, tipo != Rilievo.Terrapieno.Muro, tappoDa, tappoA,
+                solid.Get(scoglio ? mats.Scogliera : mats.Mura), solid.Get(mats.MuraCordone));
+        }
+
+        /// <summary>Scaletta lungo la sponda: un pianerottolo dietro l'apertura del muretto (a, b), poi i gradini che scendono sempre lungo il muro,
+        /// oltre b, fino al fondo. Senza, chi cade nel canale non risale.</summary>
+        static void ScalettaCanale(Rilievo.Terrapieno t, int altro, Vector2 a, Vector2 b, Vector2 fuori, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
+        {
+            const float Pedata = 0.30f, Largo = 1.3f;
+            var muro = solid.Get(mats.Mura); muro.posata = true;
+            var piano = solid.Get(mats.MuraPiano); piano.posata = true;
+            Vector2 asse = (b - a).normalized;
+            Vector3 nf = new Vector3(fuori.x, 0f, fuori.y), lungo = new Vector3(asse.x, 0f, asse.y);
+            float primo = (b - a).magnitude, cima = Mathf.Min(Rilievo.QuotaStrato(a.x, a.y, altro), Rilievo.QuotaStrato(b.x, b.y, altro));
+            float fondo = t.Quota(b.x + fuori.x, b.y + fuori.y);
+            int n = Mathf.Max(1, Mathf.RoundToInt((cima - fondo) / 0.17f));
+            float alzata = (cima - fondo) / n;
+            Vector3 P(float x, float d, float y) => new Vector3(a.x, 0f, a.y) + lungo * x + nf * d + Vector3.up * y;
+            for (int k = 0; k < n; k++)
+            {
+                float y = cima - k * alzata, x0 = k == 0 ? 0f : primo + (k - 1) * Pedata, x1 = primo + k * Pedata;
+                Faccia(piano, P(x0, 0f, y), P(x1, 0f, y), P(x1, Largo, y), P(x0, Largo, y), Vector3.up, x0, x1);
+                Muro(muro, P(x0, Largo, fondo - 0.4f), P(x0, Largo, y), P(x1, Largo, y), P(x1, Largo, fondo - 0.4f), nf, x0, x1);
+                Muro(muro, P(x1, 0f, y - alzata), P(x1, 0f, y), P(x1, Largo, y), P(x1, Largo, y - alzata), lungo, 0f, Largo);
+            }
+            Muro(muro, P(0f, 0f, fondo - 0.4f), P(0f, 0f, cima), P(0f, Largo, cima), P(0f, Largo, fondo - 0.4f), -lungo, 0f, Largo);
+            var navm = new MeshBuilder();
+            float fine = primo + n * Pedata;
+            Faccia(navm, P(0f, -0.3f, cima + 0.02f), P(primo, -0.3f, cima + 0.02f), P(primo, Largo, cima + 0.02f), P(0f, Largo, cima + 0.02f), Vector3.up, 0f, 1f);
+            Faccia(navm, P(primo, 0f, cima + 0.02f), P(fine, 0f, fondo + 0.02f), P(fine, Largo, fondo + 0.02f), P(primo, Largo, cima + 0.02f), Vector3.up, 0f, 1f);
+            nav?.Add(navm.ToMesh("NavMesh scaletta"));
+        }
+
+        /// <summary>Ponte piatto di una strada sul canale: soletta, due spalle, il muretto delle sponde che continua sui fianchi. Sotto ci si passa.</summary>
+        static void PontePiatto(Rilievo.Terrapieno t, (Vector2 da, Vector2 a) sin, (Vector2 da, Vector2 a) des, int sotto, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
+        {
+            var muro = solid.Get(mats.Mura); muro.posata = true;
+            Vector2 asse = ((sin.a - sin.da).normalized + (des.a - des.da).normalized).normalized;
+            float Piano(Vector2 p) => t.Quota(p.x, p.y);
+            Vector3 V(Vector2 p, float y) => new Vector3(p.x, y, p.y);
+            foreach (bool sinistra in new[] { true, false })
+            {
+                var l = sinistra ? sin : des; var di_la = sinistra ? des : sin;
+                Vector2 d = (l.a - l.da).normalized, n = new Vector2(d.y, -d.x);
+                if (Vector2.Dot(n, l.da - di_la.da) < 0f) n = -n;
+                float lungo = (l.a - l.da).magnitude;
+                int pezzi = Mathf.Max(1, Mathf.CeilToInt(lungo / Passo));
+                var st = new Punto[pezzi + 1];
+                for (int j = 0; j <= pezzi; j++) st[j] = new Punto { p = Vector2.Lerp(l.da, l.a, j / (float)pezzi), n = n, s = lungo * j / pezzi };
+                ConMuretto(st, Piano, x => Piano(x.p) - Soletta, n, false, true, true, muro, solid.Get(mats.MuraCordone));
+            }
+            int nu = Mathf.Max(1, Mathf.CeilToInt((sin.a - sin.da).magnitude / Passo)), nv = Mathf.Max(1, Mathf.CeilToInt((sin.da - des.da).magnitude / Passo));
+            Vector2 G(int i, int j) => Vector2.Lerp(Vector2.Lerp(sin.da, sin.a, i / (float)nu), Vector2.Lerp(des.da, des.a, i / (float)nu), j / (float)nv);
+            for (int j = 0; j < nv; j++)
+            {
+                for (int i = 0; i < nu; i++)      // la soletta, vista da sotto
+                {
+                    Vector2 a = G(i, j), b = G(i + 1, j), c = G(i + 1, j + 1), e = G(i, j + 1);
+                    Faccia(muro, V(a, Piano(a) - Soletta), V(b, Piano(b) - Soletta), V(c, Piano(c) - Soletta), V(e, Piano(e) - Soletta), Vector3.down, i * Passo, (i + 1) * Passo);
+                }
+                foreach (int i in new[] { 0, nu })      // le spalle
+                {
+                    Vector2 a = G(i, j), b = G(i, j + 1), v = i == 0 ? asse : -asse;
+                    float ga = Rilievo.QuotaStrato(a.x, a.y, sotto) - 0.5f, gb = Rilievo.QuotaStrato(b.x, b.y, sotto) - 0.5f;
+                    Muro(muro, V(a, ga), V(a, Piano(a) - Soletta), V(b, Piano(b) - Soletta), V(b, gb), new Vector3(v.x, 0f, v.y), j * Passo, (j + 1) * Passo);
+                }
+            }
+            var navm = new MeshBuilder();
+            SuoloSotto(navm, sin, des, sotto, 0f, 1f, 0.3f);
+            nav?.Add(navm.ToMesh("NavMesh sotto il ponte"));
         }
 
         /// <summary>Scaletta di pietra dritta davanti a un'apertura del muretto: scende verso il mare finché trova gli scogli o la sabbia.</summary>
@@ -629,6 +725,7 @@ namespace Salento.World
         static void Ponte(Rilievo.Terrapieno t, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
         {
             if (!Fianchi(t, out var sin, out var des, out int sotto)) { Debug.LogWarning("[Salento] ponte sul fossato senza due fianchi: non costruito"); return; }
+            if (sotto > 0 && Rilievo.Terrapieni[sotto - 1].genere == Rilievo.Terrapieno.Canale) { PontePiatto(t, sin, des, sotto, solid, mats, nav); return; }
             var muro = solid.Get(mats.Mura); muro.posata = true;
             var cordone = solid.Get(mats.MuraCordone); cordone.posata = true;
             var navm = new MeshBuilder();
