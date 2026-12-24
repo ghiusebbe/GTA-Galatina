@@ -217,8 +217,17 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Al volante, in basso a destra, il tachimetro a lancetta con la spia dell'officina (gialla quando l'auto è malconcia, rossa e lampeggiante quando sta per cedere); in barca segna i nodi, sul jet ci sono quota e velocità.
 - In alto al centro l'obiettivo, con la freccia che punta lì, la distanza e il tempo che resta; in basso i sottotitoli.
 - I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. Il diario è su **J**.
-- Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti restano solo ora, vita e soldi, se c'è spazio.
+- Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
+
+### Diario, menu e mappa grande
+
+- Hanno lo stile della HUD: cornice di legno coi sonagli del tamburello, titoli in lettere di tufo, i soldi in alto a destra, la voce scelta color oro e in basso i tasti da usare.
+- Il [diario](hud/diario.jpg) (**J**) ha sei schede: storia, attività, tamburelli, vestiti, numeri e comandi. Si apre sulla missione in corso e, per abbandonarla, chiede conferma.
+- Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va, il [tavolo di briscola](hud/briscola.jpg) le carte.
+- In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.
+- Nella [mappa grande](hud/mappa_grande.jpg) i paesi sono scritti in lettere di tufo; a destra l'elenco di quello che c'è, in basso il nome del posto sotto il puntatore.
+- Tutto si usa con mouse, tastiera o pad. Fa eccezione il terminale delle scommesse di SalentoBet, che ha un aspetto suo.
 
 ### Combattimento
 
