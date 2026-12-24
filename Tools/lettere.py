@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Contorni puliti di una scritta per Tools/insegne_blender.py (che lo lancia da solo).
+
+Le lettere che si toccano (corsivi) vengono fuse in una sagoma sola, se no lo smusso di Blender le buca.
+Uso:  python3 Tools/lettere.py '{"testo": "Scalone", "font": "Lobster-Regular.ttf", "larg": 1.55}'
+      in uscita un JSON con gli anelli (pieni e buchi) centrati sullo zero, larghi `larg` metri.
+      "spazio": fra le lettere, in parti del corpo; "peso": per i caratteri variabili; "allarga": metri in più (o in meno) sul bordo;
+      "neon": true dà le linee di mezzo delle lettere invece dei contorni, per i tubi al neon.
+Serve: pip install numpy pillow scipy fonttools shapely uharfbuzz scikit-image
+"""
+import json
+import os
+import sys
+
+CARATTERI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "caratteri")
+
+
+def _anelli(gs, glifo, dx, dy, n=14):
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    pen, out, c = DecomposingRecordingPen(gs), [], []
+    gs[glifo].draw(pen)
+    passi = [k / n for k in range(1, n + 1)]
+    for op, a in pen.value:
+        if op == "moveTo":
+            c = [a[0]]
+        elif op == "lineTo":
+            c.append(a[0])
+        elif op == "qCurveTo":
+            q = list(a)
+            if q[-1] is None:                        # contorno fatto solo di punti di controllo
+                q[-1] = ((q[-2][0] + q[0][0]) / 2, (q[-2][1] + q[0][1]) / 2)
+                c = [q[-1]]
+            p = c[-1]
+            for i in range(len(q) - 1):
+                m = q[i]
+                e = q[i + 1] if i == len(q) - 2 else ((m[0] + q[i + 1][0]) / 2, (m[1] + q[i + 1][1]) / 2)
+                c += [tuple((1 - t)**2 * p[k] + 2 * t * (1 - t) * m[k] + t * t * e[k] for k in (0, 1)) for t in passi]
+                p = e
+        elif op == "curveTo":
+            p, (m1, m2, e) = c[-1], a
+            c += [tuple((1 - t)**3 * p[k] + 3 * t * (1 - t)**2 * m1[k] + 3 * t * t * (1 - t) * m2[k] + t**3 * e[k] for k in (0, 1)) for t in passi]
+        elif op in ("closePath", "endPath") and len(c) > 2:
+            out.append([(x + dx, y + dy) for x, y in c])
+            c = []
+    return out
+
+
+def contorni(testo, font, larg, spazio=0, peso=None, allarga=0):
+    import uharfbuzz as hb
+    from fontTools.ttLib import TTFont
+    from shapely import affinity
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+
+    def area(r):
+        return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])) / 2
+    percorso, var = os.path.join(CARATTERI, font), {"wght": peso} if peso else {}
+    tt = TTFont(percorso)
+    gs, f = tt.getGlyphSet(location=var), hb.Font(hb.Face(hb.Blob.from_file_path(percorso)))
+    f.set_variations(var)
+    b = hb.Buffer()
+    b.add_str(testo)
+    b.guess_segment_properties()
+    hb.shape(f, b)
+    x, glifi = 0, []
+    for i, p in zip(b.glyph_infos, b.glyph_positions):
+        r = _anelli(gs, tt.getGlyphName(i.codepoint), x + p.x_offset, p.y_offset)
+        x += p.x_advance + spazio * tt["head"].unitsPerEm
+        if r:
+            verso = area(max(r, key=lambda q: abs(area(q)))) > 0
+            pieni = unary_union([Polygon(q).buffer(0) for q in r if (area(q) > 0) == verso])
+            glifi.append(pieni.difference(unary_union([Polygon(q).buffer(0) for q in r if (area(q) > 0) != verso])))
+    g = unary_union(glifi)
+    x0, y0, x1, y1 = g.bounds
+    k = larg / (x1 - x0)
+    g = affinity.affine_transform(g, [k, 0, 0, k, -k * (x0 + x1) / 2, -k * (y0 + y1) / 2])
+    tondo = .0035 if larg > .9 else .0008            # spigoli arrotondati: con quelli vivi lo smusso fa le punte
+    g = g.buffer(allarga - tondo).buffer(tondo, quad_segs=6).simplify(.00025)
+    return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors)]
+
+
+def neon(testo, font, larg):
+    """Le lettere ridotte alla linea di mezzo: ogni linea è un tubo."""
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+    from scipy.ndimage import gaussian_filter1d
+    from skimage.morphology import skeletonize
+    px = 420
+    f = ImageFont.truetype(os.path.join(CARATTERI, font), px)
+    b = f.getbbox(testo)
+    im = Image.new("L", (b[2] - b[0] + 80, b[3] - b[1] + 80))
+    ImageDraw.Draw(im).text((40 - b[0], 40 - b[1]), testo, font=f, fill=255)
+    sk = skeletonize(np.asarray(im) > 128)
+    punti = set(zip(*(v.tolist() for v in np.nonzero(sk))))
+
+    def vicini(q):
+        return [(q[0] + i, q[1] + j) for i in (-1, 0, 1) for j in (-1, 0, 1) if (i or j) and (q[0] + i, q[1] + j) in punti]
+    nodi, visti, linee = {q for q in punti if len(vicini(q)) != 2}, set(), []
+
+    def segui(a, b):
+        c = [a, b]
+        visti.update(((a, b), (b, a)))
+        while c[-1] not in nodi and c[-1] != c[0]:
+            n = [v for v in vicini(c[-1]) if v != c[-2] and (c[-1], v) not in visti]
+            if not n:
+                break
+            visti.update(((c[-1], n[0]), (n[0], c[-1])))
+            c.append(n[0])
+        return c
+    for q in sorted(nodi):
+        for v in vicini(q):
+            if (q, v) not in visti:
+                linee.append(segui(q, v))
+    resto = punti - nodi - {x for c in linee for x in c}
+    while resto:                                     # anelli senza incroci (o, puntini)
+        q = min(resto)
+        c = segui(q, vicini(q)[0])
+        linee.append(c + [c[0]])
+        resto -= set(c)
+    ys, xs = np.nonzero(sk)
+    k, cx, cy, out = larg / (xs.max() - xs.min()), (xs.max() + xs.min()) / 2, (ys.max() + ys.min()) / 2, []
+    for c in linee:
+        a = np.array(c, float)
+        if len(a) > 8:
+            s = gaussian_filter1d(a, 5, axis=0, mode="nearest")
+            s[0], s[-1] = a[0], a[-1]
+            a = np.vstack([s[:-1:6], s[-1:]])
+        out.append([[(x - cx) * k, (cy - y) * k] for y, x in a])
+    return out
+
+
+if __name__ == "__main__":
+    arg = json.loads(sys.argv[1])
+    print(json.dumps(neon(**arg) if arg.pop("neon", False) else contorni(**arg)))

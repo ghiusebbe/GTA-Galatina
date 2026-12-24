@@ -9,6 +9,8 @@ Le misure sono nel sistema delle ruote, uguale in Blender e in Unity:
   pitch = inclinazione della superficie in gradi (0 = verticale, positivo = guarda verso l'alto),
   su = nome del pezzo colpito (lo stemma gli va attaccato, così si stacca con il paraurti).
 Stemma e scritta girano attorno alle targhe di targhe_veicoli.json: prima Tools/posa_targhe.py, poi questo.
+Sulle moto lo stemma va sui due fianchi del serbatoio (SERBATOIO, voce "lati"): l è verso la destra di chi guida e
+al posto del pitch c'è la normale intera (nf, nu, nl), perché il serbatoio piega anche in avanti e indietro.
 
 Uso (con dei numeri rifà solo quelli e lascia gli altri come sono: serve dove gli FBX sono segnaposto di Git LFS):
   blender -b --python Tools/posa_stemmi.py -- [numeri...]
@@ -20,6 +22,7 @@ import os
 import sys
 
 import bpy
+import numpy as np
 from mathutils import Vector
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
@@ -45,6 +48,10 @@ QUOTE = {"531": {"ant": 0.585, "lato": 0.085}, "499": {"ant": 0.982, "lato": 0.1
          "507": {"ant": 0.415}, "585": {"ant": 0.45}, "580": {"ant": 0.184, "post": 0.625}, "467": {"ant": 0.361}}
 
 
+# Stemma sui fianchi del serbatoio delle moto: centro (f, u dal centro delle ruote) e lato, scelti guardando il modello di fianco.
+SERBATOIO = {"461": {"f": 0.08, "u": 0.527, "lato": 0.11}, "521": {"f": -0.04, "u": 0.545, "lato": 0.095}}
+
+
 def bbox(o):
     pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
     return Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))), \
@@ -66,6 +73,37 @@ def spara(dg, orig, dirz):
             return loc, nor, obj
         orig = loc + dirz * 0.002
     return None
+
+
+def misura_moto(path, s):
+    """I due fianchi del serbatoio: il piano che segue meglio la carrozzeria sotto lo stemma, appoggiato sul punto più in fuori."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.fbx(filepath=path)
+    ob = {o.name: o for o in bpy.data.objects}
+    w = [centro(ob[f"Ruota{i}"]) if ob[f"Ruota{i}"].type == "MESH" else ob[f"Ruota{i}"].matrix_world.translation.copy() for i in range(4)]
+    c = sum(w, Vector()) / 4
+    fwd, up = (w[0] + w[1] - w[2] - w[3]) / 2, Vector((0, 0, 1))
+    fwd.z = 0
+    fwd.normalize()
+    destra = fwd.cross(up)
+    dg, lati = bpy.context.evaluated_depsgraph_get(), []
+    for verso in (1, -1):
+        fuori, colpi = destra * verso, []
+        for i in range(-4, 5):
+            for j in range(-3, 4):
+                a, b = s["f"] + i * s["lato"] / 7, s["u"] + j * s["lato"] / 9
+                hit = spara(dg, c + fwd * a + up * b + fuori * 3, -fuori)
+                if hit and hit[2].name == "Scocca":
+                    colpi.append((a, b, (hit[0] - c).dot(fuori)))
+        if len(colpi) < 50:
+            raise SystemExit(f"{path}: lo stemma esce dal serbatoio ({len(colpi)} punti su 63)")
+        a, b, l = (np.array(x) for x in zip(*colpi))
+        (kf, ku, k0), *_ = np.linalg.lstsq(np.column_stack([a, b, np.ones_like(a)]), l, rcond=None)
+        k0 += (l - (kf * a + ku * b + k0)).max()
+        n = Vector((-kf, -ku, 1.0)).normalized()
+        lati.append({"f": s["f"], "u": s["u"], "l": round(float(kf * s["f"] + ku * s["u"] + k0) * verso, 4),
+                     "nf": round(n.x, 4), "nu": round(n.y, 4), "nl": round(n.z * verso, 4), "lato": s["lato"], "su": "Scocca"})
+    return {"lati": lati}
 
 
 def leggi_targhe():
@@ -164,7 +202,7 @@ def misura(path, targhe):
 
 
 def main():
-    # moto e quad: la coda è troppo stretta e c'è già la targa, niente scritta
+    # moto e quad: la coda è troppo stretta e c'è già la targa, niente scritta; lo stemma solo su quelle di SERBATOIO
     with open(os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "veicoli.json"), encoding="utf-8") as f:
         moto = {str(v["model"]) for v in json.load(f)["veicoli"] if v.get("tipo") == "moto"}
     targhe = leggi_targhe()
@@ -175,13 +213,13 @@ def main():
             res = [r for r in json.load(f)["veicoli"] if str(r["model"]) not in chiesti]
     for path in sorted(glob.glob(os.path.join(VEICOLI, "*.fbx"))):
         n = os.path.splitext(os.path.basename(path))[0]
-        if not n.isdigit() or n in moto or os.path.getsize(path) < 1000 or (chiesti and n not in chiesti):
+        if not n.isdigit() or (n in moto and n not in SERBATOIO) or os.path.getsize(path) < 1000 or (chiesti and n not in chiesti):
             continue
-        m = misura(path, targhe)
+        m = misura_moto(path, SERBATOIO[n]) if n in SERBATOIO else misura(path, targhe)
         if m:
             m["model"] = int(n)
             res.append(m)
-            print(n, m.get("ant"), m.get("post"))
+            print(n, m.get("ant"), m.get("post"), m.get("lati", ""))
     res.sort(key=lambda r: str(r["model"]))
     with open(OUT, "w", encoding="utf-8") as f:
         f.write('{"note": "Generato da Tools/posa_stemmi.py: non modificare a mano",\n "veicoli": [\n')
