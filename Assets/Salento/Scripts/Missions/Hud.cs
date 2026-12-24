@@ -28,7 +28,7 @@ namespace Salento.Missions
         public enum Posto
         {
             Pannello, Ruota, Stato, Stelle, Radar, Strumenti, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
-            Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Frasi, Quanti
+            Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Colpo, Colpo2, Colpo3, Colpo4, Frasi, Quanti
         }
 
         static readonly Rect[] s_posti = new Rect[(int)Posto.Quanti];
@@ -56,8 +56,8 @@ namespace Salento.Missions
             return -1;
         }
 
-        /// <summary>Per le scritte attaccate alle persone (Frasi): vero se lì sotto non c'è la HUD.</summary>
-        public static bool Libero(Rect r) => Urta(r, (int)Posto.Frasi) < 0;
+        /// <summary>Per quello che si muove sullo schermo (frasi sopra le persone, archi dei colpi): vero se lì non c'è niente di più importante di 'chi'.</summary>
+        public static bool Libero(Rect r, Posto chi = Posto.Frasi) => Urta(r, (int)chi) < 0;
 
         /// <summary>Cerca posto a un pezzo che vorrebbe stare in r: se c'è già uno più importante si sposta in giù (verso 1) o in su (-1),
         /// o rinuncia (0). Falso = non c'è posto fra le due altezze: non si disegna, e chi ha un tempo aspetta.</summary>
@@ -475,7 +475,7 @@ namespace Salento.Missions
             if (wt > 0f)
             {
                 float colpo = secondi <= 15f ? 1f + 0.22f * Mathf.Pow(1f - Mathf.Repeat(-secondi, 1f), 3f) : 1f;
-                Scritta(s_secondiTesto, x + wt * 0.5f, y + 1f * u, 27f * u * colpo, Rosso, 0.5f);
+                Scritta(s_secondiTesto, x + wt * 0.5f, y + (1f + 13.5f * (colpo - 1f)) * u, 27f * u * colpo, Rosso, 0.5f);     // batte dal centro: non tocca la riga sopra
             }
         }
 

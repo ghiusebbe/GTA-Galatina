@@ -279,6 +279,7 @@ namespace Salento.Core
         {
             if (m_parts != null && !IsWrecked) m_parts.BreakGlassAt(worldPoint, glassRadius);
             Damage(amount, attacker);
+            if (attacker != null) Ped.MezzoColpito(this, amount, attacker.transform.position);
         }
         void OnDestroy() => All.Remove(this);
 
@@ -628,7 +629,7 @@ namespace Salento.Core
         /// </summary>
         void Investi(Ped ped, Collider col, float hit)
         {
-            ped.Damage(hit * 6f, Driver);
+            ped.Damage(hit * 6f, Driver, transform.position);
             SalentoChatter.SayHitByCar(ped);   // se è un passante ed è ancora in piedi, protesta
             Vector3 v = m_velPrima; v.y = 0f;
             if (v.sqrMagnitude < 9f) return;   // auto quasi ferma (è lui che le è corso addosso): resta un ostacolo
@@ -835,7 +836,7 @@ namespace Salento.Core
                 if (ped != null && ped.transform.root != escluso.transform && s_blasted.Add(ped))
                 {
                     if (ped.IsDead) continue;
-                    ped.Damage(persone * Vicinanza(col, c, radius), colpevole);
+                    ped.Damage(persone * Vicinanza(col, c, radius), colpevole, c);
                     preso = true;
                     ucciso |= ped.IsDead;
                     continue;
@@ -844,7 +845,9 @@ namespace Salento.Core
                 if (car != null && s_blasted.Add(car))
                 {
                     preso |= !car.IsWrecked;
-                    car.Damage(mezzi * Vicinanza(col, c, radius), colpevole);
+                    float botta = mezzi * Vicinanza(col, c, radius);
+                    car.Damage(botta, colpevole);
+                    Ped.MezzoColpito(car, botta, c);
                     car.RigidBody.AddExplosionForce(car.RigidBody.mass * spinta, c, radius, 1.2f, ForceMode.Impulse);
                     continue;
                 }
@@ -853,7 +856,9 @@ namespace Salento.Core
                 {
                     if (!s_blasted.Add(aereo)) continue;
                     preso |= !aereo.IsWrecked;
-                    aereo.Innesca(aerei * Vicinanza(col, c, radius), colpevole);
+                    float colpo = aerei * Vicinanza(col, c, radius);
+                    aereo.Innesca(colpo, colpevole);
+                    Ped.MezzoColpito(aereo, colpo, c);
                     continue;
                 }
                 var rb = col.attachedRigidbody;

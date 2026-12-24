@@ -8,7 +8,8 @@
   python3 Tools/genera_hud.py tasti        Hud/tasti.png: pulsanti dei pad, mouse e frecce, da Tools/sorgenti/hud/tasti
   python3 Tools/genera_hud.py motivi       Hud/motivi.png: la pelle del tamburello e le figure di missione fallita e compiuta, da Tools/sorgenti/hud/motivi
   python3 Tools/genera_hud.py ruota [6]    Hud/ruota_4.png ... ruota_8.png: la ruota delle armi (6) e della radio (i loghi: Tools/stemmi_radio.py)
-  python3 Tools/genera_hud.py tutto        i primi otto
+  python3 Tools/genera_hud.py colpi        Hud/colpo.png e dolore.png: da che parte arrivano i colpi, il rosso ai bordi dello schermo
+  python3 Tools/genera_hud.py tutto        i primi nove
   python3 Tools/genera_hud.py pugno <foto.png>   colora la foto del pugno, che è di gesso, e la mette fra le altre
 
 Niente disegni inventati: anello, sonagli e nastri sono quelli del logo, srotolati attorno al centro e ripetuti; le armi
@@ -607,6 +608,50 @@ def ruota(quali=range(4, 9), lato=768):
         print(f"ruota_{quanti}.png {lato * 3}x{lato}; la pelle arriva a {bordo:.3f} del raggio, il disco a {bordo * MOZZO:.3f}")
 
 
+# ---------------------------------------------------------------- da che parte arrivano i colpi
+
+def colpi():
+    """Hud/colpo.png: l'arco che punta verso chi ha colpito, rosso se l'hai preso tu e ambra se l'ha preso il mezzo. Punta in alto; il gioco
+    lo gira attorno al mirino; la curva è quella di un cerchio di 240 (le misure sono quelle di Hud.U). Hud/dolore.png: il rosso ai bordi dello schermo."""
+    s, k, larga, alta, raggio, meta = 4, 2, 176, 88, 240, 18.2
+    w, h = larga * k * s, alta * k * s
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    x, y = (x + .5) / (k * s) - larga / 2, (y + .5) / (k * s) - alta / 2 - raggio
+    r, g = np.hypot(x, y), np.degrees(np.arctan2(x, -y))
+    spesso = np.sqrt(np.clip(1 - (g / meta) ** 2, 0, 1))
+    m = (r < raggio + 7 * spesso + 17 * np.clip(1 - np.abs(g) / 4.7, 0, 1) ** 1.1) & (r > raggio - 10 * spesso) & (np.abs(g) < meta)
+    dentro, fuori = nd.distance_transform_edt(m) / (k * s), nd.distance_transform_edt(~m) / (k * s)
+    gy, gx = np.gradient(nd.gaussian_filter(np.minimum(dentro, 5), 1.3 * k * s), 1 / (k * s))
+    luce = np.clip(-(gx * x + gy * y) / r, -1, 1)[..., None]                                       # viene dalla parte della punta
+    prof = np.clip((r - raggio + 10) / 32, 0, 1)[..., None]
+    caselle = []
+    for base, chiaro, scuro in (((.86, .10, .06), (1, .62, .45), (.42, .02, .02)), ((.96, .60, .13), (1, .92, .70), (.55, .25, .03))):
+        base, chiaro, scuro = map(np.array, (base, chiaro, scuro))
+        c = (scuro * (1 - prof) + base * prof) * (1 + .35 * luce) + chiaro * np.clip(luce, 0, 1) ** 2 * .38
+        c = np.where(m[..., None], c, np.array([.09, .02, .015]))
+        orlo = np.where(m, 1, np.clip(2.6 - fuori, 0, 1))                                          # il contorno scuro della HUD
+        alone = np.exp(-(fuori / 6.5) ** 1.4) * .5 * ~m
+        c = np.where((orlo >= alone)[..., None], c, base * .8)
+        a = np.maximum(orlo, alone)[..., None]
+        o = np.concatenate([np.clip(c, 0, 1) * a, a], -1).reshape(alta * k, s, larga * k, s, 4).mean((1, 3))
+        o[..., :3] /= np.maximum(o[..., 3:], 1e-4)
+        caselle.append(o)
+    Image.fromarray((np.clip(np.concatenate(caselle, 1), 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(HUD, "colpo.png"), optimize=True)
+
+    w, h = 512, 288
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    caso = np.random.default_rng(7)
+    def macchie(f):                                                                                # l'orlo non è un'ellisse perfetta
+        q = nd.gaussian_filter(caso.standard_normal((h, w)), f)
+        return q / q.std()
+    d = (np.abs((x + .5) / w * 2 - 1) ** 2.6 + np.abs((y + .5) / h * 2 - 1) ** 2.6) ** (1 / 2.6) + .035 * macchie(22) + .018 * macchie(7)
+    q = np.clip((d - .52) / .58, 0, 1)
+    a = q ** 1.7
+    c = np.array([.80, .06, .04]) * (1 - q[..., None]) + np.array([.42, .01, .01]) * q[..., None]
+    Image.fromarray((np.clip(np.concatenate([c, a[..., None]], -1), 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(HUD, "dolore.png"), optimize=True)
+    print("colpo.png, dolore.png")
+
+
 if __name__ == "__main__":
     sys.path.insert(0, QUI)
     cosa = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -618,5 +663,6 @@ if __name__ == "__main__":
     if cosa in ("tasti", "tutto"): tasti()
     if cosa in ("motivi", "tutto"): motivi()
     if cosa in ("ruota", "tutto"): ruota([int(q) for q in sys.argv[2:]] or range(4, 9))
+    if cosa in ("colpi", "tutto"): colpi()
     if cosa == "pugno": pugno(sys.argv[2])
-    if cosa not in ("tamburello", "cornice", "scritte", "pezzi", "armi", "tasti", "motivi", "ruota", "tutto", "pugno"): print(__doc__)
+    if cosa not in ("tamburello", "cornice", "scritte", "pezzi", "armi", "tasti", "motivi", "ruota", "colpi", "tutto", "pugno"): print(__doc__)

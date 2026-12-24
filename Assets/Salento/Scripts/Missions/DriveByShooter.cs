@@ -53,6 +53,7 @@ namespace Salento.Missions
                 if (m_target.IsInVehicle)
                 {
                     m_target.CurrentVehicle.Damage(w.damage * 1.4f, m_shooter);
+                    Ped.MezzoColpito(m_target.CurrentVehicle, w.damage, from);
                     if (Random.value < 0.22f) m_target.Damage(w.damage * 0.5f, m_shooter);   // dal vetro
                 }
                 else m_target.Damage(w.damage, m_shooter);

@@ -379,10 +379,21 @@ namespace Salento.Core
         const float RipresaAlSecondo = 2f;    // da zero a cento in 50 s
         float m_ultimoDanno = -100f;
 
-        public void Damage(float amount, Ped attacker)
+        /// <summary>Chi gioca è stato colpito, lui o il mezzo in cui sta: quanto, da che punto è arrivato il colpo, e se l'ha preso il mezzo.</summary>
+        public static event System.Action<float, Vector3, bool> Colpito;
+
+        /// <summary>Hanno sparato a un mezzo: se dentro c'è chi gioca deve sapere da che parte, anche se non ha perso vita.</summary>
+        public static void MezzoColpito(Component mezzo, float quanto, Vector3 da)
+        {
+            if (quanto > 0f && Instance != null && (Instance.CurrentVehicle == mezzo || Instance.CurrentPlane == mezzo)) Colpito?.Invoke(quanto, da, true);
+        }
+
+        /// <param name="da">Da dove è arrivato, se non da dove sta chi l'ha fatto: uno scoppio, un'auto.</param>
+        public void Damage(float amount, Ped attacker, Vector3? da = null)
         {
             if (IsDead) return;
             if (attacker != null && attacker != this) LastAttacker = attacker;
+            if (this == Instance && (da.HasValue || (attacker != null && attacker != this))) Colpito?.Invoke(amount, da ?? attacker.transform.position, false);
             Health -= amount;
             m_ultimoDanno = Time.time;
             bool killed = Health <= 0f;

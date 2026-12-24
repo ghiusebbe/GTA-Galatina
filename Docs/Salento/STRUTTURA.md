@@ -115,7 +115,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks) e degli arredi (Resources/Salento/Props)
   genera_carattere.py   disegna il carattere del gioco, Salento Tufo, dalle lettere del logo (SalentoTufo.ttf)
   terminale_salentobet.py  la macchina del terminale SalentoBet, in Blender: telaio, stampante, biglietto, simboli (Resources/Salento/Hud)
-  genera_hud.py         cornici a tamburello del radar e dei menu, lettere in rilievo, quadranti, icone delle armi e dei tasti, figure della missione fallita e compiuta, ruote da 4 a 8 spicchi (Resources/Salento/Hud)
+  genera_hud.py         cornici a tamburello del radar e dei menu, lettere in rilievo, quadranti, icone delle armi e dei tasti, figure della missione fallita e compiuta, ruote da 4 a 8 spicchi, archi dei colpi (Resources/Salento/Hud)
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)
