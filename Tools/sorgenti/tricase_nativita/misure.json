@@ -1,0 +1,8 @@
+{
+ "_note": "x dall'asse della porta (a destra di chi guarda la facciata = sud), z dal sagrato davanti alla porta, d dalle lesene della facciata verso chi guarda. Camere risolte sugli spigoli della pianta di OpenStreetMap e sulle quote della Carta Tecnica; foto elencate in LEGGIMI.md.",
+ "modello": {"scala": 1.0, "origine": [0, -8], "asse": [1, 0], "terra": 0.5},
+ "foto": {
+  "facciata": {"file": "M.jpg", "lato": [1280, 960], "camera": [0.748222, -0.387979, -0.102552, -0.015307, -0.720295, 1.269941, 22.564694, -0.001924, 0.004247]},
+  "fianco": {"file": "A3.jpg", "lato": [1920, 1084], "camera": [0.78326, -0.017537, 0.868777, 0.000964, 83.663288, 3.88721, 18.61352, -0.000146, -0.000213]}
+ }
+}

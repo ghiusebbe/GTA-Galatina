@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 100 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 101 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 20 nostri, 49 da Sketchfab | 4 sono ancora il modello semplice, da rifare |
@@ -108,6 +108,7 @@ Stato dei modelli fatti:
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
 | Tricase | Chiesa di San Domenico | `tricase_san_domenico` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto: facciata arancio con gli stucchi bianchi, verdi, rossi e ocra ripresi uno a uno, finestrone a pera con la grata, portale di pietra con colonne, busti e nicchia, statue sul timpano, scalinata a ventaglio, fianchi coi contrafforti, tetto di coppi e campanile con la guglia (29,5 m); prima era una sagoma. 93.500 triangoli, 25 mila da lontano. Stimati il retro e il fianco sinistro; statue generiche; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/tricase_san_domenico` |
+| Tricase | Chiesa Madre della Natività e Porta Terra | `tricase_nativita` | in gioco | nuova, 24/12/2026, misurata su due foto con la macchina ricostruita, sulle ortofoto e sulla Carta Tecnica: facciata con le ali curve, capitelli di foglie, ovali e finestrone a pera, portale a quattro colonne con la statua, volute coi vasi, fianco coi nicchioni e i contrafforti, campanile coi medaglioni, tamburo, coro e sacrestia; l'arco di Porta Terra tocca Palazzo Gallone e ci si passa sotto anche in auto. Prima era una sagoma. 88.126 triangoli, 24.960 da lontano. Stimati il lato nord, il retro e il fronte dell'arco verso piazza Pisanelli; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/tricase_nativita` |
 | Melpignano | Chiesa di San Giorgio, Torre dell'Orologio, Cappella dell'Assunta | `melpignano_san_giorgio` | in gioco | nuova, 24/12/2026, un modello solo per i tre edifici attaccati, misurato su cinque foto risolte insieme, sulle ortofoto e sulla Carta Tecnica: portale con San Giorgio a cavallo e il drago, finestre a pera, attico curvo con nicchia e statue, torre del 1901 con l'orologio e il castello di ferro delle campane, cappella col portale barocco e le finestre traforate, sagrato coi gradini e i lampioni; prima erano sagome. 84.476 triangoli, 24.400 da lontano. Stimati il campanile dietro il coro, il coro e la sacrestia; statue generiche; lapide senza nomi; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/melpignano_san_giorgio` |
 | Soleto | Chiesa Madre di Maria Santissima Assunta | `soleto_assunta` | in gioco | nuova, 24/12/2026, attaccata alla Guglia, misurata su sette foto agganciate alla torre, sulle ortofoto e sulla Carta Tecnica: facciata a due ordini con fregio a triglifi, finestra a pera e portone a cassettoni, muro lasciato a denti, fianco nord col portale laterale, contrafforti e finestroni, transetto con la fascia di cocci, campanile con tre campane, sacrestia, coro e abside a cinque lati; prima era una sagoma. 25.592 triangoli, 11.552 da lontano. Stimato tutto il lato sud (nessuna foto); porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/soleto_assunta` |
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
@@ -284,7 +285,6 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Otranto | Torre dell'Orologio |
 | Corigliano d'Otranto | Torre dell'Orologio |
 | Melpignano | Palazzo Marchesale |
-| Tricase | Chiesa Madre della Natività |
 | Santa Caterina (con Santa Maria al Bagno) | Torre Santa Caterina |
 
 ### Luoghi delle missioni fatti solo con forme semplici

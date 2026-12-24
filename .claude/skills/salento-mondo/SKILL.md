@@ -241,6 +241,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 python3 Tools/stacca_case.py nardo_piazza                          # solo Nardò (a Lecce: lecce_duomo; a Otranto: otranto_cattedrale), poi: case divise dietro la piazza
 python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
+python3 Tools/correggi_vie.py <id paese>                            # poi, se il paese è in sorgenti/vie.json: vie storte sotto gli archi
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 
