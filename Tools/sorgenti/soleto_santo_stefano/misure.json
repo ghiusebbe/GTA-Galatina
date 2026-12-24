@@ -1,0 +1,260 @@
+{
+ "_note": "Metri delle foto: [x, z] sul piano della facciata; x dall'asse della porta (a destra di chi guarda), z = 0 circa 20 cm sopra la strada. Per i metri veri si moltiplica per 'scala', presa dalla facciata sulla pianta (6,34 m).",
+ "scala": 0.92,
+ "spigoli": [
+  -3.35,
+  3.51
+ ],
+ "_misure": "d* = porta, ros* = rosone, l1-l4 / r1-r4 = mensole di sinistra e destra (t sopra, b sotto), m1 m2 = mensole alte, s = spalle, c b = cornice della torretta, p = imposte, g = spioventi, apex = punta, cor* = spigolo destro",
+ "misure": {
+  "apex": [
+   0.2,
+   11.52
+  ],
+  "arT": [
+   0.24,
+   5.08
+  ],
+  "bL": [
+   -1.24,
+   8.3
+  ],
+  "bR": [
+   1.51,
+   8.4
+  ],
+  "cL": [
+   -1.39,
+   8.09
+  ],
+  "cR": [
+   1.64,
+   8.15
+  ],
+  "cor": [
+   3.54,
+   -0.46
+  ],
+  "corL": [
+   -2.8,
+   -0.19
+  ],
+  "corM": [
+   3.58,
+   3.24
+  ],
+  "corT": [
+   3.43,
+   5.7
+  ],
+  "dBL": [
+   -0.59,
+   -0.19
+  ],
+  "dBR": [
+   0.56,
+   -0.18
+  ],
+  "dTL": [
+   -0.64,
+   2.75
+  ],
+  "dTR": [
+   0.64,
+   2.76
+  ],
+  "eL": [
+   -3.23,
+   5.94
+  ],
+  "eR": [
+   3.48,
+   5.84
+  ],
+  "gL": [
+   -1.18,
+   10.22
+  ],
+  "gR": [
+   1.5,
+   10.25
+  ],
+  "l1b": [
+   -1.01,
+   4.92
+  ],
+  "l1t": [
+   -1.03,
+   5.25
+  ],
+  "l2b": [
+   -1.54,
+   4.57
+  ],
+  "l2t": [
+   -1.56,
+   4.94
+  ],
+  "l3b": [
+   -2.08,
+   4.23
+  ],
+  "l3t": [
+   -2.08,
+   4.59
+  ],
+  "l4b": [
+   -2.6,
+   3.94
+  ],
+  "l4t": [
+   -2.6,
+   4.24
+  ],
+  "lunT": [
+   0.03,
+   4.53
+  ],
+  "m1b": [
+   -0.43,
+   6.58
+  ],
+  "m1t": [
+   -0.44,
+   6.89
+  ],
+  "m2b": [
+   0.69,
+   6.59
+  ],
+  "m2t": [
+   0.69,
+   6.97
+  ],
+  "pL": [
+   -1.23,
+   9.65
+  ],
+  "pR": [
+   1.59,
+   9.64
+  ],
+  "r1b": [
+   1.17,
+   4.91
+  ],
+  "r1t": [
+   1.17,
+   5.24
+  ],
+  "r2b": [
+   1.69,
+   4.59
+  ],
+  "r2t": [
+   1.69,
+   4.94
+  ],
+  "r3b": [
+   2.22,
+   4.24
+  ],
+  "r3t": [
+   2.23,
+   4.59
+  ],
+  "r4b": [
+   2.78,
+   3.9
+  ],
+  "r4t": [
+   2.8,
+   4.27
+  ],
+  "ros": [
+   0.12,
+   5.82
+  ],
+  "rosB": [
+   0.16,
+   5.26
+  ],
+  "rosL": [
+   -0.52,
+   5.77
+  ],
+  "rosR": [
+   0.72,
+   5.82
+  ],
+  "rosT": [
+   0.09,
+   6.45
+  ],
+  "sL": [
+   -1.45,
+   7.12
+  ],
+  "sR": [
+   1.61,
+   7.08
+  ]
+ },
+ "camere": {
+  "commons_da_sinistra": [
+   -3.3871,
+   4.563,
+   1.6041,
+   0.6765,
+   0.3516,
+   -0.037,
+   1.2211
+  ],
+  "bisanzio_facciata": [
+   4.7335,
+   5.7896,
+   1.664,
+   -0.596,
+   0.2311,
+   -0.0117,
+   0.8688
+  ],
+  "negro_da_destra": [
+   9.363,
+   5.1138,
+   1.7533,
+   -0.9896,
+   0.2338,
+   0.0344,
+   1.2299
+  ],
+  "negro_dal_basso": [
+   0.551,
+   3.9323,
+   2.8956,
+   -0.1208,
+   0.5706,
+   -0.0017,
+   1.0221
+  ],
+  "negro_rosone": [
+   2.1348,
+   5.7491,
+   2.3189,
+   -0.3515,
+   0.5577,
+   0.0363,
+   2.9652
+  ],
+  "negro_archetti": [
+   2.2262,
+   4.3335,
+   2.2131,
+   0.0005,
+   0.4816,
+   -0.0301,
+   1.3466
+  ]
+ },
+ "_camere": "x, y verso chi guarda, z, imbardata, beccheggio, rollio, focale/larghezza. La settima foto (di fronte) è stata raddrizzata sul piano della facciata."
+}
