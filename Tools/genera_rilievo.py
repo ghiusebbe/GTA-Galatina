@@ -546,6 +546,8 @@ def main():
                 r = max(float(poi.get("clearRadius") or 0), 35.0) + 15.0
             else:
                 r = max(float(poi.get("clearRadius") or 0), 20.0) + 12.0
+            if poi.get("terrenoVero") and poi.get("town") in MISURATI:      # e qui il modello segue il pendio: niente spianata
+                continue
             if poi.get("town") in MISURATI:              # qui il terreno è quello vero: il minimo, che il resto lo spiana il gioco
                 r = float(poi.get("clearRadius") or 0) if poi.get("modello", poi["id"]) in modelli else r - 12.0      # (Rilievo.Spiana)
                 r = max(12.0, min(r, 40.0))

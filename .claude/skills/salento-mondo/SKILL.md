@@ -23,7 +23,8 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 - **Case della mappa dentro un modello** (un loggiato murato, una vetrata coperta): il gioco toglie una casa solo se il suo centro
   cade nella `clearArea`, quindi un isolato grande resta intero. Allarga la `clearArea` fino al retro dei volumi del modello (30 cm
   meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea (anche i pezzi a L). Accorciare
-  solo le sagome non basta: nel vuoto il gioco rimette case generate.
+  solo le sagome non basta: nel vuoto il gioco rimette case generate. Se il punto del luogo cade in un cortile (castello di Castro) il gioco non toglie
+  niente: la `clearArea` ci vuole sempre, con la pianta intera del modello. Dopo `stacca_case.py` rilancia `altezze_ctr.py` e `terrapieni.py` del paese.
 - `clearRadius`: raggio (m) in cui il gioco non mette case generate. Va > 0 se il luogo non ha una sagoma OSM sotto
   e lì ci sarebbero edifici procedurali.
 - Se un luogo ha un modello (`Landmarks/<id>.prefab`), il gioco toglie la sagoma OSM **che contiene il punto del luogo**:
@@ -110,6 +111,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Un modello in mezzo a quote misurate** vuole un `basamento` suo in `terrapieni.json`, prima dello strato della città e mezzo metro dentro i suoi muri
   (Cattedrale e San Pietro a Otranto): se no `Rilievo.Spiana` porta alla quota del luogo tutto il terreno fino a 36 m dal modello, e in
   `rilievo.bytes` non si vede. Il modello non deve avere una piazza piatta sua, e i muri scendono fino alla via più bassa.
+  Con `"misurato": true`, `attorno` (metri, a Castro 90) usa anche le misure fino a quella distanza dai muri degli strati: serve se il terreno lì fuori peggiora.
+  Un modello piccolo su un pendio (Torre Capanne) vuole invece `"terrenoVero": true`: né il gioco né `genera_rilievo.py` gli spianano il cerchio attorno,
+  e la sua base deve seguire la pendenza.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei

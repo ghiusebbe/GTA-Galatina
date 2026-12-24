@@ -105,6 +105,22 @@ def dividi_a_elle(b, pezzo, zona):
     return [pezzo]
 
 
+def separa(p):
+    """Due pezzi uniti solo da un lato percorso avanti e indietro (gli isolati del DBT tagliati al bordo del foglio): un poligono per pezzo."""
+    n = len(p)
+    for i in range(n):
+        for j in range(i + 2, n):
+            a, b, c, d = p[i], p[(i + 1) % n], p[j], p[(j + 1) % n]
+            l = math.dist(a, b) or 1
+            ux, uy = (b[0] - a[0]) / l, (b[1] - a[1]) / l
+            if any(abs((q[0] - a[0]) * uy - (q[1] - a[1]) * ux) > 0.06 for q in (c, d)):
+                continue
+            s, r = ((q[0] - a[0]) * ux + (q[1] - a[1]) * uy for q in (d, c))
+            if min(l, r) - max(0, s) > 1.0:              # stessa linea, verso opposto, più di un metro in comune
+                return [x for q in (p[i + 1:j + 1], p[j + 1:] + p[:i + 1]) if len(q) > 2 for x in separa(q)]
+    return [p]
+
+
 def main(ids):
     if not ids:
         sys.exit(__doc__)
@@ -123,8 +139,13 @@ def main(ids):
         x0, y0 = ((luogo["lon"] - d["centerLon"]) * cos0, (luogo["lat"] - d["centerLat"]) * 110574) if luogo.get("lat") else (0, 0)
         x0, y0 = x0 + o.get("x", 0), y0 + o.get("y", 0)
         zona = antiorario([(x0 + float(x), y0 + float(y)) for x, y in (v.split(",") for v in luogo["clearArea"].split(";"))])
-        case, divise = [], 0
-        for b in d["buildings"]:
+        case, divise, tutte = [], 0, []
+        for b in d["buildings"]:                         # "tutta sotto il modello" ma col centro fuori: la sagoma tocca sé stessa
+            p = antiorario(list(zip(b["points"][::2], b["points"][1::2])))
+            rotta = b["kind"] not in SPECIALI and not nel_gioco(b, zona) and not meno(p, zona, 0.15) and area(p + [p[0]]) > MINIMO
+            parti = separa(p) if rotta else [p]
+            tutte += [casa(b, q) for q in parti] if len(parti) > 1 else [b]
+        for b in tutte:
             p = antiorario(list(zip(b["points"][::2], b["points"][1::2])))
             resto = [p] if b["kind"] in SPECIALI else meno(p, zona, 0.15)
             tolto = area(p + [p[0]]) - sum(area(q + [q[0]]) for q in resto)
@@ -140,8 +161,8 @@ def main(ids):
             divise += 1
             print(f"{i}: {b['name'] or 'casa'} alta {b['height']} m, {area(p + [p[0]]):.0f} m² -> {len(fuori)} dietro, "
                   f"{len(dentro_)} sotto il modello ({tolto:.0f} m²)")
-        d["buildings"] = case
-        if divise:
+        if divise or len(tutte) != len(d["buildings"]):
+            d["buildings"] = case
             open(f, "w", encoding="utf-8", newline="").write(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + testo[len(testo.rstrip()):])
         print(f"{i}: {divise} case divise")
 
