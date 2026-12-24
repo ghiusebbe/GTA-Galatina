@@ -1,0 +1,70 @@
+{
+ "_note": "x lungo la facciata (positivo a destra di chi guarda, verso nord), z dalla strada, d verso piazza del Popolo; 0 = filo delle lesene. Le tre macchine sono risolte insieme con la geometria della torre (scarto medio 1,2-1,5 pixel). La scala viene dalla larghezza della facciata in OpenStreetMap (3,10 m) ed e' confermata dalla Carta Tecnica: gronda 13,0 m dalla strada, 12,9 misurati. Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -0.2
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "alta": {
+   "file": "it.jpg",
+   "lato": [
+    1240,
+    500
+   ],
+   "camera": [
+    0.85675,
+    -0.32585,
+    -0.4881,
+    -0.03626,
+    -7.70373,
+    1.65815,
+    16.1712,
+    0.15064,
+    1e-05
+   ]
+  },
+  "vicina": {
+   "file": "mc_002.jpg",
+   "lato": [
+    1200,
+    630
+   ],
+   "camera": [
+    0.86213,
+    -0.23088,
+    -0.83148,
+    0.00241,
+    -19.14777,
+    1.5813,
+    14.60243,
+    0.00028,
+    1e-05
+   ]
+  },
+  "piazza": {
+   "file": "mc_001.jpg",
+   "lato": [
+    1200,
+    630
+   ],
+   "camera": [
+    0.74091,
+    -0.20024,
+    -1.05136,
+    -0.01473,
+    -25.69531,
+    1.5767,
+    14.9445,
+    -0.00044,
+    -2e-05
+   ]
+  }
+ }
+}

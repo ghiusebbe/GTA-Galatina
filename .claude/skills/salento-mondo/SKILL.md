@@ -129,6 +129,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   Dopo, guarda il verde: la roccia della foto finisce spesso sulla passeggiata e il lastricato fra gli scogli. Si corregge in `natura_zone.json`
   col filo come confine, poi `natura_paesi.py <paese> --solo-zone` **prima** di `terrapieni.py <paese>`.
   Un luogo con modello lì in mezzo vuole `"terrenoVero": true` in `world.json`: se no il gioco spiana il terreno attorno al modello e si porta giù i piani sopra.
+- **Lungomare senza muro, coi soli scogli** (Torre Colimena): niente `filo`, basta `"rivaVera": 6` nella voce del paese. La griglia da 25 m porta la terra a zero
+  anche a 30-40 m dall'acqua, e una strada che corre lì vicino scende con lei: così i nodi a più di 6 m dalla costa di `scoglio` restano alla quota misurata
+  (spiagge, banchine e 25 m attorno no); la roccia più alta la fa `Riva.cs`. Prima di scegliere fra `filo` e `rivaVera` guarda i muri del DBT (strato 15) e la foto aerea.
 - **Paese alto a picco sul mare** (Castro): la mappa accorciata gli porta il mare addosso e lo abbassa. Si mette in `LARGHI`
   (`Tools/proiezione.py`): la costa si piega attorno alla forma vera del paese, lobi compresi, quindi i lobi devono coprire tutta la terra
   fra paese e mare. Poi `RIPIDI` in `genera_rilievo.py` (pendenza vera, non addolcita) e `"declivio"` nei luoghi accanto (quanto l'approdo
@@ -253,6 +256,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 python3 Tools/stacca_case.py nardo_piazza                          # solo Nardò (a Lecce: lecce_duomo; a Otranto: otranto_cattedrale), poi: case divise dietro la piazza
 python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
+python3 Tools/correggi_vie.py <id paese>                            # poi, se il paese è in sorgenti/vie.json: vie storte sotto gli archi
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 

@@ -1,0 +1,15 @@
+{
+  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. Lo applica Tools/correggi_vie.py.",
+  "tricase": [
+    {"da": [495.1, 123.3], "a": [496.0, 125.3], "perche": "Porta Terra: l'arco sta accanto alla chiesa, la strada di OSM passava nel pilone verso Palazzo Gallone"},
+    {"da": [498.8, 118.4], "a": [500.8, 118.3], "perche": "Porta Terra, uscita su piazza Pisanelli"},
+    {"da": [492.0, 127.7], "a": [490.2, 128.2], "perche": "davanti alla Chiesa Madre: la strada di OSM sfiora i gradini del sagrato"},
+    {"da": [496.5, 147.0], "a": [495.5, 147.3], "perche": "come sopra"},
+    {"senzaVernice": [497.7, 120.0, 8], "perche": "sotto l'arco si passa uno alla volta, sulle chianche: niente corsie e frecce dipinte"}
+  ],
+  "lecce": [
+    {"da": [607.8, -616.0], "a": [607.2, -617.2], "perche": "Torre del Parco: il viale passa sotto due archi, la carreggiata a sud sfiorava il pilastro in mezzo"},
+    {"da": [627.3, -625.1], "a": [626.8, -626.3], "perche": "come sopra, dall'altra parte della terrazza"},
+    {"cartelli": [612.1, -618.0], "a": [597.3, -612.2], "perche": "le frecce per Otranto, Gallipoli, centro e ospedale stavano sotto l'arco: vanno prima"}
+  ]
+}

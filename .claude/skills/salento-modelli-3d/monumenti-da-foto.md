@@ -167,7 +167,7 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 4. **Sculture**: `scultura.figure()` e `posa()`. Conta quante sono e in che posa stanno sulla foto. Se ne serve una nuova usa `scolpisci()`: pezzi fusi e lisciati, non coni e palline accostati. Voxel intorno a un centesimo dell'altezza della figura: più grosso, il viso si scioglie.
 5. **Materiali**: 4-6 tinte di pietra vicine, non una sola (muro, membrature, sculture, zoccolo, cima annerita, ombra sotto le cornici). Guarda le foto con luce normale, non al tramonto. Fregi con `girali()`, fusti con `righe()`.
 6. **Lati che non si vedono nelle foto**: semplici e coerenti, segnati come stimati.
-7. `kit.build()`, poi sempre `scultura.togli_nascoste(ob)`. Se ci sono interni in cui si entra passa `tieni=<funzione(centro)>`: il cielo non lo vedono, e sparirebbero. Le porte percorribili si provano sull'FBX: almeno 0,40 m liberi attorno al percorso.
+7. `kit.build()`, poi sempre `scultura.togli_nascoste(ob)`. Se ci sono interni in cui si entra passa `tieni=<funzione(centro)>`: il cielo non lo vedono, e sparirebbero. Lo stesso per la parete di un fossato (`lecce_torre_parco`). Le porte percorribili si provano sull'FBX: almeno 0,40 m liberi attorno al percorso.
 
 ## 4. Controllo della prospettiva (obbligatorio, a ogni giro)
 
@@ -175,7 +175,7 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 blender -b Modelli/<id>.blend --python Tools/anteprima_modello.py -- --foto Tools/sorgenti/<id>/misure.json <cartella foto> <uscita.png> [foto...]
 ```
 
-Circa 15 secondi a foto. Guarda **tutte** le foto, soprattutto quella di lato: da davanti un tetto che sporge troppo non si nota.
+Circa 15 secondi a foto. Se la macchina ricostruita cade mezzo passo dentro un muro, `"taglia": metri` in quella foto salta quello che ha davanti al naso. Guarda **tutte** le foto, soprattutto quella di lato: da davanti un tetto che sporge troppo non si nota.
 Poi un primo piano delle sculture a 5-8 m e una vista d'insieme con fianco e retro.
 
 Errori già fatti, da cercare apposta:
