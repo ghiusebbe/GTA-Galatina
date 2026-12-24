@@ -37,7 +37,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
   - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema in [COMANDI.md](COMANDI.md)), compila e il gioco parte.
   - Provato dall'utente il 14/12/2026 con un pad tipo PS4: i comandi funzionano tutti. Prima la visuale girava da sola, perché assi e pulsanti PlayStation sono in un altro ordine: ora il tipo di pad si riconosce dal nome. Un pad Xbox vero resta da provare.
-  - Scritto il 14/12/2026, da provare: i pannelli (sala slot, bar e briscola, armi, officina a piedi, bacheca, diario) si usano col pad (`Missions/PadMenu.cs`): pulsante giallo, croce o levetta per spostarsi, A/croce per premere, B/cerchio per uscire.
+  - Scritto il 14/12/2026, da provare: i pannelli (sala slot, bar e briscola, armi, officina a piedi, bacheca, diario) si usano col pad (oggi `Missions/Menu.cs`): pulsante giallo, croce o levetta per spostarsi, A/croce per premere, B/cerchio per uscire.
   - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 
@@ -130,7 +130,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Diario e negozi con mouse, tastiera e pad: la scelta si muove bene, gli elenchi lunghi scorrono, Esc chiude senza aprire altro.
     - [ ] Officina: il pannello di lato non copre l'auto e la telecamera resta centrata.
     - [ ] Mappa grande: i nomi di tufo si leggono sul fondo chiaro e muoverla resta fluido.
-    - [ ] Il terminale delle scommesse (`SalaBet`) ha ancora il suo aspetto: decidere se rifarlo uguale agli altri menu.
+  - 24/12/2026, chiesto: "SalentoBet deve avere una HUD dedicata che sia simile a un terminale vero di una sala scommesse". Fatto dal cloud, **da provare in Unity**: la macchina in 3D (`Tools/terminale_salentobet.py`), lo schermo in `SalaBet.Terminale.cs`, la diretta e i riquadri in sala in `SalaBet.Diretta.cs`; la logica resta in `SalaBet.cs`. Fuori da Unity il codice vero è stato disegnato e provato (giocate, riscossioni, tasti; oltre 3.500 schermate a caso in 10 formati senza sovrapposizioni).
+    - [ ] Terminale con mouse, tastiera e pad: le quote si raggiungono bene, i numeri scrivono l'importo.
+    - [ ] Il biglietto esce dalla fessura della stampante e il cambio di giornata col terminale aperto non dà scatti.
+    - [ ] Diretta: tabellone e fasce restano dentro il televisore, anche su schermi larghi.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.

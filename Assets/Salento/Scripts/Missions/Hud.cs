@@ -163,8 +163,9 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ testo
 
-        public enum Mano { Forte, Corsivo, Penna }
-        static readonly GUIStyle[] s_stili = new GUIStyle[3];
+        public enum Mano { Forte, Corsivo, Penna, Piana, Stampante }
+        static readonly string[] s_caratteri = { "BarlowSemiCondensed-Bold", "BarlowSemiCondensed-MediumItalic", "OleoScript-Bold", "BarlowSemiCondensed-Medium", "CartaTermica" };
+        static readonly GUIStyle[] s_stili = new GUIStyle[5];
         static readonly GUIContent s_testo = new GUIContent();
         static readonly Dictionary<string, string> s_nudi = new Dictionary<string, string>();
         static readonly Vector2[] s_attorno =
@@ -180,7 +181,7 @@ namespace Salento.Missions
                 s_stili[(int)mano] = st = new GUIStyle
                 {
                     richText = true, clipping = TextClipping.Overflow,
-                    font = Resources.Load<Font>("Salento/Hud/" + (mano == Mano.Forte ? "BarlowSemiCondensed-Bold" : mano == Mano.Corsivo ? "BarlowSemiCondensed-MediumItalic" : "OleoScript-Bold")),
+                    font = Resources.Load<Font>("Salento/Hud/" + s_caratteri[(int)mano]),
                 };
             st.fontSize = Mathf.Max(8, Mathf.RoundToInt(corpo));
             st.wordWrap = aCapo;
@@ -486,11 +487,14 @@ namespace Salento.Missions
         }
 
         /// <summary>"€12.450", "-€300": i punti ogni tre cifre, qualunque sia la lingua del computer.</summary>
-        public static string Euro(int soldi)
+        public static string Euro(int soldi) => (soldi < 0 ? "-€" : "€") + Migliaia(Mathf.Abs(soldi));
+
+        /// <summary>"12.450": un numero coi punti ogni tre cifre.</summary>
+        public static string Migliaia(int n)
         {
-            string s = Mathf.Abs(soldi).ToString();
+            string s = n.ToString();
             for (int i = s.Length - 3; i > 0; i -= 3) s = s.Insert(i, ".");
-            return (soldi < 0 ? "-€" : "€") + s;
+            return s;
         }
 
         /// <summary>Quanto si è guadagnato o perso: "+€50", "-€300".</summary>

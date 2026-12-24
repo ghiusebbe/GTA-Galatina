@@ -53,6 +53,9 @@ namespace Salento.Missions
         public static Vector3? Cassa => s_sala != null && s_sala.m_stato == Stato.Dentro ? s_sala.m_stanza.TransformPoint(new Vector3(2.55f, 1.4f, -3.5f)) : (Vector3?)null;
         public static Vector3? Ingresso => s_sala != null && s_sala.m_spot != null ? s_sala.m_spot.worldPos + Vector3.up * 1.6f : (Vector3?)null;
 
+        /// <summary>Il paese della sala: l'id, come in world.json.</summary>
+        public static string Paese => s_sala != null && s_sala.m_spot != null ? s_sala.m_spot.town : null;
+
         /// <summary>L'immagine del televisore della partita (per la diretta a tutto schermo di SalaBet).</summary>
         public static Texture TvCalcio => s_sala != null && s_sala.m_tvCalcio != null ? s_sala.m_tvCalcio.Immagine : null;
         /// <summary>Vero se il filmato in onda sul televisore della partita va visto specchiato (vedi RegiaCalcio).</summary>
