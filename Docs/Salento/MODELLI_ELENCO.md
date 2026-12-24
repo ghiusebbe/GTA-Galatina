@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 129 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 1 luogo famoso scelto in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 130 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -128,6 +128,7 @@ Stato dei modelli fatti:
 | Melpignano | Chiesa di San Giorgio, Torre dell'Orologio, Cappella dell'Assunta | `melpignano_san_giorgio` | in gioco | nuova, 24/12/2026, un modello solo per i tre edifici attaccati, misurato su cinque foto risolte insieme, sulle ortofoto e sulla Carta Tecnica: portale con San Giorgio a cavallo e il drago, finestre a pera, attico curvo con nicchia e statue, torre del 1901 con l'orologio e il castello di ferro delle campane, cappella col portale barocco e le finestre traforate, sagrato coi gradini e i lampioni; prima erano sagome. 84.476 triangoli, 24.400 da lontano. Stimati il campanile dietro il coro, il coro e la sacrestia; statue generiche; lapide senza nomi; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/melpignano_san_giorgio` |
 | Melpignano | Palazzo Marchesale Castriota | `melpignano_palazzo_marchesale` | in gioco | nuovo, 24/12/2026, misurato su cinque foto con la fotocamera ricostruita, sulle ortofoto e sulla Carta Tecnica: facciata di 50 metri con le finestre a timpano, portale con le colonne e il balcone, cornicione con l'iscrizione, ala vecchia con la guardiola, muro e torre tonda; dietro arcone, logge e cortile con la balaustra. Si passa dal portone al giardino; stanze chiuse. 121.075 triangoli, 25.000 da lontano. Stimati la quota del cortile, il retro a ovest, la torre e gli estremi dell'iscrizione; non ancora visto in gioco; fonti in `Tools/sorgenti/melpignano_palazzo_marchesale` |
 | Soleto | Chiesa Madre di Maria Santissima Assunta | `soleto_assunta` | in gioco | nuova, 24/12/2026, attaccata alla Guglia, misurata su sette foto agganciate alla torre, sulle ortofoto e sulla Carta Tecnica: facciata a due ordini con fregio a triglifi, finestra a pera e portone a cassettoni, muro lasciato a denti, fianco nord col portale laterale, contrafforti e finestroni, transetto con la fascia di cocci, campanile con tre campane, sacrestia, coro e abside a cinque lati; prima era una sagoma. 25.592 triangoli, 11.552 da lontano. Stimato tutto il lato sud (nessuna foto); porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/soleto_assunta` |
+| Soleto | Chiesa di Santo Stefano | `soleto_santo_stefano` | in gioco | nuova, 24/12/2026, misurata su sette foto e sull'ortofoto: facciata trecentesca rosa con gli archetti a scala, rosone a otto raggi con le palmette, portale di pietra tarlata, campanile a vela, muro col portone ad arco accanto; 23.700 triangoli (12.000 da lontano). Fianchi e retro stimati. Non ancora vista in gioco |
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
 | Tutti (tranne Galatina e Lecce) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 14 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Lecce | Stazione di Lecce | `stazione_lecce` | scritto, da provare in gioco | dicembre 2026; fabbricato, atrio attraversabile e pensiline, 16.700 triangoli. Senza Blender: lo script `Tools/modelli/stazione_lecce.py` scrive un modello della libreria (`Props/stazione_lecce.json`); stimati atrio, testate delle ali e pensilina di ferro (vedi `Tools/sorgenti/lecce_stazione/LEGGIMI.md`) |
@@ -287,12 +288,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 
 ### Scelti in più il 23/12/2026
 
-Monumenti e luoghi famosi che mancavano da questa lista, nell'ordine consigliato. Il numero di foto è quello della categoria di
-Wikimedia Commons: le foto non sono ancora state guardate una a una. Prima di modellare si controlla il punto sulla foto aerea.
-
-| Paese | Luogo | Foto | Note |
-|---|---|---|---|
-| Soleto | Chiesetta di Santo Stefano | [12](https://commons.wikimedia.org/wiki/Category:Santo_Stefano_%28Soleto%29) | piccola, in centro; famosa per gli affreschi, che non si copiano dalle foto |
+Finiti il 24/12/2026: sono tutti nella tabella dei luoghi, l'ultimo è Santo Stefano a Soleto.
 
 Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Abbazia di Cerrate, Chiesa dei Diavoli a Tricase.
 Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
