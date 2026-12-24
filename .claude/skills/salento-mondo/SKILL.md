@@ -220,7 +220,9 @@ Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto
 8. **Faro**: `"faro": { "luce": {x, y, z}, "periodo": s, "lampi": n, "acceso": s }` accende la luce di notte (`World/LuceFaro.cs`).
    `luce` è il centro della lanterna nelle coordinate del modello (x e y di Blender sono x e z, l'altezza è y; si legge dal `.fbx`).
    Il ritmo è quello vero, dagli elenchi dei fari: "Fl(3) 15s" = periodo 15, lampi 3; "Iso 4s" = periodo 4, acceso 2 (luce fissa, senza fasci).
-9. Lancia il validatore (sotto).
+9. **Laghetto**: `"lago": { "giro": "x,z;x,z;...", "quota": m }` stende l'acqua e ci fa nuotare (`World/Laghi.cs`). `giro` è la riva in metri dal punto
+   del luogo (come `scavo`), `quota` è relativa al terreno in quel punto. Fondo e rive li porta il modello (esempio: `otranto_bauxite`).
+10. Lancia il validatore (sotto).
 
 ## Controllo con la foto aerea (obbligatorio per i luoghi con modello)
 
