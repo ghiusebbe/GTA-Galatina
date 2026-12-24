@@ -29,6 +29,8 @@ Date e notizie: `tuglie.com/centenario_piazza.asp` (la piazza e la scalinata), `
 - Altezze di navate laterali, cappella a destra e stanze sul retro: prese dalla Carta Tecnica (dalla piazza non si vedono).
 - Terreno: la piazza è a 78,4 m (`spianata` in `world.json`) e tutto il paese, stazione compresa, passa per le quote dei bordi delle vie nel
   Database Topografico della Regione (`Tools/dbt_cache/tuglie_quote.json`, le scarica `Tools/quote_vie.py`).
+- Davanti alla facciata il terreno non è piano: scende fino a 48 cm sotto la base verso la torre. Per questo `VASCHE` e `DISSUASORI` nello script hanno un terzo
+  numero (quanto scendere) e i muri continuano di `FONDO` sotto terra: se cambiano le quote della piazza, vanno rimisurati.
 - Livelli (`"tuglie"` in `Tools/sorgenti/terrapieni.json`): piazza 78,4 m; in fondo un muro a picco e sopra la strada alta, a 84,1 in cima alla
   scalinata (+5,7). Da lì la strada scende piano: 83,3-83,6 all'angolo della canonica, 81,6 dietro il coro, 80,8 a levante della chiesa.
   Nella prima versione era tutto un pendio liscio, ed era sbagliato: lo ha visto l'utente. Nella seconda la strada alta era piana a 84,1 e a levante
