@@ -112,6 +112,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **Noha**: la Torre dell'orologio del 1861, rossa e azzurra, con l'aquila di pietra che tiene il quadrante e le due campane in cima; e le Casiceddhre, tre palazzetti in miniatura di pietra leccese che spuntano dal muro sopra il portale di Via Castello.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - Sulla litoranea a sud di San Foca c'è la **Grotta della Poesia**: ci si tuffa nella vasca dalla roccia, si risale dalla scaletta scavata e si esce in mare a nuoto sotto la volta. Accanto, il pozzo della Poesia Piccola e la Madonna; di fronte, sull'isolotto che si raggiunge a nuoto, la Torre di Roca Vecchia mezza crollata.
+- Più a sud, davanti alla scogliera di Torre dell'Orso, spuntano dal mare i faraglioni delle **Due Sorelle**, col terzo scoglio mezzo crollato: ci si nuota attorno.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
@@ -146,11 +147,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Locali
 
 - ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
-- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); le insegne a bandiera sporgono dal muro.
+- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); a Galatina quattro sono in rilievo, di legno, marmo, neon e plastica (Pasticceria Scalone, Cose Costose, Pizza Follia, Tuttocento); le insegne a bandiera sporgono dal muro.
 
 ### Vita in strada
 
-- **Minimappa** del Salento: vie ed edifici veri, obiettivi e missioni, e in viola la strada da fare fino all'obiettivo o al segnaposto che metti sulla mappa grande. Nei paesi è nitida, a 0,75 m per pixel.
+- **Radar** con la mappa del Salento: vie ed edifici veri, obiettivi e missioni, e in viola la strada da fare fino all'obiettivo o al segnaposto che metti sulla mappa grande. Nei paesi è nitida, a 0,75 m per pixel.
 - **Mappa grande** a tutto schermo col tasto Tab, disegnata dal gioco coi dati veri: si ingrandisce verso il puntatore con la rotellina (o Q/E) e si trascina col mouse. Più ti avvicini più cose compaiono, da tutto il Salento a 160 m: campi, vie coi nomi, case, giardini, barche ai moli, botteghe. Vedi [il centro di Galatina](mappa_centro.png).
 - Sulla mappa ci sono icone per missioni, attività, tamburelli, stazioni e monumenti, con un elenco cliccabile che ti porta alla più vicina.
 - **Traffico** con auto guidate dall'IA sulle strade vere e **pedoni** che passeggiano sui marciapiedi dei paesi.
@@ -202,7 +203,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
 - Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.
-- Le telefonate cominciano con lo squillo e, se sei fermo a piedi, Uccio si porta il telefono all'orecchio (con il telefonino in mano, anche i passanti che telefonano); nei sottotitoli chi parla al telefono ha il nome azzurro col simbolo ☎ (♫ se parla alla radio).
+- Le telefonate cominciano con lo squillo e, se sei fermo a piedi, Uccio si porta il telefono all'orecchio (con il telefonino in mano, anche i passanti che telefonano); nei sottotitoli chi parla al telefono o alla radio ha il nome azzurro, con scritto "al telefono" o "alla radio".
 - Le battute secche durano poco, così gli scambi veloci restano veloci.
 
 ## Giocare
@@ -212,8 +213,14 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - All'avvio il logo del gioco compare sopra uno di tre dipinti, a caso: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (`Resources/Salento/Hud/caricamento_1..3.jpg`).
 - Quasi ogni paese (e Porto Selvaggio) ha un logo suo, da Lecce a Torre Colimena, Salice Salentino e Tuglie: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
 - I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo).
-- In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi e stelle di ricercato.
-- Poi obiettivi con distanza e direzione, sottotitoli, tachimetro con lo stato del mezzo, tasti a schermo secondo la situazione (a piedi, in auto, in barca, a nuoto), diario (**J**).
+- Il gioco ha un carattere suo, [Salento Tufo](hud/carattere.jpg): le lettere del logo, scolpite nella pietra. Ci sono scritti ora, soldi, paesi e titoli delle missioni.
+- In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi color tufo e stelle di ricercato. Quando incassi o paghi il numero gira e sotto esce quanto; la vita persa resta chiara un attimo, sotto un quarto la barra lampeggia.
+- In basso a sinistra il radar è il tamburello del logo: gira con la visuale, la N scorre lungo il bordo, missioni e obiettivo restano lì vicino quando sono lontani. Le icone non si coprono: se due finiscono nello stesso punto si vede la più importante.
+- Al volante, in basso a destra, il tachimetro a lancetta con la spia dell'officina (gialla quando l'auto è malconcia, rossa e lampeggiante quando sta per cedere); in barca segna i nodi, sul jet ci sono quota e velocità.
+- In alto al centro l'obiettivo, con la freccia che punta lì, la distanza e il tempo che resta; in basso i sottotitoli.
+- I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. Il diario è su **J**.
+- Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti restano solo ora, vita e soldi, se c'è spazio.
+- Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
 
 ### Combattimento
 
@@ -305,6 +312,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   | Chia Riu (428) | Utilitaria coreana del 2011 a cinque porte: griglia stretta fra i fari a goccia, tre prese d'aria sotto, fiancata che sale verso dietro, spoiler sul lunotto, sportelli davanti che si aprono | Cinque foto dello stesso esemplare e scheda tecnica: le linee cadono su quelle vere, lunghezza entro l'1% |
   | Fiet Seicentu (408) | Utilitaria del 1998 a tre porte: muso tondo coi fari e le frecce arancio agli angoli, paraurti in tinta con la fascia nera, fanali bassi con tre gemme, antenna sul tetto, sportelli che si aprono | Disegno a quattro viste e scheda tecnica: 93-98% |
   | Fiet Moltiplica (412) | Monovolume del 1998 a sei posti, tre davanti e tre dietro: gradino sotto il parabrezza con i due fari piccoli, muso basso coi fari tondi, vetri laterali in una fascia nera, specchi a orecchia, fanali a goccia, sportelli davanti che si aprono | Disegno a quattro viste e scheda tecnica: 96-99% |
+  | Fiet Moltiplica Nova (429) | La stessa monovolume a sei posti rifatta nel 2004, col muso normale: cofano dritto fino alla griglia nera dei tergicristalli, mascherina scura coi listelli argento, fari grandi a mandorla con la striscia arancio, prese d'aria coi listelli in tinta, fanali quasi quadrati col riquadro chiaro, sensori di parcheggio, sportelli davanti che si aprono | Disegno quotato a quattro viste, scheda tecnica e foto: 95% di fianco, 96% davanti, 93% dietro, 99% da sopra |
   | Fiet Scudetto (482) | Furgone lamierato del 2007: muso corto con la mascherina larga e i fari a goccia, paraurti e fasce di plastica nera, cassone chiuso coi pannelli stampati, porta scorrevole a destra, due porte dietro fra i fanali alti, cabina a tre posti con la paratia | Disegno quotato a tre viste, scheda tecnica e foto: 95% di fianco e dietro, 91% davanti |
   | OMM Gattino (499) | Camioncino degli anni '50 col muso tondo: griglia alta cromata, parabrezza in due pezzi coi tergicristalli appesi, cabina sopra il motore, due finestrini dietro, cassone a sponde, ruote dietro gemellate, sportelli che si aprono controvento | Cinque foto dello stesso esemplare e dépliant quotato: errore medio 1-3 pixel |
   | Lamborghina Trattore R1 (531) | Trattore scoperto del 1961, arancio e azzurro: cofano col muso a griglia, motore a vista, marmitta in piedi, sedile a conchiglia sulla molla, ruote dietro alte 1,19 m coi tasselli, parafanghi, barra di traino | Otto foto dello stesso esemplare: errore medio 1-2 pixel |
@@ -324,7 +332,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Veicoli e pubblicità
 
-- I veicoli hanno nomi di marche storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo, Mercedez...), mostrati quando sali, e lo stemma della marca sulla mascherina (fatto con l'IA).
+- I veicoli hanno nomi di marche storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo, Mercedez...), mostrati quando sali, e lo stemma della marca sulla mascherina, o sul serbatoio per le due Ducatti.
 - Targhe italiane con le misure vere, diverse per epoca (nere con la provincia arancione, bianche, moderne con le bande blu), da moto, da cinquantino, dei Carabinieri, della Polizia e dei Vigili del Fuoco, con un numero a caso per ogni auto.
 - Le auto parcheggiate sono soprattutto utilitarie e pick-up da campagna.
 - Lungo le strade ci sono cartelloni illustrati con marchi salentini storpiati (Caffè Quinta, Birra Ruffo, Radio Norma, Ferrovie del Sud Estremo, La Notte della Tarantola...).

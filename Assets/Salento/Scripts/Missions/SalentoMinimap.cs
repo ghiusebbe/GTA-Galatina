@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Minimappa del Salento (in basso a sinistra, nord in alto): immagini già pronte (Tools/genera_minimappa.py) con sopra le
-    /// icone di missioni, attività, nemici. La mappa grande (tasto Tab) è in SalentoMinimap.Grande.cs: lì il giocatore mette
+    /// Il radar (in basso a sinistra): un tamburello con dentro la mappa, che gira con la visuale; la N scorre lungo il bordo. Le
+    /// immagini sono già pronte (Tools/genera_minimappa.py), sopra ci vanno le icone di missioni, attività, nemici. La mappa grande (tasto Tab) è in SalentoMinimap.Grande.cs: lì il giocatore mette
     /// il suo segnaposto, e la strada viola (LineaPercorso) porta fin lì. A mappa aperta i comandi si fermano (PlayerController.UiOpen).
     /// </summary>
     public partial class SalentoMinimap : MonoBehaviour
@@ -16,9 +16,8 @@ namespace Salento.Missions
         public static SalentoMinimap Instance { get; private set; }
 
         public KeyCode bigMapKey = KeyCode.Tab;
-        public float size = 240f;
-        public float viewOnFoot = 260f;     // metri mostrati a piedi
-        public float viewInVehicle = 650f;  // ... e in macchina
+        public float viewOnFoot = 250f;     // metri mostrati a piedi, da un bordo all'altro
+        public float viewInVehicle = 560f;  // ... e in macchina
         public bool IsBigMapOpen => m_bigMap;
         /// <summary>Il segnaposto messo dal giocatore sulla mappa grande (in piano). Non si salva con la partita.</summary>
         public Vector3? Segnaposto { get; private set; }
@@ -28,7 +27,9 @@ namespace Salento.Missions
 
         Info m_info;
         Texture2D[,] m_tiles;
-        Texture2D m_white, m_arrow, m_spillo;
+        Texture2D m_white, m_arrow, m_spillo, m_tamburello;
+        Material m_radar;
+        static readonly int s_cerchio = Shader.PropertyToID("_Cerchio"), s_mappa = Shader.PropertyToID("_Mappa"), s_giro = Shader.PropertyToID("_Giro");
         bool m_incarico;
         bool m_bigMap;
         float m_view;
@@ -37,7 +38,7 @@ namespace Salento.Missions
         readonly LineaPercorso m_percorso = new LineaPercorso();
 
         void Awake() => Instance = this;
-        void OnDestroy() { if (Instance == this) Instance = null; m_percorso.Butta(); m_carta?.ButtaTutto(); }
+        void OnDestroy() { if (Instance == this) Instance = null; m_percorso.Butta(); m_carta?.ButtaTutto(); if (m_radar != null) Destroy(m_radar); }
 
         void Start()
         {
@@ -49,7 +50,9 @@ namespace Salento.Missions
                 for (int c = 0; c < m_info.tiles; c++)
                     m_tiles[r, c] = Resources.Load<Texture2D>($"Salento/Minimappa/r{r}c{c}");
             m_white = Texture2D.whiteTexture;
-            m_arrow = MakeArrow();
+            m_arrow = Hud.Immagine("freccia");
+            m_tamburello = Hud.Immagine("tamburello");
+            m_radar = new Material(Resources.Load<Shader>("Salento/Radar"));
             m_spillo = MakeSpillo();
             CaricaIcone();
             m_view = viewOnFoot;
@@ -125,60 +128,145 @@ namespace Salento.Missions
 
             if (Event.current.type == EventType.Repaint) Raccogli();
             if (m_bigMap && m_carta != null) DisegnaGrande(ped);
-            else if (!PlayerController.UiOpen)
-            {
-                var rect = new Rect(16, Screen.height - size - 40, size, size);
-                DrawMap(rect, center, m_view, ped);
-                var atmo = SalentoAtmosphere.Instance;
-                if (atmo != null)
-                {
-                    string wLabel = atmo.CurrentWeather == SalentoAtmosphere.Weather.TemporaleEstivo ? "Temporale"
-                                  : atmo.CurrentWeather.ToString();
-                    GUI.Label(new Rect(rect.x, rect.y - 24, rect.width, 20), wLabel, Small());
-                }
-            }
+            else if (!PlayerController.UiOpen && Hud.Adesso) Radar(center, ped);
         }
 
-        void DrawMap(Rect rect, Vector3 center, float view, Ped ped)
+        /// <summary>Da metri sulla mappa, contati dal centro del radar, a pixel dello schermo: davanti alla visuale è in alto.</summary>
+        static Vector2 Gira(float est, float nord, float cos, float sin, float pxPerM) => new Vector2(est * cos - nord * sin, -est * sin - nord * cos) * pxPerM;
+
+        void Radar(Vector3 qui, Ped ped)
         {
-            if (Event.current.type != EventType.Repaint) return;
-            GUI.color = new Color(0, 0, 0, 0.82f);
-            GUI.DrawTexture(new Rect(rect.x - 3, rect.y - 3, rect.width + 6, rect.height + 6), m_white);
-            GUI.color = Color.white;
+            float u = Hud.U, lato = 336f * u, r = lato * 0.5f * 0.735f;        // 0.735: dove comincia il legno in tamburello.png
+            var c = new Vector2(196f * u, Screen.height - 196f * u);
+            float pxPerM = 2f * r / m_view;
+            var cam = Camera.main;
+            float giro = cam != null ? cam.transform.eulerAngles.y : 0f, cos = Mathf.Cos(giro * Mathf.Deg2Rad), sin = Mathf.Sin(giro * Mathf.Deg2Rad);
 
-            GUI.BeginGroup(rect);
-            float pxPerM = rect.width / view;
-            Riquadri(rect, center, pxPerM);
-            m_percorso.Disegna(rect, center, pxPerM);
-
-            for (int i = 0; i < m_segni.Count; i++)
-            {
-                var s = m_segni[i];
-                float lato = s.icona < 0 ? 11f : s.gruppo <= Gruppo.Pattuglie ? 21f : s.gruppo == Gruppo.Tamburelli || s.gruppo == Gruppo.Barche || s.gruppo == Gruppo.Jet ? 16f : 19f;
-                Vector2 p = ToMap(new Vector3(s.p.x, 0f, s.p.y), center, pxPerM, rect);
-                if (s.bordo)
+            Hud.Arrotondato(Attorno(c, 2f * r), new Color(0.16f, 0.13f, 0.1f), r);          // dove la mappa non arriva
+            m_radar.SetVector(s_cerchio, new Vector4(r, 2f * r + 2f, 0f, 0f));
+            m_radar.SetVector(s_giro, new Vector4(cos, sin, 0f, 0f));
+            float lr = m_info.size / m_info.tiles;
+            for (int i = 0; i < m_info.tiles; i++)
+                for (int k = 0; k < m_info.tiles; k++)
+                    Lembo(m_tiles[i, k], m_info.minX + k * lr, m_info.minZ + m_info.size - (i + 1) * lr, lr, qui, c, r, pxPerM);
+            if (m_info.paesi != null)
+                foreach (var pa in m_info.paesi)
                 {
-                    p.x = Mathf.Clamp(p.x, lato / 2f + 1f, rect.width - lato / 2f - 1f);
-                    p.y = Mathf.Clamp(p.y, lato / 2f + 1f, rect.height - lato / 2f - 1f);
+                    float fuori = Fuori(pa.minX, pa.minZ, pa.size, qui);
+                    if (fuori > m_view * 0.5f) { if (fuori > m_view * 1.5f) Scarica(pa); continue; }
+                    CaricaPaese(pa);
+                    Lembo(pa.tex, pa.minX, pa.minZ, pa.size, qui, c, r, pxPerM);
                 }
-                else if (p.x < -lato || p.y < -lato || p.x > rect.width + lato || p.y > rect.height + lato) continue;
-                Bollo(Attorno(p, lato), s, 1f);
-            }
+            // la linea si dipinge pensando a uno schermo da 1080 righe: su uno più grande si allarga con tutto il resto
+            var linea = m_percorso.Dipinta(qui, m_view, pxPerM / u, out var da, out float grande);
+            if (linea != null) Lembo(linea, da.x, da.y, grande, qui, c, r, pxPerM);
 
+            if (m_tamburello != null) GUI.DrawTexture(Attorno(c, lato), m_tamburello);
+            Hud.Occupa(Hud.Posto.Radar, Attorno(c, lato));
+
+            // Le icone stanno tutte dentro la pelle, senza arrivare ai sonagli e ai fiocchi (orlo), e non si coprono: prima la N, il segnaposto e
+            // il giocatore, poi dalla più importante (le ultime di Raccogli). Quelle da non perdere restano sul bordo e scorrono di lato
+            // se il posto è preso; le altre svaniscono arrivando al bordo, o si saltano.
+            m_sulRadar.Clear();
+            float io = 22f * u, orlo = r * 0.85f;
+            var nord = new Vector2(-sin, -cos) * (orlo - 13f * u);
+            m_sulRadar.Add(new Vector3(nord.x, nord.y, 13f * u));
+            nord += c;
+            Hud.Arrotondato(Attorno(nord, 26f * u), Hud.Panna, 13f * u);
+            Hud.Arrotondato(Attorno(nord, 22f * u), new Color32(14, 9, 6, 255), 11f * u);
+            Hud.Scritta("N", nord.x, nord.y + 6.5f * u, 13f * u, Hud.Panna, 0.5f);
             if (Segnaposto.HasValue)
             {
-                Rect s = Spillo(ToMap(Segnaposto.Value, center, pxPerM, rect), 18f);
-                s.x = Mathf.Clamp(s.x, 0f, rect.width - s.width);      // se è lontano, resta sul bordo dalla sua parte
-                s.y = Mathf.Clamp(s.y, 0f, rect.height - s.height);
-                GUI.DrawTexture(s, m_spillo);
+                const float raggio = 20f, sopra = 19.5f;       // il cerchio attorno allo spillo, e quanto sta sopra la punta
+                Vector2 p = Dentro(Gira(Segnaposto.Value.x - qui.x, Segnaposto.Value.z - qui.z, cos, sin, pxPerM) - new Vector2(0f, sopra * u), io + raggio * u, orlo - raggio * u);
+                if (Trova(ref p, raggio * u, 9)) GUI.DrawTexture(Spillo(c + p + new Vector2(0f, sopra * u), 28f * u), m_spillo);
             }
-            if (ped != null) Freccia(ToMap(ped.transform.position, center, pxPerM, rect), ped.transform.eulerAngles.y, 1f);
-            GUI.EndGroup();
-
-            GUI.Label(new Rect(rect.x + rect.width / 2f - 8, rect.y + 2, 20, 20), "<b>N</b>", Small());
+            for (int i = m_segni.Count - 1; i >= 0; i--)
+            {
+                var s = m_segni[i];
+                float larga = (s.icona < 0 ? 15f : s.bordo ? 31f : s.gruppo == Gruppo.Tamburelli || s.gruppo == Gruppo.Barche || s.gruppo == Gruppo.Jet ? 21f : 26f) * u, raggio = larga * 0.58f;
+                Vector2 p = Gira(s.p.x - qui.x, s.p.y - qui.z, cos, sin, pxPerM);
+                float alfa = s.bordo ? 1f : Mathf.InverseLerp(orlo - raggio, orlo - raggio - 14f * u, p.magnitude);
+                if (alfa <= 0f) continue;
+                p = Dentro(p, io + raggio, orlo - raggio);
+                if (Trova(ref p, raggio, s.bordo ? 9 : 1)) Bottone(c + p, larga, s, alfa);
+            }
+            if (ped != null) Freccia(c, ped.transform.eulerAngles.y - giro, 1.82f * u);
         }
 
-        /// <summary>Le immagini della mappa: quella intera (~4.8 m per pixel) e sopra il dettaglio dei paesi (0.75 m per pixel).</summary>
+        readonly List<Vector3> m_sulRadar = new List<Vector3>(32);      // quello che c'è già: centro e raggio
+
+        /// <summary>Un punto del radar tenuto fra due cerchi: fuori dalla freccia del giocatore e dentro il bordo.</summary>
+        static Vector2 Dentro(Vector2 p, float minimo, float massimo)
+        {
+            float d = p.magnitude;
+            if (d < 0.01f) return new Vector2(0f, -minimo);
+            return p * (Mathf.Clamp(d, minimo, massimo) / d);
+        }
+
+        /// <summary>Cerca posto a un'icona: dov'è, o girando un poco attorno al centro, da una parte e dall'altra. Falso se è tutto preso.</summary>
+        bool Trova(ref Vector2 p, float raggio, int prove)
+        {
+            float passo = raggio * 0.6f / Mathf.Max(1f, p.magnitude);
+            for (int i = 0; i < prove; i++)
+            {
+                float a = (i % 2 == 0 ? -1f : 1f) * ((i + 1) / 2) * passo, cos = Mathf.Cos(a), sin = Mathf.Sin(a);
+                var q = new Vector2(p.x * cos - p.y * sin, p.x * sin + p.y * cos);
+                bool libero = true;
+                for (int k = 0; k < m_sulRadar.Count && libero; k++)
+                    libero = Vector2.Distance(q, new Vector2(m_sulRadar[k].x, m_sulRadar[k].y)) >= raggio + m_sulRadar[k].z + 1f;
+                if (!libero) continue;
+                p = q;
+                m_sulRadar.Add(new Vector3(p.x, p.y, raggio));
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Quanti metri mancano dal punto al quadrato della mappa (0 = è dentro).</summary>
+        static float Fuori(float x0, float z0, float lato, Vector3 p) =>
+            new Vector2(Mathf.Max(x0 - p.x, 0f, p.x - x0 - lato), Mathf.Max(z0 - p.z, 0f, p.z - z0 - lato)).magnitude;
+
+        /// <summary>Un'immagine quadrata della mappa (angolo a sud-ovest e lato in metri) dentro il cerchio del radar: Radar.shader.</summary>
+        void Lembo(Texture2D tex, float x0, float z0, float lato, Vector3 qui, Vector2 c, float r, float pxPerM)
+        {
+            if (tex == null || Fuori(x0, z0, lato, qui) > r / pxPerM) return;
+            m_radar.SetVector(s_mappa, new Vector4((qui.x - x0) / lato, (qui.z - z0) / lato, 1f / (pxPerM * lato), 1f / tex.width));
+            Graphics.DrawTexture(Attorno(c, 2f * r + 2f), tex, m_radar);
+        }
+
+        /// <summary>Un'icona del radar: tondo colorato col giro bianco e il bordo scuro, sempre dritta.</summary>
+        void Bottone(Vector2 p, float lato, in Segno s, float alfa)
+        {
+            if (m_icone == null) return;
+            GUI.color = new Color(0.047f, 0.031f, 0.024f, alfa);
+            Casella(Attorno(p, lato * 1.16f), 0);
+            GUI.color = new Color(1f, 1f, 1f, alfa);
+            Casella(Attorno(p, lato * 1.04f), 0);
+            Color c = s.colore; c.a = alfa;
+            GUI.color = c;
+            Casella(Attorno(p, lato * 0.92f), 0);
+            GUI.color = new Color(1f, 1f, 1f, alfa);
+            if (s.icona >= 0) Casella(Attorno(p, lato * 0.7f), s.icona);
+            GUI.color = Color.white;
+        }
+
+        static void CaricaPaese(Paese pa)
+        {
+            if (pa.caricato) return;
+            pa.tex = Resources.Load<Texture2D>("Salento/Minimappa/paese_" + pa.id);
+            pa.caricato = true;
+        }
+
+        /// <summary>RAM: la mappa di un paese ormai lontano si scarica (prima restavano tutte quelle già viste).</summary>
+        static void Scarica(Paese pa)
+        {
+            if (pa.tex == null) return;
+            Resources.UnloadAsset(pa.tex);
+            pa.tex = null; pa.caricato = false;
+        }
+
+        /// <summary>Le immagini della mappa grande mentre si prepara: quella intera (~4.8 m per pixel) e sopra il dettaglio dei paesi (0.75 m per pixel).</summary>
         void Riquadri(Rect rect, Vector3 center, float pxPerM)
         {
             float tileSize = m_info.size / m_info.tiles;
@@ -204,16 +292,11 @@ namespace Salento.Missions
                                       pa.size * pxPerM, pa.size * pxPerM);
                     if (tr.xMax < 0 || tr.yMax < 0 || tr.x > rect.width || tr.y > rect.height)
                     {
-                        // RAM: la mappa di un paese ormai lontano si scarica (prima restavano tutte quelle già viste)
-                        if (pa.tex != null && (tr.xMax < -rect.width || tr.yMax < -rect.height || tr.x > 2f * rect.width || tr.y > 2f * rect.height))
-                        {
-                            Resources.UnloadAsset(pa.tex);
-                            pa.tex = null; pa.caricato = false;
-                        }
+                        if (tr.xMax < -rect.width || tr.yMax < -rect.height || tr.x > 2f * rect.width || tr.y > 2f * rect.height) Scarica(pa);
                         continue;
                     }
                     if (tr.width < 40f) continue;   // da lontano basta la mappa intera
-                    if (!pa.caricato) { pa.tex = Resources.Load<Texture2D>("Salento/Minimappa/paese_" + pa.id); pa.caricato = true; }
+                    CaricaPaese(pa);
                     if (pa.tex != null) GUI.DrawTexture(tr, pa.tex);
                 }
         }
@@ -262,9 +345,6 @@ namespace Salento.Missions
             new Vector2(-1f, -1f), new Vector2(1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f),
         };
 
-        static Vector2 ToMap(Vector3 w, Vector3 center, float pxPerM, Rect rect) =>
-            new Vector2((w.x - center.x) * pxPerM + rect.width / 2f, (center.z - w.z) * pxPerM + rect.height / 2f);
-
         /// <summary>Lo spillo del segnaposto: la punta sta sul punto.</summary>
         static Rect Spillo(Vector2 p, float w)
         {
@@ -309,32 +389,6 @@ namespace Salento.Missions
                 }
             t.Apply();
             return t;
-        }
-
-        static Texture2D MakeArrow()
-        {
-            const int w = 18, h = 22;
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            var clear = new Color(0, 0, 0, 0);
-            for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++)
-            {
-                float fy = (float)y / (h - 1);
-                float half = (1f - fy) * (w / 2f);
-                float dx = Mathf.Abs(x + 0.5f - w / 2f);
-                bool inside = dx <= half && y > 2;
-                bool border = inside && (dx > half - 2f || y < 5);
-                t.SetPixel(x, y, inside ? (border ? Color.black : Color.white) : clear);
-            }
-            t.Apply();
-            return t;
-        }
-
-        static GUIStyle s_small;
-        static GUIStyle Small()
-        {
-            if (s_small == null) { s_small = new GUIStyle(GUI.skin.label) { richText = true, fontSize = 13 }; s_small.normal.textColor = Color.white; }
-            return s_small;
         }
     }
 }

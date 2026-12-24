@@ -93,7 +93,6 @@ namespace Salento.Missions
         readonly Dictionary<int, AudioClip[]> m_brani = new Dictionary<int, AudioClip[]>();
         AudioClip m_lastClip;
 
-        GUIStyle m_stationStyle, m_tickerStyle;
         readonly List<string> m_newsPool = new List<string>(14);
 
         void Update()
@@ -284,37 +283,20 @@ namespace Salento.Missions
             return PickNoRepeat(m_newsPool);
         }
 
-        void InitStyles()
-        {
-            if (m_stationStyle != null) return;
-            m_stationStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.LowerLeft, richText = true };
-            m_stationStyle.normal.textColor = new Color(1f, 0.85f, 0.35f);
-            m_tickerStyle = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Italic, alignment = TextAnchor.UpperLeft, wordWrap = true, richText = true };
-            m_tickerStyle.normal.textColor = new Color(0.92f, 0.96f, 1f);
-        }
-
         void OnGUI()
         {
             if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;
-            if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
-            InitStyles();
+            if (PlayerController.UiOpen || PlayerController.CutsceneActive || MissionHUD.IsShowingDialogue || !Hud.Adesso) return;
 
-            // Posizionato in basso a sinistra sopra la minimappa e sopra l'orologio: ZERO sovrapposizioni HUD!
-            float baseY = Screen.height - 388f;
-            if (Time.time < m_bannerUntil)
-                Shadow(new Rect(16, baseY, 420, 26), $"♫  {s_stations[m_station]}", m_stationStyle);
-
-            if (!string.IsNullOrEmpty(m_currentLine) && Time.time < m_lineUntil)
-                Shadow(new Rect(16, baseY + 28, 440, 54), m_currentLine, m_tickerStyle);
-        }
-
-        static void Shadow(Rect r, string text, GUIStyle style)
-        {
-            var c = style.normal.textColor;
-            style.normal.textColor = new Color(0, 0, 0, 0.8f);
-            GUI.Label(new Rect(r.x + 1.5f, r.y + 1.5f, r.width, r.height), text, style);
-            style.normal.textColor = c;
-            GUI.Label(r, text, style);
+            // sopra il radar: la stazione, e sotto quello che si sente (cresce verso l'alto)
+            float u = Hud.U, x = 60f * u, larga = Mathf.Min(560f * u, Screen.width * 0.5f - 430f * u);
+            bool frase = !string.IsNullOrEmpty(m_currentLine) && Time.time < m_lineUntil, nome = Time.time < m_bannerUntil;
+            if (!frase && !nome) return;
+            float hFrase = frase ? Hud.AltoParagrafo(m_currentLine, larga, 23f * u) : 0f, alto = hFrase + (nome ? 50f * u : 0f);
+            var r = new Rect(x, Screen.height - 392f * u - alto, larga, alto);
+            if (!Hud.Posa(Hud.Posto.Radio, ref r, -1, Screen.height * 0.2f)) return;
+            if (frase) Hud.Colonna(m_currentLine, x, r.yMax, larga, 23f * u, Hud.Panna);
+            if (nome) Hud.Riga(s_stations[m_station], x, r.y + 34f * u, 34f * u, Hud.Tufo, 0f, Hud.Mano.Penna);
         }
     }
 }

@@ -399,6 +399,7 @@ namespace Salento.Missions
         void DisegnaGrande(Ped ped)
         {
             GUI.depth = -20;        // sopra all'HUD
+            Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, 0f, Screen.width, Screen.height));
             Tocchi(Event.current);
             if (Event.current.type != EventType.Repaint) return;
             if (s_scritta == null)
@@ -498,7 +499,7 @@ namespace Salento.Missions
         {
             var m0 = GUI.matrix;
             GUIUtility.RotateAroundPivot(giro, p);
-            GUI.DrawTexture(new Rect(p.x - 9f * scala, p.y - 11f * scala, 18f * scala, 22f * scala), m_arrow);
+            GUI.DrawTexture(new Rect(p.x - 9.35f * scala, p.y - 11f * scala, 18.7f * scala, 22f * scala), m_arrow);
             GUI.matrix = m0;
         }
 

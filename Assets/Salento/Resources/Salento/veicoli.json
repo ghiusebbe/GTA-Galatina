@@ -73,6 +73,7 @@
     { "model": 406, "marca": "Fiet",        "modello": "Punta",            "ispirato_a": "Fiat Punto",               "peso": 9,  "classe": "utilitaria", "maxSpeed": 40.3 },
     { "model": 408, "marca": "Fiet",        "modello": "Seicentu",         "ispirato_a": "Fiat Seicento a tre porte (1998)", "peso": 9,  "classe": "utilitaria", "maxSpeed": 41.7 },
     { "model": 412, "marca": "Fiet",        "modello": "Moltiplica",       "ispirato_a": "Fiat Multipla prima serie (1998)", "peso": 5,  "classe": "berlina",    "maxSpeed": 46.7 },
+    { "model": 429, "marca": "Fiet",        "modello": "Moltiplica Nova",  "ispirato_a": "Fiat Multipla seconda serie (2004)", "peso": 5, "classe": "berlina", "maxSpeed": 47.5 },
     { "model": 407, "marca": "Fiet",        "modello": "Pandora 4x4",      "ispirato_a": "Fiat Panda 4x4",           "peso": 4,  "classe": "utilitaria", "maxSpeed": 33.3 },
     { "model": 419, "marca": "Fiet",        "modello": "Tizio",            "ispirato_a": "Fiat Tipo",                "peso": 6,  "classe": "berlina", "maxSpeed": 40.3, "targa": "bianca" },
     { "model": 424, "marca": "Fiet",        "modello": "Regatta delle Vacanze", "ispirato_a": "Fiat Regata Weekend carica di valigie", "peso": 2, "classe": "berlina", "maxSpeed": 37.5, "targa": "bianca" },

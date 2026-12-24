@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// Stemma della marca sul muso e scritta del modello sul portellone, fatti con l'IA (Tools/grafiche_ia/marche).
+    /// Stemma della marca sul muso (sulle moto sui fianchi del serbatoio) e scritta del modello sul portellone.
+    /// I disegni sono in Tools/grafiche_ia/marche: fatti con l'IA o da Tools/stemmi.py.
     /// Immagini: Resources/Salento/Marche/&lt;marca&gt;.png e Marche/scritte/&lt;modello&gt;.png (nomi in minuscolo, spazi → _).
     /// Dove attaccarli lo dice Resources/Salento/stemmi_veicoli.json, misurato sui modelli da Tools/posa_stemmi.py:
     /// misure nel sistema delle ruote (f avanti, u su, l verso Ruota1, pitch in gradi), più il pezzo su cui stanno,
@@ -14,7 +15,8 @@ namespace Salento.Core
     public static class Stemmi
     {
         [System.Serializable] class Punto { public float f, u, l, pitch, lato; public string su; }   // lato: misura dello stemma, se non va bene quella solita
-        [System.Serializable] class Voce { public int model; public Punto ant, post; }
+        [System.Serializable] class Fianco { public float f, u, l, nf, nu, nl, lato; public string su; }   // moto: l verso destra, normale intera (nf, nu, nl)
+        [System.Serializable] class Voce { public int model; public Punto ant, post; public List<Fianco> lati; }
         [System.Serializable] class Elenco { public List<Voce> veicoli; }
 
         static Dictionary<int, Voce> s_dati;
@@ -31,7 +33,20 @@ namespace Salento.Core
             if (!Ruote(car, visual, w, out Vector3 c, out Vector3 fwd)) return;
             Vector3 lat = w[1] - w[0]; lat -= fwd * Vector3.Dot(lat, fwd); lat.y = 0f; lat.Normalize();
 
-            // stemma davanti (non sulle moto: lì va sul serbatoio, da fare)
+            // moto: lo stemma sui due fianchi del serbatoio (solo i modelli misurati, voce "lati")
+            if (kind == "moto" && v.lati != null && v.lati.Count > 0)
+            {
+                var tex = Resources.Load<Texture2D>("Salento/Marche/" + Nome(e.marca));
+                if (tex != null)
+                {
+                    Vector3 destra = Vector3.Cross(Vector3.up, fwd);   // le due ruote stanno in fila: lat qui non esiste
+                    float asp = Mathf.Sqrt(tex.width / Mathf.Max(1f, tex.height));
+                    foreach (var p in v.lati)
+                        Quadro(car, visual, p.su, c + fwd * p.f + Vector3.up * p.u + destra * p.l,
+                               (fwd * p.nf + Vector3.up * p.nu + destra * p.nl).normalized, p.lato * asp, tex, "Stemma");
+                }
+            }
+            // stemma davanti
             if (kind != "moto" && Valido(v.ant))
             {
                 var tex = Resources.Load<Texture2D>("Salento/Marche/" + Nome(e.marca));
@@ -88,8 +103,13 @@ namespace Salento.Core
         {
             float a = p.pitch * Mathf.Deg2Rad;
             Vector3 n = fuori * Mathf.Cos(a) + Vector3.up * Mathf.Sin(a);              // normale della superficie
-            Vector3 pos = c + fwd * p.f + Vector3.up * p.u + lat * p.l + n * 0.004f;   // appena staccato, niente sfarfallio
+            Quadro(car, visual, p.su, c + fwd * p.f + Vector3.up * p.u + lat * p.l, n, larg, tex, nome);
+        }
 
+        /// <summary>Il disegno su un quadrato appoggiato alla carrozzeria nel punto pos, girato verso n (tutti e due nello spazio dell'auto).</summary>
+        static void Quadro(Transform car, Transform visual, string su, Vector3 pos, Vector3 n, float larg, Texture2D tex, string nome)
+        {
+            pos += n * 0.004f;                                                         // appena staccato, niente sfarfallio
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad);                    // il Quad si vede dal lato -Z
             q.name = nome;
             var col = q.GetComponent<Collider>();
@@ -97,7 +117,7 @@ namespace Salento.Core
             q.transform.SetPositionAndRotation(car.TransformPoint(pos),
                 car.rotation * Quaternion.LookRotation(-n, Vector3.ProjectOnPlane(Vector3.up, n)));
             q.transform.localScale = new Vector3(larg, larg * tex.height / Mathf.Max(1f, tex.width), 1f);
-            q.transform.SetParent(Deep(visual, p.su) ?? visual, true);
+            q.transform.SetParent(Deep(visual, su) ?? visual, true);
 
             var r = q.GetComponent<MeshRenderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

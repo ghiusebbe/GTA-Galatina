@@ -279,13 +279,13 @@ Stemma di una marca di veicoli inventata, marca "Land Roger": Marca inglese di f
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
-### A28 · Stemma Volva (marca nuova)
+### A28 · Stemma Vulva (marca nuova)
 
-Misura: `--logo 256 → Resources/Salento/Marche/volva.png`
+Misura: `--logo 256 → Resources/Salento/Marche/vulva.png`
 
 ```
 Formato 1:1, quadrato.
-Stemma di una marca di veicoli inventata, marca "Volva": Marca svedese di station wagon. Scudo blu con un'alce argentata stilizzata e una sottile fascia gialla in basso con la scritta "VOLVA". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Stemma di una marca di veicoli inventata, marca "Vulva": Marca svedese di station wagon. Scudo blu con una testa di cervo argentata stilizzata e una fascia gialla in alto con la scritta "VULVA". Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
@@ -636,6 +636,16 @@ Misura: `--logo 512 → Resources/Salento/Marche/scritte/riu.png`
 ```
 Formato 21:9, orizzontale.
 Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Riu" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A64 · Scritta Fiet Moltiplica Nova
+
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/moltiplica_nova.png`
+
+```
+Formato 21:9, orizzontale.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Moltiplica Nova" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 

@@ -1,14 +1,28 @@
-# HUD: icone e carattere
+# HUD: icone e caratteri
 
-Icone e carattere presi da raccolte libere; il logo è fatto con l'IA (Nano Banana) dall'autore del gioco.
+La disegna `Scripts/Missions/Hud.cs`. Icone e caratteri di testo presi da raccolte libere; il logo è fatto con l'IA (Nano Banana) dall'autore del gioco.
 
 | File | Da dove | Licenza |
 |---|---|---|
-| `arma_336/346/350/352/357.png` | "10 pixel weapons" di pixelmannen, opengameart.org/content/10-pixel-weapons-0 | CC0 |
-| `arma_0.png` | "Gray Fist", openclipart.org/detail/318615 | CC0 |
+| `arma_0.png` | foto del modello [Hand Front Fist](https://sketchfab.com/3d-models/6327d45995ce45dc8b11905826998b41) di replik8, girato, tagliato al polso e colorato | CC BY 4.0 |
+| `arma_336.png` | foto del modello [Baseball bat](https://sketchfab.com/3d-models/2669cf86386747449611396c0409db47) di DVLT | CC BY 4.0 |
+| `arma_346.png` | foto del modello [Low-Poly Beretta 92fs](https://sketchfab.com/3d-models/low-poly-beretta-92fs-859943889553467eaa0203400117c595) di TastyTony | CC BY 4.0 |
+| `arma_350.png` | foto del modello [Sawed-Off Dirty / Double Barrel](https://sketchfab.com/3d-models/907aa49d5ae94bfc952d37f686f26ad1) di HenRi | CC BY 4.0 |
+| `arma_352.png` | foto del modello [Low-Poly Mini Uzi](https://sketchfab.com/3d-models/low-poly-mini-uzi-4b585cdf292d4f0798ce40f0d5ff2507) di TastyTony, senza calcio | CC BY 4.0 |
+| `arma_357.png` | foto del modello [Hunting Rifle](https://sketchfab.com/3d-models/5df7cc598b134b1cb19d41669df05c4b) di Charlie Tinley | CC BY 4.0 |
+| `SalentoTufo.ttf` | il carattere del gioco, disegnato da `Tools/genera_carattere.py` sulle proporzioni delle lettere del logo | del progetto |
+| `scritte.png`, `scritte.json` | le stesse lettere col rilievo del tufo (metà sopra il contorno, metà sotto la lettera in grigio da tingere) e le loro misure, da `Tools/genera_hud.py scritte` | del progetto |
+| `tamburello.png` | l'anello del tamburello del logo, ricomposto da `Tools/genera_hud.py tamburello`: cornice del radar | del progetto |
 | `logo_salento_stories.png` | fatto con Nano Banana (prompt H1 in `Docs/Salento/PROMPT_GRAFICHE.md`), ritagliato con `Tools/prepara_grafica.py --logo 1024 --forte`; schermata d'apertura sopra un dipinto di caricamento a caso, poi si apre sul gioco | del progetto |
 | `logo_salentobet.png` | logo della sala scommesse inventata, parodia dei loghi dei bookmaker, fatto con Nano Banana (prompt H25), sfondo verde tolto e ritagliato con ffmpeg (originale in `Tools/grafiche_ia/hud/`); in alto a destra nella diretta dei virtualini (`SalaBet`) | del progetto |
 | `caricamento_1/2/3.jpg` | schermate di caricamento dipinte, fatte con Nano Banana (prompt H22-H24), 1280x720: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (sulla mascherina lo stemma Fiet al posto di un marchio vero). Fondo della schermata d'apertura, una a caso; se ne possono aggiungere fino a `caricamento_9.jpg` | del progetto |
-| `PassionOne-Bold.ttf` | Passion One di Fontstage, da Google Fonts | SIL OFL 1.1 (`PassionOne-OFL.txt`) |
+| `quadrante.png`, `quadrante_nodi.png`, `lancetta.png` | tachimetro delle auto (km/h) e delle barche (nodi), da `Tools/genera_hud.py pezzi` | del progetto |
+| `spia.png` | la spia dell'officina sul tachimetro: l'icona `officina` della mappa (Maki/Temaki) | CC0 |
+| `freccia.png`, `velo.png` | il giocatore sul radar; la sfumatura scura dietro i titoli. Da `Tools/genera_hud.py pezzi` | del progetto |
+| `BarlowSemiCondensed-Bold.ttf`, `-MediumItalic.ttf` | Barlow Semi Condensed di Jeremy Tribby, da Google Fonts: sottotitoli, obiettivi, tasti | SIL OFL 1.1 (`Barlow-OFL.txt`) |
+| `OleoScript-Bold.ttf` | Oleo Script di Soytutype, da Google Fonts: nomi in dialetto, mezzi, stazioni radio | SIL OFL 1.1 (`OleoScript-OFL.txt`) |
+| `PassionOne-Bold.ttf` | Passion One di Fontstage, da Google Fonts: SalentoBet e livree dei veicoli | SIL OFL 1.1 (`PassionOne-OFL.txt`) |
 
-Le icone si rifanno con `blender -b --python Tools/icone_hud.py -- <sorgenti> <questa cartella>`: ritaglio, 128 px, bordo chiaro.
+Le icone delle armi si rifanno con `python3 Tools/genera_hud.py armi` dalle foto in `Tools/sorgenti/hud/armi`; le foto
+si fanno con `Tools/icone_armi.py` (Blender). Quadranti e lancetta si disegnano con
+`python3 Tools/genera_hud.py pezzi`; come viene il tutto: `Docs/Salento/hud/`.
