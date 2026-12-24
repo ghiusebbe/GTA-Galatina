@@ -115,6 +115,7 @@ Stato dei modelli fatti:
 | Santa Maria di Leuca | Villa La Meridiana, sul lungomare | `leuca_meridiana` | in gioco | nuova, 24/12/2026, misurata su cinque foto: righe crema e rosso, avancorpo tondo con la meridiana, terrazza su arcate, loggia a nord con la scala, belvedere a sei lati con la cupola a spicchi; 41.842 triangoli (11.525 da lontano); prefab scritto senza Unity, non ancora vista in gioco; il lato ovest è copiato da quello est |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
+| Lecce | Teatro Politeama Greco | `lecce_politeama` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme, sulle ortofoto e sulla Carta Tecnica: facciata bassa rosa con cinque portoni verdi a borchie, arcone con la lunetta dipinta e la maschera della commedia, pilastri a bugne sullo zoccolo verde scalpellato, quattro lanterne, bacheche con locandine inventate, gradini e due fioriere; dietro foyer a capanna, sala a ferro di cavallo e palcoscenico. 69.397 triangoli, 13.727 da lontano, collisioni 968. Stimati fianchi, retro e altezze di sala e palcoscenico; interno non fatto; non ancora visto in gioco (vedi `Tools/sorgenti/lecce_politeama/LEGGIMI.md`) |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026; il 24/12/2026 tolta la piazza piatta (ora la fa il terreno, in salita come nella realtà), campanile alla quota della sua strada |
 | Otranto | Basilica di San Pietro | `otranto_san_pietro` | in gioco | nuova, 23/12/2026, sulle misure di sei foto e delle ortofoto: chiesetta bizantina a croce greca di 9,6 m per lato, quattro bracci a capanna coi coppi, tamburo tondo, tre absidi col tetto a lastre, archi ciechi, conci e rappezzi al posto giusto, porta a griglia, campaniletto a vela; 18.171 triangoli (8.573 da lontano, collisioni 600); senza interno; stimati i tetti e la cima del tamburo (vedi `Tools/sorgenti/otranto_san_pietro/LEGGIMI.md`); non ancora vista in gioco |
 | Otranto | Torre dell'Orologio | `otranto_torre_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme (scarti di 1-2 pixel), OpenStreetMap, Carta Tecnica e ortofoto: torre del 1799 larga 3,1 m e alta 18, lesene lisce, porticina, stemma, finestra ad arco ribassato, quadrante verde coi numeri romani, vela con volute e due campane; a sinistra la casetta con la terrazza, la ringhiera coi vasi e gli sportelli della cabina elettrica; 12.483 triangoli (6.126 da lontano); fianco nord e retro stimati; non ancora vista in gioco |
@@ -295,9 +296,7 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 
 ### Edifici importanti ancora generici negli altri paesi
 
-| Paese | Edifici |
-|---|---|
-| Lecce | Teatro Politeama Greco |
+Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 ### Luoghi delle missioni fatti solo con forme semplici
 
