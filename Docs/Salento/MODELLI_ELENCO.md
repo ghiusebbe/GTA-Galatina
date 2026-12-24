@@ -104,7 +104,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Mare e campagna**
 - ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni
-- ❌ Porto Selvaggio: pineta (oggi alberi sparsi) · Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
+- 🔨 Porto Selvaggio: pineta
+- ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -149,6 +150,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Porto Selvaggio, pineta | `portoselvaggio` | `claude/magical-brown-vntone` | 24/12/2026 |
 
 ## Fatti
 
