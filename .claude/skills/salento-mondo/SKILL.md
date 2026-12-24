@@ -81,6 +81,12 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   a piedi o in auto: lo scalino stampato deve restare sotto i 15 cm. `muriVia`, `vieVia`, `vie` aggiustano muri e strade di OSM; `vernici` =
   colore vero delle case che si riconoscono; `posti` = parcheggi disegnati sulle chianche, senza asfalto. Un pendio liscio al posto di un
   muro si nota subito: **prima di dire che le quote sono giuste, guarda nelle foto se ci sono muri e scale**.
+- **Pendii senza vie né case** (Leuca): le quote di vie e case non dicono niente di quello che c'è in mezzo, e il terreno lì è inventato anche di 20 m. `python3
+  Tools/altezze_ctr.py --curve <paese>` scrive le curve di livello (`ctr_cache/<paese>_curve.json`) e `"curve": true` nella voce del paese le fa usare a
+  `genera_rilievo.py` e a `livelli()`; vicino alle vie misurate comanda la via. Servono anche da controprova: sono una misura diversa dal DBT.
+  `quoteSbagliate` = giri dentro cui le quote del DBT non si usano (al faro di Leuca dicono 15-45 m, è a 57); `quotePiu` = [x, y, quota] a mano;
+  `stratiAMano` = strati da aggiungere a quelli che scrive lo script di un modello. Un luogo in piano su un pendio: `"spianata": {"quota": m, "giro":
+  "x,y;x,y;..."}` (metri dal luogo) mette in piano solo i nodi lì dentro; dove la terra scende dietro il modello, i suoi muri vanno allungati sotto lo zero.
 - **Lungomare di una marina** (Santa Maria al Bagno): stesso file, voce con `lungomare`. Prima `python3 Tools/quote_vie.py <paese>` e
   `quote_vie.py --riva <paese>` (quote di vie e di scogli). `filo` = la linea del muro, con la **terra a sinistra** (di solito il `city_wall` di OSM);
   `dietro` = la chiusura nell'entroterra, ad almeno 70 m dal muro; `varchi` = imboccature delle rampe; `scale` = [x, y, larghezza] in mezzo a un lato

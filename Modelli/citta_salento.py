@@ -9213,12 +9213,16 @@ def leuca_basilica():
     PI, LE, K, IN, BU = "lbs_pietra", "lbs_lesena", "lbs_chiara", "lbs_intonaco", "lbs_buio"
     kit.frame[:] = [0, 0, -1, 0, 0, -1]                    # x locale = sinistra di chi guarda la facciata, d = verso il piazzale
     sol = _collisioni_inizio()
-    H1, H2, HA = 7.0, 13.5, 14.3
-    # 1. Volumi: fronte basso di pietra, corpo alto della facciata, chiesa e convento dietro a intonaco
+    H1, H2, HA, GIU = 7.0, 13.5, 14.3, -6.5
+    # 1. Volumi: fronte basso di pietra, corpo alto della facciata, chiesa e convento dietro a intonaco. Dietro la terra scende di
+    # qualche metro: i muri vanno sotto il pavimento (GIU) e poggiano su uno zoccolo di pietra che segue il filo della chiesa
     box(PI, -10.1, 10.1, 0.0, H1, -6.0, 0.0)
     box(PI, -7.0, 7.0, H1, H2, -14.0, 0.0)
     box(PI, -6.75, 6.75, H2, HA, -13.75, -0.25)            # attico
     box(IN, -13.0, 15.0, 0.0, 9.6, -37.0, -6.0)
+    box(PI, -13.12, 15.12, GIU, 0.25, -37.12, -5.9)
+    box(PI, -10.1, 15.12, GIU, 0.0, -5.9, -1.4)
+    box(PI, -10.1, 10.1, GIU, 0.0, -1.4, 0.0)
     box(IN, -9.5, -7.0, 9.6, 12.6, -13.5, -11.0)           # campaniletto a vela dietro
     box(IN, 10.1, 15.0, 0.0, 5.6, -6.0, -1.5)              # corpo basso a sinistra, verso il convento
     # 2. Gradini davanti alla facciata. Il muro ad archi verso il mare è un luogo a parte (leuca_porticato, Tools/modelli/leuca_monumenti.py)

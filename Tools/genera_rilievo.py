@@ -25,7 +25,8 @@ Poi:
   - luoghi con un modello 3D o un monumento: spiazzo in piano sotto il modello;
     (su un pendio ripido il luogo può avere in world.json "spianata": {"quota": m sul mare, "piano": raggio in piano,
     "raccordo": raggio a cui torna la quota vera}, come punta_palascia: niente scarpate a monte del modello;
-    con "netta": true lo spiazzo resta in piano anche se attorno è ripido, come il piazzale di Leuca);
+    con "netta": true lo spiazzo resta in piano anche se attorno è ripido; con "giro": "x,y;x,y;..." (metri dal luogo) al posto dei
+    due raggi vanno in piano solo i nodi della griglia dentro quel giro, gli altri restano veri: il piazzale e il faro di Leuca);
   - strade fra i paesi: il terreno è spianato di traverso lungo la strada e il profilo è addolcito;
   - pendenza massima limitata (auto e pedoni devono poter salire ovunque).
 
@@ -283,18 +284,6 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     return alta
 
 
-def lungo_vie(paese, x, y, oltre=2.5):
-    """Quali punti (metri dal centro del paese) stanno su una via o al massimo a `oltre` metri dal suo bordo."""
-    vicino = np.zeros(len(x), bool)
-    for w in json.load(open(os.path.join(RES, "towns", paese + ".json"), encoding="utf-8-sig"))["ways"]:
-        v = np.array(w["points"], np.float64).reshape(-1, 2)
-        for (ax, ay), (bx, by) in zip(v[:-1], v[1:]):
-            lungo = max((bx - ax) ** 2 + (by - ay) ** 2, 1e-6)
-            u = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / lungo, 0.0, 1.0)
-            vicino |= np.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay)) < w["width"] / 2 + oltre
-    return vicino
-
-
 def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     """Corregge il terreno di un paese con le quote al piede delle case (Carta Tecnica Regionale 1:5.000, Regione Puglia) oppure,
     dove c'è dbt_cache/<paese>_quote.json (Tools/quote_vie.py), con le quote dei bordi delle vie e di tutti gli angoli delle case.
@@ -304,13 +293,14 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     fondo non contano (il fondo lo fa il modello del castello, il terreno deve restare alla quota della strada)."""
     f = os.path.join(QUI, "dbt_cache", p["id"] + "_quote.json")
     fitte = os.path.exists(f)
-    P = np.array(json.load(open(f, encoding="utf-8")) if fitte else
-                 json.load(open(os.path.join(QUI, "ctr_cache", p["id"] + ".json"), encoding="utf-8"))["piedi"], np.float64)
+    P = (terrapieni.quote_vie(p["id"]) if fitte else
+         np.array(json.load(open(os.path.join(QUI, "ctr_cache", p["id"] + ".json"), encoding="utf-8"))["piedi"], np.float64))
+    curve = terrapieni.quote_curve(p["id"])              # pendii e canaloni senza vie né case
     scese = []
     for v in terrapieni.sorgenti().get(p["id"], {}).get("viadotti", []) if fitte else ():
         # nel vero la via passa alta su un viadotto; nel gioco due strade non si incrociano a due quote: qui scende in valle e risale
         assi = [(tuple(a[:2]), tuple(b[:2])) for a, b in zip(v["punti"], v["punti"][1:])]
-        P = P[terrapieni.distanza(assi, P[:, 0], P[:, 1]) >= v["largo"]]
+        P, curve = (m[terrapieni.distanza(assi, m[:, 0], m[:, 1]) >= v["largo"]] for m in (P, curve))
         for a, b in zip(v["punti"], v["punti"][1:]):
             lungo = math.dist(a[:2], b[:2])
             for k in range(int(lungo / 5) + 1):
@@ -318,6 +308,8 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
                 scese += [(a[0] + (b[0] - a[0]) * u + (b[1] - a[1]) / lungo * o, a[1] + (b[1] - a[1]) * u - (b[0] - a[0]) / lungo * o, a[2] + (b[2] - a[2]) * u) for o in (-5, 0, 5)]
     if scese:
         P = np.concatenate([P, scese])
+    case = np.arange(len(P) + len(curve)) < len(P)
+    P = np.concatenate([P, curve])
     px, pz, q = p["cx"] + P[:, 0], p["cz"] + P[:, 1], P[:, 2]
     r, c = (pz - z0) / CELLA, (px - x0) / CELLA
     buoni = (q > 0.5) & (campiona(peso, r, c) > 0.5)     # solo dentro il paese: fuori la mappa è in scala ridotta
@@ -333,16 +325,16 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
             buoni &= su | (terrapieni.distanza([l for t in livelli for l in t["seg"] if l[2] != terrapieni.PORTA], P[:, 0], P[:, 1]) > 70)
     scarto = q - campiona(h, r, c)
     attorno, stona = (20, 1.8) if fitte else (45, 5.0)
-    fila = np.argsort(px)                                # in fila da ponente a levante: si guardano solo i punti vicini
+    fila = np.argsort(np.where(case, px, np.inf))[:case.sum()]      # in fila da ponente a levante: si guardano solo i punti vicini
     da, a_ = np.searchsorted(px[fila], px - attorno), np.searchsorted(px[fila], px + attorno, side="right")
-    for i in range(len(q)):                              # una quota letta male non fa una buca: via chi stona coi vicini
+    for i in np.flatnonzero(case):                       # una quota letta male non fa una buca: via chi stona coi vicini
         v = fila[da[i]:a_[i]]
         v = v[(np.hypot(px[v] - px[i], pz[v] - pz[i]) < attorno) & buoni[v]]
         buoni[i] &= len(v) < 4 or abs(scarto[i] - np.median(scarto[v])) < stona
-    conta = np.ones(len(q))
+    conta = np.where(case, 1.0, 1.5)                     # le curve hanno un punto ogni 8 metri, le vie molti di più
     cortili = terrapieni.sorgenti().get(p["id"], {}).get("pesoCortili", 1.0)
     if fitte and cortili < 1.0:                          # dove le case stanno più in basso della via, comanda la via: se no viene storta
-        conta[~lungo_vie(p["id"], P[:, 0], P[:, 1])] = cortili
+        conta[case & ~terrapieni.lungo_vie(p["id"], P[:, 0], P[:, 1])] = cortili
     px, pz, q, r, c, conta = px[buoni], pz[buoni], q[buoni], r[buoni], c[buoni], conta[buoni]
     qui = np.argwhere(peso > 0)
     a0, b0 = qui.min(axis=0)
@@ -523,12 +515,19 @@ def main():
         w = 1.0 - smoothstep(r_piano, r_fine, d[zona])
         h[zona] = h[zona] * (1 - w) + q * w
 
+    def spiazzo(h, x, z, s):                             # in piano solo i nodi dentro il giro
+        giro = [(x + float(a), z + float(b)) for a, b in (v.split(",") for v in s["giro"].split(";"))]
+        h[terrapieni.dentro(giro, X, Z)] = s["quota"]
+
     for poi in mondo["pois"]:
         if poi.get("landmark") == "porto":
             continue
         if poi.get("modello", poi["id"]) in modelli or poi.get("landmark") in LUOGHI_IN_PIANO or poi.get("spianata"):
             x, z = luogo(poi)
             s = poi.get("spianata")
+            if s and "giro" in s:
+                spiazzo(h, x, z, s)
+                continue
             if s:                                        # luogo su un pendio: quota e rampa decise a mano in world.json
                 spiana(h, x, z, s["piano"], s["raccordo"], s["quota"])
                 continue
@@ -626,7 +625,7 @@ def main():
         stradine = {r["id"] for r in mondo["roads"] if "da" in r}
         porti = {p["id"] for p in mondo["pois"] if p.get("landmark") == "porto"}
         approdi = {r["id"]: r["luogo"] for r in mondo["roads"] if r.get("luogo") in porti}      # la strada arriva al pelo dell'acqua
-        spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if p.get("spianata")]
+        spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if "piano" in p.get("spianata", {})]
         fatte = []                                 # (vertici, metri lungo la strada, profilo): servono ai bivi
         # prima strade principali e binari, poi le stradine: ai bivi e ai passaggi a livello sono loro ad adattarsi
         for s in sorted(json.load(open(strade, encoding="utf-8"))["roads"], key=lambda s: s["id"] in stradine):
@@ -708,7 +707,9 @@ def main():
     h = spiana_basi(h, 60.0)
     for poi in mondo["pois"]:                               # spiazzi veri sull'orlo di un pendio: non si addolciscono
         s = poi.get("spianata")
-        if s and s.get("netta"):
+        if s and "giro" in s:
+            spiazzo(h, *luogo(poi), s)
+        elif s and s.get("netta"):
             spiana(h, *luogo(poi), s["piano"], s["raccordo"], s["quota"])
 
     # --- riva: i nodi di ogni cella che tocca il mare stanno a 0 (la terra arriva al mare a quota 0, come le

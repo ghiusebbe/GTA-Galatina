@@ -22,6 +22,8 @@ Rilanciarlo non cambia niente.
 Uso:   python3 Tools/altezze_ctr.py galatina [altri paesi...]      (oppure: --tutti)
        (senza python: blender -b --python Tools/altezze_ctr.py -- galatina)
        --scarica    scarica soltanto i fogli e prepara Tools/ctr_cache/<paese>.json
+       --curve      scrive soltanto Tools/ctr_cache/<paese>_curve.json: le curve di livello, un punto [x, y, quota] ogni 8 metri. Le usa
+                    genera_rilievo.py nei paesi con "curve": true in sorgenti/terrapieni.json (pendii e canaloni, dove non ci sono vie né case)
 Fogli: http://cartografia.sit.puglia.it/download/CTR/SHP/<foglio>/<elemento>_ctr.zip, tenuti in Tools/ctr_cache/fogli/ (non
 in git: si riscaricano). In git resta solo l'estratto per paese. Il server a volte risponde 500: riprovare più tardi.
 
@@ -50,6 +52,7 @@ RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
 CACHE = os.path.join(QUI, "ctr_cache")
 SERVER = "http://cartografia.sit.puglia.it/"
 GRONDA, PIEDE, DIVISORIO, EDIFICI = "11170000", "61160000", "21120000", "311"
+CURVE = "262"           # curve di livello, ogni 5 metri
 ALTEZZA_MIN, ALTEZZA_MAX = 2.5, 50.0
 DISTINTE = 2.0          # sotto questa differenza due gronde sono lo stesso corpo
 ATTACCO = 0.8           # un divisorio "tocca" il bordo se ci arriva a meno di tanto (la sagoma del gioco è arrotondata)
@@ -94,7 +97,9 @@ def leggi_shp(z, coda):
             capi = list(struct.unpack(f"<{parti}I", b[44:44 + 4 * parti])) + [punti]
             q = 44 + 4 * parti
             xy = struct.unpack(f"<{2 * punti}d", b[q:q + 16 * punti])
-            out.append(([[(xy[2 * k], xy[2 * k + 1], 0.0) for k in range(a, e)] for a, e in zip(capi, capi[1:])], codice))
+            q += 16 * punti + 16
+            alte = struct.unpack(f"<{punti}d", b[q:q + 8 * punti]) if tipo in (13, 15) else (0.0,) * punti
+            out.append(([[(xy[2 * k], xy[2 * k + 1], alte[k]) for k in range(a, e)] for a, e in zip(capi, capi[1:])], codice))
     return out
 
 
@@ -187,6 +192,31 @@ def carta(nome, paese, cos0):
     json.dump(out, open(file, "w", encoding="utf-8"), separators=(",", ":"))
     print(f"  {nome}: fogli {' '.join(out['fogli'])}, {len(out['gronde'])} gronde, {len(out['divisori'])} muri divisori")
     return out
+
+
+def curve(nome, paese, cos0, passo=8.0):
+    """Curve di livello della carta attorno a un paese: [x, y, quota] in metri dal centro, un punto ogni 'passo' metri."""
+    mezzo = zona.mezzo(paese) + 40
+    out = {}
+    for e in carta(nome, paese, cos0)["fogli"]:
+        zip_e = scarica(f"download/CTR/SHP/{e[:3]}/{e}_ctr.zip", os.path.join(CACHE, "fogli", e + "_ctr.zip"))
+        for parti, codice in leggi_shp(zipfile.ZipFile(zip_e), "_lin") if zip_e else ():
+            for parte in parti if codice.startswith(CURVE) else ():
+                q = []
+                for x, y, z in parte:
+                    lon, lat = da_utm(x, y)
+                    q.append(((lon - paese["centerLon"]) * 111320 * cos0, (lat - paese["centerLat"]) * 110574, z))
+                avanzo = 0.0
+                for a, b in zip(q, q[1:]):
+                    lungo = math.dist(a[:2], b[:2])
+                    while avanzo < lungo:
+                        x, y, z = (m + (n - m) * avanzo / lungo for m, n in zip(a, b))
+                        if max(abs(x), abs(y)) < mezzo:
+                            out[round(x, 1), round(y, 1), round(z, 1)] = 1      # sul bordo di due fogli c'è tutto due volte
+                        avanzo += passo
+                    avanzo -= lungo
+    json.dump([list(p) for p in out], open(os.path.join(CACHE, nome + "_curve.json"), "w", encoding="utf-8"), separators=(",", ":"))
+    print(f"  {nome}: {len(out)} punti sulle curve di livello")
 
 
 # ---------------------------------------------------------------------------------------------- tagliare le sagome
@@ -632,7 +662,9 @@ def main(argv):
     if "--tutti" in argv:
         nomi = sorted(f[:-5] for f in os.listdir(os.path.join(RES, "towns")) if f.endswith(".json"))
     for n in nomi:
-        if "--scarica" in argv:
+        if "--curve" in argv:
+            curve(n, json.load(open(os.path.join(RES, "towns", n + ".json"), encoding="utf-8")), cos0)
+        elif "--scarica" in argv:
             carta(n, json.load(open(os.path.join(RES, "towns", n + ".json"), encoding="utf-8")), cos0)
         else:
             elabora(n, mondo, cos0)
