@@ -1,0 +1,145 @@
+{
+ "_note": "x dall'asse della facciata, z dalla piazza, d dal fronte delle paraste d'angolo verso chi guarda. Le due foto sono risolte insieme su coppie di punti simmetrici; la scala viene dal cornicione misurato sulle ortofoto (11,85 m). Non rilanciare Tools/fotocamera_foto.py: con due viste frontali da solo non le distingue.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -8
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "punti": {
+  "ct": [
+   5.92,
+   15.01,
+   0.7
+  ],
+  "po": [
+   5.23,
+   12.87,
+   0.0
+  ],
+  "pi": [
+   3.56,
+   12.86,
+   -0.0
+  ],
+  "wt": [
+   0.69,
+   11.07,
+   -0.13
+  ],
+  "wb": [
+   0.65,
+   8.3,
+   -0.14
+  ],
+  "sb": [
+   0.83,
+   7.71,
+   0.01
+  ],
+  "wc": [
+   1.35,
+   11.99,
+   0.52
+  ],
+  "dt": [
+   1.11,
+   4.49,
+   -0.03
+  ],
+  "db": [
+   1.09,
+   0.12,
+   -0.11
+  ],
+  "pc": [
+   2.3,
+   5.69,
+   0.71
+  ],
+  "pz": [
+   2.15,
+   1.35,
+   0.38
+  ],
+  "gt": [
+   0.77,
+   7.03,
+   0.22
+  ],
+  "na": [
+   4.45,
+   4.11,
+   0.0
+  ],
+  "ns": [
+   4.82,
+   2.15,
+   0.05
+  ],
+  "ni": [
+   4.0,
+   2.15,
+   0.05
+  ],
+  "pb": [
+   3.57,
+   1.22,
+   0.0
+  ],
+  "pq": [
+   5.22,
+   1.25,
+   -0.0
+  ],
+  "zt": [
+   5.3,
+   1.08,
+   0.24
+  ]
+ },
+ "_punti": "x, z, d dei punti di destra (a sinistra lo specchio): ct = spigolo del cornicione, po/pi = spigoli della parasta sotto il capitello, pq/pb = gli stessi in basso, wt/wb = vano del finestrone, sb = punte delle mensole del davanzale, wc = cornice del finestrone, dt/db = porta, pc = cornice del portale, pz = cimasa dei piedistalli, gt = punte delle guglie, na/ns/ni = nicchie, zt = zoccolo",
+ "foto": {
+  "commons_verticale": {
+   "file": "commons_verticale.jpg",
+   "lato": [
+    1280,
+    1707
+   ],
+   "camera": [
+    1.46775,
+    -0.20894,
+    -0.01106,
+    0.02327,
+    -0.46956,
+    1.15849,
+    24.47692,
+    0.00625,
+    0.00255
+   ]
+  },
+  "commons_orizzontale": {
+   "file": "commons_orizzontale.jpg",
+   "lato": [
+    1280,
+    967
+   ],
+   "camera": [
+    1.07859,
+    -0.19363,
+    -0.01818,
+    -0.00146,
+    -0.7354,
+    2.4819,
+    23.99611,
+    -0.00949,
+    0.03697
+   ]
+  }
+ }
+}

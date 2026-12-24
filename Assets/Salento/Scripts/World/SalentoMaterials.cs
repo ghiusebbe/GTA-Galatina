@@ -287,6 +287,9 @@ namespace Salento.World
         }
         public Material Pietrisco => Ripetuta(Textured("pietrisco", "pietrisco", C(130, 122, 112), 0.05f), 3f);
         /// <summary>Guaina dei tetti piani e dei capannoni: teli da un metro scarso.</summary>
+        /// <summary>Lamiera ondulata di capanni e garage, quattro tinte: zinco, verde, marrone, eternit.</summary>
+        public Material Lamiera(int tinta) => Get("lamiera_" + (tinta & 3), (tinta & 3) switch { 0 => C(206, 210, 208), 1 => C(120, 146, 122), 2 => C(152, 112, 88), _ => C(176, 170, 158) },
+            0.15f, LoadTex("props/aer_lamiera"));
         public Material Guaina => Textured("guaina", "guaina", C(120, 117, 112), 0.05f);
 
         /// <summary>Texture fitta: si ripete 'volte' volte dove le strade ne metterebbero una (10 m).</summary>
