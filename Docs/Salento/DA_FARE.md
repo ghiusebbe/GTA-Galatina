@@ -141,7 +141,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Scheda Comandi: col pad PS4 collegato le icone sono quelle PlayStation (R2, quadrato, croce) anche se si sta usando la tastiera.
     - [ ] Icone dei tasti: giocando, nei menu, sulla mappa e in SalentoBet sono nitide e giuste, e cambiano quando si passa dalla tastiera al pad e viceversa.
     - [ ] Schermo intero e finestra nell'eseguibile; quanto pesa l'immagine nitida.
-  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, "Riprova" e riepilogo a fine missione, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
+  - 24/12/2026, "Riprova" quando una missione fallisce, scelto dall'utente. Fatto dal cloud, **da provare in Unity**: `MissionHUD.Riprova.cs` (la schermata), `MissionManager.Riprova.cs` (segna com'era il gioco all'inizio e ci torna), `SalentoGame.Riparti`. Chi abbandona la missione dal diario non la vede. Fuori da Unity il codice vero è stato provato nei casi di morte, arresto, tempo, mezzo distrutto e persona morta (oltre 500 schermate a caso in 10 formati senza sovrapposizioni).
+    - [ ] Riprova dopo una morte, un arresto, il tempo scaduto e un mezzo distrutto: si riparte dove era cominciata la missione, alla stessa ora, senza pagare e senza carabinieri dietro.
+    - [ ] La propria auto torna dov'era, riparata; se era bruciata ne arriva una uguale, con gli stessi pezzi e la stessa vernice. Se si era a bordo si è di nuovo al volante.
+    - [ ] Dei nemici e dei mezzi del tentativo prima non resta niente, e nessuno sprofonda o vola quando torna l'immagine.
+    - [ ] Il nero col numero del tentativo dura il giusto e copre tutto mentre il paese si carica, anche partendo da un paese lontano.
+    - [ ] Fallire dentro la sala slot, in barca o sul jet.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, riepilogo a missione compiuta, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
@@ -153,6 +159,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Il rilievo disegnato (ombre, curve di livello) è stato bocciato: "la legge poco leggibile". Sfondo piatto e chiaro, anche sulla minimappa. Icone Maki e Temaki (CC0), non disegnate da noi.
   - Da guardare giocando: fluidità mentre si ingrandisce, nomi che si accavallano, grandezza delle icone, il pad.
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita
+  - 24/12/2026: la schermata "Missione fallita" scrive il motivo con una figura e un consiglio, **da provare in Unity**.
 - [ ] **Nero al posto del trasparente** su insegne dei negozi, stemmi delle auto e insegna JACKPOT delle slot
   - Corretto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila, lo shader si traduce senza errori). Nell'eseguibile lo shader `Unlit/Transparent` non c'era e il codice ripiegava su uno senza trasparenza: ora c'è `Salento/Insegna`, in `Resources`. Da guardare in un eseguibile **nuovo**: Bar Chiavi e Caffè Vanitoso a Galatina, gli stemmi tondi sul muso delle auto, le slot nella sala. Regola: uno shader di Unity cercato per nome (`Shader.Find`) va aggiunto anche all'elenco in `SalentoEditorTools.BuildWindows`.
 - [ ] **Stemma sul serbatoio delle moto**: Ducatti 601 (461) e Monstro (521)
@@ -166,8 +173,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da Giampaolo (via Podgora), Familia (accanto a viale Aldo Moro) e Dolci e Paraggi (in fondo a via Pitagora) prima mancavano: il posto vero è 30-60 m oltre il bordo del paese, dove non ci sono case. Stanno sulla facciata libera più vicina, a 55-81 m. Da guardare: vetrina intera sul muro e niente auto addosso.
 - [ ] **Insegne nuove negli altri paesi**: 34 locali (12 a Lecce, 8 a Gallipoli, 5 a Otranto, 5 a Maglie, 4 a Nardò), scelti fra quelli vicini ai punti delle missioni
   - Messe il 24/12/2026 in una sessione cloud al posto del pannello composto dal gioco, **non provate in gioco**. Vale quello che c'è da guardare a Galatina.
-  - Tre sono a bandiera, vicino a vicoli stretti: La Lampala (Gallipoli), La Duchesga (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.
+  - Tre sono a bandiera, vicino a vicoli stretti: La Lampara (Gallipoli), La Duchessa (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.
   - Stesso giorno, secondo giro: 54 insegne nei 23 paesi che non ne avevano (almeno due ciascuno) e 25 copie per i negozi delle catene. Anche queste **non provate in gioco**.
+  - Il 24/12/2026 rifatte 80 di queste 88 per avere più varietà: oggetti, scene, neon, mosaico, lettere sole. **Non provate in gioco.** Da guardare:
+    - quelle alte fino a 1,5 m invece di 1 (San Lorenzo, Sogni d'Ottone, Est Cafè 3, Maniero, Pagliarunga, Nirs, Palmieli...): che non finiscano sotto un balcone o contro la tenda;
+    - le lettere sole sul muro (Kòriandolo, Vossignoria, Petalo, Saromi, Molo63, Magrio): che si leggano sul colore di quella casa;
+    - quattro nuove che sporgono dal muro: L'Accendino (Corigliano), Il Barbarossa (Soleto), Capostazione (Salice), Leonaldo e Figlio (Melpignano).
+  - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.

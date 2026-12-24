@@ -170,10 +170,10 @@ namespace Salento
         }
 
         // ---- ricovero: si rinasce nel paese più vicino a dove si è morti, pagando le cure
-        const int HospitalCost = 60;
+        public const int HospitalCost = 60;
 
         // ---- arresto (una stella, agente addosso): stesso giro del ricovero, ma si esce dalla caserma con una multa
-        const int Multa = 40;
+        public const int Multa = 40;
         static float s_arrestoDa = -1f;
         bool m_rilasciato;   // l'ultima rinascita viene da un arresto e non dall'ospedale
         public static bool InArresto => s_arrestoDa >= 0f;
@@ -186,6 +186,27 @@ namespace Salento
             p.Movement = Vector3.zero;
             s_arrestoDa = Time.time;
         }
+
+        // ---- "Riprova": si ricomincia da dove era cominciata la missione, senza ospedale né caserma
+        static (Vector3 p, Quaternion r, int arma)? s_riparti;
+
+        /// <summary>Toglie il giocatore com'è, anche morto o in manette: al prossimo fotogramma rinasce lì, sano e con quell'arma in mano.</summary>
+        public static void Riparti(Vector3 p, Quaternion r, int arma)
+        {
+            s_arrestoDa = -1f;
+            s_riparti = (p, r, arma);
+            var ped = Ped.Instance;
+            if (ped == null) return;
+            var car = ped.CurrentVehicle;
+            if (car != null) { car.Driver = null; car.accelerator = car.steering = 0f; car.handBrake = true; }
+            var boat = ped.CurrentBoat;
+            if (boat != null) { boat.Driver = null; boat.throttle = boat.steering = 0f; }
+            if (ped.CurrentPlane != null) ped.CurrentPlane.Driver = null;
+            Destroy(ped.gameObject);
+            Ped.Instance = null;
+        }
+
+        static bool CiSta(Vector3 p) => !Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.55f, 0.32f, ~0, QueryTriggerInteraction.Ignore);
 
         Vector3 m_deathPos;
         string m_hospitalTown;
@@ -245,6 +266,15 @@ namespace Salento
         {
             world.TryGetPoi(world.Data.startPoi, out Vector3 pos, out Quaternion rot);
             var save = MissionManager.Instance != null ? MissionManager.Instance.Save : null;
+            var riparti = s_riparti;
+            s_riparti = null;
+            if (riparti.HasValue)
+            {
+                (pos, rot) = (riparti.Value.p, riparti.Value.r);
+                m_respawnInTown = m_rilasciato = false;
+                m_deadSince = -1f;
+                m_bannerUntil = 0f;
+            }
             bool rinascita = m_respawnInTown;   // dall'ospedale o dalla caserma si esce a mani nude
             if (m_respawnInTown && m_hospitalTown != null)
             {
@@ -256,7 +286,7 @@ namespace Salento
             }
             m_respawnInTown = false;
             world.LoadTownsAround(pos, 50f);   // case e muri ci devono essere prima di cercare il posto libero
-            pos = world.FindFreeSpot(pos, 0.8f);
+            if (!riparti.HasValue || !CiSta(pos)) pos = world.FindFreeSpot(pos, 0.8f);
             if (save != null && !string.IsNullOrEmpty(save.uccioOutfit))
                 Looks.CurrentUccioOutfit = save.uccioOutfit;
             var ped = Ped.Spawn(playerModel, pos + Vector3.up * 0.2f, rot);
@@ -267,7 +297,8 @@ namespace Salento
                 ped.Health = ped.MaxHealth;
             }
             // all'avvio si riparte con in mano l'arma che si aveva (Gino solo con la mazza: non spara)
-            if (!rinascita && save != null && save.equippedWeapon != 0 && save.HasWeapon(save.equippedWeapon)
+            if (riparti.HasValue) ped.Weapon = riparti.Value.arma;
+            else if (!rinascita && save != null && save.equippedWeapon != 0 && save.HasWeapon(save.equippedWeapon)
                 && (save.playerModel != 7 || !Weapons.Get(save.equippedWeapon).IsFirearm))
                 ped.Weapon = save.equippedWeapon;
             ped.gameObject.AddComponent<PlayerController>();

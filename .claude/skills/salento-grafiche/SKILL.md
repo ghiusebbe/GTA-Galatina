@@ -1,6 +1,6 @@
 ---
 name: salento-grafiche
-description: Disegnare per Salento Stories insegne di negozi, stemmi delle marche di auto, loghi e scritte direttamente con Claude, senza Nano Banana né altri generatori di immagini - script che danno rilievo, cromo, smalto, legno, marmo, ottone e neon, controllo a grandezza vera e installazione nel gioco. Usala quando l'utente chiede un'insegna, un logo, uno stemma, una targa di negozio o "le copertine", quando dice che una grafica è brutta, piatta o non somiglia alle altre, o quando nasce una marca nuova. Per i prompt da dare a Nano Banana c'è Docs/Salento/PROMPT_GRAFICHE.md.
+description: Disegnare per Salento Stories insegne di negozi (anche a forma di oggetto, neon, mosaico), stemmi delle marche di auto, loghi e scritte direttamente con Claude, senza Nano Banana né altri generatori di immagini - script che danno rilievo, cromo, smalto, legno, marmo, ottone e neon, controllo a grandezza vera e installazione nel gioco. Usala quando l'utente chiede un'insegna, un logo, uno stemma, una targa di negozio o "le copertine", quando dice che una grafica è brutta, piatta, non somiglia alle altre o che ci vuole più varietà, o quando nasce una marca nuova. Per i prompt da dare a Nano Banana c'è Docs/Salento/PROMPT_GRAFICHE.md.
 ---
 
 # Insegne, stemmi e loghi fatti qui
@@ -18,7 +18,7 @@ Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi picc
 satinato e lo smalto degli stemmi già nel gioco.
 
 `Tools/insegne_blender.py` è la cassetta degli attrezzi (supporti, materiali, lettere, figure), `Tools/insegne_galatina.py` ha una funzione
-per insegna, `Tools/insegne_installa.py` le mette nel gioco. Le 70 della sezione I di `PROMPT_GRAFICHE.md` sono tutte fatte: 5 con Nano
+per insegna, `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. Le 70 della sezione I di `PROMPT_GRAFICHE.md` sono tutte fatte: 5 con Nano
 Banana, 65 qui. `Tools/insegne_paesi.py` (stesso uso) ha quelle degli altri paesi.
 **Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo
 quando si installa). `python3 Tools/insegne_elenco.py <paese> [n]` stampa i prossimi da fare, dal più in vista, con nome, motto e colori.
@@ -46,9 +46,14 @@ i locali in vista (110-150 KB l'uno, i negozi sono 2.700). Le catene (`CATENE` i
   `Tools/sorgenti/stemmi/` o `Tools/sorgenti/insegne/`, o fatta di pezzi come la spiga di Pegiò. Un animale disegnato a punti a mano viene sempre male.
 - **Un materiale per ogni negozio**, come dice il prompt: se tutte hanno la stessa cornice il corso sembra una fiera. Supporti pronti:
   `cassonetto`, `fascia` (lamiera o intonaco), `tavola` (assi, anche col bordo irregolare), `pietra`, `lastra` (marmo), `maiolica`; oppure lettere sole sul muro (Madò).
+- **Nomi semplici**: si storpiano solo cognomi e marche (Moscara → Moscarda), il dialetto va bene (Maggiu), le parole comuni si scrivono giuste (La Penisola, non «La Penisora») e
+  niente battute al posto del nome. Si rileggono prima di disegnare: regole in `insegne-varieta.md`.
+- **Varietà: prima si decide che cosa è l'insegna, poi si disegna.** Un pesce, una bottiglia, un filo di panni, un mosaico: non un altro rettangolo con la figura
+  a sinistra e il nome a destra (l'utente l'ha chiesto due volte). Targhe al massimo una su tre. Come trovare l'idea, quali sono già usate, attrezzi, misure ed errori
+  tipici: **`insegne-varieta.md`** in questa cartella, da leggere prima di ogni giro di insegne.
 - **Ottone su pietra chiara e oro su legno**: poco leggibili. Alle lettere va un `contorno` scuro di 5-7 mm, oppure la scritta si fa crema.
 - **Aste sottili** (Playfair, Abril, Cinzel): `MAGRI` le ingrossa da solo. Senza, in rilievo si spezzano ("Galenica" diventava "Calenica").
-- **La battuta sta nel nome**: disegnala (letti d'ottone, un cece nel piatto dei Digiuni, la lampadina fulminata di Elettrobuio). Due parole di altezza diversa sulla
+- **La battuta sta nel nome**: disegnala (la testiera di Sogni d'Ottone, il menù cancellato dei Digiuni, il cartello a led mezzo spento di Elettrobuio). Due parole di altezza diversa sulla
   stessa riga si toccano o ballano: la p e la g che scendono spostano il centro, va corretta la y. Il pannello finisce a `w`/2 meno 5 cm: guarda che niente esca.
 - **Rovinate dal sole**: `sporco` 0,1-0,35; `scrosta` solo sull'intonaco, e poco: a 0,4 si mangia le lettere.
 - **Neon**: solo linee di mezzo delle lettere, vista "AgX", scena quasi buia. Con la vista normale il rosso diventa rosa piatto.
@@ -73,8 +78,8 @@ pieni, le linee scure le mette Freestyle. Le tessere di mosaico (`tessere`) segu
 **Insegna**: una funzione in `Tools/insegne_galatina.py` o `Tools/insegne_paesi.py` con `@insegna("<id>")` sopra (`"<id>_bandiera"` per quelle che sporgono dal muro: tela
 grande quanto il pannello, `bandiera(larghezza, altezza)`, senza staffa perché la fa il gioco; il muro deve avere almeno 3,1 m a
 sinistra del centro del negozio). Lunghezze in metri, zero al centro.
-Prima `--prova` di tutte insieme in un foglio, si correggono le deboli, poi le definitive in quattro gruppi con `-t 1`, in sottofondo.
-Poi `python3 Tools/insegne_installa.py <cartella>`: le copia in `Tools/grafiche_ia/insegne/` (così vincono su quelle disegnate da
+Prima `python3 Tools/insegne_prove.py disegna <cartella> --prova <id...>`, che le mette tutte in un foglio; si correggono le deboli, `schegge`, poi le definitive in
+sottofondo (stesso comando senza `--prova`). Poi `python3 Tools/insegne_installa.py <cartella>`: le copia in `Tools/grafiche_ia/insegne/` (così vincono su quelle disegnate da
 `genera_negozi.py`) e in `Resources/Salento/Insegne/`, col `.meta`. Non tocca quelle che ci sono già, a meno di scriverne l'id: se una è
 fatta con Nano Banana, chiedi prima di sostituirla.
 

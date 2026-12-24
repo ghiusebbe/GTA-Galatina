@@ -139,7 +139,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Scritta di tufo che va a capo fra le parole; y è il bordo di sopra. Restituisce quanto è alta.</summary>
-        public static float ScrittaACapo(string s, float x, float y, float larga, float maiuscola, Color colore)
+        public static float ScrittaACapo(string s, float x, float y, float larga, float maiuscola, Color colore, bool disegna = true)
         {
             if (string.IsNullOrEmpty(s)) return 0f;
             float passo = maiuscola * 1.42f, y0 = y;
@@ -154,7 +154,7 @@ namespace Salento.Missions
                 }
                 string riga = s.Substring(0, fine);
                 float l = LargaScritta(riga, maiuscola), k = l > larga ? larga / l : 1f;
-                Scritta(riga, x, y + maiuscola * 1.12f, maiuscola * k, colore);
+                if (disegna) Scritta(riga, x, y + maiuscola * 1.12f, maiuscola * k, colore);
                 y += passo;
                 s = s.Substring(fine).TrimStart();
             }
