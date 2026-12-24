@@ -125,6 +125,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Sempre a Casarano, in fondo al paese verso sud, c'è Casaranello (Santa Maria della Croce), una delle chiese più antiche del Salento: facciata di tufo col rosoncino, due sante di pietra sugli spigoli, abside di pietrame e campaniletto a vela. Si guarda da fuori.
 - A Tricase, in piazza Pisanelli davanti a Palazzo Gallone, c'è San Domenico (1688): facciata arancio piena di stucchi bianchi, finestrone a forma di pera, portale di pietra coi busti dei santi, scalinata a ventaglio e campanile con la guglia. Si guarda da fuori. Dall'altra parte c'è la Chiesa Madre della Natività, con la facciata curva dorata e il campanile coi medaglioni; l'arco di Porta Terra la lega al palazzo e ci si passa sotto anche in auto.
 - A Melpignano, in piazza San Giorgio, c'è la chiesa col santo a cavallo che infilza il drago sopra la porta. Attaccate ci sono la torre dell'orologio, con le campane in un castelletto di ferro battuto, e la cappella dell'Assunta col portale barocco. Si guardano da fuori.
+- A Melpignano, in Via Roma, c'è il Palazzo Marchesale: una facciata di cinquanta metri con la scritta in latino sotto il tetto e il balcone sulle due colonne. Il portone è mezzo aperto: si scende per l'androne, si arriva nel cortile con la balaustra e si esce dal cancello nel giardino. Dietro si vedono le logge; accanto restano il muro vecchio e la torre tonda.
 
 ### Viabilità e segnaletica
 
