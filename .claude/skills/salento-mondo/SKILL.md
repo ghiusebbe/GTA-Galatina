@@ -262,6 +262,10 @@ python3 Tools/correggi_vie.py <id paese>                            # poi, se il
 "$B" -b --python Tools/genera_negozi.py -- --senza-insegne          # poi: vetrine sulle facciate nuove (TUTTI i paesi)
 ```
 
+Bar e negozi: OpenStreetMap ne ha pochi fuori dai centri turistici. Per un paese nuovo prendili anche da Overture Maps con
+`Tools/negozi_overture.py` (come si fa: `Docs/Salento/MODELLI.md`, "Bar, locali e negozi da Overture Maps"; `--negozi` per le botteghe) e **riscrivi i nomi a mano**.
+Per aggiungerne a un paese già fatto usa sempre `genera_negozi.py --senza-insegne --fermi`, che lascia dov'è quello che c'è.
+
 `viabilita.py` mette nei dati del paese `ways[].senso/limite/ztl/sosta/fondo` (`fondo`: 1 = asfalto anche nel centro storico, 2 = pietra
 anche fuori; senza, il gioco lastrica le vie del centro), `segnali`, `svolte` e `semafori`; controlla il
 risultato con `--mappa <cartella>` e i semafori con `semafori.py --controllo <cartella>`. In gioco: `Segnaletica.cs` (cartelli
