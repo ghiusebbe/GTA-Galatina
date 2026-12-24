@@ -501,7 +501,7 @@ namespace Salento.Missions
                     || (ped.CurrentVehicle != null && reqCar == ped.CurrentVehicle.gameObject);
                 if (inRequiredVehicle && Vector3.Distance(Flat(ped.transform.position), Flat(target)) < s.radius)
                 {
-                    Sbarca();
+                    if (!s.passaggio) Sbarca();
                     yield break;
                 }
                 if (!inRequiredVehicle)
