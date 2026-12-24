@@ -11,10 +11,14 @@ materiale e luce. Un disegno piatto (SVG, sfumature a mano) l'utente l'ha boccia
 | Cosa | Script | Come lavora |
 |---|---|---|
 | Stemmi delle marche, loghi in metallo e smalto | `python3 Tools/stemmi.py [marca...]` | rilievo calcolato in 2D: 10 s l'uno, niente Blender |
-| Insegne dei negozi | `blender -b --python Tools/insegne_blender.py -- <cartella> [id...]` | pezzi veri in 3D e luce di Cycles: circa mezzo minuto l'una |
+| Insegne dei negozi | `blender -b -t 1 --python Tools/insegne_galatina.py -- <cartella> [--prova] [id...]` | pezzi veri in 3D e luce di Cycles: un minuto l'una, 10 s con `--prova` |
 
 Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi piccoli veniva plastica. Il rilievo 2D dà il cromo
 satinato e lo smalto degli stemmi già nel gioco.
+
+`Tools/insegne_blender.py` è la cassetta degli attrezzi (supporti, materiali, lettere, figure), `Tools/insegne_galatina.py` ha una funzione
+per insegna, `Tools/insegne_installa.py` le mette nel gioco. Le 70 della sezione I di `PROMPT_GRAFICHE.md` sono tutte fatte: 5 con Nano
+Banana, 65 qui. Per un altro paese: un file nuovo `Tools/insegne_<paese>.py` fatto allo stesso modo.
 
 ## Prima di disegnare
 
@@ -34,7 +38,12 @@ satinato e lo smalto degli stemmi già nel gioco.
   (lo fa `Tools/lettere.py`), se no lo smusso le buca. Aste sottili: ingrossarle con `grasso`.
 - **Scritte piccole** (sotto i 12 cm): piatte, scure e quasi senza smusso. In rilievo si impastano, e l'ottone sul marmo sparisce.
 - **Figure**: una sagoma sola, riconoscibile a 40 px. Da [game-icons.net](https://game-icons.net) (CC BY 3.0, va citato l'autore) in
-  `Tools/sorgenti/stemmi/`, o fatta di pezzi come la spiga di Pegiò. Un animale disegnato a punti a mano viene sempre male.
+  `Tools/sorgenti/stemmi/` o `Tools/sorgenti/insegne/`, o fatta di pezzi come la spiga di Pegiò. Un animale disegnato a punti a mano viene sempre male.
+- **Un materiale per ogni negozio**, come dice il prompt: se tutte hanno la stessa cornice il corso sembra una fiera. Supporti pronti:
+  `cassonetto`, `fascia` (lamiera o intonaco), `tavola` (assi, anche col bordo irregolare), `pietra`; oppure lettere sole sul muro (Madò).
+- **Ottone su pietra chiara e oro su legno**: poco leggibili. Alle lettere va un `contorno` scuro di 5-7 mm, oppure la scritta si fa crema.
+- **Aste sottili** (Playfair, Abril, Cinzel): `MAGRI` le ingrossa da solo. Senza, in rilievo si spezzano ("Galenica" diventava "Calenica").
+- **Rovinate dal sole**: `sporco` 0,1-0,35; `scrosta` solo sull'intonaco, e poco: a 0,4 si mangia le lettere.
 - **Neon**: solo linee di mezzo delle lettere, vista "AgX", scena quasi buia. Con la vista normale il rosso diventa rosa piatto.
 
 ## Aggiungerne una
@@ -47,14 +56,21 @@ Copiare il file **non basta perché si veda**: serve un veicolo con quella `marc
 `stemmi_veicoli.json` (`Tools/posa_stemmi.py -- <numero>`). Sulle moto va sul serbatoio, solo per i modelli elencati in `SERBATOIO`:
 per una moto nuova guarda il modello di fianco, scegli `f` e `u` in mezzo al serbatoio e rilancia; lo script si ferma se esce dal bordo.
 
-**Insegna**: una funzione in fondo a `Tools/insegne_blender.py` con l'id del negozio, aggiunta a `INSEGNE`. Il risultato (1024×320
-trasparente) va in `Tools/grafiche_ia/insegne/` e in `Assets/Salento/Resources/Salento/Insegne/`: lì vince su quella degli script.
-Se al suo posto ce n'è già una fatta con Nano Banana, chiedi prima di sostituirla.
+**Insegna**: una funzione in `Tools/insegne_galatina.py` con `@insegna("<id>")` sopra (`"<id>_bandiera"` per quelle che sporgono dal muro: tela
+grande quanto il pannello, `bandiera(larghezza, altezza)`, senza staffa perché la fa il gioco). Lunghezze in metri, zero al centro.
+Prima `--prova` di tutte insieme in un foglio, si correggono le deboli, poi le definitive in quattro gruppi con `-t 1`, in sottofondo.
+Poi `python3 Tools/insegne_installa.py <cartella>`: le copia in `Tools/grafiche_ia/insegne/` (così vincono su quelle disegnate da
+`genera_negozi.py`) e in `Resources/Salento/Insegne/`, col `.meta`. Non tocca quelle che ci sono già, a meno di scriverne l'id: se una è
+fatta con Nano Banana, chiedi prima di sostituirla.
+
+Nel `.meta` delle insegne `nPOTScale` deve stare a 0 (lo mette anche `LandmarkImport.cs`): il gioco prende altezza e larghezza dalla
+texture, e portata a potenza di due un'insegna 1024×320 usciva schiacciata di un quinto.
 
 ## Prima di dire "fatto"
 
 - Guarda il disegno **a grandezza di gioco** (stemma 40-60 px, insegna 250 px) oltre che grande, su un fondo grigio e non bianco.
 - Manda all'utente un'immagine sola con le nuove accanto a quelle già nel gioco.
-- Carattere nuovo: in `Tools/caratteri/` col suo `-OFL.txt`. Figura nuova: riga in `Tools/sorgenti/stemmi/LEGGIMI.md` e in `CREDITI.md`.
+- Carattere nuovo: in `Tools/caratteri/` col suo `-OFL.txt`. Figura nuova: riga in `Tools/sorgenti/stemmi/LEGGIMI.md` o
+  `Tools/sorgenti/insegne/LEGGIMI.md` e, se l'autore è nuovo, in `CREDITI.md`.
 - Una marca nuova o rinominata: `Tools/grafiche_ia/prompt_grafiche.py`, poi rilancialo (riscrive il `.json` e il `.md`).
 - Librerie: `pip install numpy pillow scipy` per gli stemmi; per le insegne anche `fonttools shapely uharfbuzz scikit-image`.

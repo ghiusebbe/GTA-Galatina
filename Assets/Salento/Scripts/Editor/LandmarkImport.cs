@@ -25,6 +25,8 @@ namespace Salento.EditorTools
             if (assetPath.StartsWith(R + "Minimappa/paese_")) { tx.npotScale = TextureImporterNPOTScale.ToNearest; tx.textureCompression = TextureImporterCompression.Compressed; }
             if (assetPath.StartsWith(R + "Insegne/") || assetPath.StartsWith(R + "Cartelli/")) tx.maxTextureSize = 512;
             if (assetPath.StartsWith(R + "Pubblicita/")) tx.maxTextureSize = 1024;
+            // il gioco prende le proporzioni dell'insegna dalla texture: portata a potenza di due (320 righe → 256) usciva schiacciata
+            if (assetPath.StartsWith(R + "Insegne/")) tx.npotScale = TextureImporterNPOTScale.None;
             // il colore dei bordi continua sotto il trasparente: senza, da lontano insegne e stemmi hanno un alone nero
             if (assetPath.StartsWith(R + "Insegne/") || assetPath.StartsWith(R + "Marche/")) tx.alphaIsTransparency = true;
             var nome = System.IO.Path.GetFileName(assetPath);

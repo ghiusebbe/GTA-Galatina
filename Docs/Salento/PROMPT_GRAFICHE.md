@@ -905,7 +905,7 @@ Vista di fronte, piatta, niente persone. È una parodia: deve ricordare i loghi 
 
 ## I · Insegne di Galatina
 
-Un'insegna diversa per ogni negozio.
+Un'insegna diversa per ogni negozio. Sono tutte fatte: rifalle solo se una non piace.
 
 ### I1 · Bar Bicchiere Salentino
 
