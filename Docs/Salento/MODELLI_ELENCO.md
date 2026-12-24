@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 126 modelli propri sulla mappa | ogni paese ha almeno un modello suo; i luoghi famosi scelti in più sono finiti; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 127 modelli propri sulla mappa | ogni paese ha almeno un modello suo; i luoghi famosi scelti in più sono finiti; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -163,6 +163,7 @@ Stato dei modelli fatti:
 | Noha | Torre dell'orologio | `noha_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme e sulle ortofoto: casa rossa col balcone a lira e il cornicione a dentelli, torre con lo specchio azzurro, la targa del 1861 e lo stemma, l'aquila di pietra che tiene il quadrante, cella con le due campane e banderuola. 21 mila triangoli, 1.800 da lontano. Stimati l'altezza da terra, il pianterreno (foto del 2021), i fianchi e il retro. Non ancora vista in gioco |
 | Noha | Le Casiceddhre | `noha_casiceddhre` | in gioco | nuove, 24/12/2026, da una foto dalla strada, cinque primi piani e le ortofoto: i tre palazzetti in miniatura di Cosimo Mariano (col campanile, col balconcino traforato, con la cupolina) sul terrazzo sopra il portale di Via Castello, col muro rosa scrostato e il portone grigio. 9 mila triangoli, 800 da lontano. Stimati la scala (entro il 10%) e il lato verso il terrazzo. Non ancora viste in gioco |
 | Casarano | Santa Maria della Croce (Casaranello) | `casarano_casaranello` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme (fronte, fianco e retro) e sulle ortofoto: facciata di tufo col rosoncino, il portale con la lunetta e l'arco di scarico a due ghiere, le due sante sugli spigoli, fianco nord intonacato col portalino, transetto e coro di pietrame, campaniletto a vela e casetta attaccata; prima era una sagoma alta 2,7 m. 15 mila triangoli, 2.700 da lontano. Stimati il campaniletto sotto i 10 m, il lato sud e la finestra a levante; interno coi mosaici non fatto; non ancora vista in gioco (vedi `Tools/sorgenti/casarano_casaranello/LEGGIMI.md`) |
+| Casarano | Chiesa di Maria Santissima Annunziata (chiesa madre) | `casarano_annunziata` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme, sul DBT e sulle ortofoto: facciata a due ordini con le mezze colonne corinzie, portale coi candelabri scolpiti e i due angeli, tre nicchie a conchiglia coi santi, finestra con la grata di pietra, balaustra con urne, firma dell'architetto e croce; scalinata a otto gradini coi paracarri; dietro la croce latina a terrazze e il campanile a vela con tre campane; 58.858 triangoli (24.005 da lontano). Fianco nord, retro e corpi bassi stimati. Non ancora vista in gioco; fonti in `Tools/sorgenti/casarano_annunziata` |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.749 triangoli (15.741 da lontano). Il 24/12/2026 adattato alla pendenza vera della piazza: vasche, paracarri e catena posati a terra (prima erano sospesi fino a 40 cm), muri che scendono sotto il suolo, due gradini in più alla scaletta verso la torre. Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
 | Tuglie | Monumento ai Caduti di Piazza Garibaldi | `tuglie_monumento_caduti` | scritto, da provare in gioco | nuovo, 22/12/2026: stele con stella e fiamma, lapide senza nomi, figura di bronzo con la palma, aiuola fiorita; 15.058 triangoli (1.638 da lontano); stimati fianchi e retro |
@@ -294,7 +295,7 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Paese | Edifici |
 |---|---|
 | Lecce | Teatro Politeama Greco |
-| Casarano | Chiesa di Maria Santissima Annunziata, Castello Pio |
+| Casarano | Castello Pio |
 | Melpignano | Palazzo Marchesale |
 
 ### Luoghi delle missioni fatti solo con forme semplici
