@@ -24,6 +24,7 @@ di quella classe; "spoglia": true toglie anche gli alberi lì dentro (scogli in 
 
 Uso:  python3 Tools/natura_paesi.py <paese> [--anteprima <file.png>]      (per ultimo, dopo viabilita.py; poi terrapieni.py)
       python3 Tools/natura_paesi.py <paese> --solo-zone                   (solo le zone a mano, sul verde già fatto)
+      python3 Tools/natura_paesi.py <paese> --solo-cancelli               (solo i varchi di CANCELLI: va bene anche senza verde, dopo dettagli_citta.py)
 Richiede numpy e pillow. Rilanciarlo dà lo stesso risultato.
 Dati © OpenStreetMap contributors (ODbL), © Regione Puglia - SIT Puglia (DBT 2006, ortofoto 2023).
 """
@@ -408,26 +409,46 @@ def via_la_scalinata(p):
         p.d["areas"] = [a for a in p.d["areas"] if a["kind"] != "piazza" or (vicino & (m := p.maschera([coppie(a["points"])]))).sum() < 0.85 * m.sum()]
 
 
-# cancelli aperti nelle recinzioni, dove dal vero si passa: paese -> (x, y, larghezza del varco, altezza vera della recinzione)
-CANCELLI = {"leuca": [(461.6, -104.0, 3.2, 2.2)]}            # davanti alla porta del faro
+# cancelli aperti nelle recinzioni e nei muri, dove dal vero si passa: paese -> (genere, x, y, larghezza del varco, altezza vera)
+CANCELLI = {"leuca": [("recinzione", 461.6, -104.0, 3.2, 2.2)],             # davanti alla porta del faro
+            "casarano": [("muro", -27.1, -460.5, 10.4, 1.9)]}               # il cancello del Castello Pio: pilastri e battenti li fa il modello
 
 
 def cancelli(p):
-    """Apre il varco nella recinzione che passa a meno di un metro dal punto (rilanciato non fa altro: il varco c'è già)."""
-    for x, y, largo, alto in CANCELLI.get(p.nome, ()):
-        for m in [m for m in p.d["muri"] if m["kind"] == "recinzione"]:
+    """Apre il varco nella recinzione che passa a meno di un metro dal punto, anche a cavallo di un angolo (rilanciato non fa altro: il varco c'è già)."""
+    for genere, x, y, largo, alto in CANCELLI.get(p.nome, ()):
+        for m in [m for m in p.d["muri"] if m["kind"] == genere]:
             q = coppie(m["points"])
+            passi = [0.0]
+            for a, b in zip(q, q[1:]):
+                passi.append(passi[-1] + math.dist(a, b))
             for i, ((x0, y0), (x1, y1)) in enumerate(zip(q, q[1:])):
-                l = math.hypot(x1 - x0, y1 - y0) or 1
+                l = passi[i + 1] - passi[i] or 1
                 e = ((x1 - x0) / l, (y1 - y0) / l)
                 t = (x - x0) * e[0] + (y - y0) * e[1]
-                if not largo / 2 < t < l - largo / 2 or abs((x - x0) * e[1] - (y - y0) * e[0]) > 1:
+                if not 0 <= t <= l or abs((x - x0) * e[1] - (y - y0) * e[0]) > 1:
                     continue
-                a, b = ((round(x0 + e[0] * k, 1), round(y0 + e[1] * k, 1)) for k in (t - largo / 2, t + largo / 2))
+                s0, s1 = passi[i] + t - largo / 2, passi[i] + t + largo / 2
+                if s0 <= 0 or s1 >= passi[-1]:
+                    continue
+                capi = []
+                for s in (s0, s1):
+                    j = max(k for k in range(len(q) - 1) if passi[k] <= s)
+                    k = (s - passi[j]) / (passi[j + 1] - passi[j])
+                    capi.append((j, (round(q[j][0] + (q[j + 1][0] - q[j][0]) * k, 1), round(q[j][1] + (q[j + 1][1] - q[j][1]) * k, 1))))
+                (j0, a), (j1, b) = capi
                 m["height"] = alto
-                m["points"] = [v for c in q[:i + 1] + [a] for v in c]
-                p.d["muri"].append({**m, "points": [v for c in [b] + q[i + 1:] for v in c]})
+                m["points"] = [v for c in q[:j0 + 1] + [a] for v in c]
+                p.d["muri"].append({**m, "points": [v for c in [b] + q[j1 + 1:] for v in c]})
                 break
+
+
+def solo_cancelli(nome):
+    p = Paese(nome)
+    prima = len(p.d["muri"])
+    cancelli(p)
+    scrivi(p)
+    print(f"{nome}: {len(p.d['muri']) - prima} varchi aperti")
 
 
 def monumenti(p):
@@ -549,4 +570,4 @@ if __name__ == "__main__":
     if not paesi:
         raise SystemExit(__doc__)
     for paese in paesi:
-        solo_zone(paese) if "--solo-zone" in argomenti else elabora(paese, dove)
+        solo_zone(paese) if "--solo-zone" in argomenti else solo_cancelli(paese) if "--solo-cancelli" in argomenti else elabora(paese, dove)

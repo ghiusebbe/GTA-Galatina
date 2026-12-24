@@ -66,15 +66,39 @@ def fossato():
     return [(x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)) for x, y in pt]
 
 
+def pendio():
+    """funzione quota(x, y) nelle coordinate del modello aperto, dal file Tools/sorgenti/<id>/terreno.json (chi segue il pendio
+    vero, "terrenoVero", se lo salva dai nodi di rilievo.bytes); None se non c'è: il terreno è piano."""
+    file = os.path.join(REPO, "Tools", "sorgenti", os.path.splitext(os.path.basename(bpy.data.filepath))[0], "terreno.json")
+    if not os.path.isfile(file):
+        return None
+    with open(file, encoding="utf-8") as f:
+        t = json.load(f)
+    a, q, passo, (px, pz) = math.radians(t["verso"]), t["quote"], t["passo"], t["punto"]
+    mx, mz = len(q[0]) - 1.001, len(q) - 1.001
+
+    def quota(x, y):
+        gx = min(max(px + (x * math.cos(a) + y * math.sin(a)) / passo, 0), mx)
+        gz = min(max(pz + (-x * math.sin(a) + y * math.cos(a)) / passo, 0), mz)
+        i, j = int(gx), int(gz)
+        u, v, (a0, b0), (c0, e0) = gx - i, gz - j, q[j][i:i + 2], q[j + 1][i:i + 2]
+        return a0 + (b0 - a0) * u + (e0 - b0) * v if u >= v else a0 + (e0 - c0) * u + (c0 - a0) * v
+    return quota
+
+
 def suolo(x0, x1, y0, y1, colore):
     me = bpy.data.meshes.new("anteprima_suolo")
-    v, f, buco = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], [[0, 1, 2, 3]], fossato()
-    if buco:                                             # il gioco apre il terreno sopra i fossati: senza buco l'anteprima li coprirebbe
+    v, f, buco, alto = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], [[0, 1, 2, 3]], fossato(), pendio()
+    if alto:
+        n, m = math.ceil((x1 - x0) / 2), math.ceil((y1 - y0) / 2)
+        v = [(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / m) for j in range(m + 1) for i in range(n + 1)]
+        f = [[j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i] for j in range(m) for i in range(n)]
+    elif buco:                                           # il gioco apre il terreno sopra i fossati: senza buco l'anteprima li coprirebbe
         n = len(buco)
         v, _, f, _, _, _ = delaunay_2d_cdt([Vector(p) for p in v + buco], [(i, (i + 1) % 4) for i in range(4)] + [(4 + i, 4 + (i + 1) % n) for i in range(n)], [], 0, 1e-5)
         dentro = lambda x, y: sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(buco, buco[1:] + buco[:1])) % 2
         f = [t for t in f if not dentro(sum(v[i].x for i in t) / 3, sum(v[i].y for i in t) / 3)]
-    me.from_pydata([(x, y, -0.02) for x, y in v], [], f)
+    me.from_pydata([(x, y, alto(x, y) if alto else -0.02) for x, y in v], [], f)
     me.update()
     o = bpy.data.objects.new("anteprima_suolo", me)
     bpy.context.scene.collection.objects.link(o)
