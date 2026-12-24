@@ -1206,6 +1206,11 @@ def main():
             for v in base["reti"]:
                 d.line(tp(v["p"]), fill=C["Rete"], width=max(1, largo(3)), joint="curve")
 
+        for p in w["pois"]:                                      # laghetti (World/Laghi.cs)
+            if p.get("lago"):
+                x, z = pois[p["id"]]
+                d.polygon([px(x + a, z + b) for a, b in (map(float, v.split(",")) for v in p["lago"]["giro"].split(";"))], fill=C["MareVicino"])
+
         # --- 5. strade extraurbane (fuori dai paesi importati, come nel gioco)
         pezzi = []
         tipi = {r["id"]: r for r in w["roads"]}

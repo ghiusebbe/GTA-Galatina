@@ -114,9 +114,10 @@ namespace Salento.Core
             Vector3 fine = tocca ? h.point : c.p + c.dir * passo;
             var world = SalentoWorld.Instance;
             // in mare: scoppia sul pelo dell'acqua, non sul fondale (a riva è bassa); chi nuota si prende in pieno
-            if (fine.y < Boat.WaterY - 0.05f && world != null && !world.IsOnLand(fine) && !(tocca && h.collider.GetComponentInParent<Ped>() != null))
+            float pelo = Laghi.Pelo(fine, out float lago) ? lago : Boat.WaterY;
+            if (fine.y < pelo - 0.05f && world != null && world.SullAcqua(fine, out _) && !(tocca && h.collider.GetComponentInParent<Ped>() != null))
             {
-                Effetti.Spruzzo(fine + c.dir * ((Boat.WaterY - fine.y) / Mathf.Min(c.dir.y, -0.01f)));
+                Effetti.Spruzzo(fine + c.dir * ((pelo - fine.y) / Mathf.Min(c.dir.y, -0.01f)));
                 return false;
             }
             if (tocca)
