@@ -158,7 +158,7 @@ sinistro e destro si segnano come tangenti a cerchi veri. Esempio: `Tools/sorgen
 88. **Piante e pali**: la posizione è dove si incrociano i raggi di due foto; se le quote non tornano, è cresciuta o è stata potata.
 89. **Cerca il rilievo del restauro**: imprese e studi pubblicano piante, prospetti e sezioni nella pagina del lavoro ("restauro <monumento> impresa"). Un rilievo dice fianchi, retro e campanile che nessuna foto mostra: cercalo prima di stimare, e controlla la scala su almeno due foto.
 90. **Edificio in pendio**: un livello di terreno suo, nascosto dentro i muri (`terrapieni.json`, come "cattedrale, sotto il pavimento" a Ugento), così `Rilievo.Spiana` spiana solo quello e le vie attorno restano in discesa. I muri scendono sotto il terreno più basso; le porte laterali si controllano sulla quota del gioco, non su quella vera (a Ugento la scala è diventata lunga il doppio).
-91. **Prima di cominciare e a metà lavoro** `git fetch` e `git log origin/main`: un'altra sessione può consegnare lo stesso monumento (è successo a Ugento). In quel caso confronta le due versioni dalle stesse inquadrature e fai scegliere l'utente.
+91. **Prima di cominciare, a metà lavoro e prima di consegnare** `bash Tools/modelli_in_corso.sh`: un'altra sessione può fare lo stesso monumento (è successo a Ugento e due volte a Copertino). Regole in `SKILL.md`, "Tenere traccia".
 
 ## 3. Costruire, nell'ordine
 
@@ -208,6 +208,8 @@ Errori già fatti, da cercare apposta:
 | Fondi scuri che vengono chiari | materiale a tinta unita accanto a materiali con texture | dai una texture anche ai fondi |
 | Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | usa `conca()` di `galatone_crocifisso.py` (guscio chiuso). Mai quadretti sciolti: `kit.build()` ne sceglie il verso a caso. Dal dicembre 2026 `togli_nascoste()` gira da solo le facce rovesce, scrive quante sono e tiene tutto ciò che si vede da fuori; controlla lo stesso con `use_backface_culling` |
 | Da lontano cornici, spigoli e quadranti si sfaldano | troppi pezzi piccoli tenuti, il taglio a 25.000 rovina i muri | `lod1_min` più alto (0,85) e in `lod1_fermi` tutti i materiali di muri e cornici: si alleggeriscono solo figure e statue |
+| Terreno, pareti o pavimenti aperti trasparenti o senza collisione | `kit.build()` e l'esportatore ricalcolano il verso, che sulle superfici aperte viene a caso | `segna()` e `rimetti_versi()` di `cava_tufo.py`, e `ob["versi_giusti"] = True` sulla mesh delle collisioni |
+| Da lontano muri fatti di facce staccate sembrano gonfi | la saldatura del LOD1 arrotonda gli angoli | `ob["lod1_spigoli"] = True` |
 | Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |
 | Buchi nel terreno o nelle rocce | `togli_nascoste()` su quadrati non piani: il centro della faccia sta sotto la sua stessa piega | terreni e nastri sempre in triangoli (`chiusa()` in `punta_palascia.py`) |

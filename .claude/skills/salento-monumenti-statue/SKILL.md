@@ -5,7 +5,7 @@ description: Fare per Salento Stories il modello vero di un monumento ai caduti,
 
 # Monumenti con statue (Salento Stories)
 
-Serve a rifare gli altri monumenti come i sette già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
+Serve a rifare gli altri monumenti come gli otto già fatti (dicembre 2026). Parti da quello che somiglia di più al tuo:
 
 | Esempio | Tipo | Da copiare |
 |---|---|---|
@@ -15,6 +15,7 @@ Serve a rifare gli altri monumenti come i sette già fatti (dicembre 2026). Part
 | `Modelli/soleto_caduti.py` | due pilastri di cemento con un rilievo alto in mezzo, aiuole, recinto | rilievo a più figure, `grezza()`, `pieghe()`, `tinte()`, paletti e catene |
 | `Modelli/galatone_caduti.py` | piedistallo quadrato con gruppo di marmo in cima | due figure abbracciate, **pieghe scolpite** nella pelle, ali grandi, roccia, fucile, foglie sdraiate |
 | `Modelli/copertino_caduti.py` | pilastro di blocchi incastrati col fante in cima, gruppo di pietra su una base accanto, siepe | `blocco()`, siepe con foglie `ciuffo()`, corpi avvinghiati fusi in **una pelle sola**, bandiera raccolta `drappo()`, fasce alle gambe |
+| `Modelli/otranto_eroi.py` | figura vestita con manto, croce e bandiera su piedistallo con fascia di rilievi | veste dai contorni della foto `giro_veste()`, `lembo()`, corona e capelli `capo()`, teschi di bue, greca |
 | `Modelli/gallipoli_caduti.py` | obelisco su piedistallo con frontoni, festoni e conchiglie, dentro una fontana a quattro lobi: nessuna figura | un lato solo ripetuto sui quattro con `lati()`, vasca `lobi()`, festone di foglie `festone()`, `conchiglia()`, bugnato grezzo, acqua viva |
 
 Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `salento-modelli-3d`: leggi `luoghi.md` e
@@ -38,7 +39,7 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
 
 ## Passi
 
-1. **Scegli** da `da-fare.md`. Guarda se un'altra sessione ci lavora già: `git fetch`, rami e pull request aperte.
+1. **Scegli** da `da-fare.md`. Guarda se un'altra sessione ci lavora già (`bash Tools/modelli_in_corso.sh`) e segnati in "In lavorazione": regole in `salento-modelli-3d`, "Tenere traccia".
 2. **Foto prima di tutto.** Ne servono almeno tre da punti diversi (fronte, tre quarti, vicino alla figura), meglio col retro. Con una o due
    non si misura: dillo all'utente e chiedigliene (basta il telefono: davanti, di lato, dietro, primo piano della figura) invece di tirare a indovinare.
    Commons da cloud risponde spesso 429: una richiesta ogni 10-15 secondi, larghezze standard (500, 960, 1280), e se insiste riprova più tardi.
@@ -76,7 +77,7 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
 5. `python3 Tools/genera_rilievo.py` (fino a due minuti: lancialo in sottofondo). Confronta il file con quello di prima: devono cambiare **poche celle** attorno al
    monumento. Se cambia solo quello, rimetti com'era `Docs/Salento/rilievo_anteprima.png`.
 6. **Togli il doppione generico**: col prefab già esistente, `python3 Tools/monumenti.py <estratto.json> <paese>` leva da `towns/<paese>.json` il
-   monumento che cade entro `clearRadius` (almeno 4 m). Come si scarica l'estratto è scritto in cima allo script. Se resta, il punto di OSM è lontano: eccezione in `Tools/sorgenti/monumenti.json`.
+   monumento che cade entro `clearRadius` (almeno 4 m). Senza rete o senza estratto: `python3 Tools/monumenti.py --doppioni <paese>`, che toglie solo quello. Come si scarica l'estratto è scritto in cima allo script. Se resta, il punto di OSM è lontano: eccezione in `Tools/sorgenti/monumenti.json`.
 7. `python3 Tools/controlla_aerea.py <scratchpad>/aerea --modelli <id>` appena c'è un FBX, anche grezzo.
 
 ## Figure
@@ -192,6 +193,8 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 | Di fronte è giusta, di lato l'ala è staccata dal corpo | l'attacco era nascosto nella foto e l'ala partiva dal bordo della schiena | osso e penne nascono **dentro** la schiena, più un ventaglio fitto di `catena()` per la scapola (`angelo()` in `galatone_caduti.py`); guarda sempre l'attacco di lato e da dietro |
 | Da lontano i blocchi di pietra sembrano gonfi | il LOD1 mangia gli spigoli smussati | tutte le pietre in `ob["lod1_fermi"]`: si dimezzano solo statue e foglie |
 | Dove due corpi si toccano il bordo è a denti di sega | pelli separate che si attraversano | corpi avvinghiati dello stesso materiale: una lista di pezzi sola e un `scolpisci()` solo |
+| Bozzo dietro la nuca, o capelli che spariscono nel cranio | il viso `folla_donna_03` ha la coda di cavallo e il cranio largo | togli i vertici dietro la nuca e abbassa il cranio **prima** di `gira`; i capelli come superficie a solchi, non ciocche sottili fuse (`capo()` in `otranto_eroi.py`) |
+| Da lontano croce, corona e asta si sfaldano | sono pezzi sottili dentro il materiale della statua | un materiale gemello solo per loro in `lod1_fermi` (`otr_bronzo_intero`) |
 | Testa che guarda dalla parte sbagliata | segno di `giro` | `giro` > 0 = verso la destra di chi osserva |
 
 ## Controlli e consegna

@@ -69,6 +69,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
   genera_pubblicita.py  disegna i cartelloni da pubblicita.json
   costa_osm.py          costa della terraferma da OpenStreetMap (natural=coastline) per world.json
+  modelli_in_corso.sh   chi sta facendo quale modello 3D: guarda tutti i rami su GitHub e segnala i doppioni
   genera_icone_mappa.py foglio delle icone delle mappe (da Tools/sorgenti/icone_mappa/)
   genera_minimappa.py   disegna la minimappa (coi colori della mappa grande, World/Carta.cs) e salva le curve di strade e ferrovia (strade.json); quelle già tracciate restano ferme
   strade_nuove.py       traccia le strade aggiunte in world.json, con incroci, bivi, ponti e passaggi a livello (lo usa genera_minimappa.py)

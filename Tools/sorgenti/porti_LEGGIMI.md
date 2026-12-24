@@ -9,6 +9,7 @@ Dati in `porti.json` e `terrapieni.json`, letti da `Tools/porti.py`, `Tools/terr
 - Otranto, quote del fossato, delle piazze e delle strade attorno: punti quotati della Carta Tecnica Regionale 2008 (SIT Puglia).
 
 **Stime e scelte**
+- San Cataldo: attorno alla punta del Molo di Adriano la riva è spiaggia (ortofoto 2016 e 2023), non scoglio.
 - Modello, verso, misura e riempimento delle barche sono sorteggiati (sempre uguali) attorno ai valori letti sulla foto.
 - Pontiletti aggiunti per avere un posto barca libero dove c'è il luogo "porto" delle missioni: Otranto, attorno a (616, 215);
   Porto Cesareo, attorno a (-306, -358). Nella realtà non ci sono.
