@@ -19,7 +19,8 @@ Da dove viene: contorni di campi, incolti, boschi, rocce, cortili pavimentati e 
 La foto serve solo per misurare: resta in Tools/orto_cache/, fuori dal progetto.
 
 Dove i colori non bastano (la ghiaia chiara di uno spiazzo sembra cemento) valgono le zone disegnate a mano sulla foto in
-sorgenti/natura_zone.json: {paese: [{classe, zona: [[x, y], ...]}, ...]}, l'ultima vince.
+sorgenti/natura_zone.json: {paese: [{classe, zona: [[x, y], ...]}, ...]}, l'ultima vince. "solo": "roccia" cambia soltanto i quadretti
+di quella classe; "spoglia": true toglie anche gli alberi lì dentro (scogli in mezzo al mare).
 
 Uso:  python3 Tools/natura_paesi.py <paese> [--anteprima <file.png>]      (per ultimo, dopo viabilita.py; poi terrapieni.py)
       python3 Tools/natura_paesi.py <paese> --solo-zone                   (solo le zone a mano, sul verde già fatto)
@@ -294,9 +295,9 @@ def elabora(nome, anteprima=None):
     scoglio = celle(riva, lato) * (classe == ROCCIA) > 0.5
     verdi = [q for q in verdi if not scoglio[min(lato - 1, int((q[2] + p.mezzo) / CELLA)), min(lato - 1, int((q[1] + p.mezzo) / CELLA))]]
 
-    zone_a_mano(nome, classe)
-    d["natura"] = {"cella": CELLA, "lato": lato, "tratti": in_tratti(classe)}
     d["piante"] = [v for q in verdi for v in q]
+    zone_a_mano(nome, classe, d)
+    d["natura"] = {"cella": CELLA, "lato": lato, "tratti": in_tratti(classe)}
     scrivi(p)
     conta = {k: round(int((classe == v).sum()) * CELLA ** 2 / 1e4, 1) for k, v in
              (("campi", CAMPO), ("incolto", INCOLTO), ("pineta", PINETA), ("macchia", MACCHIA), ("roccia", ROCCIA), ("spiazzi", SPIAZZO))}
@@ -316,7 +317,7 @@ def in_tratti(classe):
     return tratti
 
 
-def zone_a_mano(nome, classe):
+def zone_a_mano(nome, classe, d):
     """Le zone di sorgenti/natura_zone.json sopra la griglia: conta il centro del quadretto. Dice quanti quadretti ha cambiato."""
     prima, lato = classe.copy(), len(classe)
     q = (np.arange(lato) + 0.5) * CELLA - lato * CELLA / 2
@@ -326,6 +327,12 @@ def zone_a_mano(nome, classe):
         for (a, b), (c, e) in zip(z["zona"], z["zona"][1:] + z["zona"][:1]):
             if b != e:
                 dentro ^= ((b > y) != (e > y)) & (x < (c - a) * (y - b) / (e - b) + a)
+        if z.get("spoglia"):
+            p = np.array(d["piante"], float).reshape(-1, 4)
+            i = [np.clip((p[:, k] / CELLA + lato / 2).astype(int), 0, lato - 1) for k in (2, 1)]
+            d["piante"] = [v for a in range(len(p)) if not dentro[i[0][a], i[1][a]] for v in d["piante"][a * 4:a * 4 + 4]]
+        if "solo" in z:
+            dentro &= classe == NOMI[z["solo"]]
         classe[dentro] = NOMI[z["classe"]]
     return int((classe != prima).sum())
 
@@ -334,7 +341,7 @@ def solo_zone(nome):
     p = Paese(nome)
     n = p.d["natura"]
     classe = np.repeat(n["tratti"][::2], n["tratti"][1::2]).reshape(n["lato"], n["lato"])
-    quanti = zone_a_mano(nome, classe)
+    quanti = zone_a_mano(nome, classe, p.d)
     n["tratti"] = in_tratti(classe)
     scrivi(p)
     print(f"{nome}: {quanti} quadretti cambiati a mano")

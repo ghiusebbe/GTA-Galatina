@@ -30,9 +30,12 @@ Fuori dal modello: l'episcopio attaccato al fianco sud, i palazzi della piazza, 
 
 Dettagli aggiunti dopo. Dalle foto: colonne scanalate con la fascia nel terzo basso, capitelli a foglie, dentelli,
 borchie sulle formelle della porta, cappello sulle monofore, lapide sopra il rosone, buche pontaie sul paramento.
-Plausibili: lesene, archetti pensili e porta laterale dei fianchi (i fianchi non si vedono nelle foto), i giri interni
-dei trafori del rosone, la porta e le feritoie della torre, lampioni, panchine e vasi del sagrato (arredi CC0 di Poly
-Haven).
+Plausibili: lesene e archetti pensili dei fianchi (i fianchi non si vedono nelle foto), i giri interni
+dei trafori del rosone, la porta e le feritoie della torre.
+
+Quote (24/12/2026, Database Topografico della Regione Puglia): davanti alla porta la piazza sta a 14,2 m sul mare, scende a
+11 verso nord e dietro la chiesa la via è a 8,7. Per questo il sagrato piatto, i suoi arredi e la porta laterale inventata
+non ci sono più: la piazza la fa il terreno, i muri scendono 6,4 m sotto il pavimento e il campanile parte da 8,3 m.
 
 ## Interni (aggiunti dopo)
 

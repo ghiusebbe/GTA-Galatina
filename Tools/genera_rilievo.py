@@ -69,7 +69,7 @@ PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 # paesi a picco sul mare: pendenza che si lascia com'è, salita massima dietro la riva e larghezza della riva (gli altri: i tre numeri sopra)
-RIPIDI = {"castro": (0.9, 1.5, 8.0), "leuca": (1.1, 2.5, 6.0)}
+RIPIDI = {"castro": (0.9, 1.5, 8.0), "leuca": (1.1, 2.5, 6.0), "otranto": (1.1, 2.5, 6.0)}
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate()): tutti
@@ -306,6 +306,18 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     fitte = os.path.exists(f)
     P = np.array(json.load(open(f, encoding="utf-8")) if fitte else
                  json.load(open(os.path.join(QUI, "ctr_cache", p["id"] + ".json"), encoding="utf-8"))["piedi"], np.float64)
+    scese = []
+    for v in terrapieni.sorgenti().get(p["id"], {}).get("viadotti", []) if fitte else ():
+        # nel vero la via passa alta su un viadotto; nel gioco due strade non si incrociano a due quote: qui scende in valle e risale
+        assi = [(tuple(a[:2]), tuple(b[:2])) for a, b in zip(v["punti"], v["punti"][1:])]
+        P = P[terrapieni.distanza(assi, P[:, 0], P[:, 1]) >= v["largo"]]
+        for a, b in zip(v["punti"], v["punti"][1:]):
+            lungo = math.dist(a[:2], b[:2])
+            for k in range(int(lungo / 5) + 1):
+                u = k * 5 / lungo
+                scese += [(a[0] + (b[0] - a[0]) * u + (b[1] - a[1]) / lungo * o, a[1] + (b[1] - a[1]) * u - (b[0] - a[0]) / lungo * o, a[2] + (b[2] - a[2]) * u) for o in (-5, 0, 5)]
+    if scese:
+        P = np.concatenate([P, scese])
     px, pz, q = p["cx"] + P[:, 0], p["cz"] + P[:, 1], P[:, 2]
     r, c = (pz - z0) / CELLA, (px - x0) / CELLA
     buoni = (q > 0.5) & (campiona(peso, r, c) > 0.5)     # solo dentro il paese: fuori la mappa è in scala ridotta
@@ -313,7 +325,8 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
         buoni &= ~terrapieni.dentro(giro, px, pz)
     if fitte:                                            # quello che sta su un livello rialzato lo sistemano i suoi nodi (terrapieni.json)
         for t in terrapieni.sorgenti().get(p["id"], {}).get("strati", []):
-            buoni &= ~terrapieni.dentro(t["giro"], P[:, 0], P[:, 1])
+            giro = t.get("giro") or t["sinistra"] + t["destra"][::-1]                    # un ponte ha solo i due bordi
+            buoni &= ~terrapieni.dentro([q[:2] for q in giro], P[:, 0], P[:, 1])
         if "lungomare" in terrapieni.sorgenti().get(p["id"], {}):      # sotto il muro del lungomare c'è la riva: la fa terrapieni.lungomare
             livelli = terrapieni.giri_lungomare(terrapieni.sorgenti()[p["id"]])
             su = np.any([terrapieni.dentro(t["giro"], P[:, 0], P[:, 1]) for t in livelli], axis=0)
