@@ -4,11 +4,11 @@ Questo file tiene il conto dei modelli 3D: luoghi (monumenti, piazze, edifici de
 **Va aggiornato ogni volta che si fa, si rifà o si toglie un modello**: sposta la riga da "Da fare" a "Fatti"
 e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`.
 
-## In breve (controllato sui file il 23/12/2026)
+## In breve (controllato sui file il 24/12/2026)
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 97 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 7 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 98 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 6 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 21 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -50,6 +50,7 @@ Stato dei modelli fatti:
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Porta Rudiae | `lecce_porta_rudiae` | in gioco | nuova, 24/12/2026, sulle misure di un rilievo pubblicato, su foto e ortofoto: Sant'Oronzo in cima con Sant'Irene e San Domenico, i busti dei fondatori leggendari, le iscrizioni, il lato verso Via Libertini; le auto ci passano sotto. 31 mila triangoli, 2.900 da lontano. Stimati la terrazza e le vesti dei busti. Non ancora vista in gioco |
 | Lecce | Porta San Biagio | `lecce_porta_san_biagio` | in gioco | nuova, 24/12/2026, da una foto frontale in scala sull'altezza nota (17,3 m), primi piani e ortofoto: quattro colonne, stemma dei Borbone fra i due di Lecce, la lapide del 1774 per intero, volute con l'acanto, San Biagio in cima; si passa sotto a piedi. 22 mila triangoli, 2.700 da lontano. Stimate le profondità e i fianchi. Non ancora vista in gioco |
+| Lecce | Teatro romano | `lecce_teatro` | in gioco | nuovo, 24/12/2026, da una foto a piombo dal drone, due foto dalla strada e le ortofoto: scavato davvero nel terreno per 5 m; orchestra lastricata, tre file per i seggi, transenna di marmo coi varchi, undici gradoni col muschio e tre scalette, canale del sipario, palco di roccia coi solchi, muro coi finestroni a sesto acuto, terrazza, facciate del convento di Santa Chiara e della casa del museo; si entra dal cancello a sud-est e si scende fino all'orchestra. 24 mila triangoli, 5.700 da lontano, collisioni 2.100. Stimate le finestre del convento oltre la terza e la casa a levante (vedi `Tools/sorgenti/lecce_teatro/LEGGIMI.md`); non ancora visto in gioco |
 | Lecce | Piazza Sant'Oronzo | `lecce_santoronzo` | in gioco | rifatta dic 2026 con le misure da sei foto: 25,5 m alla mitria, piedistallo liscio (tolti gradini, riquadri e l'iscrizione inventata), fusto venato con otto cerchiature, due capitelli con volute e angioletti, statua com'è oggi (copia in bronzo del 2024), panchine di pietra; 62.882 triangoli (25.000 da lontano); retro della statua stimato; nuova versione non ancora vista in gioco |
 | Lecce | Mosaico della lupa, Piazza Sant'Oronzo | `lecce_mosaico` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/lecce_mosaico.py`): lo stemma della città nel pavimento (Giuseppe Nicolardi, 1953), 6,90 x 4,15 m, al posto vero letto su quattro ortofoto; lupa, leccio con le ghiande, scudo e corona ricalcati a mano su tre foto, fatti di tessere; attorno l'ovale di basole grigio scuro, 47,6 x 27,7 m, col contorno preso dalle stesse ortofoto; 304 triangoli, tre texture da 512 |
 | Lecce | Basilica di San Giovanni Battista al Rosario | `lecce_rosario` | in gioco | nuova, dic 2026, misurata su quattro foto e su due ortofoto: facciata di Giuseppe Zimbalo a due ordini, colonne con le fasce a spirale, balaustre coi putti, quattro grandi vasi di fiori, finestrone e frontone spezzato; tetto ottagonale a coppi e campanile mozzo; 198.105 triangoli (25.000 da lontano), la più pesante finora: da provare sul telefono; stimati fianchi, retro e volti (vedi `Tools/sorgenti/lecce_rosario/LEGGIMI.md`); non ancora visto in gioco |
@@ -262,7 +263,6 @@ Wikimedia Commons: le foto non sono ancora state guardate una a una. Prima di mo
 | Otranto | Cava di bauxite col laghetto | [30](https://commons.wikimedia.org/wiki/Category:Otranto_bauxite_mine) | luogo nuovo: terra rossa e acqua verde; è terreno da scavare più che un modello; punto da prendere sulla mappa vera |
 | Soleto | Chiesetta di Santo Stefano | [12](https://commons.wikimedia.org/wiki/Category:Santo_Stefano_%28Soleto%29) | piccola, in centro; famosa per gli affreschi, che non si copiano dalle foto |
 | Nardò | Castello Acquaviva | [7](https://commons.wikimedia.org/wiki/Category:Castello_di_Nard%C3%B2) | la piazza e le chiese ci sono, il castello no; 40.17621, 18.03118 |
-| Lecce | Teatro romano | [44](https://commons.wikimedia.org/wiki/Category:Ancient_Roman_theatre_%28Lecce%29) | scavato sotto la strada come l'Anfiteatro già fatto: va scavato il terreno |
 | Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | [5](https://commons.wikimedia.org/wiki/Category:Due_sorelle_%28Torre_dell'Orso%29) | luogo nuovo, in mare, a circa 210 m dalla litoranea; 40.26982, 18.43688 |
 
 Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Abbazia di Cerrate, Chiesa dei Diavoli a Tricase.
