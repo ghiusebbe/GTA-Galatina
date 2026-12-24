@@ -15,7 +15,7 @@ Uso:
 Le insegne di Galatina sono immagini PNG disegnate qui ("insegne_png": true nel file del paese), oppure
 fatte a mano con l'IA in Tools/grafiche_ia/insegne/<id>.png (vedi prepara_grafica.py), che vincono sul disegno;
 per gli altri paesi l'insegna è composta dal gioco (pannello colorato, testi e icona da _icone.png),
-così 1.500 locali non pesano 40 MB di immagini.
+così 2.600 locali non pesano più di 300 MB di immagini. Fanno eccezione i pochi in vista disegnati da insegne_paesi.py.
 
 Un'attività vera appena fuori dal bordo del paese (dove non ci sono case) prende "entro": metri entro cui cercarle una facciata.
 

@@ -1,6 +1,6 @@
 """Attrezzi per fare le insegne dei negozi senza IA: lettere e pannelli in rilievo con materiali veri, disegnati da Blender.
 
-Non si lancia da solo: lo usa Tools/insegne_galatina.py, dove c'è una funzione per insegna. Le misure sono in metri, col centro
+Non si lancia da solo: lo usano Tools/insegne_galatina.py e Tools/insegne_paesi.py, dove c'è una funzione per insegna. Le misure sono in metri, col centro
 dell'insegna nello zero, x a destra, y in alto e z verso chi guarda.
 Le scritte e le figure passano da Tools/lettere.py, che ha bisogno di python3 con le sue librerie. Metodo: skill salento-grafiche.
 """
@@ -12,6 +12,15 @@ import sys
 
 import bpy
 from mathutils import Vector
+
+ABRIL, ALFA, ANTON, ARCHIVO, BUNGEE = "AbrilFatface.ttf", "AlfaSlabOne.ttf", "Antonio-Bold.ttf", "ArchivoBlack.ttf", "Bungee.ttf"
+CAVEAT, CINZEL, COMFORTAA, FREDOKA = "CaveatBrush.ttf", "Cinzel.ttf", "Comfortaa-Bold.ttf", "Fredoka-SemiBold.ttf"
+GREAT, JOSEFINO, KAUSHAN = "GreatVibes.ttf", "JosefinSans-SemiBold.ttf", "KaushanScript.ttf"
+LILITA, LOBSTER, META, OLEO, OSWALD = "LilitaOne.ttf", "Lobster-Regular.ttf", "Metamorphous.ttf", "OleoScript-Bold.ttf", "Oswald.ttf"
+PACIFICO, PLAYBALL, PLAYFAIR, POPPINS = "Pacifico-Regular.ttf", "Playball-Regular.ttf", "PlayfairDisplay-Bold.ttf", "Poppins-Medium.ttf"
+RACING, RIGHTEOUS, RYE, SANSITA = "RacingSansOne.ttf", "Righteous.ttf", "Rye.ttf", "SansitaSwashed-Bold.ttf"
+TITAN, YESTER = "TitanOne-Regular.ttf", "Yesteryear.ttf"
+
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -220,6 +229,9 @@ def scuro(c, k=.75):
     return tuple(v * k for v in c)
 
 
+CREMA, BIANCO, NERO = tinta("#f3e6c8"), tinta("#f4f2ea", 1.1), (.02, .02, .022)
+
+
 # --- forme
 def rett(w, h, r):
     p = []
@@ -308,6 +320,30 @@ def tavola(col, col2, w=3.1, h=.9, assi=3, vivo=0., sporco=.3, **altro):
 def pietra(w=3.05, h=.88):
     forma([rett(w, h, .008)], materiale((.80, .66, .43), 0, .85, (.66, .52, .32), (5, 5, 5), .3, .55), 0, .04, .007)
     return .0545
+
+def maiolica(nx=9, ny=3, lato=.304):
+    """Piastrelle bianche smaltate, una per una, con le fughe."""
+    m = materiale(tinta("#f2f0e6", 1.05), 0, .10, (.80, .82, .84), (3, 3, 3), .1, lucido=1)
+    forma([rett(nx * lato - .016, ny * lato - .012, .006)], materiale(tinta("#8f8a7c"), 0, .9, sporco=.2), -.012, .012, .002)
+    for i in range(nx):
+        for j in range(ny):
+            forma([[(p[0] + (i - nx / 2 + .5) * lato, p[1] + (j - ny / 2 + .5) * lato) for p in rett(lato - .010, lato - .010, .008)]], m, .002 * ((i * 7 + j * 3) % 3) / 3, .02, .004)
+    return .0305
+
+
+def lastra(col, vena, w=3.0, h=.86):
+    """Marmo lucido con le vene."""
+    forma([rett(w, h, .015)], materiale(col, 0, .16, scuro(col, .84), (1.6, 2.6, 2), .10, lucido=.4, vene=(vena, (1.1, 2.3, 1))), 0, .04, .008)
+    return .0565
+
+
+def sotto(t, x, y, z, larg, mat, font=POPPINS, alt=.085, spazio=.04, **altro):
+    """La riga piccola sotto il nome: piatta, se no da lontano si impasta."""
+    testo(t, font, x, y, z, larg, mat, "dipinta", alt, spazio, grasso=.0012, **altro)
+
+
+def bandiera(w, h):
+    scena(tela=(w, h), px=800)
 
 
 INSEGNE = {}
