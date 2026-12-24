@@ -38,7 +38,6 @@ namespace Salento.Missions
         float m_vehicleUntil;
         GameObject m_lastVehicle;
         float m_lastPlayerHp = -1f;
-        float m_damageFlashUntil;
         bool m_pannello;                // diario, mappa o attività: qualcosa che non è la pausa tiene lo schermo
         bool m_apertura = true;         // c'è ancora la schermata col logo del gioco
 
@@ -49,6 +48,7 @@ namespace Salento.Missions
         void Start()
         {
             m_radio = GetComponent<SalentoRadio>();
+            Ped.Colpito += SegnaColpo;
             TryHook();
         }
 
@@ -58,6 +58,7 @@ namespace Salento.Missions
             ChiudiEsito();
             ChiudiRuota();
             PlayerController.RuotaAperta = false;
+            Ped.Colpito -= SegnaColpo;
             Unhook();
             if (Instance == this) Instance = null;
             IsShowingDialogue = false;
@@ -139,10 +140,7 @@ namespace Salento.Missions
             var world = SalentoWorld.Instance;
             if (world == null || !world.IsBuilt || ped == null) return;
 
-            // Flash rosso quando Uccio subisce danni
-            if (m_lastPlayerHp >= 0f && ped.Health < m_lastPlayerHp - 0.5f)
-                m_damageFlashUntil = Time.time + 0.42f;
-            m_lastPlayerHp = ped.Health;
+            GuardaVita(ped);
 
             // Nome del veicolo o della barca quando ci sali
             var veh = ped.CurrentVehicle != null ? ped.CurrentVehicle.gameObject
@@ -267,15 +265,7 @@ namespace Salento.Missions
                 return;
             }
 
-            // Flash rosso quando il giocatore viene colpito (chiaro feedback di danno!)
-            if (Time.time < m_damageFlashUntil)
-            {
-                EnsurePixel();
-                float a = Mathf.Clamp01((m_damageFlashUntil - Time.time) / 0.42f) * 0.34f;
-                GUI.color = new Color(0.92f, 0.08f, 0.06f, a);
-                GUI.DrawTexture(new Rect(0, 0, W, H), s_px);
-                GUI.color = Color.white;
-            }
+            DisegnaDolore(me, W, H);
 
             // Velo rosso nei secondi prima del ricovero (la scritta la mette SalentoBootstrap)
             if (me != null && me.IsDead)
@@ -327,6 +317,7 @@ namespace Salento.Missions
                 DisegnaNomi(me != null && me.IsInCraft ? H - (me.IsInPlane ? 225f : 335f) * u : H - 50f * u, me, W, H, u);
                 if (me != null && !me.IsDead && !me.IsInCraft && !me.IsSwimming && Cursor.lockState != CursorLockMode.Locked) SuggerisciMouse(W, H, u);
                 else DisegnaComandi(me, W, H, u);
+                DisegnaColpi(me, W, H, u);
             }
         }
 
@@ -785,7 +776,8 @@ namespace Salento.Missions
             if (cam == null) return;
             Vector3 m = cam.WorldToScreenPoint(jet.Cannone.Mira);
             float mezzo = 32f * u;
-            if (m.z > 1f && Hud.Libero(new Rect(m.x - mezzo, H - m.y - mezzo, 2f * mezzo, 2f * mezzo))) DrawCrosshair(m.x, H - m.y, jet.Cannone.Agganciato, jet.Cannone.Agganciato);
+            if (Hud.Adesso) m_mirinoJet = m.z > 1f ? new Rect(m.x - mezzo, H - m.y - mezzo, 2f * mezzo, 2f * mezzo) : default;
+            if (m.z > 1f && Hud.Libero(m_mirinoJet, Hud.Posto.Colpo)) DrawCrosshair(m.x, H - m.y, jet.Cannone.Agganciato, jet.Cannone.Agganciato);
         }
 
         static void DrawCrosshair(float cx, float cy, bool tight, bool nemico = false)
