@@ -102,6 +102,14 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   fra paese e mare. Poi `RIPIDI` in `genera_rilievo.py` (pendenza vera, non addolcita) e `"declivio"` nei luoghi accanto (quanto l'approdo
   tira giù il terreno attorno; 0 = niente). Dopo: `costa_osm.py --paese <paese>` (solo la costa lì vicino), import del paese da capo,
   `genera_suolo.py`, `genera_rilievo.py`. Controlla dove finiscono i luoghi fuori paese lì attorno e gli `offset` delle missioni.
+- **Città murata e lungomare insieme** (Otranto): la stessa voce ha `strati` e `lungomare`, e `livelli()` li risolve in una volta sola.
+  `scartaSotto` e `scartaSopra` = [punto a, punto b, distanza, quota]: lungo quel tratto di mura non contano le misure più basse (l'acqua) o più alte
+  (il camminamento, le torri); un quinto numero 1 = solo quelle fuori dalle mura. `vieScostate: true` = le strade disegnate a filo del muro si
+  spostano dentro. `viadotti` = strade che nella realtà passano alte sopra una valle: `punti` [x, y, quota] danno la discesa e la risalita che si
+  fanno nel gioco, `largo` i metri attorno in cui le misure dell'impalcato non contano.
+- **Un modello in mezzo a quote misurate** vuole un `basamento` suo in `terrapieni.json`, prima dello strato della città e mezzo metro dentro i suoi muri
+  (Cattedrale e San Pietro a Otranto): se no `Rilievo.Spiana` porta alla quota del luogo tutto il terreno fino a 36 m dal modello, e in
+  `rilievo.bytes` non si vede. Il modello non deve avere una piazza piatta sua, e i muri scendono fino alla via più bassa.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei
