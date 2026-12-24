@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Da che parte arrivano i colpi: attorno al mirino un arco con la punta verso chi ha sparato, rosso se l'ha preso chi gioca, ambra se l'ha
+    /// Da che parte arrivano i colpi: largo attorno al mirino un arco con la punta verso chi ha sparato, rosso se l'ha preso chi gioca, ambra se l'ha
     /// preso il mezzo; e i bordi dello schermo diventano rossi da quel lato. Li segnala <see cref="Ped.Colpito"/>. Le due immagini, colpo.png
     /// e dolore.png, le fa Tools/genera_hud.py colpi.
     /// </summary>
@@ -20,7 +20,8 @@ namespace Salento.Missions
 
         const float DuraColpo = 1.6f, Vicini = 58f;                 // due archi più vicini di così si toccano: diventano uno
         const float LargoColpo = 176f, AltoColpo = 88f;             // una casella di colpo.png, in misure di Hud.U
-        static readonly float[] s_giri = { 150f, 112f, 205f, 260f, 315f };      // quanto lontano dal centro: il primo libero
+        const float OpacoColpo = 0.6f;                              // un po' sbiadito: si nota con la coda dell'occhio e lascia vedere dietro
+        static readonly float[] s_giri = { 240f, 280f, 200f, 160f, 320f, 120f };      // quanto lontano dal centro: il primo libero
 
         readonly Colpo[] m_colpi = new Colpo[4];
         readonly Vector2[] m_colpiPosti = new Vector2[4];
@@ -129,7 +130,7 @@ namespace Salento.Missions
                     {
                         m_colpiPosti[fatti++] = p;
                         GUIUtility.RotateAroundPivot(gradi, centro);
-                        GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((c.fino - Time.time) / 0.45f));
+                        GUI.color = new Color(1f, 1f, 1f, OpacoColpo * Mathf.Clamp01((c.fino - Time.time) / 0.7f));
                         GUI.DrawTextureWithTexCoords(new Rect(centro.x - LargoColpo * 0.5f * k, centro.y - giroU - AltoColpo * 0.5f * k, LargoColpo * k, AltoColpo * k),
                             foglio, new Rect(Time.time < c.rossoFino ? 0f : 0.5f, 0f, 0.5f, 1f));
                         GUI.matrix = m0;

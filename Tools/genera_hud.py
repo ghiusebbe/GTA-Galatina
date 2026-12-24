@@ -612,14 +612,14 @@ def ruota(quali=range(4, 9), lato=768):
 
 def colpi():
     """Hud/colpo.png: l'arco che punta verso chi ha colpito, rosso se l'hai preso tu e ambra se l'ha preso il mezzo. Punta in alto; il gioco
-    lo gira attorno al mirino, a 150 dal centro (le misure sono quelle di Hud.U). Hud/dolore.png: il rosso ai bordi dello schermo."""
-    s, k, larga, alta, raggio, meta = 4, 2, 176, 88, 150, 29
+    lo gira attorno al mirino, a 240 dal centro (le misure sono quelle di Hud.U). Hud/dolore.png: il rosso ai bordi dello schermo."""
+    s, k, larga, alta, raggio, meta = 4, 2, 176, 88, 240, 18.2
     w, h = larga * k * s, alta * k * s
     y, x = np.mgrid[0:h, 0:w].astype(np.float32)
     x, y = (x + .5) / (k * s) - larga / 2, (y + .5) / (k * s) - alta / 2 - raggio
     r, g = np.hypot(x, y), np.degrees(np.arctan2(x, -y))
     spesso = np.sqrt(np.clip(1 - (g / meta) ** 2, 0, 1))
-    m = (r < raggio + 7 * spesso + 17 * np.clip(1 - np.abs(g) / 7.5, 0, 1) ** 1.1) & (r > raggio - 10 * spesso) & (np.abs(g) < meta)
+    m = (r < raggio + 7 * spesso + 17 * np.clip(1 - np.abs(g) / 4.7, 0, 1) ** 1.1) & (r > raggio - 10 * spesso) & (np.abs(g) < meta)
     dentro, fuori = nd.distance_transform_edt(m) / (k * s), nd.distance_transform_edt(~m) / (k * s)
     gy, gx = np.gradient(nd.gaussian_filter(np.minimum(dentro, 5), 1.3 * k * s), 1 / (k * s))
     luce = np.clip(-(gx * x + gy * y) / r, -1, 1)[..., None]                                       # viene dalla parte della punta
