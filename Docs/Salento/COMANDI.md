@@ -67,7 +67,7 @@ Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietter
 
 | | Tastiera | Pad |
 |---|---|---|
-| Spostare la scelta | **frecce** | **croce o levetta sinistra** |
+| Spostare la scelta | **frecce** o **WASD** | **croce o levetta sinistra** |
 | Confermare | **Invio** | **A** |
 | Cambiare scheda | **Q** / **E** | **LB** / **RB** |
 | Alzare o abbassare la puntata | **destra** / **sinistra** | **croce destra / sinistra** |
