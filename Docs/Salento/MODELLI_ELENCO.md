@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 97 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 98 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 20 nostri, 49 da Sketchfab | 4 sono ancora il modello semplice, da rifare |
@@ -107,6 +107,7 @@ Stato dei modelli fatti:
 | San Cataldo | Faro di San Cataldo | `sancataldo_faro` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto e delle ortofoto: torre ottagonale bianca del 1897 (lanterna a 24,4 m dalla strada), casa dei fanalisti con cornicione e persiane, due scale, casotto con loggia, cortile rialzato, recinto scrostato, casottino; 13.375 triangoli (9.453 da lontano, collisioni 416); di notte la luce è fissa: 2 s accesa, 3 spenta; stimati cancello, porte dei casotti e profondità della loggia (vedi `Tools/sorgenti/sancataldo_faro/LEGGIMI.md`); non ancora visto in gioco |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
 | Tricase | Palazzo Gallone e Piazza Pisanelli | `tricase_palazzo_gallone` | in gioco | dicembre 2026 |
+| Tricase | Chiesa di San Domenico | `tricase_san_domenico` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto: facciata arancio con gli stucchi bianchi, verdi, rossi e ocra ripresi uno a uno, finestrone a pera con la grata, portale di pietra con colonne, busti e nicchia, statue sul timpano, scalinata a ventaglio, fianchi coi contrafforti, tetto di coppi e campanile con la guglia (29,5 m); prima era una sagoma. 93.500 triangoli, 25 mila da lontano. Stimati il retro e il fianco sinistro; statue generiche; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/tricase_san_domenico` |
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
 | Tutti (tranne Galatina e Lecce) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 14 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Lecce | Stazione di Lecce | `stazione_lecce` | scritto, da provare in gioco | dicembre 2026; fabbricato, atrio attraversabile e pensiline, 16.700 triangoli. Senza Blender: lo script `Tools/modelli/stazione_lecce.py` scrive un modello della libreria (`Props/stazione_lecce.json`); stimati atrio, testate delle ali e pensilina di ferro (vedi `Tools/sorgenti/lecce_stazione/LEGGIMI.md`) |
@@ -282,7 +283,7 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Corigliano d'Otranto | Torre dell'Orologio |
 | Melpignano | Palazzo Marchesale, Chiesa di San Giorgio, Torre dell'Orologio |
 | Soleto | Chiesa Madre di Maria Santissima Assunta, accanto alla Guglia |
-| Tricase | Chiesa Madre della Natività, San Domenico |
+| Tricase | Chiesa Madre della Natività |
 | Santa Caterina (con Santa Maria al Bagno) | Torre Santa Caterina |
 
 ### Luoghi delle missioni fatti solo con forme semplici
