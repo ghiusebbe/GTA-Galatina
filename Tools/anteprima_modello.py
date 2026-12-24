@@ -146,7 +146,7 @@ def scatto(arg):
         sc.eevee.taa_render_samples = 12
     if len(arg) > 5:
         bpy.data.objects["anteprima_sole"].rotation_euler[2] = math.radians(float(arg[5]))
-    suolo(-60, 60, -60, 60, (0.6, 0.57, 0.5))
+    suolo(-160, 160, -160, 160, (0.6, 0.57, 0.5))        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
     rif = bpy.data.collections.get("Riferimento")
     if rif:
         rif.hide_render = True
