@@ -39,6 +39,7 @@ poi cerca `error CS` nel log.
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
 | `Core/Targhe.cs` | Targhe italiane al posto di quelle dei modelli: un foglio di disegni e un materiale per tutte (`Tools/genera_targhe.py`, `Tools/posa_targhe.py`) |
 | `World/Fontana.cs` | Acqua viva nella vasca di un modello (zampilli, gocce, suono, fari di notte), dal campo `fontana` del luogo in `world.json`; vasca tonda (`raggio`) o di altra forma (`specchio`) |
+| `World/Laghi.cs` | Laghetti a quota diversa dal mare, dal campo `lago` del luogo: acqua da disegnare e `Laghi.Pelo(p, out quota)`. Chi chiede "sono in acqua?" usa `SalentoWorld.SullAcqua`, non solo `Boat.WaterY` e `IsOnLand` |
 | `World/Aeroporto.cs` | La base aerea di Galatina da `aeroporto.json` (lo scrive `Tools/aeroporto.py`): suolo, pista, edifici, rete, sbarre. `Dentro(p)` dice se si è oltre la rete |
 | `Core/ZonaMilitare.cs`, `Core/Aereo.cs` | Avviso, stelle, avieri e sirena della base; i jet che si pilotano (`Ped.CurrentPlane`, `IsInCraft` = auto, barca o aereo) |
 | `World/Spiagge.cs`, `Lidi.cs` | La sabbia fino al fondale e quello che c'è sopra; `Lidi` segna anche i posti della gente |
@@ -47,6 +48,7 @@ poi cerca `error CS` nel log.
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
 | `Missions/Hud.cs` | Gli attrezzi con cui si disegna tutta la HUD (`Scritta` = lettere di tufo, `Riga`/`Paragrafo` = testo col contorno, `Invito` = tasto e frase, `Obiettivo`, `Titolo`, `Quadrante`): le scritte nuove sullo schermo passano da qui, con le misure per `Hud.U`. **Niente si deve sovrapporre** (chiesto dall'utente): un pezzo nuovo ha la sua voce in `Hud.Posto` (in ordine di importanza) e prima di disegnarsi chiede il rettangolo a `Posa` (si sposta o aspetta) o a `Occupa` (posto fisso); se risponde falso non si disegna. L'utente l'ha approvata sulle bozze: `Docs/Salento/hud/` |
+| `Missions/Menu.cs` | Il telaio di tutti i menu (diario, negozi, officina, treno, briscola): `Apri` dà lo spazio dentro la cornice, poi `Schede`, `Elenco` + `Voce`, `Regola`, `Bottone`, `Dato`, in fondo `Comando` e `Chiudi`. Mouse, tastiera e pad li gestisce lui: un menu nuovo si fa così, non con `GUILayout`. `PadMenu.cs` serve ormai solo a `SalaBet` |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |
 | `Editor/` | Menu "Salento": scena, prefab dei monumenti dai modelli |
 

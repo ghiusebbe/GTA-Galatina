@@ -4,7 +4,8 @@
   python3 Tools/genera_hud.py scritte      Hud/scritte.png e scritte.json: le lettere di SalentoTufo.ttf col rilievo del logo
   python3 Tools/genera_hud.py armi         Hud/arma_<id>.png, dalle foto dei modelli in Tools/sorgenti/hud/armi (Tools/icone_armi.py)
   python3 Tools/genera_hud.py pezzi        Hud/quadrante.png, quadrante_nodi.png, lancetta.png, spia.png, freccia.png, velo.png
-  python3 Tools/genera_hud.py tutto        i primi quattro
+  python3 Tools/genera_hud.py cornice      Hud/cornice.png, sonaglio.png, nastro.png: la cornice dei menu, col legno del tamburello
+  python3 Tools/genera_hud.py tutto        i primi cinque
   python3 Tools/genera_hud.py pugno <foto.png>   colora la foto del pugno, che è di gesso, e la mette fra le altre
 
 Niente disegni inventati: anello, sonagli e nastri sono quelli del logo, srotolati attorno al centro e ripetuti; le armi
@@ -29,14 +30,14 @@ R0, R1, PASSO = R - 75, R + 55, 0.5      # la fascia srotolata: dentro, fuori, p
 GIRO = 2880                              # colonne per un giro intero; la colonna 0 è in basso
 
 
-def srotola():
+def srotola(fondo=R0):
     im = np.asarray(Image.open(LOGO).convert("RGBA"), np.float32) / 255
     im = im.copy()
     # l'alone verde rimasto dal ritaglio del logo
     im[..., 1] = np.minimum(im[..., 1], np.maximum(im[..., 0], im[..., 2]) * np.where(im[..., :3].max(-1) < 0.35, 0.9, 1.0))
     im[..., :3] *= im[..., 3:]
     t = np.pi + np.arange(GIRO) * 2 * np.pi / GIRO
-    r = np.arange(R1, R0, -PASSO)
+    r = np.arange(R1, fondo, -PASSO)
     T, RR = np.meshgrid(t, r)
     c = [CY - RR * np.cos(T), CX + RR * np.sin(T)]
     return np.stack([nd.map_coordinates(im[..., k], c, order=1, cval=0) for k in range(4)], -1)
@@ -96,6 +97,68 @@ def tamburello(lato=768, sonagli=8):
     dentro = (R - 40) / (R1 - 3)                               # il filo interno del legno: fin qui arriva la mappa
     Image.fromarray((np.clip(fuori, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(HUD, "tamburello.png"))
     print(f"tamburello.png {lato}x{lato}; la mappa arriva a {dentro:.3f} del raggio dell'immagine")
+
+
+# ---------------------------------------------------------------- cornice dei menu
+
+FASCIA = (84, 195)                       # le righe del legno nella striscia srotolata, coi suoi due bordi scuri
+SPESSO, ANGOLO, TRATTO = 62, 80, 192     # la cornice: spessore del legno, raggio di fuori, lato di mezzo (che il gioco allunga)
+
+
+def salva_pezzo(e, nome):
+    """Da colore già moltiplicato per la trasparenza a PNG normale."""
+    a = e[..., 3:]
+    e = np.concatenate([np.where(a > 1e-4, e[..., :3] / np.maximum(a, 1e-4), 0.08), a], -1)
+    Image.fromarray((np.clip(e, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(HUD, nome + ".png"), optimize=True)
+
+
+def cornice():
+    """Il legno del tamburello raddrizzato e piegato attorno a un rettangolo: angoli tondi, da disegnare in nove pezzi. A parte un
+    sonaglio e un nastro, che il gioco ci mette sopra."""
+    p = srotola()
+    k = SPESSO / (FASCIA[1] - FASCIA[0])                      # pixel della cornice per riga della striscia
+    # il legno ai due lati del sonaglio, allungato lungo la venatura: così cornice e sonaglio combaciano
+    w = 0.5 - 0.5 * np.cos(np.arange(600) * 2 * np.pi / 600)
+    a, b = p[:, 1072:1080].mean(1), p[:, 1272:1280].mean(1)
+    lungo = a[:, None] * (1 - w)[None, :, None] + b[:, None] * w[None, :, None]
+    s = 2
+    n = (2 * ANGOLO + TRATTO) * s
+    y, x = (np.mgrid[0:n, 0:n] + 0.5) / s
+    lato = n / s
+    # quanto si è dentro il rettangolo ad angoli tondi, e quanto si è avanti lungo il suo bordo
+    qx, qy = np.abs(x - lato / 2) - (lato / 2 - ANGOLO), np.abs(y - lato / 2) - (lato / 2 - ANGOLO)
+    dentro = ANGOLO - np.where((qx > 0) & (qy > 0), np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)), np.maximum(qx, qy))
+    avanti = np.where(qy > qx, x, y) + np.where((qx > 0) & (qy > 0), np.arctan2(np.minimum(qx, qy), np.maximum(np.maximum(qx, qy), 1e-3)) * 10, 0)
+    righe = FASCIA[0] + 1 + dentro / k * (1 - 2 / (FASCIA[1] - FASCIA[0]))
+    e = np.stack([nd.map_coordinates(lungo[..., c], [righe, avanti / k], order=1, mode="grid-wrap") for c in range(4)], -1)
+    fine = np.clip(np.minimum(dentro, SPESSO - dentro) * 2, 0, 1)[..., None]      # orlo netto: quello del ritaglio è frastagliato
+    e = np.concatenate([e[..., :3] * fine, np.where(fine > 0, fine, 0)], -1)
+    salva_pezzo(e.reshape(n // s, s, n // s, s, 4).mean((1, 3)), "cornice")
+
+    def pezzo(a, nome, sfuma):
+        w = np.clip(np.minimum(np.arange(a.shape[1]), np.arange(a.shape[1])[::-1]) / sfuma, 0.006, 1)[None, :, None]   # mai zero: il bordo terrebbe un colore scuro
+        a = a * w
+        h, l = round(a.shape[0] * k), round(a.shape[1] * k)
+        a = np.stack([np.asarray(Image.fromarray(a[..., c].astype(np.float32)).resize((l, h), Image.LANCZOS)) for c in range(4)], -1)
+        salva_pezzo(a, nome)
+        print(f"{nome}.png {l}x{h}, il legno comincia a {FASCIA[0] * k:.0f}")
+
+    piatto = p[:, 1068:1284].copy()
+    piatto[int((R1 - (R - 46)) / PASSO):, [i for i in range(216) if abs(i - 112) > 66]] = 0
+    isole, _ = nd.label(piatto[..., 3] > 0.02)                # via i puntini staccati
+    piatto[isole != np.bincount(isole[isole > 0]).argmax()] = 0
+    pezzo(piatto[:, 4:220], "sonaglio", 12)
+    # il nastro da solo: il rosso, i buchi che racchiude e il suo contorno scuro
+    q = srotola(R - 150)[:, 1200:1350]
+    rosso = (q[..., 0] > 0.28) & (q[..., 0] > 1.75 * q[..., 1]) & (q[..., 1] < 1.35 * q[..., 2])
+    isole, _ = nd.label(nd.binary_closing(np.pad(nd.binary_opening(rosso), 12), iterations=9)[12:-12, 12:-12])
+    rosso = nd.binary_fill_holes(isole == np.bincount(isole[isole > 0]).argmax())
+    dist = nd.distance_transform_edt(~rosso)
+    m = np.clip(7 - dist, 0, 1)[..., None]
+    scuro = np.where((dist > 2.5)[..., None], np.array([0.10, 0.045, 0.03]), q[..., :3])
+    col = np.nonzero(m.max((0, 2)))[0]
+    pezzo(np.concatenate([scuro * m, m], -1)[:, col[0]:col[-1] + 1], "nastro", 1)
+    print(f"cornice.png {n // s}x{n // s}")
 
 
 # ---------------------------------------------------------------- lettere scolpite
@@ -346,8 +409,9 @@ if __name__ == "__main__":
     sys.path.insert(0, QUI)
     cosa = sys.argv[1] if len(sys.argv) > 1 else ""
     if cosa in ("tamburello", "tutto"): tamburello()
+    if cosa in ("cornice", "tutto"): cornice()
     if cosa in ("scritte", "tutto"): scritte()
     if cosa in ("pezzi", "tutto"): pezzi()
     if cosa in ("armi", "tutto"): armi()
     if cosa == "pugno": pugno(sys.argv[2])
-    if cosa not in ("tamburello", "scritte", "pezzi", "armi", "tutto", "pugno"): print(__doc__)
+    if cosa not in ("tamburello", "cornice", "scritte", "pezzi", "armi", "tutto", "pugno"): print(__doc__)

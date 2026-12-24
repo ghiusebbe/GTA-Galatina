@@ -541,7 +541,8 @@ namespace Salento.Core
             Nascondi(ped, !inCraft && m_dist < 0.45f);
             Vector3 pos = m_smoothPivot + back * m_dist;
             // nuotando o in barca la telecamera non va sott'acqua
-            if ((ped.IsSwimming || boat != null) && pos.y < Boat.WaterY + 0.4f) pos.y = Boat.WaterY + 0.4f;
+            if (ped.IsSwimming || boat != null)
+                pos.y = Mathf.Max(pos.y, (boat == null && Salento.World.Laghi.Pelo(ped.transform.position, out float lago) ? lago : Boat.WaterY) + 0.4f);
             // rinculo e scossa per ultimi: girano solo lo sguardo, la posizione (e il controllo dei muri) resta quella
             transform.SetPositionAndRotation(pos, rot * scostamento);
         }

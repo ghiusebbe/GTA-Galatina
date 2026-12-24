@@ -1,0 +1,541 @@
+using System.Collections.Generic;
+using Salento.Core;
+using UnityEngine;
+
+namespace Salento.Missions
+{
+    /// <summary>
+    /// I menu del gioco (diario, negozi, officina, treno, briscola...) in OnGUI, con la stessa mano della HUD: la cornice è il legno del
+    /// tamburello, i titoli sono di tufo, la voce scelta è dorata, in fondo ci sono i tasti disegnati. Misure come in <see cref="Hud"/>.
+    ///
+    /// Si usano uguale con tutto: mouse (passare sopra sceglie, il clic conferma, la rotellina scorre), tastiera (frecce o WASD, Invio) e
+    /// pad (croce o levetta, A). Q ed E, o LB e RB, cambiano scheda. Esc chiude: lo guarda chi ha aperto il menu.
+    ///
+    /// Uso, a ogni OnGUI: <c>var r = Menu.Apri(...)</c>, poi <c>Schede</c>, <c>Elenco</c> e <c>Voce</c>, <c>Regola</c>, <c>Bottone</c>, in fondo <c>Comando</c>,
+    /// e alla fine <c>Menu.Chiudi()</c>. Una voce restituisce vero quando viene premuta. Niente si sovrappone: ogni cosa sta nel suo
+    /// rettangolo e i testi lunghi si stringono.
+    /// </summary>
+    public static class Menu
+    {
+        /// <summary>Colori delle scritte: sulla voce scelta, dei testi secondari, delle voci che non si possono usare.</summary>
+        public static readonly Color Inchiostro = new Color32(46, 27, 15, 255), Tenue = new Color32(203, 187, 160, 255), Ferma = new Color32(128, 114, 98, 255);
+        static readonly Color s_fondo = new Color32(34, 24, 18, 252), s_riga = new Color(1f, 0.92f, 0.78f, 0.06f), s_filo = new Color(1f, 0.86f, 0.57f, 0.28f);
+
+        const float Margine = 64f;      // dal bordo del legno a dove si scrive: dentro ci stanno i sonagli
+        static float U => Hud.U;
+
+        // ------------------------------------------------------------------ scelta: mouse, tastiera, pad
+
+        static object s_chiave;
+        static int s_scheda, s_scelta, s_indice, s_letto = -1, s_visto = -9, s_lato, s_cambia;
+        static bool s_conferma, s_premi, s_segui;
+        static Vector2 s_mouse;
+        static readonly List<(Rect r, bool vede, bool regola)> s_posti = new List<(Rect r, bool vede, bool regola)>(), s_nuovi = new List<(Rect r, bool vede, bool regola)>();
+
+        /// <summary>Il numero della voce scelta, contando tutte quelle del menu.</summary>
+        public static int Scelta => s_scelta;
+        /// <summary>Quante voci sono già state messe: il numero che avrà la prossima.</summary>
+        public static int Prossima => s_indice;
+        /// <summary>Il menu (o la scheda) è comparso adesso: il momento per scegliere una voce diversa dalla prima.</summary>
+        public static bool AppenaAperto { get; private set; }
+        public static void Scegli(int voce) { s_scelta = voce; s_segui = true; }
+
+        static void Leggi(object chiave, int scheda)
+        {
+            var e = Event.current;
+            bool chiuso = s_visto < Time.frameCount - 1, nuovo = chiuso || !Equals(chiave, s_chiave) || scheda != s_scheda;
+            s_visto = Time.frameCount;
+            s_indice = 0;
+            if (e.type == EventType.Repaint) s_nuovi.Clear();
+            if (nuovo)
+            {
+                s_chiave = chiave; s_scheda = scheda;
+                s_scelta = s_scorri = 0;
+                s_posti.Clear();
+                s_segui = s_trascina = false;
+            }
+            AppenaAperto = nuovo || (AppenaAperto && s_letto == Time.frameCount);
+            if (s_letto != Time.frameCount)
+            {
+                // l'input si legge una volta per fotogramma; quello con cui si è aperto il menu non conta
+                s_letto = Time.frameCount;
+                var passo = Comandi.PassoMenu();
+                s_lato = s_cambia = 0;
+                s_conferma = s_premi;
+                s_premi = false;
+                if (!nuovo)
+                {
+                    if (passo != Vector2Int.zero) Sposta(passo);
+                    s_conferma |= Comandi.Giu(KeyCode.Return) || Comandi.Giu(KeyCode.KeypadEnter);
+                    s_cambia = Comandi.Giu(KeyCode.Q) ? -1 : Input.GetKeyDown(KeyCode.E) || Comandi.Giu(KeyCode.Plus) ? 1 : 0;
+                }
+            }
+            // il mouse sceglie solo quando si muove: fermo sopra una voce non ruba la scelta alle frecce
+            if (e.type == EventType.Repaint)
+            {
+                bool mosso = (e.mousePosition - s_mouse).sqrMagnitude > 1f;
+                s_mouse = e.mousePosition;
+                if (mosso && !nuovo && !Comandi.UsaPad)
+                    for (int i = 0; i < s_posti.Count; i++) if (s_posti[i].vede && s_posti[i].r.Contains(s_mouse)) s_scelta = i;
+            }
+        }
+
+        /// <summary>Alla voce più vicina in quella direzione. Su una <see cref="Regola"/> i passi di lato cambiano il valore: se ne esce su e giù.</summary>
+        static void Sposta(Vector2Int passo)
+        {
+            int n = s_posti.Count;
+            if (n == 0) return;
+            if (s_scelta >= n) s_scelta = n - 1;
+            var io = s_posti[s_scelta].r;
+            bool regola = s_posti[s_scelta].regola;
+            if (regola && passo.x != 0) { s_lato = passo.x; return; }
+            int migliore = -1;
+            float punti = float.MaxValue;
+            for (int i = 0; i < n; i++)
+            {
+                if (i == s_scelta) continue;
+                var d = s_posti[i].r.center - io.center;
+                float avanti = passo.x != 0 ? d.x * passo.x : d.y * passo.y, lato = passo.x != 0 ? Mathf.Abs(d.y) : Mathf.Abs(d.x);
+                if (avanti < 4f || (passo.x != 0 && lato > io.height * 0.6f)) continue;       // di lato: solo sulla stessa riga
+                float p = avanti + lato * 0.35f;
+                if (p < punti) { punti = p; migliore = i; }
+            }
+            if (migliore >= 0) s_scelta = migliore;
+            else if (passo.x != 0) return;
+            else if (regola) s_scelta = (s_scelta + passo.y + n) % n;       // niente sotto: a quella accanto
+            else s_scelta = passo.y > 0 ? 0 : n - 1;       // in fondo si riparte dall'altra parte
+            s_segui = true;
+            SalentoAudio.PlayUi("hit");
+        }
+
+        /// <summary>Mette una cosa che si può scegliere e premere, senza disegnarla: vero quando viene premuta.</summary>
+        public static bool Tocca(Rect r, bool vede, bool attiva, out bool scelta, bool regola = false)
+        {
+            int i = s_indice++;
+            var e = Event.current;
+            bool premuta = false;
+            if (e.type == EventType.Repaint)
+            {
+                s_nuovi.Add((r, vede, regola));
+                if (i == s_scelta && s_conferma) { s_conferma = false; premuta = true; }
+            }
+            else if (vede && Cliccato(r)) { s_scelta = i; premuta = true; }
+            scelta = i == s_scelta;
+            if (!premuta || !attiva) return false;
+            SalentoAudio.PlayUi("hit");
+            return true;
+        }
+
+        static bool Cliccato(Rect r)
+        {
+            var e = Event.current;
+            if (e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return false;
+            e.Use();
+            return true;
+        }
+
+        // ------------------------------------------------------------------ pannello
+
+        static float s_xTasti, s_yTasti, s_fineTasti;
+
+        /// <summary>Apre il menu: schermo scurito, cornice, titolo e soldi. Restituisce lo spazio per il contenuto.</summary>
+        /// <param name="chiave">Che menu è: quando cambia (o cambia la scheda) la scelta torna alla prima voce.</param>
+        /// <param name="larga">Misure della cornice su uno schermo a 1080 righe.</param>
+        public static Rect Apri(object chiave, int scheda, string titolo, string sopra, float larga, float alta, int soldi)
+        {
+            float u = U, W = Screen.width, H = Screen.height;
+            Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, 0f, W, H));      // il resto della HUD aspetta
+            Leggi(chiave, scheda);
+            larga = Mathf.Min(larga * u, W - 50f * u);
+            alta = Mathf.Min(alta * u, H - 50f * u);
+            var r = new Rect(Mathf.Round((W - larga) * 0.5f), Mathf.Round((H - alta) * 0.5f), Mathf.Round(larga), Mathf.Round(alta));
+            if (Hud.Adesso)
+            {
+                Tinta(new Rect(0f, 0f, W, H), new Color(0.04f, 0.025f, 0.015f, 0.62f));
+                Cornice(r);
+            }
+            return Testata(r, titolo, sopra, soldi);
+        }
+
+        /// <summary>Pannello a sinistra, senza scurire il resto: per quando dietro c'è qualcosa da guardare. I tasti li guarda chi lo apre.</summary>
+        public static Rect ApriFianco(string titolo, string sopra, float larga, float alta)
+        {
+            float u = U;
+            alta = Mathf.Min(alta * u, Screen.height - 40f * u);
+            var r = new Rect(Mathf.Round(30f * u), Mathf.Round((Screen.height - alta) * 0.5f), Mathf.Round(larga * u), Mathf.Round(alta));
+            Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, r.y - 20f * u, r.xMax + 24f * u, r.height + 40f * u));
+            Cornice(r);
+            return Testata(r, titolo, sopra, int.MinValue);
+        }
+
+        static Rect Testata(Rect r, string titolo, string sopra, int soldi)
+        {
+            float u = U, m = Margine * u, x = r.x + m, fine = r.xMax - m, piede = r.y + m + (string.IsNullOrEmpty(sopra) ? 46f : 86f) * u;
+            string euro = soldi != int.MinValue ? Soldi(soldi) : null;
+            float ls = euro != null ? Hud.LargaScritta(euro, 40f * u) + 40f * u : 0f, posto = fine - x - ls, cap = 50f * u;
+            if (Hud.Adesso)
+            {
+                if (euro != null) Hud.Scritta(euro, fine, piede, 40f * u, Hud.Tufo, 1f);
+                if (!string.IsNullOrEmpty(sopra)) Hud.Riga(sopra, x, r.y + m + 20f * u, Mathf.Min(33f * u, 33f * u * posto / Mathf.Max(1f, Hud.LargaRiga(sopra, 33f * u, Hud.Mano.Penna))), Hud.Rosso, 0f, Hud.Mano.Penna);
+                Hud.Scritta(titolo, x, piede, Mathf.Min(cap, cap * posto / Mathf.Max(1f, Hud.LargaScritta(titolo, cap))), Hud.Tufo);
+                Tinta(new Rect(x, r.yMax - m - 44f * u, fine - x, Mathf.Max(1f, 2f * u)), s_filo);
+            }
+            s_xTasti = x;
+            s_fineTasti = fine;
+            s_yTasti = r.yMax - m - 12f * u;
+            return Rect.MinMaxRect(x, piede + 24f * u, fine, r.yMax - m - 56f * u);
+        }
+
+        public static void Chiudi()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            s_posti.Clear();
+            s_posti.AddRange(s_nuovi);
+            s_scorriVisto = s_scorri;
+            if (s_scelta >= s_posti.Count) s_scelta = Mathf.Max(0, s_posti.Count - 1);
+        }
+
+        static int s_soldi = int.MinValue;
+        static string s_soldiTesto;
+        static string Soldi(int n)
+        {
+            if (n != s_soldi) { s_soldi = n; s_soldiTesto = Hud.Euro(n); }
+            return s_soldiTesto;
+        }
+
+        public static void Tinta(Rect r, Color c)
+        {
+            GUI.color = c;
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+        }
+
+        /// <summary>Il pannello: fondo scuro e il legno del tamburello attorno, coi sonagli.</summary>
+        static void Cornice(Rect r)
+        {
+            if (!Hud.Adesso) return;
+            float u = U;
+            Hud.Arrotondato(new Rect(r.x + 12f * u, r.y + 12f * u, r.width - 24f * u, r.height - 24f * u), s_fondo, 30f * u);
+            Legno(r, false);
+            // il nastro pende dal bordo di sotto, se c'è posto prima della fine dello schermo
+            if (Screen.height - r.yMax > 88f * u) Pezzo("nastro", new Vector2(r.xMax - 92f * u, r.yMax - 26f * u), 0f, u);
+        }
+
+        /// <summary>Solo il legno coi sonagli (Tools/genera_hud.py cornice). soloSopra: di lato e sotto senza sonagli.</summary>
+        public static void Legno(Rect r, bool soloSopra)
+        {
+            var legno = Hud.Immagine("cornice");
+            if (legno == null || !Hud.Adesso) return;
+            float u = U, a = Mathf.Round(40f * u), t = 80f / legno.width;       // l'angolo: sullo schermo e nell'immagine
+            for (int riga = 0; riga < 3; riga++)
+                for (int col = 0; col < 3; col++)
+                {
+                    if (riga == 1 && col == 1) continue;
+                    var dove = new Rect(col == 0 ? r.x : col == 1 ? r.x + a : r.xMax - a, riga == 0 ? r.y : riga == 1 ? r.y + a : r.yMax - a, col == 1 ? r.width - 2f * a : a, riga == 1 ? r.height - 2f * a : a);
+                    GUI.DrawTextureWithTexCoords(dove, legno, new Rect(col == 0 ? 0f : col == 1 ? t : 1f - t, riga == 0 ? 1f - t : riga == 1 ? t : 0f, col == 1 ? 1f - 2f * t : t, riga == 1 ? 1f - 2f * t : t));
+                }
+            int sopra = 2 * Mathf.Max(1, Mathf.RoundToInt(r.width / (800f * u))), lato = Mathf.Max(1, Mathf.RoundToInt(r.height / (420f * u)));
+            for (int i = 0; i < sopra; i++)
+            {
+                float x = r.x + r.width * (i + 0.5f) / sopra;
+                Pezzo("sonaglio", new Vector2(x, r.y), 0f, u);
+                if (!soloSopra) Pezzo("sonaglio", new Vector2(x, r.yMax), 180f, u);
+            }
+            for (int i = 0; i < lato && !soloSopra; i++)
+            {
+                float y = r.y + r.height * (i + 0.5f) / lato;
+                Pezzo("sonaglio", new Vector2(r.x, y), -90f, u);
+                Pezzo("sonaglio", new Vector2(r.xMax, y), 90f, u);
+            }
+        }
+
+        /// <summary>Un pezzo attaccato al legno: p è sul bordo di fuori, giro dice da che lato.</summary>
+        static void Pezzo(string nome, Vector2 p, float giro, float u)
+        {
+            var t = Hud.Immagine(nome);
+            if (t == null) return;
+            var m0 = GUI.matrix;
+            if (giro != 0f) GUIUtility.RotateAroundPivot(giro, p);
+            GUI.DrawTexture(new Rect(p.x - t.width * 0.25f * u, p.y - 23.5f * u, t.width * 0.5f * u, t.height * 0.5f * u), t);
+            GUI.matrix = m0;
+        }
+
+        /// <summary>Targhetta scura col filo chiaro, come il tachimetro: per i riquadri piccoli.</summary>
+        public static void Targa(Rect r, float raggio = 14f)
+        {
+            float u = U;
+            Hud.Arrotondato(r, new Color32(14, 9, 6, 255), raggio * u);
+            Hud.Arrotondato(new Rect(r.x + 2.5f * u, r.y + 2.5f * u, r.width - 5f * u, r.height - 5f * u), new Color32(214, 206, 190, 255), (raggio - 2.5f) * u);
+            Hud.Arrotondato(new Rect(r.x + 5f * u, r.y + 5f * u, r.width - 10f * u, r.height - 10f * u), new Color32(34, 24, 18, 255), (raggio - 5f) * u);
+        }
+
+        // ------------------------------------------------------------------ schede
+
+        /// <summary>Le schede in alto. Restituisce quella scelta e toglie il loro spazio dal contenuto.</summary>
+        public static int Schede(ref Rect r, string[] nomi, int scelta, bool attive = true)
+        {
+            float u = U, corpo = 27f * u, alto = 44f * u, tasto = 28f * u;
+            string prima = Comandi.Nome(KeyCode.Q), dopo = Comandi.UsaPad ? Comandi.Nome(KeyCode.Plus) : "E";
+            float lp = Hud.LargaTasto(prima, tasto), ld = Hud.LargaTasto(dopo, tasto), somma = 0f;
+            for (int i = 0; i < nomi.Length; i++) somma += Hud.LargaRiga(nomi[i], corpo);
+            float posto = r.width - lp - ld - 20f * u, spazio = 34f * u, k = Mathf.Min(1f, (posto - spazio * nomi.Length) / somma);
+            float yc = r.y + alto * 0.5f, x = r.x + lp + 10f * u;
+            if (attive) Hud.Tasto(prima, r.x, yc, tasto);
+            for (int i = 0; i < nomi.Length; i++)
+            {
+                float w = Hud.LargaRiga(nomi[i], corpo * k) + spazio;
+                var q = new Rect(x, r.y, w, alto);
+                bool questa = i == scelta, sopra = attive && !Comandi.UsaPad && q.Contains(Event.current.mousePosition);
+                if (questa && Hud.Adesso) Hud.Arrotondato(new Rect(q.x, q.yMax - 5f * u, q.width, 5f * u), Hud.Tufo, 2.5f * u);
+                Hud.Testo(nomi[i], new Rect(q.x, q.y, q.width, q.height - 6f * u), corpo * k, questa ? Hud.Tufo : !attive ? Ferma : sopra ? Color.white : Tenue, TextAnchor.MiddleCenter);
+                if (attive && !questa && Cliccato(q)) { SalentoAudio.PlayUi("hit"); scelta = i; }
+                x += w;
+            }
+            if (attive) Hud.Tasto(dopo, x + 10f * u, yc, tasto);
+            if (attive && s_cambia != 0 && Event.current.type == EventType.Repaint)
+            {
+                scelta = (scelta + s_cambia + nomi.Length) % nomi.Length;
+                s_cambia = 0;
+                SalentoAudio.PlayUi("hit");
+            }
+            r = Rect.MinMaxRect(r.x, r.y + alto + 16f * u, r.xMax, r.yMax);
+            return scelta;
+        }
+
+        // ------------------------------------------------------------------ elenchi
+
+        static Rect s_area;
+        static float s_alta, s_rotella;
+        static int s_scorri, s_scorriVisto, s_stanno;
+        static bool s_trascina;
+
+        /// <summary>Prepara un elenco di n righe alte uguali: se non ci stanno tutte scorre, sempre a righe intere.</summary>
+        public static void Elenco(Rect area, int n, float alta)
+        {
+            float u = U;
+            alta *= u;
+            s_stanno = Mathf.Max(1, Mathf.FloorToInt(area.height / alta + 0.02f));
+            int massimo = Mathf.Max(0, n - s_stanno);
+            if (massimo > 0) area.width -= 22f * u;
+            s_area = area; s_alta = alta;
+            var e = Event.current;
+            if (s_segui && s_scelta < s_posti.Count)
+            {
+                // la scelta mossa coi tasti resta in vista, con una riga di margine
+                s_segui = false;
+                var r = s_posti[s_scelta].r;
+                if (r.x >= area.x - 1f && r.x < area.xMax)
+                {
+                    int riga = Mathf.RoundToInt((r.y - area.y) / alta) + s_scorriVisto;
+                    if (riga >= 0 && riga < n) s_scorri = Mathf.Clamp(s_scorri, riga + 2 - s_stanno, Mathf.Max(riga + 2 - s_stanno, riga - 1));
+                }
+            }
+            if (massimo > 0)
+            {
+                var barra = new Rect(area.xMax + 12f * u, area.y, 8f * u, s_stanno * alta - 6f * u);
+                if (e.type == EventType.ScrollWheel)
+                {
+                    s_rotella += e.delta.y;
+                    int scatti = (int)(s_rotella / 1.5f);
+                    if (scatti != 0) { s_scorri += scatti; s_rotella = 0f; }
+                    e.Use();
+                }
+                else if (e.type == EventType.MouseDown && Cliccato(new Rect(barra.x - 8f * u, barra.y, barra.width + 16f * u, barra.height))) s_trascina = true;
+                else if (e.type == EventType.MouseUp) s_trascina = false;
+                if (s_trascina) s_scorri = Mathf.RoundToInt((e.mousePosition.y - barra.y) / barra.height * n - s_stanno * 0.5f);
+                s_scorri = Mathf.Clamp(s_scorri, 0, massimo);
+                if (Hud.Adesso)
+                {
+                    Hud.Arrotondato(barra, s_riga, 4f * u);
+                    Hud.Arrotondato(new Rect(barra.x, barra.y + barra.height * s_scorri / n, barra.width, barra.height * s_stanno / n), s_trascina ? Hud.Tufo : Tenue, 4f * u);
+                }
+            }
+            else s_scorri = 0;
+        }
+
+        /// <summary>Dove sta una riga dell'elenco, e se adesso si vede.</summary>
+        public static bool Riga(int riga, out Rect r)
+        {
+            r = new Rect(s_area.x, s_area.y + (riga - s_scorri) * s_alta, s_area.width, s_alta - 6f * U);
+            return riga >= s_scorri && riga < s_scorri + s_stanno;
+        }
+
+        /// <summary>Un titolo in mezzo all'elenco: non si sceglie.</summary>
+        public static void Titoletto(int riga, string testo, string destra = null)
+        {
+            if (!Riga(riga, out var r) || !Hud.Adesso) return;
+            float u = U;
+            Hud.Riga(testo, r.x + 4f * u, r.yMax - 12f * u, 30f * u, Hud.Rosso, 0f, Hud.Mano.Penna);
+            Hud.Testo(destra, new Rect(r.center.x, r.yMax - 38f * u, r.width * 0.5f - 12f * u, 34f * u), 21f * u, Tenue, TextAnchor.MiddleRight);
+        }
+
+        /// <summary>Una voce dell'elenco: vero quando viene premuta. Vedi <see cref="Voce(Rect, bool, string, string, string, Color, bool, float)"/>.</summary>
+        public static bool Voce(int riga, string nome, string sotto, string destra, Color colore, bool attiva = true, float figura = 0f)
+        {
+            bool vede = Riga(riga, out var r);
+            return Voce(r, vede, nome, sotto, destra, colore, attiva, figura);
+        }
+
+        /// <summary>Una voce in un posto qualunque.</summary>
+        /// <param name="sotto">La spiegazione, più piccola; va a capo se la riga è alta.</param>
+        /// <param name="destra">Il prezzo (di tufo, se comincia con €, + o -) o lo stato, col suo colore.</param>
+        /// <param name="attiva">Falso: si può scegliere per leggerla, ma non premere.</param>
+        /// <param name="figura">Spazio largo tanto prima del nome, per <see cref="Pallino"/>, <see cref="Figura"/> o altro in <see cref="Quadro"/>.</param>
+        public static bool Voce(Rect r, bool vede, string nome, string sotto, string destra, Color colore, bool attiva = true, float figura = 0f)
+        {
+            bool premuta = Tocca(r, vede, attiva, out bool scelta);
+            Quadro = default;
+            if (vede) DisegnaVoce(r, scelta, nome, sotto, destra, colore, attiva, figura);
+            return premuta;
+        }
+
+        /// <summary>Il posto della figura dell'ultima voce; vuoto se la voce non si vede.</summary>
+        public static Rect Quadro { get; private set; }
+
+        public static void Pallino(Color c)
+        {
+            if (Quadro.width <= 0f || !Hud.Adesso) return;
+            float u = U, d = Quadro.width;
+            Hud.Arrotondato(new Rect(Quadro.x - 2f * u, Quadro.y - 2f * u, d + 4f * u, d + 4f * u), new Color32(14, 9, 6, 255), d);
+            Hud.Arrotondato(Quadro, c, d);
+        }
+
+        public static void Figura(Texture2D t, bool attiva)
+        {
+            if (Quadro.width <= 0f || t == null || !Hud.Adesso) return;
+            GUI.color = attiva ? Color.white : new Color(1f, 1f, 1f, 0.45f);
+            GUI.DrawTexture(Quadro, t, ScaleMode.ScaleToFit, true);
+            GUI.color = Color.white;
+        }
+
+        /// <summary>Solo il disegno di una voce, per chi si guarda i tasti da sé (l'officina).</summary>
+        public static void DisegnaVoce(Rect r, bool scelta, string nome, string sotto, string destra, Color colore, bool attiva, float figura = 0f)
+        {
+            if (!Hud.Adesso) return;
+            float u = U, x = r.x + 18f * u, fine = r.xMax - 18f * u;
+            Fondo(r, scelta, attiva);
+            Quadro = default;
+            if (figura > 0f)
+            {
+                float d = figura * u;
+                Quadro = new Rect(x, r.center.y - d * 0.5f, d, d);
+                x += d + 14f * u;
+            }
+            if (!string.IsNullOrEmpty(destra))
+            {
+                bool prezzo = destra[0] == '€' || destra[0] == '+' || destra[0] == '-';
+                float w;
+                if (prezzo) w = Hud.Scritta(destra, fine, r.center.y + 13f * u, 27f * u, !attiva ? Ferma : scelta ? Hud.Rosso : colore, 1f);
+                else
+                {
+                    w = Mathf.Min((fine - x) * 0.5f, Hud.LargaRiga(destra, 23f * u));
+                    Hud.Testo(destra, new Rect(fine - w, r.y, w, r.height), 23f * u, scelta ? Inchiostro : attiva ? colore : Ferma, TextAnchor.MiddleRight);
+                }
+                fine -= w + 20f * u;
+            }
+            Color primo = scelta ? Inchiostro : attiva ? Hud.Panna : Ferma, secondo = scelta ? new Color(Inchiostro.r, Inchiostro.g, Inchiostro.b, 0.82f) : attiva ? Tenue : Ferma;
+            float corpo = 28f * u;
+            if (string.IsNullOrEmpty(sotto)) { Hud.Testo(nome, new Rect(x, r.y, fine - x, r.height), corpo, primo); return; }
+            bool alta = r.height > 86f * u;
+            float h = alta ? Mathf.Min(Hud.AltoParagrafo(sotto, fine - x, 22f * u) + 2f * u, r.height - 40f * u) : 28f * u, y = r.center.y - (36f * u + h) * 0.5f;
+            Hud.Testo(nome, new Rect(x, y, fine - x, 36f * u), corpo, primo);
+            Hud.Testo(sotto, new Rect(x, y + (alta ? 33f : 35f) * u, fine - x, h), 22f * u, secondo, alta ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft, Hud.Mano.Corsivo, alta);
+        }
+
+        static void Fondo(Rect r, bool scelta, bool attiva)
+        {
+            float u = U;
+            if (!scelta) { Hud.Arrotondato(r, s_riga, 9f * u); return; }
+            Hud.Arrotondato(r, attiva ? new Color32(236, 192, 112, 255) : new Color32(150, 134, 112, 255), 9f * u);
+            Hud.Arrotondato(new Rect(r.x, r.y, r.width, r.height * 0.5f), attiva ? new Color32(255, 219, 146, 255) : new Color32(163, 147, 124, 255), 9f * u);
+        }
+
+        /// <summary>Un valore da cambiare a destra e a sinistra: restituisce -1, 0 o +1.</summary>
+        public static int Regola(Rect r, string nome, string valore, bool attiva = true)
+        {
+            float u = U;
+            var meno = new Rect(r.xMax - 250f * u, r.y, 60f * u, r.height);
+            var piu = new Rect(r.xMax - 60f * u, r.y, 60f * u, r.height);
+            int mossa = attiva && Cliccato(meno) ? -1 : 0;
+            bool premuta = Tocca(r, true, attiva, out bool scelta, true);
+            if (premuta) mossa = 1;
+            if (scelta && attiva && s_lato != 0 && Event.current.type == EventType.Repaint) { mossa = s_lato; s_lato = 0; SalentoAudio.PlayUi("hit"); }
+            if (!Hud.Adesso) return mossa;
+            Fondo(r, scelta, attiva);
+            Hud.Testo(nome, new Rect(r.x + 18f * u, r.y, meno.x - r.x - 24f * u, r.height), 28f * u, scelta ? Inchiostro : attiva ? Hud.Panna : Ferma);
+            Punta(meno.center, -90f, scelta);
+            Punta(piu.center, 90f, scelta);
+            Hud.Scritta(valore, (meno.xMax + piu.x) * 0.5f, r.center.y + 13f * u, 27f * u, !attiva ? Ferma : scelta ? Hud.Rosso : Hud.Tufo, 0.5f);
+            return mossa;
+        }
+
+        static void Punta(Vector2 c, float giro, bool scelta)
+        {
+            float u = U;
+            var m0 = GUI.matrix;
+            GUIUtility.RotateAroundPivot(giro, c);
+            Hud.Scritta("▲", c.x, c.y + 11f * u, 22f * u, scelta ? Hud.Rosso : Hud.Tufo, 0.5f);
+            GUI.matrix = m0;
+        }
+
+        /// <summary>Un bottone col testo in mezzo e, se serve, una riga piccola sopra. segnato: è la scelta fatta prima, col bordo d'oro.</summary>
+        public static bool Bottone(Rect r, string testo, bool attivo = true, string sopra = null, bool segnato = false)
+        {
+            bool premuto = Tocca(r, true, attivo, out bool scelto);
+            if (!Hud.Adesso) return premuto;
+            float u = U;
+            if (segnato) Hud.Arrotondato(new Rect(r.x - 3f * u, r.y - 3f * u, r.width + 6f * u, r.height + 6f * u), scelto ? Hud.Rosso : Hud.Tufo, 11f * u);
+            if (segnato && !scelto) Hud.Arrotondato(r, new Color32(74, 53, 36, 255), 9f * u);
+            else Fondo(r, scelto, attivo);
+            Color c = scelto ? Inchiostro : attivo ? segnato ? Hud.Tufo : Hud.Panna : Ferma;
+            var dentro = new Rect(r.x + 10f * u, r.y, r.width - 20f * u, r.height);
+            if (sopra == null) { Hud.Testo(testo, dentro, 28f * u, c, TextAnchor.MiddleCenter); return premuto; }
+            Hud.Testo(sopra, new Rect(dentro.x, r.center.y - 31f * u, dentro.width, 26f * u), 20f * u, scelto ? Inchiostro : Tenue, TextAnchor.MiddleCenter);
+            Hud.Testo(testo, new Rect(dentro.x, r.center.y - 6f * u, dentro.width, 34f * u), 27f * u, c, TextAnchor.MiddleCenter);
+            return premuto;
+        }
+
+        /// <summary>Nome a sinistra e valore a destra, con un filo sotto: per i numeri che si leggono e basta.</summary>
+        public static void Dato(Rect r, string nome, string valore, Color colore)
+        {
+            if (!Hud.Adesso) return;
+            float u = U, w = Mathf.Min(r.width * 0.55f, Hud.LargaRiga(valore, 27f * u));
+            Hud.Testo(nome, new Rect(r.x, r.y, r.width - w - 20f * u, r.height), 26f * u, Hud.Panna);
+            Hud.Testo(valore, new Rect(r.xMax - w, r.y, w, r.height), 27f * u, colore, TextAnchor.MiddleRight);
+            Tinta(new Rect(r.x, r.yMax - Mathf.Max(1f, u), r.width, Mathf.Max(1f, u)), new Color(1f, 0.92f, 0.78f, 0.13f));
+        }
+
+        // ------------------------------------------------------------------ in fondo: i tasti, e i messaggi
+
+        /// <summary>Un tasto col suo nome in fondo al pannello. Si può anche cliccare: allora restituisce vero (il tasto vero lo guarda chi ha il menu).</summary>
+        public static bool Comando(KeyCode tasto, string testo) => Comando(Comandi.Nome(tasto), testo);
+
+        public static bool Comando(string tasto, string testo)
+        {
+            float u = U, w = Hud.LargaTasto(tasto, 28f * u) + 9f * u + Hud.LargaRiga(testo, 23f * u);
+            if (s_xTasti + w > s_fineTasti) return false;
+            var r = new Rect(s_xTasti, s_yTasti - 20f * u, w, 40f * u);
+            s_xTasti += w + 28f * u;
+            if (Hud.Adesso)
+            {
+                float t = Hud.Tasto(tasto, r.x, r.center.y, 28f * u);
+                bool sopra = !Comandi.UsaPad && r.Contains(Event.current.mousePosition);
+                Hud.Testo(testo, new Rect(r.x + t + 9f * u, r.y, w - t - 9f * u, r.height), 23f * u, sopra ? Hud.Tufo : Hud.Panna);
+            }
+            return Cliccato(r);
+        }
+
+        /// <summary>"Frecce" o "Croce": per scegliere.</summary>
+        public static void ComandoScegli(string testo = "Scegli") => Comando(Comandi.UsaPad ? "Croce" : "Frecce", testo);
+
+        /// <summary>Il tasto che preme la voce scelta; col mouse si può cliccare qui.</summary>
+        public static void ComandoConferma(string testo) { if (Comando(KeyCode.Return, testo)) s_premi = true; }
+
+        /// <summary>Un messaggio in fondo a destra, accanto ai tasti: "Non hai abbastanza soldi!".</summary>
+        public static void Messaggio(string testo)
+        {
+            if (string.IsNullOrEmpty(testo)) return;
+            Hud.Testo(testo, new Rect(s_xTasti, s_yTasti - 20f * U, s_fineTasti - s_xTasti, 40f * U), 25f * U, Hud.Tufo, TextAnchor.MiddleRight);
+        }
+    }
+}

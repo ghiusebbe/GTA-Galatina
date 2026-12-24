@@ -213,6 +213,7 @@ Ogni modello ha un `.blend` in `Modelli/` e uno script che lo rigenera da zero; 
 | `roca_poesia` | `Modelli/roca_poesia.py` | Grotta della Poesia a Roca Vecchia, da Carta Tecnica, ortofoto e foto (`Tools/sorgenti/roca_poesia`): la roccia è un volume di cubetti da mezzo metro (`volume`), da cui si tolgono vasca, volte, canale e pozzo; `Modelli/roccia.py` ne tira fuori la pelle, la alleggerisce e divide i triangoli lungo i confini fra erba, sterrato e battigia. Da riusare per coste, grotte e faraglioni ![](modelli/roca_poesia.png) |
 | `roca_torre` | `Modelli/roca_torre.py` | Torre di Roca Vecchia sul suo isolotto, fatta allo stesso modo: la torre è scolpita a cubetti di 20 cm, coi crolli a gradoni di conci (`torre`), le vasche della cava e la casamatta ![](modelli/roca_torre.png) |
 | `due_sorelle` | `Modelli/due_sorelle.py` | Faraglioni delle Due Sorelle a Torre dell'Orso (`Tools/sorgenti/due_sorelle`): il volume si scolpisce da solo con le sagome vere (`sagoma`: un cubetto resta se cade dentro il profilo in tutte le foto e dentro la carta), poi solchi, crepe e cespugli (`sorella`). Da riusare quando di una roccia o di un rudere ci sono almeno due foto da lati diversi ![](modelli/due_sorelle.png) |
+| `otranto_bauxite` | `Modelli/otranto_bauxite.py` | Cava di bauxite di Otranto (`Tools/sorgenti/otranto_bauxite`): il terreno nasce dalle curve di livello della Carta Tecnica (`carta`), poi pioggia finta che scava i solchi (`erosione`), costoni (`costoni`) e viottoli (`lungo`); i colori dalle ortofoto (`tinte`). `pelle` infittisce i triangoli solo dove serve. L'acqua e le canne non sono nel modello: `lago` e `arredi` in `world.json`, che la ricetta riscrive con `-- arredi`. Da riusare per cave, calanchi e conche. Anteprima: `Docs/Salento/modelli/otranto_bauxite.png` |
 | `gallipoli_castello` | `Modelli/citta_salento.py` | Castello di Gallipoli col Rivellino, tutto modellato: pianta da OpenStreetMap; due torri tonde con archetti pensili e bandiera, mura a scarpa col cordone, torrione poligonale con la terrazza di pietra, il parapetto da cannoni e l'edificio in cima, facciata ovest con gli arconi murati e il portale con la scritta alla quota della piazza, cortile col pozzo, Rivellino visitabile (ponte levatoio, androne, recinto col vecchio cinema all'aperto, scala per le mura, casamatta), ex mercato coperto con tre facciate (via, piazza, banchina) e il passaggio accanto al castello; piede delle mura fin sotto il mare, banchina sette metri sotto la piazza (`GAL_PASSO`, `GAL_BANCHINA`) con barche, bitte, lampioni e reti, cespugli di cappero sulle scarpe, scultura del riccio; 73k triangoli (LOD1 21k). In `world.json` ha `"terrenoVero": true`: il gioco non spiana il terreno attorno. Fonti in `Tools/sorgenti/gallipoli_castello/LEGGIMI.md` |
 | `otranto_cattedrale` | `Modelli/citta_salento.py` | Cattedrale di Otranto, tutta modellata: pianta da OpenStreetMap; facciata a salienti col rosone a sedici raggi, portale barocco con colonne binate, stemma e angeli, monofore, tetti a falde e Torre Campanaria con la vela (posizione stimata), col piede 5,85 m sotto la porta della chiesa; Piazza Basilica in salita la fa il terreno del gioco e i muri scendono fino alla strada (`OTR_PIEDE`); colonne scanalate, dentelli, borchie della porta, rosone a tre giri di trafori, lesene e archetti pensili sui fianchi; interni visitabili dal portale aperto: tre navate su colonne, soffitto a cassettoni dorati, mosaico con l'Albero della Vita lungo la navata, arco trionfale, presbiterio col coro, pulpito, banchi e Cappella dei Martiri ottagonale con sette teche di teschi e ossa, altare, Madonna dorata e stemma con l'aquila; 108k triangoli (LOD1 17k). Fonti in `Tools/sorgenti/otranto_cattedrale/LEGGIMI.md` |
 | `lecce_duomo` | `Modelli/citta_salento.py` | Piazza Duomo a Lecce, tutta modellata: pianta da OpenStreetMap; Duomo con la facciata nord (colonne, nicchie, balaustra, edicola di Sant'Oronzo) e la facciata ovest (plausibile), campanile di 70 m a cinque piani con balaustre, monofore e cupolino, Episcopio col loggiato e l'orologio, Seminario a bugne col portale e la trifora, palazzi gemelli e propilei dell'ingresso; colonne scanalate con capitelli, statue nelle nicchie, porte con le ante, mensole, urne e rosette sul campanile, semicolonne e lanterne dell'Episcopio, bugne e mensole del Seminario, persiane, lastricato con la guida chiara sull'asse e le lastre in diagonale, lampioni; terrazzi con parapetti e torrini (plausibili), cortile del Seminario col pozzo (stimato); 91k triangoli (LOD1 20k). Fonti in `Tools/sorgenti/lecce_duomo/LEGGIMI.md` |
@@ -336,13 +337,14 @@ Due strade corrette:
 Circa **1.500 attività vere** dei 20 paesi (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco
 **nella loro posizione reale**, con il **nome storpiato** e un'**insegna originale** (non il logo vero). I dati vengono da OpenStreetMap.
 
-- **Galatina**: nomi scelti a mano e insegne disegnate come immagini (`Resources/Salento/Insegne/real_*.png`).
+- **Galatina**: nomi scelti a mano e insegne fatte una per una (`Resources/Salento/Insegne/real_*.png`).
 - **Gli altri paesi**: nomi generati in automatico da `Tools/negozi_auto.py`. Per le parole comuni usa un sinonimo
   (Sole → Luna, Porto → Molo), per le catene una storpiatura fissa (Conad → Conat) e per i nomi propri scambia una
   lettera simile (Girone → Gilone). L'insegna la compone il gioco: pannello colorato, testi e icona da `_icone.png`.
 
 Ogni paese ha il suo elenco `Tools/negozi_<paese>.json`, con il nome nel gioco (`nome` + `titolo`), il motto, l'icona,
-i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). **I nomi automatici sono un punto di
+i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). Se il posto vero è appena fuori dal paese,
+`entro` dice entro quanti metri cercargli una facciata (di solito 25). **I nomi automatici sono un punto di
 partenza**: correggi a mano quelli che non ti piacciono, poi rilancia
 
 ```bash
@@ -373,8 +375,8 @@ Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle diseg
 Tutti i prompt (A loghi delle auto, H interfaccia, I insegne) sono in `Docs/Salento/PROMPT_GRAFICHE.md`, con il
 codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafiche_ia/prompt_grafiche.py`.
 
-**Senza IA**: Claude può disegnare stemmi (`Tools/stemmi.py`: Ducatti, Pegiò, Renò, Vulva, Gip) e insegne (`Tools/insegne_blender.py`: Scalone,
-Cose Costose, Pizza Follia e Tuttocento a Galatina) con rilievo e materiali. Le mette nelle stesse cartelle. Il metodo è nella skill `salento-grafiche`.
+**Senza IA**: Claude può disegnare stemmi (`Tools/stemmi.py`: Ducatti, Pegiò, Renò, Vulva, Gip) e insegne (`Tools/insegne_galatina.py`: 65 di
+Galatina, dalle stesse descrizioni della sezione I) con rilievo e materiali. Vanno nelle stesse cartelle. Il metodo è nella skill `salento-grafiche`.
 
 **Stemmi sui veicoli**: `blender -b --python Tools/posa_stemmi.py` spara un raggio sul muso e sul portellone di ogni
 `Veicoli/<n>.fbx` (servono i file veri: `git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/*"`) e

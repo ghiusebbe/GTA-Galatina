@@ -91,6 +91,20 @@ namespace Salento.Missions
             gruppo = g, nome = nome, sotto = sotto, p = new Vector2(dove.x, dove.z), icona = m_iconaGruppo[(int)g], colore = s_gruppi[(int)g].colore, bordo = bordo,
         });
 
+        static Gruppo GruppoDi(SalentoActivities.ActivityType tipo) => tipo switch
+        {
+            SalentoActivities.ActivityType.Betting => Gruppo.Scommesse, SalentoActivities.ActivityType.Food => Gruppo.Mangiare,
+            SalentoActivities.ActivityType.Weapons => Gruppo.Ferramenta, SalentoActivities.ActivityType.Garage => Gruppo.Officine,
+            SalentoActivities.ActivityType.Bounty => Gruppo.Bacheche, _ => Gruppo.Treni,
+        };
+
+        /// <summary>L'icona di un'attività, per il diario: la stessa che ha sulla mappa.</summary>
+        public void Icona(Rect r, SalentoActivities.ActivityType tipo)
+        {
+            int g = (int)GruppoDi(tipo);
+            if (r.width > 0f && Hud.Adesso) Bollo(r, new Segno { icona = m_iconaGruppo[g], colore = s_gruppi[g].colore }, 1f);
+        }
+
         /// <summary>Le icone del momento, dalla meno alla più importante (l'ultima sta sopra).</summary>
         void Raccogli()
         {
@@ -111,13 +125,7 @@ namespace Salento.Missions
                 for (int i = 0; i < acts.Spots.Count; i++)
                 {
                     var s = acts.Spots[i];
-                    var g = s.type switch
-                    {
-                        SalentoActivities.ActivityType.Betting => Gruppo.Scommesse, SalentoActivities.ActivityType.Food => Gruppo.Mangiare,
-                        SalentoActivities.ActivityType.Weapons => Gruppo.Ferramenta, SalentoActivities.ActivityType.Garage => Gruppo.Officine,
-                        SalentoActivities.ActivityType.Bounty => Gruppo.Bacheche, _ => Gruppo.Treni,
-                    };
-                    Aggiungi(g, s.title, s.town, s.worldPos, false);
+                    Aggiungi(GruppoDi(s.type), s.title, s.town, s.worldPos, false);
                 }
             }
 
@@ -234,7 +242,7 @@ namespace Salento.Missions
         readonly int[] m_giro = new int[s_gruppi.Length], m_conta = new int[s_gruppi.Length];
 
         float VistaMassima => m_info.size * 1.08f;       // un po' di margine: in basso c'è la riga dei tasti
-        static float Unita => Mathf.Clamp(Screen.height / 1080f, 0.62f, 2.2f);
+        static float Unita => Hud.U;
         static Rect Schermo => new Rect(0f, 0f, Screen.width, Screen.height);
         float PixelPerMetro => Screen.height / m_vista;
         /// <summary>Il puntatore: il mouse, o il centro dello schermo col pad. In pixel dall'alto a sinistra.</summary>
@@ -394,7 +402,7 @@ namespace Salento.Missions
         readonly Dictionary<string, float> m_larghezze = new Dictionary<string, float>();
         static readonly GUIContent s_misura = new GUIContent();
         static GUIStyle s_scritta;
-        static readonly Color s_inchiostro = new Color(0.23f, 0.18f, 0.14f), s_alone = new Color(1f, 0.985f, 0.94f, 0.92f), s_pannello = new Color(0.06f, 0.06f, 0.08f, 0.78f);
+        static readonly Color s_inchiostro = new Color(0.23f, 0.18f, 0.14f), s_alone = new Color(1f, 0.985f, 0.94f, 0.92f), s_fuori = new Color32(24, 16, 11, 255);
 
         void DisegnaGrande(Ped ped)
         {
@@ -404,7 +412,7 @@ namespace Salento.Missions
             if (Event.current.type != EventType.Repaint) return;
             if (s_scritta == null)
             {
-                s_scritta = new GUIStyle(GUI.skin.label) { richText = false, wordWrap = false, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
+                s_scritta = new GUIStyle(GUI.skin.label) { font = Hud.Carattere(Hud.Mano.Forte), richText = false, wordWrap = false, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
                 s_scritta.normal.textColor = Color.white;       // il colore lo dà GUI.color
             }
 
@@ -419,7 +427,11 @@ namespace Salento.Missions
             // prima si decide chi sta dove, dal più importante; poi si disegna, col più importante sopra
             m_posti.Clear(); m_messi.Clear(); m_ultimo.Clear();
             Conta();
-            m_posti.Add(Elenco(u)); m_posti.Add(new Rect(0f, H - 34f * u, W, 34f * u)); m_posti.Add(new Rect(W * 0.5f - 16f * u, 0f, 32f * u, 34f * u));
+            // il bordo di legno, l'elenco, la riga in basso con la scala, e la N
+            float legno = Bordo * u;
+            m_posti.Add(new Rect(0f, 0f, W, legno + 14f * u)); m_posti.Add(new Rect(0f, 0f, legno, H)); m_posti.Add(new Rect(W - legno, 0f, legno, H));
+            m_posti.Add(Elenco(u)); m_posti.Add(new Rect(0f, H - (Bordo + AltaRiga) * u, W, (Bordo + AltaRiga) * u)); m_posti.Add(new Rect(0f, H - (Bordo + AltaRiga + 44f) * u, (Bordo + 250f) * u, 44f * u));
+            m_posti.Add(new Rect(W * 0.5f - 24f * u, 0f, 48f * u, (Bordo + 48f) * u));
             Vector2 io = ped != null ? SulloSchermo(new Vector2(ped.transform.position.x, ped.transform.position.z)) : new Vector2(-999f, -999f);
             m_posti.Add(Attorno(io, 26f * u));
 
@@ -444,12 +456,27 @@ namespace Salento.Missions
             if (Segnaposto.HasValue) GUI.DrawTexture(Spillo(SulloSchermo(new Vector2(Segnaposto.Value.x, Segnaposto.Value.z)), 30f * u), m_spillo);
             if (ped != null) Freccia(io, ped.transform.eulerAngles.y, 1.5f * u);
 
-            SottoIlPuntatore(u, io);
-            DisegnaElenco(u);
             RigaInBasso(u);
-            Scrivi(new Voce { testo = "N", p = new Vector2(W * 0.5f, 16f * u), corpo = Mathf.RoundToInt(20f * u), colore = s_inchiostro, alone = s_alone });
+            Telaio(u);
+            DisegnaElenco(u);
+            SottoIlPuntatore(u, io);
             if (Comandi.UsaPad) Mirino(new Vector2(W * 0.5f, H * 0.5f));
             GUI.color = Color.white;
+        }
+
+        const float Bordo = 48f, AltaRiga = 48f;       // il legno attorno alla mappa, e la riga dei tasti
+
+        /// <summary>La mappa sta dentro il tamburello: legno attorno, sonagli in alto, il nord in mezzo.</summary>
+        void Telaio(float u)
+        {
+            float W = Screen.width, H = Screen.height, m = Mathf.Round(16f * u);
+            GUI.color = s_fuori;
+            float s = m + 12f * u;          // fin sotto il legno: così la mappa non spunta dagli angoli tondi
+            GUI.DrawTexture(new Rect(0f, 0f, W, s), m_white); GUI.DrawTexture(new Rect(0f, H - s, W, s), m_white);
+            GUI.DrawTexture(new Rect(0f, s, s, H - 2f * s), m_white); GUI.DrawTexture(new Rect(W - s, s, s, H - 2f * s), m_white);
+            GUI.color = Color.white;
+            Menu.Legno(new Rect(m - 2f, m - 2f, W - 2f * m + 4f, H - 2f * m + 4f), true);
+            Hud.Scritta("N", W * 0.5f, (Bordo + 36f) * u, 28f * u, Hud.Rosso, 0.5f);
         }
 
         static Rect Attorno(Vector2 c, float lato) => new Rect(c.x - lato * 0.5f, c.y - lato * 0.5f, lato, lato);
@@ -467,9 +494,9 @@ namespace Salento.Missions
             if (p.x < -lato || p.y < -lato || p.x > Screen.width + lato || p.y > Screen.height + lato) return;
             if (s.icona < 0) lato *= 0.6f;
             bool prima = s.gruppo <= Gruppo.Pattuglie;      // missioni, obiettivo, nemici: si vedono comunque
-            if (!prima && !Libero(Attorno(p, lato * (sempre ? 0.55f : 1f)))) return;
+            if (!prima && !Libero(Attorno(p, lato * (sempre ? 0.55f : 1.16f)))) return;
             var r = Attorno(p, lato);
-            m_posti.Add(r);
+            m_posti.Add(Attorno(p, lato * 1.16f));          // col suo contorno scuro
             m_messi.Add((r, s));
         }
 
@@ -505,7 +532,7 @@ namespace Salento.Missions
 
         // ---- scritte
 
-        struct Voce { public string testo; public Vector2 p; public float angolo; public int corpo; public Color colore, alone; public bool targa; }
+        struct Voce { public string testo; public Vector2 p; public float angolo; public int corpo; public Color colore, alone; public bool targa; public Hud.Mano mano; public bool tufo; }
         readonly List<Voce> m_scritteNomi = new List<Voce>(128);
 
         /// <summary>Larghezza di un testo: misurata una volta sola, a corpo 20.</summary>
@@ -522,13 +549,15 @@ namespace Salento.Missions
 
         void Scrivi(in Voce v)
         {
+            if (v.tufo) { Hud.Scritta(v.testo, v.p.x, v.p.y + v.corpo * 0.5f, v.corpo, v.colore, 0.5f); return; }
             var m0 = GUI.matrix;
             if (v.angolo != 0f) GUIUtility.RotateAroundPivot(-v.angolo, v.p);
+            s_scritta.font = Hud.Carattere(v.mano);
             var r = new Rect(v.p.x - 300f, v.p.y - 40f, 600f, 80f);
             s_scritta.fontSize = v.corpo;
             if (v.targa)
             {
-                var t = new Rect(v.p.x - v.corpo * 2.1f, v.p.y - v.corpo * 0.75f, v.corpo * 4.2f, v.corpo * 1.5f);
+                var t = new Rect(v.p.x - v.corpo * 1.6f, v.p.y - v.corpo * 0.7f, v.corpo * 3.2f, v.corpo * 1.4f);
                 GUI.color = Color.white;
                 GUI.DrawTexture(new Rect(t.x - 1.5f, t.y - 1.5f, t.width + 3f, t.height + 3f), m_white);
                 GUI.color = v.alone;
@@ -557,8 +586,8 @@ namespace Salento.Missions
                 Vector2 c = SulloSchermo(new Vector2(n.centro.x, n.centro.z));
                 float r = n.raggio * 0.8f * PixelPerMetro;
                 if (c.x + r < 0f || c.y + r < 0f || c.x - r > Screen.width || c.y - r > Screen.height) continue;
-                int corpo = Mathf.RoundToInt(Mathf.Clamp(13f + n.raggio / 95f, 15f, 24f) * (m_vista > 16000f ? 0.85f : 1f) * u);
-                float w = Larga(n.testo, corpo) + 8f * u, h = corpo * 1.25f;
+                int corpo = Mathf.RoundToInt(Mathf.Clamp(14f + n.raggio / 95f, 17f, 27f) * (m_vista > 16000f ? 0.85f : 1f) * u);
+                float w = Hud.LargaScritta(n.testo, corpo) + 10f * u, h = corpo * 1.7f;
                 for (int k = 0; k < 4; k++)
                 {
                     Vector2 p = k == 0 ? new Vector2(c.x, c.y - r - h * 0.6f) : k == 1 ? new Vector2(c.x, c.y + r + h * 0.6f)
@@ -566,7 +595,7 @@ namespace Salento.Missions
                     var posto = new Rect(p.x - w * 0.5f, p.y - h * 0.5f, w, h);
                     if (!Libero(posto)) continue;
                     m_posti.Add(posto);
-                    m_scritteNomi.Add(new Voce { testo = n.testo, p = p, corpo = corpo, colore = s_inchiostro, alone = s_alone });
+                    m_scritteNomi.Add(new Voce { testo = n.testo, p = p, corpo = corpo, colore = Hud.Tufo, tufo = true });
                     break;
                 }
             }
@@ -577,7 +606,7 @@ namespace Salento.Missions
         {
             float da = s.scritta > 0f ? s.scritta : s.gruppo <= Gruppo.Obiettivo ? 12000f : s.gruppo == Gruppo.Barche || s.gruppo == Gruppo.Jet ? 700f : 1800f;
             if (m_vista > da || s.icona < 0) return;
-            int corpo = Mathf.RoundToInt((s.gruppo == Gruppo.Botteghe ? 12f : s.gruppo <= Gruppo.Obiettivo ? 15f : 14f) * u);
+            int corpo = Mathf.RoundToInt((s.gruppo == Gruppo.Botteghe ? 15f : s.gruppo <= Gruppo.Obiettivo ? 19f : 17f) * u);
             float w = Larga(s.nome, corpo), h = corpo * 1.2f;
             for (int k = 0; k < 2; k++)
             {
@@ -617,7 +646,7 @@ namespace Salento.Missions
             for (int classe = 0; classe < 4; classe++)
             {
                 if (m_vista > (classe == 0 ? 9000f : classe == 1 ? 2400f : classe == 2 ? 1250f : 520f)) return;
-                int corpo = Mathf.RoundToInt((classe == 1 ? 14f : classe == 3 ? 12f : 13f) * u);
+                int corpo = Mathf.RoundToInt((classe == 1 ? 17f : classe == 3 ? 14f : 16f) * u);
                 float h = corpo * 1.25f;
                 foreach (var lista in m_vie)
                     for (int i = 0; i < lista.Count; i++)
@@ -647,11 +676,11 @@ namespace Salento.Missions
         void Targhe(float u)
         {
             if (m_targhe == null) PreparaTarghe();
-            int corpo = Mathf.RoundToInt(12f * u), prima = m_posti.Count;
+            int corpo = Mathf.RoundToInt(14f * u), prima = m_posti.Count;
             foreach (var (sigla, dove) in m_targhe)
             {
                 Vector2 p = SulloSchermo(new Vector2(dove.x, dove.z));
-                var r = new Rect(p.x - corpo * 2.2f, p.y - corpo * 0.85f, corpo * 4.4f, corpo * 1.7f);
+                var r = new Rect(p.x - corpo * 1.7f, p.y - corpo * 0.85f, corpo * 3.4f, corpo * 1.7f);
                 if (r.x < 4f || r.y < 4f || r.xMax > Screen.width - 4f || r.yMax > Screen.height - 4f || !Libero(r)) continue;
                 var largo = new Rect(r.x - 110f * u, r.y - 110f * u, r.width + 220f * u, r.height + 220f * u);      // non troppo fitte
                 bool rada = true;
@@ -665,16 +694,17 @@ namespace Salento.Missions
         void Mari(float u)
         {
             if (m_vista < 6000f) return;
-            Mare_("MAR IONIO", new Vector2(-9900f, -7000f), u);
-            Mare_("MARE ADRIATICO", new Vector2(11500f, 5200f), u);
+            Mare_("Mar Ionio", new Vector2(-9900f, -7000f), u);
+            Mare_("Mare Adriatico", new Vector2(11500f, 5200f), u);
         }
 
         void Mare_(string nome, Vector2 dove, float u)
         {
-            int corpo = Mathf.RoundToInt(24f * u);
+            int corpo = Mathf.RoundToInt(40f * u);
             Vector2 p = SulloSchermo(dove);
-            if (!Libero(new Rect(p.x - Larga(nome, corpo) * 0.5f, p.y - corpo, Larga(nome, corpo), corpo * 2f))) return;
-            m_scritteNomi.Add(new Voce { testo = nome, p = p, corpo = corpo, colore = new Color(0.90f, 0.96f, 1f), alone = new Color(0.25f, 0.48f, 0.62f, 0.5f) });
+            float larga = Hud.LargaRiga(nome, corpo, Hud.Mano.Penna);
+            if (!Libero(new Rect(p.x - larga * 0.5f, p.y - corpo * 0.7f, larga, corpo * 1.4f))) return;
+            m_scritteNomi.Add(new Voce { testo = nome, p = p, corpo = corpo, mano = Hud.Mano.Penna, colore = new Color(0.90f, 0.96f, 1f), alone = new Color(0.25f, 0.48f, 0.62f, 0.5f) });
         }
 
         // ---- puntatore
@@ -701,27 +731,17 @@ namespace Salento.Missions
             if (m_trascina && m_premuto || VoceSotto(q) >= 0 || !SegnoSotto(q, out var s)) return;
             float metri = (SulloSchermo(s.p) - io).magnitude / PixelPerMetro;
             string sotto = Ped.Instance == null ? s.sotto : $"{s.sotto} · {(metri < 1000f ? $"{Mathf.Round(metri / 10f) * 10f:0} m" : $"{metri / 1000f:0.0} km")}";
-            int c1 = Mathf.RoundToInt(17f * u), c2 = Mathf.RoundToInt(13f * u);
-            float w = Mathf.Max(Larga(s.nome, c1), Larga(s.sotto, c2) + 70f * u) + 24f * u, h = 50f * u;
+            float w = Mathf.Max(Hud.LargaRiga(s.nome, 25f * u), Hud.LargaRiga(sotto, 21f * u, Hud.Mano.Corsivo)) + 44f * u, h = 72f * u, orlo = (Bordo + 4f) * u;
             Vector2 p = SulloSchermo(s.p);
-            var r = new Rect(Mathf.Clamp(p.x - w * 0.5f, 6f, Screen.width - w - 6f), p.y - h - 22f * u, w, h);
-            if (r.y < 6f) r.y = p.y + 22f * u;
-            GUI.color = s_pannello;
-            GUI.DrawTexture(r, m_white);
-            GUI.color = s.colore;
-            GUI.DrawTexture(new Rect(r.x, r.y, r.width, 3f * u), m_white);
-            Riga(new Rect(r.x, r.y + 6f * u, r.width, 22f * u), s.nome, c1, Color.white, TextAnchor.MiddleCenter);
-            Riga(new Rect(r.x, r.y + 27f * u, r.width, 18f * u), sotto, c2, new Color(0.82f, 0.82f, 0.84f), TextAnchor.MiddleCenter);
-        }
-
-        static void Riga(Rect r, string testo, int corpo, Color colore, TextAnchor dove)
-        {
-            s_scritta.fontSize = corpo;
-            s_scritta.alignment = dove;
-            GUI.color = colore;
-            GUI.Label(r, testo, s_scritta);
-            s_scritta.alignment = TextAnchor.MiddleCenter;
-            GUI.color = Color.white;
+            var r = new Rect(Mathf.Clamp(p.x - w * 0.5f, orlo, Screen.width - w - orlo), p.y - h - 22f * u, w, h);
+            if (r.y < orlo) r.y = p.y + 22f * u;
+            // non sopra all'elenco né alla riga in basso
+            var elenco = Elenco(u);
+            if (r.Overlaps(elenco)) r.x = elenco.x - w - 6f * u;
+            r.y = Mathf.Min(r.y, Screen.height - (Bordo + AltaRiga + 6f) * u - h);
+            Menu.Targa(r);
+            Hud.Testo(s.nome, new Rect(r.x + 18f * u, r.y + 9f * u, r.width - 36f * u, 30f * u), 25f * u, Hud.Tufo, TextAnchor.MiddleCenter);
+            Hud.Testo(sotto, new Rect(r.x + 18f * u, r.y + 37f * u, r.width - 36f * u, 26f * u), 21f * u, Menu.Tenue, TextAnchor.MiddleCenter, Hud.Mano.Corsivo);
         }
 
         // ---- elenco a destra
@@ -733,12 +753,14 @@ namespace Salento.Missions
             foreach (var s in m_fissi) if (s.gruppo == Gruppo.Luoghi) m_conta[(int)s.gruppo]++;       // le botteghe sono troppe per girarle una a una
         }
 
+        const float RigaElenco = 32f;
+
         Rect Elenco(float u)
         {
             int righe = 0;
             foreach (int n in m_conta) if (n > 0) righe++;
-            float w = 236f * u, h = (righe * 27f + 14f) * u;
-            return new Rect(Screen.width - w - 18f * u, 18f * u, w, h);
+            float w = 286f * u, h = (righe * RigaElenco + 20f) * u;
+            return new Rect(Screen.width - w - (Bordo + 14f) * u, (Bordo + 14f) * u, w, h);
         }
 
         int VoceSotto(Vector2 p)
@@ -746,7 +768,8 @@ namespace Salento.Missions
             float u = Unita;
             var r = Elenco(u);
             if (!r.Contains(p)) return -1;
-            int riga = Mathf.FloorToInt((p.y - r.y - 7f * u) / (27f * u));
+            int riga = Mathf.FloorToInt((p.y - r.y - 10f * u) / (RigaElenco * u));
+            if (riga < 0) return -1;
             for (int g = 0; g < m_conta.Length; g++) if (m_conta[g] > 0 && riga-- == 0) return g;
             return -1;
         }
@@ -754,65 +777,88 @@ namespace Salento.Missions
         void DisegnaElenco(float u)
         {
             var r = Elenco(u);
-            GUI.color = s_pannello;
-            GUI.DrawTexture(r, m_white);
-            int sopra = Comandi.UsaPad ? -1 : VoceSotto(Puntatore), corpo = Mathf.RoundToInt(15f * u);
-            float y = r.y + 7f * u;
+            Menu.Targa(r);
+            int sopra = Comandi.UsaPad ? -1 : VoceSotto(Puntatore);
+            float y = r.y + 10f * u, alta = RigaElenco * u;
             for (int g = 0; g < m_conta.Length; g++)
             {
                 if (m_conta[g] == 0) continue;
-                var riga = new Rect(r.x, y, r.width, 27f * u);
-                if (g == m_scelto || g == sopra)
-                {
-                    GUI.color = new Color(1f, 1f, 1f, g == m_scelto ? 0.22f : 0.12f);
-                    GUI.DrawTexture(riga, m_white);
-                }
-                Bollo(Attorno(new Vector2(riga.x + 22f * u, riga.center.y), (m_iconaGruppo[g] < 0 ? 12f : 20f) * u), new Segno { icona = m_iconaGruppo[g], colore = s_gruppi[g].colore }, 1f);
-                Riga(new Rect(riga.x + 42f * u, riga.y, riga.width - 84f * u, riga.height), s_gruppi[g].nome, corpo, Color.white, TextAnchor.MiddleLeft);
-                Riga(new Rect(riga.xMax - 52f * u, riga.y, 40f * u, riga.height), Numero(m_conta[g]), corpo, new Color(0.78f, 0.78f, 0.8f), TextAnchor.MiddleRight);
-                y += 27f * u;
+                var riga = new Rect(r.x + 10f * u, y, r.width - 20f * u, alta);
+                bool scelto = g == m_scelto;
+                if (scelto) Hud.Arrotondato(riga, Hud.Tufo, 7f * u);
+                else if (g == sopra) Hud.Arrotondato(riga, new Color(1f, 0.92f, 0.78f, 0.12f), 7f * u);
+                Bollo(Attorno(new Vector2(riga.x + 20f * u, riga.center.y), (m_iconaGruppo[g] < 0 ? 14f : 25f) * u), new Segno { icona = m_iconaGruppo[g], colore = s_gruppi[g].colore }, 1f);
+                Hud.Testo(s_gruppi[g].nome, new Rect(riga.x + 42f * u, riga.y, riga.width - 92f * u, alta), 22f * u, scelto ? Menu.Inchiostro : Hud.Panna);
+                Hud.Testo(Hud.Numero(m_conta[g]), new Rect(riga.xMax - 50f * u, riga.y, 42f * u, alta), 21f * u, scelto ? Menu.Inchiostro : Menu.Tenue, TextAnchor.MiddleRight);
+                y += alta;
             }
         }
 
-        static readonly string[] s_numeri = new string[200];
-        static string Numero(int n) => n < s_numeri.Length ? s_numeri[n] ??= n.ToString() : n.ToString();
-
         // ---- in basso: dove punta il mouse, la scala, i tasti
 
+        // nome: come si chiama il gesto; altrimenti il tasto (None = quello che apre la mappa). Senza "cosa" sta attaccato a quello dopo
+        static readonly (string nome, KeyCode tasto, string cosa)[] s_tastiMouse =
+        {
+            ("Rotellina", KeyCode.None, "Zoom"), ("Trascina", KeyCode.None, "Sposta"), ("Clic", KeyCode.None, "Segnaposto"), (null, KeyCode.C, "Torna da te"), (null, KeyCode.None, "Chiudi"),
+        }, s_tastiPad =
+        {
+            (null, KeyCode.Q, null), (null, KeyCode.Plus, "Zoom"), (null, KeyCode.W, "Sposta"), (null, KeyCode.Return, "Segnaposto"), (null, KeyCode.H, null), (null, KeyCode.R, "Elenco"), (null, KeyCode.None, "Chiudi"),
+        };
         string m_dove = "";
         float m_prossimoDove;
         static readonly float[] s_scale = { 10f, 20f, 50f, 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f };
 
         void RigaInBasso(float u)
         {
-            float H = Screen.height, W = Screen.width, h = 34f * u;
-            GUI.color = s_pannello;
-            GUI.DrawTexture(new Rect(0f, H - h, W, h), m_white);
+            float b = Bordo * u, h = AltaRiga * u;
+            var r = new Rect(b, Screen.height - b - h, Screen.width - 2f * b, h);
+            Menu.Tinta(new Rect(r.x - 6f * u, r.y, r.width + 12f * u, r.height + 6f * u), new Color32(34, 24, 18, 250));      // i bordi finiscono sotto il legno
+            Menu.Tinta(new Rect(r.x, r.y, r.width, Mathf.Max(1f, 2f * u)), new Color32(214, 206, 190, 255));
             if (Time.unscaledTime > m_prossimoDove)
             {
                 m_prossimoDove = Time.unscaledTime + 0.12f;
                 string dove = Dove(Mondo(Puntatore));
                 if (dove != m_dove) m_dove = dove;
             }
-            Riga(new Rect(18f * u, H - h, W * 0.4f, h), m_dove, Mathf.RoundToInt(16f * u), Color.white, TextAnchor.MiddleLeft);
-            string tasti = Comandi.UsaPad
-                ? $"{Comandi.Nome(KeyCode.Q)} / {Comandi.Nome(KeyCode.Plus)} Zoom     {Comandi.Nome(KeyCode.W)} Sposta     {Comandi.Nome(KeyCode.Return)} Segnaposto     {Comandi.Nome(KeyCode.H)} / {Comandi.Nome(KeyCode.R)} Elenco     {Comandi.Nome(bigMapKey)} Chiudi"
-                : "Rotellina Zoom     Trascina Sposta     Clic Segnaposto     C Torna da Uccio     Tab Chiudi";
-            Riga(new Rect(W * 0.4f, H - h, W * 0.6f - 18f * u, h), tasti, Mathf.RoundToInt(14f * u), new Color(0.86f, 0.86f, 0.88f), TextAnchor.MiddleRight);
+            // i tasti a destra, stretti se non ci stanno; a sinistra il posto sotto il puntatore
+            float larghi = TastiInBasso(0f, r, u, false), k = Mathf.Min(1f, r.width * 0.72f / larghi);
+            larghi *= k;
+            TastiInBasso(r.xMax - 16f * u - larghi, r, u * k, true);
+            Hud.Testo(m_dove, new Rect(r.x + 16f * u, r.y, r.width - larghi - 60f * u, r.height), 26f * u, Hud.Tufo);
 
             // la scala: una lunghezza tonda fra 80 e 200 pixel circa
             float m = s_scale[0];
             foreach (float s in s_scale) if (s * PixelPerMetro < 200f * u) m = s;
-            float l = m * PixelPerMetro, x = 20f * u, y = H - h - 16f * u;
+            float l = m * PixelPerMetro, x = (Bordo + 16f) * u, y = r.y - 18f * u;
             for (int giro = 0; giro < 2; giro++)
             {
-                float b = giro == 0 ? 1.5f : 0f;
+                float o = giro == 0 ? 1.5f : 0f;
                 GUI.color = giro == 0 ? s_alone : s_inchiostro;
-                GUI.DrawTexture(new Rect(x - b, y - b, l + 2f * b, 3f * u + 2f * b), m_white);
-                GUI.DrawTexture(new Rect(x - b, y - 6f * u - b, 3f * u + 2f * b, 9f * u + 2f * b), m_white);
-                GUI.DrawTexture(new Rect(x + l - 3f * u - b, y - 6f * u - b, 3f * u + 2f * b, 9f * u + 2f * b), m_white);
+                GUI.DrawTexture(new Rect(x - o, y - o, l + 2f * o, 3f * u + 2f * o), m_white);
+                GUI.DrawTexture(new Rect(x - o, y - 6f * u - o, 3f * u + 2f * o, 9f * u + 2f * o), m_white);
+                GUI.DrawTexture(new Rect(x + l - 3f * u - o, y - 6f * u - o, 3f * u + 2f * o, 9f * u + 2f * o), m_white);
             }
-            Scrivi(new Voce { testo = m < 1000f ? $"{m:0} m" : $"{m / 1000f:0} km", p = new Vector2(x + l * 0.5f, y - 11f * u), corpo = Mathf.RoundToInt(13f * u), colore = s_inchiostro, alone = s_alone });
+            Scrivi(new Voce { testo = m < 1000f ? $"{m:0} m" : $"{m / 1000f:0} km", p = new Vector2(x + l * 0.5f, y - 12f * u), corpo = Mathf.RoundToInt(18f * u), colore = s_inchiostro, alone = s_alone });
+        }
+
+        /// <summary>I tasti in fila da x, grandi secondo u. Restituisce quanto sono larghi tutti insieme.</summary>
+        float TastiInBasso(float x, Rect r, float u, bool disegna)
+        {
+            var tasti = Comandi.UsaPad ? s_tastiPad : s_tastiMouse;
+            float x0 = x, t = 27f * u, corpo = 22f * u;
+            for (int i = 0; i < tasti.Length; i++)
+            {
+                var (nome, tasto, cosa) = tasti[i];
+                nome ??= Comandi.Nome(tasto == KeyCode.None ? bigMapKey : tasto);
+                float w = Hud.LargaTasto(nome, t), l = cosa == null ? 0f : Hud.LargaRiga(cosa, corpo);
+                if (disegna)
+                {
+                    Hud.Tasto(nome, x, r.center.y, t);
+                    if (cosa != null) Hud.Testo(cosa, new Rect(x + w + 8f * u, r.y, l + 2f, r.height), corpo, Hud.Panna);
+                }
+                x += w + (cosa != null ? l + 8f * u : 0f) + (i == tasti.Length - 1 ? 0f : cosa != null ? 22f * u : 5f * u);
+            }
+            return x - x0;
         }
 
         /// <summary>"Via Roma, Galatina": la via più vicina al punto e il paese.</summary>

@@ -5,20 +5,24 @@ Le lettere che si toccano (corsivi) vengono fuse in una sagoma sola, se no lo sm
 Uso:  python3 Tools/lettere.py '{"testo": "Scalone", "font": "Lobster-Regular.ttf", "larg": 1.55}'
       in uscita un JSON con gli anelli (pieni e buchi) centrati sullo zero, larghi `larg` metri.
       "spazio": fra le lettere, in parti del corpo; "peso": per i caratteri variabili; "allarga": metri in più (o in meno) sul bordo;
+      "alt": altezza massima (si tiene la scala che rispetta larg e alt); "tondo": quanto arrotondare gli spigoli;
+      {"figura": "fox", "larg": .4} dà la sagoma di Tools/sorgenti/insegne/fox.svg allo stesso modo;
       "neon": true dà le linee di mezzo delle lettere invece dei contorni, per i tubi al neon.
 Serve: pip install numpy pillow scipy fonttools shapely uharfbuzz scikit-image
 """
 import json
 import os
+import re
 import sys
 
-CARATTERI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "caratteri")
+QUI = os.path.dirname(os.path.abspath(__file__))
+CARATTERI, FIGURE = os.path.join(QUI, "caratteri"), os.path.join(QUI, "sorgenti", "insegne")
 
 
-def _anelli(gs, glifo, dx, dy, n=14):
+def _anelli(disegna, gs=None, dx=0, dy=0, n=14):
     from fontTools.pens.recordingPen import DecomposingRecordingPen
     pen, out, c = DecomposingRecordingPen(gs), [], []
-    gs[glifo].draw(pen)
+    disegna(pen)
     passi = [k / n for k in range(1, n + 1)]
     for op, a in pen.value:
         if op == "moveTo":
@@ -45,10 +49,40 @@ def _anelli(gs, glifo, dx, dy, n=14):
     return out
 
 
-def contorni(testo, font, larg, spazio=0, peso=None, allarga=0):
+def _misura(g, larg, alt, allarga, tondo, bordi=None):
+    """Porta la sagoma alla misura giusta, centrata sullo zero, e la restituisce ad anelli. bordi: di un'altra sagoma da ricalcare."""
+    from shapely import affinity
+    x0, y0, x1, y1 = bordi or g.bounds
+    k = min(larg / (x1 - x0), alt / (y1 - y0) if alt else 1e9)
+    g = affinity.affine_transform(g, [k, 0, 0, k, -k * (x0 + x1) / 2, -k * (y0 + y1) / 2])
+    if tondo is None:
+        tondo = .0035 if larg > .9 else .0008        # spigoli arrotondati: con quelli vivi lo smusso fa le punte
+    g = g.buffer(allarga - tondo).buffer(tondo, quad_segs=6).simplify(.00025)
+    return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors)]
+
+
+def figura(nome, larg, alt=None, allarga=0, tondo=.0008, pieno=False):
+    from fontTools.svgLib.path import parse_path
+    from shapely import affinity
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    with open(os.path.join(FIGURE, nome + ".svg"), encoding="utf-8") as f:
+        g = None
+        for d in re.findall(r'\sd="([^"]+)"', f.read())[1:]:             # il primo tracciato è lo sfondo
+            for a in _anelli(lambda pen: parse_path(d, pen)):
+                q = Polygon(a).buffer(0)
+                g = q if g is None else g.symmetric_difference(q)        # un anello dentro l'altro: pieno, buco, pieno...
+    g = affinity.scale(g, 1, -1, origin=(0, 0))
+    bordi = g.bounds
+    if pieno:                                                            # la sagoma senza vuoti: chiude le fessure e tappa i buchi
+        g = g.buffer(14).buffer(-14)
+        g = unary_union([Polygon(q.exterior) for q in (g.geoms if hasattr(g, "geoms") else [g])])
+    return _misura(g, larg, alt, allarga, tondo, bordi)
+
+
+def contorni(testo, font, larg, spazio=0, peso=None, allarga=0, alt=None, tondo=None):
     import uharfbuzz as hb
     from fontTools.ttLib import TTFont
-    from shapely import affinity
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
 
@@ -64,19 +98,13 @@ def contorni(testo, font, larg, spazio=0, peso=None, allarga=0):
     hb.shape(f, b)
     x, glifi = 0, []
     for i, p in zip(b.glyph_infos, b.glyph_positions):
-        r = _anelli(gs, tt.getGlyphName(i.codepoint), x + p.x_offset, p.y_offset)
+        r = _anelli(gs[tt.getGlyphName(i.codepoint)].draw, gs, x + p.x_offset, p.y_offset)
         x += p.x_advance + spazio * tt["head"].unitsPerEm
         if r:
             verso = area(max(r, key=lambda q: abs(area(q)))) > 0
             pieni = unary_union([Polygon(q).buffer(0) for q in r if (area(q) > 0) == verso])
             glifi.append(pieni.difference(unary_union([Polygon(q).buffer(0) for q in r if (area(q) > 0) != verso])))
-    g = unary_union(glifi)
-    x0, y0, x1, y1 = g.bounds
-    k = larg / (x1 - x0)
-    g = affinity.affine_transform(g, [k, 0, 0, k, -k * (x0 + x1) / 2, -k * (y0 + y1) / 2])
-    tondo = .0035 if larg > .9 else .0008            # spigoli arrotondati: con quelli vivi lo smusso fa le punte
-    g = g.buffer(allarga - tondo).buffer(tondo, quad_segs=6).simplify(.00025)
-    return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors)]
+    return _misura(unary_union(glifi), larg, alt, allarga, tondo)
 
 
 def neon(testo, font, larg):
@@ -131,4 +159,4 @@ def neon(testo, font, larg):
 
 if __name__ == "__main__":
     arg = json.loads(sys.argv[1])
-    print(json.dumps(neon(**arg) if arg.pop("neon", False) else contorni(**arg)))
+    print(json.dumps(neon(**arg) if arg.pop("neon", False) else figura(arg.pop("figura"), **arg) if "figura" in arg else contorni(**arg)))

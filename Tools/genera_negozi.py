@@ -17,6 +17,8 @@ fatte a mano con l'IA in Tools/grafiche_ia/insegne/<id>.png (vedi prepara_grafic
 per gli altri paesi l'insegna è composta dal gioco (pannello colorato, testi e icona da _icone.png),
 così 1.500 locali non pesano 40 MB di immagini.
 
+Un'attività vera appena fuori dal bordo del paese (dove non ci sono case) prende "entro": metri entro cui cercarle una facciata.
+
 Con --osm (o se esiste Tools/osm_cache/<paese>.osm) lo script:
   - evita di mettere un locale inventato a meno di 35 m da un'attività VERA dello stesso tipo;
   - controlla che nessun nome inventato coincida con il nome di un'attività reale.
@@ -421,16 +423,18 @@ def process(spec_path, osm_path, out_all):
                     return True
         return False
 
-    def place_at(lx, ly):
-        """Facciata più vicina al punto reale che guarda una strada (entro 25 m)."""
+    def place_at(lx, ly, entro=25):
+        """Facciata più vicina al punto reale che guarda una strada (entro 25 m, o i metri scritti in "entro")."""
         cands = sorted((math.hypot(mx - lx, my - ly), mx, my, nx, ny) for (mx, my, nx, ny, L) in edges
-                       if math.hypot(mx - lx, my - ly) < 25)
+                       if math.hypot(mx - lx, my - ly) < entro)
         # prima una facciata su strada col davanti libero, poi una col davanti libero, poi una su strada, poi quel che c'è
         for strada, libera in ((True, True), (False, True), (True, False), (False, False)):
             for dist, mx, my, nx, ny in cands:
                 if any(math.hypot(mx - x, my - y) < 4.5 for x, y in taken):
                     continue
                 if strada and not near_street(mx + nx * 3.5, my + ny * 3.5, 3.0):
+                    continue
+                if entro > 25 and strada and near_street(mx, my, 1.5):   # si può scegliere: niente vetrine a filo della carreggiata
                     continue
                 if libera and case and not ancora_buono(mx, my, math.degrees(math.atan2(-nx, -ny)), case):
                     continue
@@ -455,7 +459,7 @@ def process(spec_path, osm_path, out_all):
             continue
         if "lat" in n:
             # locale "ispirato a" un'attività vera: stessa posizione, nome storpiato
-            best = place_at(*to_local(n["lat"], n["lon"]))
+            best = place_at(*to_local(n["lat"], n["lon"]), n.get("entro", 25))
             if not best:
                 print(f"ATTENZIONE: nessuna facciata vicino a '{full_name}'")
                 continue

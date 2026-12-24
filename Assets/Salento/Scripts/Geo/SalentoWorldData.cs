@@ -174,6 +174,17 @@ namespace Salento.Geo
         public FontanaData fontana;
         /// <summary>Cascata che si apre a orari fissi, con l'acqua in un pezzo della libreria: vedi World/Cascata.cs.</summary>
         public CascataData cascata;
+        /// <summary>Laghetto a quota sua, dove si nuota (World/Laghi.cs). Il fondo e le rive li porta il modello 3D.</summary>
+        public LagoData lago;
+    }
+
+    [Serializable]
+    public class LagoData
+    {
+        /// <summary>Riva, "x,z;x,z;..." in metri dal punto del luogo, come "scavo".</summary>
+        public string giro;
+        /// <summary>Quota dell'acqua in metri rispetto al terreno nel punto del luogo (negativa = più in basso).</summary>
+        public float quota;
     }
 
     /// <summary>Un cambiamento del luogo legato a una missione. "prima" e "dopo" si scrivono come "arredi"; "fuochi" sono i punti

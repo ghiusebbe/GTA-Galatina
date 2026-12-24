@@ -113,6 +113,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - Sulla litoranea a sud di San Foca c'è la **Grotta della Poesia**: ci si tuffa nella vasca dalla roccia, si risale dalla scaletta scavata e si esce in mare a nuoto sotto la volta. Accanto, il pozzo della Poesia Piccola e la Madonna; di fronte, sull'isolotto che si raggiunge a nuoto, la Torre di Roca Vecchia mezza crollata.
 - Più a sud, davanti alla scogliera di Torre dell'Orso, spuntano dal mare i faraglioni delle **Due Sorelle**, col terzo scoglio mezzo crollato: ci si nuota attorno.
+- A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
 - La Cappella di San Paolo a Galatina è dov'è davvero, dentro Palazzo Tondi-Vignola: si entra nella cappella con l'altare e, dal portone, nella corte col pozzo delle tarantate.
@@ -148,7 +149,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Locali
 
 - ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
-- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); a Galatina quattro sono in rilievo, di legno, marmo, neon e plastica (Pasticceria Scalone, Cose Costose, Pizza Follia, Tuttocento); le insegne a bandiera sporgono dal muro.
+- A Galatina ogni negozio ha la sua insegna, col materiale del mestiere: legno, marmo, ottone su pietra leccese, maiolica, ruggine, neon, cassonetti luminosi, tutte un po' rovinate dal sole. Otto sono a bandiera e sporgono dal muro.
+- Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 
 ### Vita in strada
 
@@ -220,8 +222,17 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Al volante, in basso a destra, il tachimetro a lancetta con la spia dell'officina (gialla quando l'auto è malconcia, rossa e lampeggiante quando sta per cedere); in barca segna i nodi, sul jet ci sono quota e velocità.
 - In alto al centro l'obiettivo, con la freccia che punta lì, la distanza e il tempo che resta; in basso i sottotitoli.
 - I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. Il diario è su **J**.
-- Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti restano solo ora, vita e soldi, se c'è spazio.
+- Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
+
+### Diario, menu e mappa grande
+
+- Hanno lo stile della HUD: cornice di legno coi sonagli del tamburello, titoli in lettere di tufo, i soldi in alto a destra, la voce scelta color oro e in basso i tasti da usare.
+- Il [diario](hud/diario.jpg) (**J**) ha sei schede: storia, attività, tamburelli, vestiti, numeri e comandi. Si apre sulla missione in corso e, per abbandonarla, chiede conferma.
+- Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va, il [tavolo di briscola](hud/briscola.jpg) le carte.
+- In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.
+- Nella [mappa grande](hud/mappa_grande.jpg) i paesi sono scritti in lettere di tufo; a destra l'elenco di quello che c'è, in basso il nome del posto sotto il puntatore.
+- Tutto si usa con mouse, tastiera o pad. Fa eccezione il terminale delle scommesse di SalentoBet, che ha un aspetto suo.
 
 ### Combattimento
 
@@ -259,7 +270,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Fuori dalla rete ci pensano i Carabinieri.
 - Sui piazzali ci sono quattordici jet da addestramento Maccarruni M-33 da rubare: si decolla, si fanno virate, giri della morte e tonneau, si atterra dove c'è spazio; se va male ti lanci col seggiolino e scendi col paracadute.
 - Sotto le ali hanno due cannoni: i colpi scoppiano dove arrivano (persone, auto, altri jet, la sbarra dei cancelli), il mirino segna il punto esatto e si aggancia da solo a militari e pattuglie vicini alla linea di tiro, mai ai passanti; sparare sulla base fa scattare le quattro stelle anche da lassù.
-- Lo stormo ("Scuola di volo «Le Cuccuasce»") è inventato.
+- È la base del 69° Stormo, scuola di volo inventata: nello stemma c'è un dodo, l'uccello che non vola. Sta sulla torre di controllo, sul monumento, all'uscita del portale, sugli hangar e sulla coda dei jet col numero 69.
 
 ### Attività
 

@@ -10,7 +10,7 @@ namespace Salento.Missions
     /// feedback danno rosso, messaggi grandi, soldi, timer, mirino e diario delle missioni (tasto J). Come si disegna: <see cref="Hud"/>.
     /// Coordina in modo centralizzato PlayerController.UiOpen (Diario + Attività + Mappa Grande).
     /// </summary>
-    public class MissionHUD : MonoBehaviour
+    public partial class MissionHUD : MonoBehaviour
     {
         public static MissionHUD Instance { get; private set; }
         public static bool IsShowingDialogue { get; private set; }
@@ -39,10 +39,6 @@ namespace Salento.Missions
         GameObject m_lastVehicle;
         float m_lastPlayerHp = -1f;
         float m_damageFlashUntil;
-        bool m_journal;
-        int m_journalTab; // 0 = Storia & Missioni, 1 = Attività & Salento
-
-        GUIStyle m_objective, m_small;      // solo per il diario
 
         void Awake() => Instance = this;
 
@@ -214,26 +210,11 @@ namespace Salento.Missions
         /// <summary>Le parti che ci sono, con un punto in mezzo.</summary>
         static string Unisci(params string[] parti) => string.Join(" · ", System.Array.FindAll(parti, x => !string.IsNullOrEmpty(x)));
 
-        void InitStyles()
-        {
-            if (m_objective != null) return;
-            m_objective = Mk(20, FontStyle.Bold, Color.white, TextAnchor.UpperCenter);
-            m_small = Mk(15, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
-        }
-
-        static GUIStyle Mk(int size, FontStyle fs, Color c, TextAnchor a)
-        {
-            var s = new GUIStyle(GUI.skin.label) { fontSize = size, fontStyle = fs, alignment = a, wordWrap = true, richText = true };
-            s.normal.textColor = c;
-            return s;
-        }
-
         void OnGUI()
         {
             var mm = MissionManager.Instance;
             var world = SalentoWorld.Instance;
             if (mm == null || world == null || !world.IsBuilt) return;
-            InitStyles();
             float W = Screen.width, H = Screen.height, u = Hud.U;
 
             bool apertura = LogoIniziale(W, H);
@@ -277,9 +258,8 @@ namespace Salento.Missions
             // Ognuno prende il suo posto (Hud.Posa), dal più importante: se è occupato si sposta, o aspetta col tempo fermo.
             bool ui = PlayerController.UiOpen, parla = m_line != null && Time.time < m_lineUntil;
             bool gioco = !ui && FollowCamera.ShowroomTarget == null;      // con un pannello aperto, o in officina, restano soldi e vita
-            var diario = DoveDiario(W, H, u);
-            if (m_journal) Hud.Occupa(Hud.Posto.Pannello, diario);
 
+            if (m_journal) Diario(mm);              // tiene tutto lo schermo: quello che viene dopo non trova posto, e aspetta
             DrawStato(mm, me, W, u, ui);            // arma, ora, vita e soldi: il blocco in alto a destra alla GTA
             if (gioco)
             {
@@ -314,7 +294,6 @@ namespace Salento.Missions
                 if (me != null && !me.IsDead && !me.IsInCraft && !me.IsSwimming && Cursor.lockState != CursorLockMode.Locked) SuggerisciMouse(W, H, u);
                 else DisegnaComandi(me, W, H, u);
             }
-            if (m_journal) DrawJournal(mm, diario);
         }
 
         /// <summary>Il quadrante dell'auto o della barca, gli strumenti del jet.</summary>
@@ -435,12 +414,6 @@ namespace Salento.Missions
             if (!finestrino && (me.IsInCraft || me.IsSwimming)) return;
             if (Hud.Adesso && Hud.Occupa(Hud.Posto.Mirino, new Rect(W * 0.5f - 32f * u, H * 0.5f - 32f * u, 64f * u, 64f * u)))
                 DrawCrosshair(W * 0.5f, H * 0.5f, finestrino || Comandi.Mira);
-        }
-
-        static Rect DoveDiario(float W, float H, float u)
-        {
-            float larga = Mathf.Min(W * 0.64f, W - 660f * u);       // non arriva ai soldi
-            return new Rect((W - larga) * 0.5f, H * 0.10f, larga, H * 0.78f);
         }
 
         static Color Con(Color c, float alfa) { c.a *= alfa; return c; }
@@ -564,7 +537,6 @@ namespace Salento.Missions
         }
 
         // ------------------------------------------------------------------ in alto a destra: arma, ora, vita, soldi (le stelle le mette WantedSystem)
-        readonly Dictionary<int, Texture2D> m_icone = new Dictionary<int, Texture2D>();
         int m_armaVista = -1;
         float m_armaFino = -10f;
         float m_scia = 1f, m_sciaDa;                 // la vita appena persa, che cala piano
@@ -597,8 +569,7 @@ namespace Salento.Missions
             bool intero = Hud.Occupa(Hud.Posto.Stato, posto);
             if (me != null && !ui)
             {
-                if (!m_icone.TryGetValue(me.Weapon, out var icona))
-                    m_icone[me.Weapon] = icona = Resources.Load<Texture2D>("Salento/Hud/arma_" + me.Weapon);
+                var icona = Hud.Arma(me.Weapon);
                 var ri = new Rect(x0 - 184f * u, y - 14f * u, 168f * u, 168f * u);
                 if (icona != null) GUI.DrawTexture(ri, icona, ScaleMode.ScaleToFit, true);
                 if (arma != null && intero)
@@ -805,134 +776,6 @@ namespace Salento.Missions
             Bar(cx - p, cy + gap,       2f * p, len);
             if (tight || hit) Bar(cx - p, cy - p, 2f * p, 2f * p);
             GUI.color = Color.white;
-        }
-
-        Vector2 m_scroll;
-
-        void DrawJournal(MissionManager mm, Rect r)
-        {
-            GUI.Box(r, "");
-            GUI.Box(r, "");
-            PadMenu.Inizio("diario");
-            GUILayout.BeginArea(new Rect(r.x + 16, r.y + 12, r.width - 32, r.height - 24));
-            GUILayout.Label("<b>Diario — Storie della Terra d'Otranto</b>", m_objective);
-            GUILayout.BeginHorizontal();
-            if (PadMenu.Pulsante(m_journalTab == 0 ? "▶ Storia & Missioni" : "Storia & Missioni", GUILayout.Height(28))) m_journalTab = 0;
-            if (PadMenu.Pulsante(m_journalTab == 1 ? "▶ Attività & Statistiche" : "Attività & Statistiche", GUILayout.Height(28))) m_journalTab = 1;
-            GUILayout.EndHorizontal();
-            GUILayout.Space(6);
-
-            m_scroll = GUILayout.BeginScrollView(m_scroll);
-            if (m_journalTab == 0)
-            {
-                int lastChapter = -1;
-                foreach (var m in mm.Missions)
-                {
-                    if (m.chapter != lastChapter)
-                    {
-                        lastChapter = m.chapter;
-                        GUILayout.Space(8);
-                        GUILayout.Label(m.IsSide ? "<b>Missioni secondarie</b> <color=#7CFC00>(colonne verdi)</color>" : $"<b>Capitolo {m.chapter}</b>", m_small);
-                    }
-                    bool isActive = mm.ActiveMission == m;
-                    string state = isActive ? "<color=#7fd4ff>▶</color>"
-                        : mm.Save.IsCompleted(m.id) && !m.repeatable ? "<color=#7CFC00>✔</color>"
-                        : mm.IsAvailable(m) ? "<color=#ffd24d>●</color>" : "<color=#888888>○</color>";
-                    bool visible = isActive || mm.Save.IsCompleted(m.id) || mm.IsAvailable(m);
-                    string extra = isActive ? " <color=#7fd4ff>(IN CORSO)</color>"
-                        : m.repeatable ? " <color=#9fd8ff>(ripetibile)</color>" : "";
-                    string rew = visible && m.reward > 0 ? $" · <color=#7CFC00>€ {m.reward:N0}</color>" : "";
-                    GUILayout.Label($"{state}  <b>{(visible ? m.title : "???")}</b>{extra}{rew}" +
-                                    (visible ? $"  <i>{m.dialectTitle}</i>\n      {m.summary}" : ""), m_small);
-                }
-            }
-            else
-            {
-                var s = mm.Save;
-                var acts = SalentoActivities.Instance;
-                int totTamb = acts != null ? acts.Collectibles.Count : 10;
-                int gotTamb = s.collectibles != null ? s.collectibles.Count : 0;
-                GUILayout.Label("<b>Statistiche nel Salento</b>", m_small);
-                GUILayout.Label($"  • Sala Slot & Virtualini: <b>{s.betsPlaced}</b>  (vinte: <b>{s.betsWon}</b>, bilancio: <b>{(s.totalBetProfit >= 0 ? "+" : "")}€ {s.totalBetProfit:N0}</b>)", m_small);
-                GUILayout.Label($"  • Briscola al Bar: <b>{s.briscolaPlayed}</b>  (vinte: <b>{s.briscolaWon}</b>, bilancio: <b>{(s.totalBriscolaProfit >= 0 ? "+" : "")}€ {s.totalBriscolaProfit:N0}</b>)", m_small);
-                GUILayout.Label($"  • Elaborazione Officina Don Mimmo: <b>Motore Liv. {s.carTurboLevel}/3</b> · Assetto: <b>{(s.carHandlingLevel > 0 ? "Sportivo" : "Base")}</b> · Carrozzeria: <b>{(s.carArmorLevel > 0 ? "Rinforzata" : "Base")}</b>", m_small);
-                GUILayout.Label($"  • Taglie del Maresciallo completate: <b>{s.bountiesCompleted}</b>", m_small);
-                GUILayout.Label($"  • Pasticciotti mangiati: <b>{s.pasticciottiEaten}</b>", m_small);
-                GUILayout.Label($"  • Tamburelli della Taranta: <b><color=#ffd24d>{gotTamb} / {totTamb}</color></b>  (+€ 200 ciascuno, +€ 3.000 tutti)", m_small);
-
-                GUILayout.Space(10);
-                GUILayout.Label(Looks.PlayerModel == 0 ? "<b>Guardaroba di Uccio</b> <color=#9fd8ff>(cambia vestito subito)</color>" : "<b>Guardaroba di Uccio</b> <color=#9fd8ff>(lo mette quando torni a giocare con lui)</color>", m_small);
-                string curOutfit = string.IsNullOrEmpty(s.uccioOutfit) ? "uccio" : s.uccioOutfit;
-                GUILayout.BeginHorizontal();
-                int col = 0;
-                foreach (var (oid, olabel) in Looks.UccioOutfits)
-                {
-                    bool active = curOutfit == oid;
-                    if (PadMenu.Pulsante(active ? $"▶ {olabel}" : olabel, GUILayout.Height(26)))
-                    {
-                        if (Looks.SetPlayerOutfit(oid))
-                        {
-                            s.uccioOutfit = oid;
-                            s.Store();
-                            // Se Uccio è dentro un'auto chiusa, mantiene nascosto il corpo dentro l'abitacolo
-                            var p = Ped.Instance;
-                            if (p != null && p.IsInVehicle && !p.CurrentVehicle.ShowsDriver)
-                                foreach (var ren in p.GetComponentsInChildren<Renderer>()) ren.enabled = false;
-                        }
-                    }
-                    col++;
-                    if (col % 4 == 0) { GUILayout.EndHorizontal(); GUILayout.BeginHorizontal(); }
-                }
-                GUILayout.EndHorizontal();
-
-                if (acts != null && acts.Collectibles.Count > 0)
-                {
-                    GUILayout.Space(10);
-                    GUILayout.Label("<b>Checklist Tamburelli della Taranta</b>", m_small);
-                    for (int i = 0; i < acts.Collectibles.Count; i++)
-                    {
-                        var c = acts.Collectibles[i];
-                        bool got = s.IsCollected(c.id);
-                        string mark = got ? "<color=#7CFC00>✔</color>" : "<color=#888888>○</color>";
-                        GUILayout.Label($"  {mark} {(got ? $"<b>{c.title}</b>" : c.title)}", m_small);
-                    }
-                }
-
-                GUILayout.Space(10);
-                GUILayout.Label($"<b>Attività libere</b> <color=#d8a6ff>(colonne viola · premi {Comandi.Nome(KeyCode.E)})</color>", m_small);
-                if (acts != null)
-                {
-                    foreach (var spot in acts.Spots)
-                    {
-                        string kind = spot.type switch
-                        {
-                            SalentoActivities.ActivityType.Betting => "Sala Slot & Virtualini (Calcio virtuale, Slot, Apette)",
-                            SalentoActivities.ActivityType.Food => spot.pesce ? "Ristorante di pesce sull'acqua" : "Cibo, Caffè in ghiaccio & Tavolo di Briscola",
-                            SalentoActivities.ActivityType.Weapons => "Ferramenta / Armi & Giubbotto",
-                            SalentoActivities.ActivityType.Bounty => "Bacheca Taglie del Maresciallo Greco",
-                            SalentoActivities.ActivityType.Train => "In treno da un paese all'altro, pagando il biglietto",
-                            _ => "Officina, Noleggio & Tuning Veicoli"
-                        };
-                        GUILayout.Label($"  • <b>{spot.title}</b> ({spot.town}) — <color=#cccccc>{kind}</color>", m_small);
-                    }
-                }
-
-                GUILayout.Space(10);
-                GUILayout.Label("<b>Comandi rapidi</b>", m_small);
-                GUILayout.Label("  • <b>Y</b> avvia missione · <b>E</b> attività · <b>F</b> sali/scendi · <b>R</b> radio (in auto) · <b>Tab</b> mappa · <b>Invio/Spazio</b> salta dialogo", m_small);
-            }
-            GUILayout.EndScrollView();
-            GUILayout.BeginHorizontal();
-            if (mm.ActiveMission != null && PadMenu.Pulsante("Abbandona missione", GUILayout.Width(200)))
-            {
-                mm.AbortMission();
-                m_journal = false;
-            }
-            GUILayout.FlexibleSpace();
-            if (PadMenu.Pulsante("Chiudi", GUILayout.Width(120))) m_journal = false;
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
-            PadMenu.Fine();
         }
     }
 }
