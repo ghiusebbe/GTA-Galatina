@@ -7,10 +7,12 @@ Terreno del gioco attorno a un luogo che segue il pendio vero ("terrenoVero" in 
 Nel file: i nodi della griglia di rilievo.bytes attorno al luogo, in metri rispetto al terreno nel suo punto. Lo leggono la ricetta del
 modello (pavimenti e muri che seguono il pendio: vedi suolo() in Modelli/casarano_castello_pio.py) e Tools/anteprima_modello.py --scatto.
 Dopo genera_rilievo.py si lancia con --controlla: oltre 3 cm il file va riscritto e il modello rifatto.
+Dentro una città murata (Otranto, Gallipoli) il gioco usa le quote dello strato in quel punto (Rilievo.Strato): qui si leggono quelle.
 """
 import json
 import math
 import os
+import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -19,6 +21,25 @@ import proiezione  # noqa: E402
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 LARGO = 3                                                  # nodi per parte: 3 x 25 m attorno al punto
+
+
+def strato(x, y):
+    """Lo strato chiuso da mura che contiene il punto, come Rilievo.Strato: (ix, iz, nx, nz, quote in centimetri), o None sul terreno normale."""
+    with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "rilievo.bytes"), "rb") as f:
+        b = f.read()
+    nx, nz = struct.unpack("<ii", b[4:12])
+    o = 24 + nx * nz * 2
+    if b[o:o + 4] != b"TRP2":
+        return None
+    quanti, o = struct.unpack("<i", b[o + 4:o + 8])[0], o + 8
+    for _ in range(quanti):
+        n, ix, iz, nx, nz = struct.unpack("<5i", b[o + 4:o + 24])
+        giro = struct.unpack(f"<{2 * n}f", b[o + 24:o + 24 + 8 * n])
+        o += 24 + 10 * n
+        if bordi_strade.dentro((x, y), list(zip(giro[::2], giro[1::2]))):
+            return ix, iz, nx, nz, struct.unpack(f"<{nx * nz}h", b[o:o + 2 * nx * nz])
+        o += 2 * nx * nz
+    return None
 
 
 def nodi(id_):
@@ -36,6 +57,10 @@ def nodi(id_):
     gx, gz = (x - r.x0) / r.c, (y - r.z0) / r.c
     i, j = int(gx), int(gz)
     h = lambda a, b: r.h[b * r.nx + a] / 100
+    s = strato(x, y)
+    if s:                                                  # fuori dalla finestra dello strato: il nodo più vicino
+        ix, iz, nx, nz, q = s
+        h = lambda a, b: q[min(max(b - iz, 0), nz - 1) * nx + min(max(a - ix, 0), nx - 1)] / 100
     u, v = gx - i, gz - j
     a, b, c, d = h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1)
     zero = a + (b - a) * u + (d - b) * v if u >= v else a + (d - c) * u + (c - a) * v          # stessi triangoli di Rilievo.cs

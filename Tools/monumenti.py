@@ -15,6 +15,8 @@ L'estratto si scarica una volta da un server Overpass (dati OpenStreetMap, licen
     [out:json];(nwr[historic=memorial](39.75,17.9,40.55,18.6);nwr[tourism=artwork](39.75,17.9,40.55,18.6););out center tags;
 Leuca non si tocca: le forme le scrive natura_paesi.py.
 
+    python3 Tools/monumenti.py --doppioni <paese> [paese...]     # senza rete: toglie solo i generici che cadono dentro un modello appena fatto
+
     python3 Tools/monumenti.py --quota <paese> <lat> <lon>       # quota del terreno di gioco lì e attorno, per la "spianata" di un luogo
 """
 import json
@@ -118,8 +120,13 @@ def main():
     arg = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     if arg[0] == "--quota":
         return quota(arg[1], float(arg[2]), float(arg[3]))
-    with open(arg[0], encoding="utf-8") as f:
-        elementi = [e for e in json.load(f)["elements"] if e.get("tags") and ("lat" in e or "center" in e)]
+    solo_doppioni = arg[0] == "--doppioni"
+    if solo_doppioni and len(arg) < 2:
+        sys.exit(__doc__)
+    elementi = []
+    if not solo_doppioni:
+        with open(arg[0], encoding="utf-8") as f:
+            elementi = [e for e in json.load(f)["elements"] if e.get("tags") and ("lat" in e or "center" in e)]
     with open(os.path.join(RES, "world.json"), encoding="utf-8") as f:
         mondo = json.load(f)
     cos0 = math.cos(math.radians(mondo["origin"]["lat"]))
@@ -134,7 +141,12 @@ def main():
         for e in elementi:
             q = e.get("center", e)
             voci.append((e["tags"], e["type"][0] + str(e["id"]), (q["lon"] - d["centerLon"]) * 111320 * cos0, (q["lat"] - d["centerLat"]) * 110574))
-        nuovi, vecchi = scegli(nome, d, voci, cos0, mondo["pois"]), [o for o in d.get("oggetti", []) if o["kind"] == "monumento"]
+        vecchi = [o for o in d.get("oggetti", []) if o["kind"] == "monumento"]
+        if solo_doppioni:
+            modelli = _modelli(nome, d, cos0, mondo["pois"])
+            nuovi = [o for o in vecchi if all(math.hypot(o["x"] - a, o["y"] - b) >= r for a, b, r in modelli)]
+        else:
+            nuovi = scegli(nome, d, voci, cos0, mondo["pois"])
         if nuovi == vecchi:
             continue
         compatto = json.dumps(d, ensure_ascii=False, separators=(",", ":")) == testo.strip()

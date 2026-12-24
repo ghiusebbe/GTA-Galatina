@@ -19,7 +19,7 @@ foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto
 
 - **Cartoline in vendita** (Delcampe: "<paese> monumento ai caduti"): a Copertino hanno dato le tre viste che nessun archivio libero aveva. Sono coi diritti riservati: si guardano e si
   misurano nello scratchpad, mai nel progetto né nell'anteprima. Le altre piazze della lista ne hanno quasi di sicuro.
-- **Foto di visitatori**: le pagine di Wanderlog ("<paese> war memorial") ne hanno di grandi, scattate col telefono e di pochi anni fa: a Gallipoli sono bastate loro. Tutti i diritti riservati, stesse regole delle cartoline.
+- **Foto di visitatori**: le pagine di Wanderlog ("<paese> war memorial") ne mostrano di grandi, ma il server delle immagini vieta i programmi automatici nel suo `robots.txt`: dal cloud non si scaricano. Le guarda l'utente e manda le sue.
 - **Schede del Catalogo generale dei beni culturali** (`sigecweb.beniculturali.it/sigec/item/print/<codice>`): il 22/12/2026 rispondevano 503, il 23 si aprono: sono PDF, si leggono con
   `pdftotext -layout`. Hanno storia, autore, che cosa c'era e che cosa è stato tolto, di rado le misure. Letta: ICCD14311218 (Gallipoli). Da provare per Lecce e gli altri paesi: ICCD11428808, ICCD11428817, ICCD12428563, ICCD14311178.
 - **Commons**: l'originale può rispondere 429 ("use thumbnail sizes") mentre la miniatura da 1280 si scarica subito.
@@ -29,7 +29,6 @@ foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto
 
 | Che cosa | OSM | Nota |
 |---|---|---|
-| Otranto, Monumento agli Eroi | n3076573979 | in gioco è una statua generica (40.1467472, 18.4906408) |
 | Ugento, "L'Emigrante" | n12790375065 | statua generica (39.9296812, 18.1600343) |
 | Leuca: due statue (39.7969, 18.3679 e 39.7967, 18.3683), Cristo Risorto (39.7976, 18.3671), pietra "km 0", Via Crucis di bronzo | in `Tools/sorgenti/leuca_monumenti/LEGGIMI.md` | nessuna foto libera trovata: servono foto dell'utente |
 | Statue e busti di persone vere (Lecce, Maglie, Tricase, Galatina...) | in `Tools/monumenti.py` | restano generici: prima di farne una si chiede all'utente |
@@ -45,6 +44,7 @@ foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto
 | Galatone | `galatone_caduti` | 23/12/2026, non ancora visto in gioco; una foto intera sola, di fronte: fianchi e retro stimati |
 | Copertino | `copertino_caduti` | 23/12/2026, non ancora visto in gioco; tre cartoline degli anni Settanta-Ottanta: lato est, fianco destro del fante e retro del gruppo stimati |
 | Gallipoli | `gallipoli_caduti` | 23/12/2026, non ancora visto in gioco; tre foto di visitatori: i due lati che non mostrano sono fatti uguali agli altri |
+| Otranto | `otranto_eroi` | 24/12/2026, non ancora visto in gioco; due foto intere e due primi piani: retro e lati della fascia di bronzo stimati |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
 | Leuca | `leuca_papa` | 23/12/2026, senza Blender (`Tools/modelli/leuca_papa.py`: vesti con `scolpire.py`, testa e mani MakeHuman CC0), non ancora visto in gioco |
 | Leuca | `leuca_colonna`, `leuca_porticato`, `leuca_croce_1901`, `leuca_croce_pietrina`, `leuca_colonna_romana` | 23/12/2026, senza Blender (statua con `Tools/modelli/scolpire.py`), non ancora visti in gioco |

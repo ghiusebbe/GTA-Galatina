@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 131 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 132 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -119,6 +119,7 @@ Stato dei modelli fatti:
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026; il 24/12/2026 tolta la piazza piatta (ora la fa il terreno, in salita come nella realtà), campanile alla quota della sua strada |
 | Otranto | Basilica di San Pietro | `otranto_san_pietro` | in gioco | nuova, 23/12/2026, sulle misure di sei foto e delle ortofoto: chiesetta bizantina a croce greca di 9,6 m per lato, quattro bracci a capanna coi coppi, tamburo tondo, tre absidi col tetto a lastre, archi ciechi, conci e rappezzi al posto giusto, porta a griglia, campaniletto a vela; 18.171 triangoli (8.573 da lontano, collisioni 600); senza interno; stimati i tetti e la cima del tamburo (vedi `Tools/sorgenti/otranto_san_pietro/LEGGIMI.md`); non ancora vista in gioco |
 | Otranto | Torre dell'Orologio | `otranto_torre_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme (scarti di 1-2 pixel), OpenStreetMap, Carta Tecnica e ortofoto: torre del 1799 larga 3,1 m e alta 18, lesene lisce, porticina, stemma, finestra ad arco ribassato, quadrante verde coi numeri romani, vela con volute e due campane; a sinistra la casetta con la terrazza, la ringhiera coi vasi e gli sportelli della cabina elettrica; 12.483 triangoli (6.126 da lontano); fianco nord e retro stimati; non ancora vista in gioco |
+| Otranto | Monumento agli Eroi e ai Martiri, sul lungomare | `otranto_eroi` | in gioco | nuovo, 24/12/2026, misurato su due foto risolte insieme e sulle ortofoto: gradoni quadrati di 6,5 m, dado col giro di scudi e foglie di bronzo, fascia di rilievi (teschi di bue col festone, battaglia del 1480, martiri), piedistallo con la dedica e, a 10 metri d'altezza, la figura di bronzo coronata con la croce, la spada e la bandiera; 75.159 triangoli (24.995 da lontano, collisioni 132); stimati il retro e i due lati della fascia (vedi `Tools/sorgenti/otranto_eroi/LEGGIMI.md`); al posto della statua generica; non ancora visto in gioco |
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
 | San Cataldo | Faro di San Cataldo | `sancataldo_faro` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto e delle ortofoto: torre ottagonale bianca del 1897 (lanterna a 24,4 m dalla strada), casa dei fanalisti con cornicione e persiane, due scale, casotto con loggia, cortile rialzato, recinto scrostato, casottino; 13.375 triangoli (9.453 da lontano, collisioni 416); di notte la luce è fissa: 2 s accesa, 3 spenta; stimati cancello, porte dei casotti e profondità della loggia (vedi `Tools/sorgenti/sancataldo_faro/LEGGIMI.md`); non ancora visto in gioco |
 | San Cataldo | Molo di Adriano | `sancataldo_molo` | in gioco | nuovo, 24/12/2026, sul rilievo in scala di uno studio del 2019 posato sulle ortofoto: 67 metri di molo romano dal giardino al mare, quattro filari di blocchi coi giunti veri e i vuoti al loro posto, nucleo di pietre e malta rosata coi solchi, catene in fondo, blocchi forati delle gru, resto della bitta di marmo, massi caduti e cortina che continua sott'acqua; ci si cammina sopra; 81.657 triangoli (19.622 da lontano, collisioni 1.500); la riva lì attorno è tornata spiaggia; stimati colori e lato di levante (vedi `Tools/sorgenti/sancataldo_molo/LEGGIMI.md`); non ancora visto in gioco |
@@ -283,7 +284,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
-| Otranto | Monumento agli Eroi | oggi una statua generica |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica |
 
 ### Scelti in più il 23/12/2026
