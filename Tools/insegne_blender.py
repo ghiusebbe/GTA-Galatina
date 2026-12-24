@@ -471,6 +471,11 @@ def fiore(x, y, r, petali, cuore, z, n=9, giro=0.):
     forma(disco(x, y, r * .34), cuore, z + .008, .008, .008)
 
 
+def sposta(anelli, dx, dy):
+    """La stessa sagoma in un altro punto."""
+    return [[(x + dx, y + dy) for x, y in a] for a in anelli]
+
+
 def specchia(meta):
     """La metà destra di una sagoma (dall'alto in basso, x positive) -> la sagoma intera: vasi, campane, colonne."""
     return [list(meta) + [(-x, y) for x, y in list(meta)[::-1]]]

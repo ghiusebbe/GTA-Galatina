@@ -18,7 +18,7 @@ Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi picc
 satinato e lo smalto degli stemmi già nel gioco.
 
 `Tools/insegne_blender.py` è la cassetta degli attrezzi (supporti, materiali, lettere, figure), `Tools/insegne_galatina.py` ha una funzione
-per insegna, `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. Le 70 di Galatina sono tutte fatte: 5 con Nano
+per insegna, `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. Le 71 di Galatina sono tutte fatte: 6 con Nano
 Banana (non si toccano), 65 qui, a dicembre 2026 rifatte come oggetti: le descrizioni della sezione I di `PROMPT_GRAFICHE.md` sono quelle vecchie, a targa. `Tools/insegne_paesi.py` (stesso uso) ha quelle degli altri paesi.
 **Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo
 quando si installa). `python3 Tools/insegne_elenco.py <paese> [n]` stampa i prossimi da fare, dal più in vista, con nome, motto e colori.
