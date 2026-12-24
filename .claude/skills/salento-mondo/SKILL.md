@@ -114,10 +114,10 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei
   monumenti), dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato
-  **per ultimo**, dopo `viabilita.py`, e si può ripetere. Fatto a Leuca e nelle sei marine; in gioco `Natura.cs`. Dove c'è, il gioco non
+  **per ultimo**, dopo `viabilita.py`, e si può ripetere. Fatto a Leuca, a Otranto e nelle marine; in gioco `Natura.cs`. Dove c'è, il gioco non
   aggiunge più case inventate nei vuoti (`CaseNelVuoto`): un vuoto è un prato o uno scoglio. Guarda sempre l'anteprima: i colori delle classi
   sopra la foto. Dove i colori ingannano (ghiaia chiara presa per cemento) si disegna la zona a mano in `Tools/sorgenti/natura_zone.json` e si
-  lancia `natura_paesi.py <paese> --solo-zone`, che non tocca alberi e sentieri. Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.
+  lancia `natura_paesi.py <paese> --solo-zone`, che non tocca alberi e sentieri (`"solo": "roccia"` = cambia solo i quadretti di quella classe, per un errore sparso su mezzo paese; `"spoglia": true` = via anche gli alberi). Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.
 - Ordine dopo una reimportazione di un paese di mare: tutti i passi di "Importare un paese", poi `porti.py`, `terrapieni.py`,
   `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>` (solo il riquadro del paese, non tocca `strade.json`).
 
