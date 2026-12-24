@@ -111,7 +111,10 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)
   modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks) e degli arredi (Resources/Salento/Props)
-  icone_hud.py          prepara le icone delle armi della HUD dai disegni CC0
+  genera_carattere.py   disegna il carattere del gioco, Salento Tufo, dalle lettere del logo (SalentoTufo.ttf)
+  genera_hud.py         cornice a tamburello del radar, lettere in rilievo e icone delle armi (Resources/Salento/Hud)
+  icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
+  bozze_hud.py          bozze della HUD sopra gli scatti del gioco (Docs/Salento/hud)
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)
   sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo
