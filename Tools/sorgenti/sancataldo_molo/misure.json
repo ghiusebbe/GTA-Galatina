@@ -1,0 +1,33 @@
+{
+ "nota": "Pianta letta sulla figura in scala dello studio del 2019 (18,73 punti al metro) e posata sulle foto aeree. Le liste dei punti stanno in Modelli/sancataldo_molo.py.",
+ "scala_punti_al_metro": 18.73,
+ "posa": {
+  "punto_figura": [
+   1286,
+   389
+  ],
+  "nel_paese": [
+   78.7,
+   -98.0
+  ],
+  "verso_gradi": -48.7
+ },
+ "luogo": {
+  "nel_paese": [
+   63.735,
+   -73.766
+  ],
+  "quota_terreno": 0.122,
+  "quota_mare": -0.6
+ },
+ "misure": {
+  "lunghezza_visibile": 66.6,
+  "cortina_di_ponente": 44.5,
+  "filare": 0.54,
+  "filari_visibili": 4,
+  "filari_antichi": 5,
+  "foro_dei_blocchi": 0.33,
+  "larghezza_radice": 10.3,
+  "larghezza_punta": 5.4
+ }
+}
