@@ -98,10 +98,13 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   `curveSbagliate` = giri dentro cui non contano le curve (una parete a picco accanto a una via: la griglia da 25 m tirerebbe giù la via);
   `stratiAMano` = strati da aggiungere a quelli che scrive lo script di un modello. Un luogo in piano su un pendio: `"spianata": {"quota": m, "giro":
   "x,y;x,y;..."}` (metri dal luogo) mette in piano solo i nodi lì dentro; dove la terra scende dietro il modello, i suoi muri vanno allungati sotto lo zero.
-- **Quote dell'entroterra**: tutti i paesi tranne Torre Colimena hanno `_quote.json`; in `terrapieni.json` le voci senza strati (da `corsano` in giù) dicono
+- **Quote dell'entroterra**: tutti i paesi hanno `_quote.json`; in `terrapieni.json` le voci senza strati (da `corsano` in giù) dicono
   solo `curve` e che cosa scartare. Il DBT dà la quota di quello che si vede dall'alto: ponti, sottopassi e, nei vicoli, i tetti (sotto la Cattedrale di
   Nardò disegnava una collina di 10 metri). Prima di credere a un rilievo o a una buca nuova confronta **tre fonti**: DBT, piedi delle case
   (`ctr_cache/<paese>.json`, a Lecce qualcuna sbaglia di 6 m) e satellite, guardando quanto il gruppo sporge dalle vie attorno, non la quota assoluta.
+  A Torre Colimena anche i `piedi` ingannano: il DBT mescola due rilievi che si incrociano (fino a 2 m), e i piedi delle case seguono quello storto.
+  Lì il file si fa con `quote_vie.py --carta <paese>`: tiene solo le quote confermate dalle linee e dai punti a terra della Carta Tecnica. Se due fonti
+  litigano, gli arbitri sono la riva (sta in piano) e il satellite **in aperta campagna**: in mezzo alle case legge i tetti e dà ragione a chi sbaglia.
   Dentro un paese i binari li liscia `quote_binari()`. `ORLO` in `genera_rilievo.py` = una strada fra i paesi in trincea a ridosso delle case (Corsano).
 - **Lungomare di una marina** (Santa Maria al Bagno): stesso file, voce con `lungomare`. Prima `python3 Tools/quote_vie.py <paese>` e
   `quote_vie.py --riva <paese>` (quote di vie e di scogli). `filo` = la linea del muro, con la **terra a sinistra** (di solito il `city_wall` di OSM);
