@@ -52,8 +52,8 @@
       "poi": "corigliano_castello",
       "radius": 18,
       "offset": {
-        "x": 0,
-        "y": -40
+        "x": 17,
+        "y": -53
       }
     },
     {
@@ -64,8 +64,8 @@
       "behaviour": "hostile",
       "weapon": -1,
       "offset": {
-        "x": 6,
-        "y": -40
+        "x": 24,
+        "y": -49
       },
       "heading": 0,
       "models": [
@@ -112,8 +112,8 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": -36
+        "x": 12,
+        "y": -56
       },
       "heading": 0,
       "model": 280

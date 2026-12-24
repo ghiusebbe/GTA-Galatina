@@ -266,6 +266,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Misurato (DBT): linea e cima dei parapetti, quote di vie, piazze e case. Stimato: il bordo della scogliera a nord-ovest (dalla foto aerea 2023; nella realtà non c'è un muro), larghezza e gradini delle scalette, una scaletta fra la strada del molo e la spiaggia.
   - Da sapere: il molo e le banchine nel gioco stanno a pelo d'acqua, nella realtà a quasi due metri.
   - Da guardare: tutto il lungomare in auto nei due versi; la rampa del parcheggio del porto e la strada del molo; le scalette e la discesa a piedi; il giro della Torre; dalla spiaggia si riesce sempre a risalire.
+- [ ] **Corigliano: «In onda» (capitolo 5) si poteva bloccare**
+  - Corretto il 24/12/2026 in una sessione cloud, **non provato in gioco**. La seconda squadra compariva nel fossato del castello; il gioco sposta chi cade lì nel posto libero più vicino, che (simulato fuori da Unity) è un ritaglio chiuso fra il fossato e una casa: non si poteva eliminare e la missione restava appesa. Ora arriva da ovest, sulla strada, a 40 metri da Ninetta.
+  - Stesso punto sbagliato nella secondaria della pensione (`s_corigliano_pensione`): arrivo, figlio e Maresciallo ora stanno in strada davanti al cancello del castello.
+  - Controllati così i 381 punti di tutte le missioni (case, muri, modelli e fossati in pianta, senza i dislivelli): dagli altri si raggiunge una strada a piedi. Il validatore ora segnala chi cade in un fossato.
+  - Da guardare: le due missioni dall'inizio alla fine.
 - [ ] **Case della mappa dentro i monumenti: Cappella di San Paolo a Galatina, Piazza Duomo a Lecce, campanile di Otranto**
   - Corretto il 24/12/2026 in una sessione cloud, **non provato in gioco** (costruito fuori da Unity e guardato, prima e dopo).
   - Cappella di San Paolo: dal 23/12 due case comuni stavano dentro Palazzo Tondi-Vignola e nascondevano l'altare, l'androne e la corte. Ora il luogo ha la pianta del palazzo in `world.json` (`clearArea`) e nessuna importazione può rimettercele.

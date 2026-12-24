@@ -145,8 +145,8 @@
       "behaviour": "hostile",
       "weapon": 352,
       "offset": {
-        "x": -4,
-        "y": -40
+        "x": -54,
+        "y": 20
       },
       "heading": 0,
       "mustSurvive": false,
