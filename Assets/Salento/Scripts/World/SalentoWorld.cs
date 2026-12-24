@@ -188,6 +188,14 @@ namespace Salento.World
             return PolygonUtil.Contains(Coast2D, new Vector2(p.x, p.z));
         }
 
+        /// <summary>C'è acqua in quel punto (mare o laghetto)? pelo = la sua quota.</summary>
+        public bool SullAcqua(Vector3 p, out float pelo)
+        {
+            if (Laghi.Pelo(p, out pelo)) return true;
+            pelo = Salento.Core.Boat.WaterY;
+            return !IsOnLand(p);
+        }
+
         /// <summary>Su una spiaggia (vere nei paesi, Spiagge.cs fuori) o sul suo fondale: lì non crescono alberi né vigne.</summary>
         public bool SullaSabbia(Vector3 p) => Spiagge.Leggi(p.x, p.z, out _) || (MaskAt(p)?.Spiaggia(p) ?? false);
 
@@ -1536,7 +1544,7 @@ namespace Salento.World
             return false;
         }
 
-        static List<Vector2> LeggiSagoma(string testo, Vector3 c)
+        internal static List<Vector2> LeggiSagoma(string testo, Vector3 c)
         {
             var poly = new List<Vector2>();
             if (string.IsNullOrEmpty(testo)) return poly;

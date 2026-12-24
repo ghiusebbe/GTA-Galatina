@@ -214,7 +214,8 @@ namespace Salento.Core
 
             var world = Salento.World.SalentoWorld.Instance;
             // dove l'acqua arriva sotto il petto si cammina sul fondo; più giù si nuota
-            bool inSea = world != null && transform.position.y < Boat.WaterY - (IsSwimming ? 0.85f : 0.95f) && !world.IsOnLand(transform.position);
+            float pelo = Salento.World.Laghi.Pelo(transform.position, out float lago) ? lago : Boat.WaterY;
+            bool inSea = world != null && transform.position.y < pelo - (IsSwimming ? 0.85f : 0.95f) && world.SullAcqua(transform.position, out _);
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
             bool stunned = Time.time < m_stunUntil;
             if (stunned) { move = Vector3.zero; JumpRequested = false; }
@@ -226,17 +227,17 @@ namespace Salento.Core
                 IsCrouching = false;
                 IsTalking = false;
                 float swimSpeed = move.sqrMagnitude < 0.01f ? 0f : (IsRunOn ? 3.4f : 2.1f);
-                float targetY = Boat.WaterY - 1.12f + Mathf.Sin(Time.time * 2.2f) * 0.04f;
+                float targetY = pelo - 1.12f + Mathf.Sin(Time.time * 2.2f) * 0.04f;
                 float dy = (targetY - transform.position.y) * Mathf.Clamp01(Time.deltaTime * 6f);
                 m_vy = 0f;
                 Vector3 before = transform.position;
                 m_cc.Move(move * (swimSpeed * Time.deltaTime) + Vector3.up * dy);
 
                 // davanti c'è una banchina, un pontile o uno scoglio: ci si tira su, se lassù c'è posto
-                bool sullaRiva = world.IsOnLand(transform.position);
+                bool sullaRiva = !world.SullAcqua(transform.position, out _);
                 if (sullaRiva || move.sqrMagnitude > 0.01f)
                 {
-                    bool free = Approdo(transform.position + (sullaRiva ? Vector3.zero : move.normalized * 0.95f), 1.7f, true, out Vector3 q);
+                    bool free = Approdo(transform.position + (sullaRiva ? Vector3.zero : move.normalized * 0.95f), pelo, 1.7f, true, out Vector3 q);
                     if (free || sullaRiva)
                     {
                         m_cc.enabled = false;
@@ -749,12 +750,13 @@ namespace Salento.Core
         }
 
         /// <summary>C'è un posto asciutto dove stare in piedi in quel punto (terra, banchina, pontile, scoglio)?</summary>
+        /// <param name="pelo">quota dell'acqua da cui si sale</param>
         /// <param name="alto">quanto può stare sopra il pelo dell'acqua</param>
         /// <param name="ancheBarche">vanno bene anche le barche ormeggiate e i massi del porto</param>
-        static bool Approdo(Vector3 p, float alto, bool ancheBarche, out Vector3 posto)
+        static bool Approdo(Vector3 p, float pelo, float alto, bool ancheBarche, out Vector3 posto)
         {
             posto = p;
-            if (!Physics.Raycast(new Vector3(p.x, Boat.WaterY + alto, p.z), Vector3.down, out var h, alto - 0.05f, ~0, QueryTriggerInteraction.Ignore)) return false;
+            if (!Physics.Raycast(new Vector3(p.x, pelo + alto, p.z), Vector3.down, out var h, alto - 0.05f, ~0, QueryTriggerInteraction.Ignore)) return false;
             if (!ancheBarche && h.collider.name == Salento.World.Porti.Urti) return false;
             if (h.normal.y < 0.6f || h.rigidbody != null || h.collider.GetComponentInParent<Boat>() != null || h.collider.GetComponentInParent<Ped>() != null) return false;
             posto = h.point + Vector3.up * 0.06f;
@@ -783,7 +785,7 @@ namespace Salento.Core
                 {
                     for (int a = 0; a < 12; a++)
                     {
-                        if (Approdo(c + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r, 2.6f, false, out Vector3 q))
+                        if (Approdo(c + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r, Boat.WaterY, 2.6f, false, out Vector3 q))
                         {
                             exitPos = q;
                             foundShore = true;
