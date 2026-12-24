@@ -122,6 +122,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - A Casarano, nella villetta di Piazza Garibaldi, c'è la Vittoria Alata di Renato Brozzi: il cippo sui gradini tondi, l'aquila di bronzo che stringe la lapide e, in cima, la Vittoria con le ali spiegate, a 10 metri e mezzo da terra.
 - Sempre a Casarano, in fondo al paese verso sud, c'è Casaranello (Santa Maria della Croce), una delle chiese più antiche del Salento: facciata di tufo col rosoncino, due sante di pietra sugli spigoli, abside di pietrame e campaniletto a vela. Si guarda da fuori.
 - A Tricase, in piazza Pisanelli davanti a Palazzo Gallone, c'è San Domenico (1688): facciata arancio piena di stucchi bianchi, finestrone a forma di pera, portale di pietra coi busti dei santi, scalinata a ventaglio e campanile con la guglia. Si guarda da fuori.
+- A Melpignano, in piazza San Giorgio, c'è la chiesa col santo a cavallo che infilza il drago sopra la porta. Attaccate ci sono la torre dell'orologio, con le campane in un castelletto di ferro battuto, e la cappella dell'Assunta col portale barocco. Si guardano da fuori.
 
 ### Viabilità e segnaletica
 
