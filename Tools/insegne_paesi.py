@@ -437,7 +437,7 @@ def f():
     cy, rx, ry, q = .090, 1.375, .510, .105
     forma([cerchio(0, cy, rx - .02, ry - .02, 90)[:-1]], mosto, 0, .016, .004)
     r = random.Random(8)
-    giro = [((rx + .010 * math.sin(math.radians(12 * a))) * math.cos(math.radians(a)), cy + (ry + .008 * math.sin(math.radians(10 * a) + 1)) * math.sin(math.radians(a))) for a in range(0, 370, 3)]
+    giro = [((rx + .010 * math.sin(math.radians(12 * a))) * math.cos(math.radians(a)), cy + (ry + .008 * math.sin(math.radians(10 * a) + 1)) * math.sin(math.radians(a))) for a in range(0, 361, 3)]
     tubi([giro], cotto, .050, q)
     ell = lambda x: cy - ry * math.sqrt(1 - (x / rx)**2)                                       # i due capi schiacciati uno sull'altro
     capo = [(x, ell(x) + .035 * (x + .55)) for x in (-.55, -.40, -.25, -.10, .05, .16)]
@@ -787,7 +787,7 @@ def f():
     forma([rett(3.16, .195, .015)], prato, .0, .050, .010, 0, -.452)
     for i in range(110):
         x = r.uniform(-1.55, 1.55)
-        forma([[(x - .010, -.375), (x + .010, -.375), (x + r.uniform(-.02, .02), -.375 + r.uniform(.035, .075))]], prato, .010 + .004 * (i % 6), .002, .0008)
+        forma([[(x - .010, -.375), (x + .010, -.375), (x + r.uniform(-.02, .02), -.375 + r.uniform(.035, .075))]], prato, .010 + .0003 * i, .002, .0008)
     lampadine([(gx, gy)], bianco, .07, .185)                                                   # il pallone
     nero = vernice((.02, .02, .025), 0)
     penta = lambda x, y, q, g, sx=1., sy=1.: [[(x + sx * q * math.cos(math.radians(g + 72 * k)), y + sy * q * math.sin(math.radians(g + 72 * k))) for k in range(5)]]
@@ -2485,7 +2485,7 @@ def f():
     for i in range(150):
         x = r.uniform(-1.53, 1.53)
         y = .470 + onda(x, .022, 1.7, 0)
-        forma([[(x - .013, y - .02), (x + .013, y - .02), (x + r.uniform(-.035, .035), y + r.uniform(.05, .115))]], erba[i % 2], .020 + .004 * (i % 7), .003, .001)
+        forma([[(x - .013, y - .02), (x + .013, y - .02), (x + r.uniform(-.035, .035), y + r.uniform(.05, .115))]], erba[i % 2], .020 + .0003 * i, .003, .001)
     for x, c in ((-1.16, "#f4f0e2"), (-.98, "#f4c832"), (1.20, "#d8302a")):
         tubi([[(x, .47), (x + .01, .600)]], erba[0], .06, .007)
         fiore(x + .01, .610, .055, vernice(tinta(c), 0), vernice(tinta("#e8a01c"), 0), .070, 7)
@@ -3244,7 +3244,7 @@ def f():
         forma(margine(sposta(gira([lungo_], -g), px, py), 0, .003), lama, z, .010, .003)
         braccio = curva([(.10, s * .04), (.22, s * -.005), (.33, s * -.065)], False)
         tubi([sposta(gira([braccio], -g), px, py)[0]], rosso, z + .010, .034)
-        tubi([sposta([cerchio(0, 0, .182, .135, 40, 0, 372)], px + .455, py - s * .195)[0]], rosso, z + .010, .036)
+        tubi([sposta([cerchio(0, 0, .182, .135, 40)], px + .455, py - s * .195)[0]], rosso, z + .010, .036)
     lampadine([(px, py)], ottone(.03), .092, .030)
     forma([rett(2.10, .175, .085)], blu, .0, .018, .006, 0, -.430)
     sotto("taglio · colore · piega", 0, -.432, .0305, 1.78, crema, alt=.110)

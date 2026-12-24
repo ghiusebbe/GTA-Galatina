@@ -98,7 +98,7 @@ carta da gioco, timbro, telefono a disco, macchina da cucire, valigia, orologio 
 | Metallo **nero** in un punto piccolo | riflette il vuoto | metallo 0,2-0,3 invece di 1 |
 | Scritta mangiata dalla vernice scrostata | `scrosta` sulle lettere | `scrosta` solo sul fondo |
 | Solchi fra due pezzi (doghe, denti, tasti) che **non si vedono** | lo smusso allarga il pezzo: due strisce accostate si coprono | farle più strette di due smussi più il solco |
-| Un anello (`tubi([cerchio(...)])`) con un taglietto | i due capi si toccano appena | `cerchio(..., 0, 372)`: un po' più di un giro |
+| Una linea chiusa di `tubi` con un taglietto, o una toppa nera | i capi non coincidono, o si sovrappongono | il primo e l'ultimo punto devono essere **uguali**: allora `tubi` chiude l'anello da solo |
 | Parole attaccate | una lettera per oggetto senza stacco | 8-10 cm fra una parola e l'altra, con dentro qualcosa (alberelli, stelle) |
 
 ## 5. Il giro completo
