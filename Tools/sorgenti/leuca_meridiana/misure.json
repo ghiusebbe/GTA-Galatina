@@ -1,0 +1,24 @@
+{
+ "nota": "Metri; x = est, y = verso il mare, z = 0 davanti all'arco grande. w1/yn angolo nord, yb gomito, w2/yw1/yw2 lato largo, yc gomito sud, w3/ys ala verso il mare, xb avancorpo; zt cima dell'attico, zr/zu riga rossa, za sotto l'architrave.",
+ "risolte": {
+  "w1": 7.14,
+  "yn": -10.03,
+  "yb": -5.95,
+  "w2": 9.23,
+  "yw1": -1.9,
+  "yw2": 3.0,
+  "yc": 6.89,
+  "w3": 6.99,
+  "ys": 8.96,
+  "xb": 3.29,
+  "zt": 8.9,
+  "zr": 8.45,
+  "zu": 8.22,
+  "za": 6.83,
+  "zf": 3.62,
+  "bl": 2.59,
+  "bp": -0.06,
+  "yt": 12.48,
+  "xe": 1.66
+ }
+}

@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 121 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 2 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 125 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 1 luogo famoso scelto in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -110,6 +110,9 @@ Stato dei modelli fatti:
 | Santa Maria di Leuca | Croce Pietrina | `leuca_croce_pietrina` | in gioco | nuovo, 23/12/2026, stesso script: pilastro ottagonale consumato con la croce di ferro; 1.318 triangoli; non ancora visto in gioco |
 | Santa Maria di Leuca | Colonna romana della cascata | `leuca_colonna_romana` | in gioco | nuovo, 23/12/2026, stesso script; 11.788 triangoli; capitello e piedistallo in parte stimati; non ancora visto in gioco |
 | Santa Maria di Leuca | Cascata monumentale dell'Acquedotto e le due scalinate | `leuca_cascata`, `leuca_cascata_acqua` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_cascata.py`): letto di pietre, scale coi muri a gradoni, fontana con la carta della Puglia, piazza, gradinate laterali e giardino roccioso; 52.826 triangoli più 1.286 d'acqua; di sera l'acqua si apre (`World/Cascata.cs`); stimati numero dei gradini, lastra e nicchie in cima (vedi `Tools/sorgenti/leuca_cascata/LEGGIMI.md`) |
+| Santa Maria di Leuca | Villa Mellacqua, via Fuortes | `leuca_mellacqua` | in gioco | nuova, 24/12/2026, misurata su quattro foto: palazzina neogotica rossa, quattro torri tonde con le lanterne a guglia, logge veneziane, parapetto a quadrifogli; 41.243 triangoli (19.740 da lontano); prefab scritto senza Unity, non ancora vista in gioco; stimati il lato sud e parte dei fianchi |
+| Santa Maria di Leuca | Villa Episcopo, "la Pagoda" | `leuca_episcopo` | in gioco | nuova, 24/12/2026, misurata su tre foto: torre a otto lati col doppio tetto cinese blu, draghi sugli spigoli, fregio ad anelli, terrazzo e due scale curve che si salgono, giardino rialzato; 40.364 triangoli (14.667 da lontano); prefab scritto senza Unity, non ancora vista in gioco; stimati fianchi e retro |
+| Santa Maria di Leuca | Villa La Meridiana, sul lungomare | `leuca_meridiana` | in gioco | nuova, 24/12/2026, misurata su cinque foto: righe crema e rosso, avancorpo tondo con la meridiana, terrazza su arcate, loggia a nord con la scala, belvedere a sei lati con la cupola a spicchi; 41.842 triangoli (11.525 da lontano); prefab scritto senza Unity, non ancora vista in gioco; il lato ovest è copiato da quello est |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026; il 24/12/2026 tolta la piazza piatta (ora la fa il terreno, in salita come nella realtà), campanile alla quota della sua strada |
@@ -285,7 +288,6 @@ Wikimedia Commons: le foto non sono ancora state guardate una a una. Prima di mo
 
 | Paese | Luogo | Foto | Note |
 |---|---|---|---|
-| Santa Maria di Leuca | Ville dell'Ottocento sul lungomare: Episcopo, Mellacqua, La Meridiana | [20](https://commons.wikimedia.org/wiki/Category:Villas_in_Santa_Maria_di_Leuca) | oggi sono case qualsiasi col nome giusto; da contare le foto di ogni villa |
 | Soleto | Chiesetta di Santo Stefano | [12](https://commons.wikimedia.org/wiki/Category:Santo_Stefano_%28Soleto%29) | piccola, in centro; famosa per gli affreschi, che non si copiano dalle foto |
 
 Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Abbazia di Cerrate, Chiesa dei Diavoli a Tricase.

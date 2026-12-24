@@ -113,6 +113,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - Sulla litoranea a sud di San Foca c'è la **Grotta della Poesia**: ci si tuffa nella vasca dalla roccia, si risale dalla scaletta scavata e si esce in mare a nuoto sotto la volta. Accanto, il pozzo della Poesia Piccola e la Madonna; di fronte, sull'isolotto che si raggiunge a nuoto, la Torre di Roca Vecchia mezza crollata.
 - Più a sud, davanti alla scogliera di Torre dell'Orso, spuntano dal mare i faraglioni delle **Due Sorelle**, col terzo scoglio mezzo crollato: ci si nuota attorno.
+- A Leuca ci sono tre delle ville dell'Ottocento: **Villa Mellacqua**, rossa e con quattro torri da castello; **Villa Episcopo**, detta "la Pagoda", col doppio tetto cinese blu e le due scale curve che si salgono; **La Meridiana**, a righe crema e rosse, col belvedere sul tetto.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
@@ -154,6 +155,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. Anche gli altri negozi (alimentari, macellerie, tabacchi, parrucchieri, abbigliamento, ferramenta...): Tuglie ne ha 45 in tutto, Aradeo 82, Copertino 109. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina ogni negozio ha la sua insegna, col materiale del mestiere: legno, marmo, ottone su pietra leccese, maiolica, ruggine, neon, cassonetti luminosi, tutte un po' rovinate dal sole. Otto sono a bandiera e sporgono dal muro.
 - Hanno un'insegna tutta loro anche 34 locali vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò: maiolica alla pescheria Scanijadu, blocchetti da stampa alla Tipoglafia, assi di barca al Bar Cannedo. Tre sono a bandiera.
+- Ogni altro paese ne ha almeno due, con la battuta del nome disegnata: all'ottica Lungimirante le lettere rimpiccioliscono, da Elettrobuio metà insegna è spenta, all'Osteria dei Digiuni c'è un cece solo nel piatto.
+- Le catene (DAK, UVS, Vento Quattro, Conat...) hanno la stessa insegna in tutti i paesi, come le catene vere. L'elenco di quelle fatte è in [INSEGNE.md](INSEGNE.md).
 - Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 
 ### Vita in strada

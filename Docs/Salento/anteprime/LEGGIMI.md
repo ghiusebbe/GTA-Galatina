@@ -6,6 +6,7 @@ Vanno rifatte quando cambia il modello che mostrano: un'immagine vecchia nel REA
 | Immagine | Comando |
 |---|---|
 | `copertina.jpg`, `loghi_paesi.jpg` | `python3 Tools/anteprime_readme.py grafiche` |
+| `insegne.jpg` | `python3 Tools/insegne_elenco.py` (rifà anche `INSEGNE.md`; parte da solo quando si installa un'insegna) |
 | `veicoli.jpg` | `... veicoli Docs/Salento/anteprime/veicoli.jpg 402:C96A2B 541:C8202A 436:2F5FA8 414 523:B01E24 401:E8C860 600:5E8F5A 462` |
 | `maglie_duomo.jpg` | `... luogo Docs/Salento/anteprime/maglie_duomo.jpg maglie_duomo 20 36 24 401:-3.3:10.8:-55:E8C860 600:3.7:10.8:40:5E8F5A` |
 | `lecce_santa_croce.jpg` | `... luogo Docs/Salento/anteprime/lecce_santa_croce.jpg lecce_santa_croce 18 45 32` |
