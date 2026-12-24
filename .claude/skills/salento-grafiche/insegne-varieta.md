@@ -41,17 +41,17 @@ Da dove viene l'idea, in quest'ordine:
 
 | Famiglia | Già fatte (non rifarle uguali) |
 |---|---|
-| L'insegna è l'oggetto | pesce spada, sgombro, lisca, gozzo, filone, pinsa, pasticciotto, ghiacciolo, cono, formaggio-casa, occhiali, cannocchiale, bottiglia col messaggio, botte, mannaia, padella, pala del forno, calderone, sigaro, scarpa, gruccia, testiera del letto, sottomarino, musicassetta, tavola da surf, smeraldo, cappello, fioriera |
-| Una scena | treno e vagone, cammello sulle dune, onde di legno, sole a raggiera, vite con le radici, rete da pesca, bandiera al vento, vela sul pennone |
-| Un edificio | castello, tempio, portico, bocca del forno, casette giocattolo |
-| Una lettera per oggetto | dadi esagonali, piatti di ceramica, panni stesi, palle di Natale, ciondoli, casette, blocchetti da stampa, cocci di vaso |
-| Lettere sole sul muro | Kòriandolo, Vossignoria, Petalo (la O è il fiore), Saromi (la O è un occhio), Molo63 (le O sono salvagenti), Palmieli, Magrio col metro da sarta |
-| Una tecnica | luminarie, neon tagliato attorno al nome, mosaico, led a punti, palette delle partenze, lavagna, etichetta di stoffa, giornale, carta nautica, manifesto scrostato, lamiera traforata, freccia con le lampadine, stuoia di canne |
-| A bandiera (sporge dal muro) | barba, accendino, paletta del capostazione, scudo coi leoni, lampara, stemma, padella |
+| L'insegna è l'oggetto | pesce spada, sgombro, lisca, gozzo, filone, pinsa, pasticciotto, ghiacciolo, cono, formaggio-casa, occhiali, cannocchiale, bottiglia col messaggio, botte, mannaia, padella, pala del forno, calderone, sigaro, scarpa, gruccia, testiera del letto, sottomarino, musicassetta, tavola da surf, smeraldo, cappello, fioriera, matita, morsetto, libro aperto, tartaruga-valigia, tappeto volante, mattarello, tovaglia col piatto, pezzo di strada, balla di paglia, graticola, chiave di casa, macchina fotografica, rullino, foglia, osso, panzerotto, cialda con la crema, cannolo, tappo col cavatappi, cartellino del prezzo, carrello, bilanciere, vasca da bagno, torta a piani, cassetta di frutta |
+| Una scena | treno e vagone, cammello sulle dune, onde di legno, sole a raggiera, vite con le radici, rete da pesca, bandiera al vento, vela sul pennone, nuvola col sole, Vesuvio al pomodoro, manica a vento, orsi dietro la focaccia, spiedo sul fuoco, sbarra di frontiera col cartello, girandola, fumetto con le orecchie, ghirlanda di bacche |
+| Un edificio | castello, tempio, portico, bocca del forno, casette giocattolo, chalet coi gerani, sipario di teatro, balaustra coi vasi, guglie barocche, tendone del circo, chiosco, scalone |
+| Una lettera per oggetto | dadi esagonali, piatti di ceramica, panni stesi, palle di Natale, ciondoli, casette, blocchetti da stampa, cocci di vaso, barattoli, dorsi di libri, buste della spesa, lingotti, gradini |
+| Lettere sole sul muro | Kòriandolo, Vossignoria, Petalo (la O è il fiore), Saromi (la O è un occhio), Molo63 (le O sono salvagenti), Palmieli, Magrio col metro da sarta, UVS (la V è una cerniera), Pilastri (le I sono colonne), Orobella (palloncini), Familia (le lettere hanno occhi e cappelli), Tuttocento (le O sono monete) |
+| Una tecnica | luminarie, neon tagliato attorno al nome, mosaico, led a punti, palette delle partenze, lavagna, etichetta di stoffa, giornale, carta nautica, manifesto scrostato, lamiera traforata, freccia con le lampadine, stuoia di canne, vetrata a piombo, scoppio da volantino |
+| A bandiera (sporge dal muro) | barba, accendino, paletta del capostazione, scudo coi leoni, lampara, stemma, padella, pacco regalo, albero, cartellone del cantastorie, boccale, campana, portone, orologio della stazione, fiasco impagliato, volpe |
 
-Ancora libere: ombrellone, chitarra, libro aperto, valigia, ruota di bicicletta, forbici, caffettiera, ventaglio, vassoio, cassetta della posta, chiave,
-cassapanca, cornice di specchio, bersaglio, dado da gioco, tamburello, ruota del mulino, tenda da circo, vetrata colorata, targa smaltata bombata, insegna
-di latta pubblicitaria, biglietto del cinema, etichetta di vino.
+Ancora libere: ombrellone, chitarra, ruota di bicicletta, forbici, caffettiera, ventaglio, vassoio, cassetta della posta, cassapanca, cornice di specchio,
+bersaglio, dado da gioco, ruota del mulino, targa smaltata bombata, insegna di latta pubblicitaria, biglietto del cinema, etichetta di vino, bilancia,
+salvadanaio, gabbietta, semaforo, chiave inglese, rastrelliera, aquilone, carretto, mongolfiera, lampadario, spartito.
 
 ## 2. Le misure del gioco
 
@@ -75,7 +75,9 @@ di latta pubblicitaria, biglietto del cinema, etichetta di vino.
 | Lampadine, perle, borchie, acini | `lampadine(punti, materiale, z, raggio)`; punti a passo costante con `lungo(sagoma, passo)` |
 | Tubi, corde, manici, neon | `tubi([linee], materiale, z, raggio)`; per assottigliare un ramo un tubo per tratto |
 | Scritta che segue un'onda o un arco | `testo(..., piega=lambda x, y: (x, y + onda(x)))`, `arco(r)`, `pancia(mezza, k)` |
-| Una lettera per oggetto | `lettere(testo=c, font=..., larg=..., alt=...)` + `pezzo`, dentro un `for` |
+| Una lettera per oggetto | `lettera(c, font, x, y, z, alt, mat, stile, contorno=...)`, dentro un `for` |
+| Nome a lettere staccate, storte o con un oggetto al posto di una lettera | `in_fila(parola, font, larg, alt, vuoto, {"O": mezza larghezza})` dà posto e misura di ognuna; mai calcolarlo a mano |
+| Vasi, campane, colonne | `specchia(metà destra)`; `sposta` e `gira` per metterli a posto; `cuciture(sagoma, ...)` per stoffa e pelle |
 | Mosaico, fiori, onde | `mosaico`, `fiore`, `onde` |
 | Caso ripetibile (codette, crepe, mattoni) | `random.Random(numero)`, mai `random` da solo: l'insegna deve venire uguale ogni volta |
 
@@ -91,6 +93,7 @@ di latta pubblicitaria, biglietto del cinema, etichetta di vino.
 | Chiazze **nere** dove due pezzi si toccano | due forme alla stessa quota si sovrappongono | una quota diversa per ognuna: `z + .0025 * i` |
 | Un pezzo o una scritta **non c'è** | sta dentro il corpo | la cima di `forma` è `z + alto + 2 * smusso`: la scritta parte 0,5-1 mm sopra |
 | Spigoli che **schizzano** | smusso più largo della punta | `margine(sagoma, 0, tondo)` prima, o smusso più piccolo; lo trova `schegge` |
+| Macchie nere fra una lettera e l'altra | i contorni si toccano | `in_fila` con `vuoto` almeno doppio del contorno |
 | Pezzo tagliato al bordo | `curva` esce dai punti dati, fino al 10% | tenersi a ±1,45, o aggiungere un punto sul lato dritto |
 | Metallo **nero** in un punto piccolo | riflette il vuoto | metallo 0,2-0,3 invece di 1 |
 | Scritta mangiata dalla vernice scrostata | `scrosta` sulle lettere | `scrosta` solo sul fondo |
@@ -101,7 +104,7 @@ di latta pubblicitaria, biglietto del cinema, etichetta di vino.
 ```bash
 python3 Tools/insegne_elenco.py <paese> 6                                   # che cosa conviene fare
 python3 Tools/insegne_prove.py muri <id...>                                 # quanto può essere alta, se può sporgere
-#   scrivi le funzioni in Tools/insegne_paesi.py, tutte quelle del giro insieme
+#   scrivi le funzioni in Tools/insegne_paesi.py (a Galatina insegne_galatina.py), una trentina alla volta
 python3 Tools/insegne_prove.py disegna <scratchpad>/prova --prova <id...>   # 10 s l'una: guarda foglio.png TUTTO INSIEME
 #   correggi, e rifai solo quelle corrette, finché il foglio non ha difetti
 python3 Tools/insegne_prove.py schegge <id...>                              # deve dire "nessuna scheggia"
