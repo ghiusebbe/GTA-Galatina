@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 112 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 5 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 113 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 5 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 21 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -114,6 +114,7 @@ Stato dei modelli fatti:
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026; il 24/12/2026 tolta la piazza piatta (ora la fa il terreno, in salita come nella realtà), campanile alla quota della sua strada |
 | Otranto | Basilica di San Pietro | `otranto_san_pietro` | in gioco | nuova, 23/12/2026, sulle misure di sei foto e delle ortofoto: chiesetta bizantina a croce greca di 9,6 m per lato, quattro bracci a capanna coi coppi, tamburo tondo, tre absidi col tetto a lastre, archi ciechi, conci e rappezzi al posto giusto, porta a griglia, campaniletto a vela; 18.171 triangoli (8.573 da lontano, collisioni 600); senza interno; stimati i tetti e la cima del tamburo (vedi `Tools/sorgenti/otranto_san_pietro/LEGGIMI.md`); non ancora vista in gioco |
+| Otranto | Torre dell'Orologio | `otranto_torre_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme (scarti di 1-2 pixel), OpenStreetMap, Carta Tecnica e ortofoto: torre del 1799 larga 3,1 m e alta 18, lesene lisce, porticina, stemma, finestra ad arco ribassato, quadrante verde coi numeri romani, vela con volute e due campane; a sinistra la casetta con la terrazza, la ringhiera coi vasi e gli sportelli della cabina elettrica; 12.483 triangoli (6.126 da lontano); fianco nord e retro stimati; non ancora vista in gioco |
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
 | San Cataldo | Faro di San Cataldo | `sancataldo_faro` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto e delle ortofoto: torre ottagonale bianca del 1897 (lanterna a 24,4 m dalla strada), casa dei fanalisti con cornicione e persiane, due scale, casotto con loggia, cortile rialzato, recinto scrostato, casottino; 13.375 triangoli (9.453 da lontano, collisioni 416); di notte la luce è fissa: 2 s accesa, 3 spenta; stimati cancello, porte dei casotti e profondità della loggia (vedi `Tools/sorgenti/sancataldo_faro/LEGGIMI.md`); non ancora visto in gioco |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
@@ -289,7 +290,6 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Lecce | Teatro Politeama Greco |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Maria Santissima Annunziata, Castello Pio |
-| Otranto | Torre dell'Orologio |
 | Melpignano | Palazzo Marchesale |
 
 ### Luoghi delle missioni fatti solo con forme semplici
