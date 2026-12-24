@@ -188,7 +188,7 @@ namespace Salento.Missions
                     if (premio)
                     {
                         save.AddMoney(Premio);
-                        MissionManager.Instance.ShowBigMessage("CORRIERE DEI PASTICCIOTTI", $"Livello {LivelloPremio}: premio di {Premio} €");
+                        MissionManager.Instance.ShowBigMessage("Corriere dei pasticciotti", "+" + Hud.Euro(Premio), "Livello " + LivelloPremio);
                     }
                     save.Store();
                 }
@@ -278,61 +278,37 @@ namespace Salento.Missions
         void Avvisa(string s) { m_avviso = s; m_avvisoFino = Time.time + 4f; }
 
         // ------------------------------------------------------------------ interfaccia
-        GUIStyle m_style, m_big;
-
         void OnGUI()
         {
             var me = Ped.Instance;
             var mm = MissionManager.Instance;
             if (me == null || mm == null) return;
-            if (m_style == null)
-            {
-                m_style = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter, richText = true };
-                m_big = new GUIStyle(m_style) { fontSize = 22, alignment = TextAnchor.MiddleRight };
-            }
-            float W = Screen.width, H = Screen.height;
+            if (!Hud.Adesso) return;
+            float W = Screen.width, H = Screen.height, u = Hud.U;
 
             if (m_fase == Fase.Spento)
             {
-                if (InApe(me) && mm.ActiveMission == null && !PlayerController.UiOpen)
-                    Ombra(new Rect(W / 2f - 260, H - 156, 520, 28),
-                        $"<color=#ffd24d><b>[{Salento.Core.Comandi.Nome(jobKey)}]</b></color> Consegne di pasticciotti" +
-                        (mm.Save.jobBestApe > 0 ? $"  <color=#bbbbbb>(record: {mm.Save.jobBestApe})</color>" : ""), m_style);
-                else if (InAuto(me) && mm.ActiveMission == null && !PlayerController.UiOpen && Mathf.Abs(me.CurrentVehicle.Speed) < 2f)
-                    Ombra(new Rect(W / 2f - 260, H - 156, 520, 28),
-                        $"<color=#ffd24d><b>[{Salento.Core.Comandi.Nome(jobKey)}]</b></color> Corsa a tempo tra i paesi" +
-                        (mm.Save.jobBestGara > 0 ? $"  <color=#bbbbbb>(record: {mm.Save.jobBestGara} tappe)</color>" : ""), m_style);
+                bool gara = InAuto(me) && Mathf.Abs(me.CurrentVehicle.Speed) < 2f;
+                if ((InApe(me) || gara) && mm.ActiveMission == null && !PlayerController.UiOpen && !MissionHUD.IsShowingDialogue)
+                {
+                    int record = InApe(me) ? mm.Save.jobBestApe : mm.Save.jobBestGara;
+                    Hud.Invito(jobKey, (InApe(me) ? "Consegne di pasticciotti" : "Corsa a tempo tra i paesi")
+                        + (record > 0 ? $" <color=#d6c4a0>(record: {record}{(InApe(me) ? "" : " tappe")})</color>" : ""), W * 0.5f, H - 165f * u, 33f * u);
+                }
             }
             else
             {
-                string obiettivo = m_fase == Fase.Gara ? $"Corri fino a <b>{m_destNome}</b>"
+                string obiettivo = m_fase == Fase.Gara ? $"Tappa {m_livello + 1}: corri fino a <color=#ffdb92>{m_destNome}</color>"
                     : m_fase == Fase.Carico
-                    ? $"Carica i pasticciotti da <b>{m_destNome}</b>"
-                    : $"Porta i pasticciotti a <b>{m_destNome}</b>  ({m_cassette} cassette)";
-                Vector3 to = m_destPos - me.transform.position;
-                float d = new Vector2(to.x, to.z).magnitude;
-                obiettivo += $"   <color=#9fd8ff>{(d > 1000 ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m")}</color>";
-                if (string.IsNullOrEmpty(mm.CurrentObjective))
-                    Ombra(new Rect(W * 0.16f, 14, W * 0.68f, 60), obiettivo, m_style);
-                int t = Mathf.Max(0, Mathf.CeilToInt(m_scadenza - Time.time));
-                string col = t <= 15 ? "#ff6666" : "#ffd24d";
-                Ombra(new Rect(W - 380, WantedSystem.HudSotto, 360, 30),
-                    $"{(m_fase == Fase.Gara ? "Tappa" : "Livello")} {m_livello + (m_fase == Fase.Gara ? 1 : 0)}   <color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_big);
+                    ? $"Livello {m_livello}: carica i pasticciotti da <color=#ffdb92>{m_destNome}</color>"
+                    : $"Livello {m_livello}: porta i pasticciotti a <color=#ffdb92>{m_destNome}</color> ({m_cassette} cassette)";
+                var (metri, gradi) = MissionHUD.Rotta(me.transform.position, m_destPos);
+                if (string.IsNullOrEmpty(mm.CurrentObjective)) Hud.Obiettivo(obiettivo, metri, gradi, Mathf.Max(0f, m_scadenza - Time.time));
                 if (m_fuoriDal > 0f)
-                    Ombra(new Rect(W / 2f - 260, H * 0.3f, 520, 30),
-                        $"<color=#ff6666>Torna {(m_fase == Fase.Gara ? "al volante" : "sull'Apetta")}! {Mathf.CeilToInt(10f - (Time.time - m_fuoriDal))}</color>", m_style);
+                    Hud.Riga($"Torna {(m_fase == Fase.Gara ? "al volante" : "sull'Apetta")}! {Mathf.CeilToInt(10f - (Time.time - m_fuoriDal))}", W * 0.5f, H * 0.33f, 38f * u, Hud.Rosso, 0.5f);
             }
             if (Time.time < m_avvisoFino && m_avviso != null)
-                Ombra(new Rect(W * 0.2f, H * 0.22f, W * 0.6f, 30), m_avviso, m_style);
-        }
-
-        static void Ombra(Rect r, string text, GUIStyle st)
-        {
-            var c = GUI.color;
-            GUI.color = new Color(0, 0, 0, 0.8f);
-            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), System.Text.RegularExpressions.Regex.Replace(text, "<color=[^>]*>|</color>", ""), st);
-            GUI.color = c;
-            GUI.Label(r, text, st);
+                Hud.Paragrafo(m_avviso, W * 0.5f, H * 0.2f, W * 0.6f, 32f * u, Color.white, true);
         }
     }
 }

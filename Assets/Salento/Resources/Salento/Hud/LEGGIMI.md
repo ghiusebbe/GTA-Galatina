@@ -1,6 +1,6 @@
-# HUD: icone e carattere
+# HUD: icone e caratteri
 
-Icone e carattere presi da raccolte libere; il logo è fatto con l'IA (Nano Banana) dall'autore del gioco.
+La disegna `Scripts/Missions/Hud.cs`. Icone e caratteri di testo presi da raccolte libere; il logo è fatto con l'IA (Nano Banana) dall'autore del gioco.
 
 | File | Da dove | Licenza |
 |---|---|---|
@@ -16,8 +16,13 @@ Icone e carattere presi da raccolte libere; il logo è fatto con l'IA (Nano Bana
 | `logo_salento_stories.png` | fatto con Nano Banana (prompt H1 in `Docs/Salento/PROMPT_GRAFICHE.md`), ritagliato con `Tools/prepara_grafica.py --logo 1024 --forte`; schermata d'apertura sopra un dipinto di caricamento a caso, poi si apre sul gioco | del progetto |
 | `logo_salentobet.png` | logo della sala scommesse inventata, parodia dei loghi dei bookmaker, fatto con Nano Banana (prompt H25), sfondo verde tolto e ritagliato con ffmpeg (originale in `Tools/grafiche_ia/hud/`); in alto a destra nella diretta dei virtualini (`SalaBet`) | del progetto |
 | `caricamento_1/2/3.jpg` | schermate di caricamento dipinte, fatte con Nano Banana (prompt H22-H24), 1280x720: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (sulla mascherina lo stemma Fiet al posto di un marchio vero). Fondo della schermata d'apertura, una a caso; se ne possono aggiungere fino a `caricamento_9.jpg` | del progetto |
-| `PassionOne-Bold.ttf` | Passion One di Fontstage, da Google Fonts | SIL OFL 1.1 (`PassionOne-OFL.txt`) |
+| `quadrante.png`, `quadrante_nodi.png`, `lancetta.png` | tachimetro delle auto (km/h) e delle barche (nodi), da `Tools/genera_hud.py pezzi` | del progetto |
+| `spia.png` | la spia dell'officina sul tachimetro: l'icona `officina` della mappa (Maki/Temaki) | CC0 |
+| `freccia.png`, `velo.png` | il giocatore sul radar; la sfumatura scura dietro i titoli. Da `Tools/genera_hud.py pezzi` | del progetto |
+| `BarlowSemiCondensed-Bold.ttf`, `-MediumItalic.ttf` | Barlow Semi Condensed di Jeremy Tribby, da Google Fonts: sottotitoli, obiettivi, tasti | SIL OFL 1.1 (`Barlow-OFL.txt`) |
+| `OleoScript-Bold.ttf` | Oleo Script di Soytutype, da Google Fonts: nomi in dialetto, mezzi, stazioni radio | SIL OFL 1.1 (`OleoScript-OFL.txt`) |
+| `PassionOne-Bold.ttf` | Passion One di Fontstage, da Google Fonts: SalentoBet e livree dei veicoli | SIL OFL 1.1 (`PassionOne-OFL.txt`) |
 
 Le icone delle armi si rifanno con `python3 Tools/genera_hud.py armi` dalle foto in `Tools/sorgenti/hud/armi`; le foto
-si fanno con `Tools/icone_armi.py` (Blender). `scritte.png` e `tamburello.png` non sono ancora usati dal gioco: aspettano la
-HUD nuova (bozze in `Docs/Salento/hud/`).
+si fanno con `Tools/icone_armi.py` (Blender). Quadranti e lancetta si disegnano con
+`python3 Tools/genera_hud.py pezzi`; come viene il tutto: `Docs/Salento/hud/`.

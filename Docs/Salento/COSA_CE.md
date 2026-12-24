@@ -146,7 +146,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Vita in strada
 
-- **Minimappa** del Salento: vie ed edifici veri, obiettivi e missioni, e in viola la strada da fare fino all'obiettivo o al segnaposto che metti sulla mappa grande. Nei paesi è nitida, a 0,75 m per pixel.
+- **Radar** con la mappa del Salento: vie ed edifici veri, obiettivi e missioni, e in viola la strada da fare fino all'obiettivo o al segnaposto che metti sulla mappa grande. Nei paesi è nitida, a 0,75 m per pixel.
 - **Mappa grande** a tutto schermo col tasto Tab, disegnata dal gioco coi dati veri: si ingrandisce verso il puntatore con la rotellina (o Q/E) e si trascina col mouse. Più ti avvicini più cose compaiono, da tutto il Salento a 160 m: campi, vie coi nomi, case, giardini, barche ai moli, botteghe. Vedi [il centro di Galatina](mappa_centro.png).
 - Sulla mappa ci sono icone per missioni, attività, tamburelli, stazioni e monumenti, con un elenco cliccabile che ti porta alla più vicina.
 - **Traffico** con auto guidate dall'IA sulle strade vere e **pedoni** che passeggiano sui marciapiedi dei paesi.
@@ -198,7 +198,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
 - Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.
-- Le telefonate cominciano con lo squillo e, se sei fermo a piedi, Uccio si porta il telefono all'orecchio (con il telefonino in mano, anche i passanti che telefonano); nei sottotitoli chi parla al telefono ha il nome azzurro col simbolo ☎ (♫ se parla alla radio).
+- Le telefonate cominciano con lo squillo e, se sei fermo a piedi, Uccio si porta il telefono all'orecchio (con il telefonino in mano, anche i passanti che telefonano); nei sottotitoli chi parla al telefono o alla radio ha il nome azzurro, con scritto "al telefono" o "alla radio".
 - Le battute secche durano poco, così gli scambi veloci restano veloci.
 
 ## Giocare
@@ -208,8 +208,13 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - All'avvio il logo del gioco compare sopra uno di tre dipinti, a caso: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (`Resources/Salento/Hud/caricamento_1..3.jpg`).
 - Quasi ogni paese (e Porto Selvaggio) ha un logo suo, da Lecce a Torre Colimena, Salice Salentino e Tuglie: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
 - I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo).
-- In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi e stelle di ricercato.
-- Poi obiettivi con distanza e direzione, sottotitoli, tachimetro con lo stato del mezzo, tasti a schermo secondo la situazione (a piedi, in auto, in barca, a nuoto), diario (**J**).
+- Il gioco ha un carattere suo, [Salento Tufo](hud/carattere.jpg): le lettere del logo, scolpite nella pietra. Ci sono scritti ora, soldi, paesi e titoli delle missioni.
+- In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi color tufo e stelle di ricercato. Quando incassi o paghi il numero gira e sotto esce quanto; la vita persa resta chiara un attimo, sotto un quarto la barra lampeggia.
+- In basso a sinistra il radar è il tamburello del logo: gira con la visuale, la N scorre sul legno, missioni e obiettivo restano sul bordo quando sono lontani.
+- Al volante, in basso a destra, il tachimetro a lancetta con la spia dell'officina (gialla quando l'auto è malconcia, rossa e lampeggiante quando sta per cedere); in barca segna i nodi, sul jet ci sono quota e velocità.
+- In alto al centro l'obiettivo, con la freccia che punta lì, la distanza e il tempo che resta; in basso i sottotitoli.
+- I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. Il diario è su **J**.
+- Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg).
 
 ### Combattimento
 

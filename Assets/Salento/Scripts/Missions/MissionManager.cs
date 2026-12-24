@@ -48,11 +48,11 @@ namespace Salento.Missions
 
         public MissionData NearbyAvailableMission { get; private set; }
 
-        public event Action<string, string> onBigMessage = delegate { };   // titolo, sottotitolo
+        public event Action<string, string, string> onBigMessage = delegate { };   // titolo, riga sotto, nome in dialetto sopra
         public event Action<DialogueLine> onDialogue = delegate { };
         public event Action onDialogueEnd = delegate { };
 
-        public void ShowBigMessage(string title, string sub) => onBigMessage(title, sub);
+        public void ShowBigMessage(string title, string sub, string sopra = null) => onBigMessage(title, sub, sopra);
         public void ShowSubtitle(DialogueLine line) => onDialogue(line);
 
         /// <summary>Ricarica il salvataggio in memoria (chiamato dopo SalentoSave.Reset).</summary>
@@ -249,7 +249,7 @@ namespace Salento.Missions
             m_failReason = null;
             m_playAsOnComplete = -1;
             Looks.SetPlayerCharacter(mission.playAs);   // le missioni di Uccio si giocano con Uccio anche dopo il finale
-            onBigMessage(mission.title.ToUpperInvariant(), mission.dialectTitle);
+            onBigMessage(mission.title, "", mission.dialectTitle);
 
             // Controlla fallimento anche durante la schermata titolo iniziale di 2.5 s
             float titleEnd = Time.time + 2.5f;
@@ -290,8 +290,9 @@ namespace Salento.Missions
             WantedSystem.ClearWanted(subito: false);   // le Gazzelle se ne vanno, non spariscono davanti agli occhi
             string outro = Comandi.Testo(mission.outro);
             int reward = mission.reward;
+            string titolo = string.IsNullOrEmpty(mission.dialectTitle) ? mission.title : mission.dialectTitle;
             Cleanup(clearDialogue: false);
-            onBigMessage("MISSIONE COMPIUTA", reward > 0 ? $"+ € {reward:N0}" : "");
+            onBigMessage("Missione compiuta", reward > 0 ? "+" + Hud.Euro(reward) : "", titolo);
             if (!string.IsNullOrEmpty(outro))
                 onDialogue(new DialogueLine { speaker = "", text = outro, duration = 6f });
         }
@@ -307,7 +308,7 @@ namespace Salento.Missions
                     return Scene(s);
 
                 case "message":
-                    onBigMessage(s.text, "");
+                    onBigMessage(s.text, "", null);
                     CurrentObjective = null;
                     return WaitSeconds(s.seconds > 0 ? s.seconds : 3f);
 
@@ -376,7 +377,7 @@ namespace Salento.Missions
                         string how = w.IsFirearm
                             ? "[Click dx] Mira · [Click sx] Spara · [Q / 1-6] Cambia arma"
                             : "[Click sx] Colpisci · [Click dx] Mira · [Q / 1-6] Cambia arma";
-                        onBigMessage("ARMA: " + w.name.ToUpperInvariant(), how);
+                        onBigMessage(w.name, how, "Arma nuova");
                     }
                     return null;
 
@@ -676,7 +677,7 @@ namespace Salento.Missions
             m_failReason = reason;
             // le Gazzelle se ne vanno, non spariscono davanti agli occhi; durante l'arresto l'agente resta addosso (pulisce SalentoGame)
             if (!SalentoGame.InArresto) WantedSystem.ClearWanted(subito: false);
-            onBigMessage("MISSIONE FALLITA", reason);
+            onBigMessage("Missione fallita", reason, null);
             if (m_running != null) StopCoroutine(m_running);
             Cleanup(clearDialogue: true);
         }
@@ -757,7 +758,7 @@ namespace Salento.Missions
                 m_playerPed.transform.SetPositionAndRotation(p, Quaternion.Euler(0, s.heading, 0));
                 if (cc != null) cc.enabled = true;
             }
-            if (!string.IsNullOrEmpty(s.text)) onBigMessage(s.text, "");
+            if (!string.IsNullOrEmpty(s.text)) onBigMessage(s.text, "", null);
         }
 
         // ------------------------------------------------------------------ utilità

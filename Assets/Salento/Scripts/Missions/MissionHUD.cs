@@ -7,7 +7,7 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Interfaccia della storia: nome del paese, obiettivo corrente, sottotitoli (dialetto + traduzione),
-    /// feedback danno rosso, messaggi grandi, soldi, timer, mirino e diario delle missioni (tasto J).
+    /// feedback danno rosso, messaggi grandi, soldi, timer, mirino e diario delle missioni (tasto J). Come si disegna: <see cref="Hud"/>.
     /// Coordina in modo centralizzato PlayerController.UiOpen (Diario + Attività + Mappa Grande).
     /// </summary>
     public class MissionHUD : MonoBehaviour
@@ -21,7 +21,8 @@ namespace Salento.Missions
         MissionManager m_hookedManager;
         DialogueLine m_line;
         float m_lineUntil;
-        string m_bigTitle, m_bigSub;
+        string m_bigTitle, m_bigSub, m_bigSopra;
+        float m_bigDa = -10f;
         float m_bigUntil;
         string m_areaName, m_areaDialect;
         float m_areaUntil;
@@ -33,7 +34,7 @@ namespace Salento.Missions
         System.Collections.Generic.List<(string id, string name, Vector3 pos, float radius)> m_logoPois;
         float m_nextPoiCheck;
         string m_lastPoiId;
-        string m_vehicleName;
+        string m_vehicleName, m_vehicleExtra;
         float m_vehicleUntil;
         GameObject m_lastVehicle;
         float m_lastPlayerHp = -1f;
@@ -41,8 +42,7 @@ namespace Salento.Missions
         bool m_journal;
         int m_journalTab; // 0 = Storia & Missioni, 1 = Attività & Salento
 
-        GUIStyle m_title, m_sub, m_objective, m_subtitle, m_subtitleIt, m_small, m_barStyle, m_area, m_areaSmall;
-        GUIStyle m_moneyStyle, m_hudRightStyle, m_timerStyle, m_speedStyle, m_tipStyle;
+        GUIStyle m_objective, m_small;      // solo per il diario
 
         void Awake() => Instance = this;
 
@@ -55,10 +55,12 @@ namespace Salento.Missions
             IsShowingDialogue = false;
         }
 
-        void OnBigMessage(string t, string s)
+        void OnBigMessage(string t, string s, string sopra)
         {
             m_bigTitle = t;
             m_bigSub = s;
+            m_bigSopra = sopra != t ? sopra : null;
+            m_bigDa = Time.time;
             m_bigUntil = Time.time + 4.5f;
         }
 
@@ -130,7 +132,10 @@ namespace Salento.Missions
                     m_vehicleName = ped.CurrentVehicle != null
                         ? VehicleCatalog.GetName(ped.CurrentVehicle.Model)
                         : ped.CurrentBoat != null ? ped.CurrentBoat.DisplayName : ped.CurrentPlane.DisplayName;
-                    m_vehicleUntil = m_vehicleName != null ? Time.time + 3.5f : 0f;
+                    var car = ped.CurrentVehicle;
+                    m_vehicleExtra = car == null ? null : Unisci(car.TurboLevel > 0 ? "Motore " + car.TurboLevel : null,
+                        car.HandlingLevel > 0 ? "Assetto sportivo" : null, car.ArmorLevel > 0 ? "Rinforzata" : null);
+                    m_vehicleUntil = m_vehicleName != null ? Time.time + 4f : 0f;
                 }
             }
 
@@ -205,24 +210,14 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>Le parti che ci sono, con un punto in mezzo.</summary>
+        static string Unisci(params string[] parti) => string.Join(" · ", System.Array.FindAll(parti, x => !string.IsNullOrEmpty(x)));
+
         void InitStyles()
         {
-            if (m_title != null) return;
-            m_title = Mk(46, FontStyle.Bold, new Color(1f, 0.82f, 0.2f), TextAnchor.MiddleCenter);
-            m_sub = Mk(24, FontStyle.Italic, Color.white, TextAnchor.MiddleCenter);
+            if (m_objective != null) return;
             m_objective = Mk(20, FontStyle.Bold, Color.white, TextAnchor.UpperCenter);
-            m_subtitle = Mk(22, FontStyle.Normal, Color.white, TextAnchor.LowerCenter);
-            m_subtitleIt = Mk(16, FontStyle.Italic, new Color(0.85f, 0.85f, 0.85f), TextAnchor.UpperCenter);
             m_small = Mk(15, FontStyle.Normal, Color.white, TextAnchor.UpperLeft);
-            m_barStyle = Mk(13, FontStyle.Normal, new Color(0.94f, 0.94f, 0.94f), TextAnchor.MiddleLeft);
-            m_barStyle.wordWrap = false;
-            m_area = Mk(40, FontStyle.BoldAndItalic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.LowerRight);
-            m_areaSmall = Mk(22, FontStyle.Italic, new Color(0.95f, 0.9f, 0.75f), TextAnchor.UpperRight);
-            m_moneyStyle = Mk(26, FontStyle.Bold, Color.white, TextAnchor.UpperRight);
-            m_hudRightStyle = Mk(16, FontStyle.Normal, Color.white, TextAnchor.UpperRight);
-            m_timerStyle = Mk(24, FontStyle.Bold, Color.white, TextAnchor.UpperRight);
-            m_speedStyle = Mk(18, FontStyle.Normal, Color.white, TextAnchor.LowerRight);
-            m_tipStyle = Mk(14, FontStyle.Normal, Color.white, TextAnchor.UpperCenter);
         }
 
         static GUIStyle Mk(int size, FontStyle fs, Color c, TextAnchor a)
@@ -232,23 +227,13 @@ namespace Salento.Missions
             return s;
         }
 
-        static void Shadow(Rect r, string text, GUIStyle style)
-        {
-            var c = style.normal.textColor;
-            style.normal.textColor = new Color(0, 0, 0, 0.8f);
-            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), text, style);
-            style.normal.textColor = c;
-            GUI.Label(r, text, style);
-        }
-
         void OnGUI()
         {
             var mm = MissionManager.Instance;
             var world = SalentoWorld.Instance;
             if (mm == null || world == null || !world.IsBuilt) return;
             InitStyles();
-            float W = Screen.width, H = Screen.height;
-            float u = Mathf.Clamp(H / 720f, 1f, 1.8f);   // l'HUD alla GTA cresce con lo schermo
+            float W = Screen.width, H = Screen.height, u = Hud.U;
 
             if (LogoIniziale(W, H)) return;   // durante la schermata d'apertura niente HUD sotto
 
@@ -263,7 +248,7 @@ namespace Salento.Missions
                 GUI.DrawTexture(new Rect(0, H * 0.89f, W, H * 0.11f), s_px);
                 GUI.color = Color.white;
                 // come nei GTA: durante la scena solo bande e sottotitoli, niente soldi, vita, comandi
-                if (m_line != null && Time.time < m_lineUntil) DrawSubtitle(W, H);
+                if (m_line != null && Time.time < m_lineUntil) DrawSubtitle(W, H, 36f * u);
                 return;
             }
 
@@ -277,34 +262,41 @@ namespace Salento.Missions
                 GUI.color = Color.white;
             }
 
-            // Schermata "FUORI GIOCO" leggera durante i secondi prima del ricovero
+            // Velo rosso nei secondi prima del ricovero (la scritta la mette SalentoBootstrap)
             if (me != null && me.IsDead)
             {
                 EnsurePixel();
                 GUI.color = new Color(0.18f, 0.02f, 0.02f, 0.42f);
                 GUI.DrawTexture(new Rect(0, 0, W, H), s_px);
                 GUI.color = Color.white;
-                Shadow(new Rect(0, H * 0.36f, W, 68), "<color=#ff5555><b>FUORI GIOCO</b></color>", m_title);
-                Shadow(new Rect(0, H * 0.36f + 68, W, 38), "Ti stanno portando al pronto soccorso...", m_sub);
             }
 
             // Arma, ora, vita e soldi: il blocco in alto a destra alla GTA
             DrawStato(mm, me, W, u);
 
-            // Timer
-            if (mm.TimeLeft >= 0)
+            bool vetrina = FollowCamera.ShowroomTarget != null;       // in officina niente tachimetro
+            bool strumenti = me != null && me.IsInCraft && !vetrina;
+
+            // Nome del mezzo appena si sale: sopra gli strumenti, dove non arrivano né i comandi né i sottotitoli
+            float sopra = H - (!strumenti ? 50f : me.IsInPlane ? 225f : 335f) * u;
+            if (Time.time < m_vehicleUntil && m_vehicleName != null && strumenti)
             {
-                int t = Mathf.CeilToInt(mm.TimeLeft);
-                string col = t <= 15 ? "#ff6666" : "#ffd24d";
-                Shadow(new Rect(W - 260, WantedSystem.HudSotto, 240, 30), $"<color={col}><b>{t / 60}:{t % 60:00}</b></color>", m_timerStyle);
+                float a = Mathf.Clamp01((m_vehicleUntil - Time.time) / 0.5f), x = W - 48f * u;
+                if (!string.IsNullOrEmpty(m_vehicleExtra)) { Hud.Riga(m_vehicleExtra, x, sopra, 24f * u, Con(Hud.Panna, a), 1f); sopra -= 34f * u; }
+                Hud.Riga(m_vehicleName, x, sopra, 40f * u, Con(Hud.Rosso, a), 1f, Hud.Mano.Penna);
+                sopra -= 62f * u;
             }
 
-            // Nome del paese
-            if (Time.time < m_areaUntil && m_areaName != null)
+            // Nome del paese, in basso a destra (sopra tutto questo, se si è al volante)
+            if (Time.time < m_areaUntil && m_areaName != null && !vetrina)
             {
-                Shadow(new Rect(W - 620, H - 190, 580, 60), m_areaName, m_area);
+                float a = Mathf.Clamp01((m_areaUntil - Time.time) / 0.5f), y = sopra;
                 if (m_areaDialect != null)
-                    Shadow(new Rect(W - 620, H - 128, 580, 30), m_areaDialect, m_areaSmall);
+                {
+                    Hud.Riga(m_areaDialect, W - 58f * u, y + 6f * u, 42f * u, Con(Hud.Rosso, a), 1f, Hud.Mano.Penna);
+                    y -= 45f * u;
+                }
+                Hud.Scritta(m_areaName, W - 48f * u, y, 74f * u, Con(Hud.Tufo, a), 1f);
             }
 
             // Logo del paese alla prima visita: in alto al centro, sopra il personaggio; entra in dissolvenza, poi svanisce
@@ -326,42 +318,25 @@ namespace Salento.Missions
             }
             else if (m_logo != null && lt >= LogoDuration) m_logo = null;
 
-            // Nome del veicolo
-            if (Time.time < m_vehicleUntil && m_vehicleName != null)
-                Shadow(new Rect(W - 620, H - 250, 580, 50), m_vehicleName, m_areaSmall);
-
-            // Tachimetro / stato veicolo / prompt [F] (allineato alla logica di salita reale e mai sovrapposto ai sottotitoli!)
+            // Strumenti del mezzo, o invito a salire (allineato alla logica di salita reale e mai sovrapposto ai sottotitoli!)
             bool dialogueActive = m_line != null && Time.time < m_lineUntil;
-            if (FollowCamera.ShowroomTarget != null) { }   // in officina niente tachimetro
+            if (vetrina) { }
             else if (me != null && me.CurrentVehicle != null)
             {
                 var car = me.CurrentVehicle;
                 int kmh = Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f);
-                int hpPct = Mathf.RoundToInt(car.Health / Mathf.Max(1f, car.MaxHealth) * 100f);
-                string hpCol = hpPct >= 65 ? "#7CFC00" : hpPct >= 35 ? "#ffd24d" : "#ff6666";
-                string tags = "";
-                if (car.TurboLevel > 0) tags += $" <color=#ffd24d>[T{car.TurboLevel}]</color>";
-                if (car.HandlingLevel > 0) tags += " <color=#7fd4ff>[Assetto]</color>";
-                if (car.ArmorLevel > 0) tags += " <color=#b8ff9e>[Rinf.]</color>";
-                // velocità piccola e barretta dello stato del mezzo
-                float x1 = W - 16f * u, bw = 110f * u;
-                m_speedStyle.fontSize = Mathf.RoundToInt(15f * u);
-                Shadow(new Rect(x1 - 300f, H - 78f * u, 300f, 36f * u), $"<b><size={Mathf.RoundToInt(26f * u)}>{kmh}</size></b> km/h", m_speedStyle);
-                ColorUtility.TryParseHtmlString(hpPct >= 65 ? "#e6e6e6" : hpCol, out var colStato);
-                Barretta(new Rect(x1 - bw, H - 38f * u, bw, 4f * u), hpPct / 100f, colStato);
-                if (tags != "") Shadow(new Rect(x1 - bw - 330f, H - 38f * u - 16f, 320f, 26f), tags, m_speedStyle);
+                float salute = car.Health / Mathf.Max(1f, car.MaxHealth);
+                Hud.Quadrante("quadrante", kmh / 240f, kmh, "km/h", salute >= 0.65f ? 0 : salute >= 0.35f ? 1 : 2);
             }
             else if (me != null && me.CurrentBoat != null)
             {
-                var boat = me.CurrentBoat;
-                int kn = Mathf.RoundToInt(Mathf.Abs(boat.Speed) * 1.94384f);
-                Shadow(new Rect(W - 360, H - 78, 340, 52),
-                    $"<b><size=28>{kn}</size> nodi</b>  ·  <color=#7fd4ff>{boat.DisplayName}</color>", m_speedStyle);
+                float nodi = Mathf.Abs(me.CurrentBoat.Speed) * 1.94384f;
+                Hud.Quadrante("quadrante_nodi", nodi / 60f, Mathf.RoundToInt(nodi), "nodi", 0);
             }
             else if (me != null && me.CurrentPlane != null) DisegnaVolo(me.CurrentPlane, W, H, u);
             else if (me != null && !me.IsDead && !PlayerController.UiOpen)
             {
-                float promptY = dialogueActive ? H - 212 : H - 156;
+                float promptY = H - (dialogueActive ? 255f : 165f) * u;
                 Car nearCar = null;
                 float bestCarD = 5.0f;
                 if (!me.IsSwimming)
@@ -385,56 +360,36 @@ namespace Salento.Missions
                 }
 
                 var nearPlane = PlayerController.NearestPlane(me.transform.position, PlayerController.PortataAereo, out float bestPlaneD);
-                if (nearPlane != null && !me.IsSwimming && (nearCar == null || bestPlaneD <= bestCarD))
-                    Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
-                        $"<color=#c8d890><b>[{Comandi.Nome(KeyCode.F)}]</b></color> Sali sul {nearPlane.DisplayName}", m_objective);
-                else if (nearCar != null && (nearBoat == null || bestCarD <= bestBoatD))
-                {
-                    string cname = VehicleCatalog.GetName(nearCar.Model) ?? "veicolo";
-                    Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
-                        $"<color=#ffd24d><b>[{Comandi.Nome(KeyCode.F)}]</b></color> Sali su {cname}", m_objective);
-                }
-                else if (nearBoat != null)
-                {
-                    Shadow(new Rect(W / 2f - 190, promptY, 380, 28),
-                        $"<color=#7fd4ff><b>[{Comandi.Nome(KeyCode.F)}]</b></color> Sali su {nearBoat.DisplayName}", m_objective);
-                }
+                string sali = null;
+                if (nearPlane != null && !me.IsSwimming && (nearCar == null || bestPlaneD <= bestCarD)) sali = "Sali sul " + nearPlane.DisplayName;
+                else if (nearCar != null && (nearBoat == null || bestCarD <= bestBoatD)) sali = "Sali su " + (VehicleCatalog.GetName(nearCar.Model) ?? "veicolo");
+                else if (nearBoat != null) sali = "Sali su " + nearBoat.DisplayName;
+                if (sali != null) Hud.Invito(KeyCode.F, sali, W * 0.5f, promptY, 33f * u);
             }
 
             // Obiettivo missione (in alto al centro)
-            if (!string.IsNullOrEmpty(mm.CurrentObjective))
+            if (!string.IsNullOrEmpty(mm.CurrentObjective) || mm.TimeLeft >= 0f)
             {
-                string txt = Comandi.Testo(mm.CurrentObjective);   // "premi {E}" col nome del tasto o del pulsante
-                if (mm.CurrentTarget.HasValue && me != null && Camera.main != null)
-                {
-                    Vector3 to = mm.CurrentTarget.Value - me.transform.position;
-                    float d = new Vector2(to.x, to.z).magnitude;
-                    Vector3 camF = Camera.main.transform.forward; camF.y = 0;
-                    float ang = Vector3.SignedAngle(camF, new Vector3(to.x, 0, to.z), Vector3.up);
-                    string arrow = Mathf.Abs(ang) < 30 ? "↑" : Mathf.Abs(ang) > 150 ? "↓" : ang > 0 ? "→" : "←";
-                    txt += $"   <color=#9fd8ff>{arrow} {(d > 1000 ? (d / 1000f).ToString("0.0") + " km" : Mathf.RoundToInt(d) + " m")}</color>";
-                }
-                Shadow(new Rect(W * 0.16f, 14, W * 0.68f, 60), txt, m_objective);
+                float? distanza = null;
+                float verso = 0f;
+                if (mm.CurrentTarget.HasValue && me != null) (distanza, verso) = Rotta(me.transform.position, mm.CurrentTarget.Value);
+                Hud.Obiettivo(Comandi.Testo(mm.CurrentObjective), distanza, verso, mm.TimeLeft);   // "premi {E}" col nome del tasto o del pulsante
             }
 
             // Prompt di inizio missione
             if (mm.NearbyAvailableMission != null)
             {
                 var m = mm.NearbyAvailableMission;
-                Shadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 60),
-                    $"<b>{m.giver}</b> — «{m.title}»\nPremi <b>{Comandi.Nome(mm.startMissionKey)}</b> per iniziare", m_objective);
+                Hud.InvitoLuogo(m.title, Hud.Rosso, m.giver, mm.startMissionKey, "Comincia la missione");
             }
 
             // Sottotitoli
-            if (dialogueActive) DrawSubtitle(W, H);
+            if (dialogueActive) DrawSubtitle(W, H, 0f);
 
             // Messaggio grande
             if (Time.time < m_bigUntil && !string.IsNullOrEmpty(m_bigTitle))
-            {
-                Shadow(new Rect(0, H * 0.28f, W, 70), m_bigTitle, m_title);
-                if (!string.IsNullOrEmpty(m_bigSub))
-                    Shadow(new Rect(0, H * 0.28f + 70, W, 40), m_bigSub, m_sub);
-            }
+                Hud.Titolo(m_bigTitle, m_bigSopra, m_bigSub, Hud.Tufo, H * 0.43f,
+                    Mathf.Clamp01((Time.time - m_bigDa) / 0.25f) * Mathf.Clamp01((m_bigUntil - Time.time) / 0.5f));
 
             // Mirino e suggerimento blocco mouse (nascosto durante i sottotitoli così non si sovrappone!)
             // mirino anche in auto quando si mira dal finestrino (pistola o mitraglietta, tasto destro)
@@ -448,121 +403,204 @@ namespace Salento.Missions
                     DrawCrosshair(W * 0.5f, H * 0.5f, aiming);
 
                 if (!dialogueActive && Cursor.lockState != CursorLockMode.Locked)
-                {
-                    Shadow(new Rect(W * 0.2f, H - 56, W * 0.6f, 24),
-                        "<color=#ffd24d>Clicca nello schermo per bloccare il mouse · [Click dx] Mira · [Click sx] Spara / Colpisci</color>", m_tipStyle);
-                }
+                    Hud.Riga("Clicca nello schermo per bloccare il mouse", W * 0.5f, H - 24f * u, 22f * u, Hud.Tufo, 0.5f);
             }
 
             if (m_journal) DrawJournal(mm, W, H);
-            else if (!PlayerController.UiOpen)
+            else if (!PlayerController.UiOpen && !dialogueActive && !vetrina) DisegnaComandi(me, W, H, u);
+        }
+
+        static Color Con(Color c, float alfa) { c.a *= alfa; return c; }
+
+        /// <summary>Quanto è lontano un punto e da che parte sta rispetto alla visuale, in gradi.</summary>
+        public static (float metri, float gradi) Rotta(Vector3 da, Vector3 a)
+        {
+            var v = new Vector3(a.x - da.x, 0f, a.z - da.z);
+            var cam = Camera.main;
+            if (cam == null) return (v.magnitude, 0f);
+            Vector3 davanti = cam.transform.forward;
+            davanti.y = 0f;
+            return (v.magnitude, Vector3.SignedAngle(davanti, v, Vector3.up));
+        }
+
+        // ------------------------------------------------------------------ comandi in fondo allo schermo
+        // Si vedono qualche secondo quando cambia che cosa si sta facendo (a piedi, in auto, in barca...): gli altri sono nel diario.
+        readonly List<(string tasto, string testo, float x, int riga)> m_comandi = new List<(string, string, float, int)>();
+        int m_comandiPer = -1, m_righeComandi;
+        float m_comandiFino;
+
+        void DisegnaComandi(Ped me, float W, float H, float u)
+        {
+            if (!Hud.Adesso || me == null || me.IsDead) return;
+            int per = me.IsInPlane ? 0 : me.IsInBoat ? 1 : me.IsSwimming ? 2 : me.IsInVehicle ? 3 : 4;
+            if (Comandi.UsaPad) per += 8;
+            if (me.IsInPlane && !me.CurrentPlane.ATerra) per += 16;
+            if (per != m_comandiPer)
             {
-                string T(KeyCode k) => "[" + Comandi.Nome(k) + "]";
-                string fine = $"{T(journalKey)} Diario · {T(KeyCode.Tab)} Mappa";
-                string corri = T(KeyCode.LeftShift);
-                string bar = me != null && me.IsInPlane
-                    ? (Comandi.UsaPad ? $"{T(KeyCode.Mouse0)} Gas · {T(KeyCode.Mouse1)} Freno · {T(KeyCode.W)} Vira, tira a te per salire"
-                                      : "[W] Gas · [S] Freno · [A][D] Vira · [↓] Sali · [↑] Scendi · [←][→] Rollio")
-                      + $" · {T(KeyCode.Space)} Cannone · {T(KeyCode.V)} Camera · {T(KeyCode.F)} {(me.CurrentPlane.ATerra ? "Scendi" : "Paracadute")} · {T(KeyCode.R)} Radio · {fine}"
-                    : me != null && me.IsInBoat
-                    ? $"{T(KeyCode.W)} Naviga · {T(KeyCode.F)} Sbarca · {T(KeyCode.R)} Radio · {fine}"
-                    : me != null && me.IsSwimming
-                    ? $"{T(KeyCode.W)} Nuota · {corri} Veloce · {T(KeyCode.F)} Sali in barca · {fine}"
-                    : me != null && me.IsInVehicle
-                    ? (Comandi.UsaPad ? $"{T(KeyCode.Mouse0)} Gas · {T(KeyCode.Mouse1)} Freno" : $"{T(KeyCode.W)} Guida")
-                      + $" · {T(KeyCode.Space)} Derapa · {T(KeyCode.V)} Camera · {T(KeyCode.C)} Retro · {T(KeyCode.H)} Clacson · {T(KeyCode.F)} Scendi · {T(KeyCode.R)} Radio · {fine}"
-                    : $"{T(KeyCode.W)} Muovi · {corri} Corri · {T(KeyCode.Mouse0)} Spara/Pugno · {T(KeyCode.Mouse1)} Mira · {T(KeyCode.C)} Accovaccia · {T(KeyCode.Q)} Arma · {T(KeyCode.F)} Auto/Barca · {T(KeyCode.Y)} Missione"
-                      + (Comandi.UsaPad ? "/Attività" : $" · {T(KeyCode.E)} Attività") + $" · {fine}";
-                GUI.Label(new Rect(10, H - 26, W - 20, 24), bar, m_barStyle);
+                m_comandiPer = per;
+                m_comandiFino = Time.time + (me.IsInPlane ? 12f : 8f);
+                PreparaComandi(me, W, u);
+            }
+            if (Time.time >= m_comandiFino) return;
+            if (Time.time < m_areaUntil) m_comandiFino = Mathf.Max(m_comandiFino, m_areaUntil + 5f);   // prima il nome del paese, che sta lì accanto
+            else
+            {
+                float a = Mathf.Clamp01((m_comandiFino - Time.time) / 0.6f);
+                foreach (var (tasto, testo, x, riga) in m_comandi)
+                {
+                    float y = H - (30f + 42f * (m_righeComandi - 1 - riga)) * u;
+                    float w = Hud.Tasto(tasto, W * 0.5f + x, y, 26f * u, a);
+                    Hud.Riga(testo, W * 0.5f + x + w + 8f * u, y + 8f * u, 22f * u, Con(Color.white, a));
+                }
             }
         }
 
-        // ------------------------------------------------------------------ HUD alla GTA: icona dell'arma, ora, vita, soldi
-        // Icone: disegni CC0 preparati da Tools/icone_hud.py. Carattere: Passion One (OFL). Crediti in Resources/Salento/Hud/LEGGIMI.md
-        GUIStyle m_gta;
+        void PreparaComandi(Ped me, float W, float u)
+        {
+            m_comandi.Clear();
+            void Voce(string tasto, string testo) => m_comandi.Add((tasto, testo, 0f, 0));
+            void Tasto(KeyCode k, string testo) => Voce(Comandi.Nome(k), testo);
+            bool pad = Comandi.UsaPad;
+            if (me.IsInPlane)
+            {
+                Tasto(pad ? KeyCode.Mouse0 : KeyCode.W, "Gas");
+                Tasto(pad ? KeyCode.Mouse1 : KeyCode.S, "Freno");
+                if (pad) Tasto(KeyCode.W, "Vira, tira a te per salire");
+                else { Voce("A D", "Vira"); Voce("Freccia giù", "Sali"); Voce("Freccia su", "Scendi"); Voce("Frecce ai lati", "Rollio"); }
+                Tasto(KeyCode.Space, "Cannone");
+                Tasto(KeyCode.V, "Camera");
+                Tasto(KeyCode.F, me.CurrentPlane.ATerra ? "Scendi" : "Paracadute");
+                Tasto(KeyCode.R, "Radio");
+            }
+            else if (me.IsInBoat) { Tasto(KeyCode.W, "Naviga"); Tasto(KeyCode.F, "Sbarca"); Tasto(KeyCode.R, "Radio"); }
+            else if (me.IsSwimming) { Tasto(KeyCode.W, "Nuota"); Tasto(KeyCode.LeftShift, "Veloce"); Tasto(KeyCode.F, "Sali in barca"); }
+            else if (me.IsInVehicle)
+            {
+                if (pad) { Tasto(KeyCode.Mouse0, "Gas"); Tasto(KeyCode.Mouse1, "Freno"); }
+                else Tasto(KeyCode.W, "Guida");
+                Tasto(KeyCode.Space, "Derapa");
+                Tasto(KeyCode.V, "Camera");
+                Tasto(KeyCode.C, "Retro");
+                Tasto(KeyCode.H, "Clacson");
+                Tasto(KeyCode.F, "Scendi");
+                Tasto(KeyCode.R, "Radio");
+            }
+            else
+            {
+                Tasto(KeyCode.W, "Muovi");
+                Tasto(KeyCode.LeftShift, "Corri");
+                Tasto(KeyCode.Mouse0, "Colpisci");
+                Tasto(KeyCode.Mouse1, "Mira");
+                Tasto(KeyCode.C, "Accovaccia");
+                Tasto(KeyCode.Q, "Arma");
+                Tasto(KeyCode.F, "Auto e barche");
+                Tasto(KeyCode.Y, pad ? "Missioni e attività" : "Missioni");
+                if (!pad) Tasto(KeyCode.E, "Attività");
+            }
+            Tasto(journalKey, "Diario");
+            Tasto(KeyCode.Tab, "Mappa");
+
+            // in righe centrate e lunghe più o meno uguali, fra il radar e il quadrante
+            float stacco = 26f * u, tutto = 0f, x = 0f;
+            float Largo(int i) => Hud.LargaTasto(m_comandi[i].tasto, 26f * u) + 8f * u + Hud.LargaRiga(m_comandi[i].testo, 22f * u) + stacco;
+            for (int i = 0; i < m_comandi.Count; i++) tutto += Largo(i);
+            int righe = Mathf.CeilToInt(tutto / Mathf.Min(W - 800f * u, 1150f * u)), prima = 0, riga = 0;
+            void Chiudi(int fino)
+            {
+                for (int i = prima; i < fino; i++) { var c = m_comandi[i]; c.x -= (x - stacco) * 0.5f; c.riga = riga; m_comandi[i] = c; }
+                prima = fino; riga++; x = 0f;
+            }
+            for (int i = 0; i < m_comandi.Count; i++)
+            {
+                var c = m_comandi[i];
+                float w = Largo(i);
+                if (riga < righe - 1 && x + w * 0.5f > tutto / righe) Chiudi(i);
+                c.x = x; m_comandi[i] = c;
+                x += w;
+            }
+            Chiudi(m_comandi.Count);
+            m_righeComandi = riga;
+        }
+
+        // ------------------------------------------------------------------ in alto a destra: arma, ora, vita, soldi (le stelle le mette WantedSystem)
         readonly Dictionary<int, Texture2D> m_icone = new Dictionary<int, Texture2D>();
         int m_armaVista = -1;
         float m_armaFino = -10f;
-
-        /// <summary>Barretta sottile: fondo scuro trasparente e riempimento.</summary>
-        public static void Barretta(Rect r, float quanto, Color colore)
-        {
-            EnsurePixel();
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.DrawTexture(r, s_px);
-            GUI.color = colore;
-            GUI.DrawTexture(new Rect(r.x, r.y, r.width * Mathf.Clamp01(quanto), r.height), s_px);
-            GUI.color = Color.white;
-        }
-
-        /// <summary>Testo col contorno nero sottile tutto attorno.</summary>
-        void Contorno(Rect r, string testo, float corpo, Color colore, TextAnchor dove = TextAnchor.MiddleRight)
-        {
-            if (m_gta == null)
-                m_gta = new GUIStyle(GUI.skin.label) { richText = false, wordWrap = false, clipping = TextClipping.Overflow,
-                    font = Resources.Load<Font>("Salento/Hud/PassionOne-Bold") };
-            m_gta.fontSize = Mathf.RoundToInt(corpo);
-            m_gta.alignment = dove;
-            float o = Mathf.Max(1f, corpo / 18f);
-            m_gta.normal.textColor = Color.black;
-            for (int dx = -1; dx <= 1; dx++)
-                for (int dy = -1; dy <= 1; dy++)
-                    if (dx != 0 || dy != 0) GUI.Label(new Rect(r.x + dx * o, r.y + dy * o, r.width, r.height), testo, m_gta);
-            m_gta.normal.textColor = colore;
-            GUI.Label(r, testo, m_gta);
-        }
+        float m_scia = 1f, m_sciaDa;                 // la vita appena persa, che cala piano
+        int m_soldi, m_soldiPrima, m_soldiScritti = int.MinValue, m_guadagno;
+        float m_soldiDa = -10f;                      // quando sono cambiati: il numero ci arriva girando
+        bool m_soldiVisti;
+        string m_soldiTesto, m_guadagnoTesto;
 
         void DrawStato(MissionManager mm, Ped me, float W, float u)
         {
-            EnsurePixel();
-            float x1 = W - 22f * u, colW = 150f * u, x0 = x1 - colW, lato = 84f * u;
+            if (!Hud.Adesso) return;
+            float x1 = W - 40f * u, larga = 268f * u, x0 = x1 - larga, y = 34f * u, piede = y + 138f * u;
             if (me != null)
             {
                 if (me.Weapon != m_armaVista) { if (m_armaVista >= 0) m_armaFino = Time.time + 2.5f; m_armaVista = me.Weapon; }
                 if (!m_icone.TryGetValue(me.Weapon, out var icona))
                     m_icone[me.Weapon] = icona = Resources.Load<Texture2D>("Salento/Hud/arma_" + me.Weapon);
-                var ri = new Rect(x0 - lato - 10f * u, 10f * u, lato, lato);
-                if (icona != null) GUI.DrawTexture(ri, icona, ScaleMode.ScaleToFit, true);   // le armi lunghe sono già di sbieco nell'immagine
+                var ri = new Rect(x0 - 184f * u, y - 14f * u, 168f * u, 168f * u);
+                if (icona != null) GUI.DrawTexture(ri, icona, ScaleMode.ScaleToFit, true);
                 if (Time.time < m_armaFino)
-                    Contorno(new Rect(ri.x - 60f * u, ri.yMax - 4f * u, lato + 120f * u, 20f * u), Weapons.Get(me.Weapon).name, 17f * u,
-                        Color.white, TextAnchor.MiddleCenter);
+                    Hud.Riga(Weapons.Get(me.Weapon).name, ri.center.x, ri.yMax + 20f * u, 24f * u, Con(Hud.Panna, Mathf.Clamp01((m_armaFino - Time.time) / 0.4f)), 0.5f);
             }
 
-            float y = 8f * u;
             var cielo = SalentoAtmosphere.Instance;
-            if (cielo != null) Contorno(new Rect(x0, y, colW, 30f * u), cielo.TimeFormatted, 30f * u, new Color(0.88f, 0.88f, 0.88f));
-            y += 34f * u;
+            if (cielo != null) Hud.Scritta(cielo.TimeFormatted, x1, y + 38f * u, 38f * u, Hud.Panna, 1f);
             if (me != null)
             {
-                float vita = me.Health / Mathf.Max(1f, me.MaxHealth);
+                float vita = Mathf.Clamp01(me.Health / Mathf.Max(1f, me.MaxHealth));
+                if (vita >= m_scia) { m_scia = vita; m_sciaDa = Time.time + 0.5f; }
+                else if (Time.time > m_sciaDa) m_scia = Mathf.MoveTowards(m_scia, vita, Time.deltaTime * 0.6f);
                 // sotto un quarto la barra lampeggia
                 bool spenta = vita < 0.25f && !me.IsDead && Mathf.FloorToInt(Time.unscaledTime * 4f) % 2 == 0;
-                var rb = new Rect(x0, y, colW, 13f * u);
-                GUI.color = Color.black;
-                GUI.DrawTexture(rb, s_px);
-                var dentro = new Rect(rb.x + 2f * u, rb.y + 2f * u, rb.width - 4f * u, rb.height - 4f * u);
-                GUI.color = new Color(0.33f, 0.05f, 0.05f);
-                GUI.DrawTexture(dentro, s_px);
-                GUI.color = new Color(0.78f, 0.1f, 0.1f);
-                if (!spenta) GUI.DrawTexture(new Rect(dentro.x, dentro.y, dentro.width * Mathf.Clamp01(vita), dentro.height), s_px);
-                GUI.color = Color.white;
+                Hud.Barra(new Rect(x0, y + 54f * u, larga, 24f * u), spenta ? 0f : vita, m_scia, new Color32(204, 46, 34, 255), u);
             }
-            y += 16f * u;
+
             int soldi = mm.Save.money;
-            Contorno(new Rect(x0 - 100f * u, y, colW + 100f * u, 36f * u), (soldi < 0 ? "-€" : "€") + Mathf.Abs(soldi).ToString("00000000"), 34f * u,
-                soldi < 0 ? new Color(0.72f, 0.16f, 0.13f) : new Color(0.23f, 0.5f, 0.22f));
-            WantedSystem.HudTop = y + 40f * u;
+            if (!m_soldiVisti) { m_soldiVisti = true; m_soldi = m_soldiPrima = soldi; }
+            if (soldi != m_soldi)
+            {
+                // due incassi di fila si sommano
+                m_guadagno = soldi - m_soldi + (Time.time - m_soldiDa < 3f ? m_guadagno : 0);
+                m_guadagnoTesto = m_guadagno == 0 ? null : (m_guadagno > 0 ? "+" : "") + Hud.Euro(m_guadagno);
+                m_soldiPrima = m_soldi; m_soldi = soldi; m_soldiDa = Time.time;
+            }
+            float da = Time.time - m_soldiDa;
+            int scritti = Mathf.RoundToInt(Mathf.Lerp(m_soldiPrima, m_soldi, 1f - Mathf.Pow(1f - Mathf.Clamp01(da / 0.7f), 3f)));
+            if (scritti != m_soldiScritti) { m_soldiScritti = scritti; m_soldiTesto = Hud.Euro(scritti); }
+            Hud.Scritta(m_soldiTesto, x1, piede, 46f * u, scritti < 0 ? Hud.Rosso : Hud.Tufo, 1f);
+            bool stelle = WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0;
+            if (da < 3f) Hud.Scritta(m_guadagnoTesto, x1, piede + (stelle ? 98f : 44f) * u, 30f * u, Con(m_guadagno > 0 ? Hud.Verde : Hud.Rosso, Mathf.Clamp01((3f - da) / 0.5f)), 1f);
+            WantedSystem.HudTop = piede;
         }
 
-        void DrawSubtitle(float W, float H)
+        DialogueLine m_rigaDi;
+        float m_rigaU;
+        string m_rigaTesto;
+
+        /// <summary>Sottotitoli: chi parla e la battuta, sotto la traduzione. giu: di quanto scendono (nelle scene stanno nella banda nera).</summary>
+        void DrawSubtitle(float W, float H, float giu)
         {
-            string who = string.IsNullOrEmpty(m_line.speaker) ? ""
-                : m_line.AlTelefono   // voce che arriva dal telefono o dalla radio: nome azzurro col simbolo, senza la parentesi
-                ? $"<color=#8fd3ff><b>{(m_line.speaker.Contains("(alla radio)") ? "♫" : "☎")} {m_line.speaker.Replace(" (al telefono)", "").Replace(" (alla radio)", "")}:</b></color> "
-                : $"<color=#ffd24d><b>{m_line.speaker}:</b></color> ";
-            Shadow(new Rect(W * 0.1f, H - 172, W * 0.8f, 88), who + m_line.text, m_subtitle);
-            if (!string.IsNullOrEmpty(m_line.it))
-                Shadow(new Rect(W * 0.1f, H - 82, W * 0.8f, 48), "(" + m_line.it + ")", m_subtitleIt);
+            if (!Hud.Adesso) return;
+            float u = Hud.U;
+            if (m_rigaDi != m_line || m_rigaU != u)
+            {
+                m_rigaDi = m_line; m_rigaU = u;
+                string chi = m_line.speaker, dove = "";
+                if (m_line.AlTelefono)     // voce che arriva dal telefono o dalla radio: nome azzurro
+                {
+                    dove = chi.Contains("(alla radio)") ? " alla radio" : " al telefono";
+                    chi = chi.Replace(" (al telefono)", "").Replace(" (alla radio)", "");
+                }
+                m_rigaTesto = string.IsNullOrEmpty(chi) ? m_line.text
+                    : $"<size={Mathf.RoundToInt(30f * u)}><color={(dove != "" ? "#96cdff" : "#ffdb92")}>{chi}{dove}</color></size>  {m_line.text}";
+            }
+            float y = H - 60f * u + giu, larga = giu > 0f ? W * 0.66f : Mathf.Max(W * 0.5f, W - 780f * u);      // in gioco stanno fra il radar e il quadrante
+            if (!string.IsNullOrEmpty(m_line.it)) y -= Hud.Paragrafo(m_line.it, W * 0.5f, y, larga, 28f * u, Hud.Panna, false, Hud.Mano.Corsivo) + 2f * u;
+            Hud.Paragrafo(m_rigaTesto, W * 0.5f, y, larga, 36f * u, Color.white);
         }
 
         // ------------------------------------------------------------------ logo all'avvio
@@ -663,21 +701,24 @@ namespace Salento.Missions
         /// <summary>Velocità, quota e avvisi mentre si pilota un aereo.</summary>
         void DisegnaVolo(Aereo jet, float W, float H, float u)
         {
-            float x1 = W - 16f * u;
-            m_speedStyle.fontSize = Mathf.RoundToInt(15f * u);
-            int grande = Mathf.RoundToInt(26f * u);
-            Shadow(new Rect(x1 - 400f, H - 108f * u, 400f, 36f * u), $"quota <b><size={grande}>{Mathf.RoundToInt(jet.Altezza)}</size></b> m", m_speedStyle);
-            Shadow(new Rect(x1 - 400f, H - 78f * u, 400f, 36f * u), $"<b><size={grande}>{Mathf.RoundToInt(Mathf.Abs(jet.Speed) * 3.6f)}</size></b> km/h", m_speedStyle);
-            float bw = 110f * u;
-            ColorUtility.TryParseHtmlString(jet.Health >= 55f ? "#e6e6e6" : jet.Health >= 25f ? "#ffb84d" : "#ff5a4a", out var stato);
-            Barretta(new Rect(x1 - bw, H - 38f * u, bw, 4f * u), jet.Health / 100f, stato);
+            if (Hud.Adesso)
+            {
+                float x = W - 40f * u, xu = x - 62f * u;
+                Hud.Riga("quota", x - 230f * u, H - 146f * u, 24f * u, Hud.Tufo, 1f);
+                Hud.Scritta(Hud.Numero(Mathf.Max(0, Mathf.RoundToInt(jet.Altezza))), xu, H - 146f * u, 46f * u, Hud.Panna, 1f);
+                Hud.Riga("m", xu + 10f * u, H - 146f * u, 24f * u, Hud.Tufo);
+                Hud.Scritta(Hud.Numero(Mathf.RoundToInt(Mathf.Abs(jet.Speed) * 3.6f)), xu, H - 82f * u, 46f * u, Hud.Panna, 1f);
+                Hud.Riga("km/h", xu + 10f * u, H - 82f * u, 24f * u, Hud.Tufo);
+                float sano = jet.Health / 100f;
+                Hud.Barra(new Rect(x - 268f * u, H - 62f * u, 268f * u, 20f * u), sano, 0f, sano >= 0.55f ? new Color32(150, 140, 124, 255) : sano >= 0.25f ? new Color32(214, 150, 50, 255) : new Color32(204, 46, 34, 255), u);
 
-            string avviso = null;
-            if (jet.Rientra) avviso = "<color=#ffb84d>Fuori dalla zona di volo: si rientra</color>";
-            else if (jet.ATerra && jet.Speed > Aereo.VDecollo * 0.9f)
-                avviso = $"<color=#c8d890><b>[{(Comandi.UsaPad ? "Levetta sx a te" : "↓")}]</b></color> Tira su!";
-            else if (!jet.ATerra && jet.Speed < 50f && jet.Altezza > 4f) avviso = "<color=#ff5a4a><b>STALLO</b></color>: dai gas e abbassa il muso";
-            if (avviso != null) Shadow(new Rect(W / 2f - 260f, H * 0.66f, 520f, 30f), avviso, m_objective);
+                string avviso = null;
+                var colore = Hud.Tufo;
+                if (jet.Rientra) avviso = "Fuori dalla zona di volo: si rientra";
+                else if (jet.ATerra && jet.Speed > Aereo.VDecollo * 0.9f) avviso = Comandi.UsaPad ? "Tira su! Levetta sinistra verso di te" : "Tira su! Freccia giù";
+                else if (!jet.ATerra && jet.Speed < 50f && jet.Altezza > 4f) { avviso = "Stallo: dai gas e abbassa il muso"; colore = Hud.Rosso; }
+                Hud.Riga(avviso, W * 0.5f, H * 0.68f, 34f * u, colore, 0.5f);
+            }
 
             // il mirino sta dove arrivano i colpi, non al centro: la telecamera guarda il jet da sopra
             var cam = Camera.main;
@@ -688,25 +729,26 @@ namespace Salento.Missions
 
         static void DrawCrosshair(float cx, float cy, bool tight, bool nemico = false)
         {
+            if (!Hud.Adesso) return;
             EnsurePixel();
-            float gap = tight ? 4f : 8f;
-            float len = tight ? 9f : 11f;
+            float p = Mathf.Max(1f, Mathf.Round(1.4f * Hud.U));        // un "pixel" del mirino
+            float gap = (tight ? 4f : 8f) * p, len = (tight ? 9f : 11f) * p;
             bool hit = Time.time - Weapons.LastHitTime < 0.18f;
             Color col = hit ? (Weapons.LastHitKill ? new Color(1f, 0.22f, 0.22f) : new Color(1f, 0.85f, 0.2f)) : nemico ? new Color(1f, 0.5f, 0.3f) : Color.white;
 
             void Bar(float x, float y, float w, float h)
             {
                 GUI.color = new Color(0f, 0f, 0f, 0.75f);
-                GUI.DrawTexture(new Rect(x - 1, y - 1, w + 2, h + 2), s_px);
+                GUI.DrawTexture(new Rect(x - p, y - p, w + 2f * p, h + 2f * p), s_px);
                 GUI.color = col;
                 GUI.DrawTexture(new Rect(x, y, w, h), s_px);
             }
 
-            Bar(cx - gap - len, cy - 1, len, 2);
-            Bar(cx + gap,       cy - 1, len, 2);
-            Bar(cx - 1, cy - gap - len, 2, len);
-            Bar(cx - 1, cy + gap,       2, len);
-            if (tight || hit) Bar(cx - 1, cy - 1, 2, 2);
+            Bar(cx - gap - len, cy - p, len, 2f * p);
+            Bar(cx + gap,       cy - p, len, 2f * p);
+            Bar(cx - p, cy - gap - len, 2f * p, len);
+            Bar(cx - p, cy + gap,       2f * p, len);
+            if (tight || hit) Bar(cx - p, cy - p, 2f * p, 2f * p);
             GUI.color = Color.white;
         }
 

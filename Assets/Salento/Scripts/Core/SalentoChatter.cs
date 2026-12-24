@@ -46,7 +46,6 @@ namespace Salento.Core
         bool m_initialized;
         float m_nextAmbientAt;
         static float s_lastGunshotNotifyAt = -10f;
-        GUIStyle m_style, m_urgentStyle;
 
         void Awake() => EnsureInitialized();
 
@@ -224,21 +223,9 @@ namespace Salento.Core
         {
             if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
             var cam = Camera.main;
-            if (cam == null) return;
+            if (cam == null || !Hud.Adesso) return;
 
-            if (m_style == null)
-            {
-                m_style = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 14,
-                    fontStyle = FontStyle.Italic,
-                    alignment = TextAnchor.MiddleCenter,
-                    wordWrap = true
-                };
-                m_urgentStyle = new GUIStyle(m_style) { fontStyle = FontStyle.Bold };
-            }
-
-            float now = Time.time;
+            float now = Time.time, u = Hud.U;
             for (int i = 0; i < MaxBubbles; i++)
             {
                 var b = m_bubbles[i];
@@ -247,15 +234,7 @@ namespace Salento.Core
                 Vector3 sp = cam.WorldToScreenPoint(b.target.position + Vector3.up * ((b.ped != null ? b.ped.Petto : 1.05f) + 1.03f));
                 if (sp.z <= 0.5f || sp.z > 28f) continue;
 
-                float x = sp.x - 135f;
-                float y = Screen.height - sp.y - 24f;
-                var r = new Rect(x, y, 270f, 38f);
-                var st = b.urgent ? m_urgentStyle : m_style;
-
-                st.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
-                GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), b.text, st);
-                st.normal.textColor = b.urgent ? new Color(1f, 0.86f, 0.45f) : new Color(0.96f, 0.95f, 0.90f);
-                GUI.Label(r, b.text, st);
+                Hud.Paragrafo(b.text, sp.x, Screen.height - sp.y + 12f * u, 400f * u, 22f * u, b.urgent ? Hud.Tufo : Hud.Panna, false, b.urgent ? Hud.Mano.Forte : Hud.Mano.Corsivo);
             }
         }
     }

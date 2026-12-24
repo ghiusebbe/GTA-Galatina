@@ -3,7 +3,8 @@
   python3 Tools/genera_hud.py tamburello   Hud/tamburello.png: l'anello del tamburello, ricomposto dal logo del gioco
   python3 Tools/genera_hud.py scritte      Hud/scritte.png e scritte.json: le lettere di SalentoTufo.ttf col rilievo del logo
   python3 Tools/genera_hud.py armi         Hud/arma_<id>.png, dalle foto dei modelli in Tools/sorgenti/hud/armi (Tools/icone_armi.py)
-  python3 Tools/genera_hud.py tutto        i primi tre
+  python3 Tools/genera_hud.py pezzi        Hud/quadrante.png, quadrante_nodi.png, lancetta.png, spia.png, freccia.png, velo.png
+  python3 Tools/genera_hud.py tutto        i primi quattro
   python3 Tools/genera_hud.py pugno <foto.png>   colora la foto del pugno, che è di gesso, e la mette fra le altre
 
 Niente disegni inventati: anello, sonagli e nastri sono quelli del logo, srotolati attorno al centro e ripetuti; le armi
@@ -192,6 +193,96 @@ def scritte(ttf=None, dove=HUD):
     print(f"scritte.png {lato}x{alta * 2}, {len(voci)} caratteri, {len(coppie)} coppie")
 
 
+# ---------------------------------------------------------------- quadrante e pezzi piccoli
+
+NERO, PANNA, ROSSO = (14, 9, 6, 255), (250, 240, 218), (232, 66, 46, 255)
+RAGGIO, LATO = 132, 276                  # il quadrante a 1080 righe: raggio e lato dell'immagine (qui raddoppiati)
+
+
+def _scritta(im, testo, cx, y, cap, colore):
+    """Le lettere di scritte.png su un'immagine, centrate in cx, col piede in y: come fa Hud.Scritta nel gioco."""
+    with open(os.path.join(HUD, "scritte.json"), encoding="utf-8") as f: m = json.load(f)
+    foglio, let = Image.open(os.path.join(HUD, "scritte.png")).convert("RGBA"), {chr(l["c"]): l for l in m["lettere"]}
+    em = cap / m["alto"]
+    x0 = cx - sum(let[c]["a"] for c in testo) * em / 2
+    for giro, tinta in enumerate((NERO[:3], colore)):
+        x = x0
+        for c in testo:
+            l = let[c]
+            g = np.asarray(foglio.crop((l["x"], l["y"] + giro * m["alta"], l["x"] + l["w"], l["y"] + giro * m["alta"] + l["h"])), np.float32).copy()
+            g[..., :3] *= np.array(tinta) / 255
+            k = em / m["corpo"]
+            g = Image.fromarray(g.astype(np.uint8)).convert("RGBa").resize((max(1, round(l["w"] * k)), max(1, round(l["h"] * k))), Image.LANCZOS).convert("RGBA")
+            im.alpha_composite(g, (round(x + l["sx"] * em), round(y - l["sy"] * em)))
+            x += l["a"] * em
+
+
+def _liscia(larga, alta, disegna, s=8):
+    """Disegna 8 volte più grande e rimpicciolisce: bordi puliti."""
+    im = Image.new("RGBA", (larga * s, alta * s))
+    disegna(ImageDraw.Draw(im), s)
+    return im.convert("RGBa").resize((larga, alta), Image.LANCZOS).convert("RGBA")
+
+
+def quadrante(nome, massimo, passo, ogni, rosso):
+    """Strumento da cruscotto: 270 gradi da in basso a sinistra a in basso a destra. La lancetta e il numero li mette il gioco."""
+    n, r = LATO * 2, RAGGIO
+
+    def fondo(d, s):
+        c = n / 2 * s
+        def cerchio(raggio, colore): d.ellipse((c - raggio * 2 * s, c - raggio * 2 * s, c + raggio * 2 * s, c + raggio * 2 * s), fill=colore)
+        cerchio(r + 4, NERO); cerchio(r, (214, 206, 190, 255)); cerchio(r - 3.5, (150, 140, 124, 255)); cerchio(r - 7, NERO); cerchio(r - 9, (38, 27, 20, 238))
+        for v in range(0, massimo + 1, passo):
+            a = np.radians(135 + 270 * v / massimo)
+            grande, medio = v % ogni == 0, v % (ogni // 2) == 0
+            r1 = r - 15
+            r2 = r1 - (15 if grande else 8 if medio else 5)
+            d.line([(c + np.cos(a) * q * 2 * s, c + np.sin(a) * q * 2 * s) for q in (r1, r2)],
+                   fill=(236, 86, 64, 255) if v >= rosso else (250, 238, 210, 255), width=int((3.4 if grande else 2) * 2 * s))
+
+    im = _liscia(n, n, fondo, 4)
+    for v in range(0, massimo + 1, ogni):
+        a = np.radians(135 + 270 * v / massimo)
+        _scritta(im, str(v), n / 2 + np.cos(a) * (r - 45) * 2, n / 2 + (np.sin(a) * (r - 43) + 7) * 2, 28, PANNA)
+    im.save(os.path.join(HUD, nome + ".png"), optimize=True)
+
+
+def pezzi():
+    quadrante("quadrante", 240, 10, 40, 180)
+    quadrante("quadrante_nodi", 60, 5, 10, 50)
+
+    def lancetta(d, s):                                       # punta in alto, perno al centro
+        cx, cy = 28 * s, LATO * s
+        def p(l, o): return cx + o * 2 * s, cy - l * 2 * s
+        d.polygon([p(-20, -6), p(RAGGIO - 16, -2.4), p(RAGGIO - 13, 0), p(RAGGIO - 16, 2.4), p(-20, 6)], fill=NERO)
+        d.polygon([p(-17, -3.4), p(RAGGIO - 18, -.9), p(RAGGIO - 18, .9), p(-17, 3.4)], fill=ROSSO)
+        for q, c in ((13, NERO), (9, (200, 190, 172, 255))): d.ellipse((cx - q * 2 * s, cy - q * 2 * s, cx + q * 2 * s, cy + q * 2 * s), fill=c)
+    _liscia(56, LATO * 2, lancetta).save(os.path.join(HUD, "lancetta.png"), optimize=True)
+
+    def freccia(d, s):                                        # il giocatore sul radar
+        for g, c in ((0, NERO), (3.2, (255, 255, 255, 255))):
+            d.polygon([(x * 3 * s, y * 3 * s) for x, y in ((17, g * 1.6), (33 - g * 1.05, 38 - g), (17, 30 - g * .9), (1 + g * 1.05, 38 - g))], fill=c)
+    _liscia(102, 120, freccia).save(os.path.join(HUD, "freccia.png"), optimize=True)
+
+    # la spia del mezzo rotto: l'icona dell'officina della mappa, bianca (la colora il gioco) col bordo scuro
+    mappa = os.path.join(HUD, "..", "Mappa")
+    with open(os.path.join(mappa, "icone.json"), encoding="utf-8") as f: i = json.load(f)["nomi"].index("officina")
+    a = np.asarray(Image.open(os.path.join(mappa, "icone.png")).convert("RGBA").crop((i % 8 * 64, i // 8 * 64, i % 8 * 64 + 64, i // 8 * 64 + 64)).getchannel("A"), np.float32) / 255
+    a = np.pad(a, 6)
+    bordo = np.clip(4.5 - nd.distance_transform_edt(a < 0.5), 0, 1)
+    v = np.zeros(a.shape + (4,), np.float32)
+    v[..., :3] = a[..., None]
+    v[..., 3] = np.maximum(a, bordo)
+    Image.fromarray((v * 255 + .5).astype(np.uint8)).save(os.path.join(HUD, "spia.png"), optimize=True)
+
+    # il velo dietro i titoli: nero che sfuma sopra e sotto
+    y = np.linspace(-1.5, 1.5, 128)
+    v = np.zeros((128, 4, 4), np.uint8)
+    v[..., 3] = np.round(255 * np.clip(np.exp(-y ** 4) - np.exp(-1.5 ** 4), 0, 1))[:, None]
+    Image.fromarray(v).save(os.path.join(HUD, "velo.png"), optimize=True)
+    print("quadrante, quadrante_nodi, lancetta, freccia, spia, velo")
+
+
 # ---------------------------------------------------------------- armi
 
 FOTO = os.path.join(QUI, "sorgenti", "hud", "armi")
@@ -254,6 +345,7 @@ if __name__ == "__main__":
     cosa = sys.argv[1] if len(sys.argv) > 1 else ""
     if cosa in ("tamburello", "tutto"): tamburello()
     if cosa in ("scritte", "tutto"): scritte()
+    if cosa in ("pezzi", "tutto"): pezzi()
     if cosa in ("armi", "tutto"): armi()
     if cosa == "pugno": pugno(sys.argv[2])
-    if cosa not in ("tamburello", "scritte", "armi", "tutto", "pugno"): print(__doc__)
+    if cosa not in ("tamburello", "scritte", "pezzi", "armi", "tutto", "pugno"): print(__doc__)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Salento.Missions;
 using Salento.World;
 using UnityEngine;
 
@@ -84,11 +85,8 @@ namespace Salento.Core
         float m_nextSpawnAt;
         float m_nextCheckAt;
 
-        GUIStyle m_starStyle, m_labelStyle;
-        /// <summary>Dove finisce il blocco vita e soldi dell'HUD (lo scrive MissionHUD): le stelle vanno lì sotto.</summary>
-        public static float HudTop = 104f;
-        /// <summary>Prima riga libera sotto le stelle, per timer e lavori.</summary>
-        public static float HudSotto => HudTop + (Instance != null && Instance.Stars > 0 ? 80f * Mathf.Clamp(Screen.height / 720f, 1f, 1.8f) : 0f);
+        /// <summary>Il piede della riga dei soldi, in pixel (lo scrive MissionHUD): le stelle vanno lì sotto.</summary>
+        public static float HudTop = 172f;
 
         void Awake()
         {
@@ -574,56 +572,24 @@ namespace Salento.Core
 
         void OnGUI()
         {
-            if (Stars <= 0) return;
+            if (Stars <= 0 || PlayerController.CutsceneActive || !Hud.Adesso) return;
             var world = SalentoWorld.Instance;
             if (world == null || !world.IsBuilt) return;
 
-            if (m_starStyle == null)
-            {
-                m_starStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 26,
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.UpperRight,
-                    richText = true
-                };
-                m_labelStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 13,
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.UpperRight,
-                    richText = true
-                };
-            }
-
-            bool blinkOn = !IsEscaping || (Mathf.FloorToInt(Time.time * 4f) % 2 == 0);
-            string activeCol = IsEscaping ? (blinkOn ? "#66B2FF" : "#334466") : "#FFD23F";
-            string s = "";
+            // stelle: d'oro quando ti vedono, azzurre e lampeggianti mentre li stai seminando
+            float u = Hud.U, x1 = Screen.width - 40f * u;
+            var accesa = !IsEscaping ? Hud.Tufo : Mathf.FloorToInt(Time.time * 4f) % 2 == 0 ? Hud.Azzurro : new Color(0.3f, 0.4f, 0.56f);
             for (int i = 0; i < 5; i++)
-                s += i < Stars ? $"<color={activeCol}>★</color>" : "<color=#444444>☆</color>";
+                Hud.Scritta("★", x1 - (4 - i) * 50f * u, HudTop + 58f * u, 45f * u, i < Stars ? accesa : Hud.Spento, 1f);
 
-            float W = Screen.width;
-            float u = Mathf.Clamp(Screen.height / 720f, 1f, 1.8f);   // come il resto dell'HUD
-            m_starStyle.fontSize = Mathf.RoundToInt(24f * u);
-            m_labelStyle.fontSize = Mathf.RoundToInt(11f * u);
-            var r = new Rect(W - 22f * u - 240, HudTop, 240, 32f * u);
-            m_starStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
-            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), s, m_starStyle);
-            m_starStyle.normal.textColor = Color.white;
-            GUI.Label(r, s, m_starStyle);
-
-            string tag = IsEscaping ? "<color=#8CC8FF>IN FUGA DAI CARABINIERI...</color>" : "<color=#FF7777>CARABINIERI ALL'INSEGUIMENTO</color>";
-            if (ZonaMilitare.Allarme) tag = "<color=#FF7777>MILITARI ALL'ATTACCO</color>";
-            if (Stars == 1 && m_presoDa >= 0f) tag = "<color=#FF7777>TI STANNO ARRESTANDO: SCAPPA!</color>";
+            string avviso = Stars == 1 && m_presoDa >= 0f ? "Ti stanno arrestando: scappa!"
+                : ZonaMilitare.Allarme ? "Militari all'attacco"
+                : IsEscaping ? "Li stai seminando..." : "Carabinieri alle calcagna";
             // come seminarli, detto chiaro
-            tag += ZonaMilitare.Allarme ? "\n<color=#dddddd>Esci dalla base: oltre la rete\nnon ti inseguono</color>"
-                 : Camuffato ? "\n<color=#8CC8FF>Auto cambiata: ti riconoscono solo da vicino</color>"
-                             : "\n<color=#dddddd>Sparisci dalla vista, cambia auto\no rivernicia in officina</color>";
-            var rl = new Rect(W - 16f * u - 400, HudTop + 30f * u, 400, 60f * u);
-            m_labelStyle.normal.textColor = new Color(0, 0, 0, 0.8f);
-            GUI.Label(new Rect(rl.x + 1, rl.y + 1, rl.width, rl.height), tag, m_labelStyle);
-            m_labelStyle.normal.textColor = Color.white;
-            GUI.Label(rl, tag, m_labelStyle);
+            string come = ZonaMilitare.Allarme ? "Esci dalla base: oltre la rete non ti inseguono"
+                : Camuffato ? "Auto cambiata: ti riconoscono solo da vicino" : "Sparisci dalla vista, cambia auto o riverniciala";
+            Hud.Riga(avviso, x1, HudTop + 144f * u, 24f * u, IsEscaping ? Hud.Azzurro : new Color(1f, 0.59f, 0.51f), 1f);
+            Hud.Riga(come, x1, HudTop + 172f * u, 21f * u, Hud.Panna, 1f);
         }
     }
 

@@ -373,12 +373,12 @@ namespace Salento.Missions
                             SalentoAudio.PlayUi("ui_ok");
                             int count = mm.Save.collectibles.Count;
                             int total = m_collectibles.Count;
-                            mm.ShowBigMessage($"TAMBURELLO TROVATO ({count}/{total})", $"+ € 200 — {c.title}");
+                            mm.ShowBigMessage($"Tamburello trovato {count}/{total}", "+€200", c.title);
                             mm.ShowSubtitle(new DialogueLine { speaker = "Diario", text = c.note, duration = 6f });
                             if (count >= total)
                             {
                                 mm.Save.AddMoney(3000);
-                                mm.ShowBigMessage("TUTTI I TAMBURELLI TROVATI!", "+ € 3.000 — Maestro della Pizzica");
+                                mm.ShowBigMessage("Tutti i tamburelli!", "+€3.000", "Maestro della Pizzica");
                             }
                         }
                     }
@@ -861,16 +861,14 @@ namespace Salento.Missions
                         : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche entra con l'auto dalla serranda"
                         : "Ripara o noleggia un mezzo — al volante: vernice, pezzi, motore"
                 };
-                DrawShadow(new Rect(W * 0.2f, H * 0.62f, W * 0.6f, 68),
-                    $"<color=#d8a6ff><b>{NearbySpot.title}</b></color> — {sub}\nPremi <b>{Salento.Core.Comandi.Nome(interactKey)}</b> per entrare", m_center);
+                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, "Entra");
             }
 
             if (m_activeBounty >= 0 && !IsOpen && mm.ActiveMission == null)
             {
                 int alive = CountAliveBountyTargets();
                 var bc = s_bounties[m_activeBounty];
-                DrawShadow(new Rect(W * 0.2f, H * 0.08f, W * 0.6f, 44),
-                    $"<color=#ff9e66><b>TAGLIA:</b></color> {bc.title} — bersagli rimasti: <b>{alive}</b> (+ € {bc.reward})", m_center);
+                Hud.Obiettivo($"<color=#ff9e66>Taglia:</color> {bc.title} — ne restano {Hud.Numero(alive)}, ricompensa {Hud.Euro(bc.reward)}", null, 0f, -1f);
             }
 
             if (m_viaggio != null) { DrawViaggio(W, H); return; }
@@ -1592,7 +1590,7 @@ namespace Salento.Missions
             SalentoAudio.PlayUi("ui_ok");
             var mm = MissionManager.Instance;
             if (mm != null)
-                mm.ShowBigMessage("TAGLIA ACCETTATA", $"{b.title} (+ € {b.reward})");
+                mm.ShowBigMessage("Taglia accettata", "Ricompensa: " + Hud.Euro(b.reward), b.title);
         }
 
         void UpdateBounty(Ped player, MissionManager mm)
@@ -1644,7 +1642,7 @@ namespace Salento.Missions
                 mm.Save.bountiesCompleted++;
                 mm.Save.AddMoney(b.reward);
                 SalentoAudio.PlayUi("ui_ok");
-                mm.ShowBigMessage("TAGLIA COMPLETATA!", $"+ € {b.reward} — {b.title}");
+                mm.ShowBigMessage("Taglia riscossa", "+" + Hud.Euro(b.reward), b.title);
                 ClearBounty();
             }
         }
@@ -1690,7 +1688,7 @@ namespace Salento.Missions
                     if (save.carWheelIdx >= 0 && save.carWheelIdx < s_wheelPaints.Length)
                         car.PaintWheels(s_wheelPaints[save.carWheelIdx].color);
                     if (MissionManager.Instance != null)
-                        MissionManager.Instance.ShowBigMessage(name.ToUpperInvariant(), $"Pronta qui fuori! Premi {Salento.Core.Comandi.Nome(KeyCode.F)} per salire");
+                        MissionManager.Instance.ShowBigMessage(name, $"Pronta qui fuori! Premi {Salento.Core.Comandi.Nome(KeyCode.F)} per salire");
                     ClosePanel();
                 }
             }
@@ -1715,14 +1713,5 @@ namespace Salento.Missions
 
         bool TabButton(string text, bool active) =>
             PadMenu.Pulsante(active ? $"<color=#ffd24d>[ {text} ]</color>" : text, m_button, GUILayout.Height(30));
-
-        static void DrawShadow(Rect r, string text, GUIStyle style)
-        {
-            var c = style.normal.textColor;
-            style.normal.textColor = new Color(0, 0, 0, 0.85f);
-            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), text, style);
-            style.normal.textColor = c;
-            GUI.Label(r, text, style);
-        }
     }
 }

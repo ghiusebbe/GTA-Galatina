@@ -46,7 +46,6 @@ namespace Salento.Missions
         readonly List<Ped> m_gente = new List<Ped>();
         Tv m_tvCalcio, m_tvApette, m_tvQuote;
         SalaBet m_bet;
-        GUIStyle m_stile;
 
         /// <summary>Dove guardare i risultati (il televisore del palinsesto) e dove ritirare (la cassa), con il giocatore
         /// nella sala; da fuori, la porta della sala da cui si è entrati. Per la freccia di SalaBet.</summary>
@@ -599,28 +598,17 @@ namespace Salento.Missions
                 GUI.color = Color.white;
             }
             if (m_stato != Stato.Dentro || m_vicino == Punto.Niente) return;
-            if (m_stile == null)
-            {
-                m_stile = new GUIStyle(GUI.skin.label) { fontSize = 19, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true, wordWrap = true };
-                m_stile.normal.textColor = Color.white;
-            }
             string cosa = m_vicino switch
             {
-                Punto.Porta => "per uscire",
-                Punto.Slot => "per giocare alla slot «La Taranta d'Oro»",
-                Punto.Cassa => "per giocare o riscuotere una schedina alla cassa",
-                Punto.Totem => "per giocare o riscuotere una schedina al totem",
-                Punto.Bancone => "per compilare una schedina dei virtualini",
-                Punto.Apette => "per puntare sulle Apette",
-                _ => "per guardare la diretta dei virtualini"
+                Punto.Porta => "Esci",
+                Punto.Slot => "Gioca alla slot «La Taranta d'Oro»",
+                Punto.Cassa => "Gioca o riscuoti una schedina alla cassa",
+                Punto.Totem => "Gioca o riscuoti una schedina al totem",
+                Punto.Bancone => "Compila una schedina dei virtualini",
+                Punto.Apette => "Punta sulle Apette",
+                _ => "Guarda la diretta dei virtualini"
             };
-            string testo = $"Premi <b>{Comandi.Nome(KeyCode.E)}</b> {cosa}";
-            float W = Screen.width, H = Screen.height;
-            var r = new Rect(W * 0.2f, H * 0.66f, W * 0.6f, 40);
-            GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            GUI.Label(new Rect(r.x + 2, r.y + 2, r.width, r.height), testo, m_stile);
-            GUI.color = Color.white;
-            GUI.Label(r, testo, m_stile);
+            Hud.Invito(KeyCode.E, cosa, Screen.width * 0.5f, Screen.height * 0.68f, 33f * Hud.U);
         }
     }
 }

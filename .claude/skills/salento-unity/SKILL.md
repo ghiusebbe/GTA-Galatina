@@ -46,6 +46,7 @@ poi cerca `error CS` nel log.
 | `Core/Cannone.cs` | Il cannone dei jet: colpi che viaggiano e scoppiano, mirino e mira aiutata. I numeri sono in `Weapons` (`Weapons.Cannone`), il danno ad area in `Car.Onda`, lo stesso delle auto che esplodono |
 | `World/SalentoNavMesh.cs` | NavMesh dinamica attorno al giocatore |
 | `Core/SalentoChatter.cs` | Frasi dei passanti, da `Resources/Salento/frasi_salento.json` (una categoria per situazione) |
+| `Missions/Hud.cs` | Gli attrezzi con cui si disegna tutta la HUD (`Scritta` = lettere di tufo, `Riga`/`Paragrafo` = testo col contorno, `Invito` = tasto e frase, `Obiettivo`, `Titolo`, `Quadrante`): le scritte nuove sullo schermo passano da qui, con le misure per `Hud.U`. L'utente l'ha approvata sulle bozze: `Docs/Salento/hud/` |
 | `Missions/` | Missioni da JSON, HUD, marcatori, salvataggi |
 | `Editor/` | Menu "Salento": scena, prefab dei monumenti dai modelli |
 
