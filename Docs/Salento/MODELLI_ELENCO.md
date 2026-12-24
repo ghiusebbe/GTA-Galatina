@@ -122,7 +122,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Moto: Piaggo Vespetta 125 (Piaggio Vespa) · Piaggo Vespetta Pizza (Piaggio Vespa) · Piaggo Ciaone 50 (Piaggio Ciao) · Ducatti 601 (Ducati 600) · Ducatti Monstro (Ducati Monster) · Gilerra Saturnu 500 (Gilera Saturno) · Moto Guzzo California (Moto Guzzi California) · Moto Guzzo Nevada (Moto Guzzi Nevada) · Aprilla Enduro 125 (Aprilia Tuareg) · Aprilla RS 501 (Aprilia RS 250) · Cagivo Mito 401 (Cagiva Mito) · Quaddo 4x4
 - ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra
 - ✅ Aereo: Maccarruni M-33
-- ❌ Da rifare, oggi hanno il modello semplice: Mercedez Classe Z Limousine (Mercedes Classe S) · Autobus e Pullman delle Ferrovie del Sud Estremo
+- 🔨 In rifacimento, oggi hanno il modello semplice: Mercedez Classe Z Limousine (Mercedes Classe S) · Autobus e Pullman delle Ferrovie del Sud Estremo
 
 ## In breve (controllato sui file il 24/12/2026)
 
@@ -151,6 +151,9 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Lecce, Studio dell'avv. Carrozzo (inventato) | `lecce_studio_avvocato` | `claude/magical-brown-vntone` | 24/12/2026 |
+| Veicolo: Mercedez Classe Z Limousine | `409` | `claude/lucid-goodall-pomghx` | 24/12/2026 |
+| Veicolo: Autobus delle Ferrovie del Sud Estremo | `431` | `claude/lucid-goodall-pomghx` | 24/12/2026 |
+| Veicolo: Pullman delle Ferrovie del Sud Estremo | `437` | `claude/lucid-goodall-pomghx` | 24/12/2026 |
 
 ## Fatti
 
