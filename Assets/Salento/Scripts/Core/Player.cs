@@ -14,6 +14,8 @@ namespace Salento.Core
         public static bool CutsceneActive;
         /// <summary>È aperta la ruota delle armi o della radio: si continua a camminare e a guidare, ma niente spari, salti o visuale.</summary>
         public static bool RuotaAperta;
+        /// <summary>Il telefono è in mano: si cammina e si guida, ma non si corre, non si salta, non si spara e non si mira.</summary>
+        public static bool TelefonoAperto;
 
         public KeyCode enterKey = KeyCode.F;
         public float speedBoostUntil;
@@ -107,8 +109,9 @@ namespace Salento.Core
             var activeBoat = m_ped.CurrentBoat;
             if (activeBoat != null)
             {
-                activeBoat.throttle = Mathf.Clamp(Input.GetAxis("Vertical") + Comandi.Gas - Comandi.Freno, -1f, 1f);
-                activeBoat.steering = Input.GetAxis("Horizontal");
+                var rotta = TelefonoAperto ? Comandi.Cammina : new Vector2(Input.GetAxis("Horizontal"), Input.GetAxis("Vertical"));
+                activeBoat.throttle = Mathf.Clamp(rotta.y + Comandi.Gas - Comandi.Freno, -1f, 1f);
+                activeBoat.steering = rotta.x;
                 return;
             }
 
@@ -116,13 +119,14 @@ namespace Salento.Core
             if (vehicle != null)
             {
                 // Input diretto (Car.cs applica già sterzo progressivo adattivo alla velocità senza doppio ritardo!)
-                vehicle.accelerator = Mathf.Clamp(Input.GetAxisRaw("Vertical") + Comandi.Gas - Comandi.Freno, -1f, 1f);   // W/S o grilletti
-                vehicle.steering = Input.GetAxisRaw("Horizontal");
-                vehicle.handBrake = Comandi.Tasto(KeyCode.Space) || Comandi.PulsanteA;   // Spazio, X o A
+                var guida = Comandi.Cammina;
+                vehicle.accelerator = Mathf.Clamp(guida.y + Comandi.Gas - Comandi.Freno, -1f, 1f);   // W/S o grilletti
+                vehicle.steering = guida.x;
+                vehicle.handBrake = Comandi.Tasto(KeyCode.Space) || (Comandi.PulsanteA && !TelefonoAperto);   // Spazio, X o A
 
                 // sparo dal finestrino: tasto destro per mirare (la telecamera resta dove la giri), sinistro per sparare
                 HandleWeaponSwitch();
-                bool driveBy = Input.GetMouseButton(1) && !RuotaAperta && Weapons.CanDriveBy(m_ped.Weapon) && !vehicle.ShowsDriver;
+                bool driveBy = Input.GetMouseButton(1) && !RuotaAperta && !TelefonoAperto && Weapons.CanDriveBy(m_ped.Weapon) && !vehicle.ShowsDriver;
                 IsAiming = driveBy;
                 if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
                 if (driveBy && Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
@@ -137,19 +141,22 @@ namespace Salento.Core
             Vector3 f = cam.transform.forward; f.y = 0; f.Normalize();
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
             // Raw: a piedi si parte e ci si ferma subito, senza l'inerzia molle di GetAxis
-            m_ped.Movement = f * Input.GetAxisRaw("Vertical") + r * Input.GetAxisRaw("Horizontal");
-            if (Comandi.Giu(KeyCode.Space) && !RuotaAperta) m_ped.JumpRequested = true;
-            if (Comandi.Giu(KeyCode.C) && !RuotaAperta) m_ped.IsCrouching = !m_ped.IsCrouching;
-            m_ped.IsRunOn = Comandi.Tasto(KeyCode.LeftShift);
+            var passo = Comandi.Cammina;
+            m_ped.Movement = f * passo.y + r * passo.x;
+            bool maniLibere = !RuotaAperta && !TelefonoAperto;
+            if (Comandi.Giu(KeyCode.Space) && maniLibere) m_ped.JumpRequested = true;
+            if (Comandi.Giu(KeyCode.C) && maniLibere) m_ped.IsCrouching = !m_ped.IsCrouching;
+            m_ped.IsRunOn = Comandi.Tasto(KeyCode.LeftShift) && !TelefonoAperto;
+            m_ped.IsWalkOn = TelefonoAperto;
             if (m_ped.IsRunOn) m_ped.IsCrouching = false;
             HandleWeaponSwitch();
 
-            bool aiming = Comandi.Mira;
+            bool aiming = Comandi.Mira && !TelefonoAperto;
             IsAiming = aiming;
             m_ped.Heading = aiming ? f : Vector3.zero;
 
             if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
-            if (Comandi.Fuoco && !RuotaAperta && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
+            if (Comandi.Fuoco && maniLibere && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
             {
                 // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
                 Vector3 from = transform.position + Vector3.up * 1.38f;
@@ -234,7 +241,7 @@ namespace Salento.Core
                 if (HaArma(m_ped, Weapons.Order[i])) m_ped.Weapon = Weapons.Order[i];
                 return;
             }
-            float wheel = Input.mouseScrollDelta.y;
+            float wheel = TelefonoAperto ? 0f : Input.mouseScrollDelta.y;
             if (Mathf.Abs(wheel) > 0.1f) CambiaArma(m_ped, wheel > 0f ? 1 : -1);
         }
 
@@ -462,6 +469,7 @@ namespace Salento.Core
                 m_retroFermo = true;
                 SwallowClick = Input.GetMouseButton(0);
             }
+            else if (PlayerController.TelefonoAperto) m_retroFermo = true;      // B torna indietro sul telefono, non guarda dietro
             else if (!Comandi.Tasto(KeyCode.C)) m_retroFermo = false;
 
             if (!PlayerController.UiOpen && !PlayerController.RuotaAperta && Cursor.lockState == CursorLockMode.Locked)
@@ -483,7 +491,7 @@ namespace Salento.Core
 
             // In auto/barca la telecamera rientra pronta dietro al mezzo (senza scattare di 180° per brevi manovre!)
             // mentre si mira dal finestrino la telecamera non rientra dietro all'auto
-            bool driveByAim = car != null && !PlayerController.UiOpen && Input.GetMouseButton(1) && Weapons.CanDriveBy(ped.Weapon);
+            bool driveByAim = car != null && !PlayerController.UiOpen && !PlayerController.TelefonoAperto && Input.GetMouseButton(1) && Weapons.CanDriveBy(ped.Weapon);
             if (inCraft && !driveByAim && Time.time - m_lastMouse > 0.85f && (Mathf.Abs(craftSpeed) > 0.8f || m_reverseTimer > 1.6f))
             {
                 float behind = target.eulerAngles.y;
@@ -510,7 +518,7 @@ namespace Salento.Core
 
             // zoom di mira solo con armi da fuoco, mai da morto
             bool aiming = !inCraft && !ped.IsSwimming && !ped.IsDead && !PlayerController.UiOpen
-                && Comandi.Mira && Weapons.IsFirearm(ped.Weapon);
+                && Comandi.Mira && !PlayerController.TelefonoAperto && Weapons.IsFirearm(ped.Weapon);
             float activeYaw = lookBack ? m_yaw + 180f : m_yaw;
             Quaternion rot = Quaternion.Euler(m_pitch, activeYaw, 0);
 

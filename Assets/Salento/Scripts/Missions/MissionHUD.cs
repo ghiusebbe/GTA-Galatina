@@ -57,7 +57,7 @@ namespace Salento.Missions
             MettiPausa(false);      // tempo e suoni non restano fermi per la prossima partita
             ChiudiEsito();
             ChiudiRuota();
-            PlayerController.RuotaAperta = false;
+            PlayerController.RuotaAperta = PlayerController.TelefonoAperto = false;
             Ped.Colpito -= SegnaColpo;
             Unhook();
             if (Instance == this) Instance = null;
@@ -75,6 +75,12 @@ namespace Salento.Missions
 
         void OnDialogue(DialogueLine l)
         {
+            if (l != null) GuardaChiParla(l);
+            Battuta(l);
+        }
+
+        void Battuta(DialogueLine l)
+        {
             m_line = l;
             float d = l != null ? l.Durata : 2.5f;
             m_lineUntil = Time.time + d;
@@ -83,6 +89,7 @@ namespace Salento.Missions
         void OnDialogueEnd()
         {
             m_lineUntil = Mathf.Min(m_lineUntil, Time.time + 0.35f);
+            m_telMissione = false;
         }
 
         void TryHook()
@@ -94,6 +101,7 @@ namespace Salento.Missions
             mm.onBigMessage += OnBigMessage;
             mm.onDialogue += OnDialogue;
             mm.onDialogueEnd += OnDialogueEnd;
+            mm.onSquillo += OnSquillo;
             m_hookedManager = mm;
         }
 
@@ -103,6 +111,7 @@ namespace Salento.Missions
             m_hookedManager.onBigMessage -= OnBigMessage;
             m_hookedManager.onDialogue -= OnDialogue;
             m_hookedManager.onDialogueEnd -= OnDialogueEnd;
+            m_hookedManager.onSquillo -= OnSquillo;
             m_hookedManager = null;
         }
 
@@ -114,7 +123,7 @@ namespace Salento.Missions
             bool mapOpen = MappaAperta;
 
             // quello che era aperto prima dei tasti di adesso: il tasto che chiude un pannello non ne apre un altro e non arriva al gioco
-            bool eraPannello = m_pannello, eraPausa = m_pausa || FermoAFineMissione, eraRuota = m_ruota;
+            bool eraPannello = m_pannello, eraPausa = m_pausa || FermoAFineMissione, eraRuota = m_ruota, eraTelefono = m_tel;
             if (ped != null && ped.IsDead) m_journal = false;
             if (!actOpen && !mapOpen && !FermoAFineMissione && (ped == null || !ped.IsDead) && !PlayerController.CutsceneActive && Comandi.Giu(journalKey))
                 m_journal = !m_journal;
@@ -125,10 +134,11 @@ namespace Salento.Missions
             m_pannello = m_journal || actOpen || mapOpen;
             if (m_pausa && eraPannello && !m_pannello) GuardaDoveSiamo();       // dal diario si può aver lasciato la missione
             GuardaRuota(ped, !m_pannello && !eraPannello && !m_pausa && !eraPausa);
+            GuardaTelefono(ped, !m_pannello && !eraPannello && !m_pausa && !eraPausa);
             if (!m_pannello && !eraPannello && !m_ruota && !eraRuota)       // con la ruota aperta Esc chiude solo quella
             {
                 if (m_pausa) { if (Comandi.Pausa || Comandi.Giu(KeyCode.Escape)) MettiPausa(false); }
-                else if (Comandi.Pausa && PausaPossibile(ped)) MettiPausa(true);
+                else if (Comandi.Pausa && !(eraTelefono && Input.GetKeyDown(KeyCode.Escape)) && PausaPossibile(ped)) MettiPausa(true);     // Esc mette via il telefono
             }
 
             GuardaEsito(MissionManager.Instance, !m_pannello && !eraPannello && !m_pausa);
@@ -284,7 +294,8 @@ namespace Salento.Missions
             if (m_journal) Diario(mm);              // tiene tutto lo schermo: quello che viene dopo non trova posto, e aspetta
             DrawStato(mm, me, W, u, ui, !ui && !m_ruota);            // arma, ora, vita e soldi: il blocco in alto a destra alla GTA
             if (ruota) DisegnaRuota(me, W, H);
-            if (gioco && me != null && me.IsInCraft) DisegnaStrumenti(me, W, H, u);
+            if (gioco && me != null && m_telSu > 0f) DisegnaTelefono(W, H, u);       // in auto prende il posto del tachimetro
+            else if (gioco && me != null && me.IsInCraft) DisegnaStrumenti(me, W, H, u);
             gioco &= !ruota;
             if (gioco)
             {
@@ -435,10 +446,10 @@ namespace Salento.Missions
         static void DisegnaMirino(Ped me, float W, float H, float u)
         {
             if (me == null || me.IsDead || !Weapons.IsFirearm(me.Weapon)) return;
-            bool finestrino = me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && Input.GetMouseButton(1) && Weapons.CanDriveBy(me.Weapon);
+            bool finestrino = me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && Input.GetMouseButton(1) && !PlayerController.TelefonoAperto && Weapons.CanDriveBy(me.Weapon);
             if (!finestrino && (me.IsInCraft || me.IsSwimming)) return;
             if (Hud.Adesso && Hud.Occupa(Hud.Posto.Mirino, new Rect(W * 0.5f - 32f * u, H * 0.5f - 32f * u, 64f * u, 64f * u)))
-                DrawCrosshair(W * 0.5f, H * 0.5f, finestrino || Comandi.Mira);
+                DrawCrosshair(W * 0.5f, H * 0.5f, finestrino || (Comandi.Mira && !PlayerController.TelefonoAperto));
         }
 
         static Color Con(Color c, float alfa) { c.a *= alfa; return c; }
@@ -527,12 +538,13 @@ namespace Salento.Missions
                 Tasto(KeyCode.Y, pad ? "Missioni e attività" : "Missioni");
                 if (!pad) Tasto(KeyCode.E, "Attività");
             }
+            if (!me.IsInPlane && !me.IsSwimming) Tasto(phoneKey, "Telefono");
             if (!pad) Tasto(journalKey, "Diario");      // col pad ci si arriva dalla pausa
             Tasto(KeyCode.Tab, "Mappa");
             Tasto(KeyCode.Pause, "Pausa");
 
             // in righe centrate e lunghe più o meno uguali, fra il radar e il quadrante
-            float stacco = 26f * u, tutto = 0f, posto = Mathf.Min(W - 770f * u, 1150f * u);
+            float stacco = 26f * u, tutto = 0f, posto = Mathf.Min(W - 790f * u, 1150f * u);
             float Largo(int i) => Hud.LargaTasto(m_comandi[i].tasto, 26f * u) + 8f * u + Hud.LargaRiga(m_comandi[i].testo, 22f * u) + stacco;
             for (int i = 0; i < m_comandi.Count; i++) tutto += Largo(i);
             int righe = Mathf.CeilToInt(tutto / posto);
@@ -643,7 +655,7 @@ namespace Salento.Missions
                 m_rigaTesto = string.IsNullOrEmpty(chi) ? m_line.text
                     : $"<size={Mathf.RoundToInt(30f * u)}><color={(dove != "" ? "#96cdff" : "#ffdb92")}>{chi}{dove}</color></size>  {m_line.text}";
             }
-            float cx = W * 0.5f, larga = giu > 0f ? W * 0.66f : Mathf.Max(W * 0.5f, W - 780f * u);      // in gioco stanno fra il radar e il quadrante
+            float cx = W * 0.5f, larga = giu > 0f ? W * 0.66f : Hud.Preso(Hud.Posto.Telefono) ? W - 800f * u : Mathf.Max(W * 0.5f, W - 780f * u);      // in gioco stanno fra il radar e il quadrante, o il telefono
             float it = string.IsNullOrEmpty(m_line.it) ? 0f : Hud.AltoParagrafo(m_line.it, larga, 28f * u, Hud.Mano.Corsivo) + 2f * u, alto = it + Hud.AltoParagrafo(m_rigaTesto, larga, 36f * u);
             float vera = Mathf.Min(larga, Mathf.Max(Hud.LargaRiga(m_rigaTesto, 36f * u), Hud.LargaRiga(m_line.it, 28f * u, Hud.Mano.Corsivo)));
             var r = new Rect(cx - vera * 0.5f, H - 60f * u + giu - alto, vera, alto);

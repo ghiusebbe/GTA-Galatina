@@ -51,6 +51,7 @@ namespace Salento.Missions
         public event Action<string, string, string> onBigMessage = delegate { };   // titolo, riga sotto, nome in dialetto sopra
         public event Action<DialogueLine> onDialogue = delegate { };
         public event Action onDialogueEnd = delegate { };
+        public event Action<string> onSquillo = delegate { };       // chi telefona ("Don Mimmo (al telefono)")
 
         public void ShowBigMessage(string title, string sub, string sopra = null) => onBigMessage(title, sub, sopra);
         public void ShowSubtitle(DialogueLine line) => onDialogue(line);

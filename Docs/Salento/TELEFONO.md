@@ -1,10 +1,10 @@
 # Il telefono: come funziona
 
-Regole decise con l'utente il 24/12/2026. Il disegno è qui sotto, da approvare. **Nel gioco non c'è ancora niente.**
+Regole decise con l'utente il 24/12/2026.
 
-![Prova del telefono: a piedi, in una telefonata di missione, e le schermate](hud/telefono.jpg)
+![Il telefono: a piedi, in una telefonata di missione, e le schermate](hud/telefono.jpg)
 
-**Oggi** il telefono si sente e si vede solo nelle missioni: squilla, Uccio se lo porta all'orecchio, e nei sottotitoli chi chiama ha il nome azzurro. Non si può aprire, non si può chiamare nessuno, e chi chiama non ha una faccia.
+**Nel gioco c'è la prima parte** (24/12/2026, da provare in Unity): il telefono si apre, ha rubrica, chiamate e suoneria; si possono chiamare nonna Tetta, Gino, il taxi e Don Mimmo; nelle telefonate delle missioni si vede la faccia di chi chiama. **Mancano** messaggi, chiamate a sorpresa, gli altri contatti, fotocamera e SalentoBet: vedi *In che ordine farlo*.
 
 ## A che serve
 
@@ -23,11 +23,11 @@ Non rifà quello che c'è già: la mappa resta su **Tab**, il diario su **J**, l
 | Scegliere, chiamare | **Invio** o **clic sinistro** | **A** (croce su PlayStation) |
 | Indietro, riagganciare, mettere via | **Backspace** o **clic destro** | **B** (cerchio) |
 
-**T** e **croce sinistra** oggi sono liberi.
+Col telefono aperto la croce del pad serve solo a scegliere: per metterlo via c'è **B**. Sulla tastiera vanno bene anche **T** ed **Esc**.
 
 - Sale **dal basso a destra**, alto poco più di metà schermo. Il gioco **non si ferma**: si cammina e si guida, ma non si corre e non si spara.
 - In auto prende il posto del tachimetro: chi guarda il telefono non guarda la velocità. Così niente si copre.
-- **Si mette via da solo** se ti colpiscono, se tiri fuori l'arma, se sali o scendi da un mezzo.
+- **Si mette via da solo** se ti colpiscono, se tiri fuori l'arma, se sali o scendi da un mezzo. Se stavi parlando, la telefonata cade: niente aiuto e niente da pagare.
 - **Non si apre** nelle scene, in acqua, sul jet, coi menu aperti, durante l'arresto.
 
 ## Che cosa c'è dentro
@@ -36,11 +36,11 @@ Una schermata sola, con ora e segnale in alto e poche icone:
 
 | Icona | Che cosa fa |
 |---|---|
-| **Rubrica** | Le persone che puoi chiamare. Chi ti può servire adesso sta in cima |
-| **Messaggi** | Una conversazione per persona. Il numero rosso dice quanti sono da leggere |
-| **Chiamate** | Perse e ricevute: da qui si richiama |
-| **Fotocamera** | Foto e selfie, salvate in una cartella sul PC |
-| **SalentoBet** | I tuoi biglietti e i risultati. **Si gioca solo in sala**, se no la sala non serve più |
+| **Rubrica** | Le persone che puoi chiamare, con quanto costano. Stanno anche in fondo alla prima schermata |
+| **Messaggi** (manca) | Una conversazione per persona. Il numero rosso dice quanti sono da leggere |
+| **Chiamate** | Le ultime 12, fatte e ricevute: da qui si richiama |
+| **Fotocamera** (manca) | Foto e selfie, salvate in una cartella sul PC |
+| **SalentoBet** (manca) | I tuoi biglietti e i risultati. **Si gioca solo in sala**, se no la sala non serve più |
 | **Suoneria** | Suona, vibra o silenzioso; lo sfondo |
 
 ## Chi puoi chiamare
@@ -70,11 +70,21 @@ Prezzi da provare giocando (oggi un noleggio in officina parte da 25 €, una ri
 | *Il conto di Gino* | Torna **Gino**, e da lì è gratis per sempre |
 | *In onda* | La **commissaria** è a Roma, promossa. Al suo numero risponde il sostituto: stesso prezzo |
 
+Oggi i primi quattro rispondono così:
+
+- **Non ti fanno pagare a vuoto**: se non hai i soldi, se l'auto è sana, se sei già al volante, te lo dicono e basta.
+- **Con le stelle addosso** non viene nessuno. **In missione** viene solo Gino con la Pandora.
+- **Gino** lascia la Pandora sul bordo della strada più vicina, segnata sulla mappa. **Don Mimmo** ripara l'auto in cui sei o la più vicina, entro 25 metri; passa mezz'ora.
+- **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio.
+- Se sono con te in missione te lo dicono: «Uccio, stau quai».
+
 **Il Ragioniere** non è mai in rubrica: è un «numero privato». Chiama lui, e non si può richiamare.
 
-Nelle secondarie si gioca con **Gino**: il telefono è il suo, con un'altra cover, i contatti suoi (Mamma Nzina, il Maresciallo Greco) e i messaggi suoi.
+Nelle secondarie si gioca con **Gino**: il telefono è il suo, con un'altra cover, i contatti suoi (Mamma Nzina, il Maresciallo Greco) e i messaggi suoi. Per ora ha il suo telefono, la cover gialla e il suo sfondo, ma può chiamare solo il taxi e Don Mimmo.
 
 ## Quando ti chiamano
+
+Per ora chiamano solo dalle missioni; le chiamate a sorpresa vengono con la seconda parte.
 
 - Squilla e in basso a destra compare chi è, con la faccia. Rispondi con lo stesso tasto che apre il telefono; se non rispondi **non perdi niente**: resta fra le perse e lo richiami quando vuoi.
 - Non squilla mai in missione, con le stelle addosso, mentre sparano, in una corsa, nelle scene o coi negozi aperti: aspetta.
@@ -100,16 +110,18 @@ Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzi
 - Nomi inventati: niente app, marche o loghi veri. L'operatore si chiama **Vento**.
 - Le facce sono foto dei modelli 3D del gioco, ognuno davanti a un posto suo. Il taxi ha un'icona, il Ragioniere una sagoma.
 - Nelle telefonate delle missioni il telefono spunta solo per metà, con faccia e nome: i sottotitoli gli stanno a sinistra e, se sono lunghi, vanno a capo prima di toccarlo.
-- Uccio deve **averlo in mano**, non solo sullo schermo. Oggi c'è solo la posa della telefonata: quella per guardarlo va trovata e provata.
+- Uccio e Gino lo hanno **davvero in mano**: davanti al petto, con la testa in giù, fermi o mentre camminano; all'orecchio quando telefonano da fermi (`Core/Telefonino.cs`).
 
 ## In che ordine farlo
 
-1. **Il telefono che si apre**: rubrica con nonna, Gino, taxi e don Mimmo; chi chiama con la faccia, anche nelle missioni; suoneria.
+1. ~~**Il telefono che si apre**: rubrica con nonna, Gino, taxi e don Mimmo; chi chiama con la faccia, anche nelle missioni; suoneria.~~ Fatto.
 2. **I messaggi**, poi le chiamate a sorpresa. Qui il grosso è scrivere.
 3. **Chi arriva dopo**: commissaria, Don Totò, Mesciu Ninu, Ninetta, il telefono di Gino.
 4. **Fotocamera** e biglietti di **SalentoBet**.
 
-Contatti, chiamate e messaggi stanno in un file di dati, come le missioni: aggiungerne uno non tocca il codice.
+Contatti, risposte e facce stanno in `Resources/Salento/telefono.json`: cambiare un prezzo, una battuta o quando uno compare non tocca il codice. Serve codice solo per un aiuto di tipo nuovo (`fa`). Il validatore controlla missioni, facce e risposte mancanti.
+
+Le immagini (corpo del telefono, icone, facce, sfondi) le fa `python3 Tools/genera_telefono.py`; le facce sono foto dei modelli, da `Tools/ritratti_telefono.py`.
 
 ## Deciso (24/12/2026)
 

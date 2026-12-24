@@ -225,12 +225,12 @@ namespace Salento.Missions
         {
             ("Cammina", KeyCode.W, null), ("Gira la visuale", KeyCode.Mouse2, null), ("Corri", KeyCode.LeftShift, null), ("Salta, o salta la battuta", KeyCode.Space, null),
             ("Accovacciati", KeyCode.C, null), ("Spara, o tira un pugno", KeyCode.Mouse0, null), ("Mira", KeyCode.Mouse1, null), ("Cambia arma (tieni: la ruota)", KeyCode.Q, null),
-            ("Sali su un mezzo", KeyCode.F, null), ("Missioni e attività", KeyCode.Y, "Y E"), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
+            ("Sali su un mezzo", KeyCode.F, null), ("Missioni e attività", KeyCode.Y, "Y E"), ("Telefono", KeyCode.T, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         }, s_allaGuida =
         {
             ("Gas", KeyCode.Mouse0, "W"), ("Freno e retromarcia", KeyCode.Mouse1, "S"), ("Sterza", KeyCode.W, "A D"), ("Freno a mano", KeyCode.Space, null),
             ("Guarda indietro", KeyCode.C, null), ("Cambia telecamera", KeyCode.V, null), ("Cambia radio (tieni: la ruota)", KeyCode.R, null), ("Clacson", KeyCode.H, null),
-            ("Consegne e corse a tempo", KeyCode.L, null), ("Scendi", KeyCode.F, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
+            ("Consegne e corse a tempo", KeyCode.L, null), ("Scendi", KeyCode.F, null), ("Telefono", KeyCode.T, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         };
 
         const string DallaPausa = "dalla pausa";       // il diario sul pad non ha un pulsante suo

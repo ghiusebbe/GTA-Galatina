@@ -210,7 +210,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
 - Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.
-- Le telefonate cominciano con lo squillo e, se sei fermo a piedi, Uccio si porta il telefono all'orecchio (con il telefonino in mano, anche i passanti che telefonano); nei sottotitoli chi parla al telefono o alla radio ha il nome azzurro, con scritto "al telefono" o "alla radio".
+- Le telefonate cominciano con lo squillo e, se sei fermo a piedi, Uccio si porta il telefono all'orecchio (con il telefonino in mano, anche i passanti che telefonano); in basso a destra spunta il telefono con la faccia di chi chiama; nei sottotitoli chi parla al telefono o alla radio ha il nome azzurro, con scritto "al telefono" o "alla radio".
 - Le battute secche durano poco, così gli scambi veloci restano veloci.
 
 ## Giocare
@@ -228,6 +228,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. I pulsanti del pad, il mouse e le frecce sono icone, qui e in tutti i menu; cambiano da sole se passi dalla tastiera al pad. Il diario è su **J**.
 - Tenendo premuto il tasto delle armi (**Q**, L1 sul pad) si apre la [ruota delle armi](hud/ruota_armi.jpg): il tamburello diviso a spicchi, uno per arma, e il gioco va al rallentatore. Si sceglie con la levetta o col mouse e si prende lasciando il tasto. In mezzo ci sono danno, gittata e velocità; di quelle che non hai c'è l'impronta, e quanto costano in ferramenta. Un tocco cambia arma come prima.
 - Quando ti colpiscono, attorno al mirino un [arco rosso](hud/colpi.jpg) punta verso chi è stato e lo segue mentre ti giri; i bordi dello schermo si fanno rossi da quel lato, di più se il colpo è forte. Se il colpo l'ha preso l'auto (o il jet) l'arco è color ambra.
+- Il [telefono](hud/telefono.jpg) (**T**, croce sinistra sul pad) sale in basso a destra e il gioco va avanti: si cammina e si guida, ma non si corre e non si spara. In rubrica ci sono nonna Tetta (segna sulla mappa la prossima missione), Gino (porta una Pandora dove sei), il taxi (ti porta in un altro paese) e Don Mimmo (ripara l'auto dov'è); chi c'è cambia con la storia. Dentro anche le ultime chiamate, la suoneria e lo sfondo. Come funziona e che cosa manca: [TELEFONO.md](TELEFONO.md).
 - Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
 

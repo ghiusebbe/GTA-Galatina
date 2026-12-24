@@ -162,7 +162,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Pugni, investimento, esplosione vicina, caduta (solo i bordi, senza arco), avieri che sparano al jet.
     - [ ] Quanto è forte il rosso ai bordi, di giorno e di notte.
   - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere.
-  - **Telefono** (24/12/2026): regole decise con l'utente, disegno fatto e da approvare; poi si mette nel gioco: [TELEFONO.md](TELEFONO.md). Oggi c'è solo lo squillo e il telefono in mano nelle telefonate delle missioni.
+  - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
+    - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
+    - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.
+    - [ ] Gino: la Pandora arriva in un posto libero sulla strada, dentro Gallipoli e Otranto vecchie e in campagna.
+    - [ ] Taxi: si arriva in un posto buono, l'ora va avanti, la schermata nera non resta.
+    - [ ] Don Mimmo ripara l'auto lasciata ammaccata, senza spostarla.
+    - [ ] Una telefonata di missione (*Cavallo de ritornu*, *Pasticciotti e bionde*): squilla, spunta la faccia giusta e va via quando finisce.
+    - [ ] Suoneria su vibra e su silenzioso.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.

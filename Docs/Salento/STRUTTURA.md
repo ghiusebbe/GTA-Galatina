@@ -20,8 +20,9 @@ Assets/Salento/
   Resources/Salento/Palazzo.shader    ← facciate con le finestre che si accendono di notte (condomini e Palazzo di Vetro)
   Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
   Resources/Salento/radio.json        ← le stazioni radio: nome, genere, logo (Hud/<logo>.png, se manca la ruota scrive il nome), cartella dei brani in Radio/, chi parla. Da 3 a 7: "spenta" la aggiunge il gioco
+  Resources/Salento/telefono.json     ← il telefono: chi c'è in rubrica e da quando, prezzi, che cosa risponde, facce di chi chiama
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
-  Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, logo e dipinti d'avvio (crediti in LEGGIMI.md)
+  Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
   Resources/Salento/targhe.png, targhe.json ← disegni delle targhe (Tools/genera_targhe.py); targhe_veicoli.json dice dove vanno su ogni veicolo
   Resources/Salento/VeicoliLontani/   ← auto semplificate che si vedono oltre i 40 m (generate da Tools/veicoli_lontani.py)
@@ -116,6 +117,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_carattere.py   disegna il carattere del gioco, Salento Tufo, dalle lettere del logo (SalentoTufo.ttf)
   terminale_salentobet.py  la macchina del terminale SalentoBet, in Blender: telaio, stampante, biglietto, simboli (Resources/Salento/Hud)
   genera_hud.py         cornici a tamburello del radar e dei menu, lettere in rilievo, quadranti, icone delle armi e dei tasti, figure della missione fallita e compiuta, ruote da 4 a 8 spicchi, archi dei colpi (Resources/Salento/Hud)
+  genera_telefono.py    il telefono di Uccio e di Gino: corpo, icone, facce tonde, sfondi (Resources/Salento/Hud)
+  ritratti_telefono.py  (con Blender) fotografa il volto dei personaggi per il telefono
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)

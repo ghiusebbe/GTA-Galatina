@@ -41,6 +41,10 @@ namespace Salento.Missions
         // paesi e luoghi già visitati (per il logo che compare solo la prima volta)
         public List<string> visitedPlaces = new List<string>();
 
+        // telefono: 0 suona, 1 vibra, 2 silenzioso; lo sfondo di Uccio e quello di Gino; le ultime chiamate, "chi|f o r|ora"
+        public int suoneria, sfondo, sfondoGino = 1;
+        public List<string> chiamate = new List<string>();
+
         // moduli estetici personalizzati in Officina Don Mimmo (es. "Mod_Opt_Spoiler:1", "Mod_Spoiler:0")
         public List<string> carModules = new List<string>();
 

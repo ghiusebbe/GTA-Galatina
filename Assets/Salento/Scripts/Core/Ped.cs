@@ -189,9 +189,21 @@ namespace Salento.Core
         void SetAnimInt(int hash, int val) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetInteger(hash, val); }
         void SetAnimTrigger(int hash) { if (m_anim != null && m_animParams.Contains(hash)) m_anim.SetTrigger(hash); }
 
+        bool m_colTelefono;
+        /// <summary>Tiene il telefono in mano e lo guarda (Telefonino): l'arma sparisce finché non lo mette via.</summary>
+        public bool ColTelefono
+        {
+            get => m_colTelefono;
+            set
+            {
+                if (value && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
+                m_colTelefono = value;
+            }
+        }
+
         public void SyncWeaponVisual()
         {
-            int desired = (IsSwimming || IsInCraft) ? 0 : Weapon;
+            int desired = (IsSwimming || IsInCraft || m_colTelefono) ? 0 : Weapon;
             if (m_visualWeapon == desired) return;
             m_visualWeapon = desired;
             Weapons.AttachVisual(transform, desired);
@@ -264,7 +276,7 @@ namespace Salento.Core
             }
 
             IsSwimming = false;
-            bool armed = Weapons.IsFirearm(Weapon);
+            bool armed = Weapons.IsFirearm(Weapon) && !m_colTelefono;
             bool aiming = Heading.sqrMagnitude > 0.01f && armed;
             float speed = move.sqrMagnitude < 0.01f ? 0f
                 : IsCrouching ? walkSpeed * 0.95f
