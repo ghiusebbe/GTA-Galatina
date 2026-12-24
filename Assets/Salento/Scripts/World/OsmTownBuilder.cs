@@ -376,6 +376,10 @@ namespace Salento.World
             var stili = mats.CaseStili;
             var tendeMats = mats.Tende;
             var sagome = Sagome(data, center, shift);   // per i condomini: dove davanti c'è aria per un balcone
+            // le vetrine attaccate a un capanno: quello resta una casa col suo piano terra
+            var vetrine = new List<Vector2>();
+            foreach (var poi in world.Data.pois)
+                if (poi.landmark == "negozio" && poi.town == town.id && world.TryGetPoi(poi.id, out var pv, out _)) vetrine.Add(new Vector2(pv.x, pv.z));
             int nb = 0;
             foreach (var b in data.buildings)
             {
@@ -416,6 +420,12 @@ namespace Salento.World
                 bool isIndustrial = b.kind == "industrial" || b.kind == "warehouse";
                 float distNorm = data.Norma(c2 - center2);
                 bool storico = Storico(town.id, c2 - center2, distNorm);
+                float area = Mathf.Abs(PolygonUtil.SignedArea(poly2));
+                bool capanno = Capanno(b, area), bottega = false;
+                if (capanno)
+                    foreach (var v in vetrine)
+                        if (v.x > bmin.x - 1f && v.x < bmax.x + 1f && v.y > bmin.y - 1f && v.y < bmax.y + 1f
+                            && (PolygonUtil.Contains(poly2, v) || (PolygonUtil.ClosestPointOnPolygonEdge(poly2, v, out _) - v).sqrMagnitude < 1f)) { bottega = true; break; }
                 float h;
                 if (isChurch) h = AltezzaChiesa(poly2, b.height);
                 else if (b.height > 0) h = b.height;
@@ -430,8 +440,11 @@ namespace Salento.World
                     if (distNorm < 0.45f)      floors = r < 0.30f ? 3 : r < 0.90f ? 2 : 1;
                     else if (distNorm < 0.70f)  floors = r < 0.50f ? 2 : 1;
                     else                        floors = r < 0.20f ? 2 : 1;
+                    if (area < 45f && b.kind != "tower" && b.kind != "bell_tower") floors = 1;   // una casetta così piccola a tre piani sembrava una torre
                     h = floors * 3.5f + R() * 0.4f;
+                    if (capanno) h = bottega ? 3.9f : AltezzaCapanno(area, r);
                 }
+                capanno &= !bottega;
 
                 float piuBasso = float.MaxValue;
                 foreach (var p in pts) piuBasso = Mathf.Min(piuBasso, Rilievo.Quota(p.x, p.z));
@@ -461,6 +474,7 @@ namespace Salento.World
                         MeshBatcher.Ancora(qc);
                         int alta = Condominio(b, town.id, hc, storico);
                         if (alta > 0) BuildCondominio(world, buildings, props, mats, casa, hc, alta == 2, porte, comuni, sagome, carreggiate);
+                        else if (capanno) BuildCapanno(buildings, props, mats, casa, hc, storico, stili, Caso(cc / casa.Count), b.kind, porte, comuni, sagome);
                         else BuildSalentoBuilding(world, buildings, props, mats, tendeMats, casa, cc / casa.Count, hc, storico, stili, Caso(cc / casa.Count), ZonaDi(town.id), porte, comuni, b.vernice);
                         MeshBatcher.FineAncora();
                     }
@@ -503,6 +517,7 @@ namespace Salento.World
                 {
                     int alto = Condominio(b, town.id, h, storico);
                     if (alto > 0) BuildCondominio(world, buildings, props, mats, pts, h, alto == 2, porte, Comuni(b, pts.Count), sagome, carreggiate);
+                    else if (capanno) BuildCapanno(buildings, props, mats, pts, h, storico, stili, Caso(centroid), b.kind, porte, Comuni(b, pts.Count), sagome);
                     else BuildSalentoBuilding(world, buildings, props, mats, tendeMats, pts, centroid, h, storico, stili, Caso(centroid), ZonaDi(town.id), porte, Comuni(b, pts.Count), b.vernice);
                 }
                 MeshBatcher.FineAncora();
