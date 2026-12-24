@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 109 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 7 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 110 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 7 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 21 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -44,6 +44,7 @@ Stato dei modelli fatti:
 | Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | rifatta dic 2026 con le misure da cinque foto: quote giuste, bifore con strombo a cordoni, archetti su mensole con mascherine, grifi, balaustra traforata, lanterna aperta, cupola a zig-zag; 159.903 triangoli (24.992 da lontano); nuova versione non ancora vista in gioco |
 | Corigliano d'Otranto | Castello de' Monti | `corigliano_castello` | in gioco | |
 | Corigliano d'Otranto | Chiesa Madre di San Nicola Vescovo | `corigliano_chiesa_madre` | in gioco | nuova, 23/12/2026, sulle misure di sei foto, ortofoto e Carta Tecnica: torre di guardia diventata campanile, a tre piani con le cornici ad archetti trilobati e i leoncini, campane, rosone traforato, portale del 1573 con colonne intagliate e lunetta con Redentore, Madonna e San Nicola, scala di sette gradini fra due balaustre curve e due aiuole; navata, transetto e cupoletta a gradoni; 92.127 triangoli (25.000 da lontano, collisioni 1.968); stimati fianchi, retro e la cima della torre (vedi `Tools/sorgenti/corigliano_chiesa_madre/LEGGIMI.md`); non ancora vista in gioco |
+| Corigliano d'Otranto | Torre dell'Orologio | `corigliano_torre_orologio` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme, OpenStreetMap, Carta Tecnica e ortofoto: tre ordini, 2,4 m di facciata e 15,7 m di altezza, lapide latina, riccioli agli spigoli, quadrante bianco coi numeri fra quattro testine alate, capitelli a foglie, fregio con le testine, vela coi riccioli e due campane; sul fianco di via Dante lo stemma con la corona, il cartiglio, la cassetta coi licheni gialli e il vecchio quadrante dipinto; prima non c'era. 43.160 triangoli, 19.268 da lontano, collisioni 84. Stimati la parte bassa del fianco, il retro e la scala (margine 8%); non ancora vista in gioco; fonti in `Tools/sorgenti/corigliano_torre_orologio/LEGGIMI.md` |
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
 | Copertino | Castello | `copertino_castello` | in gioco | |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
@@ -288,7 +289,6 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
 | Casarano | Chiesa di Maria Santissima Annunziata, Castello Pio |
 | Otranto | Torre dell'Orologio |
-| Corigliano d'Otranto | Torre dell'Orologio |
 | Melpignano | Palazzo Marchesale |
 
 ### Luoghi delle missioni fatti solo con forme semplici

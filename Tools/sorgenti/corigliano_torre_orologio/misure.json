@@ -1,0 +1,52 @@
+{
+ "_note": "x lungo la facciata (positivo a destra di chi guarda, verso via Dante), z dalla strada, d verso piazza San Nicola; 0 = filo delle lesene. Le due macchine sono risolte insieme con la geometria della torre. La scala viene dalla larghezza della facciata (2,40 m): e' quella che mette l'occhio di chi scatta a 1,6-1,8 m, il cornicione a 8 m come nella Carta Tecnica e l'ingombro uguale a quello di OpenStreetMap (3 x 5 m); margine circa 8%. Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -2.5
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "fronte": {
+   "file": "00.jpg",
+   "lato": [
+    800,
+    1067
+   ],
+   "camera": [
+    1.65248,
+    -0.28703,
+    -0.28141,
+    0.00587,
+    -6.11753,
+    1.59137,
+    17.02454,
+    -0.00022,
+    -0.0001
+   ]
+  },
+  "lato": {
+   "file": "app.jpg",
+   "lato": [
+    800,
+    531
+   ],
+   "camera": [
+    1.48487,
+    -0.74625,
+    0.76684,
+    -0.06356,
+    8.02742,
+    1.61638,
+    5.84269,
+    2e-05,
+    0.0
+   ]
+  }
+ }
+}
