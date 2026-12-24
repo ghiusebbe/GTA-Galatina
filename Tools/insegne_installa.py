@@ -2,26 +2,54 @@
 """Mette nel gioco le insegne disegnate da Tools/insegne_galatina.py e Tools/insegne_paesi.py.
 
 Uso:  python3 Tools/insegne_installa.py <cartella> [id...]
+      python3 Tools/insegne_installa.py --catene          solo le catene
 
 Per ogni PNG della cartella: lo copia in Tools/grafiche_ia/insegne/ (così genera_negozi.py lo tiene al posto del pannello semplice) e in
 Assets/Salento/Resources/Salento/Insegne/, col suo .meta. Quelle a bandiera scendono a 400 px al metro, la misura che legge il gioco.
-Non sostituisce quelle già presenti in Tools/grafiche_ia/insegne, a meno di scriverne l'id: possono essere fatte a mano.
+Le catene (CATENE in insegne_elenco.py: stesso nome e stesso mestiere in più paesi) hanno un'insegna sola, copiata in tutti i loro negozi.
+Alla fine riscrive l'elenco di quelle fatte (Tools/insegne_elenco.py). Non sostituisce quelle già presenti in Tools/grafiche_ia/insegne, a meno di scriverne l'id: possono essere fatte a mano.
 Serve: pip install pillow
 """
 import glob
 import json
 import os
 import re
+import shutil
 import sys
 import unicodedata
 import uuid
 
 from PIL import Image
 
+import insegne_elenco
+
 QUI = os.path.dirname(os.path.abspath(__file__))
 SORGENTI = os.path.join(QUI, "grafiche_ia", "insegne")
 GIOCO = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "Insegne")
 MODELLO = os.path.join(GIOCO, "real_scalone.png.meta")
+
+
+def fai_meta(nome):
+    meta = os.path.join(GIOCO, nome + ".png.meta")
+    if not os.path.exists(meta):
+        with open(MODELLO, encoding="utf-8") as fp:
+            testo = re.sub(r"guid: \w+", "guid: " + uuid.uuid4().hex, fp.read(), count=1)
+        with open(meta, "w", encoding="utf-8") as fp:
+            fp.write(testo)
+
+
+def catene():
+    """L'insegna di una catena in tutti i suoi negozi: quella disegnata è la sorgente, le altre sono copie."""
+    _, elenco, _ = insegne_elenco.carica()
+    negozi = [n for v in elenco.values() for n in v if n["scheda"].get("titolo") in insegne_elenco.CATENE]
+    tipo = lambda n: (n["scheda"]["titolo"], n["scheda"]["nome"])
+    vere = {tipo(n): n["file"] for n in negozi if n["file"] and not n["file"].endswith("_bandiera") and os.path.exists(os.path.join(SORGENTI, n["file"] + ".png"))}
+    for n in negozi:
+        vera = vere.get(tipo(n))
+        if vera and vera != n["id"] and (not n["file"] or n["file"] == n["id"]):
+            shutil.copyfile(os.path.join(GIOCO, vera + ".png"), os.path.join(GIOCO, n["id"] + ".png"))
+            fai_meta(n["id"])
+            print("catena", n["id"], "come", vera)
 
 
 def main(cartella, *quali):
@@ -53,14 +81,14 @@ def main(cartella, *quali):
             print("solo sorgente, il negozio non è sulla mappa:", nome)
             continue
         im.save(os.path.join(GIOCO, nome + ".png"), optimize=True)
-        meta = os.path.join(GIOCO, nome + ".png.meta")
-        if not os.path.exists(meta):
-            with open(MODELLO, encoding="utf-8") as fp:
-                testo = re.sub(r"guid: \w+", "guid: " + uuid.uuid4().hex, fp.read(), count=1)
-            with open(meta, "w", encoding="utf-8") as fp:
-                fp.write(testo)
+        fai_meta(nome)
         print("ok", nome, im.size, os.path.getsize(os.path.join(GIOCO, nome + ".png")) // 1024, "KB")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    if sys.argv[1] != "--catene":
+        main(*sys.argv[1:])
+    catene()
+    insegne_elenco.main()
