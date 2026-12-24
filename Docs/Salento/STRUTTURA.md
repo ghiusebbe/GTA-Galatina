@@ -120,7 +120,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
-  insegne_blender.py    insegne dei negozi in rilievo: legno, marmo, neon, cassonetto (Blender; le scritte da lettere.py)
+  insegne_galatina.py   le insegne dei negozi di Galatina, una funzione l'una (Blender)
+  insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, neon, cassonetto, lettere e figure (scritte da lettere.py)
+  insegne_installa.py   le mette nel gioco, col loro .meta
   posa_stemmi.py        misura dove attaccare gli stemmi su ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
   posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)
