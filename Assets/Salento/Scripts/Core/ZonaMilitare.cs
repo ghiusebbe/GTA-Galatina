@@ -69,7 +69,7 @@ namespace Salento.Core
                     if ((Aeroporto.InGioco(c.x, c.y) - io.transform.position).sqrMagnitude < 45f * 45f)
                     {
                         m_ultimoAvviso = Time.time;
-                        mm.ShowBigMessage("LIMITE INVALICABILE", "Zona militare: oltre la sbarra sparano");
+                        mm.ShowBigMessage("Limite invalicabile", "Zona militare: oltre la sbarra sparano");
                         return;
                     }
                 return;
@@ -80,7 +80,7 @@ namespace Salento.Core
                 if (WantedSystem.Instance != null && WantedSystem.Instance.Stars < Stelle && Time.time - m_ultimoAvviso > 8f)
                 {
                     m_ultimoAvviso = Time.time;
-                    if (mm != null) mm.ShowBigMessage("ZONA MILITARE", "Torna indietro o aprono il fuoco!");
+                    if (mm != null) mm.ShowBigMessage("Zona militare", "Torna indietro o aprono il fuoco!");
                 }
             }
             if (Time.time - m_dentroDa < Tolleranza) return;

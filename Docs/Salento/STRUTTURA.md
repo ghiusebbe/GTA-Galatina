@@ -20,7 +20,7 @@ Assets/Salento/
   Resources/Salento/Palazzo.shader    ← facciate con le finestre che si accendono di notte (condomini e Palazzo di Vetro)
   Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
-  Resources/Salento/Hud/              ← icone delle armi, carattere della HUD, logo e dipinti d'avvio (crediti in LEGGIMI.md)
+  Resources/Salento/Hud/              ← icone delle armi, caratteri, radar e quadranti della HUD, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
   Resources/Salento/targhe.png, targhe.json ← disegni delle targhe (Tools/genera_targhe.py); targhe_veicoli.json dice dove vanno su ogni veicolo
   Resources/Salento/VeicoliLontani/   ← auto semplificate che si vedono oltre i 40 m (generate da Tools/veicoli_lontani.py)
@@ -111,7 +111,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)
   modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks) e degli arredi (Resources/Salento/Props)
-  icone_hud.py          prepara le icone delle armi della HUD dai disegni CC0
+  genera_carattere.py   disegna il carattere del gioco, Salento Tufo, dalle lettere del logo (SalentoTufo.ttf)
+  genera_hud.py         cornice a tamburello del radar, lettere in rilievo, quadranti e icone delle armi (Resources/Salento/Hud)
+  icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)
   sagome_da_proiezioni.py  profili di una carrozzeria da un disegno in proiezione ortogonale (per Modelli/officina)
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo

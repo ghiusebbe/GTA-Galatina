@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// La strada da fare fino all'obiettivo, disegnata sulla minimappa (sulla mappa grande la disegna CartaDisegno, dai punti).
+    /// La strada da fare fino all'obiettivo, disegnata sul radar (sulla mappa grande la disegna CartaDisegno, dai punti).
     /// La linea è una texture trasparente grande poco più della vista: si ridisegna solo quando cambia il percorso o la vista esce.
     /// </summary>
     public class LineaPercorso
@@ -16,7 +16,7 @@ namespace Salento.Missions
         const float Arrivato = 25f;           // sotto, l'obiettivo si vede: niente linea
         const float Mossa = 10f;              // l'obiettivo si è spostato (un inseguito, il segnaposto): si cerca di nuovo
         const float Altrove = 200f;           // ... così tanto che è un obiettivo nuovo
-        const float Mezza = 2.4f, Bordo = 1.5f;   // mezza larghezza della linea e del suo contorno, in pixel dello schermo
+        const float Mezza = 3f, Bordo = 1.6f;     // mezza larghezza della linea e del suo contorno, in pixel di uno schermo a 1080 righe
 
         Percorso m_percorso;
         RoadNetwork m_net;
@@ -83,22 +83,22 @@ namespace Salento.Missions
             return true;
         }
 
-        /// <summary>Dentro il gruppo della mappa: stesso centro e stessa scala dei riquadri.</summary>
-        public void Disegna(Rect rect, Vector3 centro, float pxPerM)
+        /// <summary>L'immagine della linea per una vista larga tanti metri, col suo angolo a sud-ovest e il lato in metri. Nulla se la linea non c'è.</summary>
+        public Texture2D Dipinta(Vector3 centro, float vista, float pxPerM, out Vector2 angolo, out float lato)
         {
-            if (m_punti.Count < 2) return;
             var f = m_foglio;
-            float vista = rect.width / pxPerM, mezza = vista * 0.5f;
+            angolo = default; lato = 0f;
+            if (m_punti.Count < 2) return null;
+            float mezza = vista * 0.5f;
             bool dentro = centro.x - mezza >= f.x0 && centro.x + mezza <= f.x0 + f.lato && centro.z - mezza >= f.z0 && centro.z + mezza <= f.z0 + f.lato;
             if (f.versione != m_versione || !dentro || Mathf.Abs(f.pxPerM / pxPerM - 1f) > 0.08f)
             {
                 f.lato = vista * 1.2f; f.x0 = centro.x - f.lato * 0.5f; f.z0 = centro.z - f.lato * 0.5f;
                 f.pxPerM = pxPerM; f.versione = m_versione;
-                Dipingi(f, 320);
+                Dipingi(f, 384);
             }
-            GUI.color = Color.white;
-            GUI.DrawTexture(new Rect((f.x0 - centro.x) * pxPerM + rect.width / 2f, (centro.z - f.z0 - f.lato) * pxPerM + rect.height / 2f,
-                f.lato * pxPerM, f.lato * pxPerM), f.tex);
+            angolo = new Vector2(f.x0, f.z0); lato = f.lato;
+            return f.tex;
         }
 
         public void Butta()

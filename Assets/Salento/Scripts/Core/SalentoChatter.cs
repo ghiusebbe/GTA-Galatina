@@ -46,7 +46,6 @@ namespace Salento.Core
         bool m_initialized;
         float m_nextAmbientAt;
         static float s_lastGunshotNotifyAt = -10f;
-        GUIStyle m_style, m_urgentStyle;
 
         void Awake() => EnsureInitialized();
 
@@ -222,23 +221,12 @@ namespace Salento.Core
 
         void OnGUI()
         {
-            if (PlayerController.UiOpen || MissionHUD.IsShowingDialogue) return;
+            if (PlayerController.UiOpen || PlayerController.CutsceneActive || MissionHUD.IsShowingDialogue || (Ped.Instance != null && Ped.Instance.IsInPlane)) return;
             var cam = Camera.main;
-            if (cam == null) return;
+            if (cam == null || !Hud.Adesso) return;
 
-            if (m_style == null)
-            {
-                m_style = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 14,
-                    fontStyle = FontStyle.Italic,
-                    alignment = TextAnchor.MiddleCenter,
-                    wordWrap = true
-                };
-                m_urgentStyle = new GUIStyle(m_style) { fontStyle = FontStyle.Bold };
-            }
-
-            float now = Time.time;
+            float now = Time.time, u = Hud.U, largo = 400f * u;
+            Rect prima = default;
             for (int i = 0; i < MaxBubbles; i++)
             {
                 var b = m_bubbles[i];
@@ -247,15 +235,13 @@ namespace Salento.Core
                 Vector3 sp = cam.WorldToScreenPoint(b.target.position + Vector3.up * ((b.ped != null ? b.ped.Petto : 1.05f) + 1.03f));
                 if (sp.z <= 0.5f || sp.z > 28f) continue;
 
-                float x = sp.x - 135f;
-                float y = Screen.height - sp.y - 24f;
-                var r = new Rect(x, y, 270f, 38f);
-                var st = b.urgent ? m_urgentStyle : m_style;
-
-                st.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
-                GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), b.text, st);
-                st.normal.textColor = b.urgent ? new Color(1f, 0.86f, 0.45f) : new Color(0.96f, 0.95f, 0.90f);
-                GUI.Label(r, b.text, st);
+                // le frasi stanno sopra le persone: se lì c'è la HUD o un'altra frase, non si scrivono
+                var mano = b.urgent ? Hud.Mano.Forte : Hud.Mano.Corsivo;
+                float larga = Mathf.Min(largo, Hud.LargaRiga(b.text, 22f * u, mano) + 6f * u), alto = Hud.AltoParagrafo(b.text, largo, 22f * u, mano);
+                var r = new Rect(sp.x - larga * 0.5f, Screen.height - sp.y + 12f * u - alto, larga, alto);
+                if (r.Overlaps(prima) || !Hud.Libero(r)) continue;
+                prima = r;
+                Hud.Paragrafo(b.text, sp.x, r.yMax, largo, 22f * u, b.urgent ? Hud.Tufo : Hud.Panna, false, mano);
             }
         }
     }

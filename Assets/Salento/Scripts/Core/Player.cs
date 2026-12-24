@@ -82,7 +82,7 @@ namespace Salento.Core
                     {
                         if (!car.chiusaAChiave) m_ped.EnterVehicleAnimated(car);
                         else if (Salento.Missions.MissionManager.Instance != null)
-                            Salento.Missions.MissionManager.Instance.ShowBigMessage("CHIUSA A CHIAVE", "Le chiavi le ha il padrone");
+                            Salento.Missions.MissionManager.Instance.ShowBigMessage("Chiusa a chiave", "Le chiavi le ha il padrone");
                     }
                     else if (boat != null) m_ped.EnterBoat(boat);
                 }

@@ -192,7 +192,6 @@ namespace Salento
         bool m_respawnInTown;
         int m_paid;
         float m_bannerUntil;
-        GUIStyle m_bannerBig, m_bannerSmall;
 
         static string NearestTown(SalentoWorld world, Vector3 p)
         {
@@ -218,23 +217,14 @@ namespace Salento
             bool dead = p != null && p.IsDead;
             bool arresto = InArresto || (m_rilasciato && !dead);
             if (!dead && !InArresto && Time.time > m_bannerUntil) return;
-            if (m_bannerBig == null)
-            {
-                m_bannerBig = new GUIStyle(GUI.skin.label) { fontSize = 46, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, richText = true };
-                m_bannerSmall = new GUIStyle(m_bannerBig) { fontSize = 20, fontStyle = FontStyle.Normal };
-            }
+            if (!Hud.Adesso) return;
             var world = SalentoWorld.Instance;
             string town = world != null ? TownName(world) : null;
-            float h = Screen.height;
-            GUI.color = new Color(0f, 0f, 0f, 0.55f);
-            GUI.DrawTexture(new Rect(0, h * 0.36f, Screen.width, h * 0.2f), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(0, h * 0.37f, Screen.width, h * 0.1f), arresto ? "<color=#6fb0ff>ARRESTATO</color>" : "<color=#ff5a4a>RICOVERATO</color>", m_bannerBig);
             string sub = InArresto ? "Ti portano in caserma..."
-                : arresto ? (town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? $" · multa: -{m_paid} €" : "")
+                : arresto ? (town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? " · multa: " + Hud.Euro(-m_paid) : "")
                 : dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
-                : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? $" · cure: -{m_paid} €" : "");
-            GUI.Label(new Rect(0, h * 0.47f, Screen.width, h * 0.06f), sub, m_bannerSmall);
+                : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? " · cure: " + Hud.Euro(-m_paid) : "");
+            Hud.Titolo(Hud.Posto.Cartello, arresto ? "Arrestato" : "Ricoverato", null, sub, arresto ? Hud.Azzurro : Hud.Rosso, 1f);
         }
 
         // Prova automatica: "SalentoStories.exe -salentoFoto foto.png" fa una foto 10 s dopo la nascita del giocatore ed esce.
