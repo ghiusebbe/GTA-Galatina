@@ -138,6 +138,29 @@ namespace Salento.Missions
             return larga;
         }
 
+        /// <summary>Scritta di tufo che va a capo fra le parole; y è il bordo di sopra. Restituisce quanto è alta.</summary>
+        public static float ScrittaACapo(string s, float x, float y, float larga, float maiuscola, Color colore)
+        {
+            if (string.IsNullOrEmpty(s)) return 0f;
+            float passo = maiuscola * 1.42f, y0 = y;
+            while (s.Length > 0)
+            {
+                int fine = s.Length;
+                while (LargaScritta(s.Substring(0, fine), maiuscola) > larga)
+                {
+                    int spazio = s.LastIndexOf(' ', fine - 1);
+                    if (spazio <= 0) break;
+                    fine = spazio;
+                }
+                string riga = s.Substring(0, fine);
+                float l = LargaScritta(riga, maiuscola), k = l > larga ? larga / l : 1f;
+                Scritta(riga, x, y + maiuscola * 1.12f, maiuscola * k, colore);
+                y += passo;
+                s = s.Substring(fine).TrimStart();
+            }
+            return y - y0;
+        }
+
         // ------------------------------------------------------------------ testo
 
         public enum Mano { Forte, Corsivo, Penna }
@@ -222,6 +245,25 @@ namespace Salento.Missions
             return st.CalcHeight(s_testo, larga);
         }
 
+        /// <summary>Il carattere, per chi disegna le scritte per conto suo (i nomi sulla mappa, che girano con le vie).</summary>
+        public static Font Carattere(Mano mano) => Stile(mano, 20f, false).font;
+
+        /// <summary>Testo senza contorno, per i pannelli dei menu: sta dentro r, e se è troppo lungo rimpicciolisce.</summary>
+        public static void Testo(string s, Rect r, float corpo, Color colore, TextAnchor dove = TextAnchor.MiddleLeft, Mano mano = Mano.Forte, bool aCapo = false)
+        {
+            if (string.IsNullOrEmpty(s) || !Adesso) return;
+            if (aCapo) { for (int i = 0; i < 8 && AltoParagrafo(s, r.width, corpo, mano) > r.height + 1f; i++) corpo *= 0.94f; }
+            else
+            {
+                float w = LargaRiga(s, corpo, mano);
+                if (w > r.width) corpo *= r.width / w;
+            }
+            var st = Stile(mano, corpo, aCapo);
+            st.alignment = dove;
+            st.normal.textColor = colore;
+            GUI.Label(new Rect(Mathf.Round(r.x), Mathf.Round(r.y), Mathf.Ceil(r.width) + (aCapo ? 0f : 2f), Mathf.Round(r.height)), s, st);
+        }
+
         /// <summary>Come <see cref="Paragrafo"/>, ma allineato a sinistra: y è il bordo di sotto.</summary>
         public static float Colonna(string s, float x, float y, float larga, float corpo, Color colore)
         {
@@ -242,6 +284,15 @@ namespace Salento.Missions
         public static Texture2D Immagine(string nome)
         {
             if (!s_immagini.TryGetValue(nome, out var t)) s_immagini[nome] = t = Resources.Load<Texture2D>("Salento/Hud/" + nome);
+            return t;
+        }
+
+        static readonly Dictionary<int, Texture2D> s_armi = new Dictionary<int, Texture2D>();
+
+        /// <summary>Il disegno di un'arma, dal suo numero (arma_346.png); null se non c'è.</summary>
+        public static Texture2D Arma(int id)
+        {
+            if (!s_armi.TryGetValue(id, out var t)) s_armi[id] = t = Immagine("arma_" + id);
             return t;
         }
 
@@ -441,6 +492,9 @@ namespace Salento.Missions
             for (int i = s.Length - 3; i > 0; i -= 3) s = s.Insert(i, ".");
             return (soldi < 0 ? "-€" : "€") + s;
         }
+
+        /// <summary>Quanto si è guadagnato o perso: "+€50", "-€300".</summary>
+        public static string Bilancio(int soldi) => soldi >= 0 ? "+" + Euro(soldi) : Euro(soldi);
 
         /// <summary>Lo strumento in basso a destra. quanto: 0 a sinistra in basso, 1 a destra in basso. spia: 0 spenta, 1 gialla, 2 rossa che lampeggia.</summary>
         public static void Quadrante(string immagine, float quanto, int numero, string unita, int spia)

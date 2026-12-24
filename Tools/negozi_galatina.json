@@ -898,6 +898,7 @@
    "testo": "#7b3f00",
    "lat": 40.168346,
    "lon": 18.173117,
+   "entro": 80,
    "ispirato_a": "Kiosketto da Giampiero"
   },
   {
@@ -911,6 +912,7 @@
    "testo": "#222222",
    "lat": 40.1675,
    "lon": 18.168672,
+   "entro": 130,
    "ispirato_a": "famila"
   },
   {
@@ -924,6 +926,7 @@
    "testo": "#f1ead8",
    "lat": 40.169048,
    "lon": 18.163795,
+   "entro": 100,
    "ispirato_a": "Dolci e dintorni"
   }
  ]

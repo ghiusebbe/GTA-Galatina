@@ -84,8 +84,6 @@ namespace Salento.Missions
         float m_openedAt, m_orbit, m_userYaw;
         string m_msg;
         float m_msgUntil;
-        GUIStyle m_titleStyle, m_row, m_rowRight, m_hint;
-        Texture2D m_selTex;
 
         public bool Active => m_car != null;
 
@@ -206,13 +204,12 @@ namespace Salento.Missions
                 switch (c.kind)
                 {
                     case Kind.Repair:
-                        right = Damaged ? $"€ {RepairCost}" : "a posto";
+                        right = Damaged ? Hud.Euro(RepairCost) : "a posto";
                         enabled = Damaged;
                         break;
                     case Kind.Performance: right = $"motore {m_save.carTurboLevel}/3"; break;
                     case Kind.Doors: label = m_doorsOpen ? "Chiudi gli sportelli" : "Apri gli sportelli"; break;
                     case Kind.Exit: break;
-                    default: right = "›"; break;
                 }
                 return;
             }
@@ -221,39 +218,39 @@ namespace Salento.Missions
             {
                 case Kind.Paint:
                     label = SalentoActivities.s_paints[i].name;
-                    right = m_save.carPaintIdx == i ? "tua" : $"€ {PaintCost}";
+                    right = m_save.carPaintIdx == i ? "tua" : Hud.Euro(PaintCost);
                     break;
                 case Kind.Wheels:
                     label = SalentoActivities.s_wheelPaints[i].name;
-                    right = m_save.carWheelIdx == i ? "tuoi" : $"€ {WheelCost}";
+                    right = m_save.carWheelIdx == i ? "tuoi" : Hud.Euro(WheelCost);
                     break;
                 case Kind.Parts:
                 {
                     var p = cat.parts[i];
                     label = p.label;
                     if (!m_car.HasVisualModule(p.id)) { right = "non per questo mezzo"; enabled = false; }
-                    else right = ModuleOn(p.id) ? "montato · togli" : $"€ {p.price}";
+                    else right = ModuleOn(p.id) ? "montato · togli" : Hud.Euro(p.price);
                     break;
                 }
                 default:
                     if (i < 3)
                     {
-                        label = $"Motore elaborato · Livello {i + 1}";
+                        label = $"Motore, livello {i + 1}";
                         if (m_save.carTurboLevel > i) { right = "montato"; enabled = false; }
-                        else if (m_save.carTurboLevel == i) right = $"€ {s_turboCost[i]}";
+                        else if (m_save.carTurboLevel == i) right = Hud.Euro(s_turboCost[i]);
                         else { right = $"prima il livello {i}"; enabled = false; }
                     }
                     else if (i == 3)
                     {
                         label = "Assetto e freni sportivi";
                         if (m_save.carHandlingLevel > 0) { right = "montato"; enabled = false; }
-                        else right = $"€ {HandlingCost}";
+                        else right = Hud.Euro(HandlingCost);
                     }
                     else
                     {
                         label = "Carrozzeria rinforzata";
                         if (m_save.carArmorLevel > 0) { right = "montata"; enabled = false; }
-                        else right = $"€ {ArmorCost}";
+                        else right = Hud.Euro(ArmorCost);
                     }
                     break;
             }
@@ -281,7 +278,7 @@ namespace Salento.Missions
                     default: return "Scorri i pezzi: quello evidenziato si vede subito sull'auto.";
                 }
             }
-            if (m_cats[m_cat].kind != Kind.Performance) return "Invio per comprare, Esc per tornare indietro senza cambiare niente.";
+            if (m_cats[m_cat].kind != Kind.Performance) return "Lo vedi già addosso: paghi solo se confermi.";
             if (m_sel < 3) return "+18% di coppia e +16% di velocità massima a ogni livello.";
             return m_sel == 3 ? "+25% di tenuta in curva, baricentro basso, +30% di frenata." : "Regge quasi il doppio e sente il 35% in meno gli urti.";
         }
@@ -361,7 +358,7 @@ namespace Salento.Missions
                     case Kind.Exit: Close(); break;
                     case Kind.Repair:
                         if (!Damaged) Say("È già a posto.");
-                        else if (!m_save.TrySpend(RepairCost)) Say($"Servono € {RepairCost}!");
+                        else if (!m_save.TrySpend(RepairCost)) Say($"Servono {Hud.Euro(RepairCost)}!");
                         else
                         {
                             m_car.Repair();
@@ -393,7 +390,7 @@ namespace Salento.Missions
                 {
                     var (name, color) = SalentoActivities.s_paints[m_sel];
                     bool mine = m_save.carPaintIdx == m_sel;       // la tinta già comprata si ridà gratis
-                    if (!mine && !m_save.TrySpend(PaintCost)) { Say($"Servono € {PaintCost} per la verniciatura!"); return; }
+                    if (!mine && !m_save.TrySpend(PaintCost)) { Say($"Servono {Hud.Euro(PaintCost)} per la verniciatura!"); return; }
                     m_paint = color;
                     m_car.Paint(color);
                     m_save.carPaintIdx = m_sel;
@@ -407,7 +404,7 @@ namespace Salento.Missions
                 {
                     var (name, color) = SalentoActivities.s_wheelPaints[m_sel];
                     bool mine = m_save.carWheelIdx == m_sel;
-                    if (!mine && !m_save.TrySpend(WheelCost)) { Say($"Servono € {WheelCost} per i cerchioni!"); return; }
+                    if (!mine && !m_save.TrySpend(WheelCost)) { Say($"Servono {Hud.Euro(WheelCost)} per i cerchioni!"); return; }
                     m_wheel = color;
                     m_car.PaintWheels(color);
                     m_save.carWheelIdx = m_sel;
@@ -420,7 +417,7 @@ namespace Salento.Missions
                     var p = cat.parts[m_sel];
                     if (!m_car.HasVisualModule(p.id)) return;
                     bool on = ModuleOn(p.id);
-                    if (!on && !m_save.TrySpend(p.price)) { Say($"Servono € {p.price}!"); return; }
+                    if (!on && !m_save.TrySpend(p.price)) { Say($"Servono {Hud.Euro(p.price)}!"); return; }
                     RestoreModules();
                     m_car.SetVisualModule(p.id, !on);
                     m_save.SetCarModule(p.id, !on);
@@ -446,14 +443,14 @@ namespace Salento.Missions
             else if (m_sel == 3)
             {
                 if (m_save.carHandlingLevel > 0) return;
-                if (!m_save.TrySpend(HandlingCost)) { Say($"Servono € {HandlingCost}!"); return; }
+                if (!m_save.TrySpend(HandlingCost)) { Say($"Servono {Hud.Euro(HandlingCost)}!"); return; }
                 m_save.carHandlingLevel = 1;
                 Bought("Assetto sportivo montato! In curva resta incollata all'asfalto.");
             }
             else
             {
                 if (m_save.carArmorLevel > 0) return;
-                if (!m_save.TrySpend(ArmorCost)) { Say($"Servono € {ArmorCost}!"); return; }
+                if (!m_save.TrySpend(ArmorCost)) { Say($"Servono {Hud.Euro(ArmorCost)}!"); return; }
                 m_save.carArmorLevel = 1;
                 Bought("Carrozzeria rinforzata montata! Ora regge anche gli urti più duri.");
             }
@@ -491,72 +488,43 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ disegno
 
-        void InitStyles()
-        {
-            if (m_row != null) return;
-            m_titleStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, richText = true };
-            m_titleStyle.normal.textColor = new Color(1f, 0.85f, 0.25f);
-            m_row = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, richText = true };
-            m_row.normal.textColor = Color.white;
-            m_rowRight = new GUIStyle(m_row) { alignment = TextAnchor.MiddleRight, fontSize = 15 };
-            m_hint = new GUIStyle(GUI.skin.label) { fontSize = 13, richText = true, wordWrap = true };
-            m_hint.normal.textColor = new Color(0.86f, 0.89f, 0.93f);
-            m_selTex = new Texture2D(1, 1);
-            m_selTex.SetPixel(0, 0, new Color(1f, 0.82f, 0.30f, 0.30f));
-            m_selTex.Apply();
-        }
-
         /// <summary>Da chiamare in OnGUI finché Active.</summary>
         public void Draw()
         {
             if (m_car == null) return;
-            InitStyles();
-            int n = RowCount();
-            const float rowH = 30f;
-            float pw = Mathf.Min(390f, Screen.width * 0.42f);
-            float ph = 128f + n * rowH + 86f;
-            var rect = new Rect(24f, Mathf.Max(20f, (Screen.height - ph) * 0.42f), pw, ph);
-            Hud.Occupa(Hud.Posto.Pannello, rect);
-            GUI.Box(rect, "");
-            GUI.Box(rect, "");
-
-            float x = rect.x + 16f, w = rect.width - 32f, y = rect.y + 12f;
-            GUI.Label(new Rect(x, y, w, 30f), m_title.ToUpperInvariant(), m_titleStyle);
-            y += 30f;
-            string carName = VehicleCatalog.GetName(m_car.Model) ?? "Veicolo";
-            int health = Mathf.RoundToInt(m_car.Health / Mathf.Max(1f, m_car.MaxHealth) * 100f);
-            GUI.Label(new Rect(x, y, w, 22f), $"<b>{carName}</b> · stato {health}%", m_hint);
-            GUI.Label(new Rect(x, y, w, 22f), $"<color=#7CFC00><b>€ {m_save.money}</b></color>", m_rowRight);
-            y += 26f;
-            string crumb = m_cat < 0 ? "Scegli cosa fare" : $"‹ {m_cats[m_cat].title}";
-            GUI.Label(new Rect(x, y, w, 24f), $"<color=#ffd24d>{crumb}</color>", m_row);
-            y += 32f;
-
-            int sel = m_cat < 0 ? m_rootSel : m_sel;
+            float u = Hud.U;
+            int n = RowCount(), sel = m_cat < 0 ? m_rootSel : m_sel;
+            const float sotto = 120f;       // spazio per la spiegazione, che va a capo
+            string auto = VehicleCatalog.GetName(m_car.Model) ?? "Il tuo mezzo";
+            // sopra dove sei, sotto cosa guardi: l'auto, o la categoria aperta
+            var r = Menu.ApriFianco(m_cat < 0 ? auto : m_cats[m_cat].title, m_cat < 0 ? m_title : auto, 540f, 310f + n * 54f + sotto);
+            float riga = Mathf.Min(54f * u, (r.height - sotto * u) / n);
+            var colori = m_cat < 0 ? null : m_cats[m_cat].kind == Kind.Paint ? SalentoActivities.s_paints : m_cats[m_cat].kind == Kind.Wheels ? SalentoActivities.s_wheelPaints : null;
+            int cliccata = -1;
             for (int i = 0; i < n; i++)
             {
-                var r = new Rect(x - 6f, y, w + 12f, rowH - 2f);
+                var q = new Rect(r.x, r.y + i * riga, r.width, riga - 5f * u);
                 RowText(i, out string label, out string right, out bool enabled);
-                if (i == sel) GUI.DrawTexture(r, m_selTex);
-                string col = enabled ? (i == sel ? "#ffffff" : "#d8dde4") : "#8a9099";
-                GUI.Label(new Rect(x, y, w, rowH - 2f), $"<color={col}>{label}</color>", m_row);
-                GUI.Label(new Rect(x, y, w, rowH - 2f), $"<color={(enabled ? "#ffd24d" : "#8a9099")}>{right}</color>", m_rowRight);
-                if (GUI.Button(r, GUIContent.none, GUIStyle.none))   // anche col mouse: un clic sceglie, il secondo conferma
-                {
-                    if (i != sel) Highlight(i);
-                    else Confirm();
-                    return;   // l'elenco può essere cambiato (categoria aperta, officina chiusa): si ridisegna al prossimo giro
-                }
-                y += rowH;
+                Menu.DisegnaVoce(q, i == sel, label, null, right, Hud.Tufo, enabled, colori != null ? 26f : 0f);
+                if (colori != null) Menu.Pallino(colori[i].color);
+                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && q.Contains(Event.current.mousePosition)) cliccata = i;
             }
+            bool detto = !string.IsNullOrEmpty(m_msg) && Time.unscaledTime < m_msgUntil;
+            Hud.Testo(detto ? m_msg : Description(), new Rect(r.x + 4f * u, r.yMax - (sotto - 12f) * u, r.width - 8f * u, 66f * u), 25f * u, detto ? Hud.Tufo : Menu.Tenue, TextAnchor.UpperLeft, Hud.Mano.Corsivo, true);
+            if (!Salento.Core.Comandi.UsaPad) Hud.Testo("Il tasto destro del mouse gira la telecamera", new Rect(r.x + 4f * u, r.yMax - 38f * u, r.width - 8f * u, 32f * u), 22f * u, Menu.Ferma);
 
-            y += 6f;
-            GUI.Label(new Rect(x, y, w, 36f), Description(), m_hint);
-            y += 38f;
-            if (!string.IsNullOrEmpty(m_msg) && Time.unscaledTime < m_msgUntil)
-                GUI.Label(new Rect(x, y, w, 40f), $"<color=#ffd24d><b>{m_msg}</b></color>", m_hint);
-            else
-                GUI.Label(new Rect(x, y, w, 40f), "<b>↑ ↓</b> scegli · <b>Invio</b> conferma · <b>Esc</b> indietro · tasto destro del mouse: gira la telecamera", m_hint);
+            // il pannello è stretto: prima i due tasti che servono, le frecce solo se c'è posto
+            bool conferma = Menu.Comando(KeyCode.Return, m_cat < 0 ? "Apri" : "Monta"), indietro = Menu.Comando(KeyCode.Escape, m_cat < 0 ? "Esci" : "Indietro");
+            Menu.ComandoScegli();
+            // anche col mouse: un clic sceglie, il secondo conferma. In fondo, perché l'elenco può cambiare o l'officina chiudersi
+            if (cliccata >= 0)
+            {
+                Event.current.Use();
+                if (cliccata != sel) Highlight(cliccata);
+                else Confirm();
+            }
+            else if (indietro) Back();
+            else if (conferma) Confirm();
         }
     }
 }

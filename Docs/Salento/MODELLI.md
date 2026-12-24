@@ -334,13 +334,14 @@ Due strade corrette:
 Circa **1.500 attività vere** dei 20 paesi (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco
 **nella loro posizione reale**, con il **nome storpiato** e un'**insegna originale** (non il logo vero). I dati vengono da OpenStreetMap.
 
-- **Galatina**: nomi scelti a mano e insegne disegnate come immagini (`Resources/Salento/Insegne/real_*.png`).
+- **Galatina**: nomi scelti a mano e insegne fatte una per una (`Resources/Salento/Insegne/real_*.png`).
 - **Gli altri paesi**: nomi generati in automatico da `Tools/negozi_auto.py`. Per le parole comuni usa un sinonimo
   (Sole → Luna, Porto → Molo), per le catene una storpiatura fissa (Conad → Conat) e per i nomi propri scambia una
   lettera simile (Girone → Gilone). L'insegna la compone il gioco: pannello colorato, testi e icona da `_icone.png`.
 
 Ogni paese ha il suo elenco `Tools/negozi_<paese>.json`, con il nome nel gioco (`nome` + `titolo`), il motto, l'icona,
-i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). **I nomi automatici sono un punto di
+i colori, le coordinate e `ispirato_a` (il nome reale, solo per riferimento). Se il posto vero è appena fuori dal paese,
+`entro` dice entro quanti metri cercargli una facciata (di solito 25). **I nomi automatici sono un punto di
 partenza**: correggi a mano quelli che non ti piacciono, poi rilancia
 
 ```bash
@@ -371,8 +372,8 @@ Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle diseg
 Tutti i prompt (A loghi delle auto, H interfaccia, I insegne) sono in `Docs/Salento/PROMPT_GRAFICHE.md`, con il
 codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafiche_ia/prompt_grafiche.py`.
 
-**Senza IA**: Claude può disegnare stemmi (`Tools/stemmi.py`: Ducatti, Pegiò, Renò, Vulva, Gip) e insegne (`Tools/insegne_blender.py`: Scalone,
-Cose Costose, Pizza Follia e Tuttocento a Galatina) con rilievo e materiali. Le mette nelle stesse cartelle. Il metodo è nella skill `salento-grafiche`.
+**Senza IA**: Claude può disegnare stemmi (`Tools/stemmi.py`: Ducatti, Pegiò, Renò, Vulva, Gip) e insegne (`Tools/insegne_galatina.py`: 65 di
+Galatina, dalle stesse descrizioni della sezione I) con rilievo e materiali. Vanno nelle stesse cartelle. Il metodo è nella skill `salento-grafiche`.
 
 **Stemmi sui veicoli**: `blender -b --python Tools/posa_stemmi.py` spara un raggio sul muso e sul portellone di ogni
 `Veicoli/<n>.fbx` (servono i file veri: `git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/*"`) e

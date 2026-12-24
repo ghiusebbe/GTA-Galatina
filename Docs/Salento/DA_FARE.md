@@ -126,7 +126,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Il radar gira dalla parte giusta, la mappa sta dentro il cerchio e non rallenta.
     - 24/12/2026, chiesto: "non ci devono essere sovrapposizioni nella HUD". Ogni pezzo ora chiede il posto a `Hud.Posa`/`Hud.Occupa` (ordine in `Hud.Posto`). Controllato fuori da Unity su circa 1.500 schermate a caso, in 10 formati, coi testi più lunghi del gioco: nessun pezzo ne copre un altro.
     - [ ] Le scritte sono all'altezza giusta (caratteri Barlow e Oleo Script) e non si toccano, anche con inseguimento, dialogo e titolo insieme.
-    - [ ] Menu, diario e mappa grande hanno ancora lo stile di prima: vedere se rifarli uguali.
+  - 24/12/2026, chiesto: "rifai diario, menu e mappa grande nello stesso stile". Fatto dal cloud, **da provare in Unity**: il telaio comune è `Missions/Menu.cs`, le pagine sono in `MissionHUD.Diario.cs`, `SalentoActivities.Menu.cs`, `OfficinaModShop.cs` e `SalentoMinimap.Grande.cs`. Fuori da Unity il codice vero dei menu è stato disegnato e provato (acquisti, schede, clic, tasti; migliaia di schermate a caso in 10 formati senza sovrapposizioni).
+    - [ ] Diario e negozi con mouse, tastiera e pad: la scelta si muove bene, gli elenchi lunghi scorrono, Esc chiude senza aprire altro.
+    - [ ] Officina: il pannello di lato non copre l'auto e la telecamera resta centrata.
+    - [ ] Mappa grande: i nomi di tufo si leggono sul fondo chiaro e muoverla resta fluido.
+    - [ ] Il terminale delle scommesse (`SalaBet`) ha ancora il suo aspetto: decidere se rifarlo uguale agli altri menu.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
@@ -144,9 +148,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Scritto il 24/12/2026 in una sessione cloud, **non provato in gioco**. `Stemmi.cs` non dà errori con le librerie di Unity 2021.3, le sole trovate dal cloud; compilare con la 6000.6.3. La posizione è stata guardata in Blender coi due modelli veri.
   - Da guardare: lo stemma sui due lati, dritto e non affondato nella vernice; che le altre moto siano rimaste come prima.
   - Pegiò, Renò, Vulva e Gip hanno lo stemma ma nessun veicolo.
-- [ ] **Quattro insegne nuove a Galatina**: Pasticceria Scalone, Cose Costose, Pizza Follia, Tuttocento
+- [ ] **Insegne nuove a Galatina**: 65 negozi, sette delle quali a bandiera (Dekko, L'Albero di Osiride, La Tana della Volpe...)
   - Messe il 24/12/2026 in una sessione cloud al posto dei pannelli disegnati dallo script, **non provate in gioco**.
-  - Da guardare: se le scritte piccole si leggono dalla strada, e di notte se legno e marmo sembrano troppo chiari (`Insegna.shader` mostra le insegne sempre a piena luce: bene per il neon, meno per le altre).
+  - Stesso giorno, corretto lo schiacciamento: Unity portava le insegne da 320 a 256 righe e nel gioco uscivano più basse di un quinto, anche quelle fatte con Nano Banana (`nPOTScale` a 0 nei `.meta`, più una riga in `LandmarkImport.cs`, **non compilata**). Alla prima apertura Unity le reimporta tutte.
+  - Da guardare: che ora siano alte giuste e non coprano porte o balconi; se le scritte piccole si leggono dalla strada; di notte, se legno e marmo sembrano troppo chiari (`Insegna.shader` mostra le insegne sempre a piena luce: bene per il neon, meno per le altre).
+  - Da Giampaolo (via Podgora), Familia (accanto a viale Aldo Moro) e Dolci e Paraggi (in fondo a via Pitagora) prima mancavano: il posto vero è 30-60 m oltre il bordo del paese, dove non ci sono case. Stanno sulla facciata libera più vicina, a 55-81 m. Da guardare: vetrina intera sul muro e niente auto addosso.
 - [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
 - [ ] **Salvataggio automatico** dopo ogni missione
 - [ ] **Ripresa veloce** dopo la morte o l'arresto

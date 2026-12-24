@@ -1,11 +1,8 @@
-"""Insegne dei negozi senza IA: scritte e pannelli in rilievo con materiali veri (legno, marmo, ottone, neon, cassonetto), da Blender.
+"""Attrezzi per fare le insegne dei negozi senza IA: lettere e pannelli in rilievo con materiali veri, disegnati da Blender.
 
-Uso:  blender -b --python Tools/insegne_blender.py -- <cartella> [id...]
-      scrive <cartella>/<id>.png, 1024x320 con sfondo trasparente = 3,2 x 1 m sulla facciata, come le vuole il gioco.
-      Per metterla nel gioco: copiarla in Tools/grafiche_ia/insegne/ e in Assets/Salento/Resources/Salento/Insegne/.
-Le misure sono in metri, col centro dell'insegna nello zero. Un'insegna nuova è una funzione in fondo, aggiunta a INSEGNE con
-l'id del negozio (Tools/negozi_<paese>.json). Circa mezzo minuto l'una: conviene lanciarne poche per volta, in parallelo.
-Le scritte passano da Tools/lettere.py, che ha bisogno di python3 con le sue librerie. Metodo: skill salento-grafiche.
+Non si lancia da solo: lo usa Tools/insegne_galatina.py, dove c'è una funzione per insegna. Le misure sono in metri, col centro
+dell'insegna nello zero, x a destra, y in alto e z verso chi guarda.
+Le scritte e le figure passano da Tools/lettere.py, che ha bisogno di python3 con le sue librerie. Metodo: skill salento-grafiche.
 """
 import json
 import math
@@ -19,12 +16,17 @@ from mathutils import Vector
 QUI = os.path.dirname(os.path.abspath(__file__))
 
 
-def scena(luce=1., cielo=1., vista="Standard"):
-    """Tela vuota vista dall'alto, un cielo da riflettere, luce grande da in alto a sinistra. vista "AgX" per il neon."""
+PROVA = "--prova" in sys.argv        # metà grandezza e pochi campioni: per guardare la composizione in pochi secondi
+
+
+def scena(luce=1., cielo=1., vista="Standard", tela=(3.2, 1.), px=320):
+    """Tela vuota vista di fronte, un cielo da riflettere, luce grande da in alto a sinistra. vista "AgX" per il neon.
+    tela in metri; le insegne a bandiera sono piccole e si fanno a 800 px al metro."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
-    s.render.engine, s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = "CYCLES", 40, True, 5
-    s.render.film_transparent, s.render.resolution_x, s.render.resolution_y = True, 1024, 320
+    s.render.engine, s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = "CYCLES", 10 if PROVA else 36, True, 4
+    s.render.resolution_percentage = 50 if PROVA else 100
+    s.render.film_transparent, s.render.resolution_x, s.render.resolution_y = True, round(tela[0] * px), round(tela[1] * px)
     s.render.image_settings.color_mode = "RGBA"
     s.view_settings.view_transform = vista
     if vista == "AgX":
@@ -32,7 +34,7 @@ def scena(luce=1., cielo=1., vista="Standard"):
     else:
         s.view_settings.exposure = -.55
     cam = bpy.data.cameras.new("camera")
-    cam.type, cam.ortho_scale = "ORTHO", 3.2
+    cam.type, cam.ortho_scale = "ORTHO", max(tela)
     s.camera = bpy.data.objects.new("camera", cam)
     s.camera.location = (0, 0, 5)
     s.collection.objects.link(s.camera)
@@ -48,7 +50,7 @@ def scena(luce=1., cielo=1., vista="Standard"):
     n["Background"].inputs[1].default_value = cielo
     e = rampa.color_ramp.elements
     e[0].color, e[1].color = (.10, .085, .07, 1), (.75, .85, 1, 1)
-    for p, c in ((.40, (.16, .14, .12, 1)), (.47, (.05, .05, .055, 1)), (.53, (.85, .86, .88, 1)), (.70, (1.1, 1.12, 1.15, 1))):
+    for p, c in ((.34, (.16, .14, .12, 1)), (.41, (.05, .05, .055, 1)), (.485, (.85, .86, .88, 1)), (.68, (1.1, 1.12, 1.15, 1))):
         e.new(p).color = c
     for dove, lato, forza, col in (((-1.6, 2.4, 2.2), .5, 130, (1, .95, .86)), ((2.5, -1, 3), 2.5, 18, (.8, .9, 1))):
         a = bpy.data.lights.new("luce", "AREA")
@@ -58,9 +60,9 @@ def scena(luce=1., cielo=1., vista="Standard"):
         s.collection.objects.link(o)
 
 
-def materiale(col, metallo=0., ruvido=.4, col2=None, scala=(3, 3, 3), sporco=.35, rilievo=0., acceso=0., lucido=0., vene=None):
+def materiale(col, metallo=0., ruvido=.4, col2=None, scala=(3, 3, 3), sporco=.35, rilievo=0., acceso=0., lucido=0., vene=None, scrosta=None):
     """Colore (con un secondo colore a macchie, o a venature se scala è allungata), sporco che cola, vernice lucida, luce propria.
-    vene: (colore, scala) per il marmo."""
+    vene: (colore, scala) per il marmo; scrosta: (colore sotto, quanta ne è saltata da 0 a 1) per la vernice vecchia."""
     m = bpy.data.materials.new("m")
     m.use_nodes = True
     n, l = m.node_tree.nodes, m.node_tree.links
@@ -99,6 +101,8 @@ def materiale(col, metallo=0., ruvido=.4, col2=None, scala=(3, 3, 3), sporco=.35
         l.new(rumore(vene[1], 10, 1.6), meno.inputs[0])
         l.new(meno.outputs[0], ass.inputs[0])
         c = mescola(scalino(ass.outputs[0], .022, 0, .65), c, vene[0])
+    if scrosta:
+        c = mescola(scalino(rumore((3.1, 4.3, 3), 12, .6), .70 - scrosta[1] * .25, .71 - scrosta[1] * .25), c, scrosta[0])
     if sporco:
         c = mescola(scalino(rumore((14, 1.1, 3), 5), .5, .78, sporco), c, (.16, .12, .08))
         c = mescola(scalino(rumore((2.3, 2.3, 2.3), 8), .52, .75, sporco * .7), c, (.22, .18, .12))
@@ -148,16 +152,75 @@ def tubi(linee, mat, z, raggio, x=0., y=0.):
     bpy.context.scene.collection.objects.link(bpy.data.objects.new("tubi", cu))
 
 
+FATTE = {}
+
+
 def lettere(**arg):
-    pulito = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}      # non il Python di Blender
-    return json.loads(subprocess.check_output(["python3", os.path.join(QUI, "lettere.py"), json.dumps(arg)], env=pulito))
+    chiave = json.dumps(arg, sort_keys=True)
+    if chiave not in FATTE:
+        pulito = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}      # non il Python di Blender
+        FATTE[chiave] = json.loads(subprocess.check_output(["python3", os.path.join(QUI, "lettere.py"), json.dumps(arg)], env=pulito))
+    return FATTE[chiave]
 
 
-def scritta(t, font, x, y, z, alto, smusso, mat, larg, spazio=0., peso=None, grasso=0.):
-    """grasso: metri in più sul bordo, per i caratteri con le aste sottili (se no lo smusso se le mangia)."""
-    forma(lettere(testo=t, font=font, larg=larg, spazio=spazio, peso=peso, allarga=grasso - smusso * .7), mat, z, alto, smusso, x, y)
+# come sta un pezzo sul pannello: spessore, smusso, distacco
+MAGRI = {"AbrilFatface.ttf": .0035, "PlayfairDisplay-Bold.ttf": .004, "VollkornSC-Bold.ttf": .004, "Cinzel.ttf": .003}   # aste sottili: metri in più
+STILI = {"dipinta": (.0008, .0004, 0), "rilievo": (.012, .0025, 0), "gonfia": (.018, .012, 0), "scatola": (.034, .003, .016)}
 
 
+def pezzo(anelli, mat, z, stile="dipinta", x=0., y=0.):
+    alto, smusso, stacco = STILI[stile]
+    forma(anelli, mat, z + stacco, alto, smusso, x, y)
+
+
+def gira(anelli, gradi=0., specchio=False):
+    c, s, m = math.cos(math.radians(gradi)), math.sin(math.radians(gradi)), -1 if specchio else 1
+    return [[(m * x * c - y * s, m * x * s + y * c) for x, y in a] for a in anelli]
+
+
+def testo(t, font, x, y, z, larg, mat, stile="dipinta", alt=None, spazio=0., peso=None, grasso=0., ancora="c", contorno=None):
+    """Scritta larga al massimo `larg` e alta al massimo `alt`. ancora "s" o "d": x è il bordo sinistro o destro.
+    grasso: metri in più sul bordo, per le aste sottili (se no lo smusso se le mangia). contorno: (materiale, metri) dipinto sotto."""
+    arg = dict(testo=t, font=font, larg=larg, alt=alt, spazio=spazio, peso=peso)
+    if stile != "gonfia":
+        arg["tondo"] = .0008 if stile == "dipinta" else .0015
+        grasso = max(grasso, MAGRI.get(font, 0) * (.4 if stile == "dipinta" else 1))
+    a = lettere(allarga=grasso - STILI[stile][1] * .7, **arg)
+    mezza = max(p[0] for r in a for p in r)
+    x += {"c": 0, "s": mezza, "d": -mezza}[ancora]
+    if contorno:
+        pezzo(lettere(allarga=grasso + contorno[1], **arg), contorno[0], z, "dipinta", x, y)
+        z += .0018
+    pezzo(a, mat, z, stile, x, y)
+    return x - mezza, x + mezza
+
+
+def fig(nome, x, y, z, larg, mat, alt=None, stile="dipinta", gradi=0., specchio=False, fondo=None, grasso=0., cima=None):
+    """Figura da Tools/sorgenti/insegne. fondo: materiale della sagoma piena dietro, così i vuoti prendono un secondo colore.
+    cima: (materiale, quota) per i pezzi staccati che stanno più in alto, da -0,5 a 0,5 dell'altezza (le foglie dell'uva)."""
+    if fondo:
+        pezzo(gira(lettere(figura=nome, larg=larg, alt=alt, pieno=True, allarga=.003), gradi, specchio), fondo, z, "dipinta", x, y)
+        z += .0018
+    a = lettere(figura=nome, larg=larg, alt=alt, allarga=grasso - STILI[stile][1] * .7)
+    if cima:
+        alta = 2 * max(q[1] for b in a for q in b)
+        su = [b for b in a if sum(q[1] for q in b) / len(b) > cima[1] * alta]
+        pezzo(gira(su, gradi, specchio), cima[0], z, stile, x, y)
+        a = [b for b in a if b not in su]
+    pezzo(gira(a, gradi, specchio), mat, z, stile, x, y)
+
+
+def tinta(esa, k=1.25):
+    """Colore da "#rrggbb", un po' più chiaro perché la scena lo scurisce."""
+    v = [int(esa[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return tuple(min(1., (c / 12.92 if c <= .04045 else ((c + .055) / 1.055)**2.4) * k) for c in v)
+
+
+def scuro(c, k=.75):
+    return tuple(v * k for v in c)
+
+
+# --- forme
 def rett(w, h, r):
     p = []
     for cx, cy, a in ((w / 2 - r, h / 2 - r, 0), (r - w / 2, h / 2 - r, 90), (r - w / 2, r - h / 2, 180), (w / 2 - r, r - h / 2, 270)):
@@ -173,67 +236,93 @@ def cerchio(cx, cy, rx, ry=None, n=32, da=0., a=360.):
     return [(cx + rx * math.cos(math.radians(da + (a - da) * i / n)), cy + (ry or rx) * math.sin(math.radians(da + (a - da) * i / n))) for i in range(n + 1)]
 
 
-# ---------------------------------------------------------------- le insegne, una per tipo
-def real_scalone():
-    """Lettere lucide su pannello crema in una cornice di legno, anni '60."""
-    scena()
-    legno = materiale((.16, .055, .02), 0, .35, (.05, .016, .007), (1.2, 26, 6), .25, .35, lucido=.4)
-    crema = materiale((.86, .74, .50), 0, .3, (.76, .62, .38), (2, 2, 2), .4)
-    rosso = materiale((.33, .008, .03), 0, .12, sporco=.06, lucido=1)
-    oro, bruno = materiale((.80, .50, .16), 1, .24, sporco=.15), materiale((.16, .05, .02), sporco=0)
-    forma(telaio(3.1, .9, .03, .12), legno, 0, .05, .022)
-    forma([rett(2.95, .75, .01)], crema, -.03, .02, .001)
-    forma(telaio(2.80, .60, .02, .0125), oro, 0, .004, .002)
-    scritta("Pasticceria", "Playball-Regular.ttf", -.85, .07, 0, .002, .0005, bruno, .90, grasso=.0015)
-    scritta("pasticciotti · dolci salentini", "Poppins-Medium.ttf", -.85, -.17, 0, .001, .0004, bruno, .92, .03, grasso=.0010)
-    scritta("Scalone", "Lobster-Regular.ttf", .46, .035, 0, .03, .013, rosso, 1.55)
+def disco(cx, cy, rx, ry=None):
+    return [cerchio(cx, cy, rx, ry)[:-1]]
 
 
-def real_cose_costose():
-    """Lettere d'ottone su una lastra di marmo."""
-    scena()
-    marmo = materiale((.88, .87, .84), 0, .16, (.72, .72, .72), (1.6, 2.6, 2), .10, lucido=.4, vene=((.23, .23, .25), (1.1, 2.3, 1)))
-    ottone = materiale((.72, .40, .10), 1, .2, sporco=.10)
-    bronzo = materiale((.20, .10, .025), .3, .4, sporco=.05)       # scritta piccola: scura, se no sul marmo sparisce
-    forma([rett(3.0, .86, .015)], marmo, 0, .04, .008)
-    scritta("Cose Costose", "Cinzel.ttf", 0, .075, .075, .034, .005, ottone, 2.3, .03, 900, .004)
-    scritta("ORO · ARGENTO", "Cinzel.ttf", 0, -.245, .057, .003, .0008, bronzo, 1.02, .12, 700, .0024)
-    for s in (-1, 1):
-        forma([rett(.72, .008, .002)], ottone, .06, .004, .002, s * .98, -.245)
-        for t in (-1, 1):
-            forma([cerchio(0, 0, .022)], ottone, .056, .006, .008, s * 1.42, t * .35)
+def stella(cx, cy, r, punte=5, dentro=.42, gradi=90.):
+    return [[(cx + (r if i % 2 == 0 else r * dentro) * math.cos(math.radians(gradi + 180 * i / punte)),
+              cy + (r if i % 2 == 0 else r * dentro) * math.sin(math.radians(gradi + 180 * i / punte))) for i in range(2 * punte)]]
 
 
-def real_pizza_follia():
-    """Neon: la luce la fanno i tubi, tutto il resto è scuro."""
-    scena(.35, .22, "AgX")
-    nero, ferro = materiale((.018, .018, .022), 0, .35, sporco=.12, lucido=.3), materiale((.45, .45, .47), 1, .3)
-    rosso = materiale((1, .035, .03), sporco=0, acceso=7)
-    verde, giallo = materiale((.03, 1, .16), sporco=0, acceso=4.5), materiale((1, .45, .04), sporco=0, acceso=5)
-    forma([rett(3.1, .92, .05)], nero, 0, .05, .012)
-    forma(telaio(3.12, .94, .06, .035), ferro, .05, .02, .006)
-    tubi(lettere(testo="Pizza Follia", font="Pacifico-Regular.ttf", larg=2.27, neon=True), rosso, .115, .0105, -.27)
-    tubi([[(-1.35, y), (.95, y)] for y in (-.36, .37)], verde, .10, .008)
-    tubi([[(-.22, .17), (0, -.28), (.22, .17)], cerchio(0, .15, .24, .075, 24, 0, 180), [(-.24, .15), (.24, .15)]], giallo, .11, .0105, 1.18)
-    tubi([cerchio(-.07, .08, .04), cerchio(.075, .06, .035), cerchio(0, -.08, .03)], rosso, .11, .008, 1.18)
+def striscia(punti, largo):
+    """Linea spessa col colore piatto, larga `largo` in mezzo e sottile ai capi (pennellata)."""
+    su, giu = [], []
+    for i, (x, y) in enumerate(punti):
+        (x0, y0), (x1, y1) = punti[max(0, i - 1)], punti[min(len(punti) - 1, i + 1)]
+        d, w = math.hypot(x1 - x0, y1 - y0) or 1, largo * (.25 + .75 * math.sin(math.pi * i / (len(punti) - 1))) / 2
+        su.append((x - (y1 - y0) / d * w, y + (x1 - x0) / d * w))
+        giu.append((x + (y1 - y0) / d * w, y - (x1 - x0) / d * w))
+    return [su + giu[::-1]]
 
 
-def real_tuttocento():
+# --- materiali e supporti: ogni supporto restituisce la quota del suo davanti, dove si appoggiano le scritte
+def ottone(sporco=.10):
+    return materiale((.72, .40, .10), 1, .2, sporco=sporco)
+
+
+def oro_dipinto():
+    return materiale((.86, .54, .13), .55, .34, (.70, .40, .08), (5, 5, 5), .12)
+
+
+def ferro(col=(.028, .028, .03)):
+    return materiale(col, .5, .5, scuro(col, 1.8), (9, 9, 9), .1, .15)
+
+
+def vernice(col, sporco=.12, **altro):
+    return materiale(col, 0, .42, sporco=sporco, **altro)
+
+
+def cassonetto(col, w=3.12, h=.94, luce=.45, sporco=.24, col2=None):
     """Cassonetto luminoso: telaio d'alluminio e plastica che fa un po' di luce."""
-    scena(.75, .75)
-    alluminio = materiale((.55, .55, .56), 1, .36, sporco=.4)
-    giallo = materiale((.95, .50, .012), 0, .25, (.90, .56, .05), (1.2, 1.2, 1), .22, acceso=.55, lucido=.3)
-    rosso = materiale((.62, .008, .008), 0, .3, (.52, .02, .012), sporco=.10, acceso=.3)
-    forma(telaio(3.12, .94, .02, .07), alluminio, 0, .09, .01)
-    forma([rett(3.02, .84, .01)], giallo, 0, .03, .001)
-    scritta("TUTTOCENTO", "TitanOne-Regular.ttf", 0, .075, .032, .003, .002, rosso, 2.55)
-    scritta("casalinghi · regali", "Poppins-Medium.ttf", 0, -.25, .032, .002, .001, rosso, 1.3)
+    forma(telaio(w, h, .02, .06), materiale((.55, .55, .56), 1, .36, sporco=.4), 0, .09, .01)
+    forma([rett(w - .08, h - .08, .01)], materiale(col, 0, .25, col2 or scuro(col, .86), (1.2, 1.2, 1), sporco, acceso=luce, lucido=.3), 0, .03, .001)
+    return .0325
 
 
-INSEGNE = {f.__name__: f for f in (real_scalone, real_cose_costose, real_pizza_follia, real_tuttocento)}
+def fascia(col, bordo=None, filo=None, w=3.1, h=.9, tondo=.02, **altro):
+    """Pannello verniciato, con una cornicetta (bordo) e un filetto dipinto (filo)."""
+    altro = {"sporco": .28, "rilievo": .06, **altro}
+    forma([rett(w, h, tondo)], materiale(col, 0, .42, scuro(col, .82), (2.2, 2.2, 2.2), **altro), 0, .028, .006)
+    if bordo:
+        forma(telaio(w, h, tondo, .042), bordo, .034, .008, .007)
+    if filo:
+        forma(telaio(w - .15, h - .15, tondo, .007), filo, .04, .0008, .0004)
+    return .0405
 
-if __name__ == "__main__":
-    cartella, *quali = sys.argv[sys.argv.index("--") + 1:]
+
+def tavola(col, col2, w=3.1, h=.9, assi=3, vivo=0., sporco=.3, **altro):
+    """Assi di legno, ognuna con le sue venature. vivo: quanto è irregolare il bordo, in metri."""
+    m = materiale(col, 0, .5, col2, (1.1, 24, 6), sporco, .5, **altro)
+    onda = lambda x, k: vivo * (math.sin(x * 2.3 + k) * .5 + math.sin(x * 5.9 + k * 3) * .3 + math.sin(x * 13 + k * 7) * .2)
+    alta = h / assi
+    for i in range(assi):
+        a, b, n = -h / 2 + i * alta + .003, -h / 2 + (i + 1) * alta - .003, 60
+        fine = [w / 2 + vivo * .8 * math.sin(i * 4.1 + k) for k in (0, 2)]
+        giu = [(-fine[0] + (fine[0] + fine[1]) * k / n, a + (onda(k / 9, 1) if i == 0 else 0)) for k in range(n + 1)]
+        su = [(-fine[0] + (fine[0] + fine[1]) * k / n, b + (onda(k / 9, 5) if i == assi - 1 else 0)) for k in range(n + 1)]
+        forma([[(x + 9.7 * i, y) for x, y in giu + su[::-1]]], m, .002 * (i % 2), .03, .007, -9.7 * i)
+    return .0465
+
+
+def pietra(w=3.05, h=.88):
+    forma([rett(w, h, .008)], materiale((.80, .66, .43), 0, .85, (.66, .52, .32), (5, 5, 5), .3, .55), 0, .04, .007)
+    return .0545
+
+
+INSEGNE = {}
+
+
+def insegna(nome):
+    """Decoratore: segna la funzione come insegna del negozio `nome` (l'id in Tools/negozi_<paese>.json)."""
+    def segna(f):
+        INSEGNE[nome] = f
+        return f
+    return segna
+
+
+def disegna_tutte():
+    cartella, *quali = [a for a in sys.argv[sys.argv.index("--") + 1:] if a != "--prova"]
     for nome in quali or INSEGNE:
         INSEGNE[nome]()
         bpy.context.scene.render.filepath = os.path.join(os.path.abspath(cartella), nome + ".png")
