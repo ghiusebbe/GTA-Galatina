@@ -22,6 +22,7 @@ from kit import ball, box, disc, half_disc, lathe, prism, tube, wedge  # noqa: E
 from scultura import arco, arco_muro, chiocciola, corsa, curva, lastra, muro_tondo, nastro, posa, tornito  # noqa: E402
 
 ID = "tuglie_chiesa_madre"
+FONDO = 0.7                                                # i muri continuano sotto la piazza, che verso valle scende fino a 40 cm
 TERRA = 1.6
 FILO = -2.0                                                # y del muro di facciata: il punto del luogo sta 2 m dentro la chiesa
 M, ME, CO, OM, FR, ST, SC, DE, ZO = "tcm_muro", "tcm_membri", "tcm_cornice", "tcm_ombra", "tcm_fregio", "tcm_statua", "tcm_triglifi", "tcm_dentelli", "tcm_zoccolo"
@@ -546,8 +547,8 @@ def sagrato(sol):
         e = 0.45 + 0.22 * (i - 7) if i >= 7 else 0.0
         f = min(d, 6.1)
         lastra(GR, [(xa, 3.5), (xc, 3.5), (lato(xc, dc, xd, dd, f) + e, f), (lato(xc, dc, xd, dd, f) + e, d), (lato(xa, da, xb, db, f) - e, d), (lato(xa, da, xb, db, f) - e, f)][::-1], -TERRA, -alz * i)
-    for i in range(1, 9):                                  # scaletta lungo la facciata, verso la torre
-        box(GR, -8.95 - 0.30 * i, -8.90, -TERRA, -alz * i, -0.55, 2.10)
+    for i in range(1, 11):                                 # scaletta lungo la facciata, verso la torre: due gradini in più, lì la piazza è più bassa di 28 cm
+        box(GR, -8.95 - 0.30 * i, -8.90, -TERRA - FONDO, 0.002 - alz * i, -0.55, 2.10)
     sol(False)
     for i in range(1, 9):                                  # orlo del gradino, in ombra sotto
         d = 3.80 + ped * i
@@ -838,36 +839,37 @@ def corpo(sol, G, base):
 
 
 # ---- arredo della piazza davanti al sagrato --------------------------------------------------------------------------------
-def vasca(x, d):
+def vasca(x, d, s):
     """vasca tonda di cemento; l'alberello è un leccio della libreria (campo "arredi" del luogo in world.json)."""
-    z = -TERRA
+    z = s - TERRA
     lathe(CE, x, d, z, [(0.0, 0.62), (0.08, 0.80), (0.38, 0.92), (0.50, 0.92), (0.52, 0.78), (0.44, 0.76)], seg=16)
-    lathe(BR, x, d, z + 0.40, [(0.0, 0.77), (0.04, 0.77)], seg=12)
+    lathe(BR, x, d, z + 0.40, [(0.0, 0.77), (0.07, 0.77)], seg=16)
 
 
-VASCHE = ((-15.0, 5.4), (-11.3, 7.3), (-4.3, 10.4), (4.6, 8.2))
-DISSUASORI = ((-8.6, 9.4), (-6.5, 10.9), (-2.2, 11.6), (0.1, 11.5), (2.3, 11.0))
+# x, d e quanto il terreno lì sta sotto la base della chiesa (78,4 m): la piazza pende verso valle
+VASCHE = ((-15.0, 5.4, -0.48), (-11.3, 7.3, -0.42), (-4.3, 10.4, -0.26), (4.6, 8.2, -0.06))
+DISSUASORI = ((-8.6, 9.4, -0.35), (-6.5, 10.9, -0.31), (-2.2, 11.6, -0.19), (0.1, 11.5, -0.16), (2.3, 11.0, -0.11))
 
 
 def arredo(sol):
     """vasche e paracarri con la catena; lampioni e alberelli li mette il gioco (campo "arredi" del luogo)."""
-    for x, d in VASCHE:
-        vasca(x, d)
-    for x, d in DISSUASORI:
-        lathe(CE, x, d, -TERRA, [(0.0, 0.20), (0.42, 0.19), (0.55, 0.15), (0.63, 0.07)], seg=10)
-    for (xa, da), (xb, db) in zip(DISSUASORI, DISSUASORI[1:]):
+    for x, d, s in VASCHE:
+        vasca(x, d, s)
+    for x, d, s in DISSUASORI:
+        lathe(CE, x, d, s - TERRA, [(0.0, 0.20), (0.42, 0.19), (0.55, 0.15), (0.63, 0.07)], seg=10)
+    for (xa, da, sa), (xb, db, sb) in zip(DISSUASORI, DISSUASORI[1:]):
         if xb - xa > 3:                                    # il varco davanti alla scala
             continue
-        pt = [(xa + (xb - xa) * t, -TERRA + 0.45 - 0.9 * t * (1 - t), da + (db - da) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
+        pt = [(xa + (xb - xa) * t, -TERRA + sa + (sb - sa) * t + 0.45 - 0.9 * t * (1 - t), da + (db - da) * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
         for p, q in zip(pt, pt[1:]):
             tube(FE, p, q, 0.016, seg=4)
     sol(True)
     v, f = kit.parts[CE]
     prima, facce = len(v), len(f)
-    for x, d in VASCHE:
-        lathe(CE, x, d, -TERRA, [(0.0, 0.85), (0.52, 0.90)], seg=8)
-    for x, d in DISSUASORI:
-        box(CE, x - 0.17, x + 0.17, -TERRA, -TERRA + 0.6, d - 0.17, d + 0.17)
+    for x, d, s in VASCHE:
+        lathe(CE, x, d, s - TERRA, [(0.0, 0.85), (0.52, 0.90)], seg=8)
+    for x, d, s in DISSUASORI:
+        box(CE, x - 0.17, x + 0.17, s - TERRA, s - TERRA + 0.6, d - 0.17, d + 0.17)
     sol(False)
     del v[prima:], f[facce:]                               # queste sagome servono solo alle collisioni
 
@@ -908,7 +910,7 @@ def main():
     G = lambda p: (cx + ux * p[0] + nx * p[1], cy + uy * p[0] + ny * p[1])
     sol = scultura.collisioni_inizio()
     diretto = kit.add
-    kit.add = lambda mat, v, f: diretto(mat, [(x, y, z + TERRA) for x, y, z in v], f)
+    kit.add = lambda mat, v, f: diretto(mat, [(x, y, z + TERRA if z > -TERRA + 1e-6 or z < -TERRA - 1e-6 else -FONDO) for x, y, z in v], f)
     sol(False)
     D, S = scultura.figure(), scultura.santi()
     muto = lambda si: None                                 # facciata e torre: collisioni a parte, fatte di poche scatole
@@ -925,7 +927,11 @@ def main():
 
     ob = kit.build(ID)
     if "bozza" not in sys.argv:                            # "-- bozza": salta la pulizia nei giri di prova
+        for v in ob.data.vertices:                         # vasche, paracarri e catena scendono sotto lo zero: non sono sottoterra
+            v.co.z += FONDO
         print("facce mai visibili tolte:", scultura.togli_nascoste(ob))
+        for v in ob.data.vertices:
+            v.co.z -= FONDO
     scultura.collisioni_fine(ID + "_collisioni")
     img = scultura.pietre_texture("tuglie_cm_", 1721, {
         M: ("conci", 256, 12, 5, 0.035, 0.94, 0.06), ZO: ("conci", 128, 6, 3, 0.05, 0.90, 0.14), FR: ("rumore", 128, 0.07, 0.004), ME: ("rumore", 128, 0.08, 0.004), CO: ("rumore", 128, 0.20, 0.010),
