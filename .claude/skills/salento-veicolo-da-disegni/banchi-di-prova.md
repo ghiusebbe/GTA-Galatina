@@ -294,3 +294,17 @@ Cosa ha insegnato:
 - **linea dello sportello dalle misure**: il convertitore centra l'auto sulla lunghezza (qui 7,2 cm): la y va spostata di altrettanto, se no taglia fuori dal solco;
 - **`Wheel_OEMCarter1` lascia vedere attraverso** fra cerchio e gomma se il convertitore lo riduce (già a 1.200 triangoli): va lasciato intero, `"budget": {"Ruota": 1650}`,
   come sulla `404`. `Wheel_OEM6HoleB` è pieno. Si vede solo dove il retro delle facce non si disegna: `linea_sportelli.py prova`.
+
+## 18. Fiet Moltiplica: cabina e corpo separati da un gradino (dicembre 2026)
+
+Modello `412`, la sei posti del 1998. Disegno getoutlines 4616 (156 px/m, ingrandito 4 volte: sotto il minimo di 250, ma le misure tornano entro l'1% con la
+scheda): 96,0 fianco / 96,1 fronte / 96,1 dietro / 98,9 sopra. Misure: 4,00 x 1,68 m senza antenna, passo 2,654. Triangoli: 22.300 nella zip, 29.400
+nell'FBX, 2.100 da lontano.
+
+Cosa ha insegnato:
+- **gradino che gira attorno all'auto**: una maglia sola si schiaccia. Meglio due che si toccano lungo la linea di cintura (`fiet_moltiplica_forma.py`): sotto le
+  colonne del corpo più le sezioni del cofano, sopra le colonne della parete che partono dalla mezzeria davanti, girano l'angolo e arrivano in coda, più il tetto.
+  Prima dei dettagli si contano gli spigoli aperti: devono essere zero;
+- **il disegno piccolo si aiuta con quello del restyling**: la cabina è la stessa e lì è più nitida. Il muso no: si legge solo sulla prima serie;
+- **fessura del muso**: disegnata con le facce della maglia viene a denti. Va ritagliata con `kit.incavo_vista(..., fondo=0)`, che cambia solo il colore;
+- **stemma**: il raggio di `posa_stemmi.py` prende il cofano. Se sta più in alto serve la quota in `QUOTE`.

@@ -1,0 +1,10 @@
+{
+ "fonte": "getoutlines.com 'Fiat multipla' (https://getoutlines.com/blueprints/4616/2004-fiat-multipla-sedan-blueprints, Creative Commons), 1000x619 px, quattro viste alla stessa scala (156 px/m): e' la prima serie (1998-2004), quella col gradino sotto il parabrezza. Ingrandito 4 volte (Lanczos): i pixel di questa tavola sono quelli dell'originale per 4. Scala 625 px/m: passo 2,654 (schede 2,660 e 2,666), lunghezza 4,027 (3,994), altezza 1,68 (1,67-1,695), larghezza da sopra 1,862 (1,871). Fronte e dietro sono disegnati l'1% piu' larghi: 630 in orizzontale. L'auto e' disegnata con le gomme schiacciate: la terra e' 13 px sotto la riga, cosi' il raggio e' quello della 185/65 R15 (0,311).",
+ "soglia": 150,
+ "viste": {
+  "fianco": {"box": [20, 20, 2610, 1096], "origine": [1374.5, 1096], "scala": 625, "assi": [1, -1], "ruote": [[545, 902, 194], [2204, 902, 194]], "semi": [[1370, 1030]]},
+  "sopra": {"box": [20, 1130, 2620, 2470], "origine": [1382, 1798.5], "scala": 625, "assi": [1, -1]},
+  "fronte": {"box": [2630, 30, 3990, 1106], "origine": [3307, 1107], "scala": [630, 625], "assi": [1, -1], "semi": [[3307, 1060]]},
+  "dietro": {"box": [2630, 1260, 3980, 2340], "origine": [3301, 2343], "scala": [630, 625], "assi": [-1, -1], "semi": [[3301, 2290]]}
+ }
+}
