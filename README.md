@@ -18,7 +18,7 @@
 sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in lavorazione: per ora si prova aprendo il progetto in Unity.
 
 - **29 paesi** con le vie e le case vere
-- **62 missioni**: 24 della storia e 38 nei paesi
+- **63 missioni**: 24 della storia e 39 nei paesi
 - **73 veicoli**, dall'Apetta ai pullman
 - **1.700 locali** al loro posto, col nome storpiato
 - **19 stazioni** da cui si prende il treno

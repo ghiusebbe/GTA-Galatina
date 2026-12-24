@@ -46,7 +46,7 @@ Nelle mappe: cerchio rosso = paese dove non passa nessuna missione; riquadro blu
 
 **Conclusione**: non serve altra mappa, serve roba da fare in quella che c'è.
 
-Paesi senza nessuna missione: Casarano, Aradeo, Corsano, Torre San Giovanni, Salice, Torre Colimena, San Foca, Santa Maria al Bagno.
+Paesi senza nessuna missione: Aradeo, Corsano, Torre San Giovanni, Salice, Torre Colimena, San Foca, Santa Maria al Bagno.
 
 ## Il contorno: esplorare e guadagnare
 
@@ -74,7 +74,7 @@ Lavoro grosso:
 ## Altre idee
 
 - Bocce e calcio balilla nei bar, al posto di golf, droni e basket di GTA 6, che col Salento c'entrano poco.
-- Una missione secondaria in ognuno degli otto paesi vuoti (Tuglie ce l'ha dal 24/12/2026).
+- Una missione secondaria in ognuno dei sette paesi vuoti (Tuglie e Casarano ce l'hanno dal 24/12/2026).
 
 ## Fonti
 

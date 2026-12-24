@@ -55,7 +55,7 @@ VOCE = {
     "Il terzo": ("Italiano (Lecce bene)", "Arrogante"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
-             "Mesciu Rocco": "Maglie", "Compare Rafele": "Tuglie", "Mesciu Chiccu": "Tuglie", "Cummare Ndata": "Tuglie", "Donna Cesira": "Tuglie", "Giuanni": "Tuglie", "Marilena": "Parabita", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
+             "Mesciu Rocco": "Maglie", "Mesciu Tore": "Casarano (meridionale)", "Mesciu Carminu": "Casarano (meridionale)", "Damianu": "Casarano (meridionale)", "Capubanda": "Casarano (meridionale)", "Compare Rafele": "Tuglie", "Mesciu Chiccu": "Tuglie", "Cummare Ndata": "Tuglie", "Donna Cesira": "Tuglie", "Giuanni": "Tuglie", "Marilena": "Parabita", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
              "Turista": "Italiano (Milano)", "Turista inglese": "Inglese (turista straniera)"}
 
 CAPITOLI = {1: "Il ritorno (Galatina)", 2: "I capi (Galatina, le cave, la costa, Lecce)", 3: "Il tradimento (Lecce, la masseria)",
@@ -205,6 +205,10 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
+- **Casarano («Due scarpe sinistre»):** *ieu* («io», a Casarano) · *scinne* («scende») · *vosciu* («vostro») · *unnici* («undici») ·
+  *la coddhra se squaja* («la colla si scioglie») · *curtu de vista* («corto di vista») · *mmasciata* («messaggio») ·
+  *Casarani, machi e zocculari* («matti e zoccolai») · *ci noni* («se no») · *una perunu* («una per uno») · *te navigu ieu* («ti faccio da navigatore») ·
+  *volata* («volata via») · *cuntàtile* («contatele») · *mintìtive le scarpe* («mettetevi le scarpe») · *lu tata* («papà») · *cu ssicca* («che si asciughi»)
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*
 """

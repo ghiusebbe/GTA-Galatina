@@ -85,6 +85,8 @@ namespace Salento.Missions
 
         /// <summary>Per goto/deliver: bisogna arrivare a bordo del veicolo con questo tag.</summary>
         public string vehicleTag;
+        /// <summary>Per goto/deliver: tappa di passaggio, ci si passa senza fermarsi e chi è a bordo non scende.</summary>
+        public bool passaggio;
         /// <summary>Durata (wait), limite di tempo (timer).</summary>
         public float seconds;
         public int hour = -1;

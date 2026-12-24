@@ -188,6 +188,7 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | Scagnozzi e ladri | 3: `scagnozzo_01`, `scagnozzo_02`, `scagnozzo_03` |
 | Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
 | Passanti | 23: `folla_uomo_01`..`09`, `folla_donna_01`..`11`, `folla_anziano_01`, `folla_anziana_01`, `folla_elegante_01`; sei di loro recitano nella secondaria di Tuglie, e la sposa è `folla_donna_08` col vestito bianco (`sposa_tex`, `Tools/sposa_vestito.py`) |
+| Banda del paese | 4: `bandista_01`..`04`, dai carabinieri senza fondina, radio e pistola (`Tools/banda_personaggi.py`), con la divisa bordeaux e gli alamari d'oro (`bandista_tex`); il capobanda è `bandista_04` in bianco (`capubanda_tex`). Scritti il 24/12/2026, da provare in gioco. Nella stessa missione di Casarano i due calzolai gemelli sono `pescatore_01` coi vestiti cambiati (`calzolaio_tore_tex`, `calzolaio_carminu_tex`, `Tools/casarano_vestiti.py`) |
 
 Gli ultimi fatti:
 
