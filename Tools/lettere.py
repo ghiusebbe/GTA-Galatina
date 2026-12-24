@@ -7,6 +7,8 @@ Uso:  python3 Tools/lettere.py '{"testo": "Scalone", "font": "Lobster-Regular.tt
       "spazio": fra le lettere, in parti del corpo; "peso": per i caratteri variabili; "allarga": metri in più (o in meno) sul bordo;
       "alt": altezza massima (si tiene la scala che rispetta larg e alt); "tondo": quanto arrotondare gli spigoli;
       {"figura": "fox", "larg": .4} dà la sagoma di Tools/sorgenti/insegne/fox.svg allo stesso modo;
+      {"anelli": [...], "allarga": -.04} allarga o stringe una sagoma qualsiasi senza spostarla; con "unione": true prima ne fonde i pezzi; "meno": [...] toglie (un morso);
+      "fitto": metri al massimo fra un punto e l'altro, se poi la scritta va piegata (ad arco);
       "neon": true dà le linee di mezzo delle lettere invece dei contorni, per i tubi al neon.
 Serve: pip install numpy pillow scipy fonttools shapely uharfbuzz scikit-image
 """
@@ -49,7 +51,26 @@ def _anelli(disegna, gs=None, dx=0, dy=0, n=14):
     return out
 
 
-def _misura(g, larg, alt, allarga, tondo, bordi=None):
+def _fuori(g, fitto=None):
+    """Gli anelli, senza le briciole del taglio (meno di un millimetro quadrato): lo smusso di Blender ci costruisce sopra una scheggia lunga dieci centimetri."""
+    if fitto:
+        g = g.segmentize(fitto)
+    return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors) if abs(r.envelope.area) > 1e-6]
+
+
+def sagoma(anelli, allarga=0, tondo=.002, unione=False, fitto=None, meno=()):
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    pezzi = [Polygon(a).buffer(0) for a in anelli]
+    g = unary_union(pezzi) if unione else pezzi[0]
+    for q in [] if unione else pezzi[1:]:
+        g = g.symmetric_difference(q)
+    for a in meno:
+        g = g.difference(Polygon(a).buffer(0))
+    return _fuori(g.buffer(allarga - tondo).buffer(tondo, quad_segs=8).simplify(.0003), fitto)
+
+
+def _misura(g, larg, alt, allarga, tondo, bordi=None, fitto=None):
     """Porta la sagoma alla misura giusta, centrata sullo zero, e la restituisce ad anelli. bordi: di un'altra sagoma da ricalcare."""
     from shapely import affinity
     x0, y0, x1, y1 = bordi or g.bounds
@@ -58,8 +79,7 @@ def _misura(g, larg, alt, allarga, tondo, bordi=None):
     if tondo is None:
         tondo = .0035 if larg > .9 else .0008        # spigoli arrotondati: con quelli vivi lo smusso fa le punte
     g = g.buffer(allarga - tondo).buffer(tondo, quad_segs=6).simplify(.00025)
-    # via le briciole del taglio (meno di un millimetro quadrato): lo smusso di Blender ci costruisce sopra una scheggia lunga dieci centimetri
-    return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors) if abs(r.envelope.area) > 1e-6]
+    return _fuori(g, fitto)
 
 
 def figura(nome, larg, alt=None, allarga=0, tondo=.0008, pieno=False):
@@ -81,7 +101,7 @@ def figura(nome, larg, alt=None, allarga=0, tondo=.0008, pieno=False):
     return _misura(g, larg, alt, allarga, tondo, bordi)
 
 
-def contorni(testo, font, larg, spazio=0, peso=None, allarga=0, alt=None, tondo=None):
+def contorni(testo, font, larg, spazio=0, peso=None, allarga=0, alt=None, tondo=None, fitto=None):
     import uharfbuzz as hb
     from fontTools.ttLib import TTFont
     from shapely.geometry import Polygon
@@ -105,7 +125,7 @@ def contorni(testo, font, larg, spazio=0, peso=None, allarga=0, alt=None, tondo=
             verso = area(max(r, key=lambda q: abs(area(q)))) > 0
             pieni = unary_union([Polygon(q).buffer(0) for q in r if (area(q) > 0) == verso])
             glifi.append(pieni.difference(unary_union([Polygon(q).buffer(0) for q in r if (area(q) > 0) != verso])))
-    return _misura(unary_union(glifi), larg, alt, allarga, tondo)
+    return _misura(unary_union(glifi), larg, alt, allarga, tondo, fitto=fitto)
 
 
 def neon(testo, font, larg):
@@ -160,4 +180,4 @@ def neon(testo, font, larg):
 
 if __name__ == "__main__":
     arg = json.loads(sys.argv[1])
-    print(json.dumps(neon(**arg) if arg.pop("neon", False) else figura(arg.pop("figura"), **arg) if "figura" in arg else contorni(**arg)))
+    print(json.dumps(neon(**arg) if arg.pop("neon", False) else sagoma(**arg) if "anelli" in arg else figura(arg.pop("figura"), **arg) if "figura" in arg else contorni(**arg)))
