@@ -295,6 +295,111 @@ namespace Salento.World
                 Pilone(solido, m, Superstrada.Tratto(line, s + x, s + x, 100f)[0].c, lungo, (ciglio - 0.3f) / sen, cielo - Soletta - Trave);
         }
 
+        // ---- viadotti dentro i paesi ----
+
+        /// <summary>
+        /// Un pezzo dritto di viadotto alto sopra una valle (la tangenziale di Otranto, 20 metri). Il piano è uno strato del rilievo
+        /// (Rilievo.Terrapieno.Viadotto), sotto resta il terreno: qui ci sono asfalto, cordoli, guard-rail, travi e piloni. A differenza dei
+        /// cavalcavia qui sopra, la geometria nasce già alla quota vera.
+        /// </summary>
+        /// <param name="sa">fianco sinistro, dal capo di partenza (sa) a quello di arrivo (sb); da-db = quello destro</param>
+        /// <param name="sotto">le vie che ci passano sotto (due capi e larghezza): nessun pilone ci finisce sopra</param>
+        internal static void Impalcato(Rilievo.Terrapieno t, Vector2 sa, Vector2 sb, Vector2 da, Vector2 db, List<(Vector2 a, Vector2 b, float larga)> sotto,
+            MeshBatcher solido, MeshBatcher urto, SalentoMaterials m)
+        {
+            const float Campata = 27f, Travi = 1.5f, Cordone = 0.6f, Rialzo = 0.2f;     // campate contate sulla foto aerea (i giunti si vedono)
+            Vector2 dir = ((sb + db) - (sa + da)).normalized, destra = new Vector2(dir.y, -dir.x);
+            if (Vector2.Dot(destra, da - sa) < 0f) { (sa, da) = (da, sa); (sb, db) = (db, sb); }
+            float ciglio = Vector2.Dot(destra, da - sa) * 0.5f, hw = ciglio - Cordone, lama = hw + 0.18f, lungo = ((sb + db) - (sa + da)).magnitude * 0.5f;
+            int campate = Mathf.Max(1, Mathf.RoundToInt(lungo / Campata));
+            foreach (int prova in new[] { campate, campate - 1, campate + 1, campate - 2, campate + 2 })
+                if (prova > 0 && PiloniLiberi(prova)) { campate = prova; break; }
+            int n = campate * 7;
+            bool PiloniLiberi(int quante)
+            {
+                for (int k = 1; k < quante; k++)
+                    for (int l = -2; l <= 2; l++)
+                    {
+                        Vector2 p = Vector2.Lerp((sa + da) * 0.5f, (sb + db) * 0.5f, k / (float)quante) + destra * (l * Zoccolo * 0.25f);
+                        foreach (var v in sotto)
+                            if ((PolygonUtil.ClosestPointOnSegment(v.a, v.b, p) - p).magnitude < v.larga * 0.5f + 2f) return false;
+                    }
+                return true;
+            }
+            bool prosegue = false, continua = false;       // da questo capo c'è un altro pezzo, non la terra
+            for (int i = 0; i < t.giro.Length; i++)
+            {
+                if (t.lati[i] != Rilievo.Terrapieno.Porta || t.altro[i] == 0) continue;
+                if (t.giro[i] == sb || t.giro[i] == db) prosegue = true; else continua = true;
+            }
+            MeshBuilder Posato(MeshBatcher b, Material mat) { var mb = b.Get(m.Posato(mat)); mb.posata = true; return mb; }
+            var cemento = Posato(solido, m.Cemento);
+            var asfalto = Posato(solido, m.AsfaltoNuovo);
+            var zinco = Posato(solido, m.Zinco);
+            var barriera = Posato(urto, m.Zinco);
+
+            var sez = new List<Sezione>();
+            for (int i = 0; i <= n; i++)
+            {
+                float u = i / (float)n;
+                Vector2 s = Vector2.Lerp(sa, sb, u), e = Vector2.Lerp(da, db, u), c = (s + e) * 0.5f, r = (e - s) / (ciglio * 2f);
+                sez.Add(new Sezione { c = new Vector3(c.x, t.Quota(c.x, c.y), c.y), r = new Vector3(r.x, 0f, r.y), avanti = new Vector3(dir.x, 0f, dir.y), s = lungo * u });
+            }
+            // il terreno arriva a filo del piano alle testate: lì sotto non c'è niente da vedere
+            bool Interrato(Sezione z) => Rilievo.QuotaBassa(z.c.x, z.c.z) > z.c.y - Soletta;
+            int travi = Mathf.Max(3, Mathf.RoundToInt((ciglio * 2f - 1.8f) / 2.6f) + 1);
+            for (int i = 0; i < n; i++)
+            {
+                Sezione a = sez[i], b = sez[i + 1];
+                Vector3 A(float l, float h) => a.c + a.r * l + Vector3.up * h;
+                Vector3 B(float l, float h) => b.c + b.r * l + Vector3.up * h;
+                // l'asfalto nasce a filo del suolo: uno scalino di quattro centimetri si sentirebbe sotto le ruote
+                float ya = i == 0 && !continua ? 0.004f : 0.045f, yb = i == n - 1 && !prosegue ? 0.004f : 0.045f;
+                Piano(asfalto, a, b, -hw, hw, ya, ya, yb, yb, 0.1f);
+                for (int v = -1; v <= 1; v += 2)
+                {
+                    Cordolo(cemento, a, b, 0f, 0f, hw * v, ciglio * v, Rialzo, Soletta, i == 0 && !continua, i == n - 1 && !prosegue);
+                    Superstrada.Nastro(zinco, A(lama * v, Rialzo), B(lama * v, Rialzo), a.r);
+                    Superstrada.Urto(barriera, A(lama * v, Rialzo), B(lama * v, Rialzo), a.r);
+                    // il corrimano sul filo esterno
+                    float o = (ciglio - 0.06f) * v;
+                    Asta(zinco, A(o, Rialzo), A(o, Rialzo + 1.05f), 0.06f);
+                    Asta(zinco, A(o, Rialzo + 1.05f), B(o, Rialzo + 1.05f), 0.06f);
+                    Asta(zinco, A(o, Rialzo + 0.55f), B(o, Rialzo + 0.55f), 0.04f);
+                }
+                if (Interrato(a) && Interrato(b)) continue;
+                Superstrada.Faccia(cemento, A(-ciglio, -Soletta), B(-ciglio, -Soletta), B(ciglio, -Soletta), A(ciglio, -Soletta), Vector3.down);
+                for (int k = 0; k < travi; k++)
+                {
+                    float x = Mathf.Lerp(-ciglio + 0.9f, ciglio - 0.9f, k / (travi - 1f)), fondo = -Soletta - Travi;
+                    for (int v = -1; v <= 1; v += 2)
+                        Fascia(cemento, A(x + 0.3f * v, fondo), A(x + 0.3f * v, -Soletta), B(x + 0.3f * v, -Soletta), B(x + 0.3f * v, fondo), a.s, b.s, a.r * v);
+                    Fascia(cemento, A(x - 0.3f, fondo), A(x + 0.3f, fondo), B(x + 0.3f, fondo), B(x - 0.3f, fondo), a.s, b.s, Vector3.down);
+                }
+            }
+            // un pilone a ogni giunto; quello fra due pezzi lo fa il primo dei due
+            for (int k = 1; k < campate + (prosegue ? 1 : 0); k++) PiloneAlto(cemento, sez[k * 7], ciglio, Soletta + Travi);
+        }
+
+        /// <summary>Asse delle colonne di un pilone dal centro della strada, e lunghezza del loro zoccolo.</summary>
+        const float AsseColonne = 2.9f, Zoccolo = AsseColonne * 2f + 2.8f;
+
+        /// <summary>Pilone di un viadotto: due colonne tonde sul loro zoccolo, legate a metà se sono alte, e in cima il pulvino che sporge.</summary>
+        static void PiloneAlto(MeshBuilder m, Sezione z, float ciglio, float sotto)
+        {
+            const float Asse = AsseColonne, Raggio = 0.75f;
+            float yaw = Mathf.Atan2(z.r.x, z.r.z) * Mathf.Rad2Deg, cima = z.c.y - sotto;
+            Vector3 Q(float l, float y) { Vector3 p = z.c + z.r * l; p.y = y; return p; }
+            float Terra(float l) { Vector3 p = z.c + z.r * l; return Rilievo.QuotaBassa(p.x, p.z); }
+            float basso = Mathf.Min(Terra(-Asse), Terra(Asse)), alto = Mathf.Max(Terra(-Asse), Terra(Asse));
+            if (cima - alto < 2f) return;                     // qui le travi poggiano quasi sulla terra
+            m.AddBox(Q(0f, cima - 0.8f), new Vector3(1.9f, 0.8f, ciglio * 2f - 0.8f), yaw, true);
+            m.AddBox(Q(0f, cima - 1.5f), new Vector3(1.9f, 0.7f, Asse * 2f + 2.2f), yaw, true);
+            for (int v = -1; v <= 1; v += 2) m.AddCylinder(Q(Asse * v, basso - 0.5f), Raggio, cima - 1.5f - basso + 0.5f, 12, -1f, false);
+            if (cima - alto > 12f) m.AddBox(Q(0f, (cima + alto) * 0.5f), new Vector3(0.9f, 1f, Asse * 2f), yaw, true);
+            m.AddBox(Q(0f, basso - 0.6f), new Vector3(2.8f, alto - basso + 1f, Zoccolo), yaw);
+        }
+
         /// <summary>Rete di protezione sui due lati del ponte: paletti ogni 2 m, corrente in cima e maglie che si vedono da tutte e due le parti.</summary>
         static void Rete(MeshBatcher piano, SalentoMaterials m, List<Sezione> sez, float lato, float y)
         {

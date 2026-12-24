@@ -107,7 +107,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   A Torre Colimena anche i `piedi` ingannano: il DBT mescola due rilievi che si incrociano (fino a 2 m), e i piedi delle case seguono quello storto.
   Lì il file si fa con `quote_vie.py --carta <paese>`: tiene solo le quote confermate dalle linee e dai punti a terra della Carta Tecnica. Se due fonti
   litigano, gli arbitri sono la riva (sta in piano) e il satellite **in aperta campagna**: in mezzo alle case legge i tetti e dà ragione a chi sbaglia.
-  Dentro un paese i binari li liscia `quote_binari()`. `ORLO` in `genera_rilievo.py` = una strada fra i paesi in trincea a ridosso delle case (Corsano).
+  Dentro un paese i binari li liscia `quote_binari()`. In `genera_rilievo.py`: `SCARPATE` = dove si ferma, in metri dal
+  bordo del paese (negativi = dentro), la spianata delle strade fra i paesi (di solito fuori, se no storta le ultime vie); `RIVA_MISURATA` = paesi con
+  misure e curve fino agli scogli (Castro, Leuca), dove l'orlo della costa è il terreno misurato e non il satellite.
 - **Lungomare di una marina** (Santa Maria al Bagno): stesso file, voce con `lungomare`. Prima `python3 Tools/quote_vie.py <paese>` e
   `quote_vie.py --riva <paese>` (quote di vie e di scogli). `filo` = la linea del muro, con la **terra a sinistra** (di solito il `city_wall` di OSM);
   `dietro` = la chiusura nell'entroterra, ad almeno 70 m dal muro; `varchi` = imboccature delle rampe; `scale` = [x, y, larghezza] in mezzo a un lato
@@ -140,8 +142,11 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Città murata e lungomare insieme** (Otranto): la stessa voce ha `strati` e `lungomare`, e `livelli()` li risolve in una volta sola.
   `scartaSotto` e `scartaSopra` = [punto a, punto b, distanza, quota]: lungo quel tratto di mura non contano le misure più basse (l'acqua) o più alte
   (il camminamento, le torri); un quinto numero 1 = solo quelle fuori dalle mura. `vieScostate: true` = le strade disegnate a filo del muro si
-  spostano dentro. `viadotti` = strade che nella realtà passano alte sopra una valle: `punti` [x, y, quota] danno la discesa e la risalita che si
-  fanno nel gioco, `largo` i metri attorno in cui le misure dell'impalcato non contano.
+  spostano dentro.
+- **Viadotto dentro un paese** (la tangenziale di Otranto): `viadotti` nella voce del paese: `asse` [x, y, quota] del piano da una testata all'altra,
+  `largo` da bordo a bordo, `rilevati` = gli accessi, dove è il terreno a mettersi alla quota della strada. Il piano è uno strato di genere `viadotto`,
+  sotto resta il terreno; cemento, guard-rail e piloni li fa `Viadotti.Impalcato`. Le testate stanno ad almeno 50 m da quello che passa sotto, se no la
+  griglia da 25 m lo tira su. Le vie che ci passano sotto `terrapieni.py` le taglia ai fianchi e mette il pezzo di mezzo in `sottovie`; case lì sotto: `edificiVia`.
 - **Un modello in mezzo a quote misurate** vuole un `basamento` suo in `terrapieni.json`, prima dello strato della città e mezzo metro dentro i suoi muri
   (Cattedrale e San Pietro a Otranto): se no `Rilievo.Spiana` porta alla quota del luogo tutto il terreno fino a 36 m dal modello, e in
   `rilievo.bytes` non si vede. Il modello non deve avere una piazza piatta sua, e i muri scendono fino alla via più bassa.
@@ -301,6 +306,7 @@ Dove la carta e il DBT non bastano si guarda la foto aerea: per il DBT anche un 
 `altezze_ctr.py` corregge le altezze con la Carta Tecnica 1:5.000. La quota del DBT è **una per isolato** (di solito la gronda più
 alta) e parte dal punto più basso: con un condominio in mezzo diventavano alte cinque piani tutte le case attorno. La carta ha
 gronda e piede di ogni corpo e i muri che li dividono: l'isolato si taglia solo dove l'altezza cambia di più di 2 m.
+`--mancanti` riempie solo le case senza misura e non muove le altre: si può lanciare anche dopo `stacca_case.py` e `terrapieni.py`.
 Campi in `buildings[]`: `height` (dalla strada davanti alla gronda), `sopra` (dal terreno più alto attorno, solo in pendio),
 `gronda` (quota s.l.m.: dice al gioco che l'altezza è misurata) e `comuni` (numeri dei lati che sono muri fra due case: niente
 porte, finestre e cornici). Una casa senza `gronda` ha ancora l'altezza del DBT o di OSM. Le case con un negozio non scendono

@@ -18,7 +18,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa, da San Cataldo a Otranto, Leuca, Gallipoli e Porto Cesareo.
 - **38 stradine di campagna** dove passano quelle vere (Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna e a qualche spiaggia.
 - **Ferrovia** con 19 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre.
-- **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno.
+- **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno. A Otranto la tangenziale passa su due viadotti alti più di 20 metri, coi piloni nella valle e le stradine sotto.
 - **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.
 - **Uliveti**, anche quelli seccati dalla Xylella. Quello di nonna Tetta è mezzo sano e mezzo secco, con l'aia, le reti per la raccolta e il casolare crollato in cui si entra. Poi pini, lecci, palme e pajare.
 - **Muretti a secco** di pietre vere tutte diverse (con tratti crollati) e guard-rail ai bordi delle strade, messi dove li segnano OpenStreetMap e la carta della Regione e alternati a tratti aperti da cui si esce nei campi.
