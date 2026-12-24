@@ -10,7 +10,10 @@
   "lecce": [
     {"da": [607.8, -616.0], "a": [607.2, -617.2], "perche": "Torre del Parco: il viale passa sotto due archi, la carreggiata a sud sfiorava il pilastro in mezzo"},
     {"da": [627.3, -625.1], "a": [626.8, -626.3], "perche": "come sopra, dall'altra parte della terrazza"},
-    {"cartelli": [612.1, -618.0], "a": [597.3, -612.2], "perche": "le frecce per Otranto, Gallipoli, centro e ospedale stavano sotto l'arco: vanno prima"}
+    {"cartelli": [612.1, -618.0], "a": [597.3, -612.2], "perche": "le frecce per Otranto, Gallipoli, centro e ospedale stavano sotto l'arco: vanno prima"},
+    {"da": [134.2, 47.9], "a": [131.5, 47.8], "perche": "il vialetto passava sul filo della facciata del Politeama Greco: va sul marciapiede davanti"},
+    {"da": [133.9, 59.1], "a": [131.2, 59.0], "perche": "come sopra"},
+    {"da": [133.6, 70.0], "a": [130.9, 69.9], "perche": "come sopra"}
   ],
   "copertino": [
     {"da": [-382.1, 21.1], "a": [-382.1, 21.9], "perche": "Santuario di San Giuseppe: le due vie sfioravano gli spigoli della facciata, si passa in mezzo fra la chiesa e le case"},

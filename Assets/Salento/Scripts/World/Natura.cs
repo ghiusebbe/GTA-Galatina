@@ -44,6 +44,7 @@ namespace Salento.World
             if (d.natura == null || d.natura.lato < 2) return null;
             var n = new Natura(d.natura, centro);
             foreach (var s in d.sentieri) n.Segna(s, centro);
+            foreach (var t in Rilievo.Terrapieni) if (t.genere == Rilievo.Terrapieno.Viadotto) n.Spoglia(t);
             s_paesi[paese] = n;
             n.ImpostaMappa();
             DettagliCampagna.Rifai();
@@ -182,6 +183,20 @@ namespace Salento.World
                         if (c >= 0 && g >= 0 && c < m_lato && g < m_lato && m_classe[g * m_lato + c] != 0) m_classe[g * m_lato + c] |= Libero;
                     }
             }
+        }
+
+        /// <summary>Sul piano di un viadotto non cresce niente: erba e cespugli nascono alla quota più alta, cioè sull'asfalto.</summary>
+        void Spoglia(Rilievo.Terrapieno t)
+        {
+            int c0 = Mathf.Max(0, Mathf.FloorToInt((t.riquadro.xMin - m_x0) / m_cella)), c1 = Mathf.Min(m_lato - 1, Mathf.FloorToInt((t.riquadro.xMax - m_x0) / m_cella));
+            int r0 = Mathf.Max(0, Mathf.FloorToInt((t.riquadro.yMin - m_z0) / m_cella)), r1 = Mathf.Min(m_lato - 1, Mathf.FloorToInt((t.riquadro.yMax - m_z0) / m_cella));
+            for (int r = r0; r <= r1; r++)
+                for (int c = c0; c <= c1; c++)
+                {
+                    float x = m_x0 + (c + 0.5f) * m_cella, z = m_z0 + (r + 0.5f) * m_cella, h = m_cella * 0.5f;
+                    if (m_classe[r * m_lato + c] != 0 && (t.Dentro(x, z) || t.Dentro(x - h, z - h) || t.Dentro(x + h, z - h) || t.Dentro(x - h, z + h) || t.Dentro(x + h, z + h)))
+                        m_classe[r * m_lato + c] |= Libero;
+                }
         }
 
         /// <summary>Un texel per quadretto: R incolto, G sottobosco, A roccia come la mappa di Suolo.cs; B = qui comanda questa mappa; R e A insieme = pietra bianca di cava.</summary>

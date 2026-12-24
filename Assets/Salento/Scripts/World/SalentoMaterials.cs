@@ -298,6 +298,14 @@ namespace Salento.World
             m.mainTextureScale = new Vector2(volte, volte);
             return m;
         }
+        /// <summary>Copia di un materiale per la geometria che nasce già alla quota vera (i viadotti): MeshBuilder.posata vale per tutto il
+        /// materiale, e l'originale lo usa anche chi costruisce in piano.</summary>
+        public Material Posato(Material m)
+        {
+            string nome = m.name + "_posato";
+            if (m_cache.TryGetValue(nome, out var p) && p != null) return p;
+            return m_cache[nome] = new Material(m) { name = nome };
+        }
         public Material Cordolo => Textured("cordolo", "cordolo", C(196, 192, 182), 0.06f);     // cordoli dei marciapiedi in pietra chiara
         /// <summary>Mare e fontane: shader Salento/Mare con le onde che scorrono (se manca, il vecchio piano trasparente).</summary>
         public Material Mare

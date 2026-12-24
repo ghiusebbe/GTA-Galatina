@@ -178,9 +178,10 @@ def _raddrizza(bm):
         print(f"  {girati} pezzi avevano le facce girate verso l'interno: raddrizzati")
 
 
-def _variant(bm, name, materials, min_size, ratio, coll, massimo=None, fermi=(), via=()):
+def _variant(bm, name, materials, min_size, ratio, coll, massimo=None, fermi=(), via=(), spigoli=False):
     """copia della mesh senza i pezzi più piccoli di min_size (m) e alleggerita a ratio (e comunque sotto `massimo` triangoli).
-    fermi: materiali che non si alleggeriscono (disegni a colori come le maioliche: accorpando i triangoli si mescolano)."""
+    fermi: materiali che non si alleggeriscono (disegni a colori come le maioliche: accorpando i triangoli si mescolano).
+    spigoli: dopo la saldatura gli angoli oltre 50 gradi restano vivi (muri fatti di facce staccate, che da lontano sembrerebbero gonfi)."""
     b = bm.copy()
     if via:
         via = {i for i, m in enumerate(materials) if m and m.name in via}
@@ -194,6 +195,10 @@ def _variant(bm, name, materials, min_size, ratio, coll, massimo=None, fermi=(),
         # superfici fatte di triangoli staccati (rocce, falesie): senza saldarli l'alleggerimento ne cancella metà
         # e restano i buchi
         bmesh.ops.remove_doubles(b, verts=b.verts[:], dist=0.001)
+        if spigoli:
+            for e in b.edges:
+                if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(50):
+                    e.smooth = False
     fermi = {i for i, m in enumerate(materials) if m and m.name in fermi}
     ferme = None
     if ratio < 1 and fermi:
@@ -263,7 +268,8 @@ def _lontani(materials):
 
 def _collider_a_mano(name, materials, coll):
     """se il .blend ha una collezione "Collider" con delle mesh, le collisioni sono quelle, così come sono:
-    serve dove si deve passare da varchi stretti (androni, ponti) che la decimazione rovinerebbe."""
+    serve dove si deve passare da varchi stretti (androni, ponti) che la decimazione rovinerebbe.
+    Con ob["versi_giusti"] = True il verso delle facce non si ricalcola: per pavimenti e muri fatti di superfici aperte (cava_tufo)."""
     src = bpy.data.collections.get("Collider")
     obs = [o for o in src.all_objects if o.type == "MESH"] if src else []
     if not obs:
@@ -274,7 +280,8 @@ def _collider_a_mano(name, materials, coll):
         tmp.transform(o.matrix_world)
         b.from_mesh(tmp)
         bpy.data.meshes.remove(tmp)
-    bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
+    if not all(o.get("versi_giusti") for o in obs):
+        bmesh.ops.recalc_face_normals(b, faces=b.faces[:])
     bmesh.ops.triangulate(b, faces=b.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
     me = bpy.data.meshes.new(name)
     b.to_mesh(me)
@@ -296,6 +303,7 @@ def esporta():
     out_coll = bpy.data.collections.new("Export")
     bpy.context.scene.collection.children.link(out_coll)
     copies = []
+    spigoli = any(o.get("lod1_spigoli") for o in coll.all_objects)
     lod1_min = min([o["lod1_min"] for o in coll.all_objects if o is not None and "lod1_min" in o] or [LOD1_MIN_SIZE])
     fermi = {n for o in coll.all_objects if o is not None and "lod1_fermi" in o for n in o["lod1_fermi"].split(",")}
     via = {n for o in coll.all_objects if o is not None and "lod1_via" in o for n in o["lod1_via"].split(",")}
@@ -320,7 +328,7 @@ def esporta():
     bm.normal_update()
     _raddrizza(bm)
     lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
-            _variant(bm, name + "_LOD1", materials, lod1_min, LOD1_RATIO, out_coll, LOD1_MASSIMO, fermi, via),
+            _variant(bm, name + "_LOD1", materials, lod1_min, LOD1_RATIO, out_coll, LOD1_MASSIMO, fermi, via, spigoli),
             _collider_a_mano(name + "_collider", materials, out_coll)
             or _variant(bm, name + "_collider", materials, COLLIDER_MIN_SIZE, COLLIDER_RATIO, out_coll)]
     bm.free()

@@ -3,6 +3,7 @@
 Riva e porti dei paesi di mare, da OpenStreetMap (Tools/osm_cache/<paese>.osm) e da Tools/sorgenti/porti.json:
 
     python3 Tools/porti.py [paese ...] [--mappa <cartella>]        # senza paesi: tutti quelli di mare
+    python3 Tools/porti.py <paese> --solo-riva                     # solo il tipo di riva deciso a mano ("riva" in porti.json), senza OpenStreetMap
 
 Scrive in towns/<paese>.json:
   maskRuns   la maschera terra/mare rifatta (osm_to_salento.land_mask)
@@ -453,6 +454,28 @@ class Paese:
         json.dump(self.d, open(self.file, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
+def solo_riva(nome, forza):
+    """Rimette sulla costa già scritta nel paese i tipi decisi a mano in porti.json; il resto non si tocca."""
+    file = os.path.join(RES, "towns", nome + ".json")
+    d = json.load(open(file, encoding="utf-8"))
+    nuova = []
+    for t in d["costa"]:
+        p = list(zip(t["points"][::2], t["points"][1::2]))
+        prima = None                                                       # ultimo pezzo di questo tratto: i tratti staccati non si uniscono
+        if nuova and nuova[-1][1][-1] == p[0]:
+            prima = nuova[-1]
+        for a, b in zip(p, p[1:]):
+            k = next((f["tipo"] for f in forza if dentro((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, f["zona"])), t["kind"])
+            if prima and prima[0] == k:
+                prima[1].append(b)
+            else:
+                prima = (k, [a, b])
+                nuova.append(prima)
+    d["costa"] = [{"kind": k, "points": [v for q in p for v in q]} for k, p in nuova]
+    json.dump(d, open(file, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"{nome}: riva " + ", ".join(f"{k} {lunghezza(p):.0f} m" for k, p in nuova))
+
+
 def main():
     a = sys.argv[1:]
     cartella = None
@@ -462,6 +485,10 @@ def main():
         del a[i:i + 2]
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     sorgenti = json.load(open(os.path.join(QUI, "sorgenti", "porti.json"), encoding="utf-8"))
+    if "--solo-riva" in a:
+        for nome in (x for x in a if not x.startswith("--")):
+            solo_riva(nome, sorgenti.get(nome, {}).get("riva", []))
+        return
     for t in mondo["towns"]:
         if t.get("coastal") and (not a or t["id"] in a):
             Paese(t["id"], mondo, sorgenti.get(t["id"], {})).tutto(cartella)

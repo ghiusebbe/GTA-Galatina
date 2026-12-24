@@ -6,8 +6,8 @@
   "giver": "Mastro cartapestaio",
   "startPoi": "lecce_cartapesta",
   "startOffset": {
-    "x": 0,
-    "y": -8
+    "x": 2.7,
+    "y": -5.5
   },
   "requires": [
     "c1_04_cavallo_de_ritornu"
@@ -22,10 +22,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 2,
-        "y": -6
+        "x": 1.2,
+        "y": -3.2
       },
-      "heading": 0,
+      "heading": 110,
       "model": 44
     },
     {
@@ -55,10 +55,10 @@
       "poi": "lecce_cartapesta",
       "model": 418,
       "offset": {
-        "x": 10,
-        "y": -12
+        "x": 7.5,
+        "y": 3.9
       },
-      "heading": 0,
+      "heading": 200,
       "mustSurvive": true
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "type": "timer",
-      "seconds": 510
+      "seconds": 560
     },
     {
       "type": "deliver",

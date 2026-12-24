@@ -63,7 +63,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   (marine del Novecento). `"esce"` in una strada dice da quali vie uscire da un paese (`"pezzo di nome|altro pezzo"`), se da sola sbaglia.
 - **Riva e porti**: `python3 Tools/porti.py [paese]` scrive in `towns/<paese>.json` maschera terra/mare, tipo di ogni tratto di
   costa, suoli, pontili, barche, fanali. Quello che OSM non dice sta in `Tools/sorgenti/porti.json` (vedi `_note`). `--mappa
-  <cartella>` disegna il risultato. Il file del paese non si tocca a mano. Palafitte e pontili che OSM dà come terra: `stacca` taglia la costa,
+  <cartella>` disegna il risultato. Il file del paese non si tocca a mano. Per cambiare solo il tipo di un tratto di riva (`riva` in `porti.json`) basta `porti.py <paese> --solo-riva`: non vuole `osm_cache`, va anche in cloud. Palafitte e pontili che OSM dà come terra: `stacca` taglia la costa,
   `vuoti` toglie gli ormeggi, `ormeggiate` mette barche precise,
   `bacini` scava l'acqua chiusa in mezzo alla terra (dentro il molo di Leuca), `piazzali` fa di cemento un molo intero (poi `natura_paesi.py`). Un luogo su palafitte ha il punto sulla banchina: in mare il gioco lo sposta a terra.
 - **Mura a picco** (due quote sullo stesso bordo): `Tools/sorgenti/terrapieni.json` e `python3 Tools/terrapieni.py [paese]`, dopo
@@ -107,7 +107,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   A Torre Colimena anche i `piedi` ingannano: il DBT mescola due rilievi che si incrociano (fino a 2 m), e i piedi delle case seguono quello storto.
   Lì il file si fa con `quote_vie.py --carta <paese>`: tiene solo le quote confermate dalle linee e dai punti a terra della Carta Tecnica. Se due fonti
   litigano, gli arbitri sono la riva (sta in piano) e il satellite **in aperta campagna**: in mezzo alle case legge i tetti e dà ragione a chi sbaglia.
-  Dentro un paese i binari li liscia `quote_binari()`. `ORLO` in `genera_rilievo.py` = una strada fra i paesi in trincea a ridosso delle case (Corsano).
+  Dentro un paese i binari li liscia `quote_binari()`. In `genera_rilievo.py`: `SCARPATE` = dove si ferma, in metri dal
+  bordo del paese (negativi = dentro), la spianata delle strade fra i paesi (di solito fuori, se no storta le ultime vie); `RIVA_MISURATA` = paesi con
+  misure e curve fino agli scogli (Castro, Leuca), dove l'orlo della costa è il terreno misurato e non il satellite.
 - **Lungomare di una marina** (Santa Maria al Bagno): stesso file, voce con `lungomare`. Prima `python3 Tools/quote_vie.py <paese>` e
   `quote_vie.py --riva <paese>` (quote di vie e di scogli). `filo` = la linea del muro, con la **terra a sinistra** (di solito il `city_wall` di OSM);
   `dietro` = la chiusura nell'entroterra, ad almeno 70 m dal muro; `varchi` = imboccature delle rampe; `scale` = [x, y, larghezza] in mezzo a un lato
@@ -140,14 +142,19 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Città murata e lungomare insieme** (Otranto): la stessa voce ha `strati` e `lungomare`, e `livelli()` li risolve in una volta sola.
   `scartaSotto` e `scartaSopra` = [punto a, punto b, distanza, quota]: lungo quel tratto di mura non contano le misure più basse (l'acqua) o più alte
   (il camminamento, le torri); un quinto numero 1 = solo quelle fuori dalle mura. `vieScostate: true` = le strade disegnate a filo del muro si
-  spostano dentro. `viadotti` = strade che nella realtà passano alte sopra una valle: `punti` [x, y, quota] danno la discesa e la risalita che si
-  fanno nel gioco, `largo` i metri attorno in cui le misure dell'impalcato non contano.
+  spostano dentro.
+- **Viadotto dentro un paese** (la tangenziale di Otranto): `viadotti` nella voce del paese: `asse` [x, y, quota] del piano da una testata all'altra,
+  `largo` da bordo a bordo, `rilevati` = gli accessi, dove è il terreno a mettersi alla quota della strada. Il piano è uno strato di genere `viadotto`,
+  sotto resta il terreno; cemento, guard-rail e piloni li fa `Viadotti.Impalcato`. Le testate stanno ad almeno 50 m da quello che passa sotto, se no la
+  griglia da 25 m lo tira su. Le vie che ci passano sotto `terrapieni.py` le taglia ai fianchi e mette il pezzo di mezzo in `sottovie`; case lì sotto: `edificiVia`.
 - **Un modello in mezzo a quote misurate** vuole un `basamento` suo in `terrapieni.json`, prima dello strato della città e mezzo metro dentro i suoi muri
   (Cattedrale e San Pietro a Otranto): se no `Rilievo.Spiana` porta alla quota del luogo tutto il terreno fino a 36 m dal modello, e in
   `rilievo.bytes` non si vede. Il modello non deve avere una piazza piatta sua, e i muri scendono fino alla via più bassa.
   Con `"misurato": true`, `attorno` (metri, a Castro 90) usa anche le misure fino a quella distanza dai muri degli strati: serve se il terreno lì fuori peggiora.
   Un modello piccolo su un pendio (Torre Capanne) vuole invece `"terrenoVero": true`: né il gioco né `genera_rilievo.py` gli spianano il cerchio attorno,
   e la sua base deve seguire la pendenza.
+  Lo stesso per un modello grande su un terreno in discesa (Molo di Adriano a San Cataldo): `python3 Tools/terreno_modello.py <id>` salva le quote del gioco in
+  `Tools/sorgenti/<id>/terreno.json`; la ricetta ci stende pavimenti e gradini, l'anteprima `--scatto` ci disegna il prato (dentro Otranto e Gallipoli vecchia legge le quote della città murata). Dopo `genera_rilievo.py`: `--controlla`.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei
@@ -156,6 +163,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   aggiunge più case inventate nei vuoti (`CaseNelVuoto`): un vuoto è un prato o uno scoglio. Guarda sempre l'anteprima: i colori delle classi
   sopra la foto. Dove i colori ingannano (ghiaia chiara presa per cemento) si disegna la zona a mano in `Tools/sorgenti/natura_zone.json` e si
   lancia `natura_paesi.py <paese> --solo-zone`, che non tocca alberi e sentieri (`"solo": "roccia"` = cambia solo i quadretti di quella classe, per un errore sparso su mezzo paese; `"spoglia": true` = via anche gli alberi). Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.
+  Un cancello aperto in un muro o in una recinzione di OSM: una riga in `CANCELLI` di quello script, poi `natura_paesi.py <paese> --solo-cancelli` (va bene
+  anche senza verde; da rilanciare dopo `dettagli_citta.py`).
 - Ordine dopo una reimportazione di un paese di mare: tutti i passi di "Importare un paese", poi `porti.py`, `terrapieni.py`,
   `genera_rilievo.py`, `genera_minimappa.py --paesi <paese>` (solo il riquadro del paese, non tocca `strade.json`).
 
@@ -301,6 +310,7 @@ Dove la carta e il DBT non bastano si guarda la foto aerea: per il DBT anche un 
 `altezze_ctr.py` corregge le altezze con la Carta Tecnica 1:5.000. La quota del DBT è **una per isolato** (di solito la gronda più
 alta) e parte dal punto più basso: con un condominio in mezzo diventavano alte cinque piani tutte le case attorno. La carta ha
 gronda e piede di ogni corpo e i muri che li dividono: l'isolato si taglia solo dove l'altezza cambia di più di 2 m.
+`--mancanti` riempie solo le case senza misura e non muove le altre: si può lanciare anche dopo `stacca_case.py` e `terrapieni.py`.
 Campi in `buildings[]`: `height` (dalla strada davanti alla gronda), `sopra` (dal terreno più alto attorno, solo in pendio),
 `gronda` (quota s.l.m.: dice al gioco che l'altezza è misurata) e `comuni` (numeri dei lati che sono muri fra due case: niente
 porte, finestre e cornici). Una casa senza `gronda` ha ancora l'altezza del DBT o di OSM. Le case con un negozio non scendono

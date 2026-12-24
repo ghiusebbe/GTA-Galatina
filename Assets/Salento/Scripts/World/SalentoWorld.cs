@@ -461,7 +461,7 @@ namespace Salento.World
             if (osm != null)
             {
                 var strati = Mura.Di(m_townCenters[t.id]);
-                if (strati.Count > 0) yield return Mura.Costruisci(strati, osm, m_townCenters[t.id], chunk.solid, Materials, chunk.nav);
+                if (strati.Count > 0) yield return Mura.Costruisci(strati, osm, m_townCenters[t.id], chunk.solid, Materials, chunk.nav, chunk.root, chunk.deco);
             }
             yield return chunk.solid.FlushSteps();
             yield return chunk.deco.FlushSteps();
@@ -855,6 +855,7 @@ namespace Salento.World
                 var strati = Mura.Di(mask.Center);
                 strati.RemoveAll(s => s.genere == Rilievo.Terrapieno.Lungomare);
                 var suoloStrati = strati.Count > 0 ? Mura.Suolo(strati) : null;
+                var suoloViadotti = strati.Count > 0 ? Mura.SuoloViadotti(strati) : null;
                 for (int k = 0; k < suoli.Length; k++)
                 {
                     var mb = suoli[k];
@@ -867,6 +868,7 @@ namespace Salento.World
                     {
                         Mura.Tieni(mb, strati, false);
                         if (k == 1) mb.Unisci(suoloStrati, scale[k]);
+                        if (k == 0) mb.Unisci(suoloViadotti, scale[k]);
                     }
                     var go = new GameObject("Terra vera (costa)");
                     go.transform.SetParent(m_root, false);
