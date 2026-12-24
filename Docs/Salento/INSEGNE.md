@@ -91,7 +91,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Corsano** (2): Fiori Petalo, Pizzeria Il Brigantino.
 
-**Melpignano** (2): Macelleria Leonaldo e Figlio, Ristorante Portici di San Giorgio.
+**Melpignano** (2): Macelleria Leonaldo e Figlio (sporge dal muro), Ristorante Portici di San Giorgio.
 
 **San Cataldo** (2): Pub Alibi di Ferro, Ristorante Mare Calmo.
 
