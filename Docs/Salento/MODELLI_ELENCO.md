@@ -30,6 +30,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Lecce, Bottega della cartapesta (inventata) | `lecce_cartapesta` | `claude/magical-brown-vntone` | 24/12/2026 |
 
 ## Fatti
 
@@ -56,7 +57,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
 | Copertino | Castello | `copertino_castello` | in gioco | |
 | Copertino | Basilica di Santa Maria ad Nives (chiesa madre) | `copertino_basilica` | in gioco | scelta dall'utente il 24/12/2026 fra due versioni (l'altra sta nel commit `c5ef769e`); nuova, 24/12/2026, misurata su cinque foto, sulla sagoma della mappa e sulla Carta Tecnica: campanile di 35 m con le colonne a coppie, portale rinascimentale coi due leoni e la Madonna, facciata a capanna col portale di bronzo, contrafforti e finestroni a pera, sagrato con tre gradini e vasi; 109.591 triangoli (24.986 da lontano). Abside, fianco sud e facce nascoste del campanile stimati. Non ancora vista in gioco |
-| Copertino | Santuario di San Giuseppe da Copertino | `copertino_san_giuseppe` | in gioco | rimasta questa versione il 24/12/2026 perché unita per prima (l'altra, della sessione che l'aveva fatto nel pomeriggio, sta nel commit `c28894c5`); nuovo, 24/12/2026, misurato su due foto, sulla sagoma della mappa e sulla Carta Tecnica: facciata curva a due ordini con lesene e capitelli, portale bianco con finestra, nicchie, volute, guglie, stemma e croce; dietro il tiburio a otto lati, i contrafforti, l'abside a cupola e le terrazze; 58.884 triangoli (25.000 da lontano). Fianchi e retro stimati. Non ancora visto in gioco |
+| Copertino | Santuario di San Giuseppe da Copertino | `copertino_san_giuseppe` | in gioco | scelta dall'utente il 24/12/2026 fra due versioni (l'altra sta nel commit `c28894c5`); nuovo, 24/12/2026, misurato su due foto, sulla sagoma della mappa e sulla Carta Tecnica: facciata curva a due ordini con lesene e capitelli, portale bianco con finestra, nicchie, volute, guglie, stemma e croce; dietro il tiburio a otto lati, i contrafforti, l'abside a cupola e le terrazze; 58.884 triangoli (25.000 da lontano). Fianchi e retro stimati. Non ancora visto in gioco |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Porta Rudiae | `lecce_porta_rudiae` | in gioco | nuova, 24/12/2026, sulle misure di un rilievo pubblicato, su foto e ortofoto: Sant'Oronzo in cima con Sant'Irene e San Domenico, i busti dei fondatori leggendari, le iscrizioni, il lato verso Via Libertini; le auto ci passano sotto. 31 mila triangoli, 2.900 da lontano. Stimati la terrazza e le vesti dei busti. Non ancora vista in gioco |
