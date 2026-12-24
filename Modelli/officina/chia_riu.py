@@ -469,10 +469,10 @@ def pulisci(bm):
     return len(doppie)
 
 
-def lucida(o, intera):
+def lucida(o, intera, salta=None):
     """L'ombreggiatura della vernice presa dalla lamiera `intera`, com'era prima dei tagli: attorno a griglia, prese d'aria e
     fessure i triangoli rimasti fanno ondeggiare le normali di qualche grado, e sul lucido si vede un riflesso quadrato.
-    Dove le due non vanno d'accordo (pieghe, bordi, incavi: oltre 8-16 gradi) resta quella del pezzo."""
+    Dove le due non vanno d'accordo (pieghe, bordi, incavi: oltre 8-16 gradi) resta quella del pezzo. `salta(punto)`: vero sulle pieghe basse da lasciare stare."""
     intera.normal_update()
     intera.faces.ensure_lookup_table()
     albero, me = BVHTree.FromBMesh(intera), o.data
@@ -482,6 +482,8 @@ def lucida(o, intera):
             continue
         for i in p.loop_indices:
             q = me.vertices[me.loops[i].vertex_index].co
+            if salta and salta(q):
+                continue
             su, _, k, dist = albero.find_nearest(q)
             if su is None or dist > 0.004:
                 continue
