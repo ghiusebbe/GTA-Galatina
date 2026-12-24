@@ -20,6 +20,7 @@ poi cerca `error CS` nel log.
 |---|---|
 | `World/SalentoWorld.cs` | Costruisce tutto da `world.json`: costa, paesi, strade, luoghi; posizioni dei POI |
 | `World/OsmTownBuilder.cs`, `TownGenerator.cs` | Paesi da OSM o procedurali |
+| `World/OsmTownBuilder.Palazzi.cs`, `.Capanni.cs` | Condomini; capanni, garage e stanzini a un piano (tipi piccoli di OSM senza altezza nei dati) |
 | `World/LandmarkBuilder.cs` | Monumenti: prefab da `Resources/Salento/Landmarks/<id>`, altrimenti forma generata |
 | `World/CountrysideGenerator.cs` | Campagna: muretti lungo le strade, alberi campo per campo |
 | `World/Campi.cs` | Forma dei campi (contrade, strisce, campi). Le stesse formule sono in `Resources/Salento/Terreno.shader`, funzione `campi`: vanno cambiate insieme |
