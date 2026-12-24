@@ -71,7 +71,7 @@ MARCHE_STRANIERE = [
     ("Fordo", "Marca americana. Targhetta rettangolare rossa con gli angoli tagliati, bordo cromato e la scritta \"FORDO\" in stampatello bianco squadrato, stile americano anni '70."),
     ("Gip", "Marca americana di fuoristrada. Targhetta nera opaca con la scritta \"GIP\" in grosse lettere militari color sabbia, bulloni agli angoli."),
     ("Land Roger", "Marca inglese di fuoristrada. Rettangolo nero con bordo cromato, una piccola bussola cromata a sinistra e la scritta \"LAND ROGER\" in rilievo."),
-    ("Volva", "Marca svedese di station wagon. Scudo blu con un'alce argentata stilizzata e una sottile fascia gialla in basso con la scritta \"VOLVA\"."),
+    ("Vulva", "Marca svedese di station wagon. Scudo blu con una testa di cervo argentata stilizzata e una fascia gialla in alto con la scritta \"VULVA\"."),
     ("Sit", "Marca spagnola di utilitarie. Stemma quadrato con gli angoli arrotondati, fondo giallo, una grande \"S\" rossa a forma di onda e la scritta \"SIT\" piccola sotto."),
     ("Dacio", "Marca rumena di auto economiche. Scudo blu con un drago-lupo argentato stilizzato e la scritta \"DACIO\" in stampatello sopra."),
     ("Toyotta", "Marca giapponese di pick-up e fuoristrada. Ovale argento con tre petali di ciliegio rossi al centro e la scritta \"TOYOTTA\" sotto."),

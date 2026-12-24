@@ -145,7 +145,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Locali
 
 - ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
-- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); le insegne a bandiera sporgono dal muro.
+- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); a Galatina quattro sono in rilievo, di legno, marmo, neon e plastica (Pasticceria Scalone, Cose Costose, Pizza Follia, Tuttocento); le insegne a bandiera sporgono dal muro.
 
 ### Vita in strada
 
@@ -330,7 +330,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Veicoli e pubblicità
 
-- I veicoli hanno nomi di marche storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo, Mercedez...), mostrati quando sali, e lo stemma della marca sulla mascherina (fatto con l'IA).
+- I veicoli hanno nomi di marche storpiate (Fiet Pandora, Piaggo Apetta, Alfa Remo Giulietto, Lancetta Dedalo, Mercedez...), mostrati quando sali, e lo stemma della marca sulla mascherina, o sul serbatoio per le due Ducatti.
 - Targhe italiane con le misure vere, diverse per epoca (nere con la provincia arancione, bianche, moderne con le bande blu), da moto, da cinquantino, dei Carabinieri, della Polizia e dei Vigili del Fuoco, con un numero a caso per ogni auto.
 - Le auto parcheggiate sono soprattutto utilitarie e pick-up da campagna.
 - Lungo le strade ci sono cartelloni illustrati con marchi salentini storpiati (Caffè Quinta, Birra Ruffo, Radio Norma, Ferrovie del Sud Estremo, La Notte della Tarantola...).
