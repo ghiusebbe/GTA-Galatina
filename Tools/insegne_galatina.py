@@ -277,8 +277,8 @@ def f():
     z = fascia(tinta("#dca19a"), vernice(tinta("#7a1f2b")), vernice(tinta("#7a1f2b")), 2.75)
     bord = vernice(tinta("#7a1f2b"))
     pezzo([[(-1.24, -.24), (-1.10, -.02), (-1.03, .05), (-.985, .03), (-.95, .06), (-.90, .12), (-.865, .10), (-.835, .125), (-.79, .06), (-.67, -.14), (-.58, -.24)]], bord, z)
-    for dx, dy, q in ((0, 0, .030), (.035, .045, .040), (.095, .085, .050), (.17, .115, .056), (.25, .125, .042)):
-        pezzo(disco(-.865 + dx, .155 + dy, q, q * .82), vernice(CREMA, 0), z)
+    for i, (dx, dy, q) in enumerate(((0, 0, .030), (.035, .045, .040), (.095, .085, .050), (.17, .115, .056), (.25, .125, .042))):
+        pezzo(disco(-.865 + dx, .155 + dy, q, q * .82), vernice(CREMA, 0), z + .001 * i)      # mai due pezzi alla stessa quota: si bucano
     for i in range(2):
         pezzo(striscia([(-1.26 + .70 * t / 24, -.275 - i * .035 + .010 * math.sin(t * 1.0 + i)) for t in range(25)], .016), vernice(tinta("#2f6f8f")), z)
     testo("Pizzeria", OLEO, .36, .215, z, .75, bord, alt=.19)
@@ -290,7 +290,7 @@ def f():
     scena()
     z = fascia(tinta("#cf8f62"), w=2.55, h=.86, sporco=.28)
     legno = materiale((.14, .055, .022), 0, .4, (.05, .018, .008), (1.2, 26, 6), .15, .3, lucido=.3)
-    testo("Bar Pilastri", OSWALD, 0, .0, z, 1.66, legno, "scatola", .40, .06, 700)
+    testo("Bar Pilastri", OSWALD, 0, .0, z, 1.66, legno, "rilievo", .40, .06, 700)
     chiara = vernice(CREMA, .2)
     for s in (-1, 1):
         fig("ionic-column", s * 1.08, .17, z, .24, chiara)
@@ -353,9 +353,9 @@ def f():
     for _ in range(46):
         a, q = math.radians(r.uniform(12, 168)), r.uniform(.25, .92)
         x, y = x0 + .30 * q * math.cos(a), y0 + .50 * q * math.sin(a)
-        pezzo(striscia([(x, y), (x + r.uniform(-.02, .02), y - .035), (x + (x - x0) * .18, y - .075)], .010), ombra if r.random() < .7 else crema, z + .002)
-    pezzo([rett(.012, .16, .002)], ombra, z, x=x0, y=y0 + .60)
-    pezzo([rett(.80, .014, .002)], ombra, z, x=x0, y=y0 - .008)
+        pezzo(striscia([(x, y), (x + r.uniform(-.02, .02), y - .035), (x + (x - x0) * .18, y - .075)], .010), ombra if r.random() < .7 else crema, z + .0025 + .0001 * _)
+    pezzo([rett(.012, .12, .002)], ombra, z - .001, x=x0, y=y0 + .60)
+    pezzo([rett(.80, .020, .002)], ombra, z + .010, x=x0, y=y0 - .008)
     testo("Il Pagliaio", OLEO, .36, .0, z, 1.75, crema, "rilievo", .42)
 
 
@@ -418,7 +418,7 @@ def f():
             pezzo(disco(a * .205, b * .205, .010), ottone(), zz, "rilievo")
     testo("Civico", PLAYFAIR, 0, .155, zz, .24, nero, alt=.075, grasso=.001)
     testo("11", ABRIL, 0, -.015, zz, .30, nero, alt=.20)
-    sotto("cucina salentina", 0, -.180, zz, .34, nero, alt=.042)
+    sotto("cucina salentina", 0, -.180, zz, .305, nero, alt=.042)
 
 
 @insegna("real_degli_orsetti")
@@ -554,7 +554,9 @@ def f():
     z = fascia(tinta("#d49a3a"), w=2.95, sporco=.25)
     bruno, chiaro = vernice(tinta("#4a2812")), vernice(tinta("#a8701f"), .1)
     for x, y, l, g in ((-.72, .33, .11, -20), (-.40, -.34, .12, 25), (.10, .35, .10, 10), (.62, -.34, .11, -15), (.78, .33, .12, 20), (1.40, .33, .10, -10), (-1.40, .30, .10, 15)):
-        fig("paw", x, y, z, l, chiaro, gradi=g)
+        zampa = disco(0, -.12 * l, .27 * l, .22 * l) + sum((disco(a * l, b * l, .10 * l, .14 * l) for a, b in ((-.36, .12), (-.14, .33), (.14, .33), (.36, .12))), [])
+        c, q = math.cos(math.radians(g)), math.sin(math.radians(g))
+        pezzo([[(x + u * c - v * q, y + u * q + v * c) for u, v in b] for b in zampa], chiaro, z)
     fig("labrador-head", -1.17, -.02, z, .46, bruno, alt=.50)
     fig("cat", 1.17, -.08, z, .50, bruno)
     testo("BESTIE HOUSE", LILITA, 0, .05, z, 1.66, bruno, "rilievo", .30, .03, contorno=(vernice(CREMA), .012))
@@ -586,13 +588,17 @@ def f():
     scena()
     smalto, ruggine = dict(sporco=.18, lucido=1., rilievo=.02), materiale(tinta("#8a4a26"), 0, .9, tinta("#5a2a14"), (20, 20, 20), 0)
     z = fascia(tinta("#f3e3cf"), w=2.75, h=.90, tondo=.12, **smalto)
-    for x, y, q in ((1.335, .33, .030), (1.31, .37, .018), (-1.30, -.39, .034), (-1.345, -.33, .016), (.52, .425, .014), (-.35, -.43, .018), (1.33, -.12, .012)):
-        pezzo([[(x + q * (1 + .3 * math.sin(a * 2.7 + x * 9)) * math.cos(a), y + q * (1 + .3 * math.sin(a * 2.7 + x * 9)) * .8 * math.sin(a)) for a in [k * math.pi / 12 for k in range(24)]]], ruggine, z + .002)
+    r = random.Random(3)
+    for x, y, q in ((1.30, .36, .036), (-1.30, -.37, .040), (.52, .425, .016), (-.35, -.43, .020), (1.345, -.12, .014)):       # smalto saltato agli orli
+        for i in range(9):
+            pezzo(disco(x + r.gauss(0, q * .5), y + r.gauss(0, q * .35), q * r.uniform(.25, .6), q * r.uniform(.2, .5)), ruggine, z + .002 + .0003 * i)
+        if y > -.3:                                                                                                  # la colatura, se sotto c'è ancora lamiera
+            pezzo(striscia([(x, y), (x + .003, y - q * 1.6), (x, y - q * 3)], q * .22), materiale(tinta("#b98a62"), 0, .9, sporco=0), z + .0015)
     menta, rosa = tinta("#7fcdb4"), tinta("#e2708c")
     pezzo(telaio(2.66, .81, .10, .028), vernice(menta), z)
     forma([cerchio(-.99, 0, .285, n=50)[:-1]], materiale(menta, 0, .15, sporco=.08, lucido=1), z, .004, .003)
     fig("ice-cream-cone", -.99, .0, z + .0105, .40, vernice(tinta("#c98a45")), alt=.52, fondo=vernice(tinta("#fbf1dc")), cima=(vernice(rosa), .10))
-    testo("Cremeria", YESTER, .20, .225, z, .85, vernice(tinta("#3f9c84")), alt=.21, grasso=.002)
+    testo("Cremeria", YESTER, .44, .235, z, .85, vernice(tinta("#3f9c84")), alt=.21, grasso=.002)
     testo("Muscara", YESTER, .30, -.045, z, 1.60, vernice(rosa), "rilievo", .37, grasso=.004)
     sotto("gelati · spumoni · creme", .34, -.300, z, 1.30, vernice(tinta("#3f9c84")), alt=.075)
 
@@ -648,9 +654,9 @@ def f():
         x = -1.24 + i * .24
         pezzo([[(x + .105 * math.cos(math.radians(a)), .10 + .105 * math.sin(math.radians(a))) for a in range(0, 181, 10)] + [(x - .105, -.24), (x - .082, -.24)]
                + [(x + .082 * math.cos(math.radians(a)), .10 + .082 * math.sin(math.radians(a))) for a in range(180, -1, -10)] + [(x + .082, -.24), (x + .105, -.24)]], solco, z)
-        pezzo([rett(.045, .018, .002)], solco, z, x=x + .12, y=.09)
-    pezzo([rett(.045, .018, .002)], solco, z, x=-1.36, y=.09)
-    pezzo([rett(.78, .018, .002)], solco, z, x=-1.0, y=-.255)
+        pezzo([rett(.045, .018, .002)], solco, z + .0006, x=x + .12, y=.09)
+    pezzo([rett(.045, .018, .002)], solco, z + .0006, x=-1.36, y=.09)
+    pezzo([rett(.78, .018, .002)], solco, z + .0006, x=-1.0, y=-.255)
     testo("Il Loggiato", CINZEL, .42, .0, z, 1.80, m, "rilievo", .34, .04, 800, contorno=(solco, .007))
 
 
@@ -698,8 +704,8 @@ def f():
     z = fascia(tinta("#4fb3a5"), vernice(BIANCO), w=2.75)
     bianco, scura = vernice(BIANCO), vernice(tinta("#1f6f70"))
     fig("big-wave", -1.0, .02, z, .52, bianco, fondo=scura)
-    testo("Pasticceria", OLEO, .33, .215, z, .90, bianco, alt=.19)
-    testo("Riva", LOBSTER, .33, -.03, z, 1.05, bianco, "rilievo", .34)
+    testo("Pasticceria", OLEO, .33, .245, z, .85, bianco, alt=.16)
+    testo("Riva", LOBSTER, .33, -.035, z, 1.05, bianco, "rilievo", .31)
     sotto("pasticciotti · dolci salentini", .33, -.295, z, 1.40, bianco, alt=.078)
 
 
@@ -796,7 +802,7 @@ def f():
 @insegna("real_da_giampaolo")
 def f():
     scena()
-    z = fascia(tinta("#efe0ba"), vernice(tinta("#6b3b1c")), w=2.35, h=.84, sporco=.35, scrosta=(tinta("#8a4a26"), .05))
+    z = fascia(tinta("#efe0ba"), vernice(tinta("#6b3b1c")), w=2.35, h=.84, sporco=.35)
     bruno = vernice(tinta("#6b3b1c"))
     fig("coffee-cup", -.80, .01, z, .46, bruno)
     testo("Da Giampaolo", KAUSHAN, .25, .0, z, 1.42, bruno, alt=.40, grasso=.002)

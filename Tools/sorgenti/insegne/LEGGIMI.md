@@ -8,5 +8,5 @@ Da [game-icons.net](https://game-icons.net), licenza [CC BY 3.0](https://creativ
 | [Carl Olsen](https://twitter.com/unstoppableCarl) | flame, spider-alt |
 | Caro Asercion | dumpling, fox |
 | [Delapouite](https://delapouite.com) | barrel, carrot, coffee-cup, flower-emblem, fruit-tree, herbs-bundle, house, ice-cream-cone, ionic-column, labrador-head, lemon, olive, orange, photo-camera, present, rabbit, shopping-cart, suitcase, sunglasses, tambourine, tomato |
-| [Lorc](https://lorcblog.blogspot.com) | big-wave, cat, crown, curled-leaf, duality-mask, elderberry, grapes, linden-leaf, open-book, owl, paw, roast-chicken, shiny-apple, wheat |
+| [Lorc](https://lorcblog.blogspot.com) | big-wave, cat, crown, curled-leaf, duality-mask, elderberry, grapes, linden-leaf, open-book, owl, roast-chicken, shiny-apple, wheat |
 | Skoll | pestle-mortar |
