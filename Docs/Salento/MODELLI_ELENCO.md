@@ -1,8 +1,128 @@
 # Elenco dei modelli: fatti e da fare
 
 Questo file tiene il conto dei modelli 3D: luoghi (monumenti, piazze, edifici della storia), pezzi ripetuti, personaggi e veicoli.
-**Va aggiornato ogni volta che si fa, si rifà o si toglie un modello**: sposta la riga da "Da fare" a "Fatti"
-e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`.
+**Va aggiornato ogni volta che si fa, si rifà o si toglie un modello**: sposta la riga da "Da fare" a "Fatti",
+segna la data **e cambia il segno nella "Spunta veloce"** qui sotto. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`.
+
+## Spunta veloce: che cosa c'è e che cosa no
+
+Da guardare **prima di chiedere o cominciare un modello**. Controllata sui file, sulla mappa e sui rami aperti il 24/12/2026.
+
+- ✅ **c'è**: non rifarlo (quasi tutto è ancora da vedere in gioco, vedi le note in "Fatti")
+- 🔨 **ci sta lavorando una sessione adesso**: non cominciarlo (la tabella è in "In lavorazione", più sotto)
+- ❌ **non c'è**: in gioco sta al suo posto, ma con un modello generico
+
+Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'è il ✅ sono generiche.
+
+**Aradeo**
+- ✅ Porta San Nicola con la Torre dell'Orologio
+
+**Casarano**
+- ✅ Chiesa madre dell'Annunziata · Castello Pio · Casaranello (Santa Maria della Croce) · Monumento ai Caduti · Scalinate di Via Roma e Piazza Umberto I
+- ❌ Torre dell'orologio · Chiese: San Domenico, Immacolata, Sacro Cuore, Cuore Immacolato, Madonna della Pietà · Cappelle: San Giuseppe, Santa Lucia, Santa Filomena, Madonna di Lourdes · Convento di Santa Maria degli Angeli · Palazzi: Nuccio, Stea, De Judicibus, De Marco, IECA, Vaglio · Villa Ferrari · Cine-teatro Manzoni
+
+**Castro**
+- ✅ Castello · Cattedrale · Torre Capanne e mura · Porto vecchio · Grotta Zinzulusa
+- ❌ Monumento alle vittime in mare (servono foto)
+
+**Copertino**
+- ✅ Castello · Basilica (chiesa madre) · Santuario di San Giuseppe · Monumento ai Caduti
+- ❌ Porta di San Giuseppe · Chiese: San Giuseppe Patriarca, Santa Chiara, Beata Vergine del Rosario
+
+**Corigliano d'Otranto**
+- ✅ Castello · Chiesa Madre di San Nicola · Torre dell'Orologio
+- ❌ Chiese: Addolorata, San Luigi Gonzaga · Cappella di San Leonardo
+
+**Corsano**
+- ✅ Immacolata · Santa Sofia · San Biagio · San Bartolo
+- ❌ Cappella di San Giuseppe · Monumento ai Caduti (servono foto)
+
+**Cutrofiano**
+- ✅ Chiesa Madre della Neve
+- ❌ Fornace delle ceramiche (oggi una scatola col camino)
+
+**Galatina**
+- ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
+- ❌ Chiese: Madonna della Luce, Battenti, San Rocco, Immacolata, Carmine, Anime, San Biagio · Teatro Tartaro
+
+**Galatone**
+- ✅ Chiesa Madre · Castello · Crocifisso della Pietà · Monumento ai Caduti
+- ❌ Porta San Sebastiano · Chiese: San Sebastiano, Annunziata (Santa Lucia), Madonna Odigitria
+
+**Gallipoli**
+- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
+- ❌ Chiese: San Domenico al Rosario, Crocifisso, Santa Maria degli Angeli, San Giuseppe e Buona Morte, Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
+
+**Lecce**
+- ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Teatro Politeama Greco · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene · Monumento ai Caduti · Stazione · Bottega della cartapesta
+- 🔨 Studio dell'avvocato Carrozzo
+- ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Chiara, Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Santa Maria della Grazia, Sant'Antonio della Piazza, Sant'Angelo, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sant'Antonio a Fulgenzio, Sacro Cuore, San Pio X
+
+**Leuca**
+- ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana
+- ❌ Ville: Colosso, Arditi, Daniele, Pia, Sangiovanni Romano, Scipione Sangiovanni, Cezzi · Cristo Risorto e altre due statue (servono foto)
+
+**Maglie**
+- ✅ Duomo e campanile
+- ❌ Piazza Aldo Moro col monumento · Villa Tamborino · Chiese: Madonna delle Grazie, Sant'Antonio Abate, Addolorata, Madonna di Costantinopoli, Immacolata, Santa Maria della Scala, Sacro Cuore · Cappella di Sant'Anna
+
+**Melpignano**
+- ✅ Convento degli Agostiniani · San Giorgio con Torre dell'Orologio e Cappella dell'Assunta · Palazzo Marchesale
+
+**Nardò**
+- ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello
+- ❌ Chiese: Carmine, Immacolata, Purità, Santa Chiara, Santa Teresa, San Francesco da Paola, Sant'Antonio da Padova, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
+
+**Noha**
+- ✅ Torre dell'orologio · Casiceddhre
+
+**Otranto**
+- ✅ Castello · Cattedrale · San Pietro · Torre dell'Orologio · Faro di Punta Palascia · Cava di bauxite · Monumento agli Eroi e ai Martiri
+- ❌ Palazzo Lopez · Chiese: Santa Maria dei Martiri, Madonna dell'Altomare, Santa Maria del Passo, Sant'Antonio
+
+**Salice Salentino**
+- ✅ Chiesa Madre
+- ❌ Chiesa dell'Immacolata · Monumento ai Caduti (servono foto)
+
+**Sogliano Cavour**
+- ✅ Annunziata e Municipio
+- ❌ Frantoio ipogeo, inventato (oggi una scatola)
+
+**Soleto**
+- ✅ Guglia di Raimondello · Chiesa Madre dell'Assunta · Santo Stefano · Monumento ai Caduti
+- ❌ Chiese: San Nicola, Abine e Rosario · Cappella Madonna di Leuca
+
+**Tricase**
+- ✅ Palazzo Gallone e Piazza Pisanelli · San Domenico · Chiesa Madre con Porta Terra · Quercia dei Cento Cavalieri
+- ❌ Torre Piccola · Chiese: San Michele Arcangelo, Santa Lucia, Sant'Antonio da Padova
+
+**Tuglie**
+- ✅ Chiesa Madre con la torre · Monumento ai Caduti · Terrazza di Piazza Garibaldi
+
+**Ugento**
+- ✅ Cattedrale · Castello · Muri e scalinate
+- ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" e Monumento ai Caduti (servono foto)
+
+**Mare e campagna**
+- ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni
+- ❌ Porto Selvaggio: pineta (oggi alberi sparsi) · Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
+
+**Uguali in tutti i paesi**
+- ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
+
+**Personaggi**
+- ✅ Tutti quelli delle missioni, più carabinieri, avieri, passanti, bagnanti e banda. Non ne manca nessuno
+
+**Veicoli** (fra parentesi quello vero)
+- ✅ Fiat: Cinquino (500) · 128 (127) · Bis (126) · Bassa Marea SW (Marea Weekend) · Punta (Punto) · Pandora 4x4 (Panda 4x4) · Seicentu (Seicento) · Pandora (Panda) · Moltiplica (Multipla del 1998) · Tizio (Tipo) · Regatta delle Vacanze (Regata Weekend carica di valigie) · Ulisso (Ulysse) · Cromo (Croma) · Moltiplica Nova (Multipla del 2004) · Duo (Uno) · 1101 (1100) · Regatta Weekend (Regata Weekend) · Tempera (Tempra) · Rimo (Ritmo) · 132 (131) · 130 Coupè (130 Coupé) · Campagnolo (Campagnola) · Sentiero (Strada)
+- ✅ Lancia: Tesi (Thesis) · Ipsilon (Ypsilon 1.2 8V) · Kapa (Kappa) · Epsilon (Delta) · Prismo (Prisma) · Aurelio (Aurelia) · Stratosfera (Stratos HF Stradale) · Dedalo (Dedra) · Flavio (Flavia)
+- ✅ Alfa Romeo: 165 (164) · Duettino (Spider Duetto) · 157 (156) · Giulietto (Giulietta) · 76 (75)
+- ✅ Altre auto: Autonera Primula (Autobianchi Primula) · Maserotti Cinqueporte (Maserati Quattroporte) · Ferruri Testadura (Ferrari Testarossa) · Lamborghina Diavulu (Lamborghini Diablo) · Chia Riu (Kia Rio 1.2) · Lata Neve 4x4 (Lada Niva) · Mitsubushi L201 (Mitsubishi L200)
+- ✅ Furgoni, camion e trattore: Fiet Ducatone (Fiat Ducato) · Fiet Scudetto (Fiat Scudo) · Iveko Weekly (Iveco Daily) · Iveko Mensile (Iveco Daily furgone) · OMM Gattino (OM Leoncino) · Fiet 615 da campagna (Fiat 615) · Fiet 682 Ribaltabile (Fiat 682) · Citrona Acca Pasticceria (Citroën Type H) · Piaggo Apetta Car (Piaggio Ape Car) · Lamborghina Trattore R1 (Lamborghini Trattori)
+- ✅ Moto: Piaggo Vespetta 125 (Piaggio Vespa) · Piaggo Vespetta Pizza (Piaggio Vespa) · Piaggo Ciaone 50 (Piaggio Ciao) · Ducatti 601 (Ducati 600) · Ducatti Monstro (Ducati Monster) · Gilerra Saturnu 500 (Gilera Saturno) · Moto Guzzo California (Moto Guzzi California) · Moto Guzzo Nevada (Moto Guzzi Nevada) · Aprilla Enduro 125 (Aprilia Tuareg) · Aprilla RS 501 (Aprilia RS 250) · Cagivo Mito 401 (Cagiva Mito) · Quaddo 4x4
+- ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra
+- ✅ Aereo: Maccarruni M-33
+- ❌ Da rifare, oggi hanno il modello semplice: Mercedez Classe Z Limousine (Mercedes Classe S) · Autobus e Pullman delle Ferrovie del Sud Estremo
 
 ## In breve (controllato sui file il 24/12/2026)
 
@@ -237,7 +357,7 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gi
 
 75 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (22)**: 401, 402, 404, 405, 408, 412, 426, 427, 428, 429, 436, 467, 481, 482, 499, 507, 523, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (23)**: 401, 402, 404, 405, 408, 412, 426, 427, 428, 429, 436, 467, 481, 482, 499, 507, 523, 531, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
 - **Ancora il modello semplice (3), da rifare** nello stile della serie:
@@ -315,3 +435,5 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 |---|---|---|
 | Lecce | Studio dell'avv. Carrozzo (fittizio) | una scatola di pietra con porta e insegna |
 | Porto Selvaggio | Pineta | alberi sparsi, nessun modello proprio |
+| Sogliano Cavour | Frantoio ipogeo (fittizio) | una scatola bianca con porta, insegna e una lastra di pietra davanti |
+| Cutrofiano | Fornace delle ceramiche | una scatola di tufo col camino |
