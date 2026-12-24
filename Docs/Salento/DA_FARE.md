@@ -161,7 +161,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Inseguiti in auto: ambra quando colpiscono la carrozzeria, rosso quando colpiscono Uccio.
     - [ ] Pugni, investimento, esplosione vicina, caduta (solo i bordi, senza arco), avieri che sparano al jet.
     - [ ] Quanto è forte il rosso ai bordi, di giorno e di notte.
-  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, telefonino.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere.
+  - **Telefono** (24/12/2026): l'utente lo vuole, ma prima si scrive come funziona. Proposta da correggere con lui: [TELEFONO.md](TELEFONO.md). Oggi c'è solo lo squillo e il telefono in mano nelle telefonate delle missioni.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.

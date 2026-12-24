@@ -111,7 +111,7 @@ Funziona anche col pad, Xbox o PlayStation. Tutti i tasti, compresi pad e jet, s
 
 Mappa, missioni, veicoli, personaggi e negozi sono file JSON: si estende il gioco senza scrivere codice.
 
-- **Orientarsi**: [cartelle, attrezzi e menu](Docs/Salento/STRUTTURA.md) · [cosa manca](Docs/Salento/DA_FARE.md) · [attività da aggiungere](Docs/Salento/ATTIVITA_IDEE.md) · [lavorare più in fretta](Docs/Salento/WORKFLOW_VELOCE.md)
+- **Orientarsi**: [cartelle, attrezzi e menu](Docs/Salento/STRUTTURA.md) · [cosa manca](Docs/Salento/DA_FARE.md) · [attività da aggiungere](Docs/Salento/ATTIVITA_IDEE.md) · [come sarà il telefono](Docs/Salento/TELEFONO.md) · [lavorare più in fretta](Docs/Salento/WORKFLOW_VELOCE.md)
 - **Aggiungere contenuti**: [scrivere una missione](Docs/Salento/MISSIONI.md) · [modding e licenze ammesse](Docs/Salento/MODDING.md)
 - **Grafica**: [regole di stile](Docs/Salento/STILE.md) · [come si fanno i modelli 3D](Docs/Salento/MODELLI.md) · [elenco dei modelli](Docs/Salento/MODELLI_ELENCO.md)
 - **Voci**: [copione per il doppiaggio](Docs/Salento/COPIONE_DOPPIAGGIO.md)
