@@ -9,14 +9,14 @@ namespace Salento.Missions
     /// <summary>
     /// "Riprova". Quando una missione comincia si segna com'era il gioco: il posto, l'ora, l'arma in mano, il mezzo del giocatore. Se fallisce
     /// si può ricominciare subito da lì, a schermo nero, senza passare da ospedale o caserma e senza rifare la strada fino a chi la dà.
-    /// La schermata è in MissionHUD.Riprova.cs.
+    /// Qui si raccoglie anche com'è andata una missione compiuta. Le schermate sono in MissionHUD.Riprova.cs e MissionHUD.Compiuta.cs.
     /// </summary>
     public partial class MissionManager
     {
         /// <summary>Perché è fallita. Le figure sono in Hud/motivi.png, in quest'ordine (Tools/genera_hud.py motivi).</summary>
         public enum Causa { Morte, Arresto, Tempo, Veicolo, Persona }
 
-        /// <summary>Com'è andata la missione appena fallita.</summary>
+        /// <summary>Com'è andata la missione appena finita, fallita o compiuta.</summary>
         public class Esito
         {
             public MissionData missione;
@@ -27,6 +27,11 @@ namespace Salento.Missions
             public Vector3 inizio;                // da dove si ricomincia, e come
             public float ora;
             public bool colMezzo;
+            // se è compiuta
+            public bool compiuta;
+            public int premio;
+            public List<MissionData> nuove;       // quelle che prima non si potevano fare
+            public List<int> armi;                // quelle che prima non si avevano
         }
 
         class Inizio
@@ -37,6 +42,7 @@ namespace Salento.Missions
             public Quaternion r;
             public float ora, da;
             public int arma;
+            public List<int> armi;                // quelle che si avevano già
             // il mezzo con cui il giocatore era arrivato
             public bool conMezzo, aBordo;
             public Car mezzo;
@@ -51,8 +57,8 @@ namespace Salento.Missions
         bool m_vista, m_saltaScena;
         readonly List<GameObject> m_avanzi = new List<GameObject>();
 
-        /// <summary>La missione fallita che si può riprovare. Null quando si è scelto, o se l'ha lasciata il giocatore.</summary>
-        public Esito Fallita { get; private set; }
+        /// <summary>La missione appena finita, finché il giocatore non ha risposto alla sua schermata. Null anche se l'ha abbandonata lui.</summary>
+        public Esito Finita { get; private set; }
         /// <summary>Si sta tornando all'inizio della missione: lo schermo è nero.</summary>
         public bool Riprovo { get; private set; }
         /// <summary>La scena di adesso si era già vista a un tentativo prima: con un tasto solo la si salta tutta.</summary>
@@ -68,6 +74,7 @@ namespace Salento.Missions
             i.p = ped.transform.position;
             i.r = Quaternion.Euler(0f, ped.transform.eulerAngles.y, 0f);
             i.arma = ped.Weapon;
+            i.armi = ancora && i.tentativo > 1 ? m_inizio.armi : new List<int>(Save.ownedWeapons);
             i.ora = SalentoAtmosphere.Instance != null ? SalentoAtmosphere.Instance.Hours : -1f;
             if (ped.IsInBoat || ped.IsInPlane) i.p = SalentoWorld.Instance.FindFreeSpot(i.p, 0.8f);
 
@@ -111,12 +118,30 @@ namespace Salento.Missions
             return e;
         }
 
-        /// <summary>Il giocatore ci rinuncia: tutto va avanti come prima (ospedale e caserma compresi) e la missione resta sulla mappa.</summary>
-        public void LasciaStare() => Fallita = null;
+        /// <summary>Come <see cref="Racconta"/>, per una missione compiuta. Va chiamato a salvataggio fatto.</summary>
+        /// <param name="primaVolta">Falso se si è rifatta: non sblocca più niente.</param>
+        Esito RaccontaCompiuta(MissionData mission, bool primaVolta)
+        {
+            var e = Racconta(null, default);
+            e.compiuta = true;
+            e.premio = mission.reward;
+            e.nuove = new List<MissionData>();
+            e.armi = new List<int>();
+            if (primaVolta)
+                foreach (var m in m_missions)
+                    if (m.requires != null && m.requires.Contains(mission.id) && IsAvailable(m)) e.nuove.Add(m);
+            foreach (var s in mission.steps)
+                if (s.type == "giveWeapon" && s.weapon > 0 && !m_inizio.armi.Contains(s.weapon) && !e.armi.Contains(s.weapon)) e.armi.Add(s.weapon);
+            m_inizio.tentativo = 0;      // chi la rifà ricomincia a contare
+            return e;
+        }
+
+        /// <summary>Il giocatore ha chiuso la schermata. Se era fallita ci rinuncia: tutto va avanti come prima (ospedale e caserma compresi) e la missione resta sulla mappa.</summary>
+        public void LasciaStare() => Finita = null;
 
         public void Riprova()
         {
-            if (Fallita == null || Riprovo || m_inizio == null || m_inizio.missione != Fallita.missione) return;
+            if (Finita == null || Finita.compiuta || Riprovo || m_inizio == null || m_inizio.missione != Finita.missione) return;
             Riprovo = true;
             m_quanti = "Tentativo " + (m_inizio.tentativo + 1);
             StartCoroutine(TornaAllInizio(m_inizio));
@@ -129,7 +154,7 @@ namespace Salento.Missions
             yield return null;      // lo schermo nero si vede prima che il gioco si fermi a costruire il paese
 
             var world = SalentoWorld.Instance;
-            Fallita = null;         // da qui il tempo riparte
+            Finita = null;         // da qui il tempo riparte
             foreach (var go in m_avanzi) if (go != null) Destroy(go);
             m_avanzi.Clear();
             WantedSystem.ClearWanted(subito: true);

@@ -290,6 +290,9 @@ namespace Salento.Missions
 
         static readonly Dictionary<int, Texture2D> s_armi = new Dictionary<int, Texture2D>();
 
+        /// <summary>"850 m", "3,2 km".</summary>
+        public static string Metri(int m) => m >= 1000 ? $"{m / 1000},{m % 1000 / 100} km" : m + " m";
+
         /// <summary>Il disegno di un'arma, dal suo numero (arma_346.png); null se non c'è.</summary>
         public static Texture2D Arma(int id)
         {
@@ -446,7 +449,7 @@ namespace Salento.Missions
             {
                 int m = Mathf.RoundToInt(distanza.Value);
                 if (m >= 1000) m = m / 100 * 100;
-                if (m != s_metri) { s_metri = m; s_metriTesto = m >= 1000 ? $"{m / 1000},{m % 1000 / 100} km" : m + " m"; }
+                if (m != s_metri) { s_metri = m; s_metriTesto = Metri(m); }
                 wd = 34f * u + LargaRiga(s_metriTesto, 28f * u);
             }
             if (secondi >= 0f)

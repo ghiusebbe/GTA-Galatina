@@ -24,7 +24,7 @@ python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e pu
   "summary": "Testo per il diario (tasto J).",
   "steps": [ ... ],
   "reward": 150,
-  "outro": "Testo mostrato alla fine."
+  "outro": "Com'è andata a finire: si legge nel riepilogo, fino a circa 190 caratteri."
 }
 ```
 

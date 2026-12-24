@@ -147,7 +147,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Dei nemici e dei mezzi del tentativo prima non resta niente, e nessuno sprofonda o vola quando torna l'immagine.
     - [ ] Il nero col numero del tentativo dura il giusto e copre tutto mentre il paese si carica, anche partendo da un paese lontano.
     - [ ] Fallire dentro la sala slot, in barca o sul jet.
-  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, riepilogo a missione compiuta, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
+  - 24/12/2026, riepilogo a missione compiuta, scelto dall'utente. Fatto dal cloud, **da provare in Unity**: `MissionHUD.Compiuta.cs`; la frase finale (`outro`) ora si legge lì e non più nei sottotitoli. Fuori da Unity il codice vero è stato provato su tutte le 63 missioni (oltre 1.200 schermate a caso in 10 formati senza sovrapposizioni).
+    - [ ] Finire una missione: il titolo passa, poi si apre il riepilogo; *Continua* fa ripartire tutto (suoni, auto, tempo).
+    - [ ] *Segna la prossima*: il segnaposto è sul cerchio giusto e la linea viola ci porta.
+    - [ ] Finire una missione in mezzo alla sparatoria o al volante, in corsa: il riepilogo non disturba e al ritorno non succede niente di strano.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
