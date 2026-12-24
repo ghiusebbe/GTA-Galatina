@@ -372,6 +372,8 @@ namespace Salento.World
         public Material MuraCastello => Textured("mura_castello", "otr_scarpa", C(128, 122, 100), 0.05f);
         /// <summary>Parete di una cava di pietra leccese, coi segni orizzontali della sega (Tools/modelli/cava.py).</summary>
         public Material PareteCava => Textured("parete_cava", "cava", C(226, 210, 172), 0.05f);
+        /// <summary>Blocchi di cava lasciati all'aperto da anni: la stessa pietra, ingrigita.</summary>
+        public Material BlocchiVecchi => Get("blocchi_vecchi", C(172, 168, 156), 0.05f, LoadTex("cava"));
         public Material MuraCordone => LoadTex("pietra_leccese") != null ? Get("mura_cordone", C(224, 214, 200), 0.06f, LoadTex("pietra_leccese")) : Get("mura_cordone", C(196, 176, 138), 0.06f);
         public Material MuraPonte => Textured("mura_ponte", "ponte_pietra", C(196, 166, 108), 0.05f);     // ponte del Seicento a Gallipoli
         public Material MuraPilastrini => Get("mura_pilastrini", C(244, 240, 230), 0.06f, LoadTex("intonaco_calce"));
