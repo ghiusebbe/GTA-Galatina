@@ -101,7 +101,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stacca_case.py        divide le case della mappa che entrano in parte sotto il modello di un luogo (per ora Piazza Salandra a Nardò): dopo altezze_ctr.py
   tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia (in pixel e in metri), contorni, linee seguite sul tratto, vetri, e confronto delle sagome col modello
   foto_veicolo.py       misura un veicolo da foto vere quando il disegno non c'è: da dove è stata scattata ogni foto, viste raddrizzate, larghezze, e quanto il modello ci combacia
-  foto_simmetria.py     misura auto, furgoni e camion da 4-5 foto dello stesso mezzo, usando i pezzi uguali a destra e a sinistra
+  foto_simmetria.py     misura auto, furgoni, camion e trattori da 4-8 foto dello stesso mezzo, usando i pezzi uguali a destra e a sinistra
   officina_viste.py     render di controllo di un veicolo dell'officina: viste con sole e ombre, viste dritte, un colore per pezzo, triangoli (con Blender)
   sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)

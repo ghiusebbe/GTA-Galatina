@@ -1,7 +1,8 @@
 # Moto, scooter e motorini dalle foto
 
-> **Auto, furgoni e camion** di cui ci sono solo foto: stesso metodo, ma con `Tools/foto_simmetria.py` (4-5 foto con lo stesso zoom, una
-> ventina di pezzi uguali a destra e a sinistra; non servono gli ovali delle ruote). Esempio: `omm_gattino_foto.json`, banco n. 20.
+> **Auto, furgoni e camion** di cui ci sono solo foto: stesso metodo, ma con `Tools/foto_simmetria.py` (4-8 foto, ognuna con la sua `"focale"` se lo zoom cambia, una
+> ventina di pezzi uguali a destra e a sinistra; non servono gli ovali delle ruote). Esempi: `omm_gattino_foto.json`, banco n. 20, e
+> `lamborghina_trattore_foto.json` (motore a vista: `vista` raddrizza la foto su un piano con la griglia), banco n. 21.
 
 Per i mezzi a due ruote (e per qualunque mezzo di cui un disegno a quattro viste non si trova) le misure si leggono su **foto vere
 dello stesso esemplare**. Provato su un motorino (Ciaone 50, `Modelli/officina/ciaone_50.py`, voce 481) e su una moto col motore a
@@ -101,7 +102,7 @@ python3 Tools/foto_veicolo.py combacia   <misure.json> <foto> $L/m/f.png --carte
 
 ## 6. Consegna
 
-1. Voce in `veicoli_esterni.json` con `"moto": {"nostra": true, "aggiunte": [["targa", {...}]]}`: è già dritta, in metri e coi materiali
+1. Voce in `veicoli_esterni.json` con `"moto": {"nostra": true, "aggiunte": [["targa", {...}]]}` (quattro ruote: anche `"quad": true`): è già dritta, in metri e coi materiali
    giusti. La targa si mette sul portatarga (`y`, `z`, `inclina`), se no `posa_targhe.py` ne sceglie il posto da solo e può finire sotto la sella.
 2. Voce in `veicoli.json` con `"seat"`, `"manubrio"` e `"pedane"` (come si misurano: `salento-modelli-3d/veicoli-stile.md`, "Moto nuove"); i
    cinquantini hanno `"targa": "ciclomotore"`. Poi `posa_targhe.py`, `veicoli_lontani.py`, `pilota_moto.py` con due personaggi.

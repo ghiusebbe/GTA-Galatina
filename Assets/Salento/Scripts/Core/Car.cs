@@ -121,7 +121,8 @@ namespace Salento.Core
                 new Vector3(-wx, s.wheelRadius + 0.11f, -wz), new Vector3(wx, s.wheelRadius + 0.11f, -wz)
             };
             Vector3 size = s.size;
-            bool conRuote = FitToModel(m_visual, pos, ref s.wheelRadius, ref size);
+            var raggi = new float[4];   // il trattore ha le ruote dietro molto più grandi di quelle davanti
+            bool conRuote = FitToModel(m_visual, pos, raggi, ref s.wheelRadius, ref size);
             Vector3 centroRuote = (pos[0] + pos[1] + pos[2] + pos[3]) / 4f - Vector3.up * 0.11f;   // quello vero del modello
             if (conRuote)
             {
@@ -166,7 +167,7 @@ namespace Salento.Core
                 wgo.transform.SetParent(transform, false);
                 wgo.transform.localPosition = pos[i];
                 var w = wgo.AddComponent<WheelCollider>();
-                w.radius = s.wheelRadius;
+                w.radius = conRuote ? raggi[i] : s.wheelRadius;
                 w.mass = Mathf.Clamp(s.mass * 0.02f, 15f, 45f);
                 w.wheelDampingRate = 0.35f;
                 w.suspensionDistance = m_baseSuspDist;
@@ -205,7 +206,7 @@ namespace Salento.Core
         /// Se il modello ha le ruote Ruota0..3, ruote e carrozzeria fisiche prendono le sue misure
         /// (e se è girato al contrario lo raddrizza). Restituisce false per le forme semplici senza modello.
         /// </summary>
-        bool FitToModel(Transform visual, Vector3[] wheelPos, ref float wheelRadius, ref Vector3 size)
+        bool FitToModel(Transform visual, Vector3[] wheelPos, float[] raggi, ref float wheelRadius, ref Vector3 size)
         {
             var w = new Transform[4];
             for (int i = 0; i < 4; i++)
@@ -228,7 +229,12 @@ namespace Salento.Core
             }
             size = b.size;
             wheelRadius = Mathf.Max(0.2f, L(w[0]).y - b.min.y);
-            for (int i = 0; i < 4; i++) wheelPos[i] = L(w[i]) + Vector3.up * 0.11f;
+            for (int i = 0; i < 4; i++)
+            {
+                wheelPos[i] = L(w[i]) + Vector3.up * 0.11f;
+                float r = L(w[i]).y - b.min.y;   // pochi centimetri di differenza non contano: resta la misura unica di sempre
+                raggi[i] = Mathf.Abs(r - wheelRadius) > 0.05f ? Mathf.Max(0.2f, r) : wheelRadius;
+            }
             return true;
         }
 

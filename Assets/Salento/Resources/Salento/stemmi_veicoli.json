@@ -46,7 +46,7 @@
   {"ant": {"f": 1.9589, "u": 0.25, "l": 0.0, "pitch": 3.8, "su": "DettagliScocca"}, "post": {"f": -2.2198, "u": 0.5413, "l": 0.3264, "pitch": 1.9, "su": "Scocca"}, "model": 516},
   {"ant": {"f": 2.3938, "u": 0.4507, "l": 0.0, "pitch": -14.9, "su": "DettagliScocca"}, "post": {"f": -1.9787, "u": 0.5187, "l": 0.3757, "pitch": 0.0, "su": "DettagliScocca"}, "model": 525},
   {"ant": {"f": 1.995, "u": 0.3545, "l": 0.0, "pitch": 55.6, "su": "Scocca"}, "post": {"f": -2.0229, "u": 0.4945, "l": 0.3301, "pitch": -2.5, "su": "Scocca"}, "model": 529},
-  {"ant": {"f": 1.405, "u": 0.25, "l": 0.0, "pitch": 0.0, "su": "Abitacolo"}, "post": {"f": -1.07, "u": 0.35, "l": 0.279, "pitch": -0.0, "su": "Abitacolo"}, "model": 531},
+  {"ant": {"f": 1.2397, "u": 0.585, "l": 0.004, "pitch": -8.0, "su": "Scocca", "lato": 0.085}, "post": {"f": 0.2329, "u": 0.35, "l": 0.2823, "pitch": -0.5, "su": "Meccanica"}, "model": 531},
   {"ant": {"f": 2.2214, "u": 0.39, "l": 0.004, "pitch": 17.3, "su": "Scocca"}, "post": {"f": -1.9868, "u": 0.53, "l": 0.3497, "pitch": 18.5, "su": "Scocca"}, "model": 540},
   {"ant": {"f": 1.8114, "u": 0.25, "l": 0.0, "pitch": 62.3, "su": "Scocca"}, "post": {"f": -1.7407, "u": 0.35, "l": 0.3218, "pitch": 0.0, "su": "Scocca"}, "model": 541},
   {"ant": {"f": 1.9243, "u": 0.3037, "l": 0.0, "pitch": 2.3, "su": "Scocca"}, "post": {"f": -2.311, "u": 0.3073, "l": 0.2689, "pitch": 0.3, "su": "Scocca"}, "model": 543},

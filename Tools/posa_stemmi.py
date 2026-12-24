@@ -37,7 +37,8 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 # 408: lo stemma al centro del cofano appena sopra il bordo, la scritta sul portellone sopra i fanali, come nel disegno.
 # 412: lo stemma al centro del gradino sotto il parabrezza, come quella vera.
 # 482: lo stemma al centro della mascherina, la scritta sulla porta dietro di destra all'altezza della maniglia, come nel disegno.
-QUOTE = {"499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76},
+# 531: lo stemma in cima alla barra in mezzo alla griglia, piccolo: sopra c'è la targhetta, sotto la barra si stringe.
+QUOTE = {"531": {"ant": 0.585, "lato": 0.085}, "499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76},
          "507": {"ant": 0.415}, "585": {"ant": 0.45}, "580": {"ant": 0.184, "post": 0.625}, "467": {"ant": 0.361}}
 
 
