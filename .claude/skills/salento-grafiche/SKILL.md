@@ -19,9 +19,11 @@ satinato e lo smalto degli stemmi già nel gioco.
 
 `Tools/insegne_blender.py` è la cassetta degli attrezzi (supporti, materiali, lettere, figure), `Tools/insegne_galatina.py` ha una funzione
 per insegna, `Tools/insegne_installa.py` le mette nel gioco. Le 70 della sezione I di `PROMPT_GRAFICHE.md` sono tutte fatte: 5 con Nano
-Banana, 65 qui. `Tools/insegne_paesi.py` (stesso uso) ha quelle degli altri paesi: 34 locali vicini ai punti delle missioni.
+Banana, 65 qui. `Tools/insegne_paesi.py` (stesso uso) ha quelle degli altri paesi.
+**Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo
+quando si installa). `python3 Tools/insegne_elenco.py <paese> [n]` stampa i prossimi da fare, dal più in vista, con nome, motto e colori.
 Negli altri paesi il gioco compone da solo un pannello con nome e icona, e un PNG con l'id del negozio vince su quello: farlo solo per
-i locali in vista (110-150 KB l'uno, i negozi sono 1.700). Se manca il soggetto, viene da nome, mestiere e motto in `negozi_<paese>.json`.
+i locali in vista (110-150 KB l'uno, i negozi sono 2.700). Le catene (`CATENE` in `insegne_elenco.py`) si disegnano una volta sola: `insegne_installa.py` copia l'insegna in tutti i loro negozi. Se manca il soggetto, viene da nome, mestiere e motto in `negozi_<paese>.json`.
 
 ## Prima di disegnare
 
@@ -46,6 +48,8 @@ i locali in vista (110-150 KB l'uno, i negozi sono 1.700). Se manca il soggetto,
   `cassonetto`, `fascia` (lamiera o intonaco), `tavola` (assi, anche col bordo irregolare), `pietra`, `lastra` (marmo), `maiolica`; oppure lettere sole sul muro (Madò).
 - **Ottone su pietra chiara e oro su legno**: poco leggibili. Alle lettere va un `contorno` scuro di 5-7 mm, oppure la scritta si fa crema.
 - **Aste sottili** (Playfair, Abril, Cinzel): `MAGRI` le ingrossa da solo. Senza, in rilievo si spezzano ("Galenica" diventava "Calenica").
+- **La battuta sta nel nome**: disegnala (letti d'ottone, un cece nel piatto dei Digiuni, la lampadina fulminata di Elettrobuio). Due parole di altezza diversa sulla
+  stessa riga si toccano o ballano: la p e la g che scendono spostano il centro, va corretta la y. Il pannello finisce a `w`/2 meno 5 cm: guarda che niente esca.
 - **Rovinate dal sole**: `sporco` 0,1-0,35; `scrosta` solo sull'intonaco, e poco: a 0,4 si mangia le lettere.
 - **Neon**: solo linee di mezzo delle lettere, vista "AgX", scena quasi buia. Con la vista normale il rosso diventa rosa piatto.
 

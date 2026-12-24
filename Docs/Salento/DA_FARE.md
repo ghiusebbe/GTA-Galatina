@@ -165,7 +165,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Insegne nuove negli altri paesi**: 34 locali (12 a Lecce, 8 a Gallipoli, 5 a Otranto, 5 a Maglie, 4 a Nardò), scelti fra quelli vicini ai punti delle missioni
   - Messe il 24/12/2026 in una sessione cloud al posto del pannello composto dal gioco, **non provate in gioco**. Vale quello che c'è da guardare a Galatina.
   - Tre sono a bandiera, vicino a vicoli stretti: La Lampala (Gallipoli), La Duchesga (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.
-  - Gli altri 2.600 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
+  - Stesso giorno, secondo giro: 54 insegne nei 23 paesi che non ne avevano (almeno due ciascuno) e 25 copie per i negozi delle catene. Anche queste **non provate in gioco**.
+  - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.
   - Da guardare: entrando la prima volta (o con una partita nuova) il logo esce in alto e si legge; alla stazione di Aradeo si vede fra le mete; Santa Caterina è una frazione, il suo esce passando da Santa Maria al Bagno.
