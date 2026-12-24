@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 132 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 133 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -157,6 +157,7 @@ Stato dei modelli fatti:
 | Litoranea di San Foca | Torre di Roca Vecchia (di Maradico), del 1568, sul suo isolotto | `roca_torre` | in gioco | nuova, 24/12/2026, insieme alla Grotta: torre mezza crollata con la stanza a volta aperta e la finestrella, vasche della cava, casamatta; ci si arriva a nuoto e si sale dalla lingua bassa a nord-est. 22 mila triangoli, 11 mila da lontano, 3.253 di collisioni; non ancora vista in gioco; stimati altezza e crolli |
 | Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | `due_sorelle` | in gioco | nuovi, 24/12/2026, scolpiti sulle sagome di tre foto con la fotocamera ricostruita e sui contorni della Carta Tecnica: i due scogli alti circa 11 m con la torretta, gli sbalzi e i cespugli in cima, il masso incastrato in mezzo e il terzo scoglio com'è rimasto dopo il crollo; al loro posto vero, in mare davanti alla scogliera. 22 mila triangoli, 11 mila da lontano, 2.416 di collisioni; prefab scritto senza Unity, non ancora visti in gioco; stimati il lato verso il largo e il terzo scoglio (vedi `Tools/sorgenti/due_sorelle/LEGGIMI.md`) |
 | Otranto, strada di Punta Palascia | Cava di bauxite col laghetto | `otranto_bauxite` | in gioco | nuova, 24/12/2026, da Carta Tecnica, ortofoto e foto: conca di 340 per 220 m a misura vera, terra rossa coi solchi della pioggia, parete a costoni, vene ocra e bianche, laghetto verde a quota sua dove si nuota, canneto, lecci e pini, due viottoli fino all'acqua; ci si arriva con una sterrata nuova. 51 mila triangoli, 25 mila da lontano, 9.000 di collisioni; prefab scritto senza Unity, non ancora vista in gioco; spostata più a sud del vero perché lì la mappa è accorciata; stimati il fondo del lago e i solchi (vedi `Tools/sorgenti/otranto_bauxite/LEGGIMI.md`) |
+| Fra Cutrofiano e Melpignano | Cava di pietra (inventata), quella delle missioni | `cava_tufo` | in gioco | nuova, 24/12/2026, inventata sul modo vero di cavare il tufo: piazzale di 80 per 90 m, gradoni segati di 2,5 m, due rampe e una scala per salire fino in cima, tre gallerie unite in fondo, banco in lavorazione con la tagliatrice sui binari, gru, cataste di tufi, baracca, fusti arrugginiti, cancello col cartello e passaggio laterale verso la sterrata; argine di scarti attorno. Ingresso e punti delle cinque missioni restano dov'erano. 20 mila triangoli, 16 mila da lontano, 2.866 di collisioni; prefab scritto senza Unity, non ancora vista in gioco (vedi `Tools/sorgenti/cava_tufo/LEGGIMI.md`) |
 | Cutrofiano | Chiesa Madre di Santa Maria della Neve | `cutrofiano_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme alla carta della Regione: facciata neoclassica del 1894 a due ordini con volute e vasi, portale con lo stemma del vescovo, porte verdi, rosoni a stella anche sui fianchi bianchi, campanile di 31 m con la lanterna ottagona e la cupolina di maioliche a zig zag, sagrato coi gradini e la rampa; 67.015 triangoli (22.243 da lontano); non ancora vista in gioco; stimati il retro, l'abside e la sagrestia |
 | Sogliano Cavour | Chiesa di Maria Santissima Annunziata e Municipio | `sogliano_annunziata` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del 1660 a un ordine gigante, portale corinzio con la Vergine fra volute spezzate e guglie, finestrone datato con la grata, stemma dei Filomarino, due santi senza testa nelle nicchie a conchiglia; accanto la facciata bianca dell'ex convento con l'arco e le bandiere; 36.140 triangoli (5.113 da lontano); non ancora vista in gioco; stimati la torretta delle campane, il fianco e il retro |
 | Corsano | Chiesa dell'Immacolata | `corsano_immacolata` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del Settecento a due ordini con le campate laterali che piegano indietro, lesene rosate coi triglifi e coi capitelli a volute, portale con la Madonna nell'ovale e i riccioli, finestrone a campana, San Francesco di Paola e Sant'Antonio col Bambino nelle nicchie, fastigio a volute col campanile a vela e la campana, guglie, contrafforti coi doccioni, sagrato di basole col muretto. In gioco la facciata era sul fianco nord: ora sta a est, sul sagrato, come nelle foto. 23 mila triangoli, 4 mila da lontano. Stimati il retro, il fianco sud e le finestre della navata. Non ancora vista in gioco |
@@ -284,7 +285,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
 | Maglie | Piazza Aldo Moro con il monumento | nessun modello |
-| Ugento | Statua "L'Emigrante" | oggi una statua generica |
+| Ugento | Statua "L'Emigrante" | oggi una statua generica; cercate foto il 24/12/2026 senza trovarne: ne serve una dell'utente |
 
 ### Scelti in più il 23/12/2026
 
@@ -302,5 +303,4 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 | Paese | Luogo | Oggi in gioco |
 |---|---|---|
 | Lecce | Bottega della cartapesta e Studio dell'avv. Carrozzo (fittizi) | una scatola di pietra con porta e insegna |
-| Campagna | Cava di pietra (fittizia) | blocchi e pareti squadrate |
 | Porto Selvaggio | Pineta | alberi sparsi, nessun modello proprio |

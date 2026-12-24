@@ -116,6 +116,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Più a sud, davanti alla scogliera di Torre dell'Orso, spuntano dal mare i faraglioni delle **Due Sorelle**, col terzo scoglio mezzo crollato: ci si nuota attorno.
 - A Leuca ci sono tre delle ville dell'Ottocento: **Villa Mellacqua**, rossa e con quattro torri da castello; **Villa Episcopo**, detta "la Pagoda", col doppio tetto cinese blu e le due scale curve che si salgono; **La Meridiana**, a righe crema e rosse, col belvedere sul tetto.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
+- Fra Cutrofiano e Melpignano c'è la **Cava di pietra** delle missioni: gradoni di tufo segato su cui si sale a piedi, tre gallerie, la vecchia gru e i fusti che non dovrebbero esserci. Si entra dal cancello o dal passaggio laterale.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
 - Sulla stessa spiaggia c'è il Molo di Adriano, il porto romano di Lecce: si sale dal giardino e si cammina sulle pietre fino alla punta in mare, fra i blocchi squadrati, quelli col foro delle gru e i massi caduti in acqua.

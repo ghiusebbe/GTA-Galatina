@@ -29,7 +29,7 @@ foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto
 
 | Che cosa | OSM | Nota |
 |---|---|---|
-| Ugento, "L'Emigrante" | n12790375065 | statua generica (39.9296812, 18.1600343) |
+| Ugento, "L'Emigrante" | n12790375065 | statua generica (39.9296812, 18.1600343), Piazza Pompeo Colonna, inaugurata il 30 luglio 2022: un uomo con la valigia che aspetta il treno, su un basamento che ricorda i binari. Cercate foto il 24/12/2026: nessuna mostra la statua, serve quella dell'utente |
 | Leuca: due statue (39.7969, 18.3679 e 39.7967, 18.3683), Cristo Risorto (39.7976, 18.3671), pietra "km 0", Via Crucis di bronzo | in `Tools/sorgenti/leuca_monumenti/LEGGIMI.md` | nessuna foto libera trovata: servono foto dell'utente |
 | Statue e busti di persone vere (Lecce, Maglie, Tricase, Galatina...) | in `Tools/monumenti.py` | restano generici: prima di farne una si chiede all'utente |
 
