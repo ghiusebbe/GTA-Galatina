@@ -325,7 +325,7 @@ def f():
     testo("Fiordi", ABRIL, -.80, .035, z, 1.18, blu, "rilievo", .40, piega=segui(-.80), grasso=.004)
     testo("pagina", ABRIL, .80, .0, z, 1.18, blu, "rilievo", .42, piega=segui(.80), grasso=.004)
     for t, x in (("libri", -.80), ("eventi", .80)):
-        sotto(t, x, -.300, z, .55, vernice(tinta("#a5432a"), 0), alt=.110)
+        sotto(t, x, -.272, z, .55, vernice(tinta("#a5432a"), 0), alt=.105)
     verde = vernice(tinta("#3f7a45"), .04)
     tubi([curva([(0, -.56), (.012, -.2), (-.010, .10), (0, .42)], False)], verde, .072, .010)
     for y, g, s in ((.12, 40, 1), (-.06, -40, -1), (-.28, 40, 1)):
