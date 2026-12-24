@@ -479,7 +479,7 @@ def main():
     h = np.maximum(sfoca(h, 0.8), 0.0)
     scavi = {}                                           # luogo -> giro del suo fossato
     for poi in mondo["pois"]:
-        if poi.get("scavo"):
+        if poi.get("scavo") and poi.get("town"):         # fuori dai paesi (Grotta della Poesia) il buco lo fa solo il gioco
             p, o = per_id[poi["town"]], poi.get("offset") or {}
             x = p["cx"] + (poi["lon"] - p["lon"]) * M_LON * cos0 + o.get("x", 0)
             z = p["cz"] + (poi["lat"] - p["lat"]) * M_LAT + o.get("y", 0)
