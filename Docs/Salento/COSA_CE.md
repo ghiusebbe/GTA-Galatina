@@ -105,6 +105,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - **San Foca**: la torre costiera del 1568 davanti al porto, tutta a scarpa e intonacata, con le nicchie ad arco, l'antenna della Guardia Costiera sul terrazzo e la piazzola coi muretti di pietra.
   - **Cutrofiano**: la Chiesa Madre di Santa Maria della Neve, con la facciata chiara del 1894, le porte verdi, i rosoni a stella anche sui fianchi bianchi e il campanile con la cupolina di maioliche verdi a zig zag. Si sale dai gradini o dalla rampa di lato.
   - **Sogliano Cavour**: la Chiesa dell'Annunziata, con la facciata dorata del 1660, la Vergine sul portale e i due santi senza testa nelle nicchie, e accanto il Municipio bianco con l'arco di pietra e le bandiere.
+  - **Corsano**: la Chiesa dell'Immacolata, detta la Congrega, con la facciata del Settecento che si piega ai lati, le lesene rosate, la Madonna nell'ovale sulla porta e il campanile a vela con la campana. Davanti c'è il sagrato di pietra col muretto.
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
