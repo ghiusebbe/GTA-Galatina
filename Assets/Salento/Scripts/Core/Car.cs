@@ -37,6 +37,8 @@ namespace Salento.Core
         public bool IsWrecked => Health <= 0;
         public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
+        /// <summary>Chiusa a chiave da una missione ("locked"): il giocatore non ci sale finché non arriva il suo "enterVehicle".</summary>
+        [System.NonSerialized] public bool chiusaAChiave;
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno

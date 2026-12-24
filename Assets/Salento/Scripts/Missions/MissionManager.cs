@@ -329,6 +329,7 @@ namespace Salento.Missions
                 {
                     Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f);
                     var v = Car.Create(s.model, p, Quaternion.Euler(0, s.heading, 0));
+                    v.chiusaAChiave = s.locked;
                     Tag(s.tag, v.gameObject, s.mustSurvive);
                     return null;
                 }
@@ -519,6 +520,8 @@ namespace Salento.Missions
                 Fail("Il veicolo della missione è andato distrutto");
                 yield break;
             }
+            var chiusa = vgo.GetComponent<Car>();
+            if (chiusa != null) chiusa.chiusaAChiave = false;   // le chiavi adesso ci sono
             AddStepMarker(MissionMarker.Follow(vgo.transform, MissionMarker.Kind.Vehicle));
             while (true)
             {

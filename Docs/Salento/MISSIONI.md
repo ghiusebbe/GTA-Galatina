@@ -44,7 +44,7 @@ python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e pu
 | `dialogue` | `lines: [{speaker, text, it, duration}]` | Sottotitoli uno dopo l'altro (Spazio per saltare). `it` = traduzione dal dialetto. |
 | `goto` | `poi, offset, radius, text` | Raggiungi il punto. |
 | `deliver` | come `goto` + `vehicleTag` | Raggiungi il punto **a bordo** del veicolo indicato. |
-| `spawnVehicle` | `tag, poi, offset, heading, model, mustSurvive` | Crea un veicolo. |
+| `spawnVehicle` | `tag, poi, offset, heading, model, mustSurvive, locked` | Crea un veicolo. Con `locked: true` è chiuso a chiave: chi prova a salirci legge «Chiusa a chiave», e si apre al passo `enterVehicle` con lo stesso `tag`. |
 | `enterVehicle` | `tag, text` | Sali sul veicolo. |
 | `spawnPeds` | `tag, poi, offset, heading, model` o `models[], count, behaviour, weapon` (`-1` = disarmato)`, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). Se vengono subito dopo un `goto`, compaiono già quando sei a 90 m (fermi; i nemici ti attaccano quando arrivi), così non spuntano dal nulla davanti a te. Chi deve entrare in scena va creato subito prima del suo dialogo e fatto arrivare con `cammina`. |
 | `killAll` | `tag, text` | Elimina tutti i personaggi col tag. |
@@ -140,6 +140,6 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | Uomini di Scrascia | 124–127 | | Doppietta | 350 |
 | Ladri e teppisti | 21, 28, 29 | | Apetta | 600 |
 | | | | Fucile da caccia | 357 |
-| | | | Mitraglietta | 352 |
+| Secondaria di Tuglie: sposa, sposo, testimone, suocera, comare, vecchio delle macchine | 906–911 | | Mitraglietta | 352 |
 
 Le barche non sono usate: il mare del Salento è generato da noi e non ha ancora la fisica dell'acqua.

@@ -427,7 +427,10 @@ namespace Salento.World
                     // una pianta non quadrata (una L, un lato di piazza): il suo ingombro vero, non il riquadro che la contiene
                     if (!string.IsNullOrEmpty(poi.ingombro))
                     {
-                        yield return AddNavFootprints(new List<List<Vector2>> { LeggiSagoma(poi.ingombro, m_poiPositions[poi.id]) });
+                        var piante = new List<List<Vector2>>();
+                        foreach (string pianta in poi.ingombro.Split('|'))   // più pezzi: una porta in cui si passa sotto l'arco
+                            piante.Add(LeggiSagoma(pianta, m_poiPositions[poi.id]));
+                        yield return AddNavFootprints(piante);
                         continue;
                     }
                     // ingombro del modello 3D per la NavMesh (le insegne no)

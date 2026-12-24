@@ -55,7 +55,7 @@ VOCE = {
     "Il terzo": ("Italiano (Lecce bene)", "Arrogante"),
 }
 ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)", "Il figlio": "Corigliano (Grecìa)",
-             "Mesciu Rocco": "Maglie", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
+             "Mesciu Rocco": "Maglie", "Compare Rafele": "Tuglie", "Mesciu Chiccu": "Tuglie", "Cummare Ndata": "Tuglie", "Donna Cesira": "Tuglie", "Giuanni": "Tuglie", "Marilena": "Parabita", "Mesciu Ronzu": "Otranto (meridionale)", "Ladro dell'Apetta": "Otranto (meridionale)", "Ladro di Galatone": "Galatone", "Il collezionista": "Italiano (Lecce bene)",
              "Turista": "Italiano (Milano)", "Turista inglese": "Inglese (turista straniera)"}
 
 CAPITOLI = {1: "Il ritorno (Galatina)", 2: "I capi (Galatina, le cave, la costa, Lecce)", 3: "Il tradimento (Lecce, la masseria)",
@@ -205,6 +205,9 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
+- **Tuglie («Di chi è questa macchina?»):** *nanti la chiesa* («davanti alla chiesa») · *cu scinde quai* («che scenda qui») · *battesimu* ·
+  *a disciunu* («a digiuno») · *mangiare tisi* («in piedi») · *spaddhrera* («schienale») · *muddhricule* («briciole») · *ulutu* («voluto») ·
+  *stacca auta* («stacca alta») · *segge* («sedie») · *spustàti la machina* (dando del voi)
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*
 """

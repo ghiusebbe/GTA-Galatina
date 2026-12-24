@@ -174,6 +174,7 @@ sono risse con la mazza (il ferro della saracinesca), al massimo contro tre.
 | **La litoranea in Vespa** | Leuca → Castro → Otranto | Corsa sulla strada più bella del mondo | ripetibile |
 | **La quercia dei cento cavalieri** | Tricase | Turisti alla Quercia Vallonea | |
 | **Il santo che volava** | Copertino → Galatina | Due anziani pellegrini alla festa di San Paolo | |
+| **Di chi è questa macchina?** | Tuglie | Una macchina davanti alla chiesa blocca la strada alla sposa: trova il padrone fra le scalinate, fatti dare le chiavi e vai a prendere la sposa, rimasta a piedi alla stazione | |
 | **Il loculo XL** | Tricase → Maglie → Tricase | Una bara «a dieta» dal falegname, prima del funerale (i loculi sono larghi 70 cm) | cronaca |
 | **Il Mozart di Galatone** | Lecce → Gallipoli | Riprendi la statua del cantante del lungomare, venduta a un collezionista come «Mozart» | cronaca |
 | **Il padre in Svizzera** | Galatina → Corigliano | Col Maresciallo Greco, dal figlio che dice che il padre è «in Svizzera» | cronaca, arco Maresciallo Greco |
