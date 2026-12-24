@@ -716,7 +716,7 @@ def f():
 @insegna("gallipoli_da_erio")
 def f():
     """La stadera col piatto pieno di pesce."""
-    scena(tela=(3.2, 1.1))
+    scena(tela=(3.2, 1.14))
     m, nero = ottone(.10), ferro()
     y0 = lambda x: .425 - .030 * (x - .2)
     tubi([[(-1.50, y0(-1.50)), (1.56, y0(1.56))]], m, .03, .022)                              # l'asta con le tacche
@@ -745,7 +745,7 @@ def f():
 @insegna("gallipoli_aperitivi_di_frutti_di_ocean")
 def f():
     """Una conchiglia di San Giacomo."""
-    scena(tela=(3.2, 1.36))
+    scena(tela=(3.2, 1.42))
     toni = [materiale(tinta(a), 0, .4, tinta(b), (3, 3, 3), .08, .1, lucido=.4) for a, b in (("#f09a86", "#e27e68"), ("#f8c4b0", "#efac96"))]
     cx, cy, n = 0, -.40, 13
     p = lambda a, k=1.: (cx + 1.50 * k * math.cos(math.radians(a)), cy + 1.03 * k * math.sin(math.radians(a)))
@@ -1707,7 +1707,7 @@ def f():
 @insegna("tricase_piante_e_petali_l_orchidea")
 def f():
     """L'annaffiatoio, che ha già fatto effetto."""
-    scena(tela=(3.2, 1.1))
+    scena(tela=(3.2, 1.16))
     zinco, bordo = materiale(tinta("#7fb8a4"), .15, .35, tinta("#68a28e"), (3, 3, 3), .16, .1, lucido=.4), materiale(tinta("#5d9480"), .15, .35, sporco=.1, lucido=.4)
     corpo = [(-.62, .36), (1.12, .36), (1.20, -.44), (-.70, -.44)]
     forma(margine([[(-.62, -.36), (-.62, -.20), (-1.22, .30), (-1.29, .24)]], 0, .012), zinco, .010, .030, .016)            # il becco
@@ -2745,7 +2745,7 @@ def f():
 @insegna("corigliano_promemoria_food")
 def f():
     """Foglietti attaccati al muro, e la spesa già spuntata."""
-    scena(tela=(3.2, 1.46))
+    scena(tela=(3.2, 1.50))
     r = random.Random(31)
     nero, rosso = vernice(tinta("#23232b"), 0), materiale(tinta("#d8281e"), 0, .15, sporco=0, lucido=1)
     fogli = (("Pro", "#ffe14a", -1.165, .335, 4), ("me", "#ff9ec0", -.400, .375, -3), ("mo", "#a6e36a", .375, .340, 3), ("ria", "#8fd4f4", 1.150, .365, -4))
@@ -3132,7 +3132,7 @@ def f():
 @insegna("sanfoca_sdop")
 def f():
     """Un semaforo coricato, tutto rosso."""
-    scena(tela=(3.2, 1.1))
+    scena(tela=(3.2, 1.14))
     nero, visiera = materiale(tinta("#23272a"), 0, .45, tinta("#1a1d20"), (4, 4, 4), .15, .1, lucido=.2), materiale((.02, .02, .022), 0, .4, sporco=.05)
     forma([rett(3.10, .82, .16)], nero, .0, .060, .020, 0, .125)
     spento, acceso_ = materiale(tinta("#8c1410"), 0, .10, tinta("#6e0c0a"), (3, 3, 3), 0, lucido=1), materiale(tinta("#ff2a1a"), 0, .10, tinta("#e01408"), (2, 2, 2), 0, acceso=.55, lucido=1)
@@ -3302,7 +3302,7 @@ def f():
 @insegna("corsano_interregionale")
 def f():
     """Il biglietto del treno, già bucato dal controllore."""
-    scena(tela=(3.2, 1.36))
+    scena(tela=(3.2, 1.40))
     carta, bordo = materiale(tinta("#f4dfae"), 0, .75, tinta("#e4c88c"), (2.2, 2.2, 2.2), .20, .15), vernice(tinta("#8c2a1c"), .08)
     foglio = [rett(3.04, 1.12, .05)]
     morsi = [cerchio(s * 1.52, .080 + y, .050, n=20)[:-1] for s in (-1, 1) for y in (-.42, -.28, -.14, 0, .14, .28, .42)]
