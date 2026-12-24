@@ -119,8 +119,6 @@ namespace Salento.Core
             }
         }
 
-        /// <summary>Come si chiama il comando sul dispositivo in uso: "F" sulla tastiera, "Y" o "Triangolo" sul pad.
-        /// Per muoversi si chiede W, per sparare e mirare Mouse0 e Mouse1.</summary>
         /// <summary>
         /// Testo per il giocatore con i tasti scritti fra graffe ("premi {E}"): ogni {Tasto} diventa il nome giusto per
         /// tastiera o pad in uso (E, oppure "Croce su"). Le graffe con un nome che non è un tasto restano come sono.
@@ -133,24 +131,34 @@ namespace Salento.Core
                 System.Enum.TryParse(m.Groups[1].Value, out KeyCode k) ? Nome(k) : m.Value);
         }
 
-        public static string Nome(KeyCode tasto)
+        /// <summary>Come si chiama il comando sul dispositivo in uso: "F" sulla tastiera, "Y" o "Triangolo" sul pad.
+        /// Per muoversi si chiede W, per girare la visuale Mouse2, per sparare e mirare Mouse0 e Mouse1.</summary>
+        public static string Nome(KeyCode tasto) => UsaPad ? NomePad(tasto) : NomeTastiera(tasto);
+
+        public static string NomeTastiera(KeyCode tasto)
         {
-            if (!UsaPad)
-                switch (tasto)
-                {
-                    case KeyCode.W: return "WASD";
-                    case KeyCode.Mouse0: return "Click sx";
-                    case KeyCode.Mouse1: return "Click dx";
-                    case KeyCode.Space: return "Spazio";
-                    case KeyCode.LeftShift: return "Shift";
-                    case KeyCode.Return: return "Invio";
-                    case KeyCode.Escape: case KeyCode.Pause: return "Esc";
-                    default: return tasto.ToString();
-                }
+            switch (tasto)
+            {
+                case KeyCode.W: return "WASD";
+                case KeyCode.Mouse0: return "Click sx";
+                case KeyCode.Mouse1: return "Click dx";
+                case KeyCode.Mouse2: return "Mouse";
+                case KeyCode.Space: return "Spazio";
+                case KeyCode.LeftShift: return "Shift";
+                case KeyCode.Return: return "Invio";
+                case KeyCode.Escape: case KeyCode.Pause: return "Esc";
+                default: return tasto.ToString();
+            }
+        }
+
+        /// <summary>Coi nomi del pad collegato: PlayStation, o Xbox per tutti gli altri (e se non ce n'è nessuno).</summary>
+        public static string NomePad(KeyCode tasto)
+        {
             bool ps = PlayStation;
             switch (tasto)
             {
                 case KeyCode.W: return "Levetta sx";
+                case KeyCode.Mouse2: return "Levetta dx";
                 case KeyCode.Mouse0: return ps ? "R2" : "RT";
                 case KeyCode.Mouse1: return ps ? "L2" : "LT";
                 case KeyCode.Y: case KeyCode.E: case KeyCode.L: return "Croce su";

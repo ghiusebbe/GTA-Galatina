@@ -220,35 +220,52 @@ namespace Salento.Missions
             Dato("Auto: carrozzeria", s.carArmorLevel > 0 ? "rinforzata" : "di serie", Hud.Tufo);
         }
 
-        static readonly (KeyCode tasto, string cosa)[] s_aPiedi =
+        // tasto: come lo chiama Comandi; tastiera: solo quando sulla tastiera se ne scrive un altro
+        static readonly (string cosa, KeyCode tasto, string tastiera)[] s_aPiedi =
         {
-            (KeyCode.W, "Cammina"), (KeyCode.LeftShift, "Corri"), (KeyCode.Space, "Salta, o salta la battuta"), (KeyCode.C, "Accovacciati"), (KeyCode.Q, "Cambia arma"),
-            (KeyCode.F, "Sali su un mezzo"), (KeyCode.E, "Attività: colonne viola"), (KeyCode.Y, "Missione: colonne gialle e verdi"), (KeyCode.Tab, "Mappa grande"), (KeyCode.Pause, "Pausa"),
+            ("Cammina", KeyCode.W, null), ("Gira la visuale", KeyCode.Mouse2, null), ("Corri", KeyCode.LeftShift, null), ("Salta, o salta la battuta", KeyCode.Space, null),
+            ("Accovacciati", KeyCode.C, null), ("Spara, o tira un pugno", KeyCode.Mouse0, null), ("Mira", KeyCode.Mouse1, null), ("Cambia arma", KeyCode.Q, null),
+            ("Sali su un mezzo", KeyCode.F, null), ("Missioni e attività", KeyCode.Y, "Y E"), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         }, s_allaGuida =
         {
-            (KeyCode.W, "Guida"), (KeyCode.Space, "Freno a mano"), (KeyCode.F, "Scendi"), (KeyCode.V, "Cambia telecamera"), (KeyCode.R, "Cambia stazione radio"),
-            (KeyCode.H, "Clacson"), (KeyCode.L, "Lavori: consegne, corse a tempo"), (KeyCode.Tab, "Mappa grande"), (KeyCode.Pause, "Pausa"),
+            ("Gas", KeyCode.Mouse0, "W"), ("Freno e retromarcia", KeyCode.Mouse1, "S"), ("Sterza", KeyCode.W, "A D"), ("Freno a mano", KeyCode.Space, null),
+            ("Guarda indietro", KeyCode.C, null), ("Cambia telecamera", KeyCode.V, null), ("Cambia stazione radio", KeyCode.R, null), ("Clacson", KeyCode.H, null),
+            ("Consegne e corse a tempo", KeyCode.L, null), ("Scendi", KeyCode.F, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         };
 
+        /// <summary>Tastiera e pad uno accanto all'altro; in chiaro quello che si sta usando.</summary>
         static void PaginaComandi(Rect r)
         {
             if (!Hud.Adesso) return;
-            float u = Hud.U, larga = (r.width - 40f * u) * 0.5f;
+            float stacco = 48f * Hud.U, larga = (r.width - stacco) * 0.5f;
             Tasti("A piedi", s_aPiedi, new Rect(r.x, r.y, larga, r.height));
-            Tasti("Alla guida", s_allaGuida, new Rect(r.x + larga + 40f * u, r.y, larga, r.height));
+            Tasti("Alla guida", s_allaGuida, new Rect(r.x + larga + stacco, r.y, larga, r.height));
         }
 
-        static void Tasti(string titolo, (KeyCode tasto, string cosa)[] tasti, Rect r)
+        static void Tasti(string titolo, (string cosa, KeyCode tasto, string tastiera)[] righe, Rect r)
         {
-            float u = Hud.U, y = r.y + 34f * u, passo = Mathf.Min(52f * u, (r.height - 52f * u) / Mathf.Max(9, tasti.Length)), largo = 0f;
-            Hud.Riga(titolo, r.x, y, 34f * u, Hud.Rosso, 0f, Hud.Mano.Penna);
-            y += 10f * u;
-            foreach (var (tasto, _) in tasti) largo = Mathf.Max(largo, Hud.LargaTasto(Comandi.Nome(tasto), 30f * u));
-            foreach (var (tasto, cosa) in tasti)
+            float u = Hud.U, y = r.y + 34f * u, passo = Mathf.Min(52f * u, (r.height - 48f * u) / righe.Length), alto = Mathf.Min(30f * u, passo * 0.72f);
+            float tasti = 0f, pad = 0f, nome = 22f * u;
+            foreach (var (_, tasto, tastiera) in righe)
             {
-                Hud.Tasto(Comandi.Nome(tasto), r.x, y + passo * 0.5f, 30f * u);
-                Hud.Testo(cosa, new Rect(r.x + largo + 16f * u, y, r.width - largo - 16f * u, passo), 26f * u, Hud.Panna);
+                tasti = Mathf.Max(tasti, Hud.LargaTasto(tastiera ?? Comandi.NomeTastiera(tasto), alto));
+                if (tasto != KeyCode.J) pad = Mathf.Max(pad, Hud.LargaTasto(Comandi.NomePad(tasto), alto));
+            }
+            float xPad = r.xMax - pad * 0.5f, xTasti = r.xMax - pad - 18f * u - tasti * 0.5f, testo = xTasti - tasti * 0.5f - 12f * u - r.x;
+            Hud.Riga(titolo, r.x, y, 34f * u, Hud.Rosso, 0f, Hud.Mano.Penna);
+            Hud.Riga("Tastiera", xTasti, y, nome, Comandi.UsaPad ? Menu.Tenue : Hud.Tufo, 0.5f);
+            Hud.Riga("Pad", xPad, y, nome, Comandi.UsaPad ? Hud.Tufo : Menu.Tenue, 0.5f);
+            y += 12f * u;
+            foreach (var (cosa, tasto, tastiera) in righe)
+            {
+                float yc = y + passo * 0.5f;
+                Hud.Testo(cosa, new Rect(r.x, y, testo, passo), 26f * u, Hud.Panna);
+                Al(tastiera ?? Comandi.NomeTastiera(tasto), xTasti);
+                if (tasto == KeyCode.J) Hud.Testo("dalla pausa", new Rect(r.xMax - pad, y, pad, passo), 22f * u, Menu.Tenue, TextAnchor.MiddleCenter, Hud.Mano.Corsivo);
+                else Al(Comandi.NomePad(tasto), xPad);
                 y += passo;
+                Menu.Tinta(new Rect(r.x, y - Mathf.Max(1f, u), r.width, Mathf.Max(1f, u)), new Color(1f, 0.92f, 0.78f, 0.1f));
+                void Al(string scritta, float x) => Hud.Tasto(scritta, x - Hud.LargaTasto(scritta, alto) * 0.5f, yc - 2f * u, alto);
             }
         }
     }

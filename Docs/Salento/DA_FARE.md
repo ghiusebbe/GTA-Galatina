@@ -138,6 +138,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] In pausa si ferma tutto (traffico, polizia, radio, acqua, scene) e riprendendo riparte da dov'era, radio compresa.
     - [ ] Chiusa la pausa o un altro menu, il mouse torna alla visuale senza dover cliccare, e il clic non spara.
     - [ ] I volumi si sentono giusti: a 7 come prima, a 10 non gracchiano. Mouse e levetta: 5 è come prima.
+    - [ ] Scheda Comandi: col pad PS4 collegato i nomi sono quelli PlayStation (R2, Quadrato, Options) anche se si sta usando la tastiera.
     - [ ] Schermo intero e finestra nell'eseguibile; quanto pesa l'immagine nitida.
   - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, "Riprova" e riepilogo a fine missione, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
 

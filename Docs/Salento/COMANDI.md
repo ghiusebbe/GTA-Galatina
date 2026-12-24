@@ -1,6 +1,6 @@
 # Comandi
 
-Pagina del [README](../../README.md): lì c'è la versione corta. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [jet](#jet) · [gamepad](#gamepad)
+Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [jet](#jet) · [gamepad](#gamepad)
 
 ## Tastiera e mouse
 
@@ -12,7 +12,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Vai a: [tastie
 | **Q**, **1–6** | Cambia arma | |
 | In auto: **destro** + **sinistro** | Spara dal finestrino (solo pistola e mitraglietta): tieni il destro, gira la telecamera verso il bersaglio e spara | |
 | **Spazio** | Salta; salta la battuta di dialogo | Freno a mano / derapata |
-| **C** | Accovacciati | Retromarcia |
+| **C** | Accovacciati | Guarda indietro (tenuto) |
 | **V** | | Cambia telecamera |
 | **H** | | Clacson |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
