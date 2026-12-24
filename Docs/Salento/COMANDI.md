@@ -64,7 +64,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 
 ### Nei menu
 
-Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita): la voce scelta è color oro.
+Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita o compiuta): la voce scelta è color oro.
 
 | | Tastiera | Pad |
 |---|---|---|

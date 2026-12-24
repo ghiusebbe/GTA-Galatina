@@ -8,7 +8,7 @@ namespace Salento.Missions
     /// <summary>
     /// Interfaccia della storia: nome del paese, obiettivo corrente, sottotitoli (dialetto + traduzione),
     /// feedback danno rosso, messaggi grandi, soldi, timer, mirino, diario delle missioni (tasto J) e pausa (Esc). Come si disegna: <see cref="Hud"/>.
-    /// Coordina in modo centralizzato PlayerController.UiOpen (Pausa + Diario + Attività + Mappa Grande + missione fallita).
+    /// Coordina in modo centralizzato PlayerController.UiOpen (Pausa + Diario + Attività + Mappa Grande + missione finita).
     /// </summary>
     public partial class MissionHUD : MonoBehaviour
     {
@@ -51,7 +51,7 @@ namespace Salento.Missions
         void OnDestroy()
         {
             MettiPausa(false);      // tempo e suoni non restano fermi per la prossima partita
-            ChiudiFallita();
+            ChiudiEsito();
             Unhook();
             if (Instance == this) Instance = null;
             IsShowingDialogue = false;
@@ -107,9 +107,9 @@ namespace Salento.Missions
             bool mapOpen = MappaAperta;
 
             // quello che era aperto prima dei tasti di adesso: il tasto che chiude un pannello non ne apre un altro e non arriva al gioco
-            bool eraPannello = m_pannello, eraPausa = m_pausa || FermoAlFallimento;
+            bool eraPannello = m_pannello, eraPausa = m_pausa || FermoAFineMissione;
             if (ped != null && ped.IsDead) m_journal = false;
-            if (!actOpen && !mapOpen && !FermoAlFallimento && (ped == null || !ped.IsDead) && !PlayerController.CutsceneActive && Comandi.Giu(journalKey))
+            if (!actOpen && !mapOpen && !FermoAFineMissione && (ped == null || !ped.IsDead) && !PlayerController.CutsceneActive && Comandi.Giu(journalKey))
                 m_journal = !m_journal;
             if (m_journal && Comandi.Giu(KeyCode.Escape))
                 m_journal = false;
@@ -123,9 +123,9 @@ namespace Salento.Missions
                 else if (Comandi.Pausa && PausaPossibile(ped)) MettiPausa(true);
             }
 
-            GuardaFallita(MissionManager.Instance, !m_pannello && !eraPannello && !m_pausa);
+            GuardaEsito(MissionManager.Instance, !m_pannello && !eraPannello && !m_pausa);
 
-            PlayerController.UiOpen = m_pannello || m_pausa || FermoAlFallimento || eraPannello || eraPausa;
+            PlayerController.UiOpen = m_pannello || m_pausa || FermoAFineMissione || eraPannello || eraPausa;
             IsShowingDialogue = m_line != null && Time.time < m_lineUntil;
 
             var world = SalentoWorld.Instance;
@@ -241,7 +241,7 @@ namespace Salento.Missions
             m_apertura = apertura;
             if (apertura) return;
             if (m_pausa && !m_journal && !MappaAperta) { Pausa(mm); return; }
-            if (m_fallita != null) { Riprova(mm); return; }
+            if (m_esito != null) { if (m_esito.compiuta) Compiuta(mm); else Riprova(mm); return; }
 
             var me = Ped.Instance;
 

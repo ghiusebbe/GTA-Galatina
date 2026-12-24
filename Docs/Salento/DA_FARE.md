@@ -147,7 +147,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Dei nemici e dei mezzi del tentativo prima non resta niente, e nessuno sprofonda o vola quando torna l'immagine.
     - [ ] Il nero col numero del tentativo dura il giusto e copre tutto mentre il paese si carica, anche partendo da un paese lontano.
     - [ ] Fallire dentro la sala slot, in barca o sul jet.
-  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, riepilogo a missione compiuta, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
+  - 24/12/2026, riepilogo a missione compiuta, scelto dall'utente. Fatto dal cloud, **da provare in Unity**: `MissionHUD.Compiuta.cs`; la frase finale (`outro`) ora si legge lì e non più nei sottotitoli. Fuori da Unity il codice vero è stato provato su tutte le 63 missioni (oltre 1.200 schermate a caso in 10 formati senza sovrapposizioni).
+    - [ ] Finire una missione: il titolo passa, poi si apre il riepilogo; *Continua* fa ripartire tutto (suoni, auto, tempo).
+    - [ ] *Segna la prossima*: il segnaposto è sul cerchio giusto e la linea viola ci porta.
+    - [ ] Finire una missione in mezzo alla sparatoria o al volante, in corsa: il riepilogo non disturba e al ritorno non succede niente di strano.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
@@ -166,11 +170,15 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Scritto il 24/12/2026 in una sessione cloud, **non provato in gioco**. `Stemmi.cs` non dà errori con le librerie di Unity 2021.3, le sole trovate dal cloud; compilare con la 6000.6.3. La posizione è stata guardata in Blender coi due modelli veri.
   - Da guardare: lo stemma sui due lati, dritto e non affondato nella vernice; che le altre moto siano rimaste come prima.
   - Pegiò, Renò, Vulva e Gip hanno lo stemma ma nessun veicolo.
-- [ ] **Insegne nuove a Galatina**: 65 negozi, sette delle quali a bandiera (Dekko, L'Albero di Osiride, La Tana della Volpe...)
+- [ ] **Insegne nuove a Galatina**: 65 negozi, nove delle quali a bandiera (Dekko, L'Albero di Osiride, La Tana della Volpe...)
   - Messe il 24/12/2026 in una sessione cloud al posto dei pannelli disegnati dallo script, **non provate in gioco**.
   - Stesso giorno, corretto lo schiacciamento: Unity portava le insegne da 320 a 256 righe e nel gioco uscivano più basse di un quinto, anche quelle fatte con Nano Banana (`nPOTScale` a 0 nei `.meta`, più una riga in `LandmarkImport.cs`, **non compilata**). Alla prima apertura Unity le reimporta tutte.
   - Da guardare: che ora siano alte giuste e non coprano porte o balconi; se le scritte piccole si leggono dalla strada; di notte, se legno e marmo sembrano troppo chiari (`Insegna.shader` mostra le insegne sempre a piena luce: bene per il neon, meno per le altre).
   - Da Giampaolo (via Podgora), Familia (accanto a viale Aldo Moro) e Dolci e Paraggi (in fondo a via Pitagora) prima mancavano: il posto vero è 30-60 m oltre il bordo del paese, dove non ci sono case. Stanno sulla facciata libera più vicina, a 55-81 m. Da guardare: vetrina intera sul muro e niente auto addosso.
+  - Stesso giorno, rifatte 62 di queste 65 come oggetti e scene, una diversa dall'altra (restano Madò, Katy e La Tana della Volpe). **Non provate in gioco.** Da guardare:
+    - quelle alte fino a 1,5 m invece di 1 (Chalet dei Gerani, Carapace, Partenopea, La Guglia, Pizza Follia, Scalone, Acqua & Shampoo...): che non finiscano sotto un balcone o contro la tenda;
+    - quelle senza fondo (Pilastri, Orobella, Arrostipizza, Vento Quattro, Ginnastica, Familia, Tuttocento, Stretto): che si leggano sul colore di quella casa;
+    - due nuove che sporgono dal muro: la campana del Caffè del Campanile e l'orologio del Bar Stazione.
 - [ ] **Insegne nuove negli altri paesi**: 34 locali (12 a Lecce, 8 a Gallipoli, 5 a Otranto, 5 a Maglie, 4 a Nardò), scelti fra quelli vicini ai punti delle missioni
   - Messe il 24/12/2026 in una sessione cloud al posto del pannello composto dal gioco, **non provate in gioco**. Vale quello che c'è da guardare a Galatina.
   - Tre sono a bandiera, vicino a vicoli stretti: La Lampara (Gallipoli), La Duchessa (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.

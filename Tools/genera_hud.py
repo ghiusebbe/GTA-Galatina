@@ -6,7 +6,7 @@
   python3 Tools/genera_hud.py pezzi        Hud/quadrante.png, quadrante_nodi.png, lancetta.png, spia.png, freccia.png, velo.png
   python3 Tools/genera_hud.py cornice      Hud/cornice.png, sonaglio.png, nastro.png: la cornice dei menu, col legno del tamburello
   python3 Tools/genera_hud.py tasti        Hud/tasti.png: pulsanti dei pad, mouse e frecce, da Tools/sorgenti/hud/tasti
-  python3 Tools/genera_hud.py motivi       Hud/motivi.png: la pelle del tamburello e le figure di "Missione fallita", da Tools/sorgenti/hud/motivi
+  python3 Tools/genera_hud.py motivi       Hud/motivi.png: la pelle del tamburello e le figure di missione fallita e compiuta, da Tools/sorgenti/hud/motivi
   python3 Tools/genera_hud.py tutto        i primi sette
   python3 Tools/genera_hud.py pugno <foto.png>   colora la foto del pugno, che è di gesso, e la mette fra le altre
 
@@ -468,10 +468,11 @@ def tasti():
     print("tasti.png", foglio.shape[1], "x", foglio.shape[0])
 
 
-# ---------------------------------------------------------------- perché la missione è fallita
+# ---------------------------------------------------------------- com'è finita la missione
 
-MOTIVI = ["morte", "arresto", "tempo", "veicolo", "persona"]     # nell'ordine di MissionManager.Causa; la prima casella è la pelle
-QUADRO = 320                                                     # tre caselle per riga
+# la prima casella è la pelle; poi le figure nell'ordine di MissionManager.Causa e di MissionHUD.Compiuta.cs
+MOTIVI = ["morte", "arresto", "tempo", "veicolo", "persona", "coppa", "stretta", "corona"]
+QUADRO = 320      # tre caselle per riga
 
 
 def _sagoma(nome, lato):
@@ -506,7 +507,7 @@ def _sagoma(nome, lato):
 def motivi():
     s, n = 3, QUADRO * 3
     rid = lambda q: q.reshape(QUADRO, s, QUADRO, s, *q.shape[2:]).mean((1, 3))
-    foglio = np.zeros((QUADRO * 2, QUADRO * 3, 4), np.float32)
+    foglio = np.zeros((QUADRO * 3, QUADRO * 3, 4), np.float32)
 
     # la pelle: chiara in mezzo, brunita verso il legno, con qualche macchia
     seme = np.random.default_rng(11)

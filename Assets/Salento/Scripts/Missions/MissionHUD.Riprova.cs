@@ -5,20 +5,20 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Missione fallita: il gioco si ferma, dice com'è andata e chiede se riprovare. Chi lascia la missione apposta non la vede.
-    /// Il ritorno all'inizio lo fa <see cref="MissionManager.Riprova"/>; il telaio è in <see cref="Menu"/>, come per la pausa.
+    /// Missione finita: il gioco si ferma e dice com'è andata. Se è fallita chiede se riprovare (chi la abbandona apposta non vede niente),
+    /// se è compiuta fa il riepilogo (MissionHUD.Compiuta.cs). Il ritorno all'inizio lo fa <see cref="MissionManager.Riprova"/>.
     /// </summary>
     public partial class MissionHUD
     {
         // un attimo per vedere che cosa è successo; ricovero e arresto rimettono in piedi il giocatore dopo 4 e 3 secondi
-        const float Attesa = 1.5f, AttesaMorte = 2.6f, AttesaArresto = 2.1f;
+        const float Attesa = 1.5f, AttesaMorte = 2.6f, AttesaArresto = 2.1f, AttesaCompiuta = 2.4f;
 
-        MissionManager.Esito m_fallita;      // sullo schermo adesso
-        float m_fallitaDa;
+        MissionManager.Esito m_esito;      // sullo schermo adesso
+        float m_esitoDa;
         string m_daDove, m_seLasci, m_durata, m_fatti, m_tentativo;
 
-        /// <summary>C'è la domanda "Riprova", o si sta già tornando all'inizio: non si apre altro.</summary>
-        public bool FermoAlFallimento => m_fallita != null || (MissionManager.Instance != null && MissionManager.Instance.Riprovo);
+        /// <summary>C'è la schermata di una missione finita, o si sta già tornando all'inizio: non si apre altro.</summary>
+        public bool FermoAFineMissione => m_esito != null || (MissionManager.Instance != null && MissionManager.Instance.Riprovo);
 
         // per ogni causa, nell'ordine di MissionManager.Causa: il colore della figura e un consiglio, che deve essere vero
         static readonly (Color32 colore, string consiglio)[] s_cause =
@@ -31,36 +31,45 @@ namespace Salento.Missions
         };
 
         /// <param name="libero">Nessun pannello e nessuna pausa sullo schermo.</param>
-        void GuardaFallita(MissionManager mm, bool libero)
+        void GuardaEsito(MissionManager mm, bool libero)
         {
-            var f = mm != null ? mm.Fallita : null;
-            if (m_fallita != null)
+            var f = mm != null ? mm.Finita : null;
+            if (m_esito != null)
             {
-                if (f != m_fallita) ChiudiFallita();        // si riprova, e lo schermo è già nero; o è cominciata un'altra missione
-                else if (SiSceglie(mm) && Comandi.Giu(KeyCode.Escape)) { mm.LasciaStare(); ChiudiFallita(); }
+                if (f != m_esito) ChiudiEsito();        // si riprova, e lo schermo è già nero; o è cominciata un'altra missione
+                else if (SiSceglie(mm) && Comandi.Giu(KeyCode.Escape)) { mm.LasciaStare(); ChiudiEsito(); }
                 return;
             }
             if (f == null || mm.Riprovo) return;
             float da = Time.time - f.quando;
-            if (da > 30f) mm.LasciaStare();                 // teneva aperto altro: ormai è andata
+            if (da > 30f && !f.compiuta) mm.LasciaStare();  // teneva aperto altro: ormai è andata
             else if (libero && !m_apertura && !PlayerController.CutsceneActive && FollowCamera.ShowroomTarget == null && !OfficinaGarage.Buio && !SalaSlotInterno.Buio
-                && da > (f.causa == MissionManager.Causa.Morte ? AttesaMorte : f.causa == MissionManager.Causa.Arresto ? AttesaArresto : Attesa)) ApriFallita(mm, f);
+                && (f.compiuta ? da > AttesaCompiuta && SiGioca() : da > (f.causa == MissionManager.Causa.Morte ? AttesaMorte : f.causa == MissionManager.Causa.Arresto ? AttesaArresto : Attesa)))
+                ApriEsito(mm, f);
         }
 
-        /// <summary>I primi istanti non contano: si stava ancora correndo o sparando con gli stessi tasti.</summary>
-        bool SiSceglie(MissionManager mm) => !mm.Riprovo && Time.unscaledTime - m_fallitaDa > 0.5f;
+        /// <summary>Chi muore o si fa arrestare subito dopo vede il riepilogo quando è di nuovo in piedi.</summary>
+        static bool SiGioca() => Ped.Instance != null && !Ped.Instance.IsDead && !SalentoGame.InArresto;
 
-        void ApriFallita(MissionManager mm, MissionManager.Esito f)
+        /// <summary>I primi istanti non contano: si stava ancora correndo o sparando con gli stessi tasti.</summary>
+        bool SiSceglie(MissionManager mm) => !mm.Riprovo && Time.unscaledTime - m_esitoDa > 0.5f;
+
+        void ApriEsito(MissionManager mm, MissionManager.Esito f)
         {
-            m_fallita = f;
-            m_fallitaDa = Time.unscaledTime;
+            m_esito = f;
+            m_esitoDa = Time.unscaledTime;
             Time.timeScale = 0f;
             AudioListener.pause = true;
-            m_bigUntil = 0f;                                // il titolo "Missione fallita" adesso è qui
+            m_bigUntil = 0f;                                // il titolo adesso è qui
+            m_line = null;
             Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, 0f, Screen.width, Screen.height));
-            SalentoAudio.PlayUi("hit");
+            SalentoAudio.PlayUi(f.compiuta ? "ui_ok" : "hit");
+            int secondi = Mathf.RoundToInt(f.durata);
+            m_durata = secondi < 60 ? secondi + " s" : $"{secondi / 60} min {secondi % 60} s";
+            m_tentativo = Hud.Numero(f.tentativo);
+            if (f.compiuta) { ContaCompiuta(mm, f); return; }
 
-            int minuti = Mathf.RoundToInt(f.ora * 60f), secondi = Mathf.RoundToInt(f.durata);
+            int minuti = Mathf.RoundToInt(f.ora * 60f);
             m_daDove = "Da capo" + (f.colMezzo ? ", col tuo mezzo" : "") + ": " + SalentoMinimap.Dove(new Vector2(f.inizio.x, f.inizio.z), 25f, true)
                 + (f.ora >= 0f ? $", ore {minuti / 60 % 24}:{minuti % 60:00}" : "");
             var ped = Ped.Instance;
@@ -69,22 +78,20 @@ namespace Salento.Missions
             m_seLasci = arresto ? "Ti portano in caserma" + (conto > 0 ? ", multa di " + Hud.Euro(conto) : "")
                 : ricovero ? "Ti portano all'ospedale" + (conto > 0 ? ", cure per " + Hud.Euro(conto) : "")
                 : "Resta sulla mappa" + (string.IsNullOrEmpty(f.missione.giver) ? "" : ": te la dà " + f.missione.giver);
-            m_durata = secondi < 60 ? secondi + " s" : $"{secondi / 60} min {secondi % 60} s";
             m_fatti = f.obiettivi > 0 ? $"{f.fatti} di {f.obiettivi}" : null;
-            m_tentativo = Hud.Numero(f.tentativo);
         }
 
-        void ChiudiFallita()
+        void ChiudiEsito()
         {
-            if (m_fallita == null) return;
-            m_fallita = null;
+            if (m_esito == null) return;
+            m_esito = null;
             Time.timeScale = 1f;
             AudioListener.pause = false;
         }
 
         void Riprova(MissionManager mm)
         {
-            var f = m_fallita;
+            var f = m_esito;
             string sopra = string.IsNullOrEmpty(f.missione.dialectTitle) ? f.missione.title : f.missione.dialectTitle;
             var r = Menu.Apri("riprova", 0, "Missione fallita", sopra, 1260f, 800f, int.MinValue);
             float u = Hud.U, alta = Mathf.Min(100f * u, r.height * 0.21f);
@@ -109,7 +116,7 @@ namespace Salento.Missions
             Menu.Chiudi();
             if (!SiSceglie(mm)) return;
             if (riprova) mm.Riprova();
-            else if (lascia) { mm.LasciaStare(); ChiudiFallita(); }
+            else if (lascia) { mm.LasciaStare(); ChiudiEsito(); }
         }
 
         /// <summary>Un titoletto a penna, con la riga di scrittura in cima al riquadro, e il testo sotto.</summary>
@@ -147,14 +154,14 @@ namespace Salento.Missions
             var foglio = Hud.Immagine("motivi");
             var anello = Hud.Immagine("tamburello");
             if (foglio == null || anello == null) return;
-            float t = Time.unscaledTime - m_fallitaDa;
+            float t = Time.unscaledTime - m_esitoDa;
             var m0 = GUI.matrix;
             if (t < 1.2f) GUIUtility.RotateAroundPivot(11f * Mathf.Sin(t * 26f) * Mathf.Exp(-t * 4.5f), r.center);
             void Casella(int i, float quanto, Color c)
             {
                 GUI.color = c;
                 GUI.DrawTextureWithTexCoords(new Rect(r.center.x - r.width * quanto * 0.5f, r.center.y - r.height * quanto * 0.5f, r.width * quanto, r.height * quanto),
-                    foglio, new Rect(i % 3 / 3f, i < 3 ? 0.5f : 0f, 1f / 3f, 0.5f));
+                    foglio, new Rect(i % 3 / 3f, (2 - i / 3) / 3f, 1f / 3f, 1f / 3f));
             }
             Casella(0, 0.8f, Color.white);
             Casella(figura, 0.47f, colore);
