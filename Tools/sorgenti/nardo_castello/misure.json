@@ -1,0 +1,192 @@
+{
+ "nota": "Metri; origine = metà della facciata sul filo del muro (10 cm fuori dal punto in world.json), x = verso destra guardando la facciata, y = verso l'interno, z = 0 al piazzale davanti al portone. Nel modello tutto è alzato di 1,60 (la strada è a zero).",
+ "quote": {
+  "strada": -1.6,
+  "zoccolo": 1.13,
+  "finestre_terra": [
+   1.13,
+   4.05
+  ],
+  "chiave_portone": 4.27,
+  "marcapiano": [
+   5.2,
+   5.66
+  ],
+  "balcone_pavimento": 5.62,
+  "finestre_nobili": [
+   6.54,
+   9.25
+  ],
+  "conchiglie": [
+   11.56,
+   12.15
+  ],
+  "cornicione": 12.97,
+  "merli": 13.9,
+  "mastio_merli": 20.6,
+  "torretta_quadrata_merli": 15.57,
+  "torretta_tonda": 19.43,
+  "torrione_levante": {
+   "beccatelli": 1.72,
+   "cordone": 6.12,
+   "cima": 7.1
+  },
+  "torrione_tramontana": {
+   "beccatelli": 2.45,
+   "cima": 6.4
+  },
+  "torrione_mezzogiorno_cima": 6.6,
+  "ala_bassa": 7.36,
+  "ballatoio": 5.0
+ },
+ "facciata": {
+  "larghezza": 44.64,
+  "avancorpo": [
+   -6.3,
+   6.3,
+   0.35
+  ],
+  "finestre_nobili_assi_e_luci": [
+   [
+    -18.38,
+    1.02
+   ],
+   [
+    -11.27,
+    2.66
+   ],
+   [
+    -3.56,
+    1.14
+   ],
+   [
+    0,
+    1.14
+   ],
+   [
+    3.56,
+    1.14
+   ],
+   [
+    11.05,
+    2.64
+   ],
+   [
+    18.0,
+    1.13
+   ]
+  ],
+  "conchiglie": {
+   "ala": 15,
+   "avancorpo": 12
+  },
+  "corsi_di_bugne": {
+   "terra": 8,
+   "nobile": 12
+  }
+ },
+ "torri_centro_raggio": {
+  "levante": [
+   -30.5,
+   1.0,
+   4.25
+  ],
+  "tramontana": [
+   26.4,
+   -0.9,
+   4.25
+  ],
+  "ponente": [
+   23.1,
+   43.1,
+   6.5
+  ]
+ },
+ "mastio": [
+  -24.1,
+  -19.35,
+  15.65,
+  18.2
+ ],
+ "cortile": [
+  [
+   -4.3,
+   8.5
+  ],
+  [
+   9.3,
+   8.5
+  ],
+  [
+   9.3,
+   22.8
+  ],
+  [
+   -4.3,
+   21.3
+  ]
+ ],
+ "foto": {
+  "come_si_legge": "camera = lente/larghezza, tre giri (destra, su, storto) in radianti, posizione x, z, d (d = verso la strada, cioè -y)",
+  "facciata_da_destra": {
+   "lato": [
+    1280,
+    921
+   ],
+   "camera": [
+    0.8802,
+    -0.4509,
+    0.1597,
+    0.0189,
+    25.0386,
+    -0.3499,
+    38.5119
+   ]
+  },
+  "facciata_da_sinistra": {
+   "lato": [
+    1280,
+    960
+   ],
+   "camera": [
+    0.9877,
+    1.0102,
+    0.2441,
+    -0.0131,
+    -38.8055,
+    -0.2998,
+    15.1602
+   ]
+  },
+  "facciata_di_fronte": {
+   "lato": [
+    650,
+    460
+   ],
+   "camera": [
+    0.9576,
+    -0.4287,
+    0.2869,
+    0.0356,
+    9.1569,
+    -0.3163,
+    25.5362
+   ]
+  },
+  "fianco_e_torrione": {
+   "lato": [
+    650,
+    447
+   ],
+   "camera": [
+    0.8685,
+    0.9415,
+    0.2129,
+    -0.0195,
+    -48.3958,
+    0.0393,
+    10.6839
+   ]
+  }
+ }
+}
