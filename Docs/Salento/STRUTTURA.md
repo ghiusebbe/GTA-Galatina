@@ -113,6 +113,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)
   modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks) e degli arredi (Resources/Salento/Props)
   genera_carattere.py   disegna il carattere del gioco, Salento Tufo, dalle lettere del logo (SalentoTufo.ttf)
+  terminale_salentobet.py  la macchina del terminale SalentoBet, in Blender: telaio, stampante, biglietto, simboli (Resources/Salento/Hud)
   genera_hud.py         cornici a tamburello del radar e dei menu, lettere in rilievo, quadranti e icone delle armi (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)

@@ -28,7 +28,7 @@ namespace Salento.Missions
 
         static object s_chiave;
         static int s_scheda, s_scelta, s_indice, s_letto = -1, s_visto = -9, s_lato, s_cambia;
-        static bool s_conferma, s_premi, s_segui;
+        static bool s_conferma, s_premi, s_segui, s_libero;
         static Vector2 s_mouse;
         static readonly List<(Rect r, bool vede, bool regola)> s_posti = new List<(Rect r, bool vede, bool regola)>(), s_nuovi = new List<(Rect r, bool vede, bool regola)>();
 
@@ -40,12 +40,42 @@ namespace Salento.Missions
         public static bool AppenaAperto { get; private set; }
         public static void Scegli(int voce) { s_scelta = voce; s_segui = true; }
 
+        /// <summary>Per chi disegna da sé tutto lo schermo (il terminale SalentoBet): legge mouse, tastiera e pad. Poi ogni pulsante è un
+        /// <see cref="Tocca"/>, e alla fine <see cref="Chiudi"/>. Di lato la scelta va anche alle righe più in alto o più in basso.</summary>
+        public static void Inizia(object chiave)
+        {
+            Hud.Occupa(Hud.Posto.Pannello, new Rect(0f, 0f, Screen.width, Screen.height));
+            Leggi(chiave, 0);
+            s_libero = true;
+        }
+
+        /// <summary>Q ed E (o LB e RB) con <see cref="Inizia"/>: -1 alla pagina prima, 1 a quella dopo.</summary>
+        public static int CambioPagina()
+        {
+            if (Event.current.type != EventType.Repaint) return 0;
+            int c = s_cambia;
+            s_cambia = 0;
+            if (c != 0) SalentoAudio.PlayUi("hit");
+            return c;
+        }
+
+        /// <summary>I passi di lato su una cosa messa con regola: -1 cala, 1 cresce.</summary>
+        public static int Lato(bool scelta)
+        {
+            if (!scelta || Event.current.type != EventType.Repaint) return 0;
+            int c = s_lato;
+            s_lato = 0;
+            if (c != 0) SalentoAudio.PlayUi("hit");
+            return c;
+        }
+
         static void Leggi(object chiave, int scheda)
         {
             var e = Event.current;
             bool chiuso = s_visto < Time.frameCount - 1, nuovo = chiuso || !Equals(chiave, s_chiave) || scheda != s_scheda;
             s_visto = Time.frameCount;
             s_indice = 0;
+            if (nuovo) s_libero = false;
             if (e.type == EventType.Repaint) s_nuovi.Clear();
             if (nuovo)
             {
@@ -94,14 +124,24 @@ namespace Salento.Missions
             for (int i = 0; i < n; i++)
             {
                 if (i == s_scelta) continue;
-                var d = s_posti[i].r.center - io.center;
+                var lui = s_posti[i].r;
+                var d = lui.center - io.center;
                 float avanti = passo.x != 0 ? d.x * passo.x : d.y * passo.y, lato = passo.x != 0 ? Mathf.Abs(d.y) : Mathf.Abs(d.x);
+                if (s_libero)
+                {
+                    // conta quanto è fuori strada: zero per chi sta nella stessa riga o colonna, anche solo in parte
+                    float fuori = passo.x != 0 ? Mathf.Max(lui.y - io.yMax, io.y - lui.yMax) : Mathf.Max(lui.x - io.xMax, io.x - lui.xMax);
+                    if (avanti < 4f || (fuori <= 0f && (passo.x != 0 ? Mathf.Max(lui.x - io.xMax, io.x - lui.xMax) : Mathf.Max(lui.y - io.yMax, io.y - lui.yMax)) < -2f)) continue;
+                    float costo = avanti + Mathf.Max(0f, fuori) * 3f + lato * 0.1f;
+                    if (costo < punti) { punti = costo; migliore = i; }
+                    continue;
+                }
                 if (avanti < 4f || (passo.x != 0 && lato > io.height * 0.6f)) continue;       // di lato: solo sulla stessa riga
                 float p = avanti + lato * 0.35f;
                 if (p < punti) { punti = p; migliore = i; }
             }
             if (migliore >= 0) s_scelta = migliore;
-            else if (passo.x != 0) return;
+            else if (passo.x != 0 || (s_libero && !regola)) return;
             else if (regola) s_scelta = (s_scelta + passo.y + n) % n;       // niente sotto: a quella accanto
             else s_scelta = passo.y > 0 ? 0 : n - 1;       // in fondo si riparte dall'altra parte
             s_segui = true;

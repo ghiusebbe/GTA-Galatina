@@ -230,7 +230,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va, il [tavolo di briscola](hud/briscola.jpg) le carte.
 - In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.
 - Nella [mappa grande](hud/mappa_grande.jpg) i paesi sono scritti in lettere di tufo; a destra l'elenco di quello che c'è, in basso il nome del posto sotto il puntatore.
-- Tutto si usa con mouse, tastiera o pad. Fa eccezione il terminale delle scommesse di SalentoBet, che ha un aspetto suo.
+- Tutto si usa con mouse, tastiera o pad. Il terminale delle scommesse di SalentoBet ha un aspetto suo, da macchina vera (vedi *Attività*).
 
 ### Combattimento
 
@@ -274,9 +274,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Si aprono nei marcatori viola (**E**).
 - **Sala slot e "virtualini"**: nella sala si entra a piedi, come un centro scommesse.
-  - Ai banconi, ai totem e alla cassa c'è il terminale SalentoBet, rosso e bianco come il logo, con il palinsesto a conto alla rovescia, la schedina singola o multipla e lo scontrino.
+  - Ai banconi, ai totem e alla cassa c'è il [terminale SalentoBet](hud/salentobet.jpg): una macchina da sala scommesse con lo schermo a tocco, il lettore di biglietti, l'ingresso delle banconote e la stampante.
+  - Nel palinsesto ogni partita ha sette quote: 1, X, 2, Under e Over 2,5, Goal e No goal. Si toccano per comporre una singola o una multipla; mentre si gioca si accendono di verde quelle che stanno passando.
+  - Quando si scommette [il biglietto esce dalla stampante](hud/salentobet_biglietto.jpg), col codice a barre. In *I miei biglietti* si rivede col segno accanto a ogni giocata e, [alla cassa o al totem](hud/salentobet_cassa.jpg), si riscuote.
+  - Ci sono anche i risultati delle ultime dieci giornate e la classifica con le ultime cinque partite di ogni squadra.
   - La giornata si guarda in diretta sui televisori o a tutto schermo, con spezzoni di calcio veri a bassa risoluzione montati a caso secondo la partita virtuale, quando ci sono in `Tools/sorgenti/video_calcio/`.
-  - Sopra c'è la grafica da TV di SalentoBet: tabellone coi colori delle squadre, scheda con le quote su fondo neutro prima del fischio, fascia del gol, fine primo tempo e risultato finale.
+  - Sopra c'è la grafica da TV di SalentoBet: tabellone coi colori delle squadre, [scheda con le quote](hud/salentobet_diretta.jpg) prima del fischio, le proprie schedine di lato, fascia del gol, fine primo tempo e risultato finale.
   - Si sentono la folla, l'"ohhh" sui tiri, il boato ai gol e i fischi dell'arbitro, fatti dal gioco.
   - Poco dopo il fischio finale i risultati escono sul televisore e una freccia ti dice dove guardarli, poi ti porta alla cassa a riscuotere.
 - **Pasticceria e bar**: il caffè leccese fa correre di più.
