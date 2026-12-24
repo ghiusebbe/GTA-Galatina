@@ -9,7 +9,7 @@ segna la data **e cambia il segno nella "Spunta veloce"** qui sotto. Come si fan
 Da guardare **prima di chiedere o cominciare un modello**. Controllata sui file, sulla mappa e sui rami aperti il 24/12/2026.
 
 - ✅ **c'è**: non rifarlo (quasi tutto è ancora da vedere in gioco, vedi le note in "Fatti")
-- 🔨 **già fatto, in arrivo** con la richiesta #84, non ancora unita: non rifarlo
+- 🔨 **ci sta lavorando una sessione adesso**: non cominciarlo (la tabella è in "In lavorazione", più sotto)
 - ❌ **non c'è**: in gioco sta al suo posto, ma con un modello generico
 
 Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'è il ✅ sono generiche.
@@ -54,9 +54,9 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: San Domenico al Rosario, Crocifisso, Santa Maria degli Angeli, San Giuseppe e Buona Morte, Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
-- ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene · Monumento ai Caduti · Stazione
-- 🔨 Teatro Politeama Greco · Bottega della cartapesta
-- ❌ Studio dell'avvocato Carrozzo (oggi una scatola) · Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Chiara, Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Santa Maria della Grazia, Sant'Antonio della Piazza, Sant'Angelo, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sant'Antonio a Fulgenzio, Sacro Cuore, San Pio X
+- ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Teatro Politeama Greco · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene · Monumento ai Caduti · Stazione · Bottega della cartapesta
+- 🔨 Studio dell'avvocato Carrozzo
+- ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Chiara, Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Santa Maria della Grazia, Sant'Antonio della Piazza, Sant'Angelo, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sant'Antonio a Fulgenzio, Sacro Cuore, San Pio X
 
 **Leuca**
 - ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana
@@ -67,8 +67,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Piazza Aldo Moro col monumento · Villa Tamborino · Chiese: Madonna delle Grazie, Sant'Antonio Abate, Addolorata, Madonna di Costantinopoli, Immacolata, Santa Maria della Scala, Sacro Cuore · Cappella di Sant'Anna
 
 **Melpignano**
-- ✅ Convento degli Agostiniani · San Giorgio con Torre dell'Orologio e Cappella dell'Assunta
-- 🔨 Palazzo Marchesale
+- ✅ Convento degli Agostiniani · San Giorgio con Torre dell'Orologio e Cappella dell'Assunta · Palazzo Marchesale
 
 **Nardò**
 - ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello
@@ -78,8 +77,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Torre dell'orologio · Casiceddhre
 
 **Otranto**
-- ✅ Castello · Cattedrale · San Pietro · Torre dell'Orologio · Faro di Punta Palascia · Cava di bauxite
-- 🔨 Monumento agli Eroi e ai Martiri
+- ✅ Castello · Cattedrale · San Pietro · Torre dell'Orologio · Faro di Punta Palascia · Cava di bauxite · Monumento agli Eroi e ai Martiri
 - ❌ Palazzo Lopez · Chiese: Santa Maria dei Martiri, Madonna dell'Altomare, Santa Maria del Passo, Sant'Antonio
 
 **Salice Salentino**
@@ -106,8 +104,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" e Monumento ai Caduti (servono foto)
 
 **Mare e campagna**
-- ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta
-- 🔨 San Cataldo: Molo di Adriano · Cava di pietra delle missioni
+- ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni
 - ❌ Porto Selvaggio: pineta (oggi alberi sparsi) · Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Uguali in tutti i paesi**
