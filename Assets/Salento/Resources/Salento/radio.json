@@ -1,0 +1,8 @@
+{
+  "stazioni": [
+    { "id": "norma", "nome": "Radio Norma", "genere": "Pizzica e tradizione", "logo": "radio_norma", "brani": "Norma", "voce": "norma" },
+    { "id": "grecia", "nome": "Radio Grecìa", "genere": "Le notizie, con Ninetta", "logo": "radio_grecia", "brani": "Grecia", "voce": "grecia" },
+    { "id": "teleramo", "nome": "TeleRamo FM", "genere": "Sport e pubblicità", "logo": "radio_teleramo", "brani": "TeleRamo", "voce": "teleramo" },
+    { "id": "eden", "nome": "Radio Eden", "genere": "Reggae e raggamuffin salentino", "logo": "radio_eden", "brani": "Eden", "voce": "eden" }
+  ]
+}

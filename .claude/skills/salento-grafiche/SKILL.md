@@ -12,6 +12,7 @@ materiale e luce. Un disegno piatto (SVG, sfumature a mano) l'utente l'ha boccia
 |---|---|---|
 | Stemmi delle marche, loghi in metallo e smalto | `python3 Tools/stemmi.py [marca...]` | rilievo calcolato in 2D: 10 s l'uno, niente Blender |
 | Loghi dei paesi | `blender -b -t 1 --python Tools/loghi_figure.py -- [--prova] [figura...]`, poi `python3 Tools/loghi_paesi.py [--prova <cartella>] [paese...]` | disegnini in 3D, lettere col rilievo 2D: 20 s l'uno |
+| Loghi delle radio | `python3 Tools/stemmi_radio.py [--prova <cartella>]` | come gli stemmi, tondi e in smalto; quelli che ci sono sono provvisori |
 | Insegne dei negozi | `blender -b -t 1 --python Tools/insegne_galatina.py -- <cartella> [--prova] [id...]` | pezzi veri in 3D e luce di Cycles: un minuto l'una, 10 s con `--prova` |
 
 Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi piccoli veniva plastica. Il rilievo 2D dà il cromo

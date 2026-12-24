@@ -11,9 +11,9 @@ namespace Salento.Core
     ///   RT                gas (auto) / sparo (a piedi)  LT               freno e retro (auto) / mira (a piedi)
     ///   A                 corsa (tenuto) / freno a mano / conferma       B   accovacciarsi / guardare indietro / indietro
     ///   X                 salto / freno a mano / salta la battuta        Y   salire e scendere
-    ///   LB                arma successiva / zoom indietro (mappa)        RB  zoom avanti (mappa)
+    ///   LB                arma successiva, tenuto la ruota delle armi / zoom indietro (mappa)        RB  zoom avanti (mappa)
     ///   X o A             cannone (jet)
-    ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio      croce giù  clacson
+    ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio (tenuta: la ruota)      croce giù  clacson
     ///   Start             pausa (da lì anche il diario)                  Back  mappa grande (A: segnaposto al centro)
     ///   levetta destra premuta   cambia visuale in auto
     /// I pad PlayStation hanno assi e pulsanti in un altro ordine: stessi posti (A = croce, B = cerchio, X = quadrato,
@@ -272,6 +272,20 @@ namespace Salento.Core
             if (Input.GetKey(tasto)) return true;
             var p = Pulsante(tasto);
             return p != KeyCode.None && Input.GetKey(p);
+        }
+
+        /// <summary>Come <see cref="Tasto"/>, ma vale anche la croce del pad.</summary>
+        public static bool Tenuto(KeyCode tasto)
+        {
+            if (Tasto(tasto)) return true;
+            Croce();
+            switch (tasto)
+            {
+                case KeyCode.Y: case KeyCode.E: case KeyCode.L: case KeyCode.UpArrow: return s_su;
+                case KeyCode.H: case KeyCode.DownArrow: return s_giu;
+                case KeyCode.R: return s_dx;
+                default: return false;
+            }
         }
 
         /// <summary>Tasto (o il suo pulsante, o la croce) premuto in questo fotogramma.</summary>

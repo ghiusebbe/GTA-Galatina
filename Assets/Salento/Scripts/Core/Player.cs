@@ -12,9 +12,10 @@ namespace Salento.Core
         public static bool UiOpen;
         /// <summary>Durante le scene delle missioni: niente comandi, la telecamera la muove la scena.</summary>
         public static bool CutsceneActive;
+        /// <summary>È aperta la ruota delle armi o della radio: si continua a camminare e a guidare, ma niente spari, salti o visuale.</summary>
+        public static bool RuotaAperta;
 
         public KeyCode enterKey = KeyCode.F;
-        public KeyCode nextWeaponKey = KeyCode.Q;
         public float speedBoostUntil;
         public bool IsAiming { get; private set; }
         Ped m_ped;
@@ -65,7 +66,7 @@ namespace Salento.Core
 
             m_ped.runSpeed = Time.time < speedBoostUntil ? 7.6f : 5.5f;
 
-            if (Comandi.Giu(enterKey))
+            if (Comandi.Giu(enterKey) && !RuotaAperta)
             {
                 if (m_ped.IsInPlane) m_ped.ExitPlane();
                 else if (m_ped.IsInBoat) m_ped.ExitBoat();
@@ -98,7 +99,7 @@ namespace Salento.Core
                 jet.vira = pad ? Input.GetAxisRaw("Horizontal") : Asse(KeyCode.D, KeyCode.A);
                 jet.rolla = pad ? 0f : Asse(KeyCode.RightArrow, KeyCode.LeftArrow);
                 if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
-                jet.Cannone.fuoco = Comandi.FuocoInVolo;
+                jet.Cannone.fuoco = Comandi.FuocoInVolo && !RuotaAperta;
                 IsAiming = false;
                 return;
             }
@@ -121,7 +122,7 @@ namespace Salento.Core
 
                 // sparo dal finestrino: tasto destro per mirare (la telecamera resta dove la giri), sinistro per sparare
                 HandleWeaponSwitch();
-                bool driveBy = Input.GetMouseButton(1) && Weapons.CanDriveBy(m_ped.Weapon) && !vehicle.ShowsDriver;
+                bool driveBy = Input.GetMouseButton(1) && !RuotaAperta && Weapons.CanDriveBy(m_ped.Weapon) && !vehicle.ShowsDriver;
                 IsAiming = driveBy;
                 if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
                 if (driveBy && Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
@@ -137,8 +138,8 @@ namespace Salento.Core
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
             // Raw: a piedi si parte e ci si ferma subito, senza l'inerzia molle di GetAxis
             m_ped.Movement = f * Input.GetAxisRaw("Vertical") + r * Input.GetAxisRaw("Horizontal");
-            if (Comandi.Giu(KeyCode.Space)) m_ped.JumpRequested = true;
-            if (Comandi.Giu(KeyCode.C)) m_ped.IsCrouching = !m_ped.IsCrouching;
+            if (Comandi.Giu(KeyCode.Space) && !RuotaAperta) m_ped.JumpRequested = true;
+            if (Comandi.Giu(KeyCode.C) && !RuotaAperta) m_ped.IsCrouching = !m_ped.IsCrouching;
             m_ped.IsRunOn = Comandi.Tasto(KeyCode.LeftShift);
             if (m_ped.IsRunOn) m_ped.IsCrouching = false;
             HandleWeaponSwitch();
@@ -148,7 +149,7 @@ namespace Salento.Core
             m_ped.Heading = aiming ? f : Vector3.zero;
 
             if (!Input.GetMouseButton(0)) FollowCamera.SwallowClick = false;
-            if (Comandi.Fuoco && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
+            if (Comandi.Fuoco && !RuotaAperta && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
             {
                 // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
                 Vector3 from = transform.position + Vector3.up * 1.38f;
@@ -204,34 +205,37 @@ namespace Salento.Core
             return bestP;
         }
 
-        void HandleWeaponSwitch()
+        /// <summary>I pugni ce li ha sempre; le altre se le ha comprate o le tiene già in mano.</summary>
+        public static bool HaArma(Ped ped, int id)
         {
             var mm = Salento.Missions.MissionManager.Instance;
-            var save = mm != null ? mm.Save : null;
+            return id == 0 || ped.Weapon == id || (mm != null && mm.Save != null && mm.Save.HasWeapon(id));
+        }
+
+        /// <summary>L'arma dopo (1) o prima (-1), fra quelle che ha.</summary>
+        public static void CambiaArma(Ped ped, int verso)
+        {
+            int n = Weapons.Order.Length, i = Mathf.Max(0, System.Array.IndexOf(Weapons.Order, ped.Weapon));
+            for (int k = 1; k < n; k++)
+            {
+                int id = Weapons.Order[(i + verso * k + n) % n];
+                if (HaArma(ped, id)) { ped.Weapon = id; return; }
+            }
+        }
+
+        /// <summary>I numeri e la rotellina; Q, che apre anche la ruota, sta in MissionHUD.Ruota.</summary>
+        void HandleWeaponSwitch()
+        {
+            if (RuotaAperta) return;
             // Tasti 1..6: selezione diretta arma posseduta
             for (int i = 0; i < Weapons.Order.Length; i++)
             {
-                if (Comandi.Giu(KeyCode.Alpha1 + i))
-                {
-                    int id = Weapons.Order[i];
-                    if (id == 0 || m_ped.Weapon == id || (save != null && save.HasWeapon(id)))
-                        m_ped.Weapon = id;
-                    return;
-                }
+                if (!Comandi.Giu(KeyCode.Alpha1 + i)) continue;
+                if (HaArma(m_ped, Weapons.Order[i])) m_ped.Weapon = Weapons.Order[i];
+                return;
             }
-            // Q o rotellina mouse: cicla tra le armi possedute
-            int delta = Comandi.Giu(nextWeaponKey) ? 1 : 0;
             float wheel = Input.mouseScrollDelta.y;
-            if (delta == 0 && Mathf.Abs(wheel) > 0.1f) delta = wheel > 0 ? 1 : -1;
-            if (delta == 0) return;
-
-            var owned = new System.Collections.Generic.List<int>();
-            foreach (int id in Weapons.Order)
-                if (id == 0 || m_ped.Weapon == id || (save != null && save.HasWeapon(id)))
-                    owned.Add(id);
-            if (owned.Count <= 1) return;
-            int cur = Mathf.Max(0, owned.IndexOf(m_ped.Weapon));
-            m_ped.Weapon = owned[(cur + delta + owned.Count) % owned.Count];
+            if (Mathf.Abs(wheel) > 0.1f) CambiaArma(m_ped, wheel > 0f ? 1 : -1);
         }
 
         Car NearestCar(float maxDist, out float bestD)
@@ -296,6 +300,8 @@ namespace Salento.Core
 
         /// <summary>Il clic che ha bloccato il mouse non deve anche sparare: resta vero finché il tasto non si rilascia.</summary>
         public static bool SwallowClick;
+        float m_levaFerma;          // fino a quando la levetta che ha scelto nella ruota non gira la visuale
+        bool m_retroFermo;
         bool m_menu, m_miaPrima;
 
         static float? s_gira;
@@ -446,22 +452,32 @@ namespace Salento.Core
             bool inCraft = ped.IsInCraft;
             Transform target = car != null ? car.transform : boat != null ? boat.transform : jet != null ? jet.transform : ped.transform;
 
-            if (inCraft && !PlayerController.UiOpen && Comandi.Giu(KeyCode.V))
+            if (inCraft && !PlayerController.UiOpen && !PlayerController.RuotaAperta && Comandi.Giu(KeyCode.V))
                 m_carCamMode = (m_carCamMode + 1) % 3;
 
-            if (!PlayerController.UiOpen && Cursor.lockState == CursorLockMode.Locked)
+            // la ruota si prende levetta, clic e B: chiusa quella, tornano alla visuale solo dopo che si sono lasciati
+            if (PlayerController.RuotaAperta)
+            {
+                m_levaFerma = Time.unscaledTime + 0.4f;
+                m_retroFermo = true;
+                SwallowClick = Input.GetMouseButton(0);
+            }
+            else if (!Comandi.Tasto(KeyCode.C)) m_retroFermo = false;
+
+            if (!PlayerController.UiOpen && !PlayerController.RuotaAperta && Cursor.lockState == CursorLockMode.Locked)
             {
                 float mx = Input.GetAxis("Mouse X") * Opzioni.Mouse, my = Input.GetAxis("Mouse Y") * Opzioni.Mouse;
                 if (Mathf.Abs(mx) + Mathf.Abs(my) > 0.01f) m_lastMouse = Time.time;
                 // levetta destra: gradi al secondo, non dipende dai fotogrammi
                 Vector2 leva = Comandi.Visuale;
-                if (leva.sqrMagnitude > 0.04f) { m_lastMouse = Time.time; leva *= Opzioni.Levetta * Time.unscaledDeltaTime / sensitivity; mx += leva.x * 150f; my += leva.y * 95f; }
+                if (leva.sqrMagnitude <= 0.04f) m_levaFerma = 0f;
+                else if (Time.unscaledTime >= m_levaFerma) { m_lastMouse = Time.time; leva *= Opzioni.Levetta * Time.unscaledDeltaTime / sensitivity; mx += leva.x * 150f; my += leva.y * 95f; }
                 m_yaw += mx * sensitivity;
                 m_pitch = Mathf.Clamp(m_pitch - my * sensitivity * Opzioni.Verticale, -25f, 68f);
             }
 
             float craftSpeed = car != null ? car.Speed : boat != null ? boat.Speed : jet != null ? jet.Speed : 0f;
-            bool lookBack = inCraft && !PlayerController.UiOpen && Comandi.Tasto(KeyCode.C);
+            bool lookBack = inCraft && !PlayerController.UiOpen && !m_retroFermo && Comandi.Tasto(KeyCode.C);
             if (craftSpeed < -3.5f) m_reverseTimer += Time.deltaTime;
             else m_reverseTimer = 0f;
 

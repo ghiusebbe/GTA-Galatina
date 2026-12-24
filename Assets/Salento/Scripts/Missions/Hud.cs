@@ -27,7 +27,7 @@ namespace Salento.Missions
         /// <summary>I pezzi sullo schermo, dal più importante: chi viene dopo si sposta, o aspetta che si liberi il posto.</summary>
         public enum Posto
         {
-            Pannello, Stato, Stelle, Radar, Strumenti, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
+            Pannello, Ruota, Stato, Stelle, Radar, Strumenti, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
             Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Frasi, Quanti
         }
 
@@ -420,6 +420,7 @@ namespace Salento.Missions
         public static bool Avviso(Posto chi, string testo, Color colore, float corpo)
         {
             if (!Adesso || string.IsNullOrEmpty(testo)) return true;
+            if (s_quando[(int)chi] == Time.frameCount) return false;       // c'è già un altro avviso
             float u = U, posto = Mathf.Min(Screen.width * 0.6f, LargoInMezzo), alto = AltoParagrafo(testo, posto, corpo * u), larga = Mathf.Min(posto, LargaRiga(testo, corpo * u));
             var r = new Rect((Screen.width - larga) * 0.5f, Screen.height * 0.15f, larga, alto);
             if (!Posa(chi, ref r, 1, 0f, Screen.height * 0.62f)) return false;
