@@ -8,10 +8,10 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 91 modelli propri sulla mappa | 3 paesi senza nessun modello proprio (monumento già scelto per tutti); 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 92 modelli propri sulla mappa | 2 paesi senza nessun modello proprio (monumento già scelto per tutti); 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
-| Veicoli | 72 su 72 hanno un modello: 17 nostri, 49 da Sketchfab | 6 sono ancora il modello semplice, da rifare |
+| Veicoli | 73 su 73 hanno un modello: 18 nostri, 49 da Sketchfab | 6 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -128,6 +128,7 @@ Stato dei modelli fatti:
 | Torre Colimena | Torre Colimena, la torre costiera del 1568 | `torrecolimena_torre` | in gioco | nuova, 23/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto della Regione: base a scarpa di 12,9 m, cordoni, mensole e caditoie in aggetto, merli rotti, stanze sul terrazzo fino a 20,4 m, camino a obelisco, scala su tre archi che si sale fino alla porta, rampicanti, fichi d'India e agavi attorno (`arredi`); 22.958 triangoli (5.340 da lontano); non ancora vista in gioco; stimati il lato verso il mare e quello di levante |
 | San Foca | Torre di San Foca, la torre costiera del 1568 | `sanfoca_torre` | in gioco | nuova, 23/12/2026, misurata su quattro foto risolte insieme, ortofoto e Carta Tecnica della Regione: corpo a scarpa di 9,9 m alla base, alto 10,4 m, dodici nicchie ad arco, finestre, porta con la targa, terrazzo con comignolo e antenna, intonaco macchiato come nelle foto, piazzola coi muretti, siepi e agavi attorno (`arredi`); 9.596 triangoli (3.212 da lontano); non ancora vista in gioco; stimati il terrazzo e gli infissi |
 | Cutrofiano | Chiesa Madre di Santa Maria della Neve | `cutrofiano_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme alla carta della Regione: facciata neoclassica del 1894 a due ordini con volute e vasi, portale con lo stemma del vescovo, porte verdi, rosoni a stella anche sui fianchi bianchi, campanile di 31 m con la lanterna ottagona e la cupolina di maioliche a zig zag, sagrato coi gradini e la rampa; 67.015 triangoli (22.243 da lontano); non ancora vista in gioco; stimati il retro, l'abside e la sagrestia |
+| Sogliano Cavour | Chiesa di Maria Santissima Annunziata e Municipio | `sogliano_annunziata` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del 1660 a un ordine gigante, portale corinzio con la Vergine fra volute spezzate e guglie, finestrone datato con la grata, stemma dei Filomarino, due santi senza testa nelle nicchie a conchiglia; accanto la facciata bianca dell'ex convento con l'arco e le bandiere; 36.140 triangoli (5.113 da lontano); non ancora vista in gioco; stimati la torretta delle campane, il fianco e il retro |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.363 triangoli (15.579 da lontano). Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
 | Tuglie | Monumento ai Caduti di Piazza Garibaldi | `tuglie_monumento_caduti` | scritto, da provare in gioco | nuovo, 22/12/2026: stele con stella e fiamma, lapide senza nomi, figura di bronzo con la palma, aiuola fiorita; 15.058 triangoli (1.638 da lontano); stimati fianchi e retro |
@@ -181,9 +182,9 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ri
 
 ## Veicoli
 
-72 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+73 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (17)**: 401, 402, 404, 405, 408, 426, 427, 436, 467, 481, 507, 523, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (18)**: 401, 402, 404, 405, 408, 412, 426, 427, 436, 467, 481, 507, 523, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
 - **Ancora il modello semplice (6), da rifare** nello stile della serie:
@@ -219,6 +220,7 @@ Gli ultimi fatti o rifatti:
 | 540 | Alfa Remo Giulietto | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_giulietto.py`), la cinque porte del 2010, da un disegno a tre viste, due foto e la scheda tecnica; prima era il modello semplice con la targa nera: ora ha la targa di oggi, di lato allo scudetto. 28.400 triangoli. Stimati interni, sotto e rete delle prese d'aria; cerchi della raccolta |
 | 507 | Lancetta Aurelio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_aurelio.py`), la scoperta a due posti del 1956, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice, una berlina: ora è di classe sportiva. 22.000 triangoli. Targa nera. Senza capote né finestrini. Stimati strumenti, pannelli delle porte, rivestimento e sotto; ruote a raggi della raccolta |
 | 408 | Fiet Seicentu | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/fiet_seicento.py`), la tre porte del 1998, dal disegno a quattro viste e dalla scheda tecnica. 27.700 triangoli. Stimati interni, sotto e incavi dei cerchi; frecce arancio, fanali, sportellino del serbatoio e antenna guardati sulle foto |
+| 412 | Fiet Moltiplica | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/fiet_moltiplica.py`), la sei posti del 1998 col gradino sotto il parabrezza, dal disegno a quattro viste e dalla scheda tecnica. 29.400 triangoli. Stimati interni, sotto e cerchi (raccolta comune); colori di frecce e fanali, sportellino del serbatoio e antenna guardati sulle foto |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 29.000 triangoli, coi cerchi interi (prima si vedeva attraverso, fra cerchio e gomma). Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |
@@ -248,7 +250,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Paese | Luogo proposto | Note |
 |---|---|---|
 | Noha | Torre dell'orologio e Casiceddhre | |
-| Sogliano Cavour | Chiesa di Maria Santissima Annunziata (1660) | scelta il 23/12/2026: portale scolpito con le statue; [due foto intere di fronte](https://commons.wikimedia.org/wiki/Category:Churches_in_Sogliano_Cavour), fianchi da stimare; accanto ha un edificio basso con le bandiere, da fare insieme |
 | Corsano | Chiesa dell'Immacolata (Settecento) | scelta il 23/12/2026: facciata barocca mossa a due ordini con campanile a vela; [una foto intera del 2025](https://commons.wikimedia.org/wiki/Category:Corsano), retro da stimare. In gioco la facciata è sul lato lungo a nord, dalle foto pare sul lato corto a est: da controllare. Riserva: Santa Sofia (1939), in centro |
 
 ### Scelti in più il 23/12/2026

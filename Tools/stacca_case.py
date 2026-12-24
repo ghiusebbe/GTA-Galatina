@@ -84,6 +84,27 @@ def pezzo_di(b, pezzo, zona, sotto):
     return n
 
 
+def dividi_a_elle(b, pezzo, zona):
+    """I pezzi sotto il modello. Uno a L ha il centro fuori dalla L e il gioco lo lascerebbe lì: si taglia da un angolo rientrante."""
+    if nel_gioco(casa(b, pezzo), zona):
+        return [pezzo]
+    n, lungo = len(pezzo), 500.0
+    for i in range(n):
+        a, p, c = pezzo[i - 1], pezzo[i], pezzo[(i + 1) % n]
+        if (p[0] - a[0]) * (c[1] - p[1]) - (p[1] - a[1]) * (c[0] - p[0]) >= -0.01:      # angolo sporgente
+            continue
+        for q in (a, c):
+            d = math.dist(p, q)
+            ux, uy = (p[0] - q[0]) / d, (p[1] - q[1]) / d
+            meta = [[(p[0] - ux * lungo, p[1] - uy * lungo), (p[0] + ux * lungo, p[1] + uy * lungo),
+                     (p[0] + ux * lungo - s * uy * lungo, p[1] + uy * lungo + s * ux * lungo),
+                     (p[0] - ux * lungo - s * uy * lungo, p[1] - uy * lungo + s * ux * lungo)] for s in (1, -1)]
+            parti = [r for m in meta for r in meno(pezzo, antiorario(m), 0.0)]
+            if len(parti) > 1 and all(nel_gioco(casa(b, r), zona) for r in parti):
+                return parti
+    return [pezzo]
+
+
 def main(ids):
     if not ids:
         sys.exit(__doc__)
@@ -114,7 +135,7 @@ def main(ids):
             for r in resto:
                 sotto = [q for s in sotto for q in meno(s, r, 0.02)]
             fuori = [pezzo_di(b, q, zona, False) for q in resto]
-            dentro_ = [pezzo_di(b, q, zona, True) for q in sotto]
+            dentro_ = [pezzo_di(b, r, zona, True) for q in sotto for r in dividi_a_elle(b, q, zona)]
             case += fuori + dentro_
             divise += 1
             print(f"{i}: {b['name'] or 'casa'} alta {b['height']} m, {area(p + [p[0]]):.0f} m² -> {len(fuori)} dietro, "
