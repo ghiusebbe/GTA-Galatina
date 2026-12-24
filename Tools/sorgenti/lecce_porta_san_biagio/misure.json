@@ -1,0 +1,33 @@
+{
+ "_note": "Metri. x dall'asse dell'arco, z dalla piazza, d dal filo dell'arco verso chi guarda.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -3
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "livelli": {
+  "imposta_arco": 4.8,
+  "cima_arco": 6.55,
+  "cima_dadi": 1.75,
+  "cima_capitelli": 8.02,
+  "cima_cornice": 9.56,
+  "cima_zoccolo_scuro": 10.68,
+  "cima_lapide": 14.12,
+  "cima_statua": 17.3
+ },
+ "larghezze": {
+  "luce_arco": 3.5,
+  "assi_colonne": [
+   2.75,
+   4.75
+  ],
+  "mezza_facciata": 5.65,
+  "mezza_lapide_in_alto": 1.9
+ }
+}
