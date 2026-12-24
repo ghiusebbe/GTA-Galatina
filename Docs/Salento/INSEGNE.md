@@ -67,7 +67,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Tuglie** (3): Alimentari Il Girone dei Magri, Macelleria Da Tito, Pasticceria Provenzale.
 
-**Corigliano d'Otranto** (3): Osteria Mieru Miu, Ristorante Kòriandolo, Tabacchi L'Accendino.
+**Corigliano d'Otranto** (3): Osteria Mieru Miu, Ristorante Kòriandolo, Tabacchi L'Accendino (sporge dal muro).
 
 **Porto Cesareo** (2): Bar Paradiso Beach, Pesca e sport Sott'Acqua.
 
@@ -83,11 +83,11 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Castro** (2): Gelateria Bucchero, Pescheria Ciurro.
 
-**Salice Salentino** (2): Bar Capostazione, Bar Gin Gin.
+**Salice Salentino** (2): Bar Capostazione (sporge dal muro), Bar Gin Gin.
 
 **Santa Maria di Leuca** (2): Caffè De Finibus Terrae, Souvenir Alta Marea.
 
-**Soleto** (2): Ottica Luc, Tabacchi Il Barbarossa.
+**Soleto** (2): Ottica Luc, Tabacchi Il Barbarossa (sporge dal muro).
 
 **Corsano** (2): Fiori Petalo, Pizzeria Il Brigantino.
 
