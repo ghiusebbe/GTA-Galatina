@@ -9,7 +9,8 @@ namespace Salento.Core
     ///   - Vetro_Parabrezza, Vetro_Lunotto, Vetro_Lato0/1, Vetro_Porta0..3: lastre che si crepano e si rompono;
     ///   - Faro0/1: fari a scomparsa con il perno sul bordo dietro, si alzano quando si accendono le luci;
     ///   - ParaurtiAnt/Post e FariAnt/Post: si storcono e si spengono con le botte.
-    /// Uno sportello con dentro un punto vuoto "Verso_Su*" si apre ruotando in alto e in avanti invece che di lato.
+    /// Uno sportello con dentro un punto vuoto "Verso_Su*" si apre ruotando in alto e in avanti invece che di lato;
+    /// con "Verso_Dietro*" si apre controvento (cerniere dietro, come i camion degli anni '50).
     /// I mezzi senza questi pezzi (furgoni, camion, moto) non creano nulla: Car tiene il riferimento a null.
     /// </summary>
     public sealed class CarParts
@@ -111,8 +112,12 @@ namespace Salento.Core
         void AddDoor(Transform t)
         {
             Vector3 local = m_car.transform.InverseTransformPoint(t.position);
-            bool up = false;
-            foreach (Transform c in t) up |= c.name.StartsWith("Verso_Su");
+            bool up = false, dietro = false;
+            foreach (Transform c in t)
+            {
+                up |= c.name.StartsWith("Verso_Su");
+                dietro |= c.name.StartsWith("Verso_Dietro");   // controvento: perno sul bordo posteriore, gira al contrario
+            }
             // verso l'alto: attorno all'asse trasversale, appena girato perché salendo si scosti dal tetto
             Vector3 hinge = up ? m_car.transform.right + m_car.transform.forward * (local.x < 0f ? 0.176f : -0.176f) : m_car.transform.up;
             m_doors.Add(new Door
@@ -121,7 +126,7 @@ namespace Salento.Core
                 rest = t.localRotation,
                 axis = Quaternion.Inverse(t.rotation) * hinge.normalized,
                 left = local.x < 0f,
-                sign = up || local.x < 0f ? 1f : -1f,
+                sign = up || (local.x < 0f) != dietro ? 1f : -1f,
                 front = t.name[5] < '2',
             });
         }

@@ -13,7 +13,7 @@ namespace Salento.Core
     /// </summary>
     public static class Stemmi
     {
-        [System.Serializable] class Punto { public float f, u, l, pitch; public string su; }
+        [System.Serializable] class Punto { public float f, u, l, pitch, lato; public string su; }   // lato: misura dello stemma, se non va bene quella solita
         [System.Serializable] class Voce { public int model; public Punto ant, post; }
         [System.Serializable] class Elenco { public List<Voce> veicoli; }
 
@@ -38,6 +38,7 @@ namespace Salento.Core
                 // misura "a superficie": uno stemma largo (Iveko) o alto (Maserotti) occupa quanto uno quadrato di lato m
                 float m = kind == "bus" || kind == "camion" ? 0.26f : kind == "trattore" ? 0.22f
                         : kind == "furgone" || kind == "ape" ? 0.17f : 0.14f;
+                if (v.ant.lato > 0f) m = v.ant.lato;
                 if (tex != null)
                 {
                     float asp = tex.width / Mathf.Max(1f, tex.height);

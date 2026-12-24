@@ -1,5 +1,8 @@
 # Moto, scooter e motorini dalle foto
 
+> **Auto, furgoni e camion** di cui ci sono solo foto: stesso metodo, ma con `Tools/foto_simmetria.py` (4-5 foto con lo stesso zoom, una
+> ventina di pezzi uguali a destra e a sinistra; non servono gli ovali delle ruote). Esempio: `omm_gattino_foto.json`, banco n. 20.
+
 Per i mezzi a due ruote (e per qualunque mezzo di cui un disegno a quattro viste non si trova) le misure si leggono su **foto vere
 dello stesso esemplare**. Provato su un motorino (Ciaone 50, `Modelli/officina/ciaone_50.py`, voce 481) e su una moto col motore a
 vista (Gilerra Saturnu 500, `gilerra_saturnu.py`, voce 523): risultati in `banchi-di-prova.md`, n. 6 e 7.

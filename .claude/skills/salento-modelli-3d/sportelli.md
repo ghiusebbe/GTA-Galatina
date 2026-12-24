@@ -59,10 +59,12 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
   dietro. Ogni punto scatta sul solco vicino e la linea lo segue. Con `!` il punto resta fermo e il tratto dopo è
   dritto: serve sulla cornice e dove il solco non c'è.
 - Bastano 8-14 punti. Più fitti solo dove la fessura curva (passaruota di dietro, montante).
-- Opzioni nella voce di `sportelli.json`: `"fessura": true`; `"verso": "su"` (si alza: 451); `"specchietto":
+- Opzioni nella voce di `sportelli.json`: `"fessura": true`; `"verso": "su"` (si alza: 451) o `"dietro"` (controvento, cerniere sul bordo posteriore: 499); `"specchietto":
   {"x", "y", "z"}` (scatola che stacca lo specchietto fuso con la pelle); `"raccogli"` (metri fuori dalla linea entro
   cui un accessorio segue lo sportello, 0,03); `"cintura"` (quota della cintura, se il vetro non la dice bene);
-  `"cerniera_y"`; `"bordo": "lamiera"` (420: la linea corre sulla fessura fra due porte e il bordo dello sportello aperto
+  `"cerniera_y"`; `"schegge": "tieni"` (499: finestrino a meno di 6 cm dalla linea, il taglio scambiava il suo bordino per schegge); `"paratia": y` (499: la parete
+  scura davanti ai piedi sta 12 cm davanti alla porta; se lì c'è già il muso buca la lamiera, e si vede solo in EEVEE, mai in `prova`);
+  `"bordo": "lamiera"` (420: la linea corre sulla fessura fra due porte e il bordo dello sportello aperto
   ondeggia, perché legge il fondo del solco. Solo dove serve: su altre 13 auto, a porta chiusa, scopre un filo scuro).
 - Parabrezza che di fianco finisce sul filo della porta (585, montante sottile): il taglio si porta via schegge della sua cornice.
   `"traverse": "scocca"` (i pezzi che vanno da un fianco all'altro restano interi sulla scocca) e `"profondo_su": 0.014` (sopra la

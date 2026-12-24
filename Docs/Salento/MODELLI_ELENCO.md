@@ -11,7 +11,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 | Luoghi | 95 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
-| Veicoli | 73 su 73 hanno un modello: 19 nostri, 49 da Sketchfab | 5 sono ancora il modello semplice, da rifare |
+| Veicoli | 73 su 73 hanno un modello: 20 nostri, 49 da Sketchfab | 4 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -187,17 +187,16 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ri
 
 73 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (19)**: 401, 402, 404, 405, 408, 412, 426, 427, 436, 467, 481, 482, 507, 523, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (20)**: 401, 402, 404, 405, 408, 412, 426, 427, 436, 467, 481, 482, 499, 507, 523, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
-- **Ancora il modello semplice (5), da rifare** nello stile della serie:
+- **Ancora il modello semplice (4), da rifare** nello stile della serie:
 
 | Voce | Veicolo | Ispirato a |
 |---|---|---|
 | 409 | Mercedez Classe Z Limousine | Mercedes Classe S |
 | 431 | Autobus delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
 | 437 | Pullman delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
-| 499 | OMM Gattino | OM Leoncino |
 | 531 | Lamborghina Trattore R1 | trattori Lamborghini |
 
 Gli ultimi fatti o rifatti:
@@ -223,6 +222,7 @@ Gli ultimi fatti o rifatti:
 | 507 | Lancetta Aurelio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_aurelio.py`), la scoperta a due posti del 1956, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice, una berlina: ora è di classe sportiva. 22.000 triangoli. Targa nera. Senza capote né finestrini. Stimati strumenti, pannelli delle porte, rivestimento e sotto; ruote a raggi della raccolta |
 | 408 | Fiet Seicentu | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/fiet_seicento.py`), la tre porte del 1998, dal disegno a quattro viste e dalla scheda tecnica. 27.700 triangoli. Stimati interni, sotto e incavi dei cerchi; frecce arancio, fanali, sportellino del serbatoio e antenna guardati sulle foto |
 | 482 | Fiet Scudetto | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_scudetto.py`), il furgone lamierato della seconda serie, 2007, passo corto, da un disegno quotato a tre viste, dalla scheda tecnica e dalle foto; prima era il modello semplice. 22.700 triangoli. Porte davanti che si aprono; porta scorrevole (solo a destra) e porte dietro disegnate ma chiuse. Stimati pianta del muso (manca la vista da sopra), interni, sotto e cerchi (raccolta comune) |
+| 499 | OMM Gattino | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/omm_gattino.py`), l'autocarro leggero degli anni '50, prima serie, passo 2,60, col cassone a sponde: cabina misurata su cinque foto dello stesso esemplare (`Tools/foto_simmetria.py`), cassone e telaio dal dépliant quotato; prima era il modello semplice, un furgone. 25.400 triangoli. Sportelli controvento (cerniere dietro). Targa nera. Stimati interni, telaio, fanali dietro e cerchi (raccolta comune) |
 | 412 | Fiet Moltiplica | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/fiet_moltiplica.py`), la sei posti del 1998 col gradino sotto il parabrezza, dal disegno a quattro viste e dalla scheda tecnica. 29.400 triangoli. Stimati interni, sotto e cerchi (raccolta comune); colori di frecce e fanali, sportellino del serbatoio e antenna guardati sulle foto |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 29.000 triangoli, coi cerchi interi (prima si vedeva attraverso, fra cerchio e gomma). Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
