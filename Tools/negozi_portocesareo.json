@@ -1,6 +1,6 @@
 {
  "town": "portocesareo",
- "note": "Attività vere (OpenStreetMap) nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
+ "note": "Attività vere (OpenStreetMap, o Overture Maps dove c'è 'fonte') nella loro posizione, con nome storpiato e insegna disegnata da zero. 'ispirato_a' = nome reale, solo per riferimento. 'scartati' = nomi di Overture da non prendere (negozi_overture.py). Nomi generati in automatico: rileggili e correggili. Poi: python3 Tools/genera_negozi.py",
  "negozi": [
   {
    "id": "portocesareo_di_megrio",
@@ -105,6 +105,118 @@
    "lat": 40.261156,
    "lon": 17.893367,
    "ispirato_a": "I Sapori del Grano"
+  },
+  {
+   "id": "portocesareo_classicone",
+   "kind": "fast_food",
+   "nome": "Paninoteca",
+   "titolo": "CLASSICONE",
+   "motto": "panini · patatine",
+   "icona": "pizza",
+   "sfondo": "#7a1f2b",
+   "testo": "#f6e7c8",
+   "lat": 40.260815,
+   "lon": 17.895273,
+   "ispirato_a": "Classic Burger",
+   "fonte": "overture"
+  },
+  {
+   "id": "portocesareo_box_e_gomme",
+   "kind": "bar",
+   "nome": "Bar",
+   "titolo": "BOX E GOMME",
+   "motto": "colazioni · aperitivi",
+   "icona": "tazza",
+   "sfondo": "#8b1a1a",
+   "testo": "#ffe3b3",
+   "lat": 40.261417,
+   "lon": 17.896832,
+   "ispirato_a": "Pit Stop Bar",
+   "fonte": "overture"
+  },
+  {
+   "id": "portocesareo_villa_malincanto",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "VILLA MALINCANTO",
+   "motto": "ciceri e tria · orecchiette",
+   "icona": "piatto",
+   "sfondo": "#1b2f5b",
+   "testo": "#ffffff",
+   "lat": 40.262341,
+   "lon": 17.899698,
+   "ispirato_a": "Villa Marincanto",
+   "fonte": "overture"
+  },
+  {
+   "id": "portocesareo_wimpo",
+   "kind": "fast_food",
+   "nome": "Paninoteca",
+   "titolo": "WIMPO",
+   "motto": "hamburger · panini",
+   "icona": "pizza",
+   "sfondo": "#5b2a1d",
+   "testo": "#f3e2c0",
+   "lat": 40.259315,
+   "lon": 17.89893,
+   "ispirato_a": "Poldo Paninoteca",
+   "fonte": "overture"
+  },
+  {
+   "id": "portocesareo_il_forno_spento",
+   "kind": "bakery",
+   "nome": "Panificio",
+   "titolo": "IL FORNO SPENTO",
+   "motto": "puccia · pizzi · friselle",
+   "icona": "pane",
+   "sfondo": "#26394d",
+   "testo": "#f2e6c9",
+   "lat": 40.261036,
+   "lon": 17.895773,
+   "ispirato_a": "Il Vecchio Forno",
+   "fonte": "overture"
+  },
+  {
+   "id": "portocesareo_lokalino",
+   "kind": "cafe",
+   "nome": "Caffè",
+   "titolo": "LOKALINO",
+   "motto": "caffè in ghiaccio · latte di mandorla",
+   "icona": "tazza",
+   "sfondo": "#5b2a1d",
+   "testo": "#f3e2c0",
+   "lat": 40.262386,
+   "lon": 17.898949,
+   "ispirato_a": "Lokal Cafè",
+   "fonte": "overture"
+  },
+  {
+   "id": "portocesareo_allo_specchio",
+   "kind": "restaurant",
+   "nome": "Ristorante",
+   "titolo": "ALLO SPECCHIO",
+   "motto": "cucina di casa",
+   "icona": "piatto",
+   "sfondo": "#1b2f5b",
+   "testo": "#ffffff",
+   "lat": 40.26141,
+   "lon": 17.900314,
+   "ispirato_a": "Allu Specchia",
+   "fonte": "overture"
+  },
+  {
+   "id": "portocesareo_la_grattata",
+   "kind": "ice_cream",
+   "nome": "Gelateria",
+   "titolo": "LA GRATTATA",
+   "motto": "granite · gelati",
+   "icona": "cono",
+   "sfondo": "#1f4e79",
+   "testo": "#f1ead8",
+   "lat": 40.262779,
+   "lon": 17.90011,
+   "ispirato_a": "Gelateria La Granita Porto Cesareo",
+   "fonte": "overture"
   }
  ]
 }

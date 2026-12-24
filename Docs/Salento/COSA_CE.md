@@ -145,7 +145,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Locali
 
-- ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- ~2.150 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina ogni negozio ha la sua insegna, col materiale del mestiere: legno, marmo, ottone su pietra leccese, maiolica, ruggine, neon, cassonetti luminosi, tutte un po' rovinate dal sole. Otto sono a bandiera e sporgono dal muro.
 - Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 

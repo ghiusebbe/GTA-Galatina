@@ -32,6 +32,7 @@ __pycache__/
 /Tools/dem_cache/
 /Tools/suolo_cache/
 /Tools/orto_cache/
+/Tools/overture_cache/
 # fogli della carta tecnica (Tools/altezze_ctr.py li riscarica; in git resta l'estratto per paese)
 /Tools/ctr_cache/fogli/
 
