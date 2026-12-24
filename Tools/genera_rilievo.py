@@ -69,12 +69,20 @@ M_LON = 111320.0
 LARGO_RIVA = 20.0         # i primi metri dalla riva: in piano a quota 0 (spiagge, banchine)
 PENDENZA_COSTA = 0.5      # poi la terra può salire al massimo così (scarpata delle coste alte)
 PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
+PENDENZA_VERA = 0.90      # ... e dentro i paesi misurati, dove il pendio è quello vero (Via Falco a Santa Maria scendeva di 6 metri)
 ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 RIDOSSO, QUOTA_MARINA = 32.0, 1.2   # m: una strada con una spiaggia a meno di RIDOSSO dal bordo lì passa a QUOTA_MARINA, non più in alto
 # paesi a picco sul mare: pendenza che si lascia com'è, salita massima dietro la riva e larghezza della riva (gli altri: i tre numeri sopra)
 RIPIDI = {"castro": (0.9, 1.5, 8.0), "leuca": (1.1, 2.5, 6.0), "otranto": (1.1, 2.5, 6.0)}
-ORLO = {"corsano"}   # la litoranea sale in trincea a due passi dalle ultime case: la sua scarpata si ferma fuori dal paese, non sulle vie
+# paesi con curve di livello e quote misurate fino in riva: sugli scogli vale il pendio vero. Il satellite 30 m più in là faceva una parete di 20 metri
+# dove a Castro e a Leuca, a levante, si scende fino all'acqua
+RIVA_MISURATA = {"castro", "leuca"}
+# dove si ferma la scarpata delle strade fra i paesi, in metri dal bordo del paese (negativi = dentro): fuori, se no storta le ultime vie. A Santa
+# Maria un po' dentro: la litoranea ci gira attorno a un pendio, e fermandosi prima penderebbe di lato anche del 38%. A San Foca e a Gallipoli
+# del tutto dentro: appena fuori il terreno cala verso il mare accorciato, e porterebbe giù anche la via principale
+SCARPATE = {"santamaria": (-25.0, 15.0), "sanfoca": (-50.0, 0.0), "gallipoli": (-50.0, 0.0)}
+SCARPATA = (0.0, 40.0)
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate()): tutti
@@ -290,6 +298,24 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     return alta, np.concatenate(spiagge)
 
 
+def riva_misurata(p, h, alta, X, Z):
+    """L'orlo della costa (vedi scogliere()) di un paese di RIVA_MISURATA: attorno agli scogli è il terreno misurato, che verso il mare
+    scende quanto scende davvero. Vicino a spiagge, banchine e massi, e fuori dal paese, resta quello di prima."""
+    x, y = X - p["cx"], Z - p["cz"]
+    i, j = np.where(zona.fuori(p, x, y) < CELLA)
+    d = {}
+    for scoglio in (True, False):
+        riva = np.array([q for t in p["osm"]["costa"] if (t["kind"] == "scoglio") == scoglio
+                         for a, b in zip(terrapieni.coppie(t["points"]), terrapieni.coppie(t["points"])[1:])
+                         for q in np.linspace(a, b, max(2, int(math.dist(a, b) / 4)))])
+        d[scoglio] = np.hypot(x[i, j, None] - riva[:, 0], y[i, j, None] - riva[:, 1]).min(axis=1)
+    w = (1.0 - smoothstep(50.0, 75.0, d[True])) * smoothstep(20.0, 45.0, d[False]) * (1.0 - smoothstep(-20.0, 10.0, zona.fuori(p, x[i, j], y[i, j])))
+    alta = alta.copy()
+    alta[i, j] += (np.maximum(h[i, j], 0.0) - alta[i, j]) * w
+    print(f"{p['id']}, scogli alla quota misurata: {(w > 0.5).sum()} nodi, fino a {alta[i, j][w > 0.5].max():.0f} m")
+    return alta
+
+
 def quote_binari(p, P, scarto, terreno):
     """La quota dei binari dentro un paese: la media delle misure attorno, lisciata su un centinaio di metri. Le misure prese vicino ai
     binari sono spesso ponti, rampe, sottopassi e marciapiedi: seguendole una per una la ferrovia farebbe le montagne russe.
@@ -335,18 +361,6 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     P = (terrapieni.quote_vie(p["id"]) if fitte else
          np.array(json.load(open(os.path.join(QUI, "ctr_cache", p["id"] + ".json"), encoding="utf-8"))["piedi"], np.float64))
     curve = terrapieni.quote_curve(p["id"])              # pendii e canaloni senza vie né case
-    scese = []
-    for v in terrapieni.sorgenti().get(p["id"], {}).get("viadotti", []) if fitte else ():
-        # nel vero la via passa alta su un viadotto; nel gioco due strade non si incrociano a due quote: qui scende in valle e risale
-        assi = [(tuple(a[:2]), tuple(b[:2])) for a, b in zip(v["punti"], v["punti"][1:])]
-        P, curve = (m[terrapieni.distanza(assi, m[:, 0], m[:, 1]) >= v["largo"] + in_piu] for m, in_piu in ((P, 0), (curve, 15)))
-        for a, b in zip(v["punti"], v["punti"][1:]):
-            lungo = math.dist(a[:2], b[:2])
-            for k in range(int(lungo / 5) + 1):
-                u = k * 5 / lungo
-                scese += [(a[0] + (b[0] - a[0]) * u + (b[1] - a[1]) / lungo * o, a[1] + (b[1] - a[1]) * u - (b[0] - a[0]) / lungo * o, a[2] + (b[2] - a[2]) * u) for o in (-5, 0, 5)]
-    if scese:
-        P = np.concatenate([P, scese])
     case = np.arange(len(P) + len(curve)) < len(P)
     P = np.concatenate([P, curve])
     px, pz, q = p["cx"] + P[:, 0], p["cz"] + P[:, 1], P[:, 2]
@@ -633,9 +647,9 @@ def main():
     # --- pendenza massima: dove il terreno è troppo ripido si addolcisce (qualche passata)
     pendenza, scesa, riva = (np.full(h.shape, v) for v in (PENDENZA_MAX, PENDENZA_COSTA, LARGO_RIVA))
     for p in paesi:
-        if p["id"] in RIPIDI:                            # il pendio vero, misurato casa per casa: non si addolcisce
+        if p["id"] in MISURATI:                          # il pendio vero, misurato casa per casa: non si addolcisce
             w = 1.0 - smoothstep(0.0, 60.0, zona.fuori(p, X - p["cx"], Z - p["cz"]))
-            for m, v in zip((pendenza, scesa, riva), RIPIDI[p["id"]]):
+            for m, v in zip((pendenza, scesa, riva), RIPIDI.get(p["id"], (PENDENZA_VERA, PENDENZA_COSTA, LARGO_RIVA))):
                 m += (v - m) * w
     for _ in range(60):
         gz, gx = np.gradient(h, CELLA)
@@ -648,6 +662,9 @@ def main():
     # --- costa e porti: verso la riva la terra scende a 0, o all'orlo della scogliera dove la costa vera è a picco
     prima_della_costa = h.copy()                             # il terreno misurato fino in riva: serve ai lungomare (terrapieni.py)
     alta, spiagge = scogliere(mondo, pro, vero, paesi, costa, lambda la, lo: quota(dem_costa, la, lo), X, Z)
+    for p in paesi:
+        if p["id"] in RIVA_MISURATA:
+            alta = riva_misurata(p, h, alta, X, Z)
     h = np.minimum(np.maximum(h, 0.0), alta + scesa * np.maximum(0.0, d_terra - riva))
     h = np.maximum(h, alta * (1.0 - smoothstep(20.0, 90.0, d_terra)))
     for poi in mondo["pois"]:
@@ -761,7 +778,7 @@ def main():
         forza = (1.0 - smoothstep(32.0, 110.0, d_min)) * (acc_w > 0)
         # dentro i paesi le strade fra i paesi non ci sono (ci sono le vie vere): niente spianata
         for p in paesi:
-            da, a = (0.0, 40.0) if p["id"] in RIPIDI or p["id"] in ORLO else (-50.0, 0.0) if p["id"] in MISURATI else (-p["r"] * 0.4, -p["r"] * 0.2)
+            da, a = SCARPATE.get(p["id"], SCARPATA) if p["id"] in MISURATI else (-p["r"] * 0.4, -p["r"] * 0.2)
             forza *= smoothstep(da, a, zona.fuori(p, X - p["cx"], Z - p["cz"]))
         q_strada = acc_q / np.maximum(acc_w, 1e-300)
         h = h * (1 - forza) + q_strada * forza

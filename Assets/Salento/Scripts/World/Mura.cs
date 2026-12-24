@@ -22,7 +22,7 @@ namespace Salento.World
         {
             var esito = new List<Rilievo.Terrapieno>();
             foreach (var t in Rilievo.Terrapieni)
-                if ((t.riquadro.center - new Vector2(centro.x, centro.z)).magnitude < 900f) esito.Add(t);
+                if ((t.riquadro.center - new Vector2(centro.x, centro.z)).magnitude < 1100f) esito.Add(t);   // i viadotti di Otranto stanno sul bordo del paese
             return esito;
         }
 
@@ -33,7 +33,32 @@ namespace Salento.World
             Rilievo.Posa(mb, true);
             Tieni(mb, strati, true);
             foreach (var t in strati)
-                if (t.ponte && Fianchi(t, out var sin, out var des, out int sotto)) SuoloSotto(mb, sin, des, sotto, 0f, 1f, 0.3f);
+                if (t.ponte && t.genere != Rilievo.Terrapieno.Viadotto && Fianchi(t, out var sin, out var des, out int sotto)) SuoloSotto(mb, sin, des, sotto, 0f, 1f, 0.3f);
+            return mb;
+        }
+
+        /// <summary>Il terreno della valle sotto i viadotti: è terra come quella attorno, non il lastricato degli altri strati. Verso le
+        /// testate, dove arriva a filo del piano, non serve.</summary>
+        public static MeshBuilder SuoloViadotti(List<Rilievo.Terrapieno> strati)
+        {
+            var mb = new MeshBuilder();
+            foreach (var t in strati)
+            {
+                if (t.genere != Rilievo.Terrapieno.Viadotto || !Fianchi(t, out var sin, out var des, out int sotto)) continue;
+                int n = Mathf.Max(1, Mathf.CeilToInt((sin.a - sin.da).magnitude / 2f));
+                bool Libero(int i)
+                {
+                    float giu = 0f;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        Vector2 p = Vector2.Lerp(Vector2.Lerp(sin.da, sin.a, i / (float)n), Vector2.Lerp(des.da, des.a, i / (float)n), k * 0.5f);
+                        giu = Mathf.Max(giu, t.Quota(p.x, p.y) - Rilievo.QuotaStrato(p.x, p.y, sotto));
+                    }
+                    return giu > 0.15f;
+                }
+                for (int i = 0; i < n; i++)
+                    if (Libero(i) || Libero(i + 1)) SuoloSotto(mb, sin, des, sotto, i / (float)n, (i + 1) / (float)n, 0.3f);
+            }
             return mb;
         }
 
@@ -78,15 +103,40 @@ namespace Salento.World
             tri.RemoveRange(w, tri.Count - w);
         }
 
+        /// <param name="radice">dove appendere le collisioni dei guard-rail dei viadotti</param>
+        /// <param name="piano">strade e vernice, senza collisioni</param>
         public static System.Collections.IEnumerator Costruisci(List<Rilievo.Terrapieno> strati, OsmTownData data, Vector3 centro, MeshBatcher solid,
-            SalentoMaterials mats, List<Mesh> nav)
+            SalentoMaterials mats, List<Mesh> nav, Transform radice, MeshBatcher piano)
         {
+            GameObject rail = null;
+            MeshBatcher urto = null;
             foreach (var t in strati)
             {
-                if (t.ponte) Ponte(t, solid, mats, nav);
+                if (t.genere == Rilievo.Terrapieno.Viadotto)
+                {
+                    if (!Fianchi(t, out var sin, out var des, out _)) { Debug.LogWarning("[Salento] viadotto senza due fianchi: non costruito"); continue; }
+                    if (rail == null)
+                    {
+                        rail = new GameObject("Guard-rail (urto)");
+                        rail.transform.SetParent(radice, false);
+                        urto = new MeshBatcher(rail.transform, "Guard-rail", true, 200f);
+                    }
+                    var sotto = new List<(Vector2 a, Vector2 b, float larga)>();
+                    foreach (var w in data.sottovie)
+                        for (int i = 0; i + 3 < w.points.Count; i += 2)
+                            sotto.Add((new Vector2(centro.x + w.points[i], centro.z + w.points[i + 1]), new Vector2(centro.x + w.points[i + 2], centro.z + w.points[i + 3]), w.width));
+                    Viadotti.Impalcato(t, sin.da, sin.a, des.da, des.a, sotto, solid, urto, mats);
+                }
+                else if (t.ponte) Ponte(t, solid, mats, nav);
                 else yield return Giro(t, solid, mats, nav);
                 yield return null;
             }
+            if (rail != null)
+            {
+                urto.Flush();
+                foreach (var mr in rail.GetComponentsInChildren<MeshRenderer>()) mr.enabled = false;
+            }
+            foreach (var w in data.sottovie) Sottovia(w, centro, piano, mats);
             if (data.rampe != null)
                 foreach (var r in data.rampe) Rampa(r, centro, solid, mats, nav);
             if (data.archi != null)
@@ -719,6 +769,31 @@ namespace Salento.World
             }
             for (int i = 0; i < nu; i++)
                 for (int j = 0; j < nv; j++) Faccia(mb, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1), Vector3.up, 0f, 1f);
+        }
+
+        /// <summary>Il pezzo di una via che passa sotto un viadotto, steso sul terreno: le altre le posa MeshBatcher, che lì le porterebbe sul
+        /// piano. Comincia e finisce dove si ferma la via (Tools/terrapieni.py, sotto_i_viadotti).</summary>
+        static void Sottovia(OsmWay w, Vector3 centro, MeshBatcher piano, SalentoMaterials mats)
+        {
+            float sotto = 0f;
+            Material m = w.kind == "track" ? mats.Sterrato : mats.AsfaltoDi(w.kind, w.name, out sotto);
+            float alto = 0.056f - sotto;                       // come in OsmTownBuilder
+            var mb = piano.Get(mats.Posato(m)); mb.posata = true;
+            for (int i = 0; i + 3 < w.points.Count; i += 2)
+            {
+                Vector2 a = new Vector2(centro.x + w.points[i], centro.z + w.points[i + 1]), b = new Vector2(centro.x + w.points[i + 2], centro.z + w.points[i + 3]);
+                float lungo = (b - a).magnitude;
+                if (lungo < 0.01f) continue;
+                Vector2 d = (b - a) / lungo, r = new Vector2(d.y, -d.x) * (w.width * 0.5f);
+                int n = Mathf.CeilToInt(lungo / 1.5f);
+                Vector3 P(int j, int l) { Vector2 p = Vector2.Lerp(a, b, j / (float)n) + r * l; return new Vector3(p.x, Rilievo.QuotaBassa(p.x, p.y) + alto, p.y); }
+                for (int j = 0; j < n; j++)
+                    for (int l = -1; l < 1; l++)
+                    {
+                        Faccia(mb, P(j, l), P(j + 1, l), P(j + 1, l + 1), P(j, l + 1), Vector3.up, 0f, 1f);
+                        for (int k = mb.uvs.Count - 4; k < mb.uvs.Count; k++) mb.uvs[k] = new Vector2(mb.vertices[k].x, mb.vertices[k].z) * 0.1f;
+                    }
+            }
         }
 
         /// <summary>Ponte di pietra ad archi: sotto ci si passa. Il piano è il suolo del suo strato (<see cref="Suolo"/>).</summary>

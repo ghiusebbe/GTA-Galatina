@@ -82,10 +82,11 @@ namespace Salento.World
             /// Strada = via rialzata su muri di sostegno, col parapetto a pilastrini (il ponte del Seicento a Gallipoli).
             /// Cava = scavo con le pareti tagliate dritte nella pietra (Melpignano).
             /// Canale = scavo col fondo sotto il livello del mare, l'unico che scende sotto zero (Torre San Giovanni).
+            /// Viadotto = strada alta sopra una valle, su travi e piloni di cemento (la tangenziale di Otranto): Viadotti.Impalcato.
             /// Lungomare = la parte di una marina sopra il muro della riva (Santa Maria al Bagno): il suolo è quello del paese.</summary>
-            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8, Canale = 9;
+            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8, Canale = 9, Viadotto = 10;
             public byte genere;
-            public bool ponte => genere == Ponte || genere == Passerella;
+            public bool ponte => genere == Ponte || genere == Passerella || genere == Viadotto;
             /// <summary>Più basso del terreno attorno: il muro guarda dentro.</summary>
             public bool scavo => genere == Fossato || genere == Cava || genere == Canale;
             public Vector2[] giro;
@@ -214,6 +215,13 @@ namespace Salento.World
         {
             for (int k = 0; k < s_terrapieni.Length; k++) if (s_terrapieni[k].Dentro(x, z)) return k + 1;
             return 0;
+        }
+
+        /// <summary>Il punto è sul piano di un viadotto (o sotto)?</summary>
+        public static bool SulViadotto(float x, float z)
+        {
+            int k = Strato(x, z);
+            return k > 0 && s_terrapieni[k - 1].genere == Terrapieno.Viadotto;
         }
 
         /// <summary>Quota di uno strato, anche dove non è il primo (il fossato sotto un ponte, il piede di un muro).</summary>

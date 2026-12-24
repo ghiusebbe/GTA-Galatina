@@ -109,6 +109,15 @@ namespace Salento.World
                     if (way.limite > 0) v = way.limite <= 50 ? Mathf.Min(v, way.limite / 3.6f) : Mathf.Min(way.limite / 3.6f, 20f);
                     net.AddPolyline(world, pts, v, way.width - way.stalli, TownPriority(way.kind), true, false, way.senso != 0, way.ztl != 0);
                 }
+                // sotto i viadotti la via continua; i capi stanno a un palmo dal fianco: non ci nasce nessuno
+                foreach (var w in osm.sottovie)
+                {
+                    if (!Drivable.Contains(w.kind)) continue;
+                    var pts = new List<Vector3>();
+                    for (int i = 0; i + 1 < w.points.Count; i += 2) pts.Add(c + new Vector3(w.points[i] + shift.x, 0, w.points[i + 1] + shift.y));
+                    net.AddPolyline(world, new List<Vector3> { pts[0], pts[pts.Count - 1] }, TownSpeed(w.kind), w.width, TownPriority(w.kind), true);
+                    foreach (var p in new[] { pts[0], pts[pts.Count - 1] }) net.nodes[net.NodeAt(p, true)].ponte = true;
+                }
                 var sv = osm.svolte;
                 for (int i = 0; i + 5 < sv.Count; i += 6)
                 {

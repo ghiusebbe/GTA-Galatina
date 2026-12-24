@@ -159,6 +159,8 @@ namespace Salento.World
         public List<OsmMuro> muri = new List<OsmMuro>();
         /// <summary>Rampe che scendono da un pianoro chiuso da mura (Tools/terrapieni.py).</summary>
         public List<OsmRampa> rampe = new List<OsmRampa>();
+        /// <summary>I pezzi di via che passano sotto un viadotto (Tools/terrapieni.py): in "ways" lì c'è un buco, li stende Mura.cs.</summary>
+        public List<OsmWay> sottovie = new List<OsmWay>();
         /// <summary>Porte della città murata (Mura.cs).</summary>
         public List<OsmArco> archi = new List<OsmArco>();
         /// <summary>Blocchi di pietra accatastati accanto alle cave (Mura.cs).</summary>
@@ -1851,7 +1853,8 @@ namespace Salento.World
             // Lungomari e città murate: l'arredo di una via resta sul piano della via. Se cade sul filo del muro o al di là, metà
             // andrebbe sopra e metà sotto (i lampioni di Corso Annibale a Torre San Giovanni con la lanterna staccata dal palo)
             bool piani = Mura.Di(center).Count > 0;
-            bool StessoPiano(Vector3 asse, Vector3 p) => !piani || Rilievo.StessoPiano(p.x, p.z, Rilievo.Strato(asse.x, asse.z), 0.6f);
+            // Sui viadotti niente: la strada ha solo cordolo e guard-rail
+            bool StessoPiano(Vector3 asse, Vector3 p) => !piani || !Rilievo.SulViadotto(asse.x, asse.z) && Rilievo.StessoPiano(p.x, p.z, Rilievo.Strato(asse.x, asse.z), 0.6f);
 
             // Lanterna a muro dei vicoli: dove il palo non ci sta (la via è stretta), la lanterna sta sul muro della casa,
             // su un braccio in ferro a 3.9 m, come nei centri storici del Salento
