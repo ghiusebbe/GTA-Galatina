@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 125 modelli propri sulla mappa | ogni paese ha almeno un modello suo; i luoghi famosi scelti in più sono finiti; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 126 modelli propri sulla mappa | ogni paese ha almeno un modello suo; i luoghi famosi scelti in più sono finiti; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -48,6 +48,7 @@ Stato dei modelli fatti:
 | Melpignano | Convento degli Agostiniani | `melpignano_convento` | in gioco | |
 | Copertino | Castello | `copertino_castello` | in gioco | |
 | Copertino | Basilica di Santa Maria ad Nives (chiesa madre) | `copertino_basilica` | in gioco | nuova, 24/12/2026, misurata su cinque foto, sulla sagoma della mappa e sulla Carta Tecnica: campanile di 35 m con le colonne a coppie, portale rinascimentale coi due leoni e la Madonna, facciata a capanna col portale di bronzo, contrafforti e finestroni a pera, sagrato con tre gradini e vasi; 109.591 triangoli (24.986 da lontano). Abside, fianco sud e facce nascoste del campanile stimati. Non ancora vista in gioco |
+| Copertino | Santuario di San Giuseppe da Copertino | `copertino_san_giuseppe` | in gioco | nuovo, 24/12/2026, misurato su due foto, sulla sagoma della mappa e sulla Carta Tecnica: facciata curva a due ordini con lesene e capitelli, portale bianco con finestra, nicchie, volute, guglie, stemma e croce; dietro il tiburio a otto lati, i contrafforti, l'abside a cupola e le terrazze; 58.884 triangoli (25.000 da lontano). Fianchi e retro stimati. Non ancora visto in gioco |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Porta Rudiae | `lecce_porta_rudiae` | in gioco | nuova, 24/12/2026, sulle misure di un rilievo pubblicato, su foto e ortofoto: Sant'Oronzo in cima con Sant'Irene e San Domenico, i busti dei fondatori leggendari, le iscrizioni, il lato verso Via Libertini; le auto ci passano sotto. 31 mila triangoli, 2.900 da lontano. Stimati la terrazza e le vesti dei busti. Non ancora vista in gioco |
@@ -293,7 +294,6 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Paese | Edifici |
 |---|---|
 | Lecce | Teatro Politeama Greco |
-| Copertino | Santuario di San Giuseppe |
 | Casarano | Chiesa di Maria Santissima Annunziata, Castello Pio |
 | Melpignano | Palazzo Marchesale |
 

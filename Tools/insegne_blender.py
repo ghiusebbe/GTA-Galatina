@@ -155,6 +155,8 @@ def tubi(linee, mat, z, raggio, x=0., y=0.):
     cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.use_fill_caps = "3D", raggio, 5, True
     for a in linee:
         s = cu.splines.new("POLY")
+        s.use_cyclic_u = len(a) > 3 and math.dist(a[0], a[-1]) < 1e-4                         # un anello si chiude davvero: coi due capi accostati resta un taglietto
+        a = a[:-1] if s.use_cyclic_u else a
         s.points.add(len(a) - 1)
         for p, (px, py) in zip(s.points, a):
             p.co = (px + x, py + y, z, 1)
@@ -467,7 +469,7 @@ def curva(punti, chiusa=True, n=8):
 def fiore(x, y, r, petali, cuore, z, n=9, giro=0.):
     """Un fiore visto di fronte: n petali e il bottone."""
     for i in range(n):
-        forma(gira([cerchio(0, r * .60, r * 1.9 / n, r * .42, 20)[:-1]], 360 * i / n + giro), petali, z + .0012 * (i % 3), .006, .005, x, y)
+        forma(gira([cerchio(0, r * .60, r * 1.9 / n, r * .42, 20)[:-1]], 360 * i / n + giro), petali, z + .0012 * (3 if i == n - 1 and i % 3 == 0 else i % 3), .006, .005, x, y)     # l'ultimo non alla quota del primo
     forma(disco(x, y, r * .34), cuore, z + .008, .008, .008)
 
 
