@@ -91,6 +91,9 @@
     ]
   },
   "otranto": {
+    "curve": true,
+    "curveDalleVie": 30,
+    "_noteCurve": "Valli e colline attorno: curve di livello della Carta Tecnica (Tools/ctr_cache/otranto_curve.json); 30 m dalle vie perché la tangenziale e Via Cannime corrono in trincea o a mezza costa e con 22 si storcevano.",
     "nome": "Otranto vecchia",
     "misurato": true,
     "lungomare": [
@@ -209,6 +212,7 @@
     ]
   },
   "tuglie": {
+    "curve": true,
     "_note": "Piazza Garibaldi: la piazza a 78,4 m, la strada alta dietro il muro ad archi (84,1 in cima alla scalinata, 83,3 all'angolo della chiesa) e la via che scende dietro la chiesa fino a 80,8. Quote dal Database Topografico. Misure in metri dalla facciata della Chiesa Madre (x a destra, d verso la piazza): Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md. Muri, scalinata e parapetti: Modelli/tuglie_terrazza.py. I nodi oltre i 400 m sono le vie verso la stazione, che la provinciale e i binari tiravano su o giù anche di sei metri.",
     "pesoCortili": 0.3,
     "assi": {"origine": [-19.807, -41.149], "heading": 27.043},
@@ -236,6 +240,8 @@
     ]
   },
   "casarano": {
+    "curve": true,
+    "curveDalleVie": 28,
     "_note": "Via Roma corre quasi in piano fra 101,8 e 103,2 m; la collina di Via Vitali sta due metri e mezzo più su, corte II Vitali uno, Via Principe Amedeo scende di poco. Piazza Umberto I: il viale e il passeggio alberato stanno fino a un metro e mezzo sopra la strada lungo le case, col muro e una scala. Corte III Mazzini scende fra due muri. Quote dei vertici del Database Topografico della Regione Puglia, metri dal centro del paese: Tools/sorgenti/casarano_via_roma/LEGGIMI.md. I giri stanno 22 cm dentro le facciate. Dove la via si torce i livelli sono triangoli coi vertici in comune. Scale e muri: Tools/modelli/casarano_scalinate.py, che legge da qui le quote (rampe 6 cm sotto i gradini).",
     "pesoCortili": 0.3,
     "strati": [
@@ -404,6 +410,7 @@
     ]
   },
   "ugento": {
+    "curve": true,
     "_note": "Il castello e Via Castello stanno due metri e più sopra Via dei Cesari, che è in cresta; Via Monterotto corre fra le due, e verso levante i vicoli scendono a gradini. Quote dei vertici del Database Topografico della Regione Puglia, metri dal centro del paese: Tools/sorgenti/ugento_muri/LEGGIMI.md. I muri, i parapetti e le scale sono il modello ugento_muri (Tools/modelli/ugento_muri.py), che legge da qui le quote. Le rampe stanno 6 cm sotto lo spigolo interno dei gradini. La cattedrale e il castello hanno un livello loro, nascosto dentro i muri (per il castello anche sotto il cortile e fino alla soglia del portone): così il gioco spiana solo quello (Rilievo.Spiana) e le vie attorno restano in discesa.",
     "strati": [
       {"nome": "castello, sotto il pavimento e il cortile", "quota": 103.7,
@@ -518,6 +525,13 @@
     "giunti": [[[413.86, 9.8], [413.86, -31.0]], [[413.0, -32.6], [400.0, -45.6]], [[406.0, 9.9], [413.0, 9.9]]],
     "muriVia": [[253.0, -43.8], [295.2, -49.8], [273.7, -64.2], [297.8, -27.8]],
     "vieVia": [[282.3, -48.6], [291.1, -28.6], [276.9, -32.9]],
+    "_noteSantuario": "Punta Mèliso (24/12/2026), a mano. curve = il terreno passa anche per le curve di livello della Carta Tecnica (altezze_ctr.py --curve leuca): senza, i pendii dove non ci sono vie né case erano sbagliati anche di 20 m, e mancavano i due canaloni a ponente. quoteSbagliate = giri dentro cui le quote del DBT sono sbagliate all'origine e non si usano: il recinto del faro (da 15 a 45 m, quando le curve e la Carta Tecnica dicono 55-58) e una casetta a levante; sono sbagliate allo stesso modo anche le linee della Carta Tecnica, che infatti non si usano. quotePiu = via Pireca accanto al faro, che non ha misure: quote fra il piazzale (60) e la curva dei 55 metri che le passa sotto (gli ultimi quattro sono nodi della griglia, tenuti alti a ponente perché la strada non penda di lato). stratiAMano = strati che si aggiungono a quelli della cascata: la basilica ha il pavimento alla quota del piazzale, mentre dietro la terra scende di 3-4 m; il giro sta 40 cm dentro i suoi muri, che nel modello scendono fino a terra. Il piazzale e il recinto del faro sono in piano con la 'spianata' di world.json.",
+    "curve": true,
+    "quoteSbagliate": [[[428, -104], [492, -104], [492, -137], [428, -137]], [[564, -33], [589, -33], [589, -54], [564, -54]]],
+    "quotePiu": [[404.6, -70, 60], [404.7, -79, 59.6], [405.5, -89, 58.8], [409, -98, 57.9], [412, -107, 57.3], [415, -117, 57.1], [418, -126, 56.9], [424, -136, 56.5], [432, -145, 56], [413.86, -106.75, 57.3], [413.86, -131.75, 56.8], [388.86, -81.75, 57], [388.86, -106.75, 54]],
+    "stratiAMano": [
+      {"nome": "basilica", "quota": 59.5, "giro": [[487.0, -58.5], [492.9, -58.5], [492.9, -61.4], [523.1, -61.4], [523.1, -34.2], [488.4, -34.2], [488.4, -39.1], [487.0, -39.1]]}
+    ],
     "_noteMare": "Attorno alla cascata (dic 2026), a mano: il lungomare Colombo col belvedere, il piazzale sulla punta fra i due porticcioli, e la via del porto con la rotonda. Fili: muri del Database Topografico della Regione Puglia (strato 15), quote della cima = quella della via misurata lì accanto (dbt_cache/leuca_quote.json: nel DBT la cima del muro è quella del parapetto, 'parapetti'). Terra a sinistra del filo; vale il primo livello che contiene il punto, e la cascata viene prima di tutti. varchi = facciate di case sul muro, o il cordolo del piazzale: niente muretto. passi = dove una via scende senza muro (la strada per la spiaggia, quella per il porto). rifai = la punta di roccia fra i due porticcioli e il giardino accanto, alti a pochi metri dall'acqua. Stimati: il bordo del piazzale verso la via (posizione dalla foto aerea), le quote della punta senza vie e degli spiazzi sotto il lungomare a levante (quote).",
     "misurato": true,
     "parapetti": true,
@@ -530,6 +544,10 @@
     "muriBassi": 1.2
   },
   "castro": {
+    "curve": true,
+    "curveDalleVie": 28,
+    "_noteCurve": "Colline attorno: curve di livello della Carta Tecnica (Tools/ctr_cache/castro_curve.json). quotePiu: il sentiero del porto e quello della Zinzulusa, che nel gioco passano più vicini alla scogliera, e tre nodi accanto alla litoranea a est (quote DBT della strada).",
+    "quotePiu": [[309, -226, 0.7], [318, -222, 2.5], [326.97, -215.37, 6], [627, 109.6, 33], [602, 134.6, 34.5], [351.97, -115.37, 64], [326.97, -115.37, 59.3], [351.97, -140.37, 61.5]],
     "_note": "Castro alta: castello e cattedrale hanno sotto un piano loro (basamento), mezzo metro dentro i muri del modello, così il gioco non spiana le vie attorno (la strada di ponente è 7-8 m più in basso del castello); attorno = fin dove, dai due monumenti, si leggono le quote misurate. Il torrione sta sul pendio vero (terrenoVero in world.json). Castro Marina: la spiaggia e il porto in basso, poi la strada che scende al porto, la piazza coi giardini e il parcheggio sopra il porto, e in cima il borgo della marina: cinque terreni uno sopra l'altro, fino a 25 m di salto in poco più di trenta. Fili e quote della cima dei muri: Database Topografico della Regione Puglia (strato 15, muri e scarpate; terza misura = quota della cima), con le vie e i piedi delle case di dbt_cache/castro_quote.json. Dal più alto al più basso: vale il primo livello che contiene il punto. Stimati: il piede del muro sulla spiaggia (quote), la cima fra la piazza e il giardino sopra il porto (112-125, -183/-203), il fianco a levante del parcheggio, e il giardino dietro il muro del camminamento, che in realtà è 3-5 m più basso del muro (qui è pari). I lati senza muretto sono dove il muro è la facciata di una casa. Le scale vere salgono dal porto al camminamento con una svolta: qui è una rampa sola. Rampa Italia: percorso di OpenStreetMap semplificato, quote dei pianerottoli stimate da quelle misurate attorno.",
     "misurato": true,
     "attorno": 90,
@@ -564,6 +582,8 @@
     ]
   },
   "santamaria": {
+    "curve": true,
+    "curveDalleVie": 28,
     "_note": "Marina col lungomare in alto e la riva in basso (dic 2026). Il filo è il muro di sostegno, con la terra a sinistra: OpenStreetMap (barrier=city_wall) e, davanti al ristorante di Santa Caterina e sul belvedere a sud, il bordo misurato del DBT. dietro = da dove finisce il filo si torna all'inizio passando nel paese, ad almeno 70 m dal muro: lì i due livelli hanno la stessa quota. Quote: dbt_cache/santamaria_quote.json (vie) e santamaria_riva.json (scogli, spiagge, moli), da quote_vie.py. Il piede del muro non è misurato dappertutto: dove manca è stimato dalla distanza dal mare. varchi = capi delle rampe; scale = un punto per ogni scaletta che scende agli scogli (la fa il gioco), con la larghezza; muriBassi = quanto sono alti gli altri muri della stessa linea (moli)",
     "lungomare": [
       {"nome": "Santa Caterina", "dietro": [[80, 84], [80, 230], [10, 330], [-60, 420], [-130, 540], [-300, 520], [-420, 470], [-560, 480], [-635, 428], [-700, 372], [-735, 300]],
@@ -576,7 +596,7 @@
     "muriBassi": 1.2,
     "rampe": [
       {"nome": "parcheggio del molo di Santa Caterina", "largo": 4.8, "senza": -1, "punti": [[-385.6, 272.4, 5.4], [-376.5, 277.6, 4.5], [-368.0, 282.2, 3.16]]},
-      {"nome": "spiaggia di Santa Caterina", "largo": 3.6, "senza": -1, "punti": [[-197.5, 458.0, 4.4], [-194.3, 451.5, 3.3], [-192.4, 440.0, 1.6], [-191.4, 430.0, 0.59]]},
+      {"nome": "spiaggia di Santa Caterina", "largo": 3.6, "senza": -1, "punti": [[-197.5, 458.0, 4.69], [-194.3, 451.5, 3.45], [-192.4, 440.0, 1.6], [-191.4, 430.0, 0.59]]},
       {"nome": "molo e spiaggia di Santa Maria", "largo": 5.0, "punti": [[437.3, -626.0, 3.87], [436.7, -620.5, 3.1], [439.6, -614.6, 2.3], [446.0, -612.0, 1.75]]}
     ]
   }

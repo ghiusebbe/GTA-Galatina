@@ -47,7 +47,49 @@ def sorgenti():
     for s in d.values():
         if "assi" in s:
             in_metri(s)
+        if "stratiAMano" in s:                         # gli altri li riscrive lo script del modello (Leuca, la cascata)
+            s["strati"] = s["strati"] + s["stratiAMano"]
     return d
+
+
+def quote_vie(paese):
+    """Le quote di vie e case del DBT (dbt_cache/<paese>_quote.json) senza quelle sbagliate all'origine: "quoteSbagliate" = giri.
+    Dove il DBT non è stato letto, i piedi delle case della Carta Tecnica."""
+    f = os.path.join(QUI, "dbt_cache", paese + "_quote.json")
+    if os.path.exists(f):
+        m = np.array(json.load(open(f, encoding="utf-8")), float)
+    else:
+        m = np.array(json.load(open(os.path.join(QUI, "ctr_cache", paese + ".json"), encoding="utf-8"))["piedi"], float)
+    for g in sorgenti().get(paese, {}).get("quoteSbagliate", []):
+        m = m[~dentro(g, m[:, 0], m[:, 1])]
+    return m
+
+
+def lungo_vie(paese, x, y, oltre=2.5):
+    """Quali punti (metri dal centro del paese) stanno su una via o al massimo a `oltre` metri dal suo bordo."""
+    vicino = np.zeros(len(x), bool)
+    for w in json.load(open(os.path.join(RES, "towns", paese + ".json"), encoding="utf-8-sig"))["ways"]:
+        v = np.array(w["points"], np.float64).reshape(-1, 2)
+        for (ax, ay), (bx, by) in zip(v[:-1], v[1:]):
+            lungo = max((bx - ax) ** 2 + (by - ay) ** 2, 1e-6)
+            u = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / lungo, 0.0, 1.0)
+            vicino |= np.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay)) < w["width"] / 2 + oltre
+    return vicino
+
+
+def quote_curve(paese):
+    """Le curve di livello della Carta Tecnica (ctr_cache/<paese>_curve.json, da altezze_ctr.py --curve), dove il paese ha "curve": true,
+    più i punti messi a mano ("quotePiu": [x, y, quota], per una via senza misure). Vicino a una via misurata comanda la via: la griglia è
+    di 25 metri, e una curva in fondo a un canalone la tirerebbe giù ("curveDalleVie" = da quanti metri in là valgono, 22 se manca)."""
+    s = sorgenti().get(paese, {})
+    if not s.get("curve"):
+        return np.zeros((0, 3))
+    m = np.array(json.load(open(os.path.join(QUI, "ctr_cache", paese + "_curve.json"), encoding="utf-8")), float)
+    vie = quote_vie(paese)
+    a_mano = np.array(s.get("quotePiu", []), float).reshape(-1, 3)
+    vie = np.concatenate([vie[lungo_vie(paese, vie[:, 0], vie[:, 1])], a_mano])
+    lontano = np.array([np.hypot(vie[:, 0] - x, vie[:, 1] - y).min() > s.get("curveDalleVie", 22) for x, y, _ in m])
+    return np.concatenate([m[lontano], a_mano])
 
 
 def in_metri(s):
@@ -702,7 +744,7 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
     vincoli = []                                       # (livello, x, y, quota, peso)
     cartella = os.path.join(QUI, "dbt_cache", paese["id"])
     for nome in ("_quote.json", "_riva.json"):
-        m = np.array(json.load(open(cartella + nome, encoding="utf-8")), float)
+        m = quote_vie(paese["id"]) if nome == "_quote.json" else np.array(json.load(open(cartella + nome, encoding="utf-8")), float)
         usate = accanto(m[:, 0], m[:, 1], ATTORNO)
         if alle_mura and "attorno" in s:               # misure prese anche più in là: senza, i nodi in fondo ai pendii ripidi andavano a caso
             usate = usate | (distanza(alle_mura, m[:, 0], m[:, 1]) < s["attorno"])
@@ -718,6 +760,11 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
                 continue
             if not sulla_rampa(x, y, q) and ai_piedi(k, x, y, q) and (nome == "_quote.json" or k == fondo):
                 vincoli.append((k, x, y, max(q, 0.0), 1.0))
+    m = quote_curve(paese["id"])                       # le curve di livello solo sul terreno normale e non addosso ai muri, dove passano sopra o sotto a caso
+    if len(m):
+        m = m[accanto(m[:, 0], m[:, 1], ATTORNO) & (zona.fuori(paese, m[:, 0], m[:, 1]) < -5) & (livello(m[:, 0], m[:, 1]) == fondo)
+              & (distanza(muri, m[:, 0], m[:, 1]) > 4)]
+        vincoli += [(fondo, *p, 0.7) for p in m if not nel_monumento(*p[:2])]
     misurate = len(vincoli)
     vincoli += [(livello(p[0], p[1]), *p[:3], (p + [1.0])[3]) for p in s.get("quote", [])]      # a mano, dove non ce n'è di misurate (il quarto numero è quanto conta)
     if mura:                                           # città murata: le quote a mano fuori dalle mura valgono solo dove non ce n'è di misurate lì vicino
@@ -973,7 +1020,7 @@ def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
     costa scendesse a zero (per i lungomare)."""
     pezzi = []
     for k, s in sorgenti().items():
-        if k not in per_id:
+        if k not in per_id or not {"giro", "strati", "lungomare"} & set(s):      # Melpignano e Lecce: solo le curve di livello
             continue
         if "strati" in s and s.get("misurato") and "nodi" not in s:      # Otranto: la città murata e, più in là, i muri del porto e della riviera
             quote, ss = livelli(s, h, alto, X, Z, per_id[k], terra, (), prepara(s)[0])
@@ -1623,7 +1670,7 @@ def sistema_lungomare(nome, s):
 
 if __name__ == "__main__":
     for nome, s in sorgenti().items():
-        if len(sys.argv) < 2 or nome in sys.argv[1:]:
+        if (len(sys.argv) < 2 or nome in sys.argv[1:]) and {"giro", "strati", "lungomare"} & set(s):
             if "strati" in s and "lungomare" in s:     # Leuca: la cascata e, attorno, lungomare e porto. Otranto: la città murata, porto e riviera
                 (sistema_gradoni if "nodi" in s else sistema_strati)(nome, s)
             (sistema_lungomare if "lungomare" in s else sistema_gradoni if "nodi" in s else sistema_strati if "strati" in s else sistema)(nome, s)
