@@ -21,11 +21,9 @@ from contextlib import contextmanager
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import casarano_annunziata as caa  # noqa: E402
 import kit  # noqa: E402
 import melpignano_palazzo_marchesale as mpm  # noqa: E402
 import scultura  # noqa: E402
-from casarano_annunziata import tra, tutto_sesto  # noqa: E402
 from corigliano_torre_orologio import LAT, nebbia  # noqa: E402
 from corsano_immacolata import solo_urto  # noqa: E402
 from kit import box, disc, lathe, prism, tube, wedge  # noqa: E402
@@ -55,6 +53,25 @@ PIL = ((1.42, 2.22), (3.60, 4.45))                         # i due pilastri per 
 CA, WA, ZI = 5.62, 0.90, 3.18                              # porte ad arco: asse, mezza luce, imposta
 RA, ZC = 1.41, 4.98                                        # arcone: raggio della lunetta e quota del centro
 base = lambda x: PEND * max(0.0, abs(x) - X0)
+
+
+def tra(s, a, b):
+    return sorted((s * a, s * b))
+
+
+def tutto_sesto(c, w, z0, zi, n=16):
+    return [(c - w, z0), (c + w, z0)] + [(c + w * math.cos(math.pi * k / n), zi + w * math.sin(math.pi * k / n)) for k in range(n + 1)]
+
+
+def intonaco(nome, seme, n=256):
+    """intonaco dato a mano: macchie larghe, ritocchi più chiari, qualche colatura leggera."""
+    from casarano_casaranello import salva
+    rng = np.random.default_rng(seme)
+    a, b, c = nebbia(rng, n, 1.8), nebbia(rng, n, 1.2), np.repeat(nebbia(rng, n, 1.0)[:1], n, 0)
+    t = 0.955 + 0.075 * a + 0.035 * b
+    t = t * (1 - 0.05 * np.clip((c * 0.6 + a * 0.4 - 0.58) * 4, 0, 1))
+    k = np.stack((t ** 0.75, t, t ** 1.45), -1) * (1 + rng.uniform(-0.018, 0.018, (n, n)))[..., None]
+    return salva(nome, np.clip(np.array(kit.COLORS[nome]) * k, 0, 1), FILE)
 
 
 @contextmanager
@@ -879,10 +896,10 @@ def main():
     img = scultura.pietre_texture(FILE, 1884, {
         CO: r(0.07, 0.0), VE: r(0.10, 0.0), VC: r(0.08, 0.0), BV: r(0.20, 0.01), FV: r(0.14, 0.004), FE: r(0.08, 0.0), VL: r(0.05, 0.0), BU: r(0.05, 0.0), GR: r(0.09, 0.004), OC: r(0.14, 0.004), OB: r(0.12, 0.0), OA: r(0.14, 0.0),
         MS: r(0.12, 0.0), CT: r(0.14, 0.02), FO: r(0.30, 0.02), FG: r(0.26, 0.01), M1: r(0.04, 0.0), M2: r(0.04, 0.0), M3: r(0.04, 0.0), M4: r(0.04, 0.0), GS: r(0.18, 0.02), CR: r(0.08, 0.002)})
-    mpm.FILE = caa.FILE = FILE                             # le funzioni prese dagli altri modelli scrivono col prefisso di questo
-    img[IN] = caa.intonaco(IN, 21)
-    img[IG] = caa.intonaco(IG, 8)
-    img[IR] = caa.intonaco(IR, 35)
+    mpm.FILE = FILE                             # le funzioni prese dagli altri modelli scrivono col prefisso di questo
+    img[IN] = intonaco(IN, 21)
+    img[IG] = intonaco(IG, 8)
+    img[IR] = intonaco(IR, 35)
     img[TE] = mpm.conci(TE, 9, ((1.0, 1.0, 1.0), (0.94, 0.94, 0.94), (1.05, 1.04, 1.02)), 4, giunto=0.4, malta=0.80, largo=(30, 46), sporco=0.30)
     img[BR] = scaglie(BR, 17)
     img[LS] = mpm.conci(LS, 4, ((1.0, 1.0, 1.0), (0.97, 0.97, 0.97), (1.02, 1.02, 1.01)), 6, giunto=0.5, malta=0.80, largo=(60, 110), macchie=0.10)

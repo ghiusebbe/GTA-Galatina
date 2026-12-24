@@ -1,34 +1,35 @@
-# Chiesa Madre Maria Santissima Annunziata (Casarano): fonti
+# Chiesa di Maria Santissima Annunziata, Casarano: fonti
 
-La chiesa più grande di Casarano, in piazza San Giovanni Elemosiniere: facciata di intonaco color arancio a due ordini con le cornici di pietra, due semicolonne corinzie, portale coi candelabri scolpiti, tre nicchie coi santi, finestrone con la grata di pietra, balaustra coi vasi e croce di ferro. Dietro navata, transetto e campanile a vela. Ricetta: `Modelli/casarano_annunziata.py`.
+La chiesa madre, in piazza San Giovanni Elemosiniere. Ricetta: `Modelli/casarano_annunziata.py`.
 
-## Storia
-- Costruita fra il 1699 e il 1712 al posto di una chiesa più piccola. Sul coronamento, a sinistra, è scritto l'anno («A D M 1712»), a destra la firma del capomastro («M. ANG° DE GIOV° F.», cioè Mastro Angelo De Giovanni fece): la sua famiglia di costruttori era di Galatina. Al centro una lapide ricorda che la chiesa la pagarono i cittadini tassandosi.
-- Pagine lette: https://www.fondazioneterradotranto.it/2012/11/23/annotazione-sulla-chiesa-madre-di-casarano/ , https://www.fondazioneterradotranto.it/2013/11/03/la-chiesa-madre-di-casarano-nuove-ipotesi-e-brevi-annotazioni/ (Maura Lucia Sorrone), https://it.wikipedia.org/wiki/Chiesa_di_Maria_Santissima_Annunziata_(Casarano) , https://www.nelsalento.com/guide/casarano.html , https://www.hdsalento.com/en/casarano/
+Costruita dal 1699 al 1712, per volere del vescovo Orazio Fortunato, dove c'era una chiesa del Cinquecento e prima ancora quella di San Giovanni Elemosiniere. Croce latina a una navata, facciata a ponente in due ordini. Nelle nicchie San Giovanni Elemosiniere fra Pietro e Paolo. Consolidata fra il 2000 e il 2013. Sul pilastrino destro della balaustra c'è la firma di Michelangelo De Giovanni. Notizie da [Wikipedia](https://it.wikipedia.org/wiki/Chiesa_di_Maria_Santissima_Annunziata_(Casarano)) e dalla [Fondazione Terra d'Otranto](https://www.fondazioneterradotranto.it/2013/11/03/la-chiesa-madre-di-casarano-nuove-ipotesi-e-brevi-annotazioni/).
 
 ## Posizione
-- Il punto del luogo sta 3 m dietro la facciata, sull'asse del portone. `heading` 88,5: la facciata guarda a ovest.
-- Pianta da OpenStreetMap, controllata sulle ortofoto dal 2006 al 2023 e sulla Carta Tecnica.
-- Il centro di Via Bonifacio IX (senso unico) passa a 2 m dallo spigolo destro della scalinata. A sinistra Vico Chiesa è pedonale.
+- Il punto del luogo sta dentro la chiesa, 2,5 m dietro il filo della facciata; `heading` 88.5: la facciata guarda a ponente, sulla piazza.
+- Sulla foto aerea il contorno del modello cade sul tetto vero.
+- Via Bonifacio IX passava sugli ultimi gradini: due punti spostati di circa tre metri (`Tools/sorgenti/vie.json`), in mezzo fra la scalinata e la casa di fronte.
 
 ## Foto (solo riferimento: nessuna è nel progetto o sul modello)
-
-| Nome in `misure.json` | Che cosa | Da dove |
+| Che cosa | Da dove | Licenza |
 |---|---|---|
-| t1, t2 | facciata intera e parte alta | Fondazione Terra d'Otranto, articolo del 2012 |
-| h2 | facciata, il fianco del transetto e i gradini, a colori | hdsalento.com |
-| n1 | facciata da più lontano | nelsalento.com |
-
-Servite per i dettagli, senza misure: le due foto dei dadi con la data e la firma (Rocco De Micheli, nello stesso articolo del 2012). Licenze non dichiarate: guardate e basta, da non ripubblicare. Ortofoto e Carta Tecnica: Regione Puglia - SIT Puglia.
+| facciata di fronte | [Diocesi di Nardò-Gallipoli](https://diocesinardogallipoli.it/chiesa/parrocchia-maria-ss-annunziata-2/) | tutti i diritti riservati, solo guardata |
+| facciata dal basso, balaustra, nicchia | [diffusione.net](https://www.diffusione.net/2021/11/04/chiesa-madre-barocco-salentino/) | tutti i diritti riservati, solo guardate |
+| portale da vicino | [milanofotografo.it](https://www.milanofotografo.it/Foto/Decorazioni%20portone%20chiesa%20madre%20Casarano.jpg) | tutti i diritti riservati, solo guardata |
+| facciata | [nelsalento.com](https://www.nelsalento.com/guide/casarano.html) | solo guardata |
+| pianta e altezze dei tetti | DBT, Carta Tecnica 1:5.000 e ortofoto, Regione Puglia - SIT Puglia | dati pubblici |
 
 ## Misurato
-- Tutta la facciata sulle quattro foto risolte insieme (scarto da 1 a 3,5 pixel): larga 15,6 m, cornicione a 22 m, punta della croce a 27,5 m. L'altezza dell'occhio di chi fotografa è fissata dalle righe orizzontali del palazzo accanto: senza, le quote venivano 70 cm più basse.
-- Gradini: nove, il portone sta a 1,60 m dalla piazza.
-- Muro del transetto a destra: altezza (19,9 m), finestra con la grata e finestrella cieca, dalla foto h2. La Carta Tecnica dà la gronda a circa 18 m, OpenStreetMap 18,7.
+- Facciata: scalinata, colonne, cornici, portale, nicchie, finestra, balaustra e croce, da due foto risolte insieme sulla larghezza vera della facciata (15,6 m). In `misure.json` ci sono le posizioni di ripresa e i punti. Alta 25,8 m, 27,7 con la croce.
+- Pianta di navata, transetto, coro e corpi bassi: DBT e foto aeree.
+- Altezze dietro: navata e transetto 19 m, coro 16-17, corpi bassi circa 10.
+- Campanile a vela: posto, larghezza e numero di archi e campane dalle foto aeree e dalle fonti.
 
 ## Stimato, da correggere se arrivano foto
-- **Fianchi della navata**: tre finestre per lato uguali a quella del transetto. Nessuna foto.
-- **Corpi bassi dietro** (presbiterio, sacrestie, corpo a sud): pianta giusta, altezze a occhio dalle ombre (16,6, 13,6, 12,2 e 7,4 m) e finestre inventate.
-- **Campanile a vela**: posto e grandezza dalle ombre delle ortofoto. Wikipedia parla di due aperture e tre campane: qui ci sono una vela grande con due campane e una piccola accanto con la terza.
-- **Lapide in cima**: solo i segni delle righe, senza parole; lo stesso per le due lapidi accanto al portone.
-- **Quanto sporgono cornici e lesene**: da mezzo palmo a un metro, dalle ombre e dagli spigoli.
+- **Fianco nord e retro**: nessuna foto da terra. Finestre del fianco nord uguali a quelle di mezzogiorno, retro liscio.
+- **Finestre e porta dei corpi bassi** a mezzogiorno, e le finestre delle testate: viste solo di sbieco nelle foto aeree.
+- **Cornici del campanile a vela** e quanto sporge il primo gradino (le due foto danno valori diversi: messo a 2,9 m).
+
+## Semplificato
+- Statue, angeli e rilievi del portale hanno posa e attributi di quelli veri, non ogni piega.
+- Le lapidi hanno righe al posto del testo, che nelle foto non si legge; sul fastigio si legge solo "D.O.M.". Sul pilastrino sinistro della balaustra non c'è scritta: nelle foto non si legge.
+- La porta è chiusa: l'interno non c'è.
