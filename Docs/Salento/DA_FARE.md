@@ -158,13 +158,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da Giampaolo (via Podgora), Familia (accanto a viale Aldo Moro) e Dolci e Paraggi (in fondo a via Pitagora) prima mancavano: il posto vero è 30-60 m oltre il bordo del paese, dove non ci sono case. Stanno sulla facciata libera più vicina, a 55-81 m. Da guardare: vetrina intera sul muro e niente auto addosso.
 - [ ] **Insegne nuove negli altri paesi**: 34 locali (12 a Lecce, 8 a Gallipoli, 5 a Otranto, 5 a Maglie, 4 a Nardò), scelti fra quelli vicini ai punti delle missioni
   - Messe il 24/12/2026 in una sessione cloud al posto del pannello composto dal gioco, **non provate in gioco**. Vale quello che c'è da guardare a Galatina.
-  - Tre sono a bandiera, vicino a vicoli stretti: Al Lumicino (Gallipoli), La Duchessa (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.
+  - Tre sono a bandiera, vicino a vicoli stretti: La Lampara (Gallipoli), La Duchessa (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.
   - Stesso giorno, secondo giro: 54 insegne nei 23 paesi che non ne avevano (almeno due ciascuno) e 25 copie per i negozi delle catene. Anche queste **non provate in gioco**.
   - Il 24/12/2026 rifatte 80 di queste 88 per avere più varietà: oggetti, scene, neon, mosaico, lettere sole. **Non provate in gioco.** Da guardare:
-    - quelle alte fino a 1,5 m invece di 1 (Dieci Agosto, Sogni d'Ottone, Est Cafè 3, Maniero, Pagliarunga, Scarpe Diem, Palmieli...): che non finiscano sotto un balcone o contro la tenda;
-    - le lettere sole sul muro (Coriandolo, Vossignoria, Petalo, Saromi, Molo63, Magrio): che si leggano sul colore di quella casa;
-    - quattro nuove che sporgono dal muro: L'Accendino (Corigliano), Il Barbarossa (Soleto), Capostazione (Salice), Leone e Figlio (Melpignano).
-  - Lo stesso giorno 33 nomi cambiati, perché erano parole con una lettera sbagliata (La Penisora → La Penisola che non c'è). Regola: si storpiano cognomi e marche, non le parole.
+    - quelle alte fino a 1,5 m invece di 1 (San Lorenzo, Sogni d'Ottone, Est Cafè 3, Maniero, Pagliarunga, Nirs, Palmieli...): che non finiscano sotto un balcone o contro la tenda;
+    - le lettere sole sul muro (Kòriandolo, Vossignoria, Petalo, Saromi, Molo63, Magrio): che si leggano sul colore di quella casa;
+    - quattro nuove che sporgono dal muro: L'Accendino (Corigliano), Il Barbarossa (Soleto), Capostazione (Salice), Leonaldo e Figlio (Melpignano).
+  - Lo stesso giorno 20 nomi corretti, perché erano parole con una lettera sbagliata (La Penisora → La Penisola). Regola: si storpiano cognomi e marche, non le parole. Restano da rileggere gli altri nomi automatici, sui cartelli semplici.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.

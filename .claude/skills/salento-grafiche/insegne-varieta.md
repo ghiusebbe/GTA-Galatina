@@ -4,26 +4,21 @@ Nato quando l'utente, davanti a 54 insegne pulite e leggibili, ha detto due volt
 disegno: rettangolo con cornice, figura a sinistra, nome a destra, motto sotto. Cambiare colori, legno e caratteri **non conta**: da lontano si
 vede la sagoma. La varietà si decide prima di disegnare, scegliendo **che cosa è** l'insegna.
 
-## 0. Prima il nome: deve voler dire qualcosa
+## 0. Prima il nome: semplice, e deve voler dire qualcosa
 
-Regola dell'utente: **un cognome o un nome di marca si può storpiare** (Moscara → Moscarda, Martinucci → Mardinucci, Conad → Conat), **una parola no**.
-«La Penisora», «Il Gerato», «Pordico» non fanno ridere, sembrano errori. Una parola diventa un'**altra parola vera**, meglio se è una battuta sul mestiere:
+Regole dell'utente, dalle sue correzioni:
 
-| Attività vera | Sbagliato (lettera scambiata) | Giusto |
-|---|---|---|
-| La Penisola | La Penisora | La Penisola che non c'è |
-| Pescheria Maggio | Maggiu | Pescheria Aprile (è un pesce) |
-| Pesce Fresco da Amleto | Pesce Flesco | Pesce o non Pesce, da Amleto |
-| La Tipografia | La Tipoglafia | Il Refuso |
-| Bar della Stazione | Della Sdazione | Bar del Treno Perso |
-| Caffè della Libertà | Della Libeltà | Caffè della Libera Uscita |
-| Take Off (vestiti) | Taka Off | Decolleté |
+- **Cognomi, nomi di persona e marche si storpiano** di una lettera: Moscara → Moscarda, Nils → Nirs, Leonardo → Leonaldo.
+- **Il dialetto va bene**: Maggio → Maggiu, Salento → Salentu, da Mimmo → da Mimmu.
+- **Le parole comuni si scrivono giuste**: «La Penisora», «Il Gerato», «Della Sdazione» sembrano errori. Se il nome ce l'hanno in tanti si tiene com'è (Bar della Stazione, La Lampara,
+  Caffè della Libertà). Se invece è particolare, e quindi riconoscibile, si cambia una parola con un'altra vera e vicina: La Tipografia → La Stamperia, Fontana Greca → Pozzo Greco, Take Off → Decollo.
+- **Niente battute al posto del nome.** Provate (Pescheria Aprile, Scarpe Diem, Bar del Treno Perso, Gozzoviglia) e bocciate. La fantasia va nel disegno, non nel nome.
+- Una parola rara ma vera non è un errore: «porticciuolo» esiste. Nel dubbio si cerca sul vocabolario prima di cambiarla.
 
-- I nomi con `ispirato_a` ma **senza** `"fonte": "overture"` in `Tools/negozi_<paese>.json` li ha fatti un programma (`negozi_auto.py`) e sono spesso così: vanno riletti
-  prima di disegnare. Quelli di Overture sono scritti a mano e vanno bene.
-- Il nome nuovo non deve essere quello vero né di un'altra attività vera (cercalo fra gli `ispirato_a`).
+- I nomi con `ispirato_a` ma **senza** `"fonte": "overture"` in `Tools/negozi_<paese>.json` li ha fatti un programma (`negozi_auto.py`) e vanno riletti prima di disegnare.
 - Si cambia in due file: `titolo`, `nome`, `motto` in `Tools/negozi_<paese>.json` e `name`, `signNome`, `signTitolo`, `signMotto` in `Resources/Salento/negozi.json`.
   **L'`id` non si tocca**: è il nome del file dell'insegna, e nessuno lo legge.
+- Tanti nomi da cambiare insieme: prima se ne mostrano all'utente cinque o sei, poi si fa il resto.
 
 ## 1. Scegliere l'idea: una riga per negozio, prima di scrivere codice
 
@@ -36,8 +31,8 @@ Scrivi l'elenco dei negozi del giro e accanto a ognuno una riga: «che oggetto �
 
 Da dove viene l'idea, in quest'ordine:
 
-1. **Il nome preso alla lettera.** Lungimirante è un cannocchiale, Panni Stesi il bucato sul filo, Dafni senza Cloe due cornici di cui una vuota, Vigilia le palle di Natale.
-   Se il nome ha una battuta, la battuta è il disegno (Pesce o non Pesce: è rimasta la lisca, con la corona).
+1. **Il nome preso alla lettera.** Lungimirante è un cannocchiale, Positano il bucato sul filo, Dafni senza Cloe due cornici di cui una vuota, Natare le palle di Natale.
+   Se il nome ha una battuta, la battuta è il disegno (Pesce Fresco da Amletu: è rimasta la lisca, con la corona).
 2. **L'attrezzo del mestiere**, enorme: mannaia, pala del forno, gruccia, padella, brugola.
 3. **Quello che vende**: pasticciotto, cono, sigaro, scarpa, pinsa.
 4. **Un posto**: castello, tempio, portico, bocca del forno, dune.
@@ -45,11 +40,11 @@ Da dove viene l'idea, in quest'ordine:
 
 | Famiglia | Già fatte (non rifarle uguali) |
 |---|---|
-| L'insegna è l'oggetto | pesce spada, pesce d'aprile, lisca, gozzo, filone, pinsa, pasticciotto, ghiacciolo, cono, formaggio-casa, occhiali, cannocchiale, bottiglia col messaggio, botte, mannaia, padella, pala del forno, calderone, sigaro, scarpa, gruccia, testiera del letto, sottomarino, musicassetta, tavola da surf, smeraldo, cappello, fioriera |
+| L'insegna è l'oggetto | pesce spada, sgombro, lisca, gozzo, filone, pinsa, pasticciotto, ghiacciolo, cono, formaggio-casa, occhiali, cannocchiale, bottiglia col messaggio, botte, mannaia, padella, pala del forno, calderone, sigaro, scarpa, gruccia, testiera del letto, sottomarino, musicassetta, tavola da surf, smeraldo, cappello, fioriera |
 | Una scena | treno e vagone, cammello sulle dune, onde di legno, sole a raggiera, vite con le radici, rete da pesca, bandiera al vento, vela sul pennone |
 | Un edificio | castello, tempio, portico, bocca del forno, casette giocattolo |
 | Una lettera per oggetto | dadi esagonali, piatti di ceramica, panni stesi, palle di Natale, ciondoli, casette, blocchetti da stampa, cocci di vaso |
-| Lettere sole sul muro | Coriandolo, Vossignoria, Petalo (la O è il fiore), Saromi (la O è un occhio), Molo63 (le O sono salvagenti), Palmieli, Magrio col metro da sarta |
+| Lettere sole sul muro | Kòriandolo, Vossignoria, Petalo (la O è il fiore), Saromi (la O è un occhio), Molo63 (le O sono salvagenti), Palmieli, Magrio col metro da sarta |
 | Una tecnica | luminarie, neon tagliato attorno al nome, mosaico, led a punti, palette delle partenze, lavagna, etichetta di stoffa, giornale, carta nautica, manifesto scrostato, lamiera traforata, freccia con le lampadine, stuoia di canne |
 | A bandiera (sporge dal muro) | barba, accendino, paletta del capostazione, scudo coi leoni, lampara, stemma, padella |
 

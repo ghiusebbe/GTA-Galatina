@@ -46,8 +46,8 @@ i locali in vista (110-150 KB l'uno, i negozi sono 2.700). Le catene (`CATENE` i
   `Tools/sorgenti/stemmi/` o `Tools/sorgenti/insegne/`, o fatta di pezzi come la spiga di Pegiò. Un animale disegnato a punti a mano viene sempre male.
 - **Un materiale per ogni negozio**, come dice il prompt: se tutte hanno la stessa cornice il corso sembra una fiera. Supporti pronti:
   `cassonetto`, `fascia` (lamiera o intonaco), `tavola` (assi, anche col bordo irregolare), `pietra`, `lastra` (marmo), `maiolica`; oppure lettere sole sul muro (Madò).
-- **Il nome sono parole vere**: si storpiano solo cognomi e marche (Moscara → Moscarda), mai le parole («La Penisora» no). Prima di disegnare si rilegge, e se è una lettera
-  scambiata a caso si cambia: come, in `insegne-varieta.md`.
+- **Nomi semplici**: si storpiano solo cognomi e marche (Moscara → Moscarda), il dialetto va bene (Maggiu), le parole comuni si scrivono giuste (La Penisola, non «La Penisora») e
+  niente battute al posto del nome. Si rileggono prima di disegnare: regole in `insegne-varieta.md`.
 - **Varietà: prima si decide che cosa è l'insegna, poi si disegna.** Un pesce, una bottiglia, un filo di panni, un mosaico: non un altro rettangolo con la figura
   a sinistra e il nome a destra (l'utente l'ha chiesto due volte). Targhe al massimo una su tre. Come trovare l'idea, quali sono già usate, attrezzi, misure ed errori
   tipici: **`insegne-varieta.md`** in questa cartella, da leggere prima di ogni giro di insegne.
