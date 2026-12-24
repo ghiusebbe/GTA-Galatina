@@ -120,6 +120,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
+  stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_blender.py    insegne dei negozi in rilievo: legno, marmo, neon, cassonetto (Blender; le scritte da lettere.py)
   posa_stemmi.py        misura dove attaccare gli stemmi su ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco

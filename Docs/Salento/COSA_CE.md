@@ -256,7 +256,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Fuori dalla rete ci pensano i Carabinieri.
 - Sui piazzali ci sono quattordici jet da addestramento Maccarruni M-33 da rubare: si decolla, si fanno virate, giri della morte e tonneau, si atterra dove c'è spazio; se va male ti lanci col seggiolino e scendi col paracadute.
 - Sotto le ali hanno due cannoni: i colpi scoppiano dove arrivano (persone, auto, altri jet, la sbarra dei cancelli), il mirino segna il punto esatto e si aggancia da solo a militari e pattuglie vicini alla linea di tiro, mai ai passanti; sparare sulla base fa scattare le quattro stelle anche da lassù.
-- Lo stormo ("Scuola di volo «Le Cuccuasce»") è inventato.
+- È la base del 69° Stormo, scuola di volo inventata: nello stemma c'è un dodo, l'uccello che non vola. Sta sulla torre di controllo, sul monumento, all'uscita del portale, sugli hangar e sulla coda dei jet col numero 69.
 
 ### Attività
 

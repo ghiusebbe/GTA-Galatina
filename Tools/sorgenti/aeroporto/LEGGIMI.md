@@ -17,7 +17,9 @@ Stimati o inventati:
 - **Alzati** di hangar, torre di controllo, caserme e portale: forme tipiche, non rilevate da foto da terra.
 - **Altane, torri faro, posti di guardia, radar, serbatoio a scacchi, cartelli, camion, jersey, monumento, jet sui piazzali**:
   messi da noi, in punti credibili.
-- **Reparto e mezzi**: la "Scuola di volo «Le Cuccuasce»", il suo stemma con la civetta e il jet "Maccarruni M-33" sono inventati.
+- **Reparto e mezzi**: il 69° Stormo (scuola di volo), il suo stemma col dodo e il jet "Maccarruni M-33" sono inventati.
+  Un 69° Stormo vero non risulta (cercato a dicembre 2026). Lo stemma lo fa `Tools/stemma_stormo.py`: `stemma_69.png` con la
+  scritta, `stemma_69_piccolo.png` senza, per la coda dei jet e i cartelli.
   Niente nomi, stemmi o insegne di reparti veri.
 
 La mimetica degli avieri è ridipinta da noi (`Tools/avieri_divisa.py`) sulla divisa dei carabinieri del gioco, che nasce dai

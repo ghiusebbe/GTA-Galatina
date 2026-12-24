@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pianta della base aerea di Galatina (nel gioco: Scuola di volo «Le Cuccuasce»), a grandezza vera, per World/Aeroporto.cs.
+Pianta della base aerea di Galatina (nel gioco: 69° Stormo, scuola di volo), a grandezza vera, per World/Aeroporto.cs.
 
   Tools/sorgenti/aeroporto/pianta.json              estratto dei dati veri: recinto, pista, raccordi, piazzali, strade,
                                                     edifici con altezza, alberi (metri veri da LAT, LON: x est, y nord)

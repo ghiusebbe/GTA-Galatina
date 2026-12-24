@@ -8,7 +8,8 @@ Modelli della base aerea di Galatina, senza Blender (numpy e pillow):
   Props/aer_hangar_1..5, aer_hangar_lungo     cavi, con le porte scorrevoli aperte: ci si entra a piedi, in auto e col jet
   Props/aer_ricovero, aer_torre, aer_altana, aer_portale, aer_corpo_guardia, aer_sbarra, aer_sbarra_braccio, aer_faro,
         aer_radar, aer_serbatoio, aer_manica, aer_camion, aer_cartello, aer_jersey, aer_monumento
-  Textures/props/aer_*.png                    foglio dei colori, livrea del jet, lamiera, portoni, caserme, cemento, pista, cartelli
+  Textures/props/aer_*.png                    foglio dei colori, livrea del jet, lamiera, portoni, caserme, cemento, pista, cartelli,
+                                              stemma del 69° Stormo (disegnato da Tools/stemma_stormo.py)
 
 Le scatole ("box") degli edifici dicono ai soldati dove non si passa (NavMesh); quelle del jet sono le sue collisioni.
 
@@ -31,6 +32,7 @@ from binario import Pezzo  # noqa: E402
 
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Salento", "Resources", "Salento")
 TEX = os.path.join(RES, "Textures", "props")
+STEMMI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sorgenti", "aeroporto")
 LATO, N = 32, 8                                      # foglio dei colori: 8 x 8 caselle da 32 pixel
 CASELLE = {
     "bianco": (230, 230, 224), "grigio": (168, 172, 172), "grigio_scuro": (98, 102, 104), "nero": (34, 35, 37), "gomma": (42, 42, 44),
@@ -210,22 +212,24 @@ def pista():
     salva(a, "aer_pista")
 
 
-CARTELLI = {"nome": (0, 0, 256, 56), "zona": (0, 56, 128, 136), "armata": (128, 56, 256, 136), "stop": (0, 136, 64, 200), "gufo": (64, 136, 128, 200),
+CARTELLI = {"nome": (0, 0, 256, 56), "zona": (0, 56, 128, 136), "armata": (128, 56, 256, 136), "stop": (0, 136, 64, 200),
             **{str(i): (128 + (i - 1) * 25, 136, 128 + i * 25, 176) for i in range(1, 6)}, "scuola": (0, 200, 256, 256)}
 
 
-def gufo(d, x0, y0, L, sfondo=(38, 66, 118)):
-    """Lo stemma inventato della scuola di volo: una cuccuascia (la civetta) dentro un tondo."""
-    e = lambda cx, cy, rx, ry, c: d.ellipse((x0 + (cx - rx) * L, y0 + (cy - ry) * L, x0 + (cx + rx) * L, y0 + (cy + ry) * L), fill=c)
-    e(.5, .5, .5, .5, (226, 180, 44)); e(.5, .5, .44, .44, sfondo)
-    d.polygon([(x0 + u * L, y0 + v * L) for u, v in ((.04, .46), (.3, .4), (.3, .66), (.14, .62))], fill=(226, 180, 44))      # ali
-    d.polygon([(x0 + u * L, y0 + v * L) for u, v in ((.96, .46), (.7, .4), (.7, .66), (.86, .62))], fill=(226, 180, 44))
-    e(.5, .56, .22, .28, (120, 84, 52))
-    d.polygon([(x0 + u * L, y0 + v * L) for u, v in ((.28, .22), (.4, .32), (.28, .46))], fill=(120, 84, 52))
-    d.polygon([(x0 + u * L, y0 + v * L) for u, v in ((.72, .22), (.6, .32), (.72, .46))], fill=(120, 84, 52))
-    for q in (.40, .60):
-        e(q, .44, .105, .105, (240, 236, 220)); e(q, .44, .05, .05, (24, 24, 26))
-    d.polygon([(x0 + u * L, y0 + v * L) for u, v in ((.46, .52), (.54, .52), (.5, .62))], fill=(232, 98, 28))
+def stemma(im, x0, y0, L, specchio=False):
+    """Posa lo stemma piccolo del 69° Stormo (Tools/stemma_stormo.py): il dodo senza la scritta attorno, che guarda a sinistra."""
+    s = Image.open(os.path.join(STEMMI, "stemma_69_piccolo.png")).resize((L, L), Image.LANCZOS)
+    if specchio:
+        s = s.transpose(Image.FLIP_LEFT_RIGHT)
+    im.paste(s, (x0, y0), s)
+
+
+def stemma_grande():
+    """Lo stemma con la scritta, 256 px, per i dischi di torre e monumento; fuori dal tondo resta l'oro del bordo."""
+    s = Image.open(os.path.join(STEMMI, "stemma_69.png")).resize((256, 256), Image.LANCZOS)
+    im = Image.new("RGB", s.size, (150, 112, 58))
+    im.paste(s, (0, 0), s)
+    salva(im, "aer_stemma")
 
 
 def cartelli():
@@ -245,13 +249,12 @@ def cartelli():
     g = [(32 + 30 * math.cos(math.radians(22.5 + 45 * k)), 168 + 30 * math.sin(math.radians(22.5 + 45 * k))) for k in range(8)]
     d.polygon(g, fill=(190, 32, 30), outline=(240, 240, 236))
     scritta(d, 6, 152, 58, 184, "STOP", (244, 244, 240))
-    riquadro("gufo", (224, 204, 166))
-    gufo(d, 66, 138, 60)
     for i in range(1, 6):
         scritta(d, *riquadro(str(i), (34, 58, 104)), str(i), (240, 240, 234))
     x0, y0, x1, y1 = riquadro("scuola", (34, 58, 104))
-    gufo(d, 4, 203, 50)
-    scritta(d, x0 + 58, y0 + 4, x1 - 6, y1 - 4, "SCUOLA DI VOLO\n«LE CUCCUASCE»", (240, 240, 234))
+    stemma(im, 3, 202, 52)
+    scritta(d, x0 + 58, y0 + 3, x1 - 6, y0 + 34, "69° STORMO", (240, 196, 60))
+    scritta(d, x0 + 58, y0 + 32, x1 - 6, y1 - 4, "SCUOLA DI VOLO", (240, 240, 234))
     salva(im, "aer_cartelli")
 
 
@@ -262,6 +265,40 @@ GRIGIO, ARANCIO, CHIARO = (190, 196, 198), (236, 96, 26), (216, 220, 220)
 JCOL = {"nero": (30, 31, 33), "gomma": (40, 40, 42), "metallo": (160, 164, 166), "bianco": (232, 232, 226), "arancio": ARANCIO, "grigio": GRIGIO, "scuro": (74, 78, 82),
         "sedile": (70, 76, 56), "quadri": (44, 48, 50), "rosso": (190, 38, 32), "verde": (30, 126, 70), "scarico": (66, 60, 56), "chiaro": CHIARO, "giallo": (228, 184, 46),
         "vuoto": (14, 14, 15), "cuscino": (52, 56, 44)}
+
+
+# deriva: bordo d'attacco (z), bordo d'uscita (z) e quota, alla base e in punta
+DERIVA_BASE, DERIVA_CIMA = (-2.95, -5.0, 1.95), (-4.45, -5.42, 3.95)
+
+
+def insegne_coda(im):
+    """Stemma, numero dello stormo e sigla sulla deriva. Si disegnano dritti, in metri, e poi si portano sulla texture seguendo
+    la forma a freccia della deriva: messi direttamente sulla texture uscirebbero schiacciati e storti."""
+    K = 200                                                               # pixel per metro del disegno dritto
+    z0, z1, y0, y1 = DERIVA_CIMA[1], DERIVA_BASE[0], DERIVA_BASE[2], DERIVA_CIMA[2]
+    for zona_, sx in ((DERIVA_DX, False), (DERIVA_SX, True)):
+        W, H = round((z1 - z0) * K), round((y1 - y0) * K)
+        g = Image.new("RGBA", (W, H), (*GRIGIO, 0))
+        px = lambda z: round(((z1 - z) if sx else (z - z0)) * K)          # a sinistra il muso sta a sinistra, a destra a destra
+        py = lambda y: round((y1 - y) * K)
+        lato = round(.80 * K)
+        stemma(g, px(-4.10) - lato // 2, py(2.80) - lato // 2, lato, not sx)       # il dodo guarda sempre verso il muso
+        d = ImageDraw.Draw(g)
+        d.text((px(-4.86), py(2.72)), "69", font=carattere(round(.40 * K), True), fill=(34, 46, 78, 255), anchor="mm")
+        d.text((px(-4.86), py(2.44)), "M-33", font=carattere(round(.15 * K), True), fill=(40, 42, 44, 255), anchor="mm")
+        g = np.asarray(g).astype(float) / 255
+        x0, v0, x1, v1 = zona_
+        n = 4                                                             # quattro campioni per lato di pixel
+        u, v = np.meshgrid((np.arange((x1 - x0) * n) + .5) / n / (x1 - x0), (np.arange((v1 - v0) * n) + .5) / n / (v1 - v0))
+        c, t = (u if sx else 1 - u), 1 - v                                # c: dal bordo d'attacco a quello d'uscita; t: dalla base alla punta
+        a, b = (DERIVA_BASE[i] + (DERIVA_CIMA[i] - DERIVA_BASE[i]) * t for i in (0, 1))
+        z, y = a + (b - a) * c, y0 + (y1 - y0) * t
+        i, j = np.clip((y1 - y) * K, 0, H - 1).astype(int), np.clip(((z1 - z) if sx else (z - z0)) * K, 0, W - 1).astype(int)
+        q = g[i, j]
+        q[..., :3] *= q[..., 3:]
+        q = q.reshape(v1 - v0, n, x1 - x0, n, 4).mean((1, 3))
+        fondo = np.asarray(im.crop(zona_)).astype(float) / 255
+        im.paste(Image.fromarray(((fondo * (1 - q[..., 3:]) + q[..., :3]) * 255).round().astype(np.uint8)), (x0, v0))
 
 
 def livrea():
@@ -306,8 +343,6 @@ def livrea():
         d.rectangle((x0, y0, x1 - 1, y0 + 22), fill=ARANCIO)
         for i, c in enumerate(((28, 120, 66), (236, 236, 230), (190, 38, 32))):
             d.rectangle((x0, y0 + 26 + i * 7, x1 - 1, y0 + 32 + i * 7), fill=c)
-        gufo(d, x0 + 44, y0 + 49, 40)
-        scritta(d, x0 + 24, y0 + 88, x1 - 24, y0 + 112, "M-33", (40, 42, 44))
         q = x0 + 34 if sx else x0 + 94
         d.line((q, y0, q, y1), fill=(110, 116, 118), width=2)
     x0, y0, x1, y1 = PIANO
@@ -320,6 +355,7 @@ def livrea():
     a = np.asarray(im).astype(float)
     a *= (1 + .10 * (nuvole(JET, JET, 6, 77) - .5) + .03 * (rumore(JET, JET, 160, 3) - .5))[..., None]
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    insegne_coda(im)
     d = ImageDraw.Draw(im)
     for i, c in enumerate(JCOL.values()):
         d.rectangle((384 + i % 4 * 32, 320 + i // 4 * 32, 384 + i % 4 * 32 + 31, 320 + i // 4 * 32 + 31), fill=c)
@@ -349,7 +385,7 @@ class Modello:
         "lamiera": ("aer_lamiera", "props/aer_lamiera", 1), "tetto": ("aer_lamiera_tetto", "props/aer_lamiera", .86),
         "interno": ("aer_lamiera_interno", "props/aer_lamiera", .66), "portone": ("aer_portone", "props/aer_portone", 1),
         "caserma": ("aer_caserma", "props/aer_caserma", 1), "pavimento": ("aer_cemento", "props/aer_cemento", 1),
-        "cartelli": ("deco_aer_cartelli", "props/aer_cartelli", 1), "jet": ("deco_aer_jet", "props/aer_jet", 1),
+        "cartelli": ("deco_aer_cartelli", "props/aer_cartelli", 1), "stemma": ("deco_aer_stemma", "props/aer_stemma", 1), "jet": ("deco_aer_jet", "props/aer_jet", 1),
         "vetro": ("vetro", None, 1), "lanterna": ("deco_lanterna", None, 1),
     }
 
@@ -477,6 +513,16 @@ def cartello(m, x, y, z, n, w, h, quale):
     m["cartelli"].faccia([c - u * w / 2 - s * h / 2, c - u * w / 2 + s * h / 2, c + u * w / 2 + s * h / 2, c + u * w / 2 - s * h / 2], zona(CARTELLI[quale]), n)
 
 
+def disco(m, x, y, z, r, spesso=.06, lati=28):
+    """Lo stemma dello stormo su un disco di lamiera, rivolto verso -z."""
+    g = [(math.cos(k / lati * math.tau), math.sin(k / lati * math.tau)) for k in range(lati)]
+    m["stemma"].faccia([(x + r * a, y + r * b, z) for a, b in g], [(.5 + .496 * a, .5 + .496 * b) for a, b in g], (0, 0, -1))
+    c = casella("metallo")
+    for k in range(lati):
+        (a, b), (e, f) = g[k], g[(k + 1) % lati]
+        m["deco"].faccia([(x + r * a, y + r * b, z), (x + r * a, y + r * b, z + spesso), (x + r * e, y + r * f, z + spesso), (x + r * e, y + r * f, z)], c, (a + e, b + f, 0))
+
+
 # ------------------------------------------------------------------ il jet
 
 def jcas(n, m=6):
@@ -565,7 +611,7 @@ def jet(m=None, carrello=False):
         j.faccia([(s * .16, 1.42, -3.6), (s * .40, 1.12, -4.1), (s * .40, 1.14, -4.7), (s * .14, 1.42, -4.9)], jcas("grigio"), (s, 0, 0))
         j.faccia([(s * .155, 1.42, -3.6), (s * .395, 1.12, -4.1), (s * .395, 1.14, -4.7), (s * .135, 1.42, -4.9)], jcas("grigio"), (-s, 0, 0))
     # deriva: attacco e uscita alla base e in punta, spessa 13 cm
-    base, cima = (-2.95, -5.0, 1.95), (-4.45, -5.42, 3.95)
+    base, cima = DERIVA_BASE, DERIVA_CIMA
     prof = [(0, 0), (.12, .7), (.35, 1), (.7, .6), (1, .05)]
     for s, z_ in ((1, DERIVA_DX), (-1, DERIVA_SX)):
         (ua, va), (_, vb), (ub, _), _ = zona(z_, JET)
@@ -809,7 +855,7 @@ def torre():
         tubo(m["deco"], (x, 21.3, z), (x, y, z), .06, .02, "rosso_bianco", 5, ripeti=2)
     tubo(m["lanterna"], (0, 22.3, 0), (0, 22.75, 0), .22, .2, "faro", 8)
     m.luci += [(0, 19.6, 0), (0, 23.0, 0)]
-    cartello(m, 0, 13.4 + .3, -a - .07, (0, 0, -1), 3.4, 3.4, "gufo")
+    disco(m, 0, 13.5, -a - .10, 1.7, .12)
     cartello(m, 0, P1 + 1.25, -Z - .06, (0, 0, -1), 6.4, 1.4, "nome")
     scatola(m["deco"], -3.25, 3.25, P1 + .5, P1 + 2.0, -Z - .04, -Z + .1, "cemento")
     # porta e pensilina davanti
@@ -1041,7 +1087,7 @@ def monumento():
                 y, z = q[1] - (1.5 if sposta else 0), q[2]
                 l[i] = np.array((q[0], y * math.cos(a) + z * math.sin(a) + (5.2 if sposta else 0), -y * math.sin(a) + z * math.cos(a)))
     scatola(m["foglio"], -2.6, 2.6, 0, .5, -2.6, 2.6, "cemento"); scatola(m["foglio"], -.55, .55, .5, 4.75, -.8, .5, "panna", stringi=.12)
-    cartello(m, 0, 1.6, -.83 + .02, (0, 0, -1), .9, .9, "gufo")
+    disco(m, 0, 1.75, -.83, .42, .09)
     m.luci.append((0, 1.2, -2.2))
     return m
 
@@ -1067,7 +1113,7 @@ def paracadute():
 
 
 def main():
-    for f in (foglio, lamiera, portone, caserma, cemento, pista, cartelli, livrea):
+    for f in (foglio, lamiera, portone, caserma, cemento, pista, stemma_grande, cartelli, livrea):
         f()
     base = json.load(open(os.path.join(RES, "aeroporto.json"), encoding="utf-8"))
     for q in base["modelli"]:
