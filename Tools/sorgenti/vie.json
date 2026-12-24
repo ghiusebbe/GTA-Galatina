@@ -11,5 +11,13 @@
     {"da": [607.8, -616.0], "a": [607.2, -617.2], "perche": "Torre del Parco: il viale passa sotto due archi, la carreggiata a sud sfiorava il pilastro in mezzo"},
     {"da": [627.3, -625.1], "a": [626.8, -626.3], "perche": "come sopra, dall'altra parte della terrazza"},
     {"cartelli": [612.1, -618.0], "a": [597.3, -612.2], "perche": "le frecce per Otranto, Gallipoli, centro e ospedale stavano sotto l'arco: vanno prima"}
+  ],
+  "copertino": [
+    {"da": [-382.1, 21.1], "a": [-382.4, 23.7], "perche": "Santuario di San Giuseppe: l'incrocio con Via Iconella stava addosso alla facciata e un lampione finiva in carreggiata"},
+    {"da": [-397.3, 11.4], "a": [-398.2, 12.2], "perche": "come sopra: fra lo spigolo del santuario e la casa di fronte ci sono 4,2 metri, si passa in mezzo"},
+    {"cartelli": [-383.8, 24.9], "a": [-384.4, 27.3], "perche": "cartelli dell'incrocio spostato"},
+    {"cartelli": [-372.7, 18.1], "a": [-373.5, 19.3], "perche": "come sopra"},
+    {"cartelli": [-384.8, 19.4], "a": [-385.0, 21.8], "perche": "come sopra"},
+    {"cartelli": [-378.1, 19.8], "a": [-378.6, 21.8], "perche": "come sopra"}
   ]
 }
