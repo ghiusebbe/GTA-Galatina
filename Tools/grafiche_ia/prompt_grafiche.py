@@ -81,7 +81,7 @@ MARCHE_STRANIERE = [
 
 # scritte cromate dei modelli più comuni (peso >= 3 in veicoli.json, più le auto speciali)
 # modelli arrivati dopo: in fondo, così i codici già dati (A34, A35...) non cambiano
-ARRIVATI_DOPO = ["Seicentu", "Moltiplica", "Riu"]
+ARRIVATI_DOPO = ["Seicentu", "Moltiplica", "Riu", "Moltiplica Nova"]
 
 
 def modelli():
