@@ -18,6 +18,8 @@ namespace Salento.World
         const byte Spiazzo = 7;
         /// <summary>Molo di cemento: per il resto è paese (lampioni, niente verde), ma sopra non ci si stendono le chianche.</summary>
         const byte Molo = 8;
+        /// <summary>Fondo di una cava di pietra leccese: roccia nuda e polvere bianca (Melpignano).</summary>
+        const byte Cava = 9;
         const byte Libero = 0x80;       // quadretto con un sentiero o una scalinata: la classe resta, ma non ci cresce niente
 
         static readonly Dictionary<string, Natura> s_paesi = new Dictionary<string, Natura>();
@@ -49,7 +51,7 @@ namespace Salento.World
         }
 
         /// <summary>Classe come in <see cref="Suolo"/> (Incolto, Pineta...); 0 = paese, o fuori dalla griglia.</summary>
-        public int Classe(float x, float z) { int c = Leggi(x, z) & ~Libero; return c >= Spiazzo ? 0 : c; }
+        public int Classe(float x, float z) { int c = Leggi(x, z) & ~Libero; return c == Cava ? Suolo.Roccia : c >= Spiazzo ? 0 : c; }
         public int Classe(Vector3 p) => Classe(p.x, p.z);
 
         byte Leggi(float x, float z)
@@ -182,7 +184,7 @@ namespace Salento.World
             }
         }
 
-        /// <summary>Un texel per quadretto: R incolto, G sottobosco, A roccia come la mappa di Suolo.cs; B = qui comanda questa mappa.</summary>
+        /// <summary>Un texel per quadretto: R incolto, G sottobosco, A roccia come la mappa di Suolo.cs; B = qui comanda questa mappa; R e A insieme = pietra bianca di cava.</summary>
         // ponytail: una mappa sola, quella dell'ultimo paese costruito; un atlante quando due paesi con questi dati si vedranno insieme
         void ImpostaMappa()
         {
@@ -210,6 +212,7 @@ namespace Salento.World
                     case Suolo.Pineta: px[i] = new Color32(0, 255, 255, 0); break;
                     case Suolo.Macchia: px[i] = new Color32(150, 105, 255, 0); break;
                     case Suolo.Roccia: case Spiazzo: px[i] = new Color32(0, 0, 255, 255); break;
+                    case Cava: px[i] = new Color32(255, 0, 255, 255); break;
                 }
             if (s_mappa != null) UnityEngine.Object.Destroy(s_mappa);
             s_mappa = new Texture2D(m_lato, m_lato, TextureFormat.RGBA32, false, true) { name = "mappa_natura", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };

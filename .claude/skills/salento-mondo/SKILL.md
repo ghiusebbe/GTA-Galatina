@@ -73,7 +73,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   bassa messe a mano sui nodi da 25 m, di solito la mediana dei punti misurati lì attorno.
   Un paese può avere un solo `giro` (Gallipoli) o più `strati` (Otranto): `pianoro`, `fossato`, `basamento` (castello), `torre`,
   `ponte` e `passerella` (senza parapetto), in ordine di precedenza: dove si sovrappongono vale il primo, quindi ponti e castello
-  prima di città e fossato. I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,
+  prima di città e fossato. `cava` (Melpignano) = scavo con le pareti tagliate dritte nella pietra, senza parapetto: fondo da `quote` e dalle curve,
+  `porte` lungo i lati da cui si esce in piano (**almeno uno**, se no chi cade non risale), `recinti` = muri di cinta sull'orlo dove passa una strada.
+  I muri nascono da soli dove due strati si toccano; `porte` = nessun muro, `varchi` = muro senza parapetto,
   `archi` = porte a volta. Si può rilanciare quante volte si vuole: non deve cambiare niente. Nessuna riga "ATTENZIONE".
 - **Piazza su più livelli** nell'entroterra (Tuglie): stesso file, voce con `assi` (misure lungo la facciata: x a destra, d verso la piazza),
   `strati` a quota fissa (`quota`) o in salita (`piano`: tre punti con la quota) e `nodi` (quote della griglia attorno, che fanno combaciare
@@ -86,6 +88,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   `genera_rilievo.py` e a `livelli()`; vicino alle vie misurate comanda la via. Servono anche da controprova: sono una misura diversa dal DBT.
   `quoteSbagliate` = giri dentro cui le quote del DBT non si usano (al faro di Leuca dicono 15-45 m, è a 57); `quotePiu` = [x, y, quota] a mano;
   `curveDalleVie` = da quanti metri dalle vie valgono le curve (22 se manca; di più se una via accanto a un pendio si storce: confronta le pendenze prima e dopo);
+  `curveSbagliate` = giri dentro cui non contano le curve (una parete a picco accanto a una via: la griglia da 25 m tirerebbe giù la via);
   `stratiAMano` = strati da aggiungere a quelli che scrive lo script di un modello. Un luogo in piano su un pendio: `"spianata": {"quota": m, "giro":
   "x,y;x,y;..."}` (metri dal luogo) mette in piano solo i nodi lì dentro; dove la terra scende dietro il modello, i suoi muri vanno allungati sotto lo zero.
 - **Lungomare di una marina** (Santa Maria al Bagno): stesso file, voce con `lungomare`. Prima `python3 Tools/quote_vie.py <paese>` e
@@ -125,7 +128,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei
   monumenti), dal DBT e dalla foto aerea (cache in `Tools/orto_cache/`, non in git: la foto non entra nel progetto). Va lanciato
-  **per ultimo**, dopo `viabilita.py`, e si può ripetere. Fatto a Leuca, a Otranto e nelle marine; in gioco `Natura.cs`. Dove c'è, il gioco non
+  **per ultimo**, dopo `viabilita.py`, e si può ripetere. Fatto a Leuca, a Otranto, nelle marine e a Melpignano (le cave: classe `cava`, pietra bianca, solo a mano); in gioco `Natura.cs`. Dove c'è, il gioco non
   aggiunge più case inventate nei vuoti (`CaseNelVuoto`): un vuoto è un prato o uno scoglio. Guarda sempre l'anteprima: i colori delle classi
   sopra la foto. Dove i colori ingannano (ghiaia chiara presa per cemento) si disegna la zona a mano in `Tools/sorgenti/natura_zone.json` e si
   lancia `natura_paesi.py <paese> --solo-zone`, che non tocca alberi e sentieri (`"solo": "roccia"` = cambia solo i quadretti di quella classe, per un errore sparso su mezzo paese; `"spoglia": true` = via anche gli alberi). Le foto si chiedono in EPSG:3857 con le proporzioni dell'immagine, se no il servizio allarga il riquadro da solo.

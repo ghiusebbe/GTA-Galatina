@@ -1,5 +1,5 @@
 {
- "_note": "Terreno letto a occhio sulla foto aerea 2023 (SIT Puglia), dove i colori ingannano natura_paesi.py. Metri dal centro del paese (x est, y nord). Classi: paese, campo, incolto, pineta, macchia, sabbia (anche la ghiaia chiara), roccia, spiazzo, cemento. L'ultima vince. solo = cambia solo i quadretti di quella classe; spoglia = toglie anche gli alberi.",
+ "_note": "Terreno letto a occhio sulla foto aerea 2023 (SIT Puglia), dove i colori ingannano natura_paesi.py. Metri dal centro del paese (x est, y nord). Classi: paese, campo, incolto, pineta, macchia, sabbia (anche la ghiaia chiara), roccia, spiazzo, cemento, cava (pietra bianca). L'ultima vince. solo = cambia solo i quadretti di quella classe; spoglia = toglie anche gli alberi.",
  "leuca": [
   {"classe": "roccia", "zona": [[-690, -150], [-650, -158], [-610, -150], [-603, -112], [-596, -113], [-567, -106], [-541, -100], [-512, -88], [-495, -92], [-495, -125], [-560, -160], [-610, -185], [-690, -190]]},
   {"classe": "incolto", "zona": [[-602, -94], [-590, -101], [-572, -101], [-561, -86], [-556, -78], [-530, -68], [-508, -61], [-512, -88], [-541, -100], [-567, -106], [-596, -113], [-603, -112]]},
@@ -20,5 +20,10 @@
     {"classe": "macchia", "solo": "paese", "zona": [[-285.2, 453.3], [-289.8, 457.8], [-295.0, 462.4], [-296.0, 467.9], [-294.0, 478.6], [-289.0, 492.4], [-286.4, 497.6], [-281.4, 505.6], [-278.9, 511.3], [-276.9, 515.7], [-273.9, 521.1], [-268.5, 518.2], [-271.3, 512.9], [-273.2, 508.7], [-276.0, 502.6], [-281.1, 494.5], [-283.3, 490.1], [-288.0, 476.9], [-289.8, 467.6], [-289.6, 465.6], [-285.5, 462.3], [-280.8, 457.7]]},
     {"classe": "spiazzo", "zona": [[-95, 212], [-88, 226], [-76, 226], [-62, 200], [-40, 172], [-30, 160], [-60, 140], [-92, 148], [-82, 165], [-83, 190]]},
     {"classe": "roccia", "spoglia": true, "zona": [[18, 950], [18, 1030], [75, 1030], [75, 950]]}
+  ],
+  "melpignano": [
+    {"classe": "paese", "spoglia": true, "zona": [[-155, -82], [-171, -90], [-131, -209], [-42, -199], [-46, -184], [-28, -178], [-31, -142], [-45, -130], [-113, -154], [-145, -88]]},
+    {"classe": "cava", "solo": "roccia", "zona": [[225, 24], [222, 9], [277, -97], [240, -175], [400, -225], [480, -225], [480, 270], [255, 235], [243, 205], [252, 180], [246, 160], [228, 150], [232, 126], [236, 60]]},
+    {"classe": "cava", "solo": "spiazzo", "zona": [[225, 24], [222, 9], [277, -97], [240, -175], [400, -225], [480, -225], [480, 270], [255, 235], [243, 205], [252, 180], [246, 160], [228, 150], [232, 126], [236, 60]]}
   ]
 }

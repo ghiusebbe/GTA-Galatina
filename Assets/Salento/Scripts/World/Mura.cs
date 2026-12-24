@@ -92,14 +92,14 @@ namespace Salento.World
                 foreach (var a in data.archi) Arco(a, centro, solid, mats);
         }
 
-        /// <summary>I muri di uno strato: un pianoro li ha verso fuori, un fossato verso dentro.</summary>
+        /// <summary>I muri di uno strato: un pianoro li ha verso fuori, un fossato o una cava verso dentro.</summary>
         static System.Collections.IEnumerator Giro(Rilievo.Terrapieno t, MeshBatcher solid, SalentoMaterials mats, List<Mesh> nav)
         {
             var g = t.giro;
             int n = g.Length;
             float area = 0f;
             for (int i = 0; i < n; i++) { Vector2 a = g[i], b = g[(i + 1) % n]; area += a.x * b.y - b.x * a.y; }
-            float verso = area > 0f != (t.genere == Rilievo.Terrapieno.Fossato) ? 1f : -1f;
+            float verso = area > 0f != t.scavo ? 1f : -1f;
             // verso la parte bassa
             Vector2 Fuori(int i) { Vector2 d = (g[(i + 1) % n] - g[i % n]).normalized; return new Vector2(d.y, -d.x) * verso; }
 
@@ -229,10 +229,11 @@ namespace Salento.World
         {
             // sotto il castello la stessa pietra della sua scarpa: il basamento ne è la continuazione
             bool castello = t.genere == Rilievo.Terrapieno.Basamento;
-            var muro = solid.Get(castello ? mats.MuraCastello : mats.Mura); muro.posata = true;
+            bool cava = t.genere == Rilievo.Terrapieno.Cava;      // pietra tagliata a filo: niente scarpa, toro o parapetto
+            var muro = solid.Get(cava ? mats.PareteCava : castello ? mats.MuraCastello : mats.Mura); muro.posata = true;
             var cordone = solid.Get(mats.MuraCordone); cordone.posata = true;
             Vector3 nf = new Vector3(fuori.x, 0f, fuori.y);
-            bool fossato = t.genere == Rilievo.Terrapieno.Fossato;
+            bool fossato = t.scavo;
             float Alta(Vector2 p) => fossato ? Rilievo.QuotaStrato(p.x, p.y, altro) : t.Quota(p.x, p.y);
             float Bassa(Vector2 p) => fossato ? t.Quota(p.x, p.y) : Rilievo.QuotaStrato(p.x, p.y, altro);
             for (int j = 0; j + 1 < st.Length; j++)
@@ -243,17 +244,18 @@ namespace Salento.World
                 float pa = ba < 0.05f ? -1.4f : ba - 0.6f, pb = bb < 0.05f ? -1.4f : bb - 0.6f;       // piede: a riva scende sott'acqua
                 // la scarpa sale per due terzi e rientra di dieci centimetri al metro
                 float ha = Mathf.Max(0f, qa - ba) * 0.66f, hb = Mathf.Max(0f, qb - bb) * 0.66f;
-                if (castello) Muro(muro, F(a, ha * 0.10f, pa), F(a, 0f, qa), F(b, 0f, qb), F(b, hb * 0.10f, pb), nf, a.s, b.s);
+                if (cava) Muro(muro, F(a, 0f, pa), F(a, 0f, qa), F(b, 0f, qb), F(b, 0f, pb), nf, a.s, b.s);
+                else if (castello) Muro(muro, F(a, ha * 0.10f, pa), F(a, 0f, qa), F(b, 0f, qb), F(b, hb * 0.10f, pb), nf, a.s, b.s);
                 else
                 {
                     Muro(muro, F(a, ha * 0.10f, pa), F(a, 0f, ba + ha), F(b, 0f, bb + hb), F(b, hb * 0.10f, pb), nf, a.s, b.s);
                     Muro(muro, F(a, 0f, ba + ha), F(a, 0f, qa), F(b, 0f, qb), F(b, 0f, bb + hb), nf, a.s, b.s);
                 }
-                if (varco) continue;
+                if (varco || cava) continue;
                 Parapetti(muro, cordone, a, b, qa, qb, nf);
                 if (qa - ba >= 1.5f || qb - bb >= 1.5f) Toro(cordone, a, b, qa, qb, nf);
             }
-            if (varco) return;
+            if (varco || cava) return;
             if (tappoDa) Tappo(Alta(st[0].p), st[0], st[0].p - st[st.Length - 1].p, muro);
             if (tappoA) Tappo(Alta(st[st.Length - 1].p), st[st.Length - 1], st[st.Length - 1].p - st[0].p, muro);
         }
