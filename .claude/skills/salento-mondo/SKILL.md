@@ -37,6 +37,8 @@ a celle di 25 m. Lo genera `python3 Tools/genera_rilievo.py` (numpy + pillow; te
 va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con modello o monumento, porti o `strade.json`:
 il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti. A riva scende a quota 0 su spiagge, porti e coste basse; dove la
 costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, massimo 26 m) e la parete la costruisce `Riva.cs`.
+Accanto alle strade fra i paesi il terreno sta alla quota della strada, anche in riva: dove una spiaggia è a meno di 32 m dall'asfalto è la strada
+a scendere a 1,2 m e a risalire (`RIDOSSO`, `QUOTA_MARINA`: succede a Tricase Porto), e lo script lo stampa ("scende alla spiaggia in ...").
 Le spiagge le stende `Spiagge.cs` sopra il terreno e sotto l'acqua: chi posa qualcosa vicino alla riva chiede `Spiagge.Leggi` (quota della
 sabbia, metri dall'acqua) o `SalentoWorld.SullaSabbia`. Lidi e ombrelloni li mette `Lidi.cs`; per un posto da lasciare libero basta un `clearRadius`.
 Il satellite liscia i gradini delle colline (un punto ogni 30 m) e sta 2-4 m troppo alto: i paesi in `MISURATI` (`genera_rilievo.py`: tutti; un paese nuovo va aggiunto dopo
@@ -183,7 +185,7 @@ L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con
 `python3 Tools/bordi_strade.py` (`--mappa <file.png>` per controllarlo). Va rilanciato dopo `genera_minimappa.py`, che riscrive
 `strade.json`, e dopo `genera_rilievo.py`. Usa le posizioni vere di `Tools/sorgenti/bordi_veri.json` (`Tools/bordi_veri.py`: va
 rilanciato solo se cambiano i paesi collegati da una strada: completa quello che manca). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
-vuole che la maggior parte abbia i bordi e che alcune restino aperte.
+vuole che la maggior parte abbia i bordi e che alcune restino aperte. Per aprire un passaggio in un punto preciso (una spiaggia): `"varchi": [lat, lon, metri]` nella strada.
 Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
 
 ## Aggiungere una strada fra i paesi

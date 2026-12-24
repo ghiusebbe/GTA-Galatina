@@ -496,6 +496,14 @@
   "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Moltiplica\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  },
  {
+  "codice": "A63",
+  "sezione": "Loghi delle auto",
+  "nome": "Scritta Chia Riu",
+  "formato": "21:9",
+  "misura": "--logo 512 → Resources/Salento/Marche/scritte/riu.png",
+  "prompt": "Formato 21:9, orizzontale.\nScritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola \"Riu\" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
+ },
+ {
   "codice": "H1",
   "sezione": "Interfaccia",
   "nome": "Logo del gioco",
@@ -1358,5 +1366,13 @@
   "formato": "21:9",
   "misura": "--logo 512 → Resources/Salento/Marche/scritta_lamborghina.png",
   "prompt": "Formato 21:9, orizzontale.\nScritta dipinta sul fianco del cofano di un trattore dei primi anni '60: la parola \"Lamborghina\" in corsivo a pennello, azzurra, su una sola riga, con sotto una riga azzurra sottile che parte dalla prima lettera. Solo le lettere e la riga, senza cofano intorno. Vernice piatta, niente rilievo. Non deve somigliare al logo vero della marca a cui si ispira.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
+ },
+ {
+  "codice": "V4",
+  "sezione": "Grafiche di un veicolo solo",
+  "nome": "Stemma Chia, Chia Riu",
+  "formato": "1:1",
+  "misura": "--logo 256 → Resources/Salento/Marche/chia.png",
+  "prompt": "Formato 1:1, quadrato.\nStemma di una marca di veicoli coreana inventata, marca \"Chia\": ovale orizzontale di plastica nera lucida con bordo cromato e, al centro, un seme tondo cromato che germoglia con due foglioline; sotto, dentro l'ovale, la parola \"Chia\" in lettere cromate minuscole e tonde, con la C maiuscola, scritta intera e ben leggibile. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  }
 ]
