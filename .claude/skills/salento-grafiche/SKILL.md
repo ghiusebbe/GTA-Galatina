@@ -32,6 +32,7 @@ satinato e lo smalto degli stemmi già nel gioco.
 - **Ombra di contatto** sotto ogni lettera, oltre a quella portata: senza, le lettere galleggiano.
 - **Lettere**: strette e robuste sugli stemmi (Oswald), mai il carattere di sistema. Corsivi: le lettere che si toccano vanno fuse
   (lo fa `Tools/lettere.py`), se no lo smusso le buca. Aste sottili: ingrossarle con `grasso`.
+- **Scritte piccole** (sotto i 12 cm): piatte, scure e quasi senza smusso. In rilievo si impastano, e l'ottone sul marmo sparisce.
 - **Figure**: una sagoma sola, riconoscibile a 40 px. Da [game-icons.net](https://game-icons.net) (CC BY 3.0, va citato l'autore) in
   `Tools/sorgenti/stemmi/`, o fatta di pezzi come la spiga di Pegiò. Un animale disegnato a punti a mano viene sempre male.
 - **Neon**: solo linee di mezzo delle lettere, vista "AgX", scena quasi buia. Con la vista normale il rosso diventa rosa piatto.

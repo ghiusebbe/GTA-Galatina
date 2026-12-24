@@ -144,7 +144,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Locali
 
 - ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
-- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); le insegne a bandiera sporgono dal muro.
+- Alcune insegne e cartelloni sono fatti a mano con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`); a Galatina quattro sono in rilievo, di legno, marmo, neon e plastica (Pasticceria Scalone, Cose Costose, Pizza Follia, Tuttocento); le insegne a bandiera sporgono dal muro.
 
 ### Vita in strada
 

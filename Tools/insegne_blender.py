@@ -184,8 +184,8 @@ def real_scalone():
     forma(telaio(3.1, .9, .03, .12), legno, 0, .05, .022)
     forma([rett(2.95, .75, .01)], crema, -.03, .02, .001)
     forma(telaio(2.80, .60, .02, .0125), oro, 0, .004, .002)
-    scritta("Pasticceria", "Playball-Regular.ttf", -.86, .06, 0, .010, .002, bruno, .84, grasso=.004)
-    scritta("pasticciotti · dolci salentini", "Poppins-Medium.ttf", -.86, -.17, 0, .001, .0004, bruno, .84, .03, grasso=.0012)
+    scritta("Pasticceria", "Playball-Regular.ttf", -.85, .07, 0, .002, .0005, bruno, .90, grasso=.0015)
+    scritta("pasticciotti · dolci salentini", "Poppins-Medium.ttf", -.85, -.17, 0, .001, .0004, bruno, .92, .03, grasso=.0010)
     scritta("Scalone", "Lobster-Regular.ttf", .46, .035, 0, .03, .013, rosso, 1.55)
 
 
@@ -194,11 +194,12 @@ def real_cose_costose():
     scena()
     marmo = materiale((.88, .87, .84), 0, .16, (.72, .72, .72), (1.6, 2.6, 2), .10, lucido=.4, vene=((.23, .23, .25), (1.1, 2.3, 1)))
     ottone = materiale((.72, .40, .10), 1, .2, sporco=.10)
+    bronzo = materiale((.20, .10, .025), .3, .4, sporco=.05)       # scritta piccola: scura, se no sul marmo sparisce
     forma([rett(3.0, .86, .015)], marmo, 0, .04, .008)
     scritta("Cose Costose", "Cinzel.ttf", 0, .075, .075, .034, .005, ottone, 2.3, .03, 900, .004)
-    scritta("ORO · ARGENTO", "Cinzel.ttf", 0, -.245, .06, .006, .002, ottone, .86, .06, 900, .004)
+    scritta("ORO · ARGENTO", "Cinzel.ttf", 0, -.245, .057, .003, .0008, bronzo, 1.02, .12, 700, .0024)
     for s in (-1, 1):
-        forma([rett(.8, .008, .002)], ottone, .06, .004, .002, s * .94, -.245)
+        forma([rett(.72, .008, .002)], ottone, .06, .004, .002, s * .98, -.245)
         for t in (-1, 1):
             forma([cerchio(0, 0, .022)], ottone, .056, .006, .008, s * 1.42, t * .35)
 

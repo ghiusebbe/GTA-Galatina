@@ -369,8 +369,8 @@ Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle diseg
 Tutti i prompt (A loghi delle auto, H interfaccia, I insegne) sono in `Docs/Salento/PROMPT_GRAFICHE.md`, con il
 codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafiche_ia/prompt_grafiche.py`.
 
-**Senza IA**: Claude può disegnare stemmi (`Tools/stemmi.py`: Ducatti, Pegiò, Renò, Vulva, Gip) e insegne (`Tools/insegne_blender.py`, quattro
-di esempio non ancora nel gioco) con rilievo e materiali. Le mette nelle stesse cartelle. Il metodo è nella skill `salento-grafiche`.
+**Senza IA**: Claude può disegnare stemmi (`Tools/stemmi.py`: Ducatti, Pegiò, Renò, Vulva, Gip) e insegne (`Tools/insegne_blender.py`: Scalone,
+Cose Costose, Pizza Follia e Tuttocento a Galatina) con rilievo e materiali. Le mette nelle stesse cartelle. Il metodo è nella skill `salento-grafiche`.
 
 **Stemmi sui veicoli**: `blender -b --python Tools/posa_stemmi.py` spara un raggio sul muso e sul portellone di ogni
 `Veicoli/<n>.fbx` (servono i file veri: `git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/*"`) e
