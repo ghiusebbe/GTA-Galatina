@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 95 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 97 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 7 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 20 nostri, 49 da Sketchfab | 4 sono ancora il modello semplice, da rifare |
@@ -48,6 +48,8 @@ Stato dei modelli fatti:
 | Copertino | Castello | `copertino_castello` | in gioco | |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
+| Lecce | Porta Rudiae | `lecce_porta_rudiae` | in gioco | nuova, 24/12/2026, sulle misure di un rilievo pubblicato, su foto e ortofoto: Sant'Oronzo in cima con Sant'Irene e San Domenico, i busti dei fondatori leggendari, le iscrizioni, il lato verso Via Libertini; le auto ci passano sotto. 31 mila triangoli, 2.900 da lontano. Stimati la terrazza e le vesti dei busti. Non ancora vista in gioco |
+| Lecce | Porta San Biagio | `lecce_porta_san_biagio` | in gioco | nuova, 24/12/2026, da una foto frontale in scala sull'altezza nota (17,3 m), primi piani e ortofoto: quattro colonne, stemma dei Borbone fra i due di Lecce, la lapide del 1774 per intero, volute con l'acanto, San Biagio in cima; si passa sotto a piedi. 22 mila triangoli, 2.700 da lontano. Stimate le profondità e i fianchi. Non ancora vista in gioco |
 | Lecce | Piazza Sant'Oronzo | `lecce_santoronzo` | in gioco | rifatta dic 2026 con le misure da sei foto: 25,5 m alla mitria, piedistallo liscio (tolti gradini, riquadri e l'iscrizione inventata), fusto venato con otto cerchiature, due capitelli con volute e angioletti, statua com'è oggi (copia in bronzo del 2024), panchine di pietra; 62.882 triangoli (25.000 da lontano); retro della statua stimato; nuova versione non ancora vista in gioco |
 | Lecce | Mosaico della lupa, Piazza Sant'Oronzo | `lecce_mosaico` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/lecce_mosaico.py`): lo stemma della città nel pavimento (Giuseppe Nicolardi, 1953), 6,90 x 4,15 m, al posto vero letto su quattro ortofoto; lupa, leccio con le ghiande, scudo e corona ricalcati a mano su tre foto, fatti di tessere; attorno l'ovale di basole grigio scuro, 47,6 x 27,7 m, col contorno preso dalle stesse ortofoto; 304 triangoli, tre texture da 512 |
 | Lecce | Basilica di San Giovanni Battista al Rosario | `lecce_rosario` | in gioco | nuova, dic 2026, misurata su quattro foto e su due ortofoto: facciata di Giuseppe Zimbalo a due ordini, colonne con le fasce a spirale, balaustre coi putti, quattro grandi vasi di fiori, finestrone e frontone spezzato; tetto ottagonale a coppi e campanile mozzo; 198.105 triangoli (25.000 da lontano), la più pesante finora: da provare sul telefono; stimati fianchi, retro e volti (vedi `Tools/sorgenti/lecce_rosario/LEGGIMI.md`); non ancora visto in gioco |
@@ -255,8 +257,6 @@ Wikimedia Commons: le foto non sono ancora state guardate una a una. Prima di mo
 
 | Paese | Luogo | Foto | Note |
 |---|---|---|---|
-| Lecce | Porta Rudiae | [36](https://commons.wikimedia.org/wiki/Category:Porta_Rudiae_%28Lecce%29) | in gioco è una scatola alta 2,6 m; con Porta Napoli (fatta) e San Biagio chiude il giro delle porte |
-| Lecce | Porta San Biagio | [29](https://commons.wikimedia.org/wiki/Category:Porta_San_Biagio_%28Lecce%29) | in gioco è una scatola alta 4,9 m, vicino al Monumento ai Caduti già fatto |
 | Santa Maria di Leuca | Ville dell'Ottocento sul lungomare: Episcopo, Mellacqua, La Meridiana | [20](https://commons.wikimedia.org/wiki/Category:Villas_in_Santa_Maria_di_Leuca) | oggi sono case qualsiasi col nome giusto; da contare le foto di ogni villa |
 | San Foca, litoranea | Grotta della Poesia e torre diroccata di Roca Vecchia | [41 e 32](https://commons.wikimedia.org/wiki/Category:Grotta_della_Poesia) | luogo nuovo, a circa 230 m dalla litoranea; ci si potrebbe tuffare (serve codice); 40.28586, 18.42963 |
 | Otranto | Cava di bauxite col laghetto | [30](https://commons.wikimedia.org/wiki/Category:Otranto_bauxite_mine) | luogo nuovo: terra rossa e acqua verde; è terreno da scavare più che un modello; punto da prendere sulla mappa vera |
