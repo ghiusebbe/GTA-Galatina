@@ -1,6 +1,8 @@
 # Il telefono: come funziona
 
-Proposta del 24/12/2026, da correggere insieme. **Niente di questo è ancora fatto.** Prima si decidono le regole, poi si disegna.
+Regole decise con l'utente il 24/12/2026. Il disegno è qui sotto, da approvare. **Nel gioco non c'è ancora niente.**
+
+![Prova del telefono: a piedi, in una telefonata di missione, e le schermate](hud/telefono.jpg)
 
 **Oggi** il telefono si sente e si vede solo nelle missioni: squilla, Uccio se lo porta all'orecchio, e nei sottotitoli chi chiama ha il nome azzurro. Non si può aprire, non si può chiamare nessuno, e chi chiama non ha una faccia.
 
@@ -95,7 +97,9 @@ Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzi
 
 - Uno smartphone di oggi, nero, con **un angolo del vetro crepato**; lo sfondo è Galatina.
 - Stesse scritte e stessi colori della HUD. Icone prese da raccolte già fatte, non disegnate da noi.
-- Nomi inventati: niente app, marche o loghi veri.
+- Nomi inventati: niente app, marche o loghi veri. L'operatore si chiama **Vento**.
+- Le facce sono foto dei modelli 3D del gioco, ognuno davanti a un posto suo. Il taxi ha un'icona, il Ragioniere una sagoma.
+- Nelle telefonate delle missioni il telefono spunta solo per metà, con faccia e nome: i sottotitoli gli stanno a sinistra e, se sono lunghi, vanno a capo prima di toccarlo.
 - Uccio deve **averlo in mano**, non solo sullo schermo. Oggi c'è solo la posa della telefonata: quella per guardarlo va trovata e provata.
 
 ## In che ordine farlo
@@ -107,9 +111,9 @@ Gli altri si scrivono dopo, uno per uno, con le regole del dialetto e la traduzi
 
 Contatti, chiamate e messaggi stanno in un file di dati, come le missioni: aggiungerne uno non tocca il codice.
 
-## Da decidere
+## Deciso (24/12/2026)
 
-- [ ] Il gioco va avanti mentre guardi il telefono (proposta), si ferma, o rallenta come con la ruota delle armi?
-- [ ] La commissaria che toglie le stelle a pagamento va bene, o rende la polizia troppo facile?
-- [ ] La rubrica che cambia con la storia va bene così? Manca qualcuno?
-- [ ] La fotocamera interessa, o si lascia stare?
+- **Il gioco va avanti** mentre guardi il telefono: né fermo né rallentato.
+- **La commissaria** toglie le stelle a pagamento, fino a tre. Se rende la polizia troppo facile si alza il prezzo.
+- **La rubrica** cambia con la storia, come nella tabella.
+- **La fotocamera** si fa, ma per ultima.
