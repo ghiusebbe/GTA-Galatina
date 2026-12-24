@@ -1,8 +1,12 @@
 # Cose da fare nelle strade vuote
 
 Elenco del 24/12/2026: 23 posti fuori dai paesi, a partire dai tratti di strada più vuoti. **Niente di questo è ancora fatto.**
-L'utente vuole cose **divertenti e poco criminali**: qui non si spara mai. I numeri continuano quelli di [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md) (1-15),
-così un numero vuol dire una cosa sola. Gli spunti veri, coi link, sono in [CRONACA.md](CRONACA.md).
+I numeri continuano quelli di [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md) (1-15), così un numero vuol dire una cosa sola.
+Gli spunti veri, coi link, sono in [CRONACA.md](CRONACA.md).
+
+**Che cosa vuole l'utente** (24/12/2026): cose divertenti e poco criminali, **ma da GTA**. La prima stesura era in parte troppo tranquilla (contare, raccogliere,
+accompagnare) ed è stata rifatta. La regola per ogni voce: un mezzo da guidare forte o qualcosa da sfasciare, un guaio a metà che ribalta tutto,
+e qualcosa che resta al giocatore. Il casino sì; clan, sparatorie e morti ammazzati no.
 
 ![Le strade vuote e i 23 posti](vuoti_mappa.png)
 
@@ -25,121 +29,150 @@ I km sono quelli del gioco, dove le distanze fra i paesi sono accorciate.
 
 ## Da dove partire
 
-1. **La pantera (16)**: sta nel tratto più vuoto di tutti, fa ridere e non chiede quasi niente di nuovo, perché la pantera è un pupazzo.
-2. **La zucca (33)** e **Le Maldive (22)**: si guida e basta, con pezzi che ci sono già.
-3. **Il giardino delle pietre (37)**: si riusa il sistema dei tamburelli, stavolta fuori dai paesi.
-4. Poi gli **animali**: vedi qui sotto.
+1. **Il furgone dei fuochi (34)**: la più da GTA di tutte. Un furgone, una strada, un conto alla rovescia, e le esplosioni ci sono già.
+2. **73 in un pullman (20)**: il bus c'è già, si guida e si carica gente.
+3. **La pantera (16)**: è nel tratto più vuoto, e la pantera è un pupazzo.
 
-**Manca una base comune: gli animali.** Oggi nel gioco non ce n'è nemmeno uno. Serve un animale che cammina, si spaventa e si fa guidare, provato prima
-coi vitelli (35). Dopo, pony, cammello e ciucci sono lo stesso lavoro con un altro modello.
+**Mancano tre basi**, e ognuna serve a più voci:
 
-Lavoro: **poco** = dati e pezzi che ci sono già; **medio** = un modello o una regola nuova; **grosso** = un posto intero o una base nuova.
-Dove non è scritto altro si gioca con Gino, come nelle altre secondarie.
+| Base | Oggi | Serve a |
+|---|---|---|
+| **Inseguimento senza pistole**: ti speronano, ti tirano pomodori, ti corrono dietro con le scope | chi insegue spara sempre (passo `chase`) | 19, 23, 26, 27, 29, 32 |
+| **Carico vero**: roba che cade, rotola o si trascina con la catena | non c'è | 18, 27, 29, 32, 33 |
+| **Animali** che corrono, si spaventano e si cavalcano | nel gioco non ce n'è nemmeno uno | 31, 35, 36, 38 |
+
+Lavoro: **poco** = pezzi che ci sono già; **medio** = un modello, una regola o una base nuova; **grosso** = un posto intero o gli animali.
+Si gioca con Gino, come nelle altre secondarie: non spara, e se si arriva alle mani sono al massimo in tre.
 
 ## Nord-ovest
 
-- [ ] **16. La pantera di Guagnano** (poco), strada Salice–San Pancrazio.
-  - Che cosa si fa: tutti hanno visto una pantera nera. Si gira la campagna di notte, si sentono i testimoni e si seguono gli avvistamenti: un cane, un'ombra, un sacco della spazzatura.
-    In fondo, sdraiata su un tronco d'ulivo, c'è lei: di peluche. Il Maresciallo la porta in caserma lo stesso.
-  - Interno: il bar dei cacciatori, con la foto sfocata appesa e le scommesse su chi la prende. Dopo la missione la pantera resta sul bancone.
-  - Di vero: il peluche sul tronco, la rettifica dei ciclisti che avevano filmato un cane. Inventato: il bar.
+- [ ] **16. La pantera di Guagnano** (medio), strada Salice–San Pancrazio.
+  - Si gioca: di notte mezzo paese va a caccia della pantera, coi fuoristrada e i fari in mezzo agli ulivi, sparando a qualsiasi ombra. Tu guidi il pick-up coi cacciatori ubriachi nel cassone.
+  - Il guaio: qualcuno vede una cosa nera sul tuo cofano, e la preda diventi tu. Li semini al buio. La pantera è un peluche.
+  - Ti resta: il peluche da legare sul tetto dell'auto. La gente scappa, le auto sterzano, qualcuno chiama i carabinieri. Interno: il bar dei cacciatori.
+  - Di vero: il peluche su un tronco d'ulivo. Inventata la battuta.
 - [ ] **17. Monteruga, il paese vuoto** (grosso), strada Salice–Torre Colimena.
-  - Che cosa si fa: un borgo di campagna abbandonato, con la piazza, la chiesa e la scuola, dove si entra dappertutto. Si cercano gli oggetti di chi ci abitava
-    e si riportano a una vecchia maestra; a ogni oggetto lei racconta una storia. Di notte si accende una finestra sola.
-  - Interni: scuola, chiesa, dopolavoro, frantoio. È il posto migliore del gioco per gli interni.
-  - Di vero: il borgo, vuoto da più di trent'anni. Inventato: la maestra, gli oggetti, la finestra.
-- [ ] **18. Le fascine del falò** (medio), strada Salice–Lecce, dalle parti di Novoli.
-  - Che cosa si fa: si caricano fascine di vite sul trattore e si portano al falò, che cresce a ogni viaggio. La sera del 16 gennaio si accende e viene tutto il paese.
-    È la parte da giocare della voce 11 (sagre).
-  - Di vero: un falò alto circa 25 metri e largo 20, fatto coi tralci delle vigne. Il santo resta sullo sfondo.
+  - Si gioca: due youtuber vanno a filmare i fantasmi nel borgo abbandonato, e tu sei pagato per fare il fantasma. Porte che sbattono, luci, un trattore che parte da solo nella piazza. Più scappano, più prendi.
+  - Il guaio: a un certo punto si accende una luce che non hai acceso tu. Si scappa tutti e tre sullo stesso furgone.
+  - Ti resta: il borgo aperto, con scuola, chiesa, dopolavoro e frantoio dove entrare, e un garage.
+  - Di vero: il borgo, vuoto da più di trent'anni.
+- [ ] **18. Il falò in corsa** (medio), strada Salice–Lecce, dalle parti di Novoli.
+  - Si gioca: porti al falò l'ultimo carico di fascine, col trattore e una montagna di legna dietro.
+  - Il guaio: il carico prende fuoco. Se rallenti brucia tutto, se corri si ribalta. Arrivi in piazza con una palla di fuoco dietro, salti giù all'ultimo e il trattore accende il falò da solo.
+  - Ti resta: il trattore, un po' bruciacchiato.
+  - Di vero: un falò di circa 25 metri per 20, fatto coi tralci delle vigne. Il santo resta sullo sfondo.
 - [ ] **19. Il pappagallo che sa tutto** (medio), strada Lecce–Carmiano.
-  - Che cosa si fa: un pappagallo scappato sta su un albero e i curiosi hanno bloccato la strada. Ripete ad alta voce i segreti di casa del padrone. Si manda via la gente, si trova il biscotto giusto
-    e lo si riporta indietro in Apetta, mentre continua a parlare.
-  - Di vero: il pappagallo, l'albero, la strada bloccata. Inventato: quello che dice.
-- [ ] **20. I 73 braccianti** (poco), strada Copertino–Leverano.
-  - Che cosa si fa: il Maresciallo chiede di contare i braccianti di un campo. Sulla carta sono 73. Nel campo ci sono spaventapasseri col cappello, ognuno col suo cartellino.
-    Si contano tutti, e uno si muove.
-  - Di vero: 73 braccianti che esistevano solo sulla carta. Inventato: gli spaventapasseri (il modello c'è già).
-- [ ] **21. Il nido della tartaruga** (medio), litoranea fra Torre Colimena e Porto Cesareo.
-  - Che cosa si fa: una tartaruga ha fatto il nido fra gli ombrelloni. Per una notte si tiene lontano tutto: chi pianta un ombrellone, una festa con le casse, un'auto sulla sabbia.
-    All'alba le tartarughine vanno al mare. Più in là, alla salina, ci sono i fenicotteri da guardare.
-  - Di vero: il nido fra gli ombrelloni, la schiusa, i fenicotteri della salina.
+  - Si gioca: riporti in Apetta un pappagallo scappato. Urla i segreti di mezzo paese, e chi li sente parte all'inseguimento per farlo stare zitto.
+  - Il guaio: ti dà anche le indicazioni, sempre sbagliate.
+  - Ti resta: il pappagallo al Bar Sport, che commenta quello che combini.
+  - Di vero: il pappagallo sull'albero e la strada bloccata dai curiosi.
+- [ ] **20. 73 in un pullman** (poco), strada Copertino–Leverano.
+  - Si gioca: arriva l'ispettore, e i 73 braccianti di un campo esistono solo sulla carta. Prendi un pullman e in dieci minuti carichi chiunque: i vecchi del bar, i bagnanti in costume, la banda, una sposa.
+  - Il guaio: l'ispettore è già sul pullman, seduto in prima fila dalla seconda fermata.
+  - Ti resta: il pullman. Nei guai ci finisce il padrone del campo.
+  - Di vero: i 73 braccianti sulla carta.
+- [ ] **21. La festa sulla tartaruga** (medio), litoranea fra Torre Colimena e Porto Cesareo.
+  - Si gioca: una festa abusiva coi fuoristrada sulla spiaggia, proprio sopra il nido di una tartaruga. La sfasci: tiri le auto in acqua col trattore, la consolle in mare, e te la vedi con tre buttafuori.
+  - Il guaio: arrivano altre auto, e devi reggere fino all'alba, quando le tartarughine vanno al mare in mezzo ai rottami.
+  - Ti resta: un fuoristrada. Più in là, i fenicotteri della salina.
+  - Di vero: il nido fra gli ombrelloni e i fenicotteri. Inventata la festa.
 
 ## Ionio e Capo
 
-- [ ] **22. Le Maldive del Salento** (poco), litoranea Torre San Giovanni–Leuca.
-  - Che cosa si fa: una coppia sale sul taxi convinta di andare alle Maldive, quelle vere. Bisogna portarla in giro per i lidi e tenerla contenta senza farle leggere i cartelli:
-    se passa accanto a un trattore, la contentezza scende.
-  - Di vero: la spiaggia la chiamano proprio così. Inventato: la coppia.
+- [ ] **22. Le Maldive del Salento** (medio), litoranea Torre San Giovanni–Leuca.
+  - Si gioca: due turisti credono di andare alle Maldive, quelle vere. Li porti in motoscafo a tutta velocità, saltando sulle onde, così non leggono i cartelli.
+  - Il guaio: a riva li saluta una signora con le friselle. Capiscono tutto, non pagano e ti rubano il motoscafo. Li insegui con l'unica cosa rimasta a riva: un gozzo, poi il primo motoscafo che trovi.
+  - Ti resta: il taxi del mare, da rifare quando vuoi.
+  - Di vero: la spiaggia la chiamano proprio così.
 - [ ] **23. La Caremma più brutta** (medio), litoranea sotto Torre San Giovanni.
-  - Che cosa si fa: gara fra paesi a chi fa la vecchia di pezza più brutta. Si cercano in giro stracci, scope e cappelli, si monta la pupazza e la giuria vota. Vince la più brutta.
-  - Di vero: la gara, coi premi per la più brutta, la più originale e la più simpatica.
-- [ ] **24. La corsa dei campanili** (poco), strada Racale–Taviano–Ugento.
-  - Che cosa si fa: corsa a tappe da un campanile all'altro, a piedi o in motorino, a mezzogiorno d'agosto. Se non bevi alle fontane rallenti.
-  - Di vero: una mezza maratona che passava sotto i campanili di quattro paesi, col caldo che fermava la gente. Da fare: i campanili lungo la strada (il modello c'è).
-- [ ] **25. La pajara falsa** (poco), strada di Presicce, verso Corsano.
-  - Che cosa si fa: fra tante pajare antiche una è di due anni fa, invecchiata col cemento. Si guardano da vicino, si bussa sulle pietre, si indica quella sbagliata. In cima c'è una vasca idromassaggio.
-  - Interno: una pajara vera, col fresco e il buio, e quella finta, con l'aria condizionata.
+  - Si gioca: gara fra paesi alla vecchia di pezza più brutta. La notte prima vai a rubare quella dei rivali, la leghi sul tetto dell'Apetta e scappi con tutto il paese dietro, scope e pomodori.
+  - Il guaio: non era la pupazza. Era una vecchia vera che dormiva al fresco, e adesso ti prende a borsate mentre guidi.
+  - Ti resta: la vecchia, che da quel giorno saluta dal balcone. A modo suo.
+  - Di vero: la gara, col premio alla più brutta.
+- [ ] **24. La corsa dei campanili** (medio), strada Racale–Taviano–Ugento.
+  - Si gioca: gara senza regole fra quattro paesi, Apette contro motorini, un campanile per ogni tappa. Scorciatoie nei cortili, nei mercati e giù per le scale.
+  - Il guaio: all'ultima tappa la strada è piena: c'è la banda. O ti fermi, o passi dalla cucina di qualcuno.
+  - Ti resta: la gara, da rifare con le scommesse.
+  - Di vero: una mezza maratona sotto i campanili di quattro paesi, col caldo che fermava la gente.
+- [ ] **25. La pajara falsa** (medio), strada di Presicce, verso Corsano.
+  - Si gioca: fra tante pajare antiche una è finta, col cemento e la vasca idromassaggio sul tetto. La trovi e la butti giù col trattore. Se butti giù quella sbagliata arrivano i carabinieri.
+  - Il guaio: nella vasca c'è il padrone. La vasca parte giù per la discesa con lui dentro, e gli corri dietro.
+  - Ti resta: la pajara vera accanto, come rifugio. Interno: una stanza al buio, al fresco.
   - Di vero: le pajare rifatte col cemento e le vasche in cima.
-- [ ] **26. La casa vacanza è un garage** (medio), litoranea sotto Gallipoli.
-  - Che cosa si fa: sette turisti hanno pagato una villa sul mare e hanno trovato un box. Si caricano sul furgone e gli si trova un letto prima di sera, uno per uno: nonna Tetta ne prende due.
-  - Interno: il box, con sette brande e la vista mare disegnata sul muro.
-  - Di vero: i sette turisti e il box. Inventato: il disegno e il lieto fine.
+- [ ] **26. La villa è un garage** (medio), litoranea sotto Gallipoli.
+  - Si gioca: sette turisti hanno pagato una villa sul mare e hanno trovato un box. Li carichi tutti e sette sul furgone e date la caccia al furbo, sulla litoranea, con loro che ti urlano dietro in tedesco.
+  - Il guaio: il furbo una villa con la piscina ce l'ha davvero, la sua.
+  - Ti resta: la villa, con la festa. Il furbo dorme nel box. Interni: il box e la villa.
+  - Di vero: i sette turisti e il box.
 
 ## Est
 
-- [ ] **27. Lumache dopo la pioggia** (medio), strada Martano–Otranto, dalle parti di Cannole.
-  - Che cosa si fa: quando smette di piovere si esce con la lampada a raccogliere lumache lungo i muretti, prima degli altri. Poi si portano alla sagra e si sceglie come cucinarle: fritte, arrosto o al sugo.
-  - Di vero: la festa, i tre modi di cucinarle, il soprannome del paese («cuzzari», quelli delle lumache). Nel gioco la pioggia c'è già.
-- [ ] **28. La pietra col buco** (medio), strada di Calimera.
-  - Che cosa si fa: una chiesetta di campagna con in mezzo un masso bucato: chi ci passa attraverso si porta via un po' di fortuna. Ci passa Gino e ci passa zio Cosimo, che ha paura di restare incastrato.
-  - Interno: la chiesetta, una stanza sola. Con rispetto: si ride di zio Cosimo, non del rito.
-  - Di vero: la pietra e l'usanza di Pasquetta.
+- [ ] **27. Il camion delle lumache** (medio), strada Martano–Otranto, dalle parti di Cannole.
+  - Si gioca: porti alla sagra un camion di lumache, coi rivali che vogliono arrivare prima. Apri il portellone e la strada dietro diventa sapone: volano fuori nelle curve.
+  - Il guaio: comincia a piovere, le lumache si svegliano e salgono sul parabrezza. Si guida coi tergicristalli e la testa fuori.
+  - Ti resta: da mangiare gratis alla sagra. E un pezzo di strada che scivola, per un giorno.
+  - Di vero: la festa e il soprannome del paese, «cuzzari», quelli delle lumache.
 - [ ] **29. Duecento ulivi** (medio), strada Lecce–Vernole.
-  - Che cosa si fa: a un contadino sono spariti gli ulivi appena piantati. Si ritrovano in un capannone e si ripiantano uno per uno, col trattore. Col passare dei giorni crescono, e quel campo resta verde per sempre.
-  - Di vero: le piantine sparite. Inventato: che si ritrovano.
-- [ ] **30. La spiaggia che cresce** (medio), litoranea San Foca–Otranto.
-  - Che cosa si fa: ogni notte la spiaggia libera si accorcia e quella del villaggio si allunga. Si segue il tubo dell'idrovora fino alla pompa e lo si gira: la mattina la piscina del villaggio è piena di sabbia.
-  - Di vero: la sabbia aspirata dal mare per rifarsi la spiaggia. Inventato: il tubo girato.
+  - Si gioca: hanno rubato duecento ulivi appena piantati. Trovi il camion, te lo riprendi e scappi con tre auto dietro.
+  - Il guaio: a ogni botta e a ogni buca ne vola via qualcuno. Quelli che arrivano sono quelli che si piantano.
+  - Ti resta: un campo che nei giorni dopo cresce davvero, fitto o spelacchiato a seconda di come hai guidato.
+  - Di vero: gli ulivi rubati di notte.
+- [ ] **30. Il cannone di sabbia** (medio), litoranea San Foca–Otranto.
+  - Si gioca: un villaggio di lusso si aspira la sabbia della spiaggia libera. Arrivi di notte in motoscafo, prendi il tubo della pompa e lo giri: un cannone di sabbia sulla festa in piscina.
+  - Il guaio: la pompa si inceppa al massimo e il tubo comincia a trascinarti in giro. Poi si scappa per mare.
+  - Ti resta: la spiaggia libera, che la mattina è tornata larga.
+  - Di vero: la sabbia aspirata dal fondale.
 
 ## Serre
 
-- [ ] **31. Il cammello di Ugento** (medio, dopo gli animali), strada Ugento–Taurisano.
-  - Che cosa si fa: un cammello passeggia in mezzo alla provinciale, con la fila di auto dietro. Lo si accompagna a passo d'uomo, fermando il traffico ai bivi. Al circo non ci vuole tornare: finisce all'uliveto di nonna Tetta, e lì resta.
-  - Interno: il tendone del circo, vuoto, di giorno.
-  - Di vero: il cammello fra le auto alla periferia di Ugento, con un circo lì vicino. L'articolo lo descrive stremato: si ride della fila di auto, non di lui.
+- [ ] **31. Il cammello di Ugento** (grosso, dopo gli animali), strada Ugento–Taurisano.
+  - Si gioca: un cammello cammina in mezzo alla provinciale. Ci sali sopra. Lui parte al galoppo fra le auto, taglia le rotonde e i campi, coi furgoni del circo dietro.
+  - Il guaio: non ha i freni, e decide lui quando girare.
+  - Ti resta: il cammello, libero all'uliveto di nonna Tetta, da cavalcare quando vuoi. Interno: il tendone.
+  - Di vero: il cammello fra le auto. L'articolo lo descrive stremato: qui è lui che vince, non si ride di lui.
 - [ ] **32. Il menhir che cammina** (medio), strada di Supersano.
-  - Che cosa si fa: tre ciclisti giurano di aver visto un menhir andarsene su un camion. Si gira per le ville finché si trova: qualcuno ci ha attaccato la doccia della piscina. Lo si riporta a posto e lo si rimette dritto.
-  - Di vero: i menhir spariti e i ciclisti che vedono i ladri. Inventato: la doccia.
-- [ ] **33. La zucca da un quintale** (poco), strada Ugento–Tricase.
-  - Che cosa si fa: una zucca enorme va portata alla fiera sull'Apetta. Ogni curva presa male la fa rotolare via, e in discesa va più veloce dell'Apetta.
-  - Di vero: una zucca di quasi cento chili, a Tricase. Inventato: la fiera e il viaggio.
-- [ ] **34. I fuochi visti dall'auto** (medio), strada Ruffano–Tricase.
-  - Che cosa si fa: la sera della festa tutti si fermano sulla strada alta con le quattro frecce a guardare i fuochi. Si trova il posto migliore, si sistemano le auto degli altri e si vende il caffè in ghiaccio ai finestrini.
-  - Di vero: la fila con le quattro frecce, ogni anno. Inventato: il caffè.
+  - Si gioca: un menhir rubato è finito in una villa, con la doccia della piscina attaccata. Sfondi il cancello col camion, lo leghi con la catena e te lo porti via.
+  - Il guaio: il menhir striscia dietro e spazza tutto: nani, gazebo, auto parcheggiate. E tre guardiani ti inseguono.
+  - Ti resta: il menhir di nuovo in piedi al suo posto, col tubo della doccia ancora attaccato.
+  - Di vero: i menhir spariti con un mezzo meccanico. Inventata la doccia.
+- [ ] **33. La zucca da un quintale** (medio), strada Ugento–Tricase.
+  - Si gioca: porti alla fiera una zucca enorme, sull'Apetta.
+  - Il guaio: alla prima salita cade e comincia a rotolare in discesa, più veloce di te. La insegui e la spingi col muso per tenerla in strada, mentre travolge bancarelle, motorini e un matrimonio.
+  - Ti resta: il primo premio, se arriva intera. Se no, zuppa per tutti.
+  - Di vero: una zucca di quasi cento chili, a Tricase.
+- [ ] **34. Il furgone dei fuochi** (medio), strada Ruffano–Tricase.
+  - Si gioca: porti i fuochi della festa su un furgone, e hai fretta.
+  - Il guaio: una scintilla. I fuochi partono dal furgone mentre guidi, uno dopo l'altro, da tutte le parti: se rallenti scoppia. Ai lati la gente ferma con le quattro frecce applaude, convinta che sia lo spettacolo.
+    Arrivi al campo, ti butti fuori, e il gran finale lo fa il furgone.
+  - Ti resta: la gente che lo vuole anche l'anno dopo. Si può rifare, per i soldi e per il tempo.
+  - Di vero: la fila di auto con le quattro frecce a guardare i fuochi, ogni anno.
 
 ## Maglie–Castro
 
 - [ ] **35. Cinque vitelli** (grosso, è la base degli animali), strada Maglie–Poggiardo.
-  - Che cosa si fa: cinque vitelli da due quintali sono scappati dalla masseria. Si spingono verso casa col clacson, con l'Apetta e a piedi, senza farli finire sulla provinciale. Uno torna da solo, mentre cerchi gli altri.
-  - Di vero: tutto questo, anche quello tornato da solo e l'elicottero dei pompieri.
+  - Si gioca: cinque vitelli da due quintali scappano dalla masseria. Li spingi verso casa col clacson e con l'Apetta, mentre l'elicottero dei pompieri li spaventa ancora di più.
+  - Il guaio: entrano in una sala ricevimenti, in pieno matrimonio. Tavoli, torta, fotografo.
+  - Ti resta: il video del matrimonio, che passa in televisione. Uno dei cinque è tornato a casa da solo.
+  - Di vero: i vitelli, l'elicottero, quello tornato da solo. Inventato il matrimonio.
 - [ ] **36. Il palio dei ciucci** (medio, dopo gli animali), Vaste, vicino a Poggiardo.
-  - Che cosa si fa: quattro rioni, quattro asini. Si corre la giostra, si raccoglie l'acqua dal pozzo e si condisce la frisella, tutto in sella. Il ciuccio ogni tanto si ferma e non c'è verso: niente frusta, si convince con una carota.
-  - Di vero: i quattro rioni, i tre giochi e il rispetto per gli animali. Inventato: la carota.
-- [ ] **37. Il giardino delle pietre** (poco), strada di Giurdignano.
-  - Che cosa si fa: menhir e dolmen da trovare a piedi fra gli ulivi con una mappa disegnata a mano. A trovarli tutti si apre un passaggio.
-  - Interno: un frantoio scavato sotto terra, piccolo: il primo pezzo della voce 6 (Il Salento di sotto). Questo è lavoro medio, a parte.
-  - Di vero: circa 25 pietre in un paese solo. Inventato: la mappa e il passaggio.
+  - Si gioca: corsa di asini fra quattro rioni, coi colpi bassi: carote lanciate davanti ai ciucci degli altri, balle di fieno in mezzo, secchiate d'acqua.
+  - Il guaio: il tuo ciuccio esce dal percorso e continua la gara per il paese, dentro un bar.
+  - Ti resta: il ciuccio. Niente frusta: si guida solo a carote.
+  - Di vero: i quattro rioni, i giochi in sella e il rispetto per gli animali.
 
-## Superstrada
+## Sorprese lungo la strada
 
-- [ ] **38. Il pony della statale** (medio, dopo gli animali), Lecce–Gallipoli.
-  - Che cosa si fa: non è una missione, è una sorpresa. Certe mattine un pony galoppa sulla superstrada in mezzo alle auto. Se lo affianchi e lo porti fuori, al maneggio ti fanno fare un giro.
-  - Di vero: il pony, l'ora (le otto e un quarto) e il lieto fine.
+Non sono missioni: capitano, o si trovano girando. In GTA sono quelle che si raccontano agli amici.
+
+- [ ] **28. La pietra col buco** (medio), strada di Calimera: una chiesetta di campagna con un masso forato. Se ci passi attraverso, per un giorno hai fortuna: le slot pagano di più e i carabinieri ti perdono prima.
+  Interno: la chiesetta. Vera l'usanza di Pasquetta, inventati gli effetti; il rito non si prende in giro.
+- [ ] **37. Il giardino delle pietre** (poco), strada di Giurdignano: menhir e dolmen da trovare, come i tamburelli ma fuori dai paesi. A trovarli tutti si apre un frantoio sotto terra (lavoro medio, a parte: è il primo pezzo della voce 6)
+  con dentro un'auto d'epoca. Vere le circa 25 pietre.
+- [ ] **38. Il pony della statale** (medio, dopo gli animali), superstrada Lecce–Gallipoli: certe mattine un pony galoppa contromano fra le auto. Se gli salti in groppa è tuo. Vero il pony, alle otto e un quarto.
 
 ## Rimasto fuori
 
 - **Ancora scoperte**: Lecce–Frigole, San Cataldo–San Foca, superstrada Lecce–Maglie, Casarano–Maglie. Non ho trovato fatti adatti e non ho voluto forzare.
-- **Il cane che va a messa** (San Donaci): bella, ma triste. Meglio un cane da incontrare in una chiesa di campagna, senza missione.
-- **Il treno fermo davanti alle auto** (Salice): il passaggio a livello rimasto aperto e nessuno che passa per primo. Aspetta i treni che si muovono.
+- **Il treno fermo davanti alle auto** (Salice): il passaggio a livello rimasto aperto e nessuno che passa per primo. Da GTA sarebbe saltarlo in auto col treno che arriva. Aspetta i treni che si muovono.
+- **Il cane che va a messa** (San Donaci): bella, ma triste. Meglio un cane da incontrare, senza missione.
 - **Tenuti apposta lontani**: tuffi (già tolti dall'utente), animali uccisi, incidenti con feriti.
