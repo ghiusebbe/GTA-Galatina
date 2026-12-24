@@ -126,7 +126,7 @@ I sei locali più in vista di ogni paese fra quelli che non ce l'hanno, dal più
 - **Santa Maria al Bagno**: Ristorante Larillò, Ristorante Santa Feliciona, Ristorante Pinsa Cri, Rosticceria Friddo Misto, Caffè La Cafederia, Gelateria Invidia
 - **Castro**: Rosticceria 366, Ristorante Sottosuolo, Ristorante Slarghetto, Panificio Varpan, Enoteca Crosta, Bar La Chianchetta
 - **Salice Salentino**: Forno A Legna Còtta, Caffè Del Plebiscito, Rosticceria The Cucina, Cartoleria Lo Scarapocchio, Elettronica Disinfolab, Caffè Silver
-- **Santa Maria di Leuca**: Bar Del Molo, Ristorante Federe, Gelateria Melisso, Gelateria La Zuccherino Leuca, Pescheria L'Angolo Turchese, Bar Santa Chiara Enoteca Vino Bar
+- **Santa Maria di Leuca**: Enoteca Vinelia Renna, Ristorante Capolinea, Ristorante Bruttosalento, Ristorante Gmam, Ristorante Volpe di Mare, Parrucchiere La Gorgone
 - **Soleto**: Panificio Speedy Pinsa, Ristorante Bevibè, Estetica Benesserino, Profumeria Biuti Point, Estetica Schin, Caffè Clack
 - **Corsano**: Parrucchiere Coiffeusa Emanuela, Bar Interregionale, Caffè Del Viale, Paninoteca Mecciccio's, Estetica Biuti & Stail, Elettronica Illogic
 - **Melpignano**: Bar Praza Cafè, Parrucchiere Fabio Er, Bar Centlal Bar, Ristorante Kalò Kalò, Ristorante Taverna Merpigos, Caffè Del Palco
