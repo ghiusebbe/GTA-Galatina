@@ -241,7 +241,7 @@ namespace Salento.Missions
             SegnaInizio(mission, ped);
             ActiveMission = mission;
             LastFailedMission = null;
-            Fallita = null;
+            Finita = null;
             foreach (var marker in m_startMarkers.Values) if (marker != null) Destroy(marker.gameObject);
             m_startMarkers.Clear();
             m_running = StartCoroutine(RunMission(mission));
@@ -295,18 +295,18 @@ namespace Salento.Missions
             if (m_failReason != null)
                 yield break; // Fail() ha già fatto pulizia
 
-            // Completata! Prima puliamo la missione (senza troncare i sottotitoli) e poi mostriamo l'outro per tutti i 6 secondi!
+            // Completata! Il titolo passa un attimo sul gioco, poi MissionHUD.Compiuta.cs apre il riepilogo: anche la frase finale (outro) si legge lì
             if (m_playAsOnComplete >= 0) Save.playerModel = m_playAsOnComplete;
+            bool primaVolta = !Save.IsCompleted(mission.id);
             Save.Complete(mission.id, mission.reward);
             SalentoAudio.PlayUi("ui_ok");
             WantedSystem.ClearWanted(subito: false);   // le Gazzelle se ne vanno, non spariscono davanti agli occhi
-            string outro = Comandi.Testo(mission.outro);
             int reward = mission.reward;
             string titolo = string.IsNullOrEmpty(mission.dialectTitle) ? mission.title : mission.dialectTitle;
+            var esito = RaccontaCompiuta(mission, primaVolta);
             Cleanup(clearDialogue: false);
+            Finita = esito;
             onBigMessage("Missione compiuta", reward > 0 ? "+" + Hud.Euro(reward) : "", titolo);
-            if (!string.IsNullOrEmpty(outro))
-                onDialogue(new DialogueLine { speaker = "", text = outro, duration = 6f });
         }
 
         // Ogni passo è una coroutine che termina quando l'obiettivo è raggiunto.
@@ -687,7 +687,7 @@ namespace Salento.Missions
         {
             if (ActiveMission == null || m_failReason != null) return;
             LastFailedMission = ActiveMission;
-            Fallita = causa.HasValue ? Racconta(reason, causa.Value) : null;
+            Finita = causa.HasValue ? Racconta(reason, causa.Value) : null;
             m_failReason = reason;
             // le Gazzelle se ne vanno, non spariscono davanti agli occhi; durante l'arresto l'agente resta addosso (pulisce SalentoGame)
             if (!SalentoGame.InArresto) WantedSystem.ClearWanted(subito: false);
