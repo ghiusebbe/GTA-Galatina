@@ -632,7 +632,7 @@
       {"alto": 1.1, "punti": [[372, -56], [387, -45.2], [402.9, -33.1], [419, -23.7], [429.3, -16.3], [432, -14.2], [433.6, -13.7], [435, -14.6], [445.3, -26.3], [449.3, -29.8], [455.8, -28.3], [460.8, -37.3]]}
     ]
   },
-  "_noteQuote": "Da corsano in giù solo misure: il terreno segue le quote delle vie (dbt_cache/<paese>_quote.json) e le curve di livello. quoteSbagliate = gruppi di quote che sporgono di 2-5 metri dalle vie attorno senza che lo dicano né il satellite né le case della Carta Tecnica: tetti presi per terra (la piazza della Cattedrale di Nardò), sottopassi e cavalcavia (Via Otranto a Maglie, il ponte sui binari a Lecce, la rampa a levante di Salice: nel gioco due strade non si incrociano a due quote), fossati e scavi che fa il modello (Corigliano, anfiteatro di Lecce), il campo basso di Lecce oggi coperto da un palazzo. A Torre Colimena il DBT mescola due rilievi che si incrociano: il file delle quote si fa con quote_vie.py --carta, che tiene solo quelle confermate dalla Carta Tecnica; lì a essere storti sono i piedi delle case.",
+  "_noteQuote": "Da corsano in giù solo misure: il terreno segue le quote delle vie (dbt_cache/<paese>_quote.json) e le curve di livello. quoteSbagliate = gruppi di quote che sporgono di 2-5 metri dalle vie attorno senza che lo dicano né il satellite né le case della Carta Tecnica: tetti presi per terra (la piazza della Cattedrale di Nardò), sottopassi e cavalcavia (Via Otranto a Maglie, il ponte sui binari a Lecce, la rampa a levante di Salice: nel gioco due strade non si incrociano a due quote), fossati e scavi che fa il modello (Corigliano, anfiteatro di Lecce), il campo basso di Lecce oggi coperto da un palazzo. A Torre Colimena il DBT mescola due rilievi che si incrociano: il file delle quote si fa con quote_vie.py --carta, che tiene solo quelle confermate dalla Carta Tecnica; lì a essere storti sono i piedi delle case. La fascia scartata fra Via del Porto e Via delle Orate sta un metro e mezzo sopra tutto il resto, senza muri né scalini attorno, ed è alta come il rilievo storto: anche nella carta è rimasta quella.",
   "corsano": {
     "curve": true,
     "quoteSbagliate": [[[-106, -506], [-101, -526], [-96, -544], [-91, -546], [-88, -547], [-84, -546], [-42, -468], [-40, -464], [-60, -366], [-69, -352], [-77, -344], [-81, -342], [-85, -344], [-86, -348]],
@@ -746,6 +746,7 @@
     "quoteSbagliate": [[[-20, 206], [-19, 200], [-15, 187], [-12, 186], [0, 187], [11, 188], [15, 190], [16, 193], [15, 197], [-7, 222], [-10, 224], [-14, 222], [-17, 216], [-19, 211], [-20, 208]]]
   },
   "portocesareo": {"curve": true},
+  "torrecolimena": {"quoteSbagliate": [[[170, -48], [259, -48], [259, -5], [170, -5]]]},
   "lecce": {
     "quoteSbagliate": [[[-694, -697], [-686, -697], [-672, -713], [-662, -707], [-672, -676], [-684, -676], [-694, -686]],
       [[-393, -1043], [-391, -1047], [-386, -1053], [-383, -1054], [-289, -1085], [-260, -1090], [-252, -1090], [-248, -1088], [-237, -1080], [-235, -1076], [-237, -1052], [-238, -1048], [-244, -1045], [-276, -1032], [-319, -1020], [-374, -1006], [-390, -1012], [-392, -1016]],
