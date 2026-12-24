@@ -967,7 +967,7 @@ def f():
     forma([rett(.090, .250, .02)], cromo, .040, .080, .020, 1.33, y0)
     tubi([curva([(1.36, y0), (1.48, y0 - .02), (1.545, y0 - .16), (1.44, y0 - .36), (1.10, y0 - .465), (.60, y0 - .43), (.20, y0 - .49), (-.30, y0 - .44), (-.70, y0 - .53), (-1.10, y0 - .50), (-1.44, y0 - .56)], False)], nero, .020, .022)
     nota = [vernice(tinta(c), .02) for c in ("#d8322a", "#1f6fa8", "#d8322a")]
-    for k, (x, y, g, q) in enumerate(((-.42, .545, 8, 1.), (.40, .520, -10, .85), (1.16, .485, 10, .9))):       # le note
+    for k, (x, y, g, q) in enumerate(((-.42, .520, 8, 1.), (.40, .520, -10, .85), (1.16, .485, 10, .9))):       # le note
         m_ = lambda a: sposta(gira([[(px * q, py * q) for px, py in b] for b in a], g), x, y)
         forma(margine(m_([cerchio(-.075, -.075, .040, .030, 16)[:-1], cerchio(.055, -.055, .040, .030, 16)[:-1], [(-.047, -.075), (-.035, -.075), (-.035, .075), (-.047, .075)], [(.083, -.055), (.095, -.055), (.095, .095), (.083, .095)], [(-.047, .045), (.095, .065), (.095, .105), (-.047, .085)]]), 0, .003, unione=True), nota[k], .0, .014, .005)
 
@@ -3171,7 +3171,7 @@ def f():
     r = random.Random(77)
     specchi = [materiale(tinta(c), .55, .10, sporco=0) for c in ("#e8eaf4", "#c8cce0", "#f8f0ff", "#a8b0d0", "#ffc8f0", "#b8f0ff")]
     nero, rosa = materiale((.06, .05, .09), 0, .4, sporco=.03), vernice(tinta("#ff3a9a", 1.12), .02)
-    cx, cy, R = 0, .110, .560
+    cx, cy, R = 0, .095, .550
     raggi = [materiale(tinta(c, 1.1), 0, .5, sporco=0, acceso=.35) for c in ("#ff5ab4", "#5ad8f0", "#ffe05a", "#a87aff")]
     for k, a in enumerate((8, 28, 47, 133, 152, 172, 197, 215, 325, 343)):                          # i fasci di luce
         q = 1.40 if abs(math.cos(math.radians(a))) > .85 else .82
@@ -5002,7 +5002,7 @@ def f():
     scena(tela=(3.2, 1.10))
     carta, bordo_, nero, grigio = materiale(tinta("#f4eedc", 1.1), 0, .8, tinta("#e4dcc4"), (2, 2, 2), .08), materiale(tinta("#c8bea4"), 0, .8, sporco=.06), vernice(tinta("#1e1c1a"), .04), vernice(tinta("#a8a090"), .05)
     y0, h = .020, .370
-    tubo = [(-1.44, y0 - h)] + [(1.34, y0 - h)] + [(1.34 + .150 * math.cos(math.radians(a)), y0 + h * math.sin(math.radians(a))) for a in range(-90, 91, 6)] + [(-1.44, y0 + h)] + [(-1.44 - .120 * math.cos(math.radians(a)), y0 + h * math.sin(math.radians(a))) for a in range(90, -91, -6)]
+    tubo = [(-1.38, y0 - h)] + [(1.34, y0 - h)] + [(1.34 + .150 * math.cos(math.radians(a)), y0 + h * math.sin(math.radians(a))) for a in range(-90, 91, 6)] + [(-1.38, y0 + h)] + [(-1.38 - .120 * math.cos(math.radians(a)), y0 + h * math.sin(math.radians(a))) for a in range(90, -91, -6)]
     forma(margine([tubo], 0, .006), carta, .0, .060, .070)
     z = .2005
     forma([cerchio(1.335, y0, .150, h - .012, 50)[:-1]], bordo_, z - .004, .003, .002)
@@ -5026,9 +5026,9 @@ def f():
     scena(tela=(3.2, 1.40))
     smalto, cromo, carta = materiale(tinta("#8fd0c4", 1.08), 0, .15, tinta("#7cc0b4"), (1.5, 1.5, 1.5), .06, lucido=1), materiale((.74, .74, .77), .75, .16, sporco=.03), materiale(tinta("#fffaf0", 1.12), 0, .8, sporco=.05)
     y0 = .080
-    forma([[(x, y + y0) for x, y in rett(3.02, 1.16, .16)]], smalto, .0, .070, .050)
+    forma([[(x, y + y0) for x, y in rett(3.02, 1.12, .16)]], smalto, .0, .070, .050)
     z = .1705
-    pezzo([[(.760, y0 - .555), (.772, y0 - .555), (.772, y0 + .555), (.760, y0 + .555)]], vernice(tinta("#3f7a70"), 0), z)
+    pezzo([[(.760, y0 - .535), (.772, y0 - .535), (.772, y0 + .535), (.760, y0 + .535)]], vernice(tinta("#3f7a70"), 0), z)
     for x, y, h in ((.660, y0, .62), (.870, y0 + .16, .40)):                                     # le maniglie
         tubi([[(x, y - h / 2), (x, y + h / 2)]], cromo, z + .050, .026)
         for s in (-1, 1):
