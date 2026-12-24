@@ -77,6 +77,16 @@ namespace Salento.World
         public bool gradini;
     }
 
+    /// <summary>Catasta di blocchi di pietra accanto a una cava: x, y del centro, verso del lato lungo dei blocchi (gradi da est, antiorari),
+    /// quanti blocchi in fila, quante file e quanti strati; "vecchia" = pietra annerita dalle piogge.</summary>
+    [Serializable]
+    public class OsmCatasta
+    {
+        public float x, y, giro;
+        public int blocchi = 4, file = 3, alta = 2;
+        public bool vecchia;
+    }
+
     /// <summary>Porta di città: le due bocche (due punti l'una, x e y; il primo della sinistra è davanti al primo della destra),
     /// la quota della cima, la larghezza e l'altezza del passaggio a volta.</summary>
     [Serializable]
@@ -151,6 +161,8 @@ namespace Salento.World
         public List<OsmRampa> rampe = new List<OsmRampa>();
         /// <summary>Porte della città murata (Mura.cs).</summary>
         public List<OsmArco> archi = new List<OsmArco>();
+        /// <summary>Blocchi di pietra accatastati accanto alle cave (Mura.cs).</summary>
+        public List<OsmCatasta> cataste = new List<OsmCatasta>();
         public List<OsmSemaforo> semafori = new List<OsmSemaforo>();
         public List<OsmSegnale> segnali = new List<OsmSegnale>();
         /// <summary>Vernice sull'asfalto, targhe sui muri e posti auto lungo le vie (x, y, verso), da Tools/segnali_minori.py.</summary>
@@ -232,6 +244,7 @@ namespace Salento.World
             {
                 var pts = ToPoints(area.points, center, shift);
                 if (pts.Count < 3) continue;
+                if (area.kind == "acqua") continue;      // il canale: lo scavano i suoi strati (Mura.cs), qui serve solo alle mappe
                 if (area.kind == "banchina")
                 {
                     Ferrovia.Marciapiede(buildings, mats, pts);
@@ -1835,6 +1848,11 @@ namespace Salento.World
                     && !OnAnyRoad(p2, roadMargin);
             }
 
+            // Lungomari e città murate: l'arredo di una via resta sul piano della via. Se cade sul filo del muro o al di là, metà
+            // andrebbe sopra e metà sotto (i lampioni di Corso Annibale a Torre San Giovanni con la lanterna staccata dal palo)
+            bool piani = Mura.Di(center).Count > 0;
+            bool StessoPiano(Vector3 asse, Vector3 p) => !piani || Rilievo.StessoPiano(p.x, p.z, Rilievo.Strato(asse.x, asse.z), 0.6f);
+
             // Lanterna a muro dei vicoli: dove il palo non ci sta (la via è stretta), la lanterna sta sul muro della casa,
             // su un braccio in ferro a 3.9 m, come nei centri storici del Salento
             bool AddWallLamp(Vector3 c, Vector3 versoMuro, float daCentro, float yaw)
@@ -1926,6 +1944,7 @@ namespace Salento.World
                     float pos = lampAcc;
                     while (pos < seg)
                     {
+                        if (!StessoPiano(a + dir * pos, a + dir * pos + side * (sideSign * curbOffset))) sideSign = -sideSign;
                         Vector3 p = a + dir * pos + side * (sideSign * curbOffset);
                         var p2 = new Vector2(p.x, p.z);
                         bool vicino = TooClose(lamps, p2, NelVerde(p) ? LampVerdeSq : LampMinSq);
@@ -1936,7 +1955,7 @@ namespace Salento.World
                             aMuro = false;
                         }
                         // palo: mai davanti a un portone, se no lanterna a muro (ponytail: scansione lineare dei portoni, griglia se la costruzione rallenta)
-                        else if (!vicino && FreePoint(p, 0.4f) && !TooClose(porte, p2, 1.8f * 1.8f))
+                        else if (!vicino && FreePoint(p, 0.4f) && StessoPiano(a + dir * pos, p) && !TooClose(porte, p2, 1.8f * 1.8f))
                         {
                             aMuro = true;
                             lamps.Add(p2);
@@ -1945,7 +1964,7 @@ namespace Salento.World
                             if (lampCounter % 3 == 0)
                             {
                                 Vector3 binP = p + dir * 0.85f;
-                                if (FreePoint(binP, 0.3f) && !NelVerde(p)) AddTrashBin(Su(binP, curbOffset, sSeg + pos + 0.85f));
+                                if (FreePoint(binP, 0.3f) && StessoPiano(p, binP) && !NelVerde(p)) AddTrashBin(Su(binP, curbOffset, sSeg + pos + 0.85f));
                             }
                             sideSign = -sideSign;
                         }
@@ -1965,7 +1984,7 @@ namespace Salento.World
                         float fSide = -sideSign;
                         Vector3 p = a + dir * pos + side * (fSide * (curbOffset + 0.35f));
                         var p2 = new Vector2(p.x, p.z);
-                        if (FreePoint(p, 0.65f) && !NelVerde(p) && !TooClose(furniture, p2, FurnMinSq) && !TooClose(lamps, p2, 4f))
+                        if (FreePoint(p, 0.65f) && StessoPiano(a + dir * pos, p) && !NelVerde(p) && !TooClose(furniture, p2, FurnMinSq) && !TooClose(lamps, p2, 4f))
                         {
                             furniture.Add(p2);
                             float faceYaw = Mathf.Atan2(-fSide * side.x, -fSide * side.z) * Mathf.Rad2Deg;
@@ -1988,7 +2007,7 @@ namespace Salento.World
                             for (int s = -1; s <= 1; s += 2)
                             {
                                 Vector3 bp = a + dir * pos + side * (s * (way.width * 0.5f + 0.15f));
-                                if (FreePoint(bp, 0.3f))
+                                if (FreePoint(bp, 0.3f) && StessoPiano(a + dir * pos, bp))
                                     mbIron.AddCylinder(bp, 0.08f, 0.76f, 6, 0.07f);
                             }
                             pos += 9.5f;
@@ -2004,7 +2023,7 @@ namespace Salento.World
                         {
                             Vector3 tp = a + dir * pos + side * (sideSign * (way.width * 0.5f + 1.35f));
                             var tp2 = new Vector2(tp.x, tp.z);
-                            if (FreePoint(tp, 2.2f, 0.9f) && !NelVerde(tp) && !TooClose(trees, tp2, TreeMinSq) && !TooClose(lamps, tp2, 9f))
+                            if (FreePoint(tp, 2.2f, 0.9f) && StessoPiano(a + dir * pos, tp) && !NelVerde(tp) && !TooClose(trees, tp2, TreeMinSq) && !TooClose(lamps, tp2, 9f))
                             {
                                 trees.Add(tp2);
                                 AddStreetTree(Su(tp, way.width * 0.5f + 1.35f, sSeg + pos), 5.4f + (float)rng.NextDouble() * 1.4f);
@@ -2611,7 +2630,7 @@ namespace Salento.World
                 if (poly.Count > 3 && (poly[0] - poly[poly.Count - 1]).sqrMagnitude < 0.01f) poly.RemoveAt(poly.Count - 1);
                 if (poly.Count < 3) continue;
                 float mq = Mathf.Abs(PolygonUtil.SignedArea(poly));
-                if (area.kind == "piazza" || area.kind == "parcheggio" || area.kind == "campo") siepi.Evita(poly, 0.5f);
+                if (area.kind == "piazza" || area.kind == "parcheggio" || area.kind == "campo" || area.kind == "acqua") siepi.Evita(poly, 0.5f);
                 else if (area.kind == "parco" && mq >= 150f) parchi.Add((mq, poly));
             }
             parchi.Sort((a, b) => b.area.CompareTo(a.area));

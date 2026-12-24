@@ -80,10 +80,14 @@ namespace Salento.World
             public const byte Muro = 0, Porta = 1, Varco = 2, Arcata = 3, Archi = 4, Scala = 5;
             /// <summary>Che cos'è lo strato. Passerella = ponte senza parapetto (ce l'ha già il modello che ci sta sopra).
             /// Strada = via rialzata su muri di sostegno, col parapetto a pilastrini (il ponte del Seicento a Gallipoli).
+            /// Cava = scavo con le pareti tagliate dritte nella pietra (Melpignano).
+            /// Canale = scavo col fondo sotto il livello del mare, l'unico che scende sotto zero (Torre San Giovanni).
             /// Lungomare = la parte di una marina sopra il muro della riva (Santa Maria al Bagno): il suolo è quello del paese.</summary>
-            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7;
+            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8, Canale = 9;
             public byte genere;
             public bool ponte => genere == Ponte || genere == Passerella;
+            /// <summary>Più basso del terreno attorno: il muro guarda dentro.</summary>
+            public bool scavo => genere == Fossato || genere == Cava || genere == Canale;
             public Vector2[] giro;
             /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono, o il muro è di un
             /// altro strato), varco (muro senza parapetto), arcata (fianco di un ponte), archi (muro sull'acqua con le arcate),
@@ -169,7 +173,7 @@ namespace Salento.World
             }
 
             /// <summary>Quota dello strato (prolungata oltre il giro).</summary>
-            public float Quota(float x, float z) => Interpola(h, nx, nz, (x - s_x0) * s_inv - ix, (z - s_z0) * s_inv - iz);
+            public float Quota(float x, float z) => Interpola(h, nx, nz, (x - s_x0) * s_inv - ix, (z - s_z0) * s_inv - iz, genere == Canale ? -10f : 0f);
         }
 
         static Terrapieno[] s_terrapieni = new Terrapieno[0];
@@ -215,7 +219,19 @@ namespace Salento.World
         /// <summary>Quota di uno strato, anche dove non è il primo (il fossato sotto un ponte, il piede di un muro).</summary>
         public static float QuotaStrato(float x, float z, int strato) => strato == 0 ? QuotaBassa(x, z) : s_terrapieni[strato - 1].Quota(x, z);
 
-        static float Interpola(float[] h, int nx, int nz, float gx, float gz)
+        /// <summary>Attorno al punto il terreno è tutto alla quota di quello strato? Se no in mezzo c'è il filo di un muro, e un oggetto
+        /// messo lì resterebbe metà sopra e metà sotto.</summary>
+        public static bool StessoPiano(float x, float z, int strato, float raggio)
+        {
+            for (int k = 0; k < 5; k++)
+            {
+                float u = x + (k == 1 ? raggio : k == 2 ? -raggio : 0f), v = z + (k == 3 ? raggio : k == 4 ? -raggio : 0f);
+                if (Strato(u, v) != strato && Mathf.Abs(Quota(u, v) - QuotaStrato(u, v, strato)) > 0.25f) return false;
+            }
+            return true;
+        }
+
+        static float Interpola(float[] h, int nx, int nz, float gx, float gz, float minimo = 0f)
         {
             int ix = (int)gx, iz = (int)gz;
             if (gx < 0f) ix = 0; else if (ix > nx - 2) ix = nx - 2;
@@ -227,7 +243,7 @@ namespace Salento.World
             float h00 = h[i], h11 = h[i + nx + 1], q;
             if (fx >= fz) { float h10 = h[i + 1]; q = h00 + (h10 - h00) * fx + (h11 - h10) * fz; }
             else { float h01 = h[i + nx]; q = h00 + (h11 - h01) * fx + (h01 - h00) * fz; }
-            return q > 0f ? q : 0f;
+            return q > minimo ? q : minimo;
         }
 
         /// <summary>Quota del terreno (m) nel punto (x, z) della mappa. Mai sotto zero.</summary>

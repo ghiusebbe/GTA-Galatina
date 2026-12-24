@@ -169,6 +169,7 @@ Shader "Salento/Terreno"
             float paese = _SalentoNaturaRect.z > 0 && all(abs(nuv - 0.5) < 0.5) ? smoothstep(0.35, 0.65, nat.b) : 0;
             nat = float4(nat.rg, 0, nat.a) / max(nat.b, 0.05);
             m = lerp(m, saturate((nat - 0.5) * 2.2 + 0.5 + fine * 1.3 + grana * 0.9 + (chiazze - 0.5) * 0.5) * float4(1, 1, 0, 1), paese);
+            float cava = paese * smoothstep(0.5, 0.85, m.r * m.a);            // incolto e roccia insieme: il fondo bianco di una cava
             // fra un suolo e l'altro la terra rossa si intravede appena: sotto c'è sempre un po' d'erba secca
             m.r = max(m.r, 0.7 * paese * saturate(nat.r + nat.g + nat.a));
             float stradella, muro;
@@ -231,6 +232,7 @@ Shader "Salento/Terreno"
             c = lerp(c, tex2D(_Sabbia, uv).rgb, m.b);
             c = lerp(c, lerp(incolto * fixed3(1.10, 1.06, 0.98), tex2D(_Sabbia, uv).rgb * fixed3(1.25, 1.22, 1.16), smoothstep(0.35, 0.62, nuvola)), arenile * 0.9);
             c = lerp(c, roccia, max(m.a * (1 - arenile), ripido));
+            c = lerp(c, fixed3(0.62, 0.585, 0.505) * (0.76 + dot(sparsa(_Roccia, uv, misto), fixed3(0.2, 0.2, 0.2)) + nuvola * 0.26 + grana * 0.10), cava);
             #ifdef SCOGLIERA
             // costa: strati orizzontali di mezzo metro e più larghi, colature scure dall'alto; sulle cenge e dietro l'orlo resta il
             // terreno di sopra, a chiazze

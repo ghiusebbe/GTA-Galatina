@@ -76,4 +76,5 @@ interni, sottoscocca) e una raccolta di cerchi: servono per fare veicoli nostri 
 
 È nostro anche il Ciaone 50 (`ciaone_50.py` → `ciaone_50_officina.zip`, voce 481), senza texture e senza material system: misurato con
 `Tools/foto_veicolo.py` su foto del Museo Nicolis, che restano fuori dal repo. Allo stesso modo è fatta la Gilerra Saturnu 500
-(`gilerra_saturnu.py` → `gilerra_saturnu_officina.zip`, voce 523).
+(`gilerra_saturnu.py` → `gilerra_saturnu_officina.zip`, voce 523) e, con
+`Tools/foto_simmetria.py`, la Lamborghina Trattore R1 (`lamborghina_trattore.py` → `lamborghina_trattore_officina.zip`, voce 531).

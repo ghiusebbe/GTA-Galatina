@@ -36,7 +36,8 @@ la sporgenza dei timpani delle finestre (da 44 a 31 cm).
 
 Nei dati del paese (`towns/galatina.json`, edifici 644-647) il palazzo era dentro un isolato unico: è stato tolto il suo rettangolo
 vero, ruotato con la strada. In coordinate del paese l'angolo sud della facciata è (1,7; -48,1), quello nord verso (-13,9; -14,3); largo
-14,8 m, profondo 22,5 m. La striscia di 7,2 m a nord è alta 10 m, come la casa bassa della foto. **Se si rilancia
-`Tools/osm_to_salento.py` o `Tools/altezze_dbt.py` su Galatina il taglio va rifatto**, altrimenti le case entrano nel palazzo.
+14,8 m, profondo 22,5 m. La striscia di 7,2 m a nord è alta 10 m, come la casa bassa della foto. Il taglio fatto a mano si era
+perso il 23/12/2026 (`riempi_isolati.py` aveva riempito il "vuoto" con due case, davanti all'altare): ora la pianta del palazzo è nella `clearArea`
+del luogo, in `world.json`, che gli strumenti e il gioco rispettano. Non toglierla.
 
 Il prefab è quello di prima, collegato allo stesso FBX: il modello nuovo non è ancora stato visto in gioco.

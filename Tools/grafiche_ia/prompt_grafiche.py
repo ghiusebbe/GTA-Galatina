@@ -5,6 +5,7 @@ Tutti i prompt per Nano Banana delle grafiche del gioco, divisi per sezione:
   H = interfaccia (HUD): logo del gioco, radio, icone, schermate di caricamento
   I = insegne dei negozi di Galatina (da prompt_insegne_galatina.py)
   L = loghi dei paesi (il nome che compare la prima volta che ci si entra)
+  V = targhette e adesivi di un veicolo solo (quelli che sul mezzo vero non sono lo stemma della marca)
 
 Scrive:
   Tools/grafiche_ia/prompt_grafiche.json   (codice, nome, formato, prompt, misura: per preparare le immagini)
@@ -79,6 +80,10 @@ MARCHE_STRANIERE = [
 ]
 
 # scritte cromate dei modelli più comuni (peso >= 3 in veicoli.json, più le auto speciali)
+# modelli arrivati dopo: in fondo, così i codici già dati (A34, A35...) non cambiano
+ARRIVATI_DOPO = ["Seicentu", "Moltiplica"]
+
+
 def modelli():
     v = json.load(open(os.path.join(HERE, "..", "..", "Assets", "Salento", "Resources", "Salento", "veicoli.json"),
                        encoding="utf-8"))["veicoli"]
@@ -90,7 +95,7 @@ def modelli():
             continue
         visti.add(x["modello"])
         out.append((x["marca"], x["modello"]))
-    return out
+    return sorted(out, key=lambda m: ARRIVATI_DOPO.index(m[1]) + 1 if m[1] in ARRIVATI_DOPO else 0)
 
 
 def slug(t):
@@ -262,11 +267,36 @@ def sezione_l():
                  testo=f"Logo del paese \"{nome}\": {desc}", coda=CODA_PAESE) for f, nome, desc in PAESI]
 
 
+# ------------------------------------------------------------------ V: grafiche di un veicolo solo
+# (nome, formato, file, descrizione). Anche qui le voci nuove vanno in fondo.
+VEICOLI = [
+    ("Targhetta del muso, Lamborghina Trattore R1", "21:9", "targhetta_lamborghina",
+     "Targhetta di metallo avvitata sul muso di un trattore italiano dei primi anni '60, sopra la griglia: una fascia "
+     "orizzontale molto lunga e bassa, larga cinque volte l'altezza, appena incurvata ad arco verso l'alto, con le due punte "
+     "più strette. Fondo nero smaltato, bordo sottile cromato e al centro la parola \"Lamborghina\" in corsivo cromato in "
+     "rilievo, scritta intera e ben leggibile." + NO_VERO + CROMO),
+    ("Ovale R1, Lamborghina Trattore R1", "1:1", "ovale_trattore_r1",
+     "Adesivo ovale orizzontale da cofano di trattore dei primi anni '60: campo diviso in tre fasce orizzontali, azzurra, "
+     "bianca e azzurra, bordo sottile bianco e, al centro, la sigla \"R1\" grande in cifre nere spesse e arrotondate. "
+     "Grafica piatta da vernice, niente cromo e niente rilievo, un po' consumata sui bordi." + NO_VERO),
+    ("Scritta di fianco, Lamborghina Trattore R1", "21:9", "scritta_lamborghina",
+     "Scritta dipinta sul fianco del cofano di un trattore dei primi anni '60: la parola \"Lamborghina\" in corsivo a "
+     "pennello, azzurra, su una sola riga, con sotto una riga azzurra sottile che parte dalla prima lettera. Solo le "
+     "lettere e la riga, senza cofano intorno. Vernice piatta, niente rilievo." + NO_VERO),
+]
+
+
+def sezione_v():
+    return [dict(nome=nome, formato=fmt, misura=f"--logo {512 if fmt == '21:9' else 256} → Resources/Salento/Marche/{f}.png",
+                 testo=desc, coda=CODA_FOTO) for nome, fmt, f, desc in VEICOLI]
+
+
 SEZIONI = [
     ("A", "Loghi delle auto", "Stemmi delle marche (sul muso e sul serbatoio) e scritte cromate dei modelli.", sezione_a),
     ("H", "Interfaccia", "Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.", sezione_h),
     ("I", "Insegne di Galatina", "Un'insegna diversa per ogni negozio.", sezione_i),
     ("L", "Loghi dei paesi", "Il nome che compare in alto la prima volta che si entra in un paese. Quelli già fatti sono in Resources/Salento/Loghi.", sezione_l),
+    ("V", "Grafiche di un veicolo solo", "Targhette e adesivi che stanno su un mezzo solo. Sul modello il posto c'è già: quando arriva l'immagine Claude la monta.", sezione_v),
 ]
 
 

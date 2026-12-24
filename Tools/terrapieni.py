@@ -9,6 +9,15 @@ Otranto ha strati e lungomare insieme: "scartaSotto" e "scartaSopra" = [a, b, di
 lungo un tratto di mura; "vieScostate" = le strade a filo del muro si spostano dentro; "viadotti" lo legge genera_rilievo.py: strade vere alte
 sopra una valle, che nel gioco ci scendono dentro.
 
+Una cava di pietra accanto a un paese (Melpignano) è uno strato di genere "cava": come un fossato, ma con la parete dritta tagliata
+nella roccia, senza scarpa né parapetto; "quote" = il fondo, "porte" = i lati da cui si entra in piano, "recinti" = [{alto, punti}] i muri di cinta sull'orlo.
+"vieCorrette" = [{nome, da, punti}]: una via che OpenStreetMap disegna spostata, o tagliata al vecchio bordo del paese: dopo il vertice "da" passa da "punti".
+Un canale che attraversa il paese (Torre San Giovanni) è uno strato di genere "canale": muri dritti col muretto basso, il fondo sotto il
+livello del mare ("quota" negativa: l'acqua ce la mette il mare del gioco) e sopra i ponti piatti delle strade (strati "ponte", prima di lui).
+"scalette" = i lati con la scaletta che scende lungo il muro; "coperti" = lati aperti, dove di là c'è il mare o un altro strato; "foce" = i due punti
+della costa dove sbocca: fra l'uno e l'altro niente riva.
+"cataste" = [x, y, verso, blocchi in fila, file, strati, 1 = vecchi]: blocchi di pietra accatastati accanto a una cava (Mura.Catasta).
+
 Attorno a un giro solo si mettono altri pezzi in "aggiunti" (Gallipoli): genere "strada" (via rialzata) o "lungomare" (terra sopra il muro
 della riva). "misurato": true = usa le quote vere delle vie (dbt_cache/<paese>_quote.json); "quote" = [x, y, quota] a mano; "coperti" = lati
 del giro contro un muro più alto di un altro pezzo: niente muro, ma le due quote restano diverse. Se c'è <paese>_quote.json lo usa anche il pianoro.
@@ -36,7 +45,8 @@ M_LAT, M_LON = 110574.0, 111320.0
 MURO, PORTA, VARCO, ARCATA, ARCHI, SCALA = 0, 1, 2, 3, 4, 5      # ARCATA: fianco di un ponte, lo costruisce Mura.Ponte; ARCHI: muro
 # sull'acqua con le arcate; SCALA: apertura nel muretto del lungomare, con la scaletta che scende (Mura.Scaletta)
 COPERTO = 9            # solo qui: lato contro un muro più alto di un altro strato. Nel gioco è una porta (niente muro), ma le quote non si legano
-GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare")
+GENERI = ("pianoro", "fossato", "ponte", "basamento", "torre", "passerella", "strada", "lungomare", "cava", "canale")
+SCAVI = ("fossato", "cava", "canale")      # strati più bassi del terreno attorno: il muro guarda dentro
 # passerella: ponte senza parapetto; strada: via rialzata su muri di sostegno, col parapetto a pilastrini
 SALITA = 0.14          # pendenza massima delle vie che dalla porta salgono sul pianoro
 
@@ -47,7 +57,52 @@ def sorgenti():
     for s in d.values():
         if "assi" in s:
             in_metri(s)
+        if "stratiAMano" in s:                         # gli altri li riscrive lo script del modello (Leuca, la cascata)
+            s["strati"] = s["strati"] + s["stratiAMano"]
     return d
+
+
+def quote_vie(paese):
+    """Le quote di vie e case del DBT (dbt_cache/<paese>_quote.json) senza quelle sbagliate all'origine: "quoteSbagliate" = giri.
+    Dove il DBT non è stato letto, i piedi delle case della Carta Tecnica."""
+    f = os.path.join(QUI, "dbt_cache", paese + "_quote.json")
+    if os.path.exists(f):
+        m = np.array(json.load(open(f, encoding="utf-8")), float)
+    else:
+        m = np.array(json.load(open(os.path.join(QUI, "ctr_cache", paese + ".json"), encoding="utf-8"))["piedi"], float)
+    for g in sorgenti().get(paese, {}).get("quoteSbagliate", []):
+        m = m[~dentro(g, m[:, 0], m[:, 1])]
+    return m
+
+
+def lungo_vie(paese, x, y, oltre=2.5):
+    """Quali punti (metri dal centro del paese) stanno su una via o al massimo a `oltre` metri dal suo bordo."""
+    vicino = np.zeros(len(x), bool)
+    for w in json.load(open(os.path.join(RES, "towns", paese + ".json"), encoding="utf-8-sig"))["ways"]:
+        v = np.array(w["points"], np.float64).reshape(-1, 2)
+        for (ax, ay), (bx, by) in zip(v[:-1], v[1:]):
+            lungo = max((bx - ax) ** 2 + (by - ay) ** 2, 1e-6)
+            u = np.clip(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / lungo, 0.0, 1.0)
+            vicino |= np.hypot(x - ax - u * (bx - ax), y - ay - u * (by - ay)) < w["width"] / 2 + oltre
+    return vicino
+
+
+def quote_curve(paese):
+    """Le curve di livello della Carta Tecnica (ctr_cache/<paese>_curve.json, da altezze_ctr.py --curve), dove il paese ha "curve": true,
+    più i punti messi a mano ("quotePiu": [x, y, quota], per una via senza misure). Vicino a una via misurata comanda la via: la griglia è
+    di 25 metri, e una curva in fondo a un canalone la tirerebbe giù ("curveDalleVie" = da quanti metri in là valgono, 22 se manca).
+    "curveSbagliate" = giri dove le curve non contano: una parete così ripida che la griglia tirerebbe giù anche la via in cima."""
+    s = sorgenti().get(paese, {})
+    if not s.get("curve"):
+        return np.zeros((0, 3))
+    m = np.array(json.load(open(os.path.join(QUI, "ctr_cache", paese + "_curve.json"), encoding="utf-8")), float)
+    for g in s.get("curveSbagliate", []):
+        m = m[~dentro(g, m[:, 0], m[:, 1])]
+    vie = quote_vie(paese)
+    a_mano = np.array(s.get("quotePiu", []), float).reshape(-1, 3)
+    vie = np.concatenate([vie[lungo_vie(paese, vie[:, 0], vie[:, 1])], a_mano])
+    lontano = np.array([np.hypot(vie[:, 0] - x, vie[:, 1] - y).min() > s.get("curveDalleVie", 22) for x, y, _ in m])
+    return np.concatenate([m[lontano], a_mano])
 
 
 def in_metri(s):
@@ -138,7 +193,7 @@ def prepara(s):
                     return k + 1
         return 0
 
-    segnati = {tipo: [(tuple(a), tuple(b)) for a, b in s.get(chiave, [])] for tipo, chiave in ((PORTA, "porte"), (VARCO, "varchi"))}
+    segnati = {tipo: [(tuple(a), tuple(b)) for a, b in s.get(chiave, [])] for tipo, chiave in ((PORTA, "porte"), (VARCO, "varchi"), (SCALA, "scalette"), (COPERTO, "coperti"))}
     usati = set()
     for k, t in enumerate(ss):
         t["seg"] = []
@@ -171,10 +226,10 @@ def prepara(s):
                 if qua != k + 1 or qua == la or 0 < la <= k:
                     tipo, la = PORTA, qua if qua != k + 1 else la      # coperto da uno strato di sopra: il lato è suo
                     pari = False
-                elif tipo == PORTA:
-                    pari = True
+                elif tipo in (PORTA, COPERTO):
+                    pari, tipo = tipo == PORTA, PORTA
                 elif "sinistra" in t:
-                    pari = la == 0 or ss[la - 1]["genere"] != "fossato"
+                    pari = la == 0 or ss[la - 1]["genere"] not in SCAVI
                     tipo = PORTA if pari else ARCATA
                 else:
                     pari = False
@@ -190,6 +245,31 @@ def prepara(s):
     return ss, quale
 
 
+def sul_lungomare(s, ss):
+    """Un canale che passa anche sotto il lungomare: i lati degli strati che danno sul lungomare hanno come vicino lui, non il terreno normale
+    (che lì sotto è la riva). I livelli del lungomare vengono dopo gli strati: livelli()."""
+    giri = [t["giro"] for t in giri_lungomare(s)] if "lungomare" in s else []
+    for t in ss if giri else ():
+        nuovi = []
+        for p, q, tipo, la, pari in t["seg"]:
+            tagli = {0.0, 1.0}
+            if la == 0:
+                tagli |= {round(u, 6) for g in giri for c, d in zip(g, g[1:] + g[:1]) for u in [incrocio(p, q, c, d)] if u is not None
+                          and min(u, 1 - u) * math.dist(p, q) > 0.08}
+            tagli = sorted(tagli)
+            punti = [(round(p[0] + (q[0] - p[0]) * u, 2), round(p[1] + (q[1] - p[1]) * u, 2)) for u in tagli]
+            for a, b in zip(punti, punti[1:]):
+                l, m = math.dist(a, b), ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                n = ((b[1] - a[1]) / l * 0.04, (a[0] - b[0]) / l * 0.04)
+                if bool(dentro(t["giro"], m[0] + n[0], m[1] + n[1])):
+                    n = (-n[0], -n[1])
+                pari = pari and l > 0.2                  # il fianco di un ponte che sporge un dito dal muro del lungomare: di là c'è la riva, molto più in basso
+                di_la = next((len(ss) + 1 + i for i, g in enumerate(giri) if bool(dentro(g, m[0] + n[0], m[1] + n[1]))), 0) if la == 0 else la
+                nuovi.append((a, b, tipo, di_la, pari))
+        t["seg"] = nuovi
+    return ss
+
+
 def misure(s, ss, quale, paese, cos0):
     """Le quote a terra misurate, divise per strato: [(x, y, quota)] dal DBT (escluso il fossato) più quelle scritte a mano."""
     punti = [[] for _ in range(len(ss) + 1)]
@@ -203,7 +283,7 @@ def misure(s, ss, quale, paese, cos0):
                 punti[quale(x, y)].append((x, y, z))
     punti[0] += [tuple(q) for q in s.get("quoteFuori", []) for _ in range(2)]
     for k, t in enumerate(ss):
-        if t["genere"] == "fossato":
+        if t["genere"] in SCAVI:
             punti[k + 1] = []
         punti[k + 1] += [tuple(q) for q in t.get("quote", []) for _ in range(2)]
     return punti
@@ -286,7 +366,7 @@ def strati_piu(s, h, X, Z, paese, cos0, riva, terra):
         u, v, m = gx - j, gz - i, q[k][i:i + 2, j:j + 2]
         return m[0, 0] + ((m[0, 1] - m[0, 0]) * u + (m[1, 1] - m[0, 1]) * v if u >= v else (m[1, 1] - m[1, 0]) * u + (m[1, 0] - m[0, 0]) * v)
     for k, t in enumerate(ss):
-        alti = [(quota(la, *m) - quota(k + 1, *m)) * (1 if t["genere"] == "fossato" else -1)
+        alti = [(quota(la, *m) - quota(k + 1, *m)) * (1 if t["genere"] in SCAVI else -1)
                 for a, b, tipo, la, _ in t["seg"] if tipo in (MURO, VARCO) for m in [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)]]
         su = dentro(t["giro"], px, py)
         print(f"  {paese['id']}, {t.get('nome', '?'):18s} {len(t['seg']):3d} lati"
@@ -634,6 +714,7 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
     livelli in "lungomare" vanno dal più alto al più basso; in fondo c'è il terreno normale (h, che si rifà solo attorno ai muri).
     I nodi vicini ai muri si cercano tutti insieme: devono passare per le quote delle vie e dei piedi delle case (_quote.json), per la riva
     (_riva.json) e per la cima dei muri, e dove si passa da un livello all'altro senza muro la quota è una sola.
+    "misureFino" = fin dove si usano le misure, in metri dal bordo del paese: -5 se manca, sopra lo zero anche fuori (San Foca, la litoranea).
     monumento = gli strati di una piazza a gradoni già fatta (Leuca, la cascata): stanno sopra a tutto e i nodi lì attorno sono fermi.
     mura = gli strati di una città murata (Otranto, da prepara()): vengono prima dei livelli del lungomare; castello, torri e ponti hanno
     la quota scritta a mano, pianoro e fossato si cercano anche lontano dai muri."""
@@ -702,11 +783,13 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
     vincoli = []                                       # (livello, x, y, quota, peso)
     cartella = os.path.join(QUI, "dbt_cache", paese["id"])
     for nome in ("_quote.json", "_riva.json"):
-        m = np.array(json.load(open(cartella + nome, encoding="utf-8")), float)
+        if not os.path.exists(cartella + nome):        # un paese dell'interno non ha riva
+            continue
+        m = quote_vie(paese["id"]) if nome == "_quote.json" else np.array(json.load(open(cartella + nome, encoding="utf-8")), float)
         usate = accanto(m[:, 0], m[:, 1], ATTORNO)
         if alle_mura and "attorno" in s:               # misure prese anche più in là: senza, i nodi in fondo ai pendii ripidi andavano a caso
             usate = usate | (distanza(alle_mura, m[:, 0], m[:, 1]) < s["attorno"])
-        m = m[usate & (zona.fuori(paese, m[:, 0], m[:, 1]) < -5)]
+        m = m[usate & (zona.fuori(paese, m[:, 0], m[:, 1]) < s.get("misureFino", -5))]
         for a, b, d, zm in s.get("scartaSotto", []):   # vicino a questi lati il piede delle case è stato misurato sulla banchina
             m = m[(m[:, 2] >= zm) | (distanza([(a, b)], m[:, 0], m[:, 1]) >= d) | (livello(m[:, 0], m[:, 1]) == fondo)]
         for a, b, d, zm, *fuori in s.get("scartaSopra", []):      # e qui sulla cima del muro o su una torre (con un 1 in fondo: solo fuori le mura)
@@ -718,6 +801,13 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
                 continue
             if not sulla_rampa(x, y, q) and ai_piedi(k, x, y, q) and (nome == "_quote.json" or k == fondo):
                 vincoli.append((k, x, y, max(q, 0.0), 1.0))
+    m = quote_curve(paese["id"])                       # le curve di livello solo sul terreno normale e non addosso ai muri, dove passano sopra o sotto a caso
+    if len(m):
+        # (e in fondo alle cave, che le vie non le hanno; lì le curve strette contro la parete sono la parete)
+        su, da = livello(m[:, 0], m[:, 1]), distanza(muri, m[:, 0], m[:, 1])
+        cave = np.isin(su, [k for k, t in enumerate(mura) if t["genere"] == "cava"])
+        tenute = accanto(m[:, 0], m[:, 1], ATTORNO) & (zona.fuori(paese, m[:, 0], m[:, 1]) < s.get("misureFino", -5)) & ((su == fondo) & (da > 4) | cave & (da > 9))
+        vincoli += [(k, *p, 0.7) for k, p in zip(su[tenute].tolist(), m[tenute]) if not nel_monumento(*p[:2])]
     misurate = len(vincoli)
     vincoli += [(livello(p[0], p[1]), *p[:3], (p + [1.0])[3]) for p in s.get("quote", [])]      # a mano, dove non ce n'è di misurate (il quarto numero è quanto conta)
     if mura:                                           # città murata: le quote a mano fuori dalle mura valgono solo dove non ce n'è di misurate lì vicino
@@ -750,11 +840,11 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
                 for n, _ in peso(x, y):
                     conta[k][n] = conta[di_la(k, (a, b, tipo, _altro), x, y)][n] = True
     # la riva resta a zero; i nodi un po' dentro terra no: sono il piazzale del porto
-    costa = np.array([p for w in paese["osm"]["costa"] for a, b in zip(coppie(w["points"]), coppie(w["points"])[1:])
-                      for p in np.linspace(a, b, max(2, int(math.dist(a, b) / 3)))])
+    costa = np.array([p for w in paese["osm"].get("costa", []) for a, b in zip(coppie(w["points"]), coppie(w["points"])[1:])
+                      for p in np.linspace(a, b, max(2, int(math.dist(a, b) / 3)))]).reshape(-1, 2)
     for i, j in np.argwhere(conta[fondo] & (basso <= 0.01)):
         p = (x0 + (c0 + j) * cella - cx, z0 + (r0 + i) * cella - cz)
-        conta[fondo][i, j] = terra[qui][i, j] and np.hypot(*(costa - p).T).min() > 14
+        conta[fondo][i, j] = terra[qui][i, j] and np.hypot(*(costa - p).T).min(initial=99) > 14
 
     alti = [k for k, t in enumerate(ss) if any(bool(dentro(t["giro"], *p)) for m in monumento for p in m["giro"])]     # i livelli su cui sta il monumento
     bloccati = {(k, *n): q for k in alti for n, q in fermi.items()}
@@ -847,7 +937,7 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
         if k == fondo:
             break
         t = ss[k]
-        muro = [(su(k, *m) - su(di_la(k, l, *m), *m)) * (-1 if t.get("genere") == "fossato" else 1)
+        muro = [(su(k, *m) - su(di_la(k, l, *m), *m)) * (-1 if t.get("genere") in SCAVI else 1)
                 for l in t["seg"] if l[2] != PORTA for m in [((l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2)]] or [0.0]
         print(f"      muro alto {min(muro):.1f}-{max(muro):.1f} m (metà sopra {np.median(muro):.1f})")
         salto = max(((abs(su(k, x, y) - su(di_la(k, l, x, y), x, y)), (round(x), round(y))) for l in t["seg"] if legato(l) for a, b in [l[:2]]
@@ -973,10 +1063,10 @@ def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
     costa scendesse a zero (per i lungomare)."""
     pezzi = []
     for k, s in sorgenti().items():
-        if k not in per_id:
+        if k not in per_id or not {"giro", "strati", "lungomare"} & set(s):      # Melpignano e Lecce: solo le curve di livello
             continue
         if "strati" in s and s.get("misurato") and "nodi" not in s:      # Otranto: la città murata e, più in là, i muri del porto e della riviera
-            quote, ss = livelli(s, h, alto, X, Z, per_id[k], terra, (), prepara(s)[0])
+            quote, ss = livelli(s, h, alto, X, Z, per_id[k], terra, (), sul_lungomare(s, prepara(s)[0]))
             pezzi += [(t["genere"], [l[:4] for l in t["seg"]], per_id[k], q) for t, q in zip(ss, quote)]
         elif "lungomare" in s:
             monumento = []
@@ -1224,6 +1314,13 @@ def sistema_strati(nome, s):
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     paese = next(t for t in mondo["towns"] if t["id"] == nome)
     cos0 = math.cos(math.radians(mondo["origin"]["lat"]))
+    d.update({k: paese[k] for k in ("lobi", "lobiModerni") if k in paese})      # quanto è grande il paese lo dice world.json
+    for v in s.get("vieCorrette", []):                 # una via disegnata male o tagliata al vecchio bordo: dal vertice "da" in poi passa da "punti"
+        for w in [w for w in d["ways"] if w.get("name") == v["nome"]]:
+            q = coppie(w["points"])
+            i = next((i for i, p in enumerate(q) if math.dist(p, v["da"]) < 0.3), None)
+            if i is not None:
+                w["points"] = piatti(entro_il_bordo(d, q[:i + 1] + [tuple(p) for p in v["punti"]])[0])
     ss, quale = prepara(s)
     generi = [""] + [t["genere"] for t in ss]
     # lati col muro: (a, b, tipo, strato in alto, strato in basso, normale verso l'alto)
@@ -1236,7 +1333,7 @@ def sistema_strati(nome, s):
             n = ((b[1] - a[1]) / l, (a[0] - b[0]) / l)
             if quale((a[0] + b[0]) / 2 + n[0] * 0.04, (a[1] + b[1]) / 2 + n[1] * 0.04) != k + 1:
                 n = (-n[0], -n[1])                          # verso l'interno dello strato k
-            if t["genere"] == "fossato":
+            if t["genere"] in SCAVI:
                 muri.append((a, b, tipo, la, k + 1, (-n[0], -n[1])))
             else:
                 muri.append((a, b, tipo, k + 1, la, n))
@@ -1275,7 +1372,7 @@ def sistema_strati(nome, s):
         if lontana(q):
             nuovi.append(m)
             continue
-        if any(math.dist(q[0], v) < 0.3 for v in s.get("muriVia", [])):
+        if any(math.dist(q[0], v) < 0.3 for v in s.get("muriVia", []) + [r["punti"][0] for r in s.get("recinti", [])]):
             tolti += 1
             continue
         resto, pezzo = [], [q[0]]
@@ -1295,7 +1392,18 @@ def sistema_strati(nome, s):
         tolti += 1
         nuovi += [dict(m, points=piatti(p)) for p in resto if sum(math.dist(a, b) for a, b in zip(p, p[1:])) > 2.5
                   and not any(math.dist(p[0], v) < 0.3 for v in s.get("muriVia", []))]
-    d["muri"] = nuovi
+    if s.get("cataste"):                               # blocchi di pietra accanto a una cava: [x, y, verso, blocchi in fila, file, strati, 1 = vecchi]
+        d["cataste"] = [dict(zip(("x", "y", "giro", "blocchi", "file", "alta"), c), vecchia=len(c) > 6) for c in s["cataste"]]
+        def su_una_catasta(x, y):
+            for a, b, g, n, m, *_ in s["cataste"]:
+                u, v, g = x - a, y - b, math.radians(g)
+                if abs(u * math.cos(g) + v * math.sin(g)) < n * 1.1 + 1.5 and abs(v * math.cos(g) - u * math.sin(g)) < m * 0.6 + 1.5:
+                    return True
+            return False
+        p = [d["piante"][i:i + 4] for i in range(0, len(d.get("piante", [])), 4)]
+        d["piante"] = [v for q in p if not su_una_catasta(*q[1:3]) for v in q]
+    # il muro di cinta sull'orlo di una cava, dove accanto passa una strada
+    d["muri"] = nuovi + [{"kind": "muro", "height": r["alto"], "points": piatti(r["punti"])} for r in s.get("recinti", [])]
 
     punti = [np.array(p) if p else None for p in misure(s, ss, quale, paese, cos0)]
     dbt = []
@@ -1312,7 +1420,7 @@ def sistema_strati(nome, s):
             continue
         c = (sum(p[0] for p in q) / len(q), sum(p[1] for p in q) / len(q))
         casa = max({quale(*p) for p in q + [c]}, key=[quale(*p) for p in q + [c]].count)
-        if generi[casa] in ("basamento", "torre", "ponte", "passerella", "fossato"):
+        if generi[casa] in ("basamento", "torre", "ponte", "passerella", *SCAVI):
             casa = quale(*c)
         nuova = [scosta(p, casa, 0.75, 0.3) for p in q]
         if any(math.dist(a, z) > 0.02 for a, z in zip(q, nuova)):
@@ -1377,7 +1485,7 @@ def sistema_strati(nome, s):
 
     # prati e piazze del fossato: si fermano ai fianchi del ponte, se no l'erba salirebbe sul piano
     prati, aree = 0, []
-    for a in d["areas"]:
+    for a in (a for a in d["areas"] if a["kind"] != "acqua"):
         pezzi = [coppie(a["points"])]
         if not lontana(pezzi[0]):
             for t in ss:
@@ -1393,7 +1501,14 @@ def sistema_strati(nome, s):
         else:
             aree += [dict(a, points=piatti(p)) for p in pezzi
                      if abs(sum(u[0] * v[1] - v[0] * u[1] for u, v in zip(p, p[1:] + p[:1]))) > 4]
-    d["areas"] = aree
+    canali = [t["giro"] for t in ss if t["genere"] == "canale"]
+    d["areas"] = aree + [{"kind": "acqua", "name": "", "points": piatti(g)} for g in canali]     # per le mappe
+    if canali:
+        p = [d["piante"][i:i + 4] for i in range(0, len(d.get("piante", [])), 4)]
+        d["piante"] = [v for q in p if not any(bool(dentro(g, *q[1:3])) or float(distanza(list(zip(g, g[1:] + g[:1])), *q[1:3])) < 0.8 for g in canali) for v in q]
+        d["oggetti"] = [o for o in d["oggetti"] if generi[quale(o["x"], o["y"])] != "canale"]
+    if "foce" in s:
+        d["costa"] = foce(d["costa"], *map(tuple, s["foce"]))
 
     prima = len(d["oggetti"])
     d["oggetti"] = [o for o in d["oggetti"] if lontana([(o["x"], o["y"])]) or generi[quale(o["x"], o["y"])] not in ("basamento", "torre", "passerella")]
@@ -1435,6 +1550,25 @@ def sistema_gradoni(nome, s):
     for x, y in s.get("posti", []):                        # parcheggi disegnati sulle chianche della piazza
         next(a for a in d["areas"] if a["kind"] == "parcheggio" and dentro(coppie(a["points"]), x, y))["pietra"] = 1
     json.dump(d, open(percorso, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+
+def foce(costa, a, b):
+    """Apre la costa fra a e b (due punti sulla linea, nel verso in cui è disegnata): lì ci passa l'acqua di un canale. Il tratto
+    diventa "ponte": Riva.cs non ci mette né scogli né banchina."""
+    if any(c["kind"] == "ponte" and math.dist(coppie(c["points"])[0], a) < 0.3 for c in costa):
+        return costa
+    esito = []
+    for c in costa:
+        q = coppie(c["points"])
+        i, j = (min(range(len(q) - 1), key=lambda k: float(distanza([(q[k], q[k + 1])], *p))) for p in (a, b))
+        if max(float(distanza([(q[k], q[k + 1])], *p)) for k, p in ((i, a), (j, b))) > 0.6:
+            esito.append(c)
+            continue
+        assert i < j or i == j and math.dist(q[i], a) < math.dist(q[i], b), "foce: i due punti sono nel verso sbagliato"
+        esito += [dict(c, points=piatti(q[:i + 1] + [a])), dict(c, kind="ponte", points=piatti([a] + q[i + 1:j + 1] + [b])), dict(c, points=piatti([b] + q[j + 1:]))]
+    if len(esito) == len(costa):
+        raise SystemExit("terrapieni.json: la foce non cade sulla costa")
+    return esito
 
 
 def entro_il_bordo(d, q):
@@ -1623,7 +1757,7 @@ def sistema_lungomare(nome, s):
 
 if __name__ == "__main__":
     for nome, s in sorgenti().items():
-        if len(sys.argv) < 2 or nome in sys.argv[1:]:
+        if (len(sys.argv) < 2 or nome in sys.argv[1:]) and {"giro", "strati", "lungomare"} & set(s):
             if "strati" in s and "lungomare" in s:     # Leuca: la cascata e, attorno, lungomare e porto. Otranto: la città murata, porto e riviera
                 (sistema_gradoni if "nodi" in s else sistema_strati)(nome, s)
             (sistema_lungomare if "lungomare" in s else sistema_gradoni if "nodi" in s else sistema_strati if "strati" in s else sistema)(nome, s)

@@ -74,15 +74,16 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   proiezione.py         da coordinate vere a coordinate di gioco, la stessa formula di GeoProjection.cs
   genera_cartelli.py    cartelli delle superstrade e loro posizioni (cartelli.json): dopo genera_minimappa.py se cambiano le strade
   porti.py              riva vera e porti dei paesi di mare: scogli, spiagge, banchine, pontili, barche, fanali (dati in Tools/sorgenti/porti.json)
-  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma e Piazza Umberto I a Casarano, attorno al castello di Ugento) e lungomari sopra il muro della riva (Santa Maria al Bagno, piazza Malta e lungomare Marconi a Gallipoli, Leuca, Otranto), anche a più piani uno sopra l'altro (porto di Castro); Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
+  terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma e Piazza Umberto I a Casarano, attorno al castello di Ugento) e lungomari sopra il muro della riva (Santa Maria al Bagno, piazza Malta e lungomare Marconi a Gallipoli, Leuca, Otranto, San Foca, Torre San Giovanni), anche a più piani uno sopra l'altro (porto di Castro), le cave di Melpignano coi blocchi accatastati, e il canale di Torre San Giovanni coi suoi ponti; Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri
   genera_rilievo.py     quote vere del terreno (rilievo.bytes): rilanciarlo se cambiano costa, paesi, luoghi, strade o mura
-  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, per ora Ugento, Casarano, Tuglie, Santa Maria al Bagno, Castro, Gallipoli, Leuca e Otranto; con --riva anche scogli, spiagge e moli in <paese>_riva.json): se il file c'è, genera_rilievo.py lo usa
+  quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, tutti i paesi tranne Torre Colimena; con --riva anche scogli, spiagge e moli in <paese>_riva.json): se il file c'è, genera_rilievo.py lo usa
   monumenti.py          la forma vera di ogni monumento (statua, busto, croce, caduti...) da OpenStreetMap; lo usa dettagli_citta.py
-  natura_paesi.py       verde vero dentro un paese, albero per albero, con spiagge, scoglio, sentieri e scalinate (Leuca e le sei marine): sempre per ultimo, dopo viabilita.py; dove i colori ingannano, zone a mano in Tools/sorgenti/natura_zone.json (--solo-zone)
+  natura_paesi.py       verde vero dentro un paese, albero per albero, con spiagge, scoglio, sentieri e scalinate (Leuca, le sei marine e Melpignano): sempre per ultimo, dopo viabilita.py; dove i colori ingannano, zone a mano in Tools/sorgenti/natura_zone.json (--solo-zone)
   genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
   modelli/spiaggia.py   ombrelloni, lettini, chioschi, cabine e tutto quello che c'è sulle spiagge, più la texture della sabbia (li posa World/Lidi.cs)
+  modelli/cava.py       la texture della parete di cava (Melpignano), senza Blender
   modelli/scolpire.py   statue e rilievi senza Blender: forme fuse, lisciate e sfoltite, con le ombre delle pieghe
   modelli/leuca_monumenti.py  colonna, portico, croci e colonna romana di Leuca, senza Blender
   modelli/leuca_papa.py  la statua di papa Benedetto XVI a Leuca, senza Blender
@@ -97,11 +98,11 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   bagnanti.py           la gente in costume delle spiagge, senza Blender: corpi MakeHuman (corpo_makehuman.py) sullo scheletro e sotto le teste dei passanti (fbx_corpo.py), pose da mare e figure leggere per chi è lontano
   altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)
   riempi_isolati.py     rimette le case vere che mancano (isolati del DBT rimasti vuoti, al bordo del paese o coperti da case inventate)
-  altezze_ctr.py        altezza vera di ogni casa dalla Carta Tecnica Regionale 1:5.000, dividendo gli isolati dove cambia (estratti in Tools/ctr_cache)
-  stacca_case.py        divide le case della mappa che entrano in parte sotto il modello di un luogo (per ora Piazza Salandra a Nardò): dopo altezze_ctr.py
+  altezze_ctr.py        altezza vera di ogni casa dalla Carta Tecnica Regionale 1:5.000, dividendo gli isolati dove cambia (estratti in Tools/ctr_cache); con --curve le curve di livello, per i pendii senza vie né case
+  stacca_case.py        divide le case della mappa che entrano in parte sotto il modello di un luogo (Piazza Salandra a Nardò, Piazza Duomo a Lecce, campanile di Otranto, Sogliano, Noha): dopo altezze_ctr.py
   tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia (in pixel e in metri), contorni, linee seguite sul tratto, vetri, e confronto delle sagome col modello
   foto_veicolo.py       misura un veicolo da foto vere quando il disegno non c'è: da dove è stata scattata ogni foto, viste raddrizzate, larghezze, e quanto il modello ci combacia
-  foto_simmetria.py     misura auto, furgoni e camion da 4-5 foto dello stesso mezzo, usando i pezzi uguali a destra e a sinistra
+  foto_simmetria.py     misura auto, furgoni, camion e trattori da 4-8 foto dello stesso mezzo, usando i pezzi uguali a destra e a sinistra
   officina_viste.py     render di controllo di un veicolo dell'officina: viste con sole e ombre, viste dritte, un colore per pezzo, triangoli (con Blender)
   sagome_coincidenza.py    quanto un modello combacia col disegno (percentuale per vista e immagini rosso/blu)
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)

@@ -609,6 +609,26 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
+### A61 · Scritta Fiet Seicentu
+
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/seicentu.png`
+
+```
+Formato 21:9, orizzontale.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Seicentu" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### A62 · Scritta Fiet Moltiplica
+
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/moltiplica.png`
+
+```
+Formato 21:9, orizzontale.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Moltiplica" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
 ## H · Interfaccia
 
 Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.
@@ -1669,4 +1689,38 @@ Misura: `--logo 1024 --forte → Resources/Salento/Loghi/corsano.png`
 Formato 21:9, orizzontale.
 Logo del paese "Corsano": la scritta "CORSANO" su una sola riga, in lettere di roccia grigia di scogliera spaccata, con il sale bianco dentro le crepe e un bordo blu notte da contrabbandieri. A sinistra un sacco di juta aperto pieno di sale grosso; a destra una vecchia lanterna accesa appoggiata su uno scoglio, con la luce disegnata piena.
 Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse e in rilievo, contorno scuro spesso, disegno curato ma leggibile anche piccolo. I due disegnini stanno attaccati alle lettere, più piccoli del nome, e non le coprono. Il logo occupa quasi tutta la larghezza dell'immagine, con un po' di verde su ogni lato. Vista di fronte, niente persone, nessun marchio reale. Nessun'altra scritta oltre al nome, copiato lettera per lettera. Sfondo verde pieno #00FF00 tutto intorno e dentro i buchi delle lettere: bordo netto, niente ombre, bagliori o sfumature sul verde.
+```
+
+## V · Grafiche di un veicolo solo
+
+Targhette e adesivi che stanno su un mezzo solo. Sul modello il posto c'è già: quando arriva l'immagine Claude la monta.
+
+### V1 · Targhetta del muso, Lamborghina Trattore R1
+
+Misura: `--logo 512 → Resources/Salento/Marche/targhetta_lamborghina.png`
+
+```
+Formato 21:9, orizzontale.
+Targhetta di metallo avvitata sul muso di un trattore italiano dei primi anni '60, sopra la griglia: una fascia orizzontale molto lunga e bassa, larga cinque volte l'altezza, appena incurvata ad arco verso l'alto, con le due punte più strette. Fondo nero smaltato, bordo sottile cromato e al centro la parola "Lamborghina" in corsivo cromato in rilievo, scritta intera e ben leggibile. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### V2 · Ovale R1, Lamborghina Trattore R1
+
+Misura: `--logo 256 → Resources/Salento/Marche/ovale_trattore_r1.png`
+
+```
+Formato 1:1, quadrato.
+Adesivo ovale orizzontale da cofano di trattore dei primi anni '60: campo diviso in tre fasce orizzontali, azzurra, bianca e azzurra, bordo sottile bianco e, al centro, la sigla "R1" grande in cifre nere spesse e arrotondate. Grafica piatta da vernice, niente cromo e niente rilievo, un po' consumata sui bordi. Non deve somigliare al logo vero della marca a cui si ispira.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
+### V3 · Scritta di fianco, Lamborghina Trattore R1
+
+Misura: `--logo 512 → Resources/Salento/Marche/scritta_lamborghina.png`
+
+```
+Formato 21:9, orizzontale.
+Scritta dipinta sul fianco del cofano di un trattore dei primi anni '60: la parola "Lamborghina" in corsivo a pennello, azzurra, su una sola riga, con sotto una riga azzurra sottile che parte dalla prima lettera. Solo le lettere e la riga, senza cofano intorno. Vernice piatta, niente rilievo. Non deve somigliare al logo vero della marca a cui si ispira.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```

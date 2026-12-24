@@ -149,7 +149,7 @@ def main():
                 errors.append(f"towns/{t['id']}.json: semaforo sbagliato a {s['x']}, {s['y']} (rilancia Tools/viabilita.py)")
         # verde vero dentro il paese (Natura.cs)
         n = dati.get("natura")
-        if n and (sum(n["tratti"][1::2]) != n["lato"] ** 2 or any(not 0 <= c <= 8 for c in n["tratti"][::2]) or n["lato"] * n["cella"] / 2 % 14):
+        if n and (sum(n["tratti"][1::2]) != n["lato"] ** 2 or any(not 0 <= c <= 9 for c in n["tratti"][::2]) or n["lato"] * n["cella"] / 2 % 14):
             errors.append(f"towns/{t['id']}.json: mappa del verde sbagliata (rilancia Tools/natura_paesi.py)")
         if len(dati.get("piante", [])) % 4 or any(s["kind"] not in ("sentiero", "gradini", "scalinata", "cascata") or len(s["points"]) < 4 or s["width"] <= 0
                                                   for s in dati.get("sentieri", [])):
@@ -238,10 +238,31 @@ def main():
             continue
         missions[m.get("id") or fn[:-5]] = (fn, m)
 
+    # fossati e scavi dei paesi: chi ci cade dentro il gioco lo sposta fuori, anche in un ritaglio da cui non si esce (Corigliano, dic 2026)
+    cos0 = 111320 * math.cos(math.radians(world["origin"]["lat"]))
+
+    def dentro_scavo(luogo, o):
+        """Il luogo con lo scavo in cui cade il punto (luogo + offset), o None."""
+        def posto(p):
+            q, c = p.get("offset") or {}, towns[p["town"]]
+            x, y = ((p["lon"] - c["lon"]) * cos0, (p["lat"] - c["lat"]) * 110574) if p.get("lat") else (0, 0)
+            return x + q.get("x", 0), y + q.get("y", 0)
+        if not luogo or not luogo.get("town"):
+            return None
+        x, y = posto(luogo)
+        for p in world["pois"]:
+            if p.get("scavo") and p.get("town") == luogo["town"]:
+                a, b = posto(p)
+                giro = [tuple(float(v) for v in c.split(",")) for c in p["scavo"].split(";")]
+                if point_in_poly(giro, x + (o or {}).get("x", 0) - a, y + (o or {}).get("y", 0) - b):
+                    return p["id"]
+
     for mid, (fn, m) in missions.items():
         where = f"{fn}"
         if m.get("startPoi") not in pois and m.get("startPoi") not in towns:
             errors.append(f"{where}: startPoi '{m.get('startPoi')}' inesistente")
+        if m.get("startPoi") in pois and dentro_scavo(pois[m["startPoi"]], m.get("startOffset")):
+            errors.append(f"{where}: l'avvio cade nel fossato o scavo di '{dentro_scavo(pois[m['startPoi']], m.get('startOffset'))}'")
         for req in m.get("requires", []):
             if req not in missions:
                 errors.append(f"{where}: prerequisito '{req}' inesistente")
@@ -260,6 +281,8 @@ def main():
                 errors.append(f"{at}: tipo sconosciuto")
             if s.get("poi") and s["poi"] not in pois and s["poi"] not in towns:
                 errors.append(f"{at}: poi '{s['poi']}' inesistente")
+            if s.get("poi") in pois and dentro_scavo(pois[s["poi"]], s.get("offset")):
+                errors.append(f"{at}: il punto cade nel fossato o scavo di '{dentro_scavo(pois[s['poi']], s.get('offset'))}', spostalo sulla strada")
             if t in ("goto", "deliver", "spawnVehicle", "spawnPeds") and not s.get("poi"):
                 warnings.append(f"{at}: nessun 'poi' (verrà usata la posizione del giocatore)")
             if t in ("spawnVehicle", "spawnPeds", "chase", "incendio") and s.get("tag"):

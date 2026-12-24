@@ -7,7 +7,7 @@ Scrive in Resources/Salento/towns/<paese>.json (lo legge Scripts/World/Natura.cs
   natura     griglia di quadretti da 3,5 m attorno al centro: {cella, lato, tratti}; tratti = classe, quanti, classe, quanti...
              per righe da sud a nord. Classi come in Suolo.cs (1 campo, 2 incolto, 3 pineta, 4 macchia, 5 spiaggia, 6 roccia); 0 = paese,
              7 = spiazzo pavimentato (moli, cortili grandi) anche dove il gioco non lastricherebbe; 8 = molo di cemento
-             ("piazzali" in sorgenti/porti.json): niente chianche nemmeno in centro
+             ("piazzali" in sorgenti/porti.json): niente chianche nemmeno in centro; 9 = fondo bianco di una cava (solo da natura_zone.json)
   piante     tipo (0 pino, 1 leccio o lentisco, 2 ulivo), x, y, larghezza della chioma in metri di ogni albero
   sentieri   sentieri, gradini e scalinate di OpenStreetMap che osm_to_salento.py salta: {kind, width, points}; "cascata" = la
              scarpata di massi fra due scalinate monumentali gemelle
@@ -50,10 +50,10 @@ ORTO = ("http://webapps.sit.puglia.it/arcgis/rest/services/BaseMaps/Ortofoto2023
 CACHE = os.path.join(QUI, "orto_cache")
 TERRA = 6378137.0
 CELLA, PX = 3.5, 0.5                     # m: quadretto della griglia, pixel della foto
-CAMPO, INCOLTO, PINETA, MACCHIA, SABBIA, ROCCIA, SPIAZZO, MOLO = 1, 2, 3, 4, 5, 6, 7, 8
+CAMPO, INCOLTO, PINETA, MACCHIA, SABBIA, ROCCIA, SPIAZZO, MOLO, CAVA = 1, 2, 3, 4, 5, 6, 7, 8, 9
 PINO, ALBERO, ULIVO = 0, 1, 2
-NOMI = {"paese": 0, "campo": CAMPO, "incolto": INCOLTO, "pineta": PINETA, "macchia": MACCHIA, "sabbia": SABBIA, "roccia": ROCCIA, "spiazzo": SPIAZZO, "cemento": MOLO}
-COLORI = {CAMPO: (190, 96, 60), INCOLTO: (214, 200, 130), PINETA: (30, 110, 50), MACCHIA: (130, 160, 80), SABBIA: (250, 225, 120), ROCCIA: (225, 222, 214), SPIAZZO: (150, 140, 190), MOLO: (120, 190, 200)}
+NOMI = {"paese": 0, "campo": CAMPO, "incolto": INCOLTO, "pineta": PINETA, "macchia": MACCHIA, "sabbia": SABBIA, "roccia": ROCCIA, "spiazzo": SPIAZZO, "cemento": MOLO, "cava": CAVA}
+COLORI = {CAMPO: (190, 96, 60), INCOLTO: (214, 200, 130), PINETA: (30, 110, 50), MACCHIA: (130, 160, 80), SABBIA: (250, 225, 120), ROCCIA: (225, 222, 214), SPIAZZO: (150, 140, 190), CAVA: (255, 250, 235), MOLO: (120, 190, 200)}
 
 
 class Paese:
