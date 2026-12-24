@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""A che punto siamo con le insegne: quali negozi ne hanno una disegnata e quali conviene fare adesso.
+
+Uso:  python3 Tools/insegne_elenco.py              riscrive Docs/Salento/INSEGNE.md e la tavola Docs/Salento/anteprime/insegne.jpg
+      python3 Tools/insegne_elenco.py <paese> [n]  stampa i prossimi n locali di un paese, coi dati per disegnarli
+
+Non c'è niente da segnare a mano: un'insegna è fatta se c'è il suo file in Resources/Salento/Insegne. Lo rilancia da solo insegne_installa.py.
+L'ordine delle prossime: prima i locali più vicini a un punto dove passa una missione, poi quelli vicini a un monumento, poi il centro.
+"""
+import glob
+import json
+import math
+import os
+import re
+import sys
+import unicodedata
+
+QUI = os.path.dirname(os.path.abspath(__file__))
+RADICE = os.path.join(QUI, "..")
+RES = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento")
+DOC = os.path.join(RADICE, "Docs", "Salento", "INSEGNE.md")
+TAVOLA = os.path.join(RADICE, "Docs", "Salento", "anteprime", "insegne.jpg")
+# negozi con lo stesso nome e lo stesso mestiere in più paesi: hanno la stessa insegna (la copia insegne_installa.py)
+CATENE = {"DAK", "UVS", "FAMILIA", "CONAT", "DESPER", "EUROSPAN", "ACQUA & SHAMPOO", "VENTO", "VENTO QUATTRO", "BLUMS", "CARAPACE"}
+MONUMENTO, CENTRO = 30, 60           # metri di svantaggio rispetto a un punto di missione
+
+
+def leggi(*p):
+    with open(os.path.join(*p), encoding="utf-8") as fp:
+        return json.load(fp)
+
+
+def disegnate():
+    """id del negozio -> nome del file, senza .png (con _bandiera se sporge dal muro)."""
+    nomi = (unicodedata.normalize("NFC", os.path.basename(f)[:-4]) for f in glob.glob(os.path.join(RES, "Insegne", "*.png")))
+    return {n.removesuffix("_bandiera"): n for n in sorted(nomi, key=lambda n: n.endswith("_bandiera"))}      # se ci sono tutte e due vince quella che sporge
+
+
+def bello(t):
+    """"C'È PINSA PER TE" -> "C'è Pinsa per Te"."""
+    piccole = {"di", "del", "della", "dell'", "dei", "degli", "da", "de", "e", "ed", "a", "al", "in", "per", "of", "con"}
+    out = []
+    for i, w in enumerate(t.lower().split()):
+        a, ap, b = w.partition("'")
+        if ap and a in ("l", "d", "dell", "all", "un", "sott"):
+            w = a + ap + b[:1].upper() + b[1:]
+        out.append(w if i and w in piccole else w[:1].upper() + w[1:])
+    return " ".join(out)
+
+
+def catena(n):
+    return n["scheda"].get("titolo") in CATENE
+
+
+def passi(o):
+    """Tutti i punti nominati in una missione: (luogo, est, nord)."""
+    if isinstance(o, dict):
+        for luogo, scarto in (("poi", "offset"), ("startPoi", "startOffset")):
+            if isinstance(o.get(luogo), str):
+                d = o.get(scarto) or {}
+                yield o[luogo], d.get("x", 0), d.get("y", 0)
+        for v in o.values():
+            yield from passi(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from passi(v)
+
+
+def nome(p, s):
+    if not s:
+        return p["name"]
+    return bello(s["titolo"]) if bello(s["titolo"]).split()[0] == s["nome"] else s["nome"] + " " + bello(s["titolo"])
+
+
+def carica():
+    mondo, negozi = leggi(RES, "world.json"), leggi(RES, "negozi.json")["pois"]
+    k = 111320 * math.cos(math.radians(mondo["origin"]["lat"]))
+    paesi = {t["id"]: t for t in mondo["towns"]}
+
+    def posto(p):
+        t, d = paesi[p["town"]], p.get("offset") or {}
+        if not p.get("lat"):
+            return d.get("x", 0), d.get("y", 0)
+        return (p["lon"] - t["lon"]) * k + d.get("x", 0), (p["lat"] - t["lat"]) * 110574 + d.get("y", 0)
+
+    dove = {p["id"]: (p["town"], posto(p)) for p in mondo["pois"] + negozi if p.get("town") in paesi}
+    punti = {t: [(0, 0, CENTRO)] for t in paesi}
+    for p in mondo["pois"]:
+        if p.get("modello") and p["id"] in dove:
+            punti[p["town"]].append((*dove[p["id"]][1], MONUMENTO))
+    for f in glob.glob(os.path.join(RES, "missions", "*.json")):
+        for luogo, e, n in passi(leggi(f)):
+            if luogo in dove:
+                t, (x, y) = dove[luogo]
+                punti[t].append((x + e, y + n, 0))
+    schede = {n["id"]: n for f in glob.glob(os.path.join(QUI, "negozi_*.json")) for n in leggi(f)["negozi"]}
+    fatte = disegnate()
+    elenco = {t: [] for t in paesi}
+    for p in negozi:
+        x, y = dove[p["id"]][1]
+        voto, metri = min((math.hypot(x - a, y - b) + s, math.hypot(x - a, y - b)) for a, b, s in punti[p["town"]])
+        elenco[p["town"]].append(dict(id=p["id"], nome=nome(p, schede.get(p["id"])), voto=voto, vista=round(metri), x=x, y=y, file=fatte.get(p["id"]), scheda=schede.get(p["id"], {})))
+    for v in elenco.values():
+        v.sort(key=lambda n: (n["voto"], n["id"]))
+    return paesi, elenco, fatte
+
+
+def tavola(paesi, elenco):
+    from PIL import Image, ImageDraw, ImageFont
+    col, cw, ch, titolo = 5, 300, 104, 46
+    font = ImageFont.truetype(os.path.join(QUI, "caratteri", "Poppins-Medium.ttf"), 24)
+    gruppi = [(paesi[t]["name"], [n for n in v if n["file"] and not catena(n)]) for t, v in elenco.items()]
+    gruppi = sorted(((a, b) for a, b in gruppi if b), key=lambda g: g[0])
+    una = {n["scheda"]["titolo"]: n for v in elenco.values() for n in v if n["file"] and catena(n)}
+    gruppi.append(("Catene, uguali in tutti i loro negozi", list(una.values())))
+    alta = sum(titolo + -(-len(b) // col) * ch for _, b in gruppi) + 16
+    im = Image.new("RGB", (col * cw + 20, alta), (190, 178, 152))
+    d, y = ImageDraw.Draw(im), 6
+    for nome, fatte in gruppi:
+        d.text((18, y + 6), f"{nome} · {len(fatte)}", font=font, fill=(60, 36, 20))
+        y += titolo
+        for i, n in enumerate(sorted(fatte, key=lambda n: (n["file"].endswith("_bandiera"), n["nome"]))):
+            g = Image.open(os.path.join(RES, "Insegne", n["file"] + ".png")).convert("RGBA")
+            g.thumbnail((cw - 14, ch - 10), Image.LANCZOS)
+            im.paste(g, (10 + i % col * cw + (cw - g.width) // 2, y + i // col * ch + (ch - g.height) // 2), g)
+        y += -(-len(fatte) // col) * ch
+    im.save(TAVOLA, quality=84)
+
+
+def documento(paesi, elenco, fatte):
+    def come(n):
+        if n["file"].endswith("_bandiera"):
+            return " (sporge dal muro)"
+        return "" if n["id"] in qui else " (Nano Banana)"
+
+    qui = set()
+    for f in ("insegne_galatina.py", "insegne_paesi.py"):
+        with open(os.path.join(QUI, f), encoding="utf-8") as fp:
+            qui |= {n.removesuffix("_bandiera") for n in re.findall(r'@insegna\("([^"]+)"\)', fp.read())}
+    tutti = {n["id"] for v in elenco.values() for n in v}
+    n_fatte, n_tutti = len(tutti & set(fatte)), len(tutti)
+    paese = lambda t: paesi[t]["name"]
+    ordine = sorted(elenco, key=lambda t: (-sum(1 for n in elenco[t] if n["file"]), -len(elenco[t])))
+    out = ["# Insegne dei negozi: a che punto siamo", "",
+           "Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.", "",
+           f"**{n_fatte} negozi su {n_tutti} hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):",
+           "va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.", "",
+           "![Tutte le insegne disegnate](anteprime/insegne.jpg)", "",
+           "| Paese | Disegnate (catene comprese) | Negozi |", "|---|---:|---:|"]
+    out += [f"| {paese(t)} | {sum(1 for n in elenco[t] if n['file']) or '-'} | {len(elenco[t])} |" for t in ordine]
+    out += ["", "## Già fatte", ""]
+    for t in ordine:
+        f = [n for n in elenco[t] if n["file"] and not catena(n)]
+        if f:
+            voci = sorted(n["nome"] + come(n) for n in f)
+            out += [f"**{paese(t)}** ({len(f)}): " + ", ".join(voci) + ".", ""]
+    gruppi = {}
+    for t in ordine:
+        for n in elenco[t]:
+            if n["file"] and catena(n):
+                gruppi.setdefault(bello(n["scheda"]["titolo"]) if len(n["scheda"]["titolo"]) > 4 else n["scheda"]["titolo"], []).append(paese(t))
+    out += ["**Catene**, la stessa insegna in tutti i loro negozi: " + "; ".join(f"{k} ({', '.join(v)})" for k, v in sorted(gruppi.items())) + ".", ""]
+    out += ["## Le prossime da fare", "",
+            "I sei locali più in vista di ogni paese fra quelli che non ce l'hanno, dal più vicino a una missione o a un monumento.", ""]
+    for t in ordine:
+        f = [n for n in elenco[t] if not n["file"]][:6]
+        if f:
+            out += [f"- **{paese(t)}**: " + ", ".join(n["nome"] for n in f)]
+    with open(DOC, "w", encoding="utf-8") as fp:
+        fp.write("\n".join(out) + "\n")
+    print(f"[insegne] {n_fatte} disegnate su {n_tutti} negozi: Docs/Salento/INSEGNE.md e anteprime/insegne.jpg")
+
+
+def main(*arg):
+    paesi, elenco, fatte = carica()
+    if arg:
+        for n in [n for n in elenco[arg[0]] if not n["file"]][:int(arg[1]) if len(arg) > 1 else 10]:
+            s = n["scheda"]
+            print(f"{n['id']} | {s.get('nome')} | {s.get('titolo')} | {s.get('motto')} | {s.get('kind')} | {s.get('sfondo')} {s.get('testo')} | a {n['vista']} m, voto {n['voto']:.0f}")
+        return
+    tavola(paesi, elenco)
+    documento(paesi, elenco, fatte)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

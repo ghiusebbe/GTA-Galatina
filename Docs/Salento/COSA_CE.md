@@ -149,6 +149,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. Anche gli altri negozi (alimentari, macellerie, tabacchi, parrucchieri, abbigliamento, ferramenta...): Tuglie ne ha 45 in tutto, Aradeo 82, Copertino 109. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina ogni negozio ha la sua insegna, col materiale del mestiere: legno, marmo, ottone su pietra leccese, maiolica, ruggine, neon, cassonetti luminosi, tutte un po' rovinate dal sole. Otto sono a bandiera e sporgono dal muro.
 - Hanno un'insegna tutta loro anche 34 locali vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò: maiolica alla pescheria Scanijadu, blocchetti da stampa alla Tipoglafia, assi di barca al Bar Cannedo. Tre sono a bandiera.
+- Ogni altro paese ne ha almeno due, con la battuta del nome disegnata: all'ottica Lungimirante le lettere rimpiccioliscono, da Elettrobuio metà insegna è spenta, all'Osteria dei Digiuni c'è un cece solo nel piatto.
+- Le catene (DAK, UVS, Vento Quattro, Conat...) hanno la stessa insegna in tutti i paesi, come le catene vere. L'elenco di quelle fatte è in [INSEGNE.md](INSEGNE.md).
 - Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 
 ### Vita in strada
