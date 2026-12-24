@@ -15,7 +15,8 @@ Regole dell'utente, dalle sue correzioni:
 - **Niente battute al posto del nome.** Provate (Pescheria Aprile, Scarpe Diem, Bar del Treno Perso, Gozzoviglia) e bocciate. La fantasia va nel disegno, non nel nome.
 - Una parola rara ma vera non è un errore: «porticciuolo» esiste. Nel dubbio si cerca sul vocabolario prima di cambiarla.
 
-- I nomi con `ispirato_a` ma **senza** `"fonte": "overture"` in `Tools/negozi_<paese>.json` li ha fatti un programma (`negozi_auto.py`) e vanno riletti prima di disegnare.
+- I nomi con `ispirato_a` ma **senza** `"fonte": "overture"` in `Tools/negozi_<paese>.json` li ha fatti un programma (`negozi_auto.py`). Quelli dei paesi che ci sono già sono stati riletti tutti;
+  in un paese nuovo vanno riletti subito, uno per uno: lettere scambiate nelle parole, e articoli sbagliati («Il Scoglio», «La Zuccherino Vita»).
 - Si cambia in due file: `titolo`, `nome`, `motto` in `Tools/negozi_<paese>.json` e `name`, `signNome`, `signTitolo`, `signMotto` in `Resources/Salento/negozi.json`.
   **L'`id` non si tocca**: è il nome del file dell'insegna, e nessuno lo legge.
 - Tanti nomi da cambiare insieme: prima se ne mostrano all'utente cinque o sei, poi si fa il resto.

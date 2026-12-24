@@ -4,6 +4,7 @@ Crea in automatico Tools/negozi_<paese>.json con le attività vere di un paese (
 e un nome "storpiato" per ciascuna (es. "Bar Keys" -> "Bar Chiavi", "Conad" -> "Conat").
 I nomi vanno SEMPRE riletti: tweak_word scambia una lettera, e va bene solo per cognomi e marche (Moscara -> Moscarda). Una parola
 comune resta scritta giusta, o diventa un'altra parola vera e vicina (La Tipografia -> La Stamperia, non "La Tipoglafia").
+Anche i sinonimi vanno controllati: articolo e genere non cambiano da soli (L'Isola -> "Il Scoglio", La Dolce -> "La Zuccherino").
 Poi genera_negozi.py disegna le insegne e li mette al loro posto.
 
 Uso:  python3 Tools/negozi_auto.py <paese> <file.osm> [--sovrascrivi]

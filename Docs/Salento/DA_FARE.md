@@ -164,7 +164,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - quelle alte fino a 1,5 m invece di 1 (San Lorenzo, Sogni d'Ottone, Est Cafè 3, Maniero, Pagliarunga, Nirs, Palmieli...): che non finiscano sotto un balcone o contro la tenda;
     - le lettere sole sul muro (Kòriandolo, Vossignoria, Petalo, Saromi, Molo63, Magrio): che si leggano sul colore di quella casa;
     - quattro nuove che sporgono dal muro: L'Accendino (Corigliano), Il Barbarossa (Soleto), Capostazione (Salice), Leonaldo e Figlio (Melpignano).
-  - Lo stesso giorno 20 nomi corretti, perché erano parole con una lettera sbagliata (La Penisora → La Penisola). Regola: si storpiano cognomi e marche, non le parole. Restano da rileggere gli altri nomi automatici, sui cartelli semplici.
+  - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.
