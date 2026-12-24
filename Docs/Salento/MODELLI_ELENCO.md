@@ -54,8 +54,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: San Domenico al Rosario, Crocifisso, Santa Maria degli Angeli, San Giuseppe e Buona Morte, Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
-- ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Teatro Politeama Greco · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene · Monumento ai Caduti · Stazione · Bottega della cartapesta
-- 🔨 Studio dell'avvocato Carrozzo
+- ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Teatro Politeama Greco · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene · Monumento ai Caduti · Stazione · Bottega della cartapesta · Studio dell'avvocato Carrozzo
 - ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Chiara, Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Santa Maria della Grazia, Sant'Antonio della Piazza, Sant'Angelo, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sant'Antonio a Fulgenzio, Sacro Cuore, San Pio X
 
 **Leuca**
@@ -128,7 +127,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 134 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 135 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -150,7 +149,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Lecce, Studio dell'avv. Carrozzo (inventato) | `lecce_studio_avvocato` | `claude/magical-brown-vntone` | 24/12/2026 |
 
 ## Fatti
 
@@ -248,6 +246,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Lecce | Teatro Politeama Greco | `lecce_politeama` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme, sulle ortofoto e sulla Carta Tecnica: facciata bassa rosa con cinque portoni verdi a borchie, arcone con la lunetta dipinta e la maschera della commedia, pilastri a bugne sullo zoccolo verde scalpellato, quattro lanterne, bacheche con locandine inventate, gradini e due fioriere; dietro foyer a capanna, sala a ferro di cavallo e palcoscenico. 69.397 triangoli, 13.727 da lontano, collisioni 968. Stimati fianchi, retro e altezze di sala e palcoscenico; interno non fatto; non ancora visto in gioco (vedi `Tools/sorgenti/lecce_politeama/LEGGIMI.md`) |
 | Lecce | Bottega della cartapesta (inventata), quella delle missioni | `lecce_cartapesta` | in gioco | nuova, 24/12/2026, inventata sul modo vero di lavorare la cartapesta: casa bassa di pietra leccese con portone ad arco, vetrina coi santi, edicola e insegna; dentro volta a stella, bancone, scaffali con forme e teste, quattro statue in fila con le fasi del lavoro (paglia, carta, gesso, colore), braciere coi ferri e statue ad asciugare fuori. Si entra da due porte. Spostata all'angolo fra Vico dei Crety e Via Malennio, perché prima chiudeva mezzo Viale Marconi; spostati con lei i punti delle due missioni. 66 mila triangoli, 25 mila da lontano, 312 di collisioni; prefab scritto senza Unity, non ancora vista in gioco (vedi `Tools/sorgenti/lecce_cartapesta/LEGGIMI.md`) |
+| Lecce | Studio dell'avv. Carrozzo (inventato), quello delle missioni | `lecce_studio_avvocato` | in gioco | nuovo, 24/12/2026, inventato sul modo dei palazzetti leccesi: due piani sull'angolo di Via degli Ammirati, portone a punte di diamante, tre balconi a petto d'oca, colonna sullo spigolo; dentro androne con la volta e la scala, studio con libreria, scrivania e mappa dei terreni, sala d'attesa con le aste in bacheca. Spostato dal mezzo della via all'angolo; più alto della casa vera (9,25 m contro 6,3); da vedere in gioco |
 | Otranto | Cattedrale | `otranto_cattedrale` | in gioco | dicembre 2026; il 24/12/2026 tolta la piazza piatta (ora la fa il terreno, in salita come nella realtà), campanile alla quota della sua strada |
 | Otranto | Basilica di San Pietro | `otranto_san_pietro` | in gioco | nuova, 23/12/2026, sulle misure di sei foto e delle ortofoto: chiesetta bizantina a croce greca di 9,6 m per lato, quattro bracci a capanna coi coppi, tamburo tondo, tre absidi col tetto a lastre, archi ciechi, conci e rappezzi al posto giusto, porta a griglia, campaniletto a vela; 18.171 triangoli (8.573 da lontano, collisioni 600); senza interno; stimati i tetti e la cima del tamburo (vedi `Tools/sorgenti/otranto_san_pietro/LEGGIMI.md`); non ancora vista in gioco |
 | Otranto | Torre dell'Orologio | `otranto_torre_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme (scarti di 1-2 pixel), OpenStreetMap, Carta Tecnica e ortofoto: torre del 1799 larga 3,1 m e alta 18, lesene lisce, porticina, stemma, finestra ad arco ribassato, quadrante verde coi numeri romani, vela con volute e due campane; a sinistra la casetta con la terrazza, la ringhiera coi vasi e gli sportelli della cabina elettrica; 12.483 triangoli (6.126 da lontano); fianco nord e retro stimati; non ancora vista in gioco |
@@ -433,7 +432,6 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 | Paese | Luogo | Oggi in gioco |
 |---|---|---|
-| Lecce | Studio dell'avv. Carrozzo (fittizio) | una scatola di pietra con porta e insegna |
 | Porto Selvaggio | Pineta | alberi sparsi, nessun modello proprio |
 | Sogliano Cavour | Frantoio ipogeo (fittizio) | una scatola bianca con porta, insegna e una lastra di pietra davanti |
 | Cutrofiano | Fornace delle ceramiche | una scatola di tufo col camino |
