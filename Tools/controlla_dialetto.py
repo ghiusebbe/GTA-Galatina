@@ -1,6 +1,6 @@
 """Controlla il dialetto delle battute di Salento Stories con le regole della skill salento-dialetto.
 
-    python3 Tools/controlla_dialetto.py            # missioni + frasi dei passanti
+    python3 Tools/controlla_dialetto.py            # missioni, telefono e frasi dei passanti
     python3 Tools/controlla_dialetto.py -a         # mostra anche gli avvisi (parole in -o, forme dubbie)
 
 ERRORE = forma già corretta dall'utente che non deve tornare; AVVISO = da guardare a occhio.
@@ -15,6 +15,7 @@ from genera_copione import VOCE  # noqa: E402
 
 MDIR = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "missions")
 FRASI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "frasi_salento.json")
+TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 
 # (regex, messaggio): valgono per tutto il dialetto
 ERRORI = [
@@ -81,7 +82,7 @@ def zona(speaker):
 
 
 def senza_citazioni(t):
-    return re.sub(r"«[^»]*»|\"[^\"]*\"|'[^']*'", " ", t)
+    return re.sub(r"«[^»]*»|\"[^\"]*\"|'[^']*'|\{\w+\}", " ", t)      # {io}, {chi}: i nomi che ci mette il telefono
 
 
 def controlla(testo, zn, avvisi):
@@ -122,21 +123,29 @@ def main():
                 n_avv += 1
             print(f"{liv:7} {dove} [{chi}] {msg}\n        «{testo}»")
 
+    def battute(di, righe):
+        for n, ln in enumerate(righe, 1):
+            testo, it, chi = ln.get("text", ""), ln.get("it"), ln.get("speaker", "")
+            if not it or it.strip() == testo.strip():
+                continue  # battuta in italiano
+            zn = zona("Uccio" if chi == "{io}" else chi)
+            dove = f"{di}#{n}"
+            if zn == "italiano":
+                stampa(dove, chi, testo, [("ERRORE", "questo personaggio parla sempre italiano (carabinieri, Ninetta...)")])
+                continue
+            stampa(dove, chi, testo, controlla(testo, zn, avvisi))
+
     for f in sorted(glob.glob(os.path.join(MDIR, "*.json"))):
         m = json.load(open(f, encoding="utf-8"))
-        n = 0
-        for step in m.get("steps", []):
-            for ln in step.get("lines", []) or []:
-                n += 1
-                testo, it, chi = ln.get("text", ""), ln.get("it"), ln.get("speaker", "")
-                if not it or it.strip() == testo.strip():
-                    continue  # battuta in italiano
-                zn = zona(chi)
-                dove = f"{m['id']}#{n}"
-                if zn == "italiano":
-                    stampa(dove, chi, testo, [("ERRORE", "questo personaggio parla sempre italiano (carabinieri, Ninetta...)")])
-                    continue
-                stampa(dove, chi, testo, controlla(testo, zn, avvisi))
+        battute(m["id"], [ln for step in m.get("steps", []) for ln in step.get("lines", []) or []])
+
+    if os.path.exists(TELEFONO):
+        d = json.load(open(TELEFONO, encoding="utf-8"))
+        for c in d["contatti"]:
+            battute("telefono:" + c["id"], [ln for r in c["risposte"] for ln in r["righe"]])
+        for f in d["facce"]:        # come la nonna chiama chi ti cerca
+            if f.get("dice"):
+                stampa("telefono:facce", "Nonna Tetta", f["dice"], controlla(f["dice"], "galatina", avvisi))
 
     if os.path.exists(FRASI):
         d = json.load(open(FRASI, encoding="utf-8"))

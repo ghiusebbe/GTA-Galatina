@@ -148,7 +148,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   Con `"misurato": true`, `attorno` (metri, a Castro 90) usa anche le misure fino a quella distanza dai muri degli strati: serve se il terreno lì fuori peggiora.
   Un modello piccolo su un pendio (Torre Capanne) vuole invece `"terrenoVero": true`: né il gioco né `genera_rilievo.py` gli spianano il cerchio attorno,
   e la sua base deve seguire la pendenza.
-  Lo stesso per un palazzo grande col giardino in discesa (Castello Pio a Casarano): `python3 Tools/terreno_modello.py <id>` salva le quote del gioco in
+  Lo stesso per un modello grande su un terreno in discesa (Molo di Adriano a San Cataldo): `python3 Tools/terreno_modello.py <id>` salva le quote del gioco in
   `Tools/sorgenti/<id>/terreno.json`; la ricetta ci stende pavimenti e gradini, l'anteprima `--scatto` ci disegna il prato (dentro Otranto e Gallipoli vecchia legge le quote della città murata). Dopo `genera_rilievo.py`: `--controlla`.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>

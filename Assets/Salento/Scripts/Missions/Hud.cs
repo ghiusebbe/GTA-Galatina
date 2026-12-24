@@ -27,7 +27,7 @@ namespace Salento.Missions
         /// <summary>I pezzi sullo schermo, dal più importante: chi viene dopo si sposta, o aspetta che si liberi il posto.</summary>
         public enum Posto
         {
-            Pannello, Ruota, Stato, Stelle, Radar, Strumenti, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
+            Pannello, Ruota, Stato, Stelle, Radar, Strumenti, Telefono, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
             Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Colpo, Colpo2, Colpo3, Colpo4, Frasi, Quanti
         }
 
@@ -74,8 +74,17 @@ namespace Salento.Missions
             return false;
         }
 
-        /// <summary>Quanto può essere larga una cosa in mezzo allo schermo senza arrivare alle stelle e ai loro avvisi.</summary>
-        public static float LargoInMezzo => Preso(Posto.Stelle) ? 2f * (s_posti[(int)Posto.Stelle].x - Screen.width * 0.5f - 2f * Aria) : Screen.width * 0.8f;
+        /// <summary>Quanto può essere larga una cosa in mezzo allo schermo senza arrivare alle stelle e ai loro avvisi, o al telefono.</summary>
+        public static float LargoInMezzo
+        {
+            get
+            {
+                float largo = Screen.width * 0.8f;
+                if (Preso(Posto.Stelle)) largo = Fino(Posto.Stelle);
+                return Preso(Posto.Telefono) ? Mathf.Min(largo, Fino(Posto.Telefono)) : largo;
+            }
+        }
+        static float Fino(Posto chi) => 2f * (s_posti[(int)chi].x - Screen.width * 0.5f - 2f * Aria);
 
         // ------------------------------------------------------------------ lettere di tufo
 
@@ -321,11 +330,11 @@ namespace Salento.Missions
         // le icone di tasti.png, coi nomi che dà Comandi: una riga per dispositivo, nello stesso ordine di Tools/genera_hud.py
         static readonly string[][] s_iconeTasti =
         {
-            new[] { "X", "Cerchio", "Quadrato", "Triangolo", "L1", "R1", "L2", "R2", "R3", "Levetta sx", "Levetta dx", "Croce", "Croce su", "Croce giù", "Croce destra" },
-            new[] { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Levetta dx premuta", "Levetta sx", "Levetta dx", "Croce", "Croce su", "Croce giù", "Croce destra", "Back", "Start" },
+            new[] { "X", "Cerchio", "Quadrato", "Triangolo", "L1", "R1", "L2", "R2", "R3", "Levetta sx", "Levetta dx", "Croce", "Croce su", "Croce giù", "Croce destra", "Croce sinistra" },
+            new[] { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Levetta dx premuta", "Levetta sx", "Levetta dx", "Croce", "Croce su", "Croce giù", "Croce destra", "Back", "Start", "Croce sinistra" },
             new[] { "Click sx", "Click dx", "Mouse", "Rotellina", "Frecce", "Freccia su", "Freccia giù", "Frecce ai lati" },
         };
-        const int ColonneTasti = 17;
+        const int ColonneTasti = 18;
 
         static int RigaTasti(bool pad) => !pad ? 2 : Comandi.PlayStation ? 0 : 1;
 
@@ -393,7 +402,7 @@ namespace Salento.Missions
         /// <summary>"[F] Sali su Fiet Pandora", in basso al centro: sopra i sottotitoli, se qualcuno parla.</summary>
         public static void Invito(KeyCode tasto, string testo)
         {
-            if (!Adesso) return;
+            if (!Adesso || PlayerController.TelefonoAperto) return;      // col telefono in mano la croce del pad sceglie lì
             float u = U, corpo = 33f * u, larga = LargoInvito(tasto, testo, corpo), alto = 48f * u;
             float troppo = larga / (Screen.width - 780f * u);        // fra il radar e il quadrante
             if (troppo > 1f) { corpo /= troppo; larga /= troppo; }
@@ -404,7 +413,7 @@ namespace Salento.Missions
         /// <summary>L'invito davanti a un luogo o a chi dà una missione: titolo, che cosa è, e il tasto.</summary>
         public static void InvitoLuogo(string titolo, Color colore, string sotto, KeyCode tasto, string azione)
         {
-            if (!Adesso) return;
+            if (!Adesso || PlayerController.TelefonoAperto) return;
             float u = U, posto = 700f * u, cx = Screen.width * 0.5f;
             float corpo = 40f * u * Mathf.Min(1f, posto / Mathf.Max(1f, LargaRiga(titolo, 40f * u, Mano.Penna)));
             float hs = AltoParagrafo(sotto, posto, 27f * u), alto = 60f * u + hs + 48f * u;

@@ -5,7 +5,7 @@ Terreno del gioco attorno a un luogo che segue il pendio vero ("terrenoVero" in 
     python3 Tools/terreno_modello.py <id luogo> --controlla   dice di quanto il terreno di adesso è diverso da quello salvato
 
 Nel file: i nodi della griglia di rilievo.bytes attorno al luogo, in metri rispetto al terreno nel suo punto. Lo leggono la ricetta del
-modello (pavimenti e muri che seguono il pendio: vedi suolo() in Modelli/casarano_castello_pio.py) e Tools/anteprima_modello.py --scatto.
+modello (pavimenti e muri che seguono il pendio: vedi suolo() in Modelli/sancataldo_molo.py) e Tools/anteprima_modello.py --scatto.
 Dopo genera_rilievo.py si lancia con --controlla: oltre 3 cm il file va riscritto e il modello rifatto.
 Dentro una città murata (Otranto, Gallipoli) il gioco usa le quote dello strato in quel punto (Rilievo.Strato): qui si leggono quelle.
 """

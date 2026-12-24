@@ -24,7 +24,7 @@ Banana (non si toccano), 65 qui, a dicembre 2026 rifatte come oggetti: le descri
 **Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo
 quando si installa). `python3 Tools/insegne_elenco.py <paese> [n]` stampa i prossimi da fare, dal più in vista, con nome, motto e colori.
 Negli altri paesi il gioco compone da solo un pannello con nome e icona, e un PNG con l'id del negozio vince su quello: farlo solo per
-i locali in vista (110-150 KB l'uno, i negozi sono 2.700). Le catene (`CATENE` in `insegne_elenco.py`) si disegnano una volta sola: `insegne_installa.py` copia l'insegna in tutti i loro negozi. Se manca il soggetto, viene da nome, mestiere e motto in `negozi_<paese>.json`.
+i locali in vista (110-150 KB l'uno, i negozi sono 2.700). **Prima le catene** (`Tools/sorgenti/insegne/catene.json`, sedi contate in `INSEGNE.md`): si disegnano una volta sola e `insegne_installa.py` copia l'insegna in tutti i loro negozi. Se manca il soggetto, viene da nome, mestiere e motto in `negozi_<paese>.json`.
 
 ## Prima di disegnare
 

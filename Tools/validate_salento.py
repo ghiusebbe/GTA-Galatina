@@ -616,6 +616,49 @@ def main():
     if da_rifare:
         warnings.append("veicoli rifatti senza la versione da lontano: blender -b --python Tools/veicoli_lontani.py -- " + " ".join(da_rifare))
 
+    # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
+    try:
+        tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
+        servono = {"consiglio": "normale casa niente missione stelle qui", "auto": "normale gratis senza_soldi stelle auto qui",
+                   "taxi": "normale senza_soldi missione stelle auto", "ripara": "normale senza_soldi sana niente_auto missione stelle qui"}
+        facce = {}
+        for f in tel["facce"]:
+            if f["chi"] in facce:
+                errors.append(f"telefono.json: '{f['chi']}' ha due facce")
+            facce[f["chi"]] = f.get("faccia")
+            if f.get("faccia") and not os.path.exists(os.path.join(ROOT, "Hud", f"telefono_volto_{f['faccia']}.png")):
+                errors.append(f"telefono.json: manca la faccia di '{f['chi']}': python3 Tools/genera_telefono.py volti (telefono_volto_{f['faccia']}.png)")
+        for c in tel["contatti"]:
+            chi = f"telefono.json: contatto '{c['id']}'"
+            if not facce.get(c["nome"]):
+                errors.append(f"{chi} senza faccia in 'facce'")
+            for campo in ("da", "sparisce", "torna", "gratisDa"):
+                if c.get(campo) and c[campo] not in missions:
+                    errors.append(f"{chi}: '{campo}' è la missione '{c[campo]}', che non esiste")
+            if c.get("torna") and not c.get("sparisce"):
+                errors.append(f"{chi}: 'torna' senza 'sparisce'")
+            if c.get("fa") not in servono:
+                errors.append(f"{chi}: 'fa' è '{c.get('fa')}' (ci sono: {', '.join(servono)})")
+                continue
+            ha, vuole = {r.get("quando") for r in c["risposte"]}, set(servono[c["fa"]].split())
+            for q in sorted(vuole - ha):
+                errors.append(f"{chi}: manca la risposta per '{q}'")
+            for q in sorted(map(str, ha - vuole)):
+                errors.append(f"{chi}: la risposta '{q}' non capita mai")
+            for r in c["risposte"]:
+                for l in r.get("righe") or [{}]:
+                    if not l.get("text") or l.get("speaker") not in ("{io}", c["nome"] + " (al telefono)"):
+                        errors.append(f"{chi}, '{r.get('quando')}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{c['nome']} (al telefono)'")
+        for fn, m in missions.values():
+            for passo in m.get("steps", []):
+                for l in passo.get("lines") or []:
+                    nome, _, resto = (l.get("speaker") or "").partition(" (")
+                    if "al telefono" in resto and not facce.get(nome):
+                        errors.append(f"{fn}: '{nome}' chiama al telefono ma non ha la faccia in telefono.json")
+                        facce[nome] = "detto"
+    except (OSError, KeyError, json.JSONDecodeError) as e:
+        errors.append(f"telefono.json non si legge ({e!r})")
+
     for w in warnings:
         print("ATTENZIONE:", w)
     for e in errors:

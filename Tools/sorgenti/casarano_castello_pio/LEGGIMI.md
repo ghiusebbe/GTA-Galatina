@@ -1,39 +1,36 @@
-# Castello Pio (Casarano): fonti
+# Castello Pio, Casarano: fonti
 
-Villa neogotica in forma di castello su Corso Venti Settembre, dentro un giardino murato: facciata merlata con quattro bifore, loggia in cima a una scalinata a due rampe, torre con quattro archi e balcone traforato, due torri basse dietro coi portici da cui passavano le carrozze. Oggi è una struttura riabilitativa: nel gioco è solo «Castello Pio». Ricetta: `Modelli/casarano_castello_pio.py`.
+Villa-castello neogotica su corso XX Settembre. Ricetta: `Modelli/casarano_castello_pio.py`.
 
-## Storia
-- La fece costruire la famiglia Pio. Le pagine non vanno d'accordo sulla data: fra la fine dell'Ottocento e i primi del Novecento.
-- Pagine lette: https://www.mondimedievali.it/castelli/casarano-castello-pio/ , http://castelliere.blogspot.com/2015/02/il-castello-di-lunedi-9-febbraio.html , https://www.sangiovannicasarano.it/il-restauro/ , https://www.hdsalento.com/en/casarano/
+Costruita fra la fine dell'Ottocento e i primi del Novecento per l'avvocato Alfonso Pio, col giardino chiuso da un muro merlato. Poi botteghe di artigiani, palestra di riabilitazione e oggi, restaurata, comunità residenziale ("Castello San Giovanni"). Nel gioco si chiama Castello Pio e della comunità non c'è niente: né nome, né insegne. Notizie da [Castelliere](http://castelliere.blogspot.com/2015/02/il-castello-di-lunedi-9-febbraio.html), [Mondi Medievali](https://www.mondimedievali.it/castelli/casarano-castello-pio/) e [San Giovanni, il restauro](https://www.sangiovannicasarano.it/il-restauro/).
 
-## Posizione e terreno
-- Il punto del luogo sta 3 m dietro la facciata, sull'asse della loggia. `heading` 199,9: la facciata guarda a nord-nordest, verso il corso.
-- Il terreno scende di quasi quattro metri dal cancello al cortile di dietro. Il luogo ha `terrenoVero`: il gioco non lo spiana e sono i pavimenti del modello a seguirlo, coi nodi di `terreno.json`.
-  Dopo ogni `genera_rilievo.py`: `python3 Tools/terreno_modello.py casarano_castello_pio --controlla`.
-- Il muro di cinta è quello vero della città; il varco del cancello lo apre `python3 Tools/natura_paesi.py casarano --solo-cancelli` (da rilanciare dopo `dettagli_citta.py casarano`). Pilastri e battenti sono nel modello.
-- Pini, lecci e cespugli del giardino sono `arredi` in `world.json`: nella foto aerea il castello è in mezzo a un bosco, qui sono una ventina e messi a occhio.
+## Posizione
+- Il punto del luogo sta dentro il castello, 2,5 m dietro il filo della facciata; `heading` 199.9: la facciata guarda verso corso XX Settembre.
+- Sulla foto aerea raddrizzata tornano corpi, terrazze con le tettoie, torri, scala, portico e telo verde. Il punto di OpenStreetMap era spostato di circa un metro.
+- La `clearArea` arriva al muro sulla strada: toglie la vecchia sagoma e il muro liscio di OpenStreetMap, rifatto qui coi merli e il cancello.
 
 ## Foto (solo riferimento: nessuna è nel progetto o sul modello)
-
-| Nome | File delle misure | Che cosa | Da dove |
-|---|---|---|---|
-| h3 | `misure.json` | facciata intera a colori, la migliore | hdsalento.com |
-| p2 | `misure.json` | facciata di sbieco | mondimedievali.it |
-| p1 | `misure.json` | cartolina a colori di decenni fa, prima della statua | mondimedievali.it |
-| d3, d4 | `misure_retro.json` | dietro: portico, balcone e rientro bianco | sangiovannicasarano.it |
-
-Nel retro x cresce verso est e il punto 0 è il muro delle parti rientrate. Servite senza misure: il fianco ovest (p4), il fronte della torre ovest e il portico da dentro (stesse pagine). Licenze non dichiarate: guardate e basta, da non ripubblicare. Ortofoto e Carta Tecnica: Regione Puglia - SIT Puglia.
+| Che cosa | Da dove | Licenza |
+|---|---|---|
+| facciata di fronte, scala (`b2`) | [Castelliere](http://castelliere.blogspot.com/2015/02/il-castello-di-lunedi-9-febbraio.html) | solo guardate |
+| facciata di fronte (`hd`) | [hdsalento.com](https://www.hdsalento.com/en/casarano/) | solo guardata |
+| facciata dalla strada, muro merlato (`das`) | [dovealsud.it](https://www.dovealsud.it/casarano-lecce-puglia-cosa-vedere/) | solo guardata |
+| torre, balcone, facciata di sbieco, retro (`g12`, `g7`, `g2`, `g3`) | [San Giovanni, il restauro](https://www.sangiovannicasarano.it/il-restauro/) | tutti i diritti riservati, solo guardate |
+| fianco a ponente, pergolato di ferro | [Mondi Medievali](https://www.mondimedievali.it/castelli/casarano-castello-pio/) | solo guardata |
+| pianta | ortofoto 2016-2023, Regione Puglia - SIT Puglia | dati pubblici |
 
 ## Misurato
-- Facciata sulle tre foto risolte insieme (scarto da 1 a 5 pixel): larga 25,4 m, merli a 11 m, torre a 15,8 m dal piazzale.
-- Retro sulle due foto di dietro: balconi, porte, finestrine, rientro largo 3,3 m, torretta coi merli a coda di rondine (cima a 13,5 m), portici profondi 6,5 m con gli archi larghi 3,5.
-- Torri di dietro: più basse di come sembrano nelle foto aeree, merli a 7,6 m; altezza dalla foto d3, posto dall'inclinazione dei tetti fra le ortofoto del 2016 e del 2019.
+- Facciata: bifore, loggia, cornici, archetti, merli, torre e balcone traforato; scala, da cinque foto risolte insieme. Merli a 11,6 m, torre a 16,4 m.
+- Retro: bifore, balconi sulle mensole, porte, garage, portico con gli archi acuti, da due foto da terra. Posizioni di ripresa e punti in `misure.json`.
+- Pianta: ortofoto.
 
 ## Stimato, da correggere se arrivano foto
-- **Fianco est e retro a est**: copiati dalla parte ovest. Nessuna foto.
-- **Verande laterali**: tetto e lunghezza dalle foto aeree, finestre e altezza a occhio.
-- **Loggia**: profonda 3 m, a occhio.
-- **Cancello**: due ali di muro, pilastri e battenti da una foto aerea; altezza e disegno inventati.
-- **Terreno dietro**: quello del gioco; dal vero il cortile può essere più basso di qualche decina di centimetri.
-- **Statua**: figura generica in giacca, senza nome e senza somiglianza; la foto è troppo piccola per leggerne la dedica.
-- **Non fatti**: la rampa per disabili a sinistra della scalinata, i condizionatori, i pannelli solari sul tetto.
+- **Fianco a levante**: nessuna foto da terra, rifatto uguale a quello a ponente. Anche la metà di levante del retro è lo specchio di quella vista.
+- **Aperture sui fianchi della torre** e di quella dietro, il muro sulla strada a destra del cancello, posizione precisa di pini, palme e siepi.
+- **Finestre basse dei fianchi**.
+
+## Adattato
+- **Terreno**: quello vero scende di circa due metri dalla strada al castello. Il gioco spiana sotto i modelli, quindi il piazzale è un dosso leggero che sale a 1,2 m davanti alla scala; i gradini bassi sono quattro, con la stessa altezza del vero.
+- I gradini sono alti al massimo 18 cm; la rampa verde a levante si sale.
+- Muri, fregi e piante in forma semplice; la statua ha posa e veste, non ogni piega.
+- Porte e finestre sono chiuse: l'interno non c'è.

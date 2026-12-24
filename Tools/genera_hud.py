@@ -422,14 +422,16 @@ TASTI = os.path.join(QUI, "sorgenti", "hud", "tasti")
 CASELLA = 112          # le icone sono 100x100: il resto è margine, se no rimpicciolendo si sporcano fra vicine
 # una riga per dispositivo, nello stesso ordine di Hud.s_iconeTasti
 PAD = ["Right_Stick_Click", "Left_Stick", "Right_Stick", "Dpad", "Dpad_Up", "Dpad_Down", "Dpad_Right"]
-FOGLIO = [["PS4_" + n for n in ["Cross", "Circle", "Square", "Triangle", "L1", "R1", "L2", "R2"] + PAD],
-          ["XboxOne_" + n for n in ["A", "B", "X", "Y", "LB", "RB", "LT", "RT"] + PAD + ["Windows", "Menu"]],
+FOGLIO = [["PS4_" + n for n in ["Cross", "Circle", "Square", "Triangle", "L1", "R1", "L2", "R2"] + PAD + ["Dpad_Left"]],
+          ["XboxOne_" + n for n in ["A", "B", "X", "Y", "LB", "RB", "LT", "RT"] + PAD + ["Windows", "Menu", "Dpad_Left"]],
           ["Mouse_Left", "Mouse_Right", "Mouse_Simple", "Mouse_Middle", ("Arrow_Up", "Arrow_Left", "Arrow_Down", "Arrow_Right"),
            "Arrow_Up", "Arrow_Down", ("Arrow_Left", "Arrow_Right")]]
 
 
 def _pulsante(nome):
     """L'icona di un pulsante: i grigi si schiariscono (le scritte fin quasi al bianco), il contorno scuro resta."""
+    if nome.endswith("Dpad_Left"):      # la croce sinistra è la destra allo specchio
+        return _pulsante(nome.replace("Left", "Right"))[:, ::-1]
     im = Image.open(os.path.join(TASTI, nome + ".png")).convert("RGBA")
     if nome[-2:] in ("L1", "R1", "L2", "R2", "LB", "RB", "LT", "RT"):
         # dorsali e grilletti: solo la faccia col suo contorno, a tutta casella, se no la scritta è troppo piccola

@@ -14,6 +14,7 @@ namespace Salento.Core
     ///   LB                arma successiva, tenuto la ruota delle armi / zoom indietro (mappa)        RB  zoom avanti (mappa)
     ///   X o A             cannone (jet)
     ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio (tenuta: la ruota)      croce giù  clacson
+    ///   croce sinistra    telefono (aperto: la croce sceglie sullo schermo, A apre, B torna indietro)
     ///   Start             pausa (da lì anche il diario)                  Back  mappa grande (A: segnaposto al centro)
     ///   levetta destra premuta   cambia visuale in auto
     /// I pad PlayStation hanno assi e pulsanti in un altro ordine: stessi posti (A = croce, B = cerchio, X = quadrato,
@@ -24,7 +25,7 @@ namespace Salento.Core
     {
         const float Soglia = 0.45f;
         static int s_frame = -1;
-        static bool s_su, s_giu, s_dx, s_suPrima, s_giuPrima, s_dxPrima;
+        static bool s_su, s_giu, s_dx, s_sx, s_suPrima, s_giuPrima, s_dxPrima, s_sxPrima;
 
         static float Asse(string nome)
         {
@@ -164,6 +165,7 @@ namespace Salento.Core
                 case KeyCode.Y: case KeyCode.E: case KeyCode.L: return "Croce su";
                 case KeyCode.H: return "Croce giù";
                 case KeyCode.R: return "Croce destra";
+                case KeyCode.T: return "Croce sinistra";
             }
             switch (PulsanteXbox(tasto))
             {
@@ -184,9 +186,20 @@ namespace Salento.Core
         {
             if (s_frame == Time.frameCount) return;
             s_frame = Time.frameCount;
-            s_suPrima = s_su; s_giuPrima = s_giu; s_dxPrima = s_dx;
+            s_suPrima = s_su; s_giuPrima = s_giu; s_dxPrima = s_dx; s_sxPrima = s_sx;
             float x = AssePad("DX"), y = AssePad("DY");
-            s_su = y > Soglia; s_giu = y < -Soglia; s_dx = x > Soglia;
+            s_su = y > Soglia; s_giu = y < -Soglia; s_dx = x > Soglia; s_sx = x < -Soglia;
+        }
+
+        /// <summary>Muoversi e sterzare: x destra, y avanti. Col telefono in mano le frecce scelgono sullo schermo: resta WASD.</summary>
+        public static Vector2 Cammina
+        {
+            get
+            {
+                if (PlayerController.TelefonoAperto && (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow)))
+                    return new Vector2((Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f), (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f));
+                return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
+            }
         }
 
         static int s_frameMenu = -1;
@@ -279,11 +292,17 @@ namespace Salento.Core
         {
             if (Tasto(tasto)) return true;
             Croce();
+            bool gioco = !PlayerController.TelefonoAperto;      // col telefono in mano la croce è delle frecce e basta
             switch (tasto)
             {
-                case KeyCode.Y: case KeyCode.E: case KeyCode.L: case KeyCode.UpArrow: return s_su;
-                case KeyCode.H: case KeyCode.DownArrow: return s_giu;
-                case KeyCode.R: return s_dx;
+                case KeyCode.UpArrow: return s_su;
+                case KeyCode.DownArrow: return s_giu;
+                case KeyCode.RightArrow: return s_dx;
+                case KeyCode.LeftArrow: return s_sx;
+                case KeyCode.Y: case KeyCode.E: case KeyCode.L: return gioco && s_su;
+                case KeyCode.H: return gioco && s_giu;
+                case KeyCode.R: return gioco && s_dx;
+                case KeyCode.T: return gioco && s_sx;
                 default: return false;
             }
         }
@@ -295,11 +314,17 @@ namespace Salento.Core
             var p = Pulsante(tasto);
             if (p != KeyCode.None && Input.GetKeyDown(p)) return true;
             Croce();
+            bool gioco = !PlayerController.TelefonoAperto;
             switch (tasto)
             {
-                case KeyCode.Y: case KeyCode.E: case KeyCode.L: case KeyCode.UpArrow: return s_su && !s_suPrima;
-                case KeyCode.H: case KeyCode.DownArrow: return s_giu && !s_giuPrima;
-                case KeyCode.R: return s_dx && !s_dxPrima;
+                case KeyCode.UpArrow: return s_su && !s_suPrima;
+                case KeyCode.DownArrow: return s_giu && !s_giuPrima;
+                case KeyCode.RightArrow: return s_dx && !s_dxPrima;
+                case KeyCode.LeftArrow: return s_sx && !s_sxPrima;
+                case KeyCode.Y: case KeyCode.E: case KeyCode.L: return gioco && s_su && !s_suPrima;
+                case KeyCode.H: return gioco && s_giu && !s_giuPrima;
+                case KeyCode.R: return gioco && s_dx && !s_dxPrima;
+                case KeyCode.T: return gioco && s_sx && !s_sxPrima;
                 default: return false;
             }
         }

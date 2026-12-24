@@ -170,6 +170,8 @@ namespace Salento.Core
             Register("glass",    () => SynthGlass(0.34f));
             Register("footstep", () => SynthThud(0.06f, 160f, 70f, 0.32f));
             Register("squillo",  () => SynthSquillo());
+            Register("vibra",    () => SynthVibra());
+            Register("linea",    () => SynthLinea());
             Register("ui_ok",    () => SynthChime(0.26f, 523.25f, 659.25f, 783.99f));
             Register("engine",   () => SynthEngineLoop(1.0f));
             Register("skid",     () => SynthSkidLoop(1.0f));
@@ -660,6 +662,36 @@ namespace Salento.Core
                 data[i] = Mathf.Sign(Mathf.Sin(2f * Mathf.PI * f * t)) * 0.18f * env;   // onda quadra, suono da telefonino
             }
             return MakeClip("squillo", data);
+        }
+
+        /// <summary>Il telefono che vibra in tasca: due ronzii da mezzo secondo.</summary>
+        static AudioClip SynthVibra()
+        {
+            int n = Mathf.RoundToInt(1.3f * SampleRate);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, tr = t % 0.7f;
+                if (tr > 0.5f) continue;
+                float env = Mathf.Min(1f, tr * 30f) * Mathf.Min(1f, (0.5f - tr) * 30f);
+                float w = 2f * Mathf.PI * 155f * t;
+                data[i] = (Mathf.Sin(w) * 0.6f + Mathf.Sin(w * 2f) * 0.3f + Mathf.Sin(w * 3f + 0.4f) * 0.2f) * 0.32f * env * (0.8f + 0.2f * Mathf.Sin(2f * Mathf.PI * 27f * t));
+            }
+            return MakeClip("vibra", data);
+        }
+
+        /// <summary>Libero: il tono a 425 Hz di chi aspetta che dall'altra parte rispondano.</summary>
+        static AudioClip SynthLinea()
+        {
+            const float lungo = 1f;
+            int n = Mathf.RoundToInt(lungo * SampleRate);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                data[i] = Mathf.Sin(2f * Mathf.PI * 425f * t) * 0.16f * Mathf.Min(1f, t * 80f) * Mathf.Min(1f, (lungo - t) * 80f);
+            }
+            return MakeClip("linea", data);
         }
 
         static AudioClip SynthTone(float dur, float f0, float f1, float gain)

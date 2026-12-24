@@ -410,8 +410,7 @@ def via_la_scalinata(p):
 
 
 # cancelli aperti nelle recinzioni e nei muri, dove dal vero si passa: paese -> (genere, x, y, larghezza del varco, altezza vera)
-CANCELLI = {"leuca": [("recinzione", 461.6, -104.0, 3.2, 2.2)],             # davanti alla porta del faro
-            "casarano": [("muro", -27.1, -460.5, 10.4, 1.9)]}               # il cancello del Castello Pio: pilastri e battenti li fa il modello
+CANCELLI = {"leuca": [("recinzione", 461.6, -104.0, 3.2, 2.2)]}             # davanti alla porta del faro
 
 
 def cancelli(p):

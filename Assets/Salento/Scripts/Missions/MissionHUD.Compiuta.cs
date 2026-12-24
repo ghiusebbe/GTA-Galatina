@@ -64,17 +64,24 @@ namespace Salento.Missions
 
             // da segnare sulla mappa: la storia, se no un lavoro appena sbloccato, se no il più vicino fra quelli mai fatti
             if (dopo == null && f.nuove.Count > 0) dopo = f.nuove[0];
-            float lontano = float.MaxValue;
-            if (dopo == null)
-                foreach (var m in mm.Missions)
-                    if (!mm.Save.IsCompleted(m.id) && Lontano(mm, m, out float d, out _) && d >= Vicino && d < lontano) { lontano = d; dopo = m; }
+            if (dopo == null) dopo = PiuVicina(mm, Vicino);
             m_prossima = null;
-            if (dopo == null || !Lontano(mm, dopo, out lontano, out var dove) || lontano < Vicino) return;
+            if (dopo == null || !Lontano(mm, dopo, out float lontano, out var dove) || lontano < Vicino) return;
             m_prossima = dove;
             m_prossimaDove = $"{dopo.title}: {Dove(dopo, dove)}, a {Hud.Metri(Mathf.RoundToInt(lontano))}";
         }
 
         const float Vicino = 60f;       // da qui il cerchio si vede: non serve segnarlo
+
+        /// <summary>Fra le missioni mai fatte che si possono cominciare, la più vicina oltre tanti metri.</summary>
+        static MissionData PiuVicina(MissionManager mm, float oltre)
+        {
+            MissionData scelta = null;
+            float lontano = float.MaxValue;
+            foreach (var m in mm.Missions)
+                if (!mm.Save.IsCompleted(m.id) && Lontano(mm, m, out float d, out _) && d >= oltre && d < lontano) { lontano = d; scelta = m; }
+            return scelta;
+        }
 
         /// <summary>Quanto è lontano il cerchio da cui comincia. Falso se la missione non si può ancora fare.</summary>
         static bool Lontano(MissionManager mm, MissionData m, out float metri, out Vector3 dove)

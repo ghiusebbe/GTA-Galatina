@@ -18,6 +18,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
 | **E** | Attività (marcatori viola) | |
 | **R** | | Stazione radio dopo. Tenuto: ruota della radio |
+| **T** | Telefono: vedi [sotto](#il-telefono) | Lo stesso (non sul jet) |
 | **Y** | Inizia la missione (dentro la colonna gialla) | |
 | **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti. Da fermo su auto e moto: corsa a tempo verso un altro paese |
 | **Invio** / **Backspace** | Salta la battuta di dialogo. Se riprovi una missione fallita, salta tutta la scena già vista | Salta la battuta di dialogo |
@@ -58,6 +59,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **LB** | Arma dopo. Tenuto: ruota delle armi | Lo stesso |
 | **Croce su** | Azione vicina: missione, attività | Lavoro: consegne con l'Apetta, corsa a tempo da fermo |
 | **Croce destra** | | Stazione radio dopo. Tenuta: ruota della radio |
+| **Croce sinistra** | Telefono: vedi [sotto](#il-telefono) | Lo stesso |
 | **Croce giù** | | Clacson |
 | **Start** | Pausa. Da lì si apre anche il diario | Pausa |
 | **Back** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
@@ -71,6 +73,17 @@ Si apre tenendo premuto il tasto; intanto il gioco va a un quarto della velocit�
 | Scegliere | **mouse** o **rotellina** | **levetta destra** |
 | Prendere | lasciare **Q** / **R** | lasciare **LB** / **croce destra** |
 | Chiudere senza cambiare | **Esc** | **B** |
+
+### Il telefono
+
+Il gioco non si ferma: con **WASD** o la levetta si continua a camminare e a guidare, ma non si corre e non si spara.
+
+| | Tastiera | Pad |
+|---|---|---|
+| Aprire | **T** | **croce sinistra** |
+| Spostarsi | **frecce** o **rotellina** | **croce** |
+| Scegliere, chiamare, passare alla battuta dopo | **Invio** o **clic sinistro** | **A** |
+| Indietro, riagganciare, mettere via | **Backspace** o **clic destro** (**T** ed **Esc** lo mettono via subito) | **B** |
 
 ### Nei menu
 
