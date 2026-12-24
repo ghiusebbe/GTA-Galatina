@@ -1,37 +1,34 @@
-# Santuario di San Giuseppe da Copertino (Copertino): fonti
+# Santuario di San Giuseppe da Copertino: fonti
 
-Chiesa del Settecento in via San Giuseppe, dedicata al santo nato in paese: facciata curva a due ordini, ali in fuori e centro in dentro, davanti a una navata a otto lati con un cupolino bianco sul presbiterio. Ricetta: `Modelli/copertino_san_giuseppe.py`.
+La chiesa del "santo dei voli", in via San Giuseppe. Ricetta: `Modelli/copertino_san_giuseppe.py`.
 
-## Storia
-- Costruita fra il 1754 e il 1758 dal capomastro Adriano Preite: https://dialnet.unirioja.es/descarga/articulo/8620672.pdf
-- Altre pagine lette: https://www.nelsalento.com/guide/copertino.html , https://www.hdsalento.com/en/copertino/ , https://gcatholic.org/churches/italia/126455 , https://sigecweb.beniculturali.it/sigec/item/print/ICCD11973676
-- Iscrizione sopra il portone, letta dalla foto s1: DIVO IOSEPHO / CIVI CVPERTINENSI / DICATVM («dedicato a san Giuseppe, cittadino di Copertino»).
+Costruita dal 1754 al 1758 da Adriano Preite di Copertino, per volere della città, dopo la beatificazione del 1753, dove c'era la chiesa di San Salvatore. Facciata concava a due ordini, alla maniera di Borromini; pianta centrale. Nel 1872 l'abside fu allargata e coperta a cupola su disegno di Quintino Lupo. Restaurata dal 2014 al 2018. Notizie da [uno studio di Suppressa su Dialnet](https://dialnet.unirioja.es/descarga/articulo/8620672.pdf) e da [VisitCopertino](https://www.visitcopertino.com/listing/santuario-di-san-giuseppe/).
 
 ## Posizione
-- Il punto del luogo sta 3 m dietro il filo delle ali, sull'asse del portone. `heading` 166,2: la facciata guarda a nord-nordovest, verso via San Giuseppe.
-- `clearArea` e `ingombro` seguono la pianta intera del modello. Attorno il terreno è quasi piano.
-- OpenStreetMap disegna l'incrocio con Via Iconella addosso alla facciata: spostato in `Tools/sorgenti/vie.json`. Dopo aver reimportato il paese: `python3 Tools/correggi_vie.py copertino`.
+- Il punto del luogo sta dentro la chiesa, 2,5 m dietro le lesene della facciata; `heading` 161.3: la facciata guarda a nord, su via San Giuseppe.
+- Sulla foto aerea il contorno del modello cade sul tetto vero. Dietro, a est, c'è una casa attaccata.
+- Le due vie davanti sfioravano gli spigoli della facciata: tre punti spostati di meno di un metro (`Tools/sorgenti/vie.json`).
 
 ## Foto (solo riferimento: nessuna è nel progetto o sul modello)
-
-| Nome | Che cosa | Da dove |
+| Che cosa | Da dove | Licenza |
 |---|---|---|
-| n5 | facciata a colori col sole di taglio: pietra, licheni, portale bianco, lampioni | nelsalento.com (in origine «Santuario San Giuseppe da Copertino», Wikimedia Commons) |
-| s1 | facciata quasi intera in bianco e nero, la più nitida | scheda ICCD 1600032117, Catalogo generale dei beni culturali |
-
-Licenze non verificate: guardate e basta, da non ripubblicare. Ortofoto 2016, 2019 e 2023 e Carta Tecnica: Regione Puglia - SIT Puglia.
+| facciata di fronte | [Diocesi di Nardò-Gallipoli](https://diocesinardogallipoli.it/chiesa/santuario-di-san-giuseppe-da-copertino/) | tutti i diritti riservati, solo guardata |
+| facciata dal basso | [Flickr](https://www.flickr.com/photos/marcoprete/2766719539/), di Marco Prete, 2008 | tutti i diritti riservati, solo guardata |
+| facciata col sole | [nelsalento.com](https://www.nelsalento.com/guide/copertino.html), da Wikimedia Commons, di Lupiae, 2009 | pubblico dominio |
+| dettagli | [paesionline](https://www.paesionline.it/italia/monumenti-ed-edifici-storici-copertino/santuario-di-san-giuseppe-da-copertino) | solo guardata |
+| pianta | sagoma di OpenStreetMap (ODbL) e ortofoto, Regione Puglia - SIT Puglia | dati pubblici |
+| altezze | Carta Tecnica 1:5.000, Regione Puglia - SIT Puglia | dati pubblici |
 
 ## Misurato
-- Fotocamere delle due foto ricostruite insieme e quote dei punti in `misure.json`; il modello sovrapposto alle due foto combacia.
-- Facciata larga 19,9 m (21,3 con la cornice), cornice bassa a 11,4 m, cornice alta a 17,7, palla in cima a 21,9.
-- Pianta della facciata: ali sul filo, avancorpi in fuori fino a circa mezzo metro (di più in alto), centro rientrato di 1,6 m, lesene di sbieco sulla curva.
-- Pianta del retro, ottagoni, contrafforti, terrazze e cortiletti dalle ortofoto; altezze dalla Carta Tecnica e dalle ombre.
+- Facciata: curva, lesene, cornici, portale, finestra, nicchie, volute, guglie e croce, da due foto riportate alla stessa pianta. In `misure.json` ci sono le posizioni di ripresa e i punti.
+- Pianta di tiburio, abside, contrafforti e terrazze: sagoma della mappa, Carta Tecnica e foto aeree.
+- Altezze dietro: tiburio 19 m, contrafforti circa 18, muri dell'abside 14,3, terrazze circa 10,3, stanza bassa 5,7 (Carta Tecnica).
 
 ## Stimato, da correggere se arrivano foto
-- **Fianchi e retro**: nessuna foto da terra. Muri lisci, senza finestre: quelle vere della navata mancano.
-- **Contrafforti a destra**: copiati da quelli di sinistra, che si vedono meglio dall'alto.
-- **Cupolino**: altezza a occhio, dall'ombra.
-- **Ala sinistra**: nella foto è mezza coperta da una casa; fatta uguale alla destra.
-- **Parte bassa del portone** e zoccolo: nella foto a colori non si vedono; presi da quella in bianco e nero.
-- **Stemma in alto e medaglione azzurro**: figure semplificate, i particolari non si leggono.
-- **Nicchie**: vuote, come nelle due foto.
+- **Fianchi e retro**: nessuna foto da terra. Muri lisci, senza finestre: dalle foto aeree non se ne vedono.
+- **Altezza del braccio dietro la facciata**.
+
+## Semplificato
+- Lo stemma in alto è una sagoma con corona e cartiglio, non la copia di quello vero.
+- La scritta sulla lapide ("Divo Iosepho civi Cupertinensi dicatum") è letta da una foto sfocata: può avere qualche lettera diversa.
+- La porta è chiusa: l'interno non c'è.
