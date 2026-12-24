@@ -283,9 +283,10 @@ def striscia(punti, largo):
     return [su + giu[::-1]]
 
 
-def margine(anelli, allarga=0., tondo=.002, unione=False):
-    """La stessa sagoma più larga (o più stretta, col meno): per cornici, filetti e fondi che seguono la forma. unione: prima fonde i pezzi."""
-    return lettere(anelli=[[list(p) for p in a] for a in anelli], allarga=allarga, tondo=tondo, unione=unione)
+def margine(anelli, allarga=0., tondo=.002, unione=False, meno=()):
+    """La stessa sagoma più larga (o più stretta, col meno): per cornici, filetti e fondi che seguono la forma. unione: prima fonde i pezzi; meno: sagome da togliere."""
+    puliti = lambda aa: [[list(p) for p in a] for a in aa]
+    return lettere(anelli=puliti(anelli), allarga=allarga, tondo=tondo, unione=unione, meno=puliti(meno))
 
 
 def lungo(anello, passo):

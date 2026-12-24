@@ -7,7 +7,7 @@ Uso:  python3 Tools/lettere.py '{"testo": "Scalone", "font": "Lobster-Regular.tt
       "spazio": fra le lettere, in parti del corpo; "peso": per i caratteri variabili; "allarga": metri in più (o in meno) sul bordo;
       "alt": altezza massima (si tiene la scala che rispetta larg e alt); "tondo": quanto arrotondare gli spigoli;
       {"figura": "fox", "larg": .4} dà la sagoma di Tools/sorgenti/insegne/fox.svg allo stesso modo;
-      {"anelli": [...], "allarga": -.04} allarga o stringe una sagoma qualsiasi senza spostarla; con "unione": true prima ne fonde i pezzi;
+      {"anelli": [...], "allarga": -.04} allarga o stringe una sagoma qualsiasi senza spostarla; con "unione": true prima ne fonde i pezzi; "meno": [...] toglie (un morso);
       "fitto": metri al massimo fra un punto e l'altro, se poi la scritta va piegata (ad arco);
       "neon": true dà le linee di mezzo delle lettere invece dei contorni, per i tubi al neon.
 Serve: pip install numpy pillow scipy fonttools shapely uharfbuzz scikit-image
@@ -58,13 +58,15 @@ def _fuori(g, fitto=None):
     return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors) if abs(r.envelope.area) > 1e-6]
 
 
-def sagoma(anelli, allarga=0, tondo=.002, unione=False, fitto=None):
+def sagoma(anelli, allarga=0, tondo=.002, unione=False, fitto=None, meno=()):
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     pezzi = [Polygon(a).buffer(0) for a in anelli]
     g = unary_union(pezzi) if unione else pezzi[0]
     for q in [] if unione else pezzi[1:]:
         g = g.symmetric_difference(q)
+    for a in meno:
+        g = g.difference(Polygon(a).buffer(0))
     return _fuori(g.buffer(allarga - tondo).buffer(tondo, quad_segs=8).simplify(.0003), fitto)
 
 
