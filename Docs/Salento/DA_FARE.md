@@ -117,6 +117,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Interni**: pochi ma entrabili (bar, officina, casa di Uccio)
+  - Idee di interni in campagna e sorprese lungo le strade vuote, coi posti sulla mappa: [POSTI_VUOTI.md](POSTI_VUOTI.md).
   - Officina fatta il 14/12/2026 (`OfficinaGarage`, luoghi con `"garage": true`): arrivando al volante la serranda si alza, entri, dissolvenza e sei nello stanzone (`Tools/modelli/officina.py`, arredi Poly Haven CC0) dove si apre il menu delle modifiche; uscendo l'auto torna in strada col muso in fuori. Provato a Galatina con l'auto spinta dal test (entrata, menu, uscita, serranda che si richiude); a Gallipoli controllato solo che la porta dia sulla strada. L'officina di Galatina è stata spostata di 9 m: prima dava su un vicolo di 1,6 m. Dentro non si cammina (si esce dal menu). Mancano bar e casa di Uccio.
 
 ## 4. Chiarezza

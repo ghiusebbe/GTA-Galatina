@@ -73,6 +73,7 @@ Lavoro grosso:
 
 ## Altre idee
 
+- **Dalla 16 alla 38**: 23 posti nelle strade vuote fra un paese e l'altro, da storie vere e buffe, senza sparare: [POSTI_VUOTI.md](POSTI_VUOTI.md).
 - Bocce e calcio balilla nei bar, al posto di golf, droni e basket di GTA 6, che col Salento c'entrano poco.
 - Una missione secondaria in ognuno dei sette paesi vuoti (Tuglie e Casarano ce l'hanno dal 24/12/2026).
 

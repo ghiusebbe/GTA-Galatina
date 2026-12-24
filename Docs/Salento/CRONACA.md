@@ -279,6 +279,55 @@ non ci si scherza sopra**. Nella trama non c'è nessuno scoppio di fabbrica.
 **Non trovato**: salentini che fanno i fochini nelle gallerie svizzere, spettacoli di droni al posto dei fuochi nel Salento, demolizioni con l'esplosivo
 nel Salento, furti di polvere, prezzi dei fuochi nei paesi. Su questi la trama inventa.
 
+## Storie buffe, senza criminali
+
+Cercate il 24/12/2026 per le strade vuote ([POSTI_VUOTI.md](POSTI_VUOTI.md)). Il numero fra parentesi è quello del posto. Valgono le regole in cima.
+
+### Animali in giro
+
+- **La pantera di peluche** (16). Tante telefonate, i contadini tenuti lontani dai campi: sul tronco tagliato di un ulivo c'è un grosso pupazzo, che i
+  carabinieri portano in caserma. Guagnano, 2020. [LeccePrima](https://www.lecceprima.it/cronaca/campagne-guagnano-pantera-nera-peluche-4-giugno-2020.html), [BrindisiReport](https://www.brindisireport.it/attualita/pantera-peluche-segnalazioni-campagne-guagnano-san-donaci.html) *(solo riassunto)*
+- **La pantera che era un cane** (16). Un gruppo di ciclisti manda il video al giornale e il giorno dopo si scusa: era un cane corso, «ci siamo spaventati anche
+  noi». San Pancrazio, 2021. [Tg Nord Salento](https://www.tgnordsalento.it/paesi/nord-salento/i-ciclisti-smentiscono-non-era-una-pantera-scusateci-ma-ci-siamo-spaventati-anche-noi).
+  Poche settimane dopo la cercano con cani molecolari a Lequile ([Kodami](https://www.kodami.it/un-altro-avvistamento-della-presunta-pantera-in-puglia/)) e coi droni a Galatone
+  ([Corriere Salentino](https://www.corrieresalentino.it/2021/04/incubo-o-psicosi-la-pantera-nera-transumante-mette-in-allerta-i-sindaci-di-mezzo-salento-la-prudenza-non-e-mai-troppa/)): mai trovata.
+- **I cinque vitelli** (35). Scappano da una masseria, oltre due quintali l'uno. Uno torna a casa da solo; per gli altri quattro arriva un elicottero da Bari.
+  Come è finita l'articolo non lo dice. Tra Maglie e Poggiardo, 2022. [Corriere Salentino](https://www.corrieresalentino.it/2022/06/vitelli-in-fuga-rischio-incidenti-nel-salento-per-rintracciarli-arriva-anche-un-elicottero/)
+- **Il pony sulla statale** (38). Alle otto e un quarto corre sulla 101 verso Lecce; i pompieri lo fermano, lo calmano e lo ridanno al maneggio. Gallipoli, 2021.
+  [Corriere Salentino](https://www.corrieresalentino.it/2021/04/pony-scappa-dal-maneggio-e-invade-la-101-paura-sulla-statale-equino-messo-in-salvo-dai-vigili-del-fuoco/).
+  Tre giorni dopo, due cavalli a passeggio in mezzo alla litoranea di Corsano. [Corriere Salentino](https://www.corrieresalentino.it/2021/04/altro-giorno-nuova-fuga-due-cavalli-scappano-dal-maneggio-e-invadono-la-litoranea/)
+- **Il cammello fra le auto** (31). Cammina piano alla periferia di Ugento mentre gli automobilisti lo filmano; forse era del circo fermo sulla strada per Taurisano.
+  L'articolo lo descrive stremato: non riderne. 2025. [Greenme](https://www.greenme.it/animali/animali-selvatici/un-cammello-smarrito-tra-le-auto-in-salento-un-segnale-inquietante-dopo-il-rinvio-della-legge-sugli-animali-nei-circhi/)
+- **Il pappagallo sull'albero** (19). Scappa da Monteroni e finisce su un albero a Magliano, frazione di Carmiano; i curiosi bloccano la strada.
+  [Quotidiano di Puglia](https://www.quotidianodipuglia.it/lecce/salento_pappagallo_fuga_recuperato_vigili_fuoco-8105113.html) *(solo riassunto)*
+- **La tartaruga fra gli ombrelloni** (21). Depone le uova in mezzo ai bagnanti. Costa ionica, 2020. [Agi](https://www.agi.it/cronaca/news/2020-07-14/salento-tartaruga-marina-depone-le-uova-tra-gli-ombrelloni-dei-bagnanti-9146258/).
+  Una schiusa a Punta Prosciutto, 2025. [Agi](https://www.agi.it/cronaca/news/2025-08-22/salento-uova-tartarughe-32837939/) *(solo riassunto)*
+- **Il cane che va a messa.** Dopo la morte della padrona va ogni giorno nella chiesa del funerale e si siede sotto l'altare; non abbaia mai e il parroco lo lascia
+  stare. San Donaci, 2013. [HuffPost](https://www.huffingtonpost.co.uk/amp/entry/german-shepherd-ciccio-church-santa-maria-assunta-massmaria-lochi-_n_2493943/)
+
+### Feste, gare e usanze
+
+- **Il palio dei ciucci** (36). Quattro rioni a cavallo degli asini: la quintana, l'acqua raccolta col «traugnu», la frisella da preparare. Vaste, 2017. [Belpaese](https://belpaeseweb.it/vaste-riscopre-il-palio-dei-ciucci/)
+- **La Caremma più brutta** (23). Concorso per la vecchia di pezza della Quaresima: premi alla più brutta, alla più originale e alla più simpatica, alta almeno un
+  metro e mezzo. Ugento e marine, 2024. [Canale Salento](https://www.canalesalento.it/2024/cultura/una-gara-per-la-caremma-piu-brutta-piu-originare-e-piu-grande/)
+- **La festa delle lumache** (27). Dal 1985, quattro sere d'agosto; gli abitanti sono detti «cuzzari». Lumache fritte, arrosto e al sugo. Cannole.
+  [Eventi e Sagre](https://www.eventiesagre.it/Eventi_Feste/20091_Festa+Della+Municeddha+a+Cannole.html)
+- **Il falò di Novoli** (18). Circa 25 metri per 20, tralci di vite messi su dai volontari; si accende il 16 gennaio. [Italia.it](https://www.italia.it/it/puglia/lecce/cosa-fare/evento-focara-novoli)
+- **La pietra col buco** (28). Nella chiesetta di San Vito a Calimera un masso forato esce dal pavimento; a Pasquetta ci si passa attraverso. [Wikipedia](https://it.wikipedia.org/wiki/Calimera) *(solo riassunto)*
+- **La corsa dei cinque campanili** (24). Mezza maratona fra Melissano, Alliste, Racale e Taviano; oltre 30 gradi e molti ritirati. 2014. [Gruppo Podistico 2000](http://www.gruppopodistico2000.org/gare/mezza-maratona-dei-5-campanili/) *(solo riassunto)*
+- **La zucca da quasi un quintale** (33). In un agriturismo di Tricase. [LeccePrima](https://www.lecceprima.it/speciale/foto-giorno/una-zucca-da-record-o-quasi.html) *(solo riassunto)*
+
+### Posti
+
+- **Monteruga** (17). Borgo agricolo con scuola, chiesa, caserma e frantoi, meno di mille abitanti; vuoto da oltre trent'anni. Tra San Pancrazio, Salice e Veglie.
+  [Greenme](https://www.greenme.it/viaggi/turismo-slow/borgo-fantasma-monteruga-salento-film-horror/), [Fai](https://fondoambiente.it/luoghi/monteruga)
+- **Le Maldive del Salento** (22). Soprannome della spiaggia di Pescoluse, a Salve, e anche il nome di un lido: nel gioco il nome del lido non si usa. [HD Salento](https://www.hdsalento.com/en/maldives-of-salento-where-are-they-located-beach-clubs-beaches-guide-2023/)
+- **Il giardino delle pietre** (37). Circa 25 fra menhir e dolmen in un paese solo. Giurdignano. [Comune](https://www.comune.giurdignano.le.it/novita/giurdignano-e-il-giardino-megalitico-ditalia/) *(solo riassunto)*
+- **I fenicotteri della salina** (21). Salina dei Monaci, Torre Colimena. [The Wom](https://travel.thewom.it/italia/salina-dei-monaci.html) *(solo riassunto)*
+- **Nessuno passa per primo.** Il passaggio a livello resta aperto: il treno si ferma, le auto si fermano, e si guardano. Salice. [LeccePrima](https://www.lecceprima.it/cronaca/video-il-passaggio-a-livello-resta-aperto-ed-e-stallo-alla-messicana.html) *(solo riassunto)*
+
+**Non trovato**: gare di lumache, record da Guinness, turisti finiti nel paese sbagliato col navigatore, sposi in trattore. Su questi si inventa.
+
 ## Che cosa non si è trovato
 
 Fatti precisi su: pozzi abusivi, mediatori che comprano terra per il fotovoltaico, masserie comprate da stranieri, spopolamento. I seicento fusti
