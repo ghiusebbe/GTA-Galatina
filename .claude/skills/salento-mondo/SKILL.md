@@ -22,7 +22,7 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
 - **Case della mappa dentro un modello** (un loggiato murato, una vetrata coperta): il gioco toglie una casa solo se il suo centro
   cade nella `clearArea`, quindi un isolato grande resta intero. Allarga la `clearArea` fino al retro dei volumi del modello (30 cm
-  meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea. Accorciare
+  meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea (anche i pezzi a L). Accorciare
   solo le sagome non basta: nel vuoto il gioco rimette case generate.
 - `clearRadius`: raggio (m) in cui il gioco non mette case generate. Va > 0 se il luogo non ha una sagoma OSM sotto
   e lì ci sarebbero edifici procedurali.
