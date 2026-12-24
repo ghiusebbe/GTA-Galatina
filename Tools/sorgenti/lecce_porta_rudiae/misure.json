@@ -1,0 +1,30 @@
+{
+ "_note": "Metri. x dall'asse dell'arco, z dalla strada, d dal filo dell'arco verso chi guarda.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -3
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "livelli": {
+  "imposta_arco": 6.2,
+  "cima_arco": 8.32,
+  "cima_piedistalli": 2.15,
+  "cima_capitelli": 9.3,
+  "cima_cornice": 11.2,
+  "muri_di_fianco": 9.72
+ },
+ "larghezze": {
+  "luce_arco": 4.24,
+  "assi_colonne": [
+   3.05,
+   4.97
+  ],
+  "mezza_facciata_coi_fianchi": 8.3
+ }
+}

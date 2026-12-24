@@ -162,7 +162,7 @@ namespace Salento.Geo
         /// come i palazzi. Senza, ogni pezzo segue il terreno per conto suo: giusto per una tettoia lunga, non per una torre.</summary>
         public bool rigido;
         /// <summary>Pianta che i pedoni aggirano, "x,z;x,z;..." come clearArea. Senza, vale il riquadro che contiene il modello: per una
-        /// pianta a L (una scalinata lungo due lati di una piazza) chiuderebbe tutta la piazza.</summary>
+        /// pianta a L (una scalinata lungo due lati di una piazza) chiuderebbe tutta la piazza. Più pezzi si separano con "|" (le due spalle di una porta: in mezzo si cammina).</summary>
         public string ingombro;
         /// <summary>Scavo nel terreno (fossato di un castello): sagoma "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord).
         /// Dentro la sagoma la terra e la pavimentazione del paese non vengono stese: fondo e pareti li porta il modello 3D,
