@@ -9,7 +9,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **WASD** / **Shift** | Cammina / corri | Gas, freno/retro, sterzo |
 | **Mouse** | Gira la telecamera (clic per catturare il mouse; pausa e menu lo liberano) | |
 | **Tasto sinistro** / **destro** | Spara (senza arma: pugno) / mira | |
-| **Q**, **1–6** | Cambia arma | |
+| **Q**, **1–6** | Cambia arma. **Q** tenuto: ruota delle armi | Lo stesso |
 | In auto: **destro** + **sinistro** | Spara dal finestrino (solo pistola e mitraglietta): tieni il destro, gira la telecamera verso il bersaglio e spara | |
 | **Spazio** | Salta; salta la battuta di dialogo | Freno a mano / derapata |
 | **C** | Accovacciati | Guarda indietro (tenuto) |
@@ -17,7 +17,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **H** | | Clacson |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
 | **E** | Attività (marcatori viola) | |
-| **R** | | Cambia stazione radio |
+| **R** | | Stazione radio dopo. Tenuto: ruota della radio |
 | **Y** | Inizia la missione (dentro la colonna gialla) | |
 | **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti. Da fermo su auto e moto: corsa a tempo verso un altro paese |
 | **Invio** / **Backspace** | Salta la battuta di dialogo. Se riprovi una missione fallita, salta tutta la scena già vista | Salta la battuta di dialogo |
@@ -55,12 +55,22 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **B** | Accovacciati | Guarda indietro |
 | **X** | Salta; salta la battuta di dialogo | Freno a mano |
 | **Y** | Sali in auto o in barca | Scendi |
-| **LB** | Cambia arma | |
+| **LB** | Arma dopo. Tenuto: ruota delle armi | Lo stesso |
 | **Croce su** | Azione vicina: missione, attività | Lavoro: consegne con l'Apetta, corsa a tempo da fermo |
-| **Croce destra** | | Cambia stazione radio |
+| **Croce destra** | | Stazione radio dopo. Tenuta: ruota della radio |
 | **Croce giù** | | Clacson |
 | **Start** | Pausa. Da lì si apre anche il diario | Pausa |
 | **Back** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
+
+### La ruota delle armi e della radio
+
+Si apre tenendo premuto il tasto; intanto il gioco va a un quarto della velocità, ma si continua a camminare e a guidare.
+
+| | Tastiera | Pad |
+|---|---|---|
+| Scegliere | **mouse** o **rotellina** | **levetta destra** |
+| Prendere | lasciare **Q** / **R** | lasciare **LB** / **croce destra** |
+| Chiudere senza cambiare | **Esc** | **B** |
 
 ### Nei menu
 

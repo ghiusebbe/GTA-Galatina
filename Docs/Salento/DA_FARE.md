@@ -151,7 +151,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Finire una missione: il titolo passa, poi si apre il riepilogo; *Continua* fa ripartire tutto (suoni, auto, tempo).
     - [ ] *Segna la prossima*: il segnaposto è sul cerchio giusto e la linea viola ci porta.
     - [ ] Finire una missione in mezzo alla sparatoria o al volante, in corsa: il riepilogo non disturba e al ritorno non succede niente di strano.
-  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, ruota delle armi (e della radio), da che parte arrivano i colpi, telefonino.
+  - 24/12/2026, ruota delle armi e della radio, scelta dall'utente. Fatta dal cloud, **da provare in Unity**: `MissionHUD.Ruota.cs`. L'utente ha detto che le radio cambieranno: le stazioni ora stanno in `Resources/Salento/radio.json` e i quattro loghi (`Tools/stemmi_radio.py`) sono provvisori. Fuori da Unity il codice vero è stato provato tasto per tasto e su schermate a caso, senza sovrapposizioni.
+    - [ ] Tocco e tasto tenuto si distinguono bene col pad (oggi 0,18 secondi) e il rallentatore è quello giusto (un quarto).
+    - [ ] Scegliere con la levetta destra e lasciare: la visuale non scatta e non parte nessun colpo. Lo stesso col mouse.
+    - [ ] La ruota in mezzo alla sparatoria, in curva a tutta velocità, in barca e sul jet (lì solo la radio): il movimento resta fluido e i suoni non danno fastidio.
+    - [ ] Morire, essere arrestati o scendere dal mezzo con la ruota aperta: il tempo torna normale.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, da che parte arrivano i colpi, telefonino.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.

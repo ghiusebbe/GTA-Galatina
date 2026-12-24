@@ -6,3 +6,4 @@ Metti qui i brani (.ogg o .mp3), uno per file. Il nome del file è quello che co
 Solo brani di cui hai il permesso degli autori: scrivi nei crediti del README chi sono e cosa hanno concesso.
 Le altre stazioni funzionano allo stesso modo, ognuna con la sua cartella accanto a questa:
 Norma (pizzica), Grecia (Radio Grecìa), TeleRamo.
+L'elenco delle stazioni, con nome, logo e cartella, è in Resources/Salento/radio.json.

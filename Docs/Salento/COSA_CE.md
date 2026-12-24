@@ -225,6 +225,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Al volante, in basso a destra, il tachimetro a lancetta con la spia dell'officina (gialla quando l'auto è malconcia, rossa e lampeggiante quando sta per cedere); in barca segna i nodi, sul jet ci sono quota e velocità.
 - In alto al centro l'obiettivo, con la freccia che punta lì, la distanza e il tempo che resta; in basso i sottotitoli.
 - I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. I pulsanti del pad, il mouse e le frecce sono icone, qui e in tutti i menu; cambiano da sole se passi dalla tastiera al pad. Il diario è su **J**.
+- Tenendo premuto il tasto delle armi (**Q**, L1 sul pad) si apre la [ruota delle armi](hud/ruota_armi.jpg): il tamburello diviso a spicchi, uno per arma, e il gioco va al rallentatore. Si sceglie con la levetta o col mouse e si prende lasciando il tasto. In mezzo ci sono danno, gittata e velocità; di quelle che non hai c'è l'impronta, e quanto costano in ferramenta. Un tocco cambia arma come prima.
 - Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
 
@@ -304,6 +305,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Radio
 
 - In auto e in barca (**R**): Radio Norma, Radio Grecìa (con le notizie di Ninetta sui capitoli fatti), TeleRamo FM e Radio Eden (reggae e raggamuffin salentino).
+- Un tocco passa alla stazione dopo; tenendo premuto si apre la [ruota della radio](hud/ruota_radio.jpg), con i loghi delle stazioni, che cosa suonano e il brano in onda.
+- Le stazioni sono in un file solo, `Resources/Salento/radio.json`: se cambiano, la ruota si adatta da sola (da 3 a 7).
 - Ogni stazione suona i brani che trova nella sua cartella in `Resources/Salento/Radio/`; la musica si abbassa quando qualcuno parla e si spegne quando scendi.
 
 ### Animazioni

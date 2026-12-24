@@ -527,6 +527,28 @@ def main():
             if not fdata.get(cat):
                 errors.append(f"frasi_salento.json: categoria '{cat}' vuota o mancante")
 
+    # --- radio.json: le stazioni della ruota
+    radio_path = os.path.join(ROOT, "radio.json")
+    try:
+        stazioni = json.load(open(radio_path, encoding="utf-8")).get("stazioni", [])
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"radio.json: non si legge ({e})")
+        stazioni = []
+    else:
+        if not 3 <= len(stazioni) <= 7:     # con quella spenta fanno da 4 a 8 spicchi: le immagini Hud/ruota_4 ... ruota_8
+            errors.append(f"radio.json: {len(stazioni)} stazioni, la ruota ne tiene da 3 a 7")
+    ids_radio = [s.get("id") for s in stazioni]
+    for s in stazioni:
+        qui = f"radio.json: stazione '{s.get('id')}'"
+        if not s.get("id") or ids_radio.count(s["id"]) > 1:
+            errors.append(f"{qui}: id mancante o doppio")
+        if not s.get("nome"):
+            errors.append(f"{qui}: senza nome")
+        if s.get("logo") and not os.path.exists(os.path.join(ROOT, "Hud", s["logo"] + ".png")):
+            errors.append(f"{qui}: manca Hud/{s['logo']}.png (senza logo la ruota scrive il nome: togli il campo)")
+        if s.get("voce") and s["voce"] not in ("norma", "grecia", "teleramo", "eden"):
+            errors.append(f"{qui}: voce '{s['voce']}' che SalentoRadio.PickLine non conosce")
+
     # --- modelli usati dalle missioni: devono esistere in veicoli.json / personaggi.json
     known = {"veicolo": (seen_v, "veicoli.json"), "personaggio": (seen_c, "personaggi.json")}
     for at, kind, num in used_models:
