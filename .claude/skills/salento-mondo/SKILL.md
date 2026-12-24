@@ -85,6 +85,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   Tools/altezze_ctr.py --curve <paese>` scrive le curve di livello (`ctr_cache/<paese>_curve.json`) e `"curve": true` nella voce del paese le fa usare a
   `genera_rilievo.py` e a `livelli()`; vicino alle vie misurate comanda la via. Servono anche da controprova: sono una misura diversa dal DBT.
   `quoteSbagliate` = giri dentro cui le quote del DBT non si usano (al faro di Leuca dicono 15-45 m, è a 57); `quotePiu` = [x, y, quota] a mano;
+  `curveDalleVie` = da quanti metri dalle vie valgono le curve (22 se manca; di più se una via accanto a un pendio si storce: confronta le pendenze prima e dopo);
   `stratiAMano` = strati da aggiungere a quelli che scrive lo script di un modello. Un luogo in piano su un pendio: `"spianata": {"quota": m, "giro":
   "x,y;x,y;..."}` (metri dal luogo) mette in piano solo i nodi lì dentro; dove la terra scende dietro il modello, i suoi muri vanno allungati sotto lo zero.
 - **Lungomare di una marina** (Santa Maria al Bagno): stesso file, voce con `lungomare`. Prima `python3 Tools/quote_vie.py <paese>` e

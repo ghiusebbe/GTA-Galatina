@@ -75,7 +75,7 @@ def lungo_vie(paese, x, y, oltre=2.5):
 def quote_curve(paese):
     """Le curve di livello della Carta Tecnica (ctr_cache/<paese>_curve.json, da altezze_ctr.py --curve), dove il paese ha "curve": true,
     più i punti messi a mano ("quotePiu": [x, y, quota], per una via senza misure). Vicino a una via misurata comanda la via: la griglia è
-    di 25 metri, e una curva in fondo a un canalone la tirerebbe giù."""
+    di 25 metri, e una curva in fondo a un canalone la tirerebbe giù ("curveDalleVie" = da quanti metri in là valgono, 22 se manca)."""
     s = sorgenti().get(paese, {})
     if not s.get("curve"):
         return np.zeros((0, 3))
@@ -83,7 +83,7 @@ def quote_curve(paese):
     vie = quote_vie(paese)
     a_mano = np.array(s.get("quotePiu", []), float).reshape(-1, 3)
     vie = np.concatenate([vie[lungo_vie(paese, vie[:, 0], vie[:, 1])], a_mano])
-    lontano = np.array([np.hypot(vie[:, 0] - x, vie[:, 1] - y).min() > 22 for x, y, _ in m])
+    lontano = np.array([np.hypot(vie[:, 0] - x, vie[:, 1] - y).min() > s.get("curveDalleVie", 22) for x, y, _ in m])
     return np.concatenate([m[lontano], a_mano])
 
 

@@ -537,6 +537,10 @@
     "muriBassi": 1.2
   },
   "castro": {
+    "curve": true,
+    "curveDalleVie": 28,
+    "_noteCurve": "Colline attorno: curve di livello della Carta Tecnica (Tools/ctr_cache/castro_curve.json). quotePiu: il sentiero del porto e quello della Zinzulusa, che nel gioco passano più vicini alla scogliera, e tre nodi accanto alla litoranea a est (quote DBT della strada).",
+    "quotePiu": [[309, -226, 0.7], [318, -222, 2.5], [326.97, -215.37, 6], [627, 109.6, 33], [602, 134.6, 34.5], [351.97, -115.37, 64], [326.97, -115.37, 59.3], [351.97, -140.37, 61.5]],
     "_note": "Castro alta: castello e cattedrale hanno sotto un piano loro (basamento), mezzo metro dentro i muri del modello, così il gioco non spiana le vie attorno (la strada di ponente è 7-8 m più in basso del castello); attorno = fin dove, dai due monumenti, si leggono le quote misurate. Il torrione sta sul pendio vero (terrenoVero in world.json). Castro Marina: la spiaggia e il porto in basso, poi la strada che scende al porto, la piazza coi giardini e il parcheggio sopra il porto, e in cima il borgo della marina: cinque terreni uno sopra l'altro, fino a 25 m di salto in poco più di trenta. Fili e quote della cima dei muri: Database Topografico della Regione Puglia (strato 15, muri e scarpate; terza misura = quota della cima), con le vie e i piedi delle case di dbt_cache/castro_quote.json. Dal più alto al più basso: vale il primo livello che contiene il punto. Stimati: il piede del muro sulla spiaggia (quote), la cima fra la piazza e il giardino sopra il porto (112-125, -183/-203), il fianco a levante del parcheggio, e il giardino dietro il muro del camminamento, che in realtà è 3-5 m più basso del muro (qui è pari). I lati senza muretto sono dove il muro è la facciata di una casa. Le scale vere salgono dal porto al camminamento con una svolta: qui è una rampa sola. Rampa Italia: percorso di OpenStreetMap semplificato, quote dei pianerottoli stimate da quelle misurate attorno.",
     "misurato": true,
     "attorno": 90,
