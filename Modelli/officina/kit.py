@@ -1417,16 +1417,22 @@ def alleggerisci(bm, gradi=2.0):
                              delimit={"MATERIAL"})
 
 
-def liscia(o, angolo=40, pesata=False, vivi=False):
+def liscia(o, angolo=40, pesata=False, vivi=False, morbidi=None):
     """Ombreggiatura morbida con spigoli vivi oltre `angolo` gradi (come i modelli della serie). `vivi`: restano vivi
     anche gli spigoli già marcati, più piatti di `angolo` (le pieghe della lamiera di `scafo_a_maglia`).
     `pesata`: le facce grandi contano di più (per la scocca delle ricette nuove). Dopo i tagli restano schegge larghe
-    un capello con la normale a caso: senza peso storcono la luce delle facce vicine, e sembra un'ammaccatura."""
+    un capello con la normale a caso: senza peso storcono la luce delle facce vicine, e sembra un'ammaccatura.
+    `morbidi(a, b)`: vero per gli spigoli (punti estremi) da tenere tondi anche se piegano più di `angolo`."""
     marcati = [e.index for e in o.data.edges if e.use_edge_sharp] if vivi else []
     o.data.shade_smooth()
     o.data.set_sharp_from_angle(angle=math.radians(angolo))
     for i in marcati:
         o.data.edges[i].use_edge_sharp = True
+    if morbidi:
+        v = o.data.vertices
+        for e in o.data.edges:
+            if e.use_edge_sharp and morbidi(v[e.vertices[0]].co, v[e.vertices[1]].co):
+                e.use_edge_sharp = False
     if pesata:
         m = o.modifiers.new("pesata", "WEIGHTED_NORMAL")
         m.mode, m.weight, m.keep_sharp = "FACE_AREA", 50, True

@@ -366,3 +366,18 @@ Cosa ha insegnato:
 - **nomi dei pezzi**: tutto quello che ha `trim` nel nome viene sfoltito. I dettagli in tinta che si vedono (maniglie, specchi, spoiler) si chiamano `Body_Details`;
 - **cerchi**: la lega della raccolta è grigio scuro. Per averli color argento basta spostare le UV sulla scala di grigi della stessa texture (`cerchi_argento`);
 - **`posa_stemmi.py -- <numero>`** rifà un veicolo solo: in una sessione cloud gli altri FBX sono segnaposto e senza numero le loro righe sparirebbero.
+
+## 23. Fiet Moltiplica Nova: il restyling di un'auto che c'è già (dicembre 2026)
+
+Modello `429`, la seconda serie del 2004. Disegno getoutlines 8674 (274 px/m, quotato): 95,4 fianco / 96,2 fronte / 92,9 dietro / 98,9 sopra (dietro manca solo il
+pianale che si vede sotto la coda e che il disegno lascia bianco). Misure: 4,094 x 1,691 m senza targhe e antenna (scheda 4,090 x 1,690), passo 2,654. Triangoli:
+26.200 nella zip, 33.100 nell'FBX, 2.400 da lontano.
+
+Cosa ha insegnato:
+- **prima il disegno nuovo sulla ricetta vecchia**: le sagome della 412 sopra il disegno della 429 hanno detto subito che cosa era uguale (la cabina) e che cosa da
+  rifare. La ricetta nuova importa la vecchia (`V`), le passa le sue misure (`V.F, V.D, V.L, V.P = ...`) e riusa interni, maniglie, specchi e modanature;
+- **rileggere anche la parte uguale**: col disegno più nitido tetto e parabrezza stavano 2-4 cm più in alto di quanto letto sulla 412. Copiare i numeri vecchi li avrebbe tenuti;
+- **le viste non sono alla stessa quota**: sul muso il fronte era 2,5 cm più alto del fianco, dietro 3 cm più basso sotto la cintura. Comanda il fianco, le altre danno le larghezze;
+- **pieghe basse del cofano** (25-35 gradi): `lucida` le spianava. Vanno segnate vive e saltate (`lucida(corpo, intera, salta)`); al contrario uno spigolo che nel disegno
+  non c'è si tiene tondo con `kit.liscia(..., morbidi=...)`;
+- **linea dello sportello sopra la cintura**: il montante pende. Se si salta il punto in cima, la linea taglia l'angolo del vetro e si vede un filo di lamiera in tinta.

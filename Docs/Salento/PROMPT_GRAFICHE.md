@@ -639,6 +639,16 @@ Scritta cromata del modello che si attacca sul portellone posteriore di un'auto 
 Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
 ```
 
+### A64 · Scritta Fiet Moltiplica Nova
+
+Misura: `--logo 512 → Resources/Salento/Marche/scritte/moltiplica_nova.png`
+
+```
+Formato 21:9, orizzontale.
+Scritta cromata del modello che si attacca sul portellone posteriore di un'auto degli anni '80-'90: la parola "Moltiplica Nova" in lettere singole di plastica cromata, carattere tipico di quegli anni, un po' opaca e graffiata. Solo le lettere, staccate dalla carrozzeria, senza portellone né vernice intorno; scritta su una sola riga, dritta, ben leggibile. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.
+Immagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto.
+```
+
 ## H · Interfaccia
 
 Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.

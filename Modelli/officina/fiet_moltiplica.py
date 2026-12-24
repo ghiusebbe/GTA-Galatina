@@ -228,13 +228,13 @@ def nastro_z(ap, colpo, xs, zm, h, su, punta):
     kit.unisci(ap.plastica, n)
 
 
-def fasce(ap):
-    """Fasce nere: due davanti e tre dietro sui paraurti, modanature sulle porte."""
-    infittita = lambda a, b, n: [float(a + (b - a) * (0.5 - 0.5 * math.cos(math.pi * i / (n - 1)))) for i in range(n)]
+infittita = lambda a, b, n: [float(a + (b - a) * (0.5 - 0.5 * math.cos(math.pi * i / (n - 1)))) for i in range(n)]
+
+
+def modanature(ap, dove):
+    """Le due fasce in rilievo sulle porte, che si alzano verso dietro e finiscono a punta tonda."""
     for s in (1, -1):
-        nastro_z(ap, lambda x, z: ap.davanti(s * x, z), infittita(0.410, 0.800, 17), lambda x: 0.545 + 0.004 * (x - 0.4), 0.024, 0.008, 0.06)
-        nastro_z(ap, lambda x, z: ap.dietro(s * x, z), infittita(0.632, 0.868, 13), 0.612, 0.022, 0.008, 0.05)
-        for giu, su, y0, y1 in ((0, 1, -0.834, 0.205), (0, 1, 0.224, 0.975)):
+        for y0, y1 in ((-0.834, 0.205), (0.224, 0.975)):
             a = lambda y: (float(np.interp(y, [-0.834, 0.224, 0.975], [0.538, 0.588, 0.624])), float(np.interp(y, [-0.834, 0.224, 0.975], [0.575, 0.652, 0.668])))
             ys = infittita(y0, y1, 19)
             punta = lambda y: max(0.0, 1 - ((y + 0.834) if y0 < 0 else (0.975 - y)) / 0.05) ** 2.4 * 0.75
@@ -247,7 +247,15 @@ def fasce(ap):
                     r.append((s * F.x_fianco(y, z), y, z))
                 righe.append(r)
             n, _ = kit.nastro_3d(ap.src, righe[0], righe[1], 24, 2, 0.013)
-            kit.unisci(ap.plastica, n)
+            kit.unisci(dove, n)
+
+
+def fasce(ap):
+    """Fasce nere: due davanti e tre dietro sui paraurti, modanature sulle porte."""
+    for s in (1, -1):
+        nastro_z(ap, lambda x, z: ap.davanti(s * x, z), infittita(0.410, 0.800, 17), lambda x: 0.545 + 0.004 * (x - 0.4), 0.024, 0.008, 0.06)
+        nastro_z(ap, lambda x, z: ap.dietro(s * x, z), infittita(0.632, 0.868, 13), 0.612, 0.022, 0.008, 0.05)
+    modanature(ap, ap.plastica)
     nastro_z(ap, ap.dietro, infittita(-0.525, 0.525, 21), lambda x: 0.482 + 0.05 * x * x, 0.021, 0.008, 0.07)
 
 
@@ -350,13 +358,23 @@ def maniglie(ap):
         kit.disco(ap.nero, (s * (F.x_fianco(y, z) + 0.003), y, z), (s, 0, 0.05), r * 0.75, seg=10, spessore=0.012)
 
 
+# tergicristalli visti da davanti (x, z): perno, attacco della spazzola, spazzola; quello dietro: spazzola e perno
+TERGI = (((0.08, 1.112), (-0.27, 1.140), [(-0.69, 1.178), (-0.52, 1.166), (-0.38, 1.155), (-0.25, 1.148)]),
+         ((0.665, 1.150), (0.52, 1.150), [(-0.17, 1.148), (0.08, 1.160), (0.30, 1.166), (0.46, 1.158)]))
+TERGILUNOTTO = [(0.43, 1.138), (0.30, 1.138), (0.16, 1.138), (0.05, 1.140)], (0.0, 1.140)
+
+
+SPECCHIO = 0.0                               # quanto stanno piu' in fuori gli specchietti
+
+
 def accessori(ap):
     """Specchietti a orecchia, tergicristalli, tergilunotto, antenna."""
     specchi = bmesh.new()
     bm = ap.plastica
     faccia = [(0.880, 1.085), (0.905, 1.020), (0.940, 1.000), (0.980, 1.008), (1.012, 1.040), (1.028, 1.090), (1.030, 1.145), (1.015, 1.200), (0.985, 1.235), (0.940, 1.250),
               (0.900, 1.243), (0.882, 1.205)]
-    cx, cz = 0.955, 1.125
+    faccia = [(x + SPECCHIO, z) for x, z in faccia]
+    cx, cz = 0.955 + SPECCHIO, 1.125
     for s in (1, -1):
         fette = [(-0.672, 0.93, 0.0), (-0.682, 1.0, 0.0), (-0.715, 1.0, 0.0), (-0.750, 0.90, -0.004), (-0.778, 0.70, -0.010), (-0.792, 0.42, -0.018)]
         kit.unisci(bm, kit.loft([[(s * (cx + dx + (x - cx) * k), y - 0.10 * (x - cx) * -1.0, cz + (z - cz) * k) for x, z in faccia] for y, k, dx in fette]))
@@ -366,10 +384,9 @@ def accessori(ap):
             f.normal_flip()
         base = [(-0.850, 1.030), (-0.745, 1.025), (-0.735, 1.075), (-0.765, 1.115), (-0.835, 1.105)]                      # braccio, nell'angolo del vetro
         fuori = [(-0.775, 1.030), (-0.705, 1.030), (-0.700, 1.070), (-0.715, 1.105), (-0.765, 1.095)]
-        kit.unisci(bm, kit.loft([[(s * 0.800, y, z) for y, z in base], [(s * 0.915, y, z) for y, z in fuori]]))
+        kit.unisci(bm, kit.loft([[(s * 0.800, y, z) for y, z in base], [(s * (0.915 + SPECCHIO), y, z) for y, z in fuori]]))
     vicino = lambda x, z, h=0.010: Vector(ap.davanti(x, z)) + Vector((0, -0.4, 0.9)) * h
-    for perno, attacco, lama in (((0.08, 1.112), (-0.27, 1.140), [(-0.69, 1.178), (-0.52, 1.166), (-0.38, 1.155), (-0.25, 1.148)]),
-                                 ((0.665, 1.150), (0.52, 1.150), [(-0.17, 1.148), (0.08, 1.160), (0.30, 1.166), (0.46, 1.158)])):
+    for perno, attacco, lama in TERGI:
         q = [vicino(x, z, 0.012) for x, z in lama]
         for a, b in zip(q, q[1:]):
             kit.tubo(ap.nero, a, b, 0.007, seg=4)
@@ -377,15 +394,19 @@ def accessori(ap):
         kit.tubo(ap.nero, a, m, 0.010, seg=5, r2=0.007)
         kit.tubo(ap.nero, m, q[2], 0.007, seg=5, r2=0.005)
         kit.tubo(ap.nero, vicino(*perno, -0.01), vicino(*perno, 0.026), 0.016, seg=6)
-    q = [Vector(ap.dietro(x, z, 0.012)) for x, z in ((0.43, 1.138), (0.30, 1.138), (0.16, 1.138), (0.05, 1.140))]
+    q = [Vector(ap.dietro(x, z, 0.012)) for x, z in TERGILUNOTTO[0]]
     for a, b in zip(q, q[1:]):
         kit.tubo(ap.nero, a, b, 0.008, seg=4)
-    kit.disco(ap.nero, ap.dietro(0.0, 1.140, 0.012), (0, 1, 0.05), 0.024, seg=10, spessore=0.04)
-    kit.tubo(ap.nero, ap.dietro(0.0, 1.140, 0.020), q[2] + Vector((0, 0.004, 0)), 0.011, seg=5, r2=0.007)
+    kit.disco(ap.nero, ap.dietro(*TERGILUNOTTO[1], 0.012), (0, 1, 0.05), 0.024, seg=10, spessore=0.04)
+    kit.tubo(ap.nero, ap.dietro(*TERGILUNOTTO[1], 0.020), q[2] + Vector((0, 0.004, 0)), 0.011, seg=5, r2=0.007)
     b = ap.sopra(0.0, -0.36, 0.0)                                            # antenna
     kit.tubo(ap.nero, b, b + Vector((0, 0.022, 0.020)), 0.016, seg=8, r2=0.009)
     kit.tubo(ap.nero, b + Vector((0, 0.020, 0.018)), b + Vector((0, 0.27, 0.23)), 0.004, seg=5, r2=0.0025)
     return specchi
+
+
+PANNELLO = [(-0.90, 0.34), (0.98, 0.34), (0.98, 1.050), (0.20, 1.012), (-0.90, 0.945)]                    # pannelli delle porte (y, z)
+QUARTO, PORTELLONE = 1.068, (0.60, 1.070)    # fin dove arrivano i rivestimenti dietro: fianchi (z), portellone (mezza larghezza, z)
 
 
 def interni(off):
@@ -401,8 +422,8 @@ def interni(off):
         for xm, dy in ((-0.50, 0.0), (0.0, 0.10), (0.50, 0.0)):
             sedile(xm, y + dy, 0.42 if y < 0.5 else 0.40)
     for s in (1, -1):
-        kit.prisma(bm, [(-0.90, 0.34), (0.98, 0.34), (0.98, 1.050), (0.20, 1.012), (-0.90, 0.945)], 0, *sorted((s * 0.800, s * 0.815)))      # pannelli delle porte
-        kit.prisma(bm, [(s * x, y) for x, y in ((0.800, 0.98), (0.775, 1.28), (0.738, 1.43), (0.660, 1.59), (0.645, 1.575), (0.720, 1.42), (0.757, 1.27), (0.782, 0.98))], 2, 0.72, 1.068)
+        kit.prisma(bm, PANNELLO, 0, *sorted((s * 0.800, s * 0.815)))
+        kit.prisma(bm, [(s * x, y) for x, y in ((0.800, 0.98), (0.775, 1.28), (0.738, 1.43), (0.660, 1.59), (0.645, 1.575), (0.720, 1.42), (0.757, 1.27), (0.782, 0.98))], 2, 0.72, QUARTO)
     kit.prisma(bm, [(-1.02, 0.62), (-0.66, 0.62), (-0.60, 0.88), (-0.70, 1.06), (-1.02, 1.09)], 0, -0.76, 0.76)
     kit.prisma(bm, [(-0.80, 0.70), (-0.52, 0.72), (-0.50, 0.90), (-0.60, 1.10), (-0.84, 1.11)], 0, -0.20, 0.28)              # gobba al centro con gli strumenti
     kit.scatola(bm, -0.80, 0.80, -1.04, 1.02, 0.325, 0.340)                                       # pavimento
@@ -410,7 +431,7 @@ def interni(off):
     kit.scatola(bm, -0.78, 0.78, -1.04, -1.02, 0.325, 0.85)
     kit.scatola(bm, -0.58, 0.58, 1.17, 1.20, 0.33, 1.02)                                         # paratia e tendalino del baule
     kit.scatola(bm, -0.56, 0.56, 1.18, 1.66, 1.030, 1.045)
-    kit.scatola(bm, -0.60, 0.60, 1.665, 1.680, 0.42, 1.070)                                       # portellone da dentro
+    kit.scatola(bm, -PORTELLONE[0], PORTELLONE[0], 1.665, 1.680, 0.42, PORTELLONE[1])                                       # portellone da dentro
     kit.tubo(bm, (0.12, -0.56, 0.86), (0.12, -0.43, 0.97), 0.012, seg=6)                         # leva del cambio in plancia
     ce = Vector((0.49, -0.500, 1.085))
     n = Vector((0.0, 0.84, 0.54)).normalized()
