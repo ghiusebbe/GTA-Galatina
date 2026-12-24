@@ -302,6 +302,12 @@ def main():
                 errors.append(f"{at}: tag '{s.get('tag')}' usato dopo il suo 'despawn' (non esiste più)")
             elif t in ("enterVehicle", "killAll", "escape", "despawn", "attack") and s.get("tag") not in tags:
                 errors.append(f"{at}: tag '{s.get('tag')}' usato prima di essere creato")
+            if s.get("locked"):
+                dopo = m.get("steps", [])[i + 1:]
+                apre = next((k for k, x in enumerate(dopo) if x.get("type") == "enterVehicle" and x.get("tag") == s.get("tag")), None)
+                usa = next((k for k, x in enumerate(dopo) if x.get("vehicleTag") == s.get("tag")), None)
+                if t != "spawnVehicle" or apre is None or (usa is not None and usa < apre):
+                    errors.append(f"{at}: 'locked' vuole uno spawnVehicle e, prima di usarlo, un 'enterVehicle' con lo stesso tag (se no non si apre mai)")
             if s.get("vehicleTag") and s["vehicleTag"] in gone:
                 errors.append(f"{at}: vehicleTag '{s['vehicleTag']}' usato dopo il suo 'despawn' (non esiste più)")
             elif s.get("vehicleTag") and s["vehicleTag"] not in tags:

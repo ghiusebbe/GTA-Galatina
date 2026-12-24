@@ -80,6 +80,8 @@ namespace Salento.Missions
         public string behaviour = "idle";
         /// <summary>Se true e il personaggio/veicolo con questo tag viene distrutto, la missione fallisce.</summary>
         public bool mustSurvive;
+        /// <summary>Per spawnVehicle: chiuso a chiave, ci si sale solo dal passo enterVehicle con lo stesso tag in poi.</summary>
+        public bool locked;
 
         /// <summary>Per goto/deliver: bisogna arrivare a bordo del veicolo con questo tag.</summary>
         public string vehicleTag;

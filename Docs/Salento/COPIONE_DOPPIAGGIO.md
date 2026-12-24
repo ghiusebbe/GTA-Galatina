@@ -5,11 +5,11 @@
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
 - **Parte 1:** missioni principali (capitoli 1–6, 24 missioni — 439 battute)
-- **Parte 2:** missioni secondarie (329 battute)
+- **Parte 2:** missioni secondarie (400 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
 
-**Totale:** **1014 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1085 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -27,15 +27,15 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 | Voce | Battute nelle missioni | Zona / Registro | Come recitarla |
 |---|---:|---|---|
+| **Gino** | 175 | Galatina | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | **Uccio** | 170 | Metà italiano di Torino, metà galatinese: dialetto con famiglia, amici e gente del posto, italiano con forestieri e Ninetta | Spiritoso, autoironico; si ferma nei momenti veri |
-| **Gino** | 147 | Galatina | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | **Nonna Tetta** | 39 | Galatina | Lenta, ordini brevi, ricordi come risposte |
 | **Ottavio Scrascia** | 34 | Lecce | Cortese, caldo; più è pericoloso più parla piano |
 | **Mesciu Ninu** | 33 | Gallipoli | Poche parole, pause, umorismo asciutto e amaro |
 | **Don Totò** | 29 | Copertino (Arneo) | Dignitoso, stanco, amaro |
 | **Lu Scarpone** | 27 | Lecce | Sospettoso, parla poco e guarda molto; vigliacco quando resta solo |
 | **Maresciallo Greco** | 25 | Italiano (i carabinieri parlano sempre italiano) | Calmo, stanco, onesto |
-| **Mamma Nzina** | 19 | Galatina | La madre di Gino: tiene il bar e i conti. Secca, non alza la voce, sa tutto |
+| **Mamma Nzina** | 23 | Galatina | La madre di Gino: tiene il bar e i conti. Secca, non alza la voce, sa tutto |
 | **Don Mimmo** | 18 | Galatina | Appassionato di motori, parla dei pezzi come di persone |
 | **Zio Cosimo** | 17 | Galatina | Caldo, minimizza, svia sul cibo |
 | **Il Ragioniere** | 15 | Italiano (Torino), sempre al telefono | Gentilissimo, preciso; conta gli interessi come il meteo |
@@ -59,7 +59,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | **Padre Vito** | 2 | Italiano colto, cadenza salentina | Ironia secca, prudente, mai predica |
 | **Abusivo** | 1 | Galatina | Urla dall'alto |
 | **Radio Grecìa** | 1 | Italiano (speaker) | Tono da notiziario |
-| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 109 | Ognuno col dialetto del suo paese | Vedi colonna zona |
+| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | 148 | Ognuno col dialetto del suo paese | Vedi colonna zona |
 
 ---
 
@@ -687,7 +687,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 ---
 
-## PARTE 2 — Missioni secondarie (37 missioni)
+## PARTE 2 — Missioni secondarie (38 missioni)
 
 #### `s_copertino_pellegrini` — *Il santo che volava* (*Lu santu ca vulava*)
 
@@ -1179,6 +1179,82 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 | `s_tricase_quercia_06_gino` | Gino | Galatina | Na vita a retu a nu bancu. Le dumande de cazzu le sentu tutte: quarcheduna m'è rimasta. | Una vita dietro a un banco. Le domande del cazzo le sento tutte: qualcuna mi è rimasta. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
 | `s_tricase_quercia_07_guida` | Guida | — | Eccola: secoli di storia sotto queste fronde. In Salento anche gli alberi hanno qualcosa da raccontare. | — | Calorosa |
 | `s_tricase_quercia_08_gino` | Gino | Galatina | Centu cavalieri, na quercia, e mancu nu parcheggiu. Tiempi belli. | Cento cavalieri, una quercia, e nemmeno un parcheggio. Bei tempi. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+
+#### `s_tuglie_machina` — *Di chi è questa macchina?* (*De ci ete sta machina?*)
+
+| ID file | Personaggio | Zona / Lingua | Battuta | Traduzione (`it`) | Nota recitazione |
+|---|---|---|---|---|---|
+| `s_tuglie_machina_01_compare_rafele` | Compare Rafele | Tuglie | Gino! De ci ete sta machina? | Gino! Di chi è questa macchina? | — |
+| `s_tuglie_machina_02_gino` | Gino | Galatina | E ce sacciu? Iu suntu quiddhru de li cafè. | E che ne so? Io sono quello dei caffè. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_03_compare_rafele` | Compare Rafele | Tuglie | Sta chiude la strada a la zita. Ete a lu terzu giru de lu paese. | Blocca la strada alla sposa. È al terzo giro del paese. | — |
+| `s_tuglie_machina_04_gino` | Gino | Galatina | E cu scinde quai, e se la face a pete. | E che scenda qui, e se la faccia a piedi. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_05_compare_rafele` | Compare Rafele | Tuglie | Nu mangia de tre misi, pe' trasire intra a lu vestitu. Cinquanta metri a pete e ne cate a nterra. | Non mangia da tre mesi, per entrare nel vestito. Cinquanta metri a piedi e ci cade per terra. | — |
+| `s_tuglie_machina_06_gino` | Gino | Galatina | Rafele, aggiu segnati centuvinti cafè. Ci nu se spòsanu, a mie ci me paca? | Raffaele, ho segnato centoventi caffè. Se non si sposano, a me chi mi paga? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_07_compare_rafele` | Compare Rafele | Tuglie | E allora trova lu patrunu! A menzadia don Pantaleu tene nu battesimu. | E allora trova il padrone! A mezzogiorno don Pantaleo ha un battesimo. | — |
+| `s_tuglie_machina_08_compare_rafele` | Compare Rafele | Tuglie | Dumanda a Mesciu Chiccu, a lu monumentu. Stae ddhrai de lu settantaquattru. | Chiedi a Mesciu Chiccu, al monumento. Sta lì dal settantaquattro. | — |
+| `s_tuglie_machina_09_gino` | Gino | Galatina | Mesciu Chiccu, la machina nanti la chiesa la canusciti? | Mesciu Chiccu, la macchina davanti alla chiesa la conoscete? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_10_mesciu_chiccu` | Mesciu Chiccu | Tuglie | Comu no. Revisione a marzu, gomme noe de nanti, e la frizione stacca auta. | Come no. Revisione a marzo, gomme nuove davanti, e la frizione stacca alta. | Orgoglioso, come parlasse di un nipote |
+| `s_tuglie_machina_11_gino` | Gino | Galatina | E de ci ete? | E di chi è? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_12_mesciu_chiccu` | Mesciu Chiccu | Tuglie | Ah, quiddhru nu lu sacciu. Iu guardu le machine. | Ah, quello non lo so. Io guardo le macchine. | — |
+| `s_tuglie_machina_13_mesciu_chiccu` | Mesciu Chiccu | Tuglie | Li cristiani li guarda la Ndata, de susu a le scale. | Le persone le guarda la Ndata, da sopra le scale. | — |
+| `s_tuglie_machina_14_mesciu_chiccu` | Mesciu Chiccu | Tuglie | Fusci, ca mo' trase: tene lu sucu susu lu focu. | Corri, che adesso rientra: ha il sugo sul fuoco. | — |
+| `s_tuglie_machina_15_gino` | Gino | Galatina | Cummare Ndata… de ci ete… la machina? | Comare Ndata… di chi è… la macchina? | Ansima, dopo le scale |
+| `s_tuglie_machina_16_cummare_ndata` | Cummare Ndata | Tuglie | Iu li fatti de l'addhri nu li sacciu. | Io i fatti degli altri non li so. | — |
+| `s_tuglie_machina_17_gino` | Gino | Galatina | E nu ài vistu nienti. | E non hai visto niente. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_18_cummare_ndata` | Cummare Ndata | Tuglie | Nienti. È rrivata a le nove e dece, cu tre manovre, e s'à ggiustati li capiddhri a lu specchiettu. | Niente. È arrivata alle nove e dieci, con tre manovre, e si è aggiustata i capelli allo specchietto. | — |
+| `s_tuglie_machina_19_gino` | Gino | Galatina | Ci? | Chi? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_20_cummare_ndata` | Cummare Ndata | Tuglie | Nu lu sacciu. Ete la mamma de lu zitu, ma de mie nu l'ài saputu. | Non lo so. È la madre dello sposo, ma da me non l'hai saputo. | Piano, guardandosi attorno |
+| `s_tuglie_machina_21_gino` | Gino | Galatina | La mamma de lu zitu à lassata fore la zita? | La madre dello sposo ha lasciato fuori la sposa? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_22_cummare_ndata` | Cummare Ndata | Tuglie | E ce ne sacciu iu? Stae a retu a la chiesa, cu le chiavi a manu. | E che ne so io? Sta dietro la chiesa, con le chiavi in mano. | — |
+| `s_tuglie_machina_23_gino` | Gino | Galatina | Ndata, sape de brusciatu. | Ndata, c'è odore di bruciato. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_24_cummare_ndata` | Cummare Ndata | Tuglie | Lu sucu! | Il sugo! | — |
+| `s_tuglie_machina_25_gino` | Gino | Galatina | Donna Cesira, spustàti la machina. | Donna Cesira, spostate la macchina. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_26_donna_cesira` | Donna Cesira | Tuglie | Quale machina? | Quale macchina? | — |
+| `s_tuglie_machina_27_gino` | Gino | Galatina | Quiddhra de le chiavi ca taniti a manu. | Quella delle chiavi che avete in mano. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_28_donna_cesira` | Donna Cesira | Tuglie | La zita ete de Paràbbita. | La sposa è di Parabita. | — |
+| `s_tuglie_machina_29_gino` | Gino | Galatina | Suntu tre chilometri! | Sono tre chilometri! | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_30_donna_cesira` | Donna Cesira | Tuglie | E ole cu mangiamu tisi! A lu matrimoniu de fìjuma, tisi, comu li ciucci! | E vuole che mangiamo in piedi! Al matrimonio di mio figlio, in piedi, come gli asini! | — |
+| `s_tuglie_machina_31_donna_cesira` | Donna Cesira | Tuglie | Sòcrama tene novantaquattr'anni. Addù se ssetta, susu la torta? | Mia suocera ha novantaquattro anni. Dove si siede, sopra la torta? | — |
+| `s_tuglie_machina_32_gino` | Gino | Galatina | E ci portu iu cinquanta segge de lu bar? | E se porto io cinquanta sedie del bar? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_33_donna_cesira` | Donna Cesira | Tuglie | Cu la spaddhrera? | Con lo schienale? | Tratta, come al mercato |
+| `s_tuglie_machina_34_gino` | Gino | Galatina | Cu la spaddhrera. Doi suntu zoppe. | Con lo schienale. Due sono zoppe. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_35_donna_cesira` | Donna Cesira | Tuglie | Quiddhre, a li parienti de Paràbbita. | Quelle, ai parenti di Parabita. | — |
+| `s_tuglie_machina_36_donna_cesira` | Donna Cesira | Tuglie | Te'. La frizione stacca auta. | Tieni. La frizione stacca alta. | Gli mette le chiavi in mano |
+| `s_tuglie_machina_37_gino` | Gino | Galatina | Tegnu le chiavi. Chiama la zita. | Ho le chiavi. Chiama la sposa. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_38_compare_rafele` | Compare Rafele | Tuglie | Sta a la stazione. A lu settimu giru ete spicciata la benzina. | È alla stazione. Al settimo giro è finita la benzina. | — |
+| `s_tuglie_machina_39_gino` | Gino | Galatina | E manda a quarchedunu. | E manda qualcuno. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_40_compare_rafele` | Compare Rafele | Tuglie | E cu cce? Stamu tutti chiusi a retu a sta machina. | E con che cosa? Siamo tutti chiusi dietro a questa macchina. | — |
+| `s_tuglie_machina_41_gino` | Gino | Galatina | Iu era vinutu pe' li cafè. | Io ero venuto per i caffè. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_42_compare_rafele` | Compare Rafele | Tuglie | Don Pantaleu spetta finu a le undici e menza. Fusci! | Don Pantaleo aspetta fino alle undici e mezza. Corri! | — |
+| `s_tuglie_machina_43_mamma_nzina` | Mamma Nzina (al telefono) | Galatina | Gino! Cinquanta segge? | Gino! Cinquanta sedie? | Al telefono. La madre di Gino: tiene il bar e i conti. Secca, non alza la voce, sa tutto |
+| `s_tuglie_machina_44_gino` | Gino | Galatina | E a tie ci te l'à dittu? | E a te chi te l'ha detto? | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_45_mamma_nzina` | Mamma Nzina (al telefono) | Galatina | La cummare Ndata. Dice ca iddhra nu sape nienti. | La comare Ndata. Dice che lei non sa niente. | Al telefono. La madre di Gino: tiene il bar e i conti. Secca, non alza la voce, sa tutto |
+| `s_tuglie_machina_46_gino` | Gino | Galatina | Mamma, crai te le portu tutte. | Mamma, domani te le riporto tutte. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_47_mamma_nzina` | Mamma Nzina (al telefono) | Galatina | E osci li cristiani addù li mintu? Ssettati susu lu bancu? | E oggi la gente dove la metto? Seduta sul bancone? | Al telefono. La madre di Gino: tiene il bar e i conti. Secca, non alza la voce, sa tutto |
+| `s_tuglie_machina_48_gino` | Gino | Galatina | Sta guidu, mamma. | Sto guidando, mamma. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_49_mamma_nzina` | Mamma Nzina (al telefono) | Galatina | Cinquanta, Gino. Le cuntu. | Cinquanta, Gino. Le conto. | Al telefono. Calma: è peggio |
+| `s_tuglie_machina_50_marilena` | Marilena | Parabita | Zìuma è sciutu pe' benzina cu na buttija de l'acqua. Tie ci sinti? | Mio zio è andato a prendere la benzina con una bottiglia dell'acqua. Tu chi sei? | — |
+| `s_tuglie_machina_51_gino` | Gino | Galatina | Gino, quiddhru de li cafè. Nchiana, ca don Pantaleu spetta. | Gino, quello dei caffè. Sali, che don Pantaleo aspetta. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_52_marilena` | Marilena | Parabita | Quista ete la machina de sòcrama. | Questa è la macchina di mia suocera. | — |
+| `s_tuglie_machina_53_gino` | Gino | Galatina | Ci uèi cu vai a pete, suntu settecentu metri. | Se vuoi andare a piedi, sono settecento metri. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_54_marilena` | Marilena | Parabita | Nu mangiu de tre misi. Tieni quarche cosa? | Non mangio da tre mesi. Hai qualcosa? | — |
+| `s_tuglie_machina_55_gino` | Gino | Galatina | Nu pasticciottu. Ete de stamatina. | Un pasticciotto. È di stamattina. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_56_marilena` | Marilena | Parabita | Damme quai. | Dammi qua. | — |
+| `s_tuglie_machina_57_marilena` | Marilena | Parabita | L'à misa nanti la chiesa apposta? | L'ha messa davanti alla chiesa apposta? | A bocca piena |
+| `s_tuglie_machina_58_gino` | Gino | Galatina | Pe' lu buffè. Dice ca tisi mangianu li ciucci. | Per il buffet. Dice che in piedi mangiano gli asini. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_59_marilena` | Marilena | Parabita | Lu buffè l'à ulutu fìjusa! | Il buffet l'ha voluto suo figlio! | — |
+| `s_tuglie_machina_60_gino` | Gino | Galatina | Iddhra sape ca l'ài ulutu tie. | Lei sa che l'hai voluto tu. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_61_marilena` | Marilena | Parabita | E ci ne l'à dittu? | E chi gliel'ha detto? | — |
+| `s_tuglie_machina_62_gino` | Gino | Galatina | …Fìjusa. | …Suo figlio. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_63_marilena` | Marilena | Parabita | E iu osci me lu sposu. | E io oggi me lo sposo. | Piano, masticando |
+| `s_tuglie_machina_64_gino` | Gino | Galatina | A iddhru lu cafè ne lu portu friddu. | A lui il caffè glielo porto freddo. | Forte, allegro, una frase vera di passaggio. Nelle secondarie è il giocatore: dialetto con tutti, battute dal banco del bar |
+| `s_tuglie_machina_65_marilena` | Marilena | Parabita | Tieni nu fazzulettu? Lu sedile ete tuttu muddhricule. | Hai un fazzoletto? Il sedile è tutto briciole. | — |
+| `s_tuglie_machina_66_donna_cesira` | Donna Cesira | Tuglie | Ci à mangiatu intra la machina mia? | Chi ha mangiato nella mia macchina? | — |
+| `s_tuglie_machina_67_marilena` | Marilena | Parabita | Iu. Stìa a disciunu de tre misi. | Io. Ero a digiuno da tre mesi. | — |
+| `s_tuglie_machina_68_marilena` | Marilena | Parabita | E lu buffè l'à ulutu Giuanni. | E il buffet l'ha voluto Giovanni. | — |
+| `s_tuglie_machina_69_donna_cesira` | Donna Cesira | Tuglie | Giuanni. | Giovanni. | Si gira piano verso il figlio |
+| `s_tuglie_machina_70_giuanni` | Giuanni | Tuglie | Mamma, trasimu, ca ete tardu. | Mamma, entriamo, che è tardi. | — |
+| `s_tuglie_machina_71_donna_cesira` | Donna Cesira | Tuglie | Te'. La frizione stacca auta. | Tieni. La frizione stacca alta. | A Marilena: le dà le chiavi, senza guardarla |
 
 #### `s_ugento_contrabbando` — *Notte a Ugento* (*Na notte a Ugentu*)
 
@@ -1708,5 +1784,8 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
+- **Tuglie («Di chi è questa macchina?»):** *nanti la chiesa* («davanti alla chiesa») · *cu scinde quai* («che scenda qui») · *battesimu* ·
+  *a disciunu* («a digiuno») · *mangiare tisi* («in piedi») · *spaddhrera* («schienale») · *muddhricule* («briciole») · *ulutu* («voluto») ·
+  *stacca auta* («stacca alta») · *segge* («sedie») · *spustàti la machina* (dando del voi)
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*

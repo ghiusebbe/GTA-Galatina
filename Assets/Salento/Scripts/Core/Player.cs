@@ -78,7 +78,12 @@ namespace Salento.Core
                     var boat = NearestBoat(6.5f, out float dBoat);
                     var aereo = NearestPlane(transform.position, PortataAereo, out float dAereo);
                     if (aereo != null && !m_ped.IsSwimming && (car == null || dAereo <= dCar)) m_ped.EnterPlane(aereo);
-                    else if (car != null && (boat == null || dCar <= dBoat)) m_ped.EnterVehicleAnimated(car);
+                    else if (car != null && (boat == null || dCar <= dBoat))
+                    {
+                        if (!car.chiusaAChiave) m_ped.EnterVehicleAnimated(car);
+                        else if (Salento.Missions.MissionManager.Instance != null)
+                            Salento.Missions.MissionManager.Instance.ShowBigMessage("CHIUSA A CHIAVE", "Le chiavi le ha il padrone");
+                    }
                     else if (boat != null) m_ped.EnterBoat(boat);
                 }
             }

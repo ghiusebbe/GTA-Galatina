@@ -1,0 +1,778 @@
+{
+  "id": "s_tuglie_machina",
+  "chapter": 0,
+  "title": "Di chi è questa macchina?",
+  "dialectTitle": "De ci ete sta machina?",
+  "giver": "Compare Rafele",
+  "startPoi": "tuglie_chiesa_madre",
+  "startOffset": {
+    "x": -14.6,
+    "y": -10.1
+  },
+  "requires": [
+    "c1_01_lu_ritornu"
+  ],
+  "playAs": 7,
+  "summary": "A Tuglie alle undici c'è un matrimonio, ma una macchina parcheggiata davanti alla chiesa blocca la strada alla sposa. I caffè li fa Gino: se non si sposano, non li paga nessuno.",
+  "cast": [
+    {
+      "name": "Compare Rafele",
+      "tag": "rafele"
+    },
+    {
+      "name": "Mesciu Chiccu",
+      "tag": "chiccu"
+    },
+    {
+      "name": "Cummare Ndata",
+      "tag": "ndata"
+    },
+    {
+      "name": "Donna Cesira",
+      "tag": "cesira"
+    },
+    {
+      "name": "Marilena",
+      "tag": "sposa"
+    },
+    {
+      "name": "Giuanni",
+      "tag": "sposo"
+    }
+  ],
+  "steps": [
+    {
+      "type": "setHour",
+      "hour": 10,
+      "minute": 40
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "pandora",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -10.4,
+        "y": -13.7
+      },
+      "model": 410,
+      "heading": 297,
+      "mustSurvive": true,
+      "locked": true
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "rafele",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -12.5,
+        "y": -10.4
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 280,
+      "model": 908
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "sposo",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -5.0,
+        "y": -10.6
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 209,
+      "model": 907
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "invitati",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -21.5,
+        "y": -4.7
+      },
+      "count": 4,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 129,
+      "models": [
+        905,
+        196,
+        57,
+        131
+      ]
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "chiccu",
+      "poi": "tuglie_monumento_caduti",
+      "offset": {
+        "x": -8.6,
+        "y": -4.9
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 158,
+      "model": 911
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "ndata",
+      "poi": "tuglie_terrazza",
+      "offset": {
+        "x": -4.9,
+        "y": 7.0
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 194,
+      "model": 910
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cesira",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": 16.1,
+        "y": 27.6
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 293,
+      "model": 909
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Compare Rafele",
+          "text": "Gino! De ci ete sta machina?",
+          "it": "Gino! Di chi è questa macchina?",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E ce sacciu? Iu suntu quiddhru de li cafè.",
+          "it": "E che ne so? Io sono quello dei caffè."
+        },
+        {
+          "speaker": "Compare Rafele",
+          "text": "Sta chiude la strada a la zita. Ete a lu terzu giru de lu paese.",
+          "it": "Blocca la strada alla sposa. È al terzo giro del paese."
+        },
+        {
+          "speaker": "Gino",
+          "text": "E cu scinde quai, e se la face a pete.",
+          "it": "E che scenda qui, e se la faccia a piedi.",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Compare Rafele",
+          "text": "Nu mangia de tre misi, pe' trasire intra a lu vestitu. Cinquanta metri a pete e ne cate a nterra.",
+          "it": "Non mangia da tre mesi, per entrare nel vestito. Cinquanta metri a piedi e ci cade per terra."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Rafele, aggiu segnati centuvinti cafè. Ci nu se spòsanu, a mie ci me paca?",
+          "it": "Raffaele, ho segnato centoventi caffè. Se non si sposano, a me chi mi paga?"
+        },
+        {
+          "speaker": "Compare Rafele",
+          "text": "E allora trova lu patrunu! A menzadia don Pantaleu tene nu battesimu.",
+          "it": "E allora trova il padrone! A mezzogiorno don Pantaleo ha un battesimo.",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Compare Rafele",
+          "text": "Dumanda a Mesciu Chiccu, a lu monumentu. Stae ddhrai de lu settantaquattru.",
+          "it": "Chiedi a Mesciu Chiccu, al monumento. Sta lì dal settantaquattro."
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Chiedi a Mesciu Chiccu, vicino al Monumento ai Caduti",
+      "poi": "tuglie_monumento_caduti",
+      "offset": {
+        "x": -7.7,
+        "y": -7.0
+      },
+      "radius": 3
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Mesciu Chiccu, la machina nanti la chiesa la canusciti?",
+          "it": "Mesciu Chiccu, la macchina davanti alla chiesa la conoscete?"
+        },
+        {
+          "speaker": "Mesciu Chiccu",
+          "text": "Comu no. Revisione a marzu, gomme noe de nanti, e la frizione stacca auta.",
+          "it": "Come no. Revisione a marzo, gomme nuove davanti, e la frizione stacca alta.",
+          "nota": "Orgoglioso, come parlasse di un nipote"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E de ci ete?",
+          "it": "E di chi è?"
+        },
+        {
+          "speaker": "Mesciu Chiccu",
+          "text": "Ah, quiddhru nu lu sacciu. Iu guardu le machine.",
+          "it": "Ah, quello non lo so. Io guardo le macchine.",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Mesciu Chiccu",
+          "text": "Li cristiani li guarda la Ndata, de susu a le scale.",
+          "it": "Le persone le guarda la Ndata, da sopra le scale.",
+          "actions": [
+            {
+              "who": "chiccu",
+              "act": "guarda",
+              "target": "ndata"
+            }
+          ]
+        },
+        {
+          "speaker": "Mesciu Chiccu",
+          "text": "Fusci, ca mo' trase: tene lu sucu susu lu focu.",
+          "it": "Corri, che adesso rientra: ha il sugo sul fuoco."
+        }
+      ]
+    },
+    {
+      "type": "timer",
+      "seconds": 45
+    },
+    {
+      "type": "goto",
+      "text": "Sali la scalinata dalla cummare Ndata, prima che rientri in casa",
+      "poi": "tuglie_terrazza",
+      "offset": {
+        "x": -5.8,
+        "y": 8.6
+      },
+      "radius": 2.5
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Cummare Ndata… de ci ete… la machina?",
+          "it": "Comare Ndata… di chi è… la macchina?",
+          "nota": "Ansima, dopo le scale"
+        },
+        {
+          "speaker": "Cummare Ndata",
+          "text": "Iu li fatti de l'addhri nu li sacciu.",
+          "it": "Io i fatti degli altri non li so.",
+          "actions": [
+            {
+              "who": "ndata",
+              "act": "Braccia"
+            }
+          ]
+        },
+        {
+          "speaker": "Gino",
+          "text": "E nu ài vistu nienti.",
+          "it": "E non hai visto niente."
+        },
+        {
+          "speaker": "Cummare Ndata",
+          "text": "Nienti. È rrivata a le nove e dece, cu tre manovre, e s'à ggiustati li capiddhri a lu specchiettu.",
+          "it": "Niente. È arrivata alle nove e dieci, con tre manovre, e si è aggiustata i capelli allo specchietto."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ci?",
+          "it": "Chi?"
+        },
+        {
+          "speaker": "Cummare Ndata",
+          "text": "Nu lu sacciu. Ete la mamma de lu zitu, ma de mie nu l'ài saputu.",
+          "it": "Non lo so. È la madre dello sposo, ma da me non l'hai saputo.",
+          "nota": "Piano, guardandosi attorno"
+        },
+        {
+          "speaker": "Gino",
+          "text": "La mamma de lu zitu à lassata fore la zita?",
+          "it": "La madre dello sposo ha lasciato fuori la sposa?",
+          "mood": "sorpreso"
+        },
+        {
+          "speaker": "Cummare Ndata",
+          "text": "E ce ne sacciu iu? Stae a retu a la chiesa, cu le chiavi a manu.",
+          "it": "E che ne so io? Sta dietro la chiesa, con le chiavi in mano.",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ndata, sape de brusciatu.",
+          "it": "Ndata, c'è odore di bruciato."
+        },
+        {
+          "speaker": "Cummare Ndata",
+          "text": "Lu sucu!",
+          "it": "Il sugo!",
+          "mood": "disperato",
+          "actions": [
+            {
+              "who": "ndata",
+              "act": "corri",
+              "offset": {
+                "x": 8.1,
+                "y": 1.5
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Vai dietro la chiesa, lungo la strada alta",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": 13.7,
+        "y": 28.6
+      },
+      "radius": 3
+    },
+    {
+      "type": "despawn",
+      "tag": "ndata"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Donna Cesira, spustàti la machina.",
+          "it": "Donna Cesira, spostate la macchina."
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "Quale machina?",
+          "it": "Quale macchina?",
+          "actions": [
+            {
+              "who": "cesira",
+              "act": "Braccia"
+            }
+          ]
+        },
+        {
+          "speaker": "Gino",
+          "text": "Quiddhra de le chiavi ca taniti a manu.",
+          "it": "Quella delle chiavi che avete in mano."
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "La zita ete de Paràbbita.",
+          "it": "La sposa è di Parabita.",
+          "mood": "disgusto"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Suntu tre chilometri!",
+          "it": "Sono tre chilometri!"
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "E ole cu mangiamu tisi! A lu matrimoniu de fìjuma, tisi, comu li ciucci!",
+          "it": "E vuole che mangiamo in piedi! Al matrimonio di mio figlio, in piedi, come gli asini!",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "Sòcrama tene novantaquattr'anni. Addù se ssetta, susu la torta?",
+          "it": "Mia suocera ha novantaquattro anni. Dove si siede, sopra la torta?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E ci portu iu cinquanta segge de lu bar?",
+          "it": "E se porto io cinquanta sedie del bar?"
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "Cu la spaddhrera?",
+          "it": "Con lo schienale?",
+          "nota": "Tratta, come al mercato"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Cu la spaddhrera. Doi suntu zoppe.",
+          "it": "Con lo schienale. Due sono zoppe."
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "Quiddhre, a li parienti de Paràbbita.",
+          "it": "Quelle, ai parenti di Parabita."
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "Te'. La frizione stacca auta.",
+          "it": "Tieni. La frizione stacca alta.",
+          "nota": "Gli mette le chiavi in mano"
+        }
+      ]
+    },
+    {
+      "type": "goto",
+      "text": "Torna alla macchina, davanti alla chiesa",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -13.8,
+        "y": -11.2
+      },
+      "radius": 4
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Gino",
+          "text": "Tegnu le chiavi. Chiama la zita.",
+          "it": "Ho le chiavi. Chiama la sposa.",
+          "mood": "felice"
+        },
+        {
+          "speaker": "Compare Rafele",
+          "text": "Sta a la stazione. A lu settimu giru ete spicciata la benzina.",
+          "it": "È alla stazione. Al settimo giro è finita la benzina.",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E manda a quarchedunu.",
+          "it": "E manda qualcuno."
+        },
+        {
+          "speaker": "Compare Rafele",
+          "text": "E cu cce? Stamu tutti chiusi a retu a sta machina.",
+          "it": "E con che cosa? Siamo tutti chiusi dietro a questa macchina."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Iu era vinutu pe' li cafè.",
+          "it": "Io ero venuto per i caffè.",
+          "mood": "boh"
+        },
+        {
+          "speaker": "Compare Rafele",
+          "text": "Don Pantaleu spetta finu a le undici e menza. Fusci!",
+          "it": "Don Pantaleo aspetta fino alle undici e mezza. Corri!"
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "pandora",
+      "text": "Sali sulla Pandora di donna Cesira"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Mamma Nzina (al telefono)",
+          "text": "Gino! Cinquanta segge?",
+          "it": "Gino! Cinquanta sedie?",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Gino",
+          "text": "E a tie ci te l'à dittu?",
+          "it": "E a te chi te l'ha detto?"
+        },
+        {
+          "speaker": "Mamma Nzina (al telefono)",
+          "text": "La cummare Ndata. Dice ca iddhra nu sape nienti.",
+          "it": "La comare Ndata. Dice che lei non sa niente."
+        },
+        {
+          "speaker": "Gino",
+          "text": "Mamma, crai te le portu tutte.",
+          "it": "Mamma, domani te le riporto tutte."
+        },
+        {
+          "speaker": "Mamma Nzina (al telefono)",
+          "text": "E osci li cristiani addù li mintu? Ssettati susu lu bancu?",
+          "it": "E oggi la gente dove la metto? Seduta sul bancone?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Sta guidu, mamma.",
+          "it": "Sto guidando, mamma."
+        },
+        {
+          "speaker": "Mamma Nzina (al telefono)",
+          "text": "Cinquanta, Gino. Le cuntu.",
+          "it": "Cinquanta, Gino. Le conto.",
+          "nota": "Calma: è peggio"
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Vai a prendere la sposa alla stazione di Tuglie",
+      "poi": "tuglie_stazione",
+      "offset": {
+        "x": -20.9,
+        "y": -11.2
+      },
+      "radius": 7,
+      "vehicleTag": "pandora"
+    },
+    {
+      "type": "spawnVehicle",
+      "tag": "auto_sposa",
+      "poi": "tuglie_stazione",
+      "offset": {
+        "x": -13.9,
+        "y": -21.7
+      },
+      "model": 467,
+      "heading": 315
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "sposa",
+      "poi": "tuglie_stazione",
+      "offset": {
+        "x": -17.6,
+        "y": -21.4
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 342,
+      "model": 906,
+      "mustSurvive": true
+    },
+    {
+      "type": "despawn",
+      "tag": "cesira"
+    },
+    {
+      "type": "despawn",
+      "tag": "rafele"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Marilena",
+          "text": "Zìuma è sciutu pe' benzina cu na buttija de l'acqua. Tie ci sinti?",
+          "it": "Mio zio è andato a prendere la benzina con una bottiglia dell'acqua. Tu chi sei?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Gino, quiddhru de li cafè. Nchiana, ca don Pantaleu spetta.",
+          "it": "Gino, quello dei caffè. Sali, che don Pantaleo aspetta."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "Quista ete la machina de sòcrama.",
+          "it": "Questa è la macchina di mia suocera.",
+          "mood": "disgusto"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Ci uèi cu vai a pete, suntu settecentu metri.",
+          "it": "Se vuoi andare a piedi, sono settecento metri."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "Nu mangiu de tre misi. Tieni quarche cosa?",
+          "it": "Non mangio da tre mesi. Hai qualcosa?",
+          "mood": "disperato"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Nu pasticciottu. Ete de stamatina.",
+          "it": "Un pasticciotto. È di stamattina."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "Damme quai.",
+          "it": "Dammi qua."
+        }
+      ]
+    },
+    {
+      "type": "enterVehicle",
+      "tag": "pandora",
+      "text": "Risali sulla Pandora: la sposa viene con te"
+    },
+    {
+      "type": "timer",
+      "seconds": 58
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Marilena",
+          "text": "L'à misa nanti la chiesa apposta?",
+          "it": "L'ha messa davanti alla chiesa apposta?",
+          "nota": "A bocca piena"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Pe' lu buffè. Dice ca tisi mangianu li ciucci.",
+          "it": "Per il buffet. Dice che in piedi mangiano gli asini."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "Lu buffè l'à ulutu fìjusa!",
+          "it": "Il buffet l'ha voluto suo figlio!",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Gino",
+          "text": "Iddhra sape ca l'ài ulutu tie.",
+          "it": "Lei sa che l'hai voluto tu."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "E ci ne l'à dittu?",
+          "it": "E chi gliel'ha detto?"
+        },
+        {
+          "speaker": "Gino",
+          "text": "…Fìjusa.",
+          "it": "…Suo figlio."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "E iu osci me lu sposu.",
+          "it": "E io oggi me lo sposo.",
+          "nota": "Piano, masticando"
+        },
+        {
+          "speaker": "Gino",
+          "text": "A iddhru lu cafè ne lu portu friddu.",
+          "it": "A lui il caffè glielo porto freddo."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "Tieni nu fazzulettu? Lu sedile ete tuttu muddhricule.",
+          "it": "Hai un fazzoletto? Il sedile è tutto briciole."
+        }
+      ]
+    },
+    {
+      "type": "deliver",
+      "text": "Porta la sposa davanti alla chiesa, prima che don Pantaleo se ne vada",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -10.4,
+        "y": -13.7
+      },
+      "radius": 6,
+      "vehicleTag": "pandora"
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "cesira",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -6.3,
+        "y": -10.2
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 229,
+      "model": 909
+    },
+    {
+      "type": "spawnPeds",
+      "tag": "rafele",
+      "poi": "tuglie_chiesa_madre",
+      "offset": {
+        "x": -10.5,
+        "y": -6.9
+      },
+      "count": 1,
+      "behaviour": "idle",
+      "weapon": -1,
+      "heading": 179,
+      "model": 908
+    },
+    {
+      "type": "clearTimer"
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "speaker": "Donna Cesira",
+          "text": "Ci à mangiatu intra la machina mia?",
+          "it": "Chi ha mangiato nella mia macchina?",
+          "mood": "arrabbiato"
+        },
+        {
+          "speaker": "Marilena",
+          "text": "Iu. Stìa a disciunu de tre misi.",
+          "it": "Io. Ero a digiuno da tre mesi."
+        },
+        {
+          "speaker": "Marilena",
+          "text": "E lu buffè l'à ulutu Giuanni.",
+          "it": "E il buffet l'ha voluto Giovanni."
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "Giuanni.",
+          "it": "Giovanni.",
+          "nota": "Si gira piano verso il figlio",
+          "shot": "primo",
+          "actions": [
+            {
+              "who": "cesira",
+              "act": "guarda",
+              "target": "sposo"
+            }
+          ]
+        },
+        {
+          "speaker": "Giuanni",
+          "text": "Mamma, trasimu, ca ete tardu.",
+          "it": "Mamma, entriamo, che è tardi.",
+          "mood": "paura"
+        },
+        {
+          "speaker": "Donna Cesira",
+          "text": "Te'. La frizione stacca auta.",
+          "it": "Tieni. La frizione stacca alta.",
+          "nota": "A Marilena: le dà le chiavi, senza guardarla",
+          "actions": [
+            {
+              "who": "cesira",
+              "act": "guarda",
+              "target": "sposa"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reward": 300,
+  "outro": "Hanno mangiato tutti seduti. Al Bar Sport sono tornate quarantanove sedie. La comare Ndata sa chi ha l'altra, ma lei i fatti degli altri non li sa."
+}
