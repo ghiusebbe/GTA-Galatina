@@ -156,7 +156,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Scegliere con la levetta destra e lasciare: la visuale non scatta e non parte nessun colpo. Lo stesso col mouse.
     - [ ] La ruota in mezzo alla sparatoria, in curva a tutta velocità, in barca e sul jet (lì solo la radio): il movimento resta fluido e i suoni non danno fastidio.
     - [ ] Morire, essere arrestati o scendere dal mezzo con la ruota aperta: il tempo torna normale.
-  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, da che parte arrivano i colpi, telefonino.
+  - 24/12/2026, da che parte arrivano i colpi, scelto dall'utente. Fatto dal cloud, **da provare in Unity**: `MissionHUD.Colpi.cs`, l'evento `Ped.Colpito`; al posto del lampo rosso a tutto schermo si arrossano i bordi. Fuori da Unity il codice vero è stato provato colpo per colpo e su schermate a caso, senza sovrapposizioni.
+    - [ ] In una sparatoria con più nemici: l'arco punta giusto, anche girandosi e correndo, e si legge senza dare fastidio (oggi resta 1,6 secondi).
+    - [ ] Inseguiti in auto: ambra quando colpiscono la carrozzeria, rosso quando colpiscono Uccio.
+    - [ ] Pugni, investimento, esplosione vicina, caduta (solo i bordi, senza arco), avieri che sparano al jet.
+    - [ ] Quanto è forte il rosso ai bordi, di giorno e di notte.
+  - Altre migliorie proposte il 24/12/2026, da scegliere: slot e corsa delle Apette come macchine vere, telefonino.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
@@ -192,6 +197,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - quelle alte fino a 1,5 m invece di 1 (San Lorenzo, Sogni d'Ottone, Est Cafè 3, Maniero, Pagliarunga, Nirs, Palmieli...): che non finiscano sotto un balcone o contro la tenda;
     - le lettere sole sul muro (Kòriandolo, Vossignoria, Petalo, Saromi, Molo63, Magrio): che si leggano sul colore di quella casa;
     - quattro nuove che sporgono dal muro: L'Accendino (Corigliano), Il Barbarossa (Soleto), Capostazione (Salice), Leonaldo e Figlio (Melpignano).
+  - Terzo giro, stesso giorno: altre 58, in tutti i paesi tranne Noha (8 a Lecce; 3 a Gallipoli, Otranto, Nardò, Maglie, Tricase, Copertino e Casarano; una o due negli altri). **Non provate in gioco.** Da guardare:
+    - Fanuri e Acca Muta (Torre Colimena): il muro lì è alto meno di 3 m, l'insegna può sporgere sopra il tetto;
+    - la rete della porta del Gran Caffè dello Sport (Gallipoli) e i capelli di Coiffeuse Manuela (Corsano): sono fili sottili, da lontano possono tremolare;
+    - le lettere sole sul muro: Capolinea (Leuca), Fabio Er (Melpignano), Molo (Lecce), Niente Pesca (Porto Cesareo).
   - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
