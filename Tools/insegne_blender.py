@@ -444,6 +444,71 @@ def sotto(t, x, y, z, larg, mat, font=POPPINS, alt=.085, spazio=.04, **altro):
     testo(t, font, x, y, z, larg, mat, "dipinta", alt, spazio, grasso=.0012, **altro)
 
 
+# --- disegni che servono a più insegne
+ROSSO, BLU, GIALLO = tinta("#c4281e"), tinta("#1d3f94"), tinta("#f2c230")
+
+
+def onde(x0, x1, y, mat, z, alta=.014, largo=.020, passo=.055):
+    n = int((x1 - x0) / passo * 2)
+    pezzo(striscia([(x0 + (x1 - x0) * t / n, y + alta * math.sin(t * math.pi / 2)) for t in range(n + 1)], largo), mat, z)
+
+
+def curva(punti, chiusa=True, n=8):
+    """Linea morbida che passa per tutti i punti dati: per disegnare a mano scarpe, pesci, rami."""
+    p, out = list(punti), []
+    m = len(p)
+    for i in range(m if chiusa else m - 1):
+        a, b, c, d = (p[(i + k) % m] if chiusa else p[min(max(i + k, 0), m - 1)] for k in (-1, 0, 1, 2))
+        for t in (j / n for j in range(n)):
+            out.append(tuple(.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t**2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t**3) for q in (0, 1)))
+    return out if chiusa else out + [p[-1]]
+
+
+def fiore(x, y, r, petali, cuore, z, n=9, giro=0.):
+    """Un fiore visto di fronte: n petali e il bottone."""
+    for i in range(n):
+        forma(gira([cerchio(0, r * .60, r * 1.9 / n, r * .42, 20)[:-1]], 360 * i / n + giro), petali, z + .0012 * (i % 3), .006, .005, x, y)
+    forma(disco(x, y, r * .34), cuore, z + .008, .008, .008)
+
+
+def specchia(meta):
+    """La metà destra di una sagoma (dall'alto in basso, x positive) -> la sagoma intera: vasi, campane, colonne."""
+    return [list(meta) + [(-x, y) for x, y in list(meta)[::-1]]]
+
+
+def lettera(c, font, x, y, z, alt, mat, stile="rilievo", larg=1., gradi=0., contorno=None):
+    """Una lettera sola, centrata: per quelle messe una per oggetto. Restituisce metà della sua larghezza."""
+    arg = dict(testo=c, font=font, larg=larg, alt=alt, spazio=0, peso=None, tondo=.0015)
+    a = lettere(allarga=MAGRI.get(font, 0) - STILI[stile][1] * .7, **arg)
+    if contorno:
+        pezzo(gira(lettere(allarga=contorno[1], **arg), gradi), contorno[0], z, "dipinta", x, y)
+        z += .0018
+    pezzo(gira(a, gradi), mat, z, stile, x, y)
+    return max(q[0] for r in a for q in r)
+
+
+def in_fila(parola, font, larg, alt, vuoto=.03, altre=None):
+    """Lettere una per una, strette quanto serve per stare in `larg`: [(carattere, x, altezza, metà larghezza)], centrate.
+    alt: una misura o una lista. vuoto: almeno il doppio del contorno, se no i contorni si toccano e vengono neri. altre: {carattere: metà larghezza} per gli oggetti."""
+    alte = alt if isinstance(alt, list) else [alt] * len(parola)
+    mezze = [altre[c] if altre and c in altre else .06 if c == " " else
+             max(p[0] for q in lettere(testo=c, font=font, larg=1., alt=h, spazio=0, peso=None, tondo=.0015, allarga=0.) for p in q) for c, h in zip(parola, alte)]
+    k = min(1., (larg - vuoto * (len(parola) - 1)) / (2 * sum(mezze)))
+    x, out = -(2 * k * sum(mezze) + vuoto * (len(parola) - 1)) / 2, []
+    for c, h, m in zip(parola, alte, mezze):
+        out.append((c, x + k * m, k * h, k * m))
+        x += 2 * k * m + vuoto
+    return out
+
+
+def cuciture(anello, mat, z, passo=.07, largo=.011):
+    """Punti di filo lungo una sagoma chiusa."""
+    p, punti = lungo(anello, passo), []
+    for (x0, y0), (x1, y1) in zip(p, p[1:] + p[:1]):
+        punti += sposta(gira([rett(passo * .60, largo, largo * .4)], math.degrees(math.atan2(y1 - y0, x1 - x0))), (x0 + x1) / 2, (y0 + y1) / 2)
+    pezzo(punti, mat, z)
+
+
 def bandiera(w, h):
     scena(tela=(w, h), px=800)
 
