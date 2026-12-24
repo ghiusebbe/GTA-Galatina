@@ -23,7 +23,7 @@ namespace Salento.Missions
         Texture2D m_quiLogo;
 
         /// <summary>Si può mettere in pausa: si sta giocando, e niente altro tiene lo schermo.</summary>
-        bool PausaPossibile(Ped ped) => !m_apertura && ped != null && !ped.IsDead && !SalentoGame.InArresto && !OfficinaGarage.Buio && !SalaSlotInterno.Buio
+        bool PausaPossibile(Ped ped) => !m_apertura && !FermoAlFallimento && ped != null && !ped.IsDead && !SalentoGame.InArresto && !OfficinaGarage.Buio && !SalaSlotInterno.Buio
             && SalentoWorld.Instance != null && SalentoWorld.Instance.IsBuilt && MissionManager.Instance != null;
 
         void MettiPausa(bool si)

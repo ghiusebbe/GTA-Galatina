@@ -20,7 +20,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **R** | | Cambia stazione radio |
 | **Y** | Inizia la missione (dentro la colonna gialla) | |
 | **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti. Da fermo su auto e moto: corsa a tempo verso un altro paese |
-| **Invio** / **Backspace** | Salta la battuta di dialogo | Salta la battuta di dialogo |
+| **Invio** / **Backspace** | Salta la battuta di dialogo. Se riprovi una missione fallita, salta tutta la scena già vista | Salta la battuta di dialogo |
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom dove punti, trascina o frecce = sposta, **clic** = metti il segnaposto, clic sul segnaposto = toglilo, clic su una voce dell'elenco = vai alla più vicina, **C** = torna da Uccio) | |
 | **Esc** | Pausa: il gioco si ferma, coi suoni. Da lì mappa, diario, [opzioni](#opzioni), abbandona la missione, esci dal gioco | Pausa |
@@ -64,7 +64,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 
 ### Nei menu
 
-Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario, pausa): la voce scelta è color oro.
+Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita): la voce scelta è color oro.
 
 | | Tastiera | Pad |
 |---|---|---|

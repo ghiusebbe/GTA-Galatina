@@ -67,7 +67,7 @@ namespace Salento.Missions
             if (m_info == null) return;
             var ped = Ped.Instance;
             bool otherUiOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto
-                || (MissionHUD.Instance != null && MissionHUD.Instance.IsJournalOpen);
+                || (MissionHUD.Instance != null && (MissionHUD.Instance.IsJournalOpen || MissionHUD.Instance.FermoAlFallimento));
 
             bool aperta = m_bigMap;
             if (ped != null && ped.IsDead) m_bigMap = false;
