@@ -54,6 +54,17 @@ Ancora libere, senza un negozio: chitarra, cassetta della posta, cassapanca, dad
 etichetta di vino, bilancia a due piatti, gabbietta, chiave inglese, rastrelliera, aquilone, mongolfiera, carta da gioco, macchina da cucire, valigia, puntina e bacheca,
 stendipanni, ferro di cavallo, zucca, melone, medaglia.
 
+### Catene: prima loro
+
+Un marchio con più sedi si disegna **una volta sola** e `insegne_installa.py` copia l'insegna in tutte le altre: è il lavoro che rende di più. Quante sedi ha ognuno,
+dove sono e quali mancano sta in `Docs/Salento/INSEGNE.md` («Catene e negozi con più sedi»), che si rifà da solo.
+
+- L'elenco dei marchi è `Tools/sorgenti/insegne/catene.json`: `catene` (nome, titolo ed eventuali `mestieri`) e `omonimi` (stesso nome ma negozi diversi: Bar Centrale). Se
+  `insegne_elenco.py` avvisa di un nome ripetuto che non è in nessuno dei due, mettilo in quello giusto.
+- **Tutte le sedi hanno lo stesso `titolo`**, storpiato allo stesso modo: si cambia sia in `negozi_<paese>.json` sia in `negozi.json`.
+- L'altezza della tela la decide il **muro più basso** fra tutte le sedi (`insegne_prove.py muri` con gli id di tutte).
+- L'idea viene dal nome storpiato, non dal marchio: niente colori, caratteri o simbolo dell'insegna vera.
+
 ### Idee già pensate per i prossimi giri
 
 Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna una la toglie da questo elenco e la mette nella tabella.
@@ -65,9 +76,9 @@ Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna un
 | Gallipoli | Antico Ingrosso → carretto; Seno del Canneto → airone fra le canne; Blanc Cafe → paralume |
 | Nardò, Copertino | Dei Dottoroni → pergamena di laurea; Zerodiciassette → lucchetto a combinazione 0-1-7; Ovestcafé → bussola |
 | Tricase, Corsano | Beta → suola di scarpa; Robe di Kabba → armadio aperto; Superstudio → foto istantanee; Hi Tech → microchip; Del Viale → viale alberato; Biuti & Stail → boccetta di smalto |
-| Otranto, Castro, Leuca | La Cambusa → cassa stampigliata; Arbor Vitae → albero della vita; Varpan → tostapane; La Chianchetta → lastricato di chianche; Martinetti Lab → provette |
+| Otranto, Castro, Leuca | La Cambusa → cassa stampigliata; Arbor Vitae → albero della vita; Varpan → tostapane; La Chianchetta → lastricato di chianche |
 | Soleto, Cutrofiano, Corigliano | Biuti Point → rossetto; Schin → tubetto di crema; Benesserino → sassi impilati; Erre Gioielli o De Mattinis → orologio da polso; Divini Vini → ali e aureola; Store 58 → tasca dei jeans |
-| Casarano, Ugento, Torre San Giovanni | Europa → mappamondo; Local → segnaposto; Numero 3 → palla da biliardo e stecca; In Cattedrale → rosone; Nauticus → timone; Bojo Panino → hot dog |
+| Casarano, Ugento, Torre San Giovanni | Europa → mappamondo; Local → segnaposto; Numero 3 → palla da biliardo e stecca; In Cattedrale → rosone; Nauticus → timone |
 | Porto Cesareo, San Cataldo | Classicone → disco in vinile; Rooftop → tetto col gatto; Claudietta → specchio da camerino; Sisters Wash → due lavatrici; Tarandini → salsicce in fila |
 | Salice, Aradeo | Disinfolab → floppy; La Cucina → mestoli appesi; Silver → cucchiaino; Anno Uno → dolmen; La Puccia Carda → guanto da forno; Fisc Market → acquario |
 | Tuglie, Santa Maria, San Foca | Il Calendario → calendario a strappo; La Bombetta → bomba con la miccia di salsicce; Fornello Acceso → fornello a gas; La Ricreazione → astuccio; La Caffetteria → macchina dell'espresso; Birrette → cassa di birra; Da Rida → striscia a fumetti; Cuncetta → grembiule |

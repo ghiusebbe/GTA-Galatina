@@ -5,7 +5,8 @@ Uso:  python3 Tools/insegne_elenco.py              riscrive Docs/Salento/INSEGNE
       python3 Tools/insegne_elenco.py <paese> [n]  stampa i prossimi n locali di un paese, coi dati per disegnarli
 
 Non c'è niente da segnare a mano: un'insegna è fatta se c'è il suo file in Resources/Salento/Insegne. Lo rilancia da solo insegne_installa.py.
-L'ordine delle prossime: prima i locali più vicini a un punto dove passa una missione, poi quelli vicini a un monumento, poi il centro.
+Le catene (Tools/sorgenti/insegne/catene.json) hanno un disegno solo per tutte le sedi: la loro tabella sta in cima a "Le prossime da fare".
+L'ordine delle altre: prima i locali più vicini a un punto dove passa una missione, poi quelli vicini a un monumento, poi il centro.
 """
 import glob
 import json
@@ -20,14 +21,16 @@ RADICE = os.path.join(QUI, "..")
 RES = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento")
 DOC = os.path.join(RADICE, "Docs", "Salento", "INSEGNE.md")
 TAVOLA = os.path.join(RADICE, "Docs", "Salento", "anteprime", "insegne.jpg")
-# negozi con lo stesso nome e lo stesso mestiere in più paesi: hanno la stessa insegna (la copia insegne_installa.py)
-CATENE = {"DAK", "UVS", "FAMILIA", "CONAT", "DESPER", "EUROSPAN", "ACQUA & SHAMPOO", "VENTO", "VENTO QUATTRO", "BLUMS", "CARAPACE"}
 MONUMENTO, CENTRO = 30, 60           # metri di svantaggio rispetto a un punto di missione
 
 
 def leggi(*p):
     with open(os.path.join(*p), encoding="utf-8") as fp:
         return json.load(fp)
+
+
+REGISTRO = leggi(QUI, "sorgenti", "insegne", "catene.json")
+CATENE = {c["titolo"]: c for c in REGISTRO["catene"]}
 
 
 def disegnate():
@@ -49,7 +52,24 @@ def bello(t):
 
 
 def catena(n):
-    return n["scheda"].get("titolo") in CATENE
+    """Il nome della catena di cui il negozio è una sede, o None."""
+    c = CATENE.get(n["scheda"].get("titolo"))
+    return c["nome"] if c and n["scheda"].get("kind") in c.get("mestieri", [n["scheda"].get("kind")]) else None
+
+
+def sedi(elenco):
+    """nome della catena -> [(paese, negozio)], da quella con più sedi. Avvisa dei nomi ripetuti che non stanno nel registro."""
+    out, soli = {}, {}
+    for t, v in elenco.items():
+        for n in v:
+            if catena(n):
+                out.setdefault(catena(n), []).append((t, n))
+            elif n["scheda"].get("titolo"):
+                soli.setdefault(n["scheda"]["titolo"], []).append(n["id"])
+    for titolo, ids in soli.items():
+        if len(ids) > 1 and titolo not in REGISTRO["omonimi"]:
+            print(f"[insegne] {titolo} compare {len(ids)} volte ({', '.join(ids)}): catena o omonimi? Scrivilo in Tools/sorgenti/insegne/catene.json")
+    return dict(sorted(out.items(), key=lambda g: (-len(g[1]), g[0].lower())))
 
 
 def passi(o):
@@ -111,7 +131,7 @@ def tavola(paesi, elenco):
     font = ImageFont.truetype(os.path.join(QUI, "caratteri", "Poppins-Medium.ttf"), 24)
     gruppi = [(paesi[t]["name"], [n for n in v if n["file"] and not catena(n)]) for t, v in elenco.items()]
     gruppi = sorted(((a, b) for a, b in gruppi if b), key=lambda g: g[0])
-    una = {n["scheda"]["titolo"]: n for v in elenco.values() for n in v if n["file"] and catena(n)}
+    una = {catena(n): n for v in elenco.values() for n in v if n["file"] and catena(n)}
     gruppi.append(("Catene, uguali in tutti i loro negozi", list(una.values())))
     file, pieno = [], col      # i paesi con poche insegne stanno fianco a fianco sulla stessa fila
     for nome, fatte in gruppi:
@@ -161,16 +181,26 @@ def documento(paesi, elenco, fatte):
         if f:
             voci = sorted(n["nome"] + come(n) for n in f)
             out += [f"**{paese(t)}** ({len(f)}): " + ", ".join(voci) + ".", ""]
-    gruppi = {}
-    for t in ordine:
-        for n in elenco[t]:
-            if n["file"] and catena(n):
-                gruppi.setdefault(bello(n["scheda"]["titolo"]) if len(n["scheda"]["titolo"]) > 4 else n["scheda"]["titolo"], []).append(paese(t))
-    out += ["**Catene**, la stessa insegna in tutti i loro negozi: " + "; ".join(f"{k} ({', '.join(v)})" for k, v in sorted(gruppi.items())) + ".", ""]
+    gruppi = sedi(elenco)
+    fatta = {k: next((n["file"] for _, n in v if n["file"]), None) for k, v in gruppi.items()}
+
+    def dove(v):
+        paesi_ = [paese(t) for t, _ in v]
+        return ", ".join(p + (f" ×{paesi_.count(p)}" if paesi_.count(p) > 1 else "") for p in dict.fromkeys(paesi_))
+    piu = {k: v for k, v in gruppi.items() if len(v) > 1}
+    out += ["## Catene e negozi con più sedi", "",
+            "Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `Tools/sorgenti/insegne/catene.json`; le sedi si contano da sole.", "",
+            f"**{sum(1 for k in piu if fatta[k])} fatte su {len(piu)}**, che coprono {sum(len(v) for k, v in piu.items() if fatta[k])} negozi su {sum(map(len, piu.values()))}.", "",
+            "| Catena | Sedi | Dove | Insegna |", "|---|---:|---|---|"]
+    out += [f"| {k} | {len(v)} | {dove(v)} | {'fatta' if fatta[k] else '**da fare**'} |" for k, v in piu.items()]
+    sole = {k: v for k, v in gruppi.items() if len(v) == 1}
+    out += ["", "**Marchi di franchising con una sede sola nel gioco**: "
+            + "; ".join(f"{k} ({dove(v)}{', fatta' if fatta[k] else ''})" for k, v in sorted(sole.items(), key=lambda g: g[0].lower())) + ".", ""]
     out += ["## Le prossime da fare", "",
-            "I sei locali più in vista di ogni paese fra quelli che non ce l'hanno, dal più vicino a una missione o a un monumento.", ""]
+            "Prima le catene segnate «da fare» qui sopra: un disegno ne sistema da due a sei. Poi i sei locali più in vista di ogni paese fra quelli",
+            "che non ce l'hanno, dal più vicino a una missione o a un monumento.", ""]
     for t in ordine:
-        f = [n for n in elenco[t] if not n["file"]][:6]
+        f = [n for n in elenco[t] if not n["file"] and not catena(n)][:6]
         if f:
             out += [f"- **{paese(t)}**: " + ", ".join(n["nome"] for n in f)]
     with open(DOC, "w", encoding="utf-8") as fp:
