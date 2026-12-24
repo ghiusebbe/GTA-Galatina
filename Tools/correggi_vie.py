@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Sposta i punti delle vie che OpenStreetMap disegna storti (Tools/sorgenti/vie.json): sotto un arco stretto bastano due metri per
-mandare le auto contro il pilone. Dove serve toglie anche le righe dipinte a terra. Un punto comune a più vie si sposta in tutte, così la strada resta unita.
+mandare le auto contro il pilone. Dove serve toglie anche le righe dipinte a terra e sposta i cartelli finiti sotto l'arco. Un punto comune a più vie si sposta in tutte, così la strada resta unita.
 
 Si può rilanciare quante volte si vuole; va rilanciato dopo aver reimportato il paese (dopo viabilita.py).
 
@@ -34,6 +34,18 @@ def main():
                     segno["p"] = resta
                 dati["terra"] = [segno for segno in dati.get("terra", []) if segno["p"]]
                 print(f"{paese} {v['senzaVernice']}: {tolti} segni a terra tolti")
+                continue
+            if "cartelli" in v:
+                spostati = gia = 0
+                for segno in dati.get("segnali", []):      # cinque numeri per segno: x, y, gradi, distanza dall'asse, altezza
+                    p = segno["p"]
+                    for i in range(0, len(p), 5):
+                        if p[i:i + 2] == v["cartelli"]:
+                            p[i:i + 2] = v["a"]
+                            spostati += 1
+                        elif p[i:i + 2] == v["a"]:
+                            gia += 1
+                print(f"{paese} cartelli {v['cartelli']} -> {v['a']}: {spostati} spostati" + (f", {gia} già a posto" if gia else "") + ("" if spostati or gia else "  ATTENZIONE: cartello non trovato"))
                 continue
             fatti = gia = 0
             for via in dati["ways"]:

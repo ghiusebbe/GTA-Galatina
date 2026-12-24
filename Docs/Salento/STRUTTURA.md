@@ -43,7 +43,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   semafori.py           mette i semafori agli incroci veri (da OpenStreetMap)
   fondi_aerea.py        asfalto o pietra nelle vie del centro, dal colore della foto aerea (sorgenti/fondi_aerea.json): prima di viabilita.py
   viabilita.py          sensi unici, limiti, ZTL, svolte vietate, strisce e cartelli veri (rifà anche i semafori); --mappa disegna il paese
-  correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero (sorgenti/vie.json): dopo viabilita.py
+  correggi_vie.py       sposta i punti di vie che OSM dà storti e che finirebbero contro un muro vero, coi loro cartelli (sorgenti/vie.json): dopo viabilita.py
                         (le regole dei segnali minori, delle targhe e della vernice a terra sono in segnali_minori.py)
   segnali_strade.py     cartelli, vernice e delineatori delle strade fra i paesi (segnali_strade.json)
   rete_paesi.py         quale paese si raggiunge da ogni uscita e a quanti km veri: lo usano i cartelli di direzione
@@ -60,7 +60,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   preview_town.py       disegna la pianta di un paese importato
   anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione (porti agganciati alla riva come in gioco); avvisa se un punto cade dentro una casa o in mare
   tempi_strada.py       tempo in auto fra due punti per le strade del gioco, vie di paese comprese (lo usa anteprima_missione.py)
-  anteprima_modello.py  (con Blender) viste di un modello e confronto in scala con gli altri
+  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`) e confronto in scala con gli altri
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
