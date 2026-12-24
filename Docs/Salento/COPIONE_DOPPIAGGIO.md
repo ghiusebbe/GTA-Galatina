@@ -1784,8 +1784,5 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Secondarie:** *scegghiere* · *Tandu sinti lu primu* · *Ete na promessa* · *La bombola scarfa* · *Pìjate li calzetti* ·
   *calzetti* («calzini») · *Lu restu l'aggiu chiusu* · *nu te fermare pe' ciujeddhri* · *Ognunu tene la fede soa* ·
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
-- **Tuglie («Di chi è questa macchina?»):** *nanti la chiesa* («davanti alla chiesa») · *cu scinde quai* («che scenda qui») · *battesimu* ·
-  *a disciunu* («a digiuno») · *mangiare tisi* («in piedi») · *spaddhrera* («schienale») · *muddhricule* («briciole») · *ulutu* («voluto») ·
-  *stacca auta* («stacca alta») · *segge* («sedie») · *spustàti la machina* (dando del voi)
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*
