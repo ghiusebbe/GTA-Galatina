@@ -218,6 +218,18 @@ namespace Salento.World
         /// <summary>Quota di uno strato, anche dove non è il primo (il fossato sotto un ponte, il piede di un muro).</summary>
         public static float QuotaStrato(float x, float z, int strato) => strato == 0 ? QuotaBassa(x, z) : s_terrapieni[strato - 1].Quota(x, z);
 
+        /// <summary>Attorno al punto il terreno è tutto alla quota di quello strato? Se no in mezzo c'è il filo di un muro, e un oggetto
+        /// messo lì resterebbe metà sopra e metà sotto.</summary>
+        public static bool StessoPiano(float x, float z, int strato, float raggio)
+        {
+            for (int k = 0; k < 5; k++)
+            {
+                float u = x + (k == 1 ? raggio : k == 2 ? -raggio : 0f), v = z + (k == 3 ? raggio : k == 4 ? -raggio : 0f);
+                if (Strato(u, v) != strato && Mathf.Abs(Quota(u, v) - QuotaStrato(u, v, strato)) > 0.25f) return false;
+            }
+            return true;
+        }
+
         static float Interpola(float[] h, int nx, int nz, float gx, float gz)
         {
             int ix = (int)gx, iz = (int)gz;

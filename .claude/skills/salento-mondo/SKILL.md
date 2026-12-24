@@ -114,6 +114,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   voce: quei nodi restano fermi e il resto si appoggia; `rifai` = cerchi [x, y, raggio] dove ricalcolare anche il terreno normale.
   `misureFino` = fin dove valgono le misure, in metri dal bordo del paese (di solito -5): sopra lo zero anche fuori, con `rifai` sul posto
   (San Foca: la litoranea appena fuori calava verso il mare accorciato).
+  Dopo, guarda il verde: la roccia della foto finisce spesso sulla passeggiata e il lastricato fra gli scogli. Si corregge in `natura_zone.json`
+  col filo come confine, poi `natura_paesi.py <paese> --solo-zone` **prima** di `terrapieni.py <paese>`.
   Un luogo con modello lì in mezzo vuole `"terrenoVero": true` in `world.json`: se no il gioco spiana il terreno attorno al modello e si porta giù i piani sopra.
 - **Paese alto a picco sul mare** (Castro): la mappa accorciata gli porta il mare addosso e lo abbassa. Si mette in `LARGHI`
   (`Tools/proiezione.py`): la costa si piega attorno alla forma vera del paese, lobi compresi, quindi i lobi devono coprire tutta la terra
