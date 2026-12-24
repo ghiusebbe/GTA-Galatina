@@ -2139,7 +2139,7 @@
     { "id": "sp_cesareo", "name": "Provinciale per Porto Cesareo", "kind": "provinciale", "muretti": 0, "width": 9, "towns": ["copertino", "portocesareo"] },
     { "id": "sp_selvaggio", "name": "Strada per Porto Selvaggio", "kind": "provinciale", "width": 8, "pendenza": 0.16, "towns": ["nardo", "portoselvaggio"] },
     { "id": "sp_cava", "name": "Strada della cava", "kind": "sterrata", "width": 6, "towns": ["cutrofiano", "cava_tufo", "melpignano"] },
-    { "id": "litoranea", "name": "Litoranea Otranto–Leuca", "kind": "litoranea", "width": 8, "towns": ["otranto", "castro", "leuca"] },
+    { "id": "litoranea", "name": "Litoranea Otranto–Leuca", "kind": "litoranea", "width": 8, "towns": ["otranto", "castro", "leuca"], "varchi": [39.93436, 18.39606, 20] },
     { "id": "sp_sancataldo", "name": "Lecce–San Cataldo", "kind": "provinciale", "muretti": 0, "width": 9, "towns": ["lecce", "sancataldo"] },
     { "id": "sp_ugento_tricase", "name": "Provinciale Ugento–Tricase", "kind": "provinciale", "muretti": 0.35, "width": 9, "towns": ["ugento", "tricase"] },
     { "id": "sp_casarano", "name": "Provinciale Galatone–Casarano–Ugento", "kind": "provinciale", "width": 9, "towns": ["galatone", "casarano", "ugento"] },

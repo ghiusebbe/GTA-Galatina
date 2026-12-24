@@ -28,7 +28,8 @@ Poi:
     "raccordo": raggio a cui torna la quota vera}, come punta_palascia: niente scarpate a monte del modello;
     con "netta": true lo spiazzo resta in piano anche se attorno è ripido; con "giro": "x,y;x,y;..." (metri dal luogo) al posto dei
     due raggi vanno in piano solo i nodi della griglia dentro quel giro, gli altri restano veri: il piazzale e il faro di Leuca);
-  - strade fra i paesi: il terreno è spianato di traverso lungo la strada e il profilo è addolcito;
+  - strade fra i paesi: il terreno è spianato di traverso lungo la strada e il profilo è addolcito; dove una spiaggia è a ridosso
+    dell'asfalto la strada scende al livello della marina e risale (RIDOSSO, QUOTA_MARINA), se no la sabbia resterebbe in cima a una parete;
   - pendenza massima limitata (auto e pedoni devono poter salire ovunque).
 
 Uso:  python3 Tools/genera_rilievo.py        (rilanciarlo dopo aver cambiato in world.json costa, paesi, luoghi
@@ -70,6 +71,7 @@ PENDENZA_COSTA = 0.5      # poi la terra può salire al massimo così (scarpata 
 PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
+RIDOSSO, QUOTA_MARINA = 32.0, 1.2   # m: una strada con una spiaggia a meno di RIDOSSO dal bordo lì passa a QUOTA_MARINA, non più in alto
 # paesi a picco sul mare: pendenza che si lascia com'è, salita massima dietro la riva e larghezza della riva (gli altri: i tre numeri sopra)
 RIPIDI = {"castro": (0.9, 1.5, 8.0), "leuca": (1.1, 2.5, 6.0), "otranto": (1.1, 2.5, 6.0)}
 ORLO = {"corsano"}   # la litoranea sale in trincea a due passi dalle ultime case: la sua scarpata si ferma fuori dal paese, non sulle vie
@@ -195,7 +197,8 @@ def sulla_riva(costa, x, z):
 
 def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     """Quanto è alta la terra a picco sul mare, per ogni nodo vicino alla costa: 0 = riva bassa, se no la quota vera a una
-    trentina di metri (veri) dall'acqua. Solo dove la riva è di roccia: mai su spiagge, banchine, porti e mura."""
+    trentina di metri (veri) dall'acqua. Solo dove la riva è di roccia: mai su spiagge, banchine, porti e mura.
+    Restituisce anche i punti (x, z) delle spiagge fuori dai paesi, uno ogni 5 m di costa."""
     dati = open(os.path.join(RES, "suolo.bytes"), "rb").read()
     sx, sz, a0, b0, sc = struct.unpack("<iifff", dati[4:24])
     classe = np.frombuffer(dati[24:24 + sx * sz], np.uint8).reshape(sz, sx)
@@ -210,7 +213,7 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
             pts = t["points"]
             tratti.append(([(p["cx"] + pts[i], p["cz"] + pts[i + 1]) for i in range(0, len(pts) - 1, 2)], p, t["kind"] == "scoglio"))
 
-    s_x, s_z, s_h, s_ferma = [], [], [], []
+    s_x, s_z, s_h, s_ferma, spiagge = [], [], [], [], []
     for pts, paese, roccia in tratti:
         P = np.array(pts, np.float64)
         seg = np.hypot(*np.diff(P, axis=0).T)
@@ -251,6 +254,7 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
             for p in mare:
                 fuori &= zona.fuori(p, x - p["cx"], z - p["cz"]) > 0
             x, z, alt, sabbia = x[fuori], z[fuori], alt[fuori], sabbia[fuori]
+            spiagge.append(np.column_stack((x[sabbia], z[sabbia])))
         elif not roccia:
             alt[:] = 0
         s_x.append(x); s_z.append(z); s_h.append(alt)
@@ -283,7 +287,7 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     alta[alta < 0.4] = 0.0
     km = lambda m: (s_h > m).sum() * 5.0 / 1000
     print(f"costa a picco: {km(3):.1f} km sopra i 3 m, {km(10):.1f} sopra i 10, {km(20):.1f} sopra i 20 (massimo {s_h.max():.0f} m)")
-    return alta
+    return alta, np.concatenate(spiagge)
 
 
 def quote_binari(p, P, scarto, terreno):
@@ -643,7 +647,7 @@ def main():
 
     # --- costa e porti: verso la riva la terra scende a 0, o all'orlo della scogliera dove la costa vera è a picco
     prima_della_costa = h.copy()                             # il terreno misurato fino in riva: serve ai lungomare (terrapieni.py)
-    alta = scogliere(mondo, pro, vero, paesi, costa, lambda la, lo: quota(dem_costa, la, lo), X, Z)
+    alta, spiagge = scogliere(mondo, pro, vero, paesi, costa, lambda la, lo: quota(dem_costa, la, lo), X, Z)
     h = np.minimum(np.maximum(h, 0.0), alta + scesa * np.maximum(0.0, d_terra - riva))
     h = np.maximum(h, alta * (1.0 - smoothstep(20.0, 90.0, d_terra)))
     for poi in mondo["pois"]:
@@ -661,6 +665,7 @@ def main():
     # --- strade fra i paesi: profilo addolcito e terreno in piano di traverso (anche a picco sul mare:
     #     lì la strada resta alta e la costa diventa una scogliera)
     forza = np.zeros_like(h)
+    marine = []                                              # le spiagge a cui la strada è scesa: [punti (x, z)]
     strade = os.path.join(RES, "strade.json")
     if os.path.exists(strade):
         larghezze = {r["id"]: r["width"] for r in mondo["roads"]}
@@ -669,6 +674,7 @@ def main():
         d_min = np.full(h.shape, 1e9)
         PASSO = 10.0
         stradine = {r["id"] for r in mondo["roads"] if "da" in r}
+        su_gomma = {r["id"] for r in mondo["roads"] if r.get("kind") not in ("ferrovia", "superstrada")}
         porti = {p["id"] for p in mondo["pois"] if p.get("landmark") == "porto"}
         approdi = {r["id"]: r["luogo"] for r in mondo["roads"] if r.get("luogo") in porti}      # la strada arriva al pelo dell'acqua
         spiazzi = [(*luogo(p), p["spianata"]) for p in mondo["pois"] if "piano" in p.get("spianata", {})]
@@ -695,6 +701,17 @@ def main():
                     for capo, metri in ((pts[0], t), (pts[-1], lung[-1] - t)):
                         if math.dist(capo, gioco(poi["lat"], poi["lon"])) < 100:
                             q = np.minimum(q, campiona(h, np.array([(capo[1] - z0) / CELLA]), np.array([(capo[0] - x0) / CELLA]))[0] + sale * metri)
+            # una spiaggia a ridosso della strada: qui sotto il terreno accanto all'asfalto va in piano alla quota della strada, e la
+            # sabbia finirebbe in cima a una parete. Allora è la strada a scendere fino alla marina e a risalire (Tricase Porto)
+            if s["id"] in su_gomma and not s.get("tipo"):
+                vicina = np.array([np.hypot(*(spiagge - v).T).min() for v in np.column_stack((px, pz))]) < RIDOSSO + larghezze[s["id"]] * 0.5
+                if vicina.any():
+                    bassa = np.minimum(q, QUOTA_MARINA + sale * np.abs(t[:, None] - t[vicina]).min(axis=1))
+                    i = int((q - bassa).argmax())
+                    if q[i] - bassa[i] > 2.0:                    # le strade già basse accanto alla sabbia restano come sono (Frigole)
+                        print(f"{s['id']}: scende alla spiaggia in ({px[i]:.0f}, {pz[i]:.0f}), da {q[i]:.1f} a {bassa[i]:.1f} m")
+                        q = bassa
+                        marine.append(spiagge[[np.hypot(px[vicina] - a, pz[vicina] - b).min() < RIDOSSO + CELLA for a, b in spiagge]])
             # bivi: chi si stacca da un'altra strada parte dalla sua quota, e da lì sale o scende con la pendenza giusta
             if not s.get("tipo"):
                 fissi = []                               # (metri lungo la strada, quota) che non si possono spostare
@@ -765,6 +782,9 @@ def main():
     bagnate = ~celle_asciutte
     riva[:-1, :-1] |= bagnate; riva[1:, :-1] |= bagnate; riva[:-1, 1:] |= bagnate; riva[1:, 1:] |= bagnate
     h = np.where(riva | ~terra_n, forza * q_strada + (1.0 - forza) * alta, np.maximum(h, 0.0))
+    for m in marine:                                         # la sabbia entra in acqua in discesa, non con un gradino alto come la strada
+        d = np.min([np.hypot(X - a, Z - b) for a, b in m], axis=0)
+        h[riva & (d < CELLA) & (d_min > 14.0)] = 0.0         # non sotto l'asfalto: lì il terreno resta in piano
 
     # --- città chiuse da mura (Gallipoli e Otranto vecchie): due quote, dentro e fuori dal giro
     h = h.astype(np.float64)

@@ -11,7 +11,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 | Luoghi | 115 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 4 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
-| Veicoli | 73 su 73 hanno un modello: 21 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
+| Veicoli | 74 su 74 hanno un modello: 22 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -206,9 +206,9 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py`; la ri
 
 ## Veicoli
 
-73 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
+74 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (20)**: 401, 402, 404, 405, 408, 412, 426, 427, 436, 467, 481, 482, 499, 507, 523, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (21)**: 401, 402, 404, 405, 408, 412, 426, 427, 428, 436, 467, 481, 482, 499, 507, 523, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
 - **Ancora il modello semplice (3), da rifare** nello stile della serie:
@@ -247,6 +247,7 @@ Gli ultimi fatti o rifatti:
 | 412 | Fiet Moltiplica | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/fiet_moltiplica.py`), la sei posti del 1998 col gradino sotto il parabrezza, dal disegno a quattro viste e dalla scheda tecnica. 29.400 triangoli. Stimati interni, sotto e cerchi (raccolta comune); colori di frecce e fanali, sportellino del serbatoio e antenna guardati sulle foto |
 | 404 | Fiet Bassa Marea SW | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_marea.py`), la familiare di fine anni '90, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 29.000 triangoli, coi cerchi interi (prima si vedeva attraverso, fra cerchio e gomma). Stimati interni, sotto, disegno dei cerchi e antenna; freccia laterale, sportellino del serbatoio, fari e fanali guardati sulle foto |
 | 427 | Lancetta Ipsilon | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_ipsilon.py`), la 1.2 a cinque porte del 2011, misurata su dieci foto; prima era "Ace '11" di Daniel Zhabotinsky. 26.200 triangoli. Stimati interni, sotto e disegno dei cerchi; tetto e muso sotto la targa sono i punti meno sicuri |
+| 428 | Chia Riu | da provare in Unity | nuova, dicembre 2026, nostra (`Modelli/officina/chia_riu.py`), la cinque porte del 2011, misurata su cinque foto dello stesso esemplare e controllata con la scheda tecnica. 31.900 triangoli. Stimati interni, sotto, disegno dei cerchi (raccolta comune) e maglia di griglia e prese d'aria; manca lo stemma "Chia" (prompt in `PROMPT_GRAFICHE.md`) |
 | 600 | Ape 50 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/ape50.py`), dal disegno; tolte le sbarrette nere sui vetri; ruote senza buchi e guarnizioni dei vetri intere |
 | `aer_jet` | Maccarruni M-33 (jet da addestramento) | da provare in Unity | 22/12/2026, nostro (`Tools/modelli/aeroporto.py`): inventato, nello stile degli addestratori italiani, misure tipiche della categoria; carrello a parte (`aer_jet_carrello`) e paracadute (`aer_paracadute`); due cannoni in gondola sotto le ali (`gondole()`). Lo guida `Core/Aereo.cs`, spara `Core/Cannone.cs` |
 | tutte le auto (43) | Sportelli davanti | da provare in Unity | rifatti a dicembre 2026 sulla fessura vera, con spessore, battuta e cerniera (`Modelli/sportelli.py`); prima mancavano su 400, 403, 422, 423 e 588. Lo scooter 462 non ne ha |

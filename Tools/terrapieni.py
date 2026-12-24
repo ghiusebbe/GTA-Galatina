@@ -16,6 +16,8 @@ Un canale che attraversa il paese (Torre San Giovanni) è uno strato di genere "
 livello del mare ("quota" negativa: l'acqua ce la mette il mare del gioco) e sopra i ponti piatti delle strade (strati "ponte", prima di lui).
 "scalette" = i lati con la scaletta che scende lungo il muro; "coperti" = lati aperti, dove di là c'è il mare o un altro strato; "foce" = i due punti
 della costa dove sbocca: fra l'uno e l'altro niente riva.
+Dove la riva è di scogli bassi e un muro non c'è (Torre Colimena) basta "rivaVera" = metri dalla linea di costa oltre i quali il terreno
+resta alla quota misurata invece di scendere a zero.
 "cataste" = [x, y, verso, blocchi in fila, file, strati, 1 = vecchi]: blocchi di pietra accatastati accanto a una cava (Mura.Catasta).
 
 Attorno a un giro solo si mettono altri pezzi in "aggiunti" (Gallipoli): genere "strada" (via rialzata) o "lungomare" (terra sopra il muro
@@ -1058,11 +1060,27 @@ def scrivi(f, pezzi):
         f.write(np.clip(np.round(q * 100.0), -32000, 32000).astype("<i2").tobytes())
 
 
+def riva_vera(metri, h, alto, X, Z, paese, terra):
+    """Scogli bassi e nessun muro (Torre Colimena): sui nodi che la discesa al mare ha messo a zero torna la quota misurata, dove la costa è di
+    scoglio e a più di tanti metri dalla sua linea. Spiagge, banchine e quello che ci sta accanto restano a zero. La roccia la fa Riva.cs."""
+    import zona
+    est, nord = X - paese["cx"], Z - paese["cz"]
+    i, j = np.where((np.hypot(est, nord) < zona.mezzo(paese) + 60) & terra & (h <= 0.01))
+    x, y = est[i, j], nord[i, j]
+    lati_ = lambda scoglio: [l for t in paese["osm"]["costa"] if (t["kind"] == "scoglio") == scoglio
+                             for l in zip(coppie(t["points"]), coppie(t["points"])[1:])]
+    si = (zona.fuori(paese, x, y) < 15) & (distanza(lati_(True), x, y) > metri) & (distanza(lati_(False), x, y) > 25)
+    h[i[si], j[si]] = np.maximum(alto[i[si], j[si]], 0.0)
+    print(f"  {paese['id']}, scogli senza muro: {si.sum()} nodi di riva alla quota misurata, da {alto[i[si], j[si]].min():.1f} a {alto[i[si], j[si]].max():.1f} m")
+
+
 def tutti(h, X, Z, per_id, cos0, riva, terra, alto=None):
     """Tutti i paesi chiusi da mura: rifà h attorno a ognuno e restituisce i pezzi per scrivi(). alto = il terreno prima che la
     costa scendesse a zero (per i lungomare)."""
     pezzi = []
     for k, s in sorgenti().items():
+        if k in per_id and "rivaVera" in s:
+            riva_vera(s["rivaVera"], h, alto, X, Z, per_id[k], terra)
         if k not in per_id or not {"giro", "strati", "lungomare"} & set(s):      # Melpignano e Lecce: solo le curve di livello
             continue
         if "strati" in s and s.get("misurato") and "nodi" not in s:      # Otranto: la città murata e, più in là, i muri del porto e della riviera

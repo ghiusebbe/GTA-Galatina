@@ -37,6 +37,8 @@ a celle di 25 m. Lo genera `python3 Tools/genera_rilievo.py` (numpy + pillow; te
 va **rilanciato** quando cambiano costa, paesi (posizione o raggio), luoghi con modello o monumento, porti o `strade.json`:
 il rilievo spiana il terreno sotto i modelli, lungo le strade fra i paesi e attorno ai porti. A riva scende a quota 0 su spiagge, porti e coste basse; dove la
 costa vera è di roccia e a picco resta alta fino all'orlo (`scogliere()`, massimo 26 m) e la parete la costruisce `Riva.cs`.
+Accanto alle strade fra i paesi il terreno sta alla quota della strada, anche in riva: dove una spiaggia è a meno di 32 m dall'asfalto è la strada
+a scendere a 1,2 m e a risalire (`RIDOSSO`, `QUOTA_MARINA`: succede a Tricase Porto), e lo script lo stampa ("scende alla spiaggia in ...").
 Le spiagge le stende `Spiagge.cs` sopra il terreno e sotto l'acqua: chi posa qualcosa vicino alla riva chiede `Spiagge.Leggi` (quota della
 sabbia, metri dall'acqua) o `SalentoWorld.SullaSabbia`. Lidi e ombrelloni li mette `Lidi.cs`; per un posto da lasciare libero basta un `clearRadius`.
 Il satellite liscia i gradini delle colline (un punto ogni 30 m) e sta 2-4 m troppo alto: i paesi in `MISURATI` (`genera_rilievo.py`: tutti; un paese nuovo va aggiunto dopo
@@ -127,6 +129,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   Dopo, guarda il verde: la roccia della foto finisce spesso sulla passeggiata e il lastricato fra gli scogli. Si corregge in `natura_zone.json`
   col filo come confine, poi `natura_paesi.py <paese> --solo-zone` **prima** di `terrapieni.py <paese>`.
   Un luogo con modello lì in mezzo vuole `"terrenoVero": true` in `world.json`: se no il gioco spiana il terreno attorno al modello e si porta giù i piani sopra.
+- **Lungomare senza muro, coi soli scogli** (Torre Colimena): niente `filo`, basta `"rivaVera": 6` nella voce del paese. La griglia da 25 m porta la terra a zero
+  anche a 30-40 m dall'acqua, e una strada che corre lì vicino scende con lei: così i nodi a più di 6 m dalla costa di `scoglio` restano alla quota misurata
+  (spiagge, banchine e 25 m attorno no); la roccia più alta la fa `Riva.cs`. Prima di scegliere fra `filo` e `rivaVera` guarda i muri del DBT (strato 15) e la foto aerea.
 - **Paese alto a picco sul mare** (Castro): la mappa accorciata gli porta il mare addosso e lo abbassa. Si mette in `LARGHI`
   (`Tools/proiezione.py`): la costa si piega attorno alla forma vera del paese, lobi compresi, quindi i lobi devono coprire tutta la terra
   fra paese e mare. Poi `RIPIDI` in `genera_rilievo.py` (pendenza vera, non addolcita) e `"declivio"` nei luoghi accanto (quanto l'approdo
@@ -180,7 +185,7 @@ L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con
 `python3 Tools/bordi_strade.py` (`--mappa <file.png>` per controllarlo). Va rilanciato dopo `genera_minimappa.py`, che riscrive
 `strade.json`, e dopo `genera_rilievo.py`. Usa le posizioni vere di `Tools/sorgenti/bordi_veri.json` (`Tools/bordi_veri.py`: va
 rilanciato solo se cambiano i paesi collegati da una strada: completa quello che manca). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
-vuole che la maggior parte abbia i bordi e che alcune restino aperte.
+vuole che la maggior parte abbia i bordi e che alcune restino aperte. Per aprire un passaggio in un punto preciso (una spiaggia): `"varchi": [lat, lon, metri]` nella strada.
 Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
 
 ## Aggiungere una strada fra i paesi

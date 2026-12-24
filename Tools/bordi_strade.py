@@ -20,6 +20,8 @@ Regole:
   - muretto senza un ritmo: la strada attraversa zone murate più o meno fitte, a volte da un lato solo, e zone di campi; pezzi da 8 a 300 m, varchi per entrare nei campi, buchi lunghi. In media la quota di bordo murato è
     MURETTI, oppure il campo "muretti" (0-1) della strada in world.json. Con 0 la strada resta tutta aperta.
   - niente vicino a incroci, paesi, luoghi e mare.
+  - varchi voluti: "varchi" della strada in world.json = [lat, lon, metri, ...]. Il punto è quello a cui si scende (una spiaggia): il
+    bordo si apre lì davanti, dal suo lato, per tanti metri (almeno 13: i buchi più corti si richiudono).
 """
 import json
 import math
@@ -136,6 +138,7 @@ class Mondo:
                 self.tappe[r["id"]] = [t for t in zip(r["towns"], r["towns"][1:]) if frozenset(t) not in viste]
                 viste |= {frozenset(t) for t in self.tappe[r["id"]]}
         self.q = Rilievo()
+        self.aperti = set()                # varchi voluti già trovati lungo una strada
         self.dati = {r["id"]: r for r in self.w["roads"]}
         self.centri = {t["id"]: (*self.g(t["lat"], t["lon"]), t["radius"]) for t in self.w["towns"]}
         self.cerchi = [(self.centri[t["id"]][0] + a, self.centri[t["id"]][1] + b, r) for t in self.w["towns"] for a, b, r in zona.cerchi(t)]
@@ -240,6 +243,19 @@ def veri(m, i, lunga):
     return out
 
 
+def varchi(m, i, camp):
+    """[(lato, da, a)] dei varchi voluti che cadono su questo tratto di strada."""
+    out = []
+    for la, lo, metri in zip(*[iter(m.dati[m.strade["roads"][i]["id"]].get("varchi", []))] * 3):
+        x, z = m.g(la, lo)
+        c = min(camp, key=lambda c: math.hypot(c[0] - x, c[1] - z))
+        if math.hypot(c[0] - x, c[1] - z) < 60:                 # se no è su un altro tratto della stessa strada
+            assert metri >= 13, (la, lo, metri)
+            out.append((1 if (x - c[0]) * c[3] - (z - c[1]) * c[2] > 0 else -1, c[4] - metri / 2, c[4] + metri / 2))
+            m.aperti.add((la, lo))
+    return out
+
+
 def bordi(m, i):
     r = m.strade["roads"][i]
     d = m.dati[r["id"]]
@@ -254,6 +270,7 @@ def bordi(m, i):
     ponti = [(s, h + max(0.0, min(100.0, min(s, lunga - s) - h - 2))) for s, h in coppie(r.get("ponti", []))]
     dai_ponti = [[s - l, s + l] for s, l in ponti]
     noti = veri(m, i, lunga)
+    aperti = varchi(m, i, camp)
     quanto = lambda tipo: sum(b - a for l in (-1, 1) for a, b in noti[l, tipo]) / 2 / lunga
     fuori = []
     caso = muri_a_caso(rng, lunga, max(0, quota - quanto(MURETTO)))
@@ -283,6 +300,7 @@ def bordi(m, i):
         rail += [t for t in togli(rail_caso[lato], muri_veri) if t[1] - t[0] > MIN_RAIL]
         rail += [[min(a, (a + b) / 2 - 8), max(b, (a + b) / 2 + 8)] for a, b in noti[lato, RAIL]]
         buchi = [[c[4] - PASSO, c[4] + PASSO] for c, no in zip(camp, chiuso) if no] + dai_ponti + [[-1e9, 0], [lunga, 1e9]]
+        buchi += [[a, b] for l, a, b in aperti if l == lato]
         rail = [t for t in togli(sorted(rail), buchi) if t[1] - t[0] >= 12]
         rail.sort()
         uniti = []
@@ -361,6 +379,10 @@ def main():
         t[1] += 2 * campiona(coppie(r["points"]))[1]
         for tipo, da, a in zip(b[1::4], b[2::4], b[3::4]):
             t[1 + tipo] += a - da
+    for d in m.w["roads"]:
+        for la, lo in zip(d.get("varchi", [])[::3], d.get("varchi", [])[1::3]):
+            if (la, lo) not in m.aperti:
+                print(f"ATTENZIONE: {d['id']}, varco in {la}, {lo}: la strada passa a più di 60 m")
     json.dump(m.strade, open(os.path.join(RES, "strade.json"), "w", encoding="utf-8"), separators=(",", ":"))
     for k, (kind, L, mu, ra) in tot.items():
         print(f"  {k:22} {kind:12} {L / 2000:5.1f} km   muretto {100 * mu / L:3.0f}%   guard rail {100 * ra / L:3.0f}%   libero {100 - 100 * (mu + ra) / L:3.0f}%")

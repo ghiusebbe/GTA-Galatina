@@ -81,7 +81,7 @@ MARCHE_STRANIERE = [
 
 # scritte cromate dei modelli più comuni (peso >= 3 in veicoli.json, più le auto speciali)
 # modelli arrivati dopo: in fondo, così i codici già dati (A34, A35...) non cambiano
-ARRIVATI_DOPO = ["Seicentu", "Moltiplica"]
+ARRIVATI_DOPO = ["Seicentu", "Moltiplica", "Riu"]
 
 
 def modelli():
@@ -283,6 +283,10 @@ VEICOLI = [
      "Scritta dipinta sul fianco del cofano di un trattore dei primi anni '60: la parola \"Lamborghina\" in corsivo a "
      "pennello, azzurra, su una sola riga, con sotto una riga azzurra sottile che parte dalla prima lettera. Solo le "
      "lettere e la riga, senza cofano intorno. Vernice piatta, niente rilievo." + NO_VERO),
+    ("Stemma Chia, Chia Riu", "1:1", "chia",         # qui e non fra le marche: là sposterebbe i codici già dati
+     "Stemma di una marca di veicoli coreana inventata, marca \"Chia\": ovale orizzontale di plastica nera lucida con bordo "
+     "cromato e, al centro, un seme tondo cromato che germoglia con due foglioline; sotto, dentro l'ovale, la parola \"Chia\" "
+     "in lettere cromate minuscole e tonde, con la C maiuscola, scritta intera e ben leggibile." + NO_VERO + CROMO),
 ]
 
 
