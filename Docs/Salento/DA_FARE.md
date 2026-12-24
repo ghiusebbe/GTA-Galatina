@@ -153,6 +153,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Stesso giorno, corretto lo schiacciamento: Unity portava le insegne da 320 a 256 righe e nel gioco uscivano più basse di un quinto, anche quelle fatte con Nano Banana (`nPOTScale` a 0 nei `.meta`, più una riga in `LandmarkImport.cs`, **non compilata**). Alla prima apertura Unity le reimporta tutte.
   - Da guardare: che ora siano alte giuste e non coprano porte o balconi; se le scritte piccole si leggono dalla strada; di notte, se legno e marmo sembrano troppo chiari (`Insegna.shader` mostra le insegne sempre a piena luce: bene per il neon, meno per le altre).
   - Da Giampaolo (via Podgora), Familia (accanto a viale Aldo Moro) e Dolci e Paraggi (in fondo a via Pitagora) prima mancavano: il posto vero è 30-60 m oltre il bordo del paese, dove non ci sono case. Stanno sulla facciata libera più vicina, a 55-81 m. Da guardare: vetrina intera sul muro e niente auto addosso.
+- [ ] **Insegne nuove negli altri paesi**: 34 locali (12 a Lecce, 8 a Gallipoli, 5 a Otranto, 5 a Maglie, 4 a Nardò), scelti fra quelli vicini ai punti delle missioni
+  - Messe il 24/12/2026 in una sessione cloud al posto del pannello composto dal gioco, **non provate in gioco**. Vale quello che c'è da guardare a Galatina.
+  - Tre sono a bandiera, vicino a vicoli stretti: La Lampala (Gallipoli), La Duchesga (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.
+  - Gli altri 1.600 locali tengono il pannello composto: un'immagine ciascuno peserebbe circa 200 MB.
 - [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
 - [ ] **Salvataggio automatico** dopo ogni missione
 - [ ] **Ripresa veloce** dopo la morte o l'arresto

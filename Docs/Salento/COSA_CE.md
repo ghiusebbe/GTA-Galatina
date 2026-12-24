@@ -146,6 +146,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
 - A Galatina ogni negozio ha la sua insegna, col materiale del mestiere: legno, marmo, ottone su pietra leccese, maiolica, ruggine, neon, cassonetti luminosi, tutte un po' rovinate dal sole. Otto sono a bandiera e sporgono dal muro.
+- Hanno un'insegna tutta loro anche 34 locali vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò: maiolica alla pescheria Scanijadu, blocchetti da stampa alla Tipoglafia, assi di barca al Bar Cannedo. Tre sono a bandiera.
 - Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 
 ### Vita in strada

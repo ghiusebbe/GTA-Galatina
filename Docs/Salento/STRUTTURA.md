@@ -122,7 +122,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_galatina.py   le insegne dei negozi di Galatina, una funzione l'una (Blender)
-  insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, neon, cassonetto, lettere e figure (scritte da lettere.py)
+  insegne_paesi.py      quelle dei locali più in vista a Lecce, Gallipoli, Otranto, Maglie e Nardò (Blender)
+  insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, maiolica, neon, cassonetto, lettere e figure (scritte da lettere.py)
   insegne_installa.py   le mette nel gioco, col loro .meta
   posa_stemmi.py        misura dove attaccare gli stemmi su ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
