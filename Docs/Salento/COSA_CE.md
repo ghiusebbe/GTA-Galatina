@@ -113,6 +113,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Accanto a San Domenico c'è Piazza Salandra intera: la Guglia dell'Immacolata, il Palazzo di Città col loggiato aperto, il Sedile con le vetrate e San Trifone.
 - Sulla litoranea a sud di San Foca c'è la **Grotta della Poesia**: ci si tuffa nella vasca dalla roccia, si risale dalla scaletta scavata e si esce in mare a nuoto sotto la volta. Accanto, il pozzo della Poesia Piccola e la Madonna; di fronte, sull'isolotto che si raggiunge a nuoto, la Torre di Roca Vecchia mezza crollata.
 - Più a sud, davanti alla scogliera di Torre dell'Orso, spuntano dal mare i faraglioni delle **Due Sorelle**, col terzo scoglio mezzo crollato: ci si nuota attorno.
+- A Leuca ci sono tre delle ville dell'Ottocento: **Villa Mellacqua**, rossa e con quattro torri da castello; **Villa Episcopo**, detta "la Pagoda", col doppio tetto cinese blu e le due scale curve che si salgono; **La Meridiana**, a righe crema e rosse, col belvedere sul tetto.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
 - A San Cataldo c'è il faro vero, sulla spiaggia: la torre ottagonale bianca, la casa dei fanalisti e il recinto di muro scrostato. Il cancello è aperto e si sale fino alle porte.
