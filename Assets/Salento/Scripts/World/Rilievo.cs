@@ -80,10 +80,13 @@ namespace Salento.World
             public const byte Muro = 0, Porta = 1, Varco = 2, Arcata = 3, Archi = 4, Scala = 5;
             /// <summary>Che cos'è lo strato. Passerella = ponte senza parapetto (ce l'ha già il modello che ci sta sopra).
             /// Strada = via rialzata su muri di sostegno, col parapetto a pilastrini (il ponte del Seicento a Gallipoli).
+            /// Cava = scavo con le pareti tagliate dritte nella pietra (Melpignano).
             /// Lungomare = la parte di una marina sopra il muro della riva (Santa Maria al Bagno): il suolo è quello del paese.</summary>
-            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7;
+            public const byte Pianoro = 0, Fossato = 1, Ponte = 2, Basamento = 3, Torre = 4, Passerella = 5, Strada = 6, Lungomare = 7, Cava = 8;
             public byte genere;
             public bool ponte => genere == Ponte || genere == Passerella;
+            /// <summary>Più basso del terreno attorno: il muro guarda dentro.</summary>
+            public bool scavo => genere == Fossato || genere == Cava;
             public Vector2[] giro;
             /// <summary>Tipo del lato da giro[i] a giro[i+1]: muro, porta (niente muro: le due quote coincidono, o il muro è di un
             /// altro strato), varco (muro senza parapetto), arcata (fianco di un ponte), archi (muro sull'acqua con le arcate),
