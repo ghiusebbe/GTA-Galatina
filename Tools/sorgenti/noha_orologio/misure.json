@@ -1,0 +1,268 @@
+{
+ "_note": "x da metà di casa più torre, z dalla piazza, d dal muro della casa verso chi guarda. Le tre foto sono risolte insieme; la scala viene dalla larghezza misurata sulle ortofoto (8,90 m) e l'altezza da terra del balcone (4,20 m) dalle aperture del pianterreno. Le foto sono ritagliate: il centro ottico e' stimato.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -8
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "punti": {
+  "hl": [
+   -4.45,
+   11.42,
+   0.0
+  ],
+  "hr": [
+   2.46,
+   11.43,
+   0.0
+  ],
+  "cr": [
+   2.34,
+   10.36,
+   0.37
+  ],
+  "cl": [
+   -4.37,
+   10.36,
+   0.37
+  ],
+  "pol": [
+   -4.01,
+   9.94,
+   0.05
+  ],
+  "por": [
+   2.0,
+   9.94,
+   0.05
+  ],
+  "pil": [
+   -3.35,
+   9.48,
+   0.05
+  ],
+  "pir": [
+   1.35,
+   9.47,
+   0.05
+  ],
+  "wtl": [
+   -1.55,
+   7.78,
+   0.0
+  ],
+  "wtr": [
+   -0.24,
+   7.78,
+   0.0
+  ],
+  "wcl": [
+   -2.12,
+   8.77,
+   0.23
+  ],
+  "wcr": [
+   0.26,
+   8.77,
+   0.23
+  ],
+  "wol": [
+   -1.85,
+   8.03,
+   0.06
+  ],
+  "wor": [
+   0.02,
+   8.01,
+   0.06
+  ],
+  "rl": [
+   -3.16,
+   5.28,
+   1.0
+  ],
+  "rr": [
+   1.6,
+   5.31,
+   1.01
+  ],
+  "sl": [
+   -3.17,
+   4.21,
+   0.86
+  ],
+  "sr": [
+   1.71,
+   4.2,
+   0.86
+  ],
+  "tl": [
+   2.46,
+   7.72,
+   0.14
+  ],
+  "tr": [
+   4.45,
+   7.71,
+   0.15
+  ],
+  "ql": [
+   2.83,
+   7.38,
+   0.18
+  ],
+  "qr": [
+   4.11,
+   7.37,
+   0.18
+  ],
+  "tb": [
+   4.42,
+   4.03,
+   0.15
+  ],
+  "k1l": [
+   2.24,
+   8.45,
+   0.32
+  ],
+  "k1r": [
+   4.7,
+   8.46,
+   0.32
+  ],
+  "k2l": [
+   2.39,
+   7.8,
+   0.26
+  ],
+  "k2r": [
+   4.52,
+   7.82,
+   0.26
+  ],
+  "ck": [
+   3.5,
+   10.09,
+   0.26
+  ],
+  "ckl": [
+   2.99,
+   10.08,
+   0.26
+  ],
+  "ckr": [
+   4.01,
+   10.09,
+   0.26
+  ],
+  "k3l": [
+   2.23,
+   12.05,
+   0.37
+  ],
+  "k3r": [
+   4.73,
+   12.07,
+   0.37
+  ],
+  "il": [
+   2.44,
+   14.33,
+   -0.0
+  ],
+  "ir": [
+   4.45,
+   14.34,
+   0.0
+  ],
+  "al": [
+   3.0,
+   12.43,
+   0.0
+  ],
+  "ar": [
+   3.81,
+   12.43,
+   0.0
+  ],
+  "top": [
+   3.45,
+   15.35,
+   -0.44
+  ],
+  "st": [
+   3.47,
+   4.56,
+   0.1
+  ],
+  "sb": [
+   3.49,
+   3.99,
+   0.1
+  ]
+ },
+ "_punti": "x, z, d. hl/hr = cima del parapetto, cl/cr = punte del cornicione, po/pi = lesene, wt = vano del balcone, wc = cappello, wo = mostra, r = ringhiera, s = lastra del balcone, t = fusto della torre, q = specchio azzurro, k1/k2/k3 = cornici della torre, ck = quadrante, i = imposte della cella, a = vano della cella, st/sb = stemma",
+ "foto": {
+  "torre_2025": {
+   "file": "torre_2025.jpg",
+   "lato": [
+    800,
+    600
+   ],
+   "camera": [
+    1.21248,
+    -0.3796,
+    0.01141,
+    -0.00887,
+    2.38216,
+    1.6244,
+    17.30651,
+    0.06834,
+    0.12322
+   ]
+  },
+  "torre_2023": {
+   "file": "torre_2023.jpg",
+   "lato": [
+    800,
+    615
+   ],
+   "camera": [
+    1.54382,
+    -0.44696,
+    0.03519,
+    0.00477,
+    2.5921,
+    1.57823,
+    21.18037,
+    -0.16288,
+    0.11188
+   ]
+  },
+  "torre_2021": {
+   "file": "torre_2021.jpg",
+   "lato": [
+    903,
+    508
+   ],
+   "camera": [
+    0.70525,
+    -0.62357,
+    -0.33439,
+    0.00241,
+    -6.45713,
+    1.74432,
+    22.05423,
+    -0.20741,
+    -0.00438
+   ]
+  }
+ }
+}

@@ -8,7 +8,7 @@ e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 93 modelli propri sulla mappa | 1 paese senza nessun modello proprio (Noha, monumento già scelto); 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 95 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 20 nostri, 49 da Sketchfab | 4 sono ancora il modello semplice, da rifare |
@@ -130,6 +130,8 @@ Stato dei modelli fatti:
 | Cutrofiano | Chiesa Madre di Santa Maria della Neve | `cutrofiano_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme alla carta della Regione: facciata neoclassica del 1894 a due ordini con volute e vasi, portale con lo stemma del vescovo, porte verdi, rosoni a stella anche sui fianchi bianchi, campanile di 31 m con la lanterna ottagona e la cupolina di maioliche a zig zag, sagrato coi gradini e la rampa; 67.015 triangoli (22.243 da lontano); non ancora vista in gioco; stimati il retro, l'abside e la sagrestia |
 | Sogliano Cavour | Chiesa di Maria Santissima Annunziata e Municipio | `sogliano_annunziata` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del 1660 a un ordine gigante, portale corinzio con la Vergine fra volute spezzate e guglie, finestrone datato con la grata, stemma dei Filomarino, due santi senza testa nelle nicchie a conchiglia; accanto la facciata bianca dell'ex convento con l'arco e le bandiere; 36.140 triangoli (5.113 da lontano); non ancora vista in gioco; stimati la torretta delle campane, il fianco e il retro |
 | Corsano | Chiesa dell'Immacolata | `corsano_immacolata` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del Settecento a due ordini con le campate laterali che piegano indietro, lesene rosate coi triglifi e coi capitelli a volute, portale con la Madonna nell'ovale e i riccioli, finestrone a campana, San Francesco di Paola e Sant'Antonio col Bambino nelle nicchie, fastigio a volute col campanile a vela e la campana, guglie, contrafforti coi doccioni, sagrato di basole col muretto. In gioco la facciata era sul fianco nord: ora sta a est, sul sagrato, come nelle foto. 23 mila triangoli, 4 mila da lontano. Stimati il retro, il fianco sud e le finestre della navata. Non ancora vista in gioco |
+| Noha | Torre dell'orologio | `noha_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme e sulle ortofoto: casa rossa col balcone a lira e il cornicione a dentelli, torre con lo specchio azzurro, la targa del 1861 e lo stemma, l'aquila di pietra che tiene il quadrante, cella con le due campane e banderuola. 21 mila triangoli, 1.800 da lontano. Stimati l'altezza da terra, il pianterreno (foto del 2021), i fianchi e il retro. Non ancora vista in gioco |
+| Noha | Le Casiceddhre | `noha_casiceddhre` | in gioco | nuove, 24/12/2026, da una foto dalla strada, cinque primi piani e le ortofoto: i tre palazzetti in miniatura di Cosimo Mariano (col campanile, col balconcino traforato, con la cupolina) sul terrazzo sopra il portale di Via Castello, col muro rosa scrostato e il portone grigio. 9 mila triangoli, 800 da lontano. Stimati la scala (entro il 10%) e il lato verso il terrazzo. Non ancora viste in gioco |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.363 triangoli (15.579 da lontano). Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
 | Tuglie | Monumento ai Caduti di Piazza Garibaldi | `tuglie_monumento_caduti` | scritto, da provare in gioco | nuovo, 22/12/2026: stele con stella e fiamma, lapide senza nomi, figura di bronzo con la palma, aiuola fiorita; 15.058 triangoli (1.638 da lontano); stimati fianchi e retro |
@@ -245,12 +247,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | San Cataldo | Molo di Adriano | nessun modello; il faro è già fatto |
 | Otranto | Monumento agli Eroi | oggi una statua generica |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica |
-
-### Paesi senza nessun modello proprio
-
-| Paese | Luogo proposto | Note |
-|---|---|---|
-| Noha | Torre dell'orologio e Casiceddhre | |
 
 ### Scelti in più il 23/12/2026
 

@@ -1,0 +1,76 @@
+{
+ "_note": "x dall'asse del portale, z dal marciapiede, d dal muro sulla via verso chi guarda. Una sola foto risolta sul portale; la scala viene dalle ortofoto (passo delle casette e spigolo destro del muro). La luce del portale (2,55 m) e l'altezza del muro (5,35 m) sono stime entro il 10%.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0.35,
+   -8
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "punti": {
+  "imposta_sx": [
+   -1.275,
+   2.83,
+   0
+  ],
+  "imposta_dx": [
+   1.275,
+   2.83,
+   0
+  ],
+  "chiave": [
+   0,
+   4.1,
+   0
+  ],
+  "muro_sx": [
+   -2.35,
+   5.35,
+   0
+  ],
+  "spigolo_dx": [
+   4.45,
+   5.35,
+   0
+  ],
+  "casa1_guglia": [
+   -0.32,
+   7.3,
+   -1.06
+  ],
+  "casa2": [
+   1.67,
+   6.1,
+   -0.34
+  ],
+  "casa3_guglia": [
+   4.0,
+   6.8,
+   -0.69
+  ]
+ },
+ "foto": {
+  "via_2011": {
+   "file": "via_2011.jpg",
+   "lato": [
+    500,
+    400
+   ],
+   "camera": [
+    1.05048,
+    -0.15907,
+    -0.32827,
+    -0.01899,
+    -2.47637,
+    1.37147,
+    9.23315,
+    0.00362,
+    0.00319
+   ]
+  }
+ }
+}

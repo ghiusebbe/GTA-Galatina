@@ -300,7 +300,7 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     for v in terrapieni.sorgenti().get(p["id"], {}).get("viadotti", []) if fitte else ():
         # nel vero la via passa alta su un viadotto; nel gioco due strade non si incrociano a due quote: qui scende in valle e risale
         assi = [(tuple(a[:2]), tuple(b[:2])) for a, b in zip(v["punti"], v["punti"][1:])]
-        P, curve = (m[terrapieni.distanza(assi, m[:, 0], m[:, 1]) >= v["largo"]] for m in (P, curve))
+        P, curve = (m[terrapieni.distanza(assi, m[:, 0], m[:, 1]) >= v["largo"] + in_piu] for m, in_piu in ((P, 0), (curve, 15)))
         for a, b in zip(v["punti"], v["punti"][1:]):
             lungo = math.dist(a[:2], b[:2])
             for k in range(int(lungo / 5) + 1):
