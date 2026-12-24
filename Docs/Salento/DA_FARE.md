@@ -37,7 +37,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Controller**: gamepad per guida, a piedi, menu e mappa
   - Scritto il 13/12/2026 (`Scripts/Core/Comandi.cs`, schema in [COMANDI.md](COMANDI.md)), compila e il gioco parte.
   - Provato dall'utente il 14/12/2026 con un pad tipo PS4: i comandi funzionano tutti. Prima la visuale girava da sola, perché assi e pulsanti PlayStation sono in un altro ordine: ora il tipo di pad si riconosce dal nome. Un pad Xbox vero resta da provare.
-  - Scritto il 14/12/2026, da provare: i pannelli (sala slot, bar e briscola, armi, officina a piedi, bacheca, diario) si usano col pad (`Missions/PadMenu.cs`): pulsante giallo, croce o levetta per spostarsi, A/croce per premere, B/cerchio per uscire.
+  - Scritto il 14/12/2026, da provare: i pannelli (sala slot, bar e briscola, armi, officina a piedi, bacheca, diario) si usano col pad (oggi `Missions/Menu.cs`): pulsante giallo, croce o levetta per spostarsi, A/croce per premere, B/cerchio per uscire.
   - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 
@@ -130,7 +130,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Diario e negozi con mouse, tastiera e pad: la scelta si muove bene, gli elenchi lunghi scorrono, Esc chiude senza aprire altro.
     - [ ] Officina: il pannello di lato non copre l'auto e la telecamera resta centrata.
     - [ ] Mappa grande: i nomi di tufo si leggono sul fondo chiaro e muoverla resta fluido.
-    - [ ] Il terminale delle scommesse (`SalaBet`) ha ancora il suo aspetto: decidere se rifarlo uguale agli altri menu.
+  - 24/12/2026, chiesto: "SalentoBet deve avere una HUD dedicata che sia simile a un terminale vero di una sala scommesse". Fatto dal cloud, **da provare in Unity**: la macchina in 3D (`Tools/terminale_salentobet.py`), lo schermo in `SalaBet.Terminale.cs`, la diretta e i riquadri in sala in `SalaBet.Diretta.cs`; la logica resta in `SalaBet.cs`. Fuori da Unity il codice vero è stato disegnato e provato (giocate, riscossioni, tasti; oltre 3.500 schermate a caso in 10 formati senza sovrapposizioni).
+    - [ ] Terminale con mouse, tastiera e pad: le quote si raggiungono bene, i numeri scrivono l'importo.
+    - [ ] Il biglietto esce dalla fessura della stampante e il cambio di giornata col terminale aperto non dà scatti.
+    - [ ] Diretta: tabellone e fasce restano dentro il televisore, anche su schermi larghi.
 
 - [ ] **Percorso sulla minimappa**: la strada fino all'obiettivo, non solo il punto
   - Fatto il 22/12/2026 dal cloud, **da provare in Unity**: linea viola sulla minimappa e sulla mappa grande, per missioni e lavori (`World/Percorso.cs` cerca la strada, `Missions/LineaPercorso.cs` la disegna). In auto rispetta i sensi unici, a piedi prende la via più corta; se si sbaglia strada si rifà da sola. Coi nemici a meno di 150 m non c'è.
@@ -153,6 +156,16 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Stesso giorno, corretto lo schiacciamento: Unity portava le insegne da 320 a 256 righe e nel gioco uscivano più basse di un quinto, anche quelle fatte con Nano Banana (`nPOTScale` a 0 nei `.meta`, più una riga in `LandmarkImport.cs`, **non compilata**). Alla prima apertura Unity le reimporta tutte.
   - Da guardare: che ora siano alte giuste e non coprano porte o balconi; se le scritte piccole si leggono dalla strada; di notte, se legno e marmo sembrano troppo chiari (`Insegna.shader` mostra le insegne sempre a piena luce: bene per il neon, meno per le altre).
   - Da Giampaolo (via Podgora), Familia (accanto a viale Aldo Moro) e Dolci e Paraggi (in fondo a via Pitagora) prima mancavano: il posto vero è 30-60 m oltre il bordo del paese, dove non ci sono case. Stanno sulla facciata libera più vicina, a 55-81 m. Da guardare: vetrina intera sul muro e niente auto addosso.
+- [ ] **Insegne nuove negli altri paesi**: 34 locali (12 a Lecce, 8 a Gallipoli, 5 a Otranto, 5 a Maglie, 4 a Nardò), scelti fra quelli vicini ai punti delle missioni
+  - Messe il 24/12/2026 in una sessione cloud al posto del pannello composto dal gioco, **non provate in gioco**. Vale quello che c'è da guardare a Galatina.
+  - Tre sono a bandiera, vicino a vicoli stretti: La Lampala (Gallipoli), La Duchesga (Otranto), Vecchia Trattoria Salandra (Nardò). Da guardare: che non coprano una finestra e che non diano fastidio alla telecamera.
+  - Gli altri 2.600 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
+- [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
+  - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.
+  - Da guardare: entrando la prima volta (o con una partita nuova) il logo esce in alto e si legge; alla stazione di Aradeo si vede fra le mete; Santa Caterina è una frazione, il suo esce passando da Santa Maria al Bagno.
+- [ ] **Bar, locali e negozi negli altri paesi**: 1.024 in più in 22 paesi (450 dove si mangia e si beve, 574 negozi). Nardò passa da 51 a 259, Galatone da 0 a 84, Tuglie da 9 a 45
+  - Messi il 24/12/2026 in una sessione cloud, **non provati in gioco**. Controllato sui dati: quelli di prima non si sono mossi, nessuna vetrina sui monumenti o in mezzo alla carreggiata.
+  - Da guardare: che le vetrine non coprano portoni o finestre; che i nomi si leggano; i fotogrammi al secondo (F3) in centro a Nardò, dove le vetrine sono cinque volte tanto (Lecce però ne ha già 712); le consegne con l'Apetta, che ora hanno molti più clienti.
 - [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
 - [ ] **Salvataggio automatico** dopo ogni missione
 - [ ] **Ripresa veloce** dopo la morte o l'arresto

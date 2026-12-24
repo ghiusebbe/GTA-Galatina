@@ -149,8 +149,10 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Locali
 
-- ~1.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- ~2.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. Anche gli altri negozi (alimentari, macellerie, tabacchi, parrucchieri, abbigliamento, ferramenta...): Tuglie ne ha 45 in tutto, Aradeo 82, Copertino 109. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina ogni negozio ha la sua insegna, col materiale del mestiere: legno, marmo, ottone su pietra leccese, maiolica, ruggine, neon, cassonetti luminosi, tutte un po' rovinate dal sole. Otto sono a bandiera e sporgono dal muro.
+- Hanno un'insegna tutta loro anche 34 locali vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò: maiolica alla pescheria Scanijadu, blocchetti da stampa alla Tipoglafia, assi di barca al Bar Cannedo. Tre sono a bandiera.
 - Alcune insegne e cartelloni sono fatti con l'IA (`Tools/grafiche_ia/`, prompt in `Docs/Salento/PROMPT_GRAFICHE.md`).
 
 ### Vita in strada
@@ -215,8 +217,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### HUD
 
 - All'avvio il logo del gioco compare sopra uno di tre dipinti, a caso: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (`Resources/Salento/Hud/caricamento_1..3.jpg`).
-- Quasi ogni paese (e Porto Selvaggio) ha un logo suo, da Lecce a Torre Colimena, Salice Salentino e Tuglie: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
-- I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo).
+- Ogni paese ha un logo suo (e anche Porto Selvaggio e Santa Caterina), col materiale del posto: roccia e sale a Corsano, cartapesta ad Aradeo, mosaico stellato a Casarano. La prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
+- I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo). Sei li disegna `Tools/loghi_paesi.py`, gli altri sono fatti con l'IA.
 - Il gioco ha un carattere suo, [Salento Tufo](hud/carattere.jpg): le lettere del logo, scolpite nella pietra. Ci sono scritti ora, soldi, paesi e titoli delle missioni.
 - In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi color tufo e stelle di ricercato. Quando incassi o paghi il numero gira e sotto esce quanto; la vita persa resta chiara un attimo, sotto un quarto la barra lampeggia.
 - In basso a sinistra il radar è il tamburello del logo: gira con la visuale, la N scorre lungo il bordo, missioni e obiettivo restano lì vicino quando sono lontani. Le icone non si coprono: se due finiscono nello stesso punto si vede la più importante.
@@ -233,7 +235,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va, il [tavolo di briscola](hud/briscola.jpg) le carte.
 - In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.
 - Nella [mappa grande](hud/mappa_grande.jpg) i paesi sono scritti in lettere di tufo; a destra l'elenco di quello che c'è, in basso il nome del posto sotto il puntatore.
-- Tutto si usa con mouse, tastiera o pad. Fa eccezione il terminale delle scommesse di SalentoBet, che ha un aspetto suo.
+- Tutto si usa con mouse, tastiera o pad. Il terminale delle scommesse di SalentoBet ha un aspetto suo, da macchina vera (vedi *Attività*).
 
 ### Combattimento
 
@@ -277,9 +279,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Si aprono nei marcatori viola (**E**).
 - **Sala slot e "virtualini"**: nella sala si entra a piedi, come un centro scommesse.
-  - Ai banconi, ai totem e alla cassa c'è il terminale SalentoBet, rosso e bianco come il logo, con il palinsesto a conto alla rovescia, la schedina singola o multipla e lo scontrino.
+  - Ai banconi, ai totem e alla cassa c'è il [terminale SalentoBet](hud/salentobet.jpg): una macchina da sala scommesse con lo schermo a tocco, il lettore di biglietti, l'ingresso delle banconote e la stampante.
+  - Nel palinsesto ogni partita ha sette quote: 1, X, 2, Under e Over 2,5, Goal e No goal. Si toccano per comporre una singola o una multipla; mentre si gioca si accendono di verde quelle che stanno passando.
+  - Quando si scommette [il biglietto esce dalla stampante](hud/salentobet_biglietto.jpg), col codice a barre. In *I miei biglietti* si rivede col segno accanto a ogni giocata e, [alla cassa o al totem](hud/salentobet_cassa.jpg), si riscuote.
+  - Ci sono anche i risultati delle ultime dieci giornate e la classifica con le ultime cinque partite di ogni squadra.
   - La giornata si guarda in diretta sui televisori o a tutto schermo, con spezzoni di calcio veri a bassa risoluzione montati a caso secondo la partita virtuale, quando ci sono in `Tools/sorgenti/video_calcio/`.
-  - Sopra c'è la grafica da TV di SalentoBet: tabellone coi colori delle squadre, scheda con le quote su fondo neutro prima del fischio, fascia del gol, fine primo tempo e risultato finale.
+  - Sopra c'è la grafica da TV di SalentoBet: tabellone coi colori delle squadre, [scheda con le quote](hud/salentobet_diretta.jpg) prima del fischio, le proprie schedine di lato, fascia del gol, fine primo tempo e risultato finale.
   - Si sentono la folla, l'"ohhh" sui tiri, il boato ai gol e i fischi dell'arbitro, fatti dal gioco.
   - Poco dopo il fischio finale i risultati escono sul televisore e una freccia ti dice dove guardarli, poi ti porta alla cassa a riscuotere.
 - **Pasticceria e bar**: il caffè leccese fa correre di più.

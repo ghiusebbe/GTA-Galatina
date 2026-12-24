@@ -20,7 +20,7 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 - **29 paesi** con le vie e le case vere
 - **63 missioni**: 24 della storia e 39 nei paesi
 - **75 veicoli**, dall'Apetta ai pullman
-- **1.700 locali** al loro posto, col nome storpiato
+- **2.700 locali** al loro posto, col nome storpiato
 - **19 stazioni** da cui si prende il treno
 
 ## Guarda
@@ -43,9 +43,9 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 
 ![Otto veicoli del gioco in due file](Docs/Salento/anteprime/veicoli.jpg)
 
-**Quasi ogni paese ha il suo logo**, che compare la prima volta che ci entri.
+**Ogni paese ha il suo logo**, che compare la prima volta che ci entri.
 
-![I loghi di 25 paesi e luoghi](Docs/Salento/anteprime/loghi_paesi.jpg)
+![I loghi di 31 paesi e luoghi](Docs/Salento/anteprime/loghi_paesi.jpg)
 
 <sub>Immagini del 22 dicembre 2026, fatte coi modelli e i dati attuali del gioco ma fuori dal gioco (luce e cielo sono di Blender). Non sono schermate di una partita.</sub>
 
