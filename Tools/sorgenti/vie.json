@@ -11,5 +11,10 @@
     {"da": [607.8, -616.0], "a": [607.2, -617.2], "perche": "Torre del Parco: il viale passa sotto due archi, la carreggiata a sud sfiorava il pilastro in mezzo"},
     {"da": [627.3, -625.1], "a": [626.8, -626.3], "perche": "come sopra, dall'altra parte della terrazza"},
     {"cartelli": [612.1, -618.0], "a": [597.3, -612.2], "perche": "le frecce per Otranto, Gallipoli, centro e ospedale stavano sotto l'arco: vanno prima"}
+  ],
+  "copertino": [
+    {"da": [-382.1, 21.1], "a": [-382.1, 21.9], "perche": "Santuario di San Giuseppe: le due vie sfioravano gli spigoli della facciata, si passa in mezzo fra la chiesa e le case"},
+    {"da": [-368.2, 16.7], "a": [-368.2, 17.6], "perche": "come sopra, spigolo di levante"},
+    {"da": [-397.3, 11.4], "a": [-397.6, 12.2], "perche": "come sopra, spigolo di ponente"}
   ]
 }
