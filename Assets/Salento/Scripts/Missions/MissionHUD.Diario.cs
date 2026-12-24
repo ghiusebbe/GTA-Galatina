@@ -223,11 +223,11 @@ namespace Salento.Missions
         static readonly (KeyCode tasto, string cosa)[] s_aPiedi =
         {
             (KeyCode.W, "Cammina"), (KeyCode.LeftShift, "Corri"), (KeyCode.Space, "Salta, o salta la battuta"), (KeyCode.C, "Accovacciati"), (KeyCode.Q, "Cambia arma"),
-            (KeyCode.F, "Sali su un mezzo"), (KeyCode.E, "Attività: colonne viola"), (KeyCode.Y, "Missione: colonne gialle e verdi"), (KeyCode.Tab, "Mappa grande"),
+            (KeyCode.F, "Sali su un mezzo"), (KeyCode.E, "Attività: colonne viola"), (KeyCode.Y, "Missione: colonne gialle e verdi"), (KeyCode.Tab, "Mappa grande"), (KeyCode.Pause, "Pausa"),
         }, s_allaGuida =
         {
             (KeyCode.W, "Guida"), (KeyCode.Space, "Freno a mano"), (KeyCode.F, "Scendi"), (KeyCode.V, "Cambia telecamera"), (KeyCode.R, "Cambia stazione radio"),
-            (KeyCode.H, "Clacson"), (KeyCode.L, "Lavori: consegne, corse a tempo"), (KeyCode.Tab, "Mappa grande"),
+            (KeyCode.H, "Clacson"), (KeyCode.L, "Lavori: consegne, corse a tempo"), (KeyCode.Tab, "Mappa grande"), (KeyCode.Pause, "Pausa"),
         };
 
         static void PaginaComandi(Rect r)
@@ -240,7 +240,7 @@ namespace Salento.Missions
 
         static void Tasti(string titolo, (KeyCode tasto, string cosa)[] tasti, Rect r)
         {
-            float u = Hud.U, y = r.y + 34f * u, passo = Mathf.Min(52f * u, (r.height - 44f * u) / 9f), largo = 0f;
+            float u = Hud.U, y = r.y + 34f * u, passo = Mathf.Min(52f * u, (r.height - 52f * u) / Mathf.Max(9, tasti.Length)), largo = 0f;
             Hud.Riga(titolo, r.x, y, 34f * u, Hud.Rosso, 0f, Hud.Mano.Penna);
             y += 10f * u;
             foreach (var (tasto, _) in tasti) largo = Mathf.Max(largo, Hud.LargaTasto(Comandi.Nome(tasto), 30f * u));

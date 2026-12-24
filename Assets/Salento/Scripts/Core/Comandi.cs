@@ -14,7 +14,7 @@ namespace Salento.Core
     ///   LB                arma successiva / zoom indietro (mappa)        RB  zoom avanti (mappa)
     ///   X o A             cannone (jet)
     ///   croce su          azione vicina (missione, negozio, lavoro)      croce destra  radio      croce giù  clacson
-    ///   Start             mappa grande (A: segnaposto al centro)         Back  diario
+    ///   Start             pausa (da lì anche il diario)                  Back  mappa grande (A: segnaposto al centro)
     ///   levetta destra premuta   cambia visuale in auto
     /// I pad PlayStation hanno assi e pulsanti in un altro ordine: stessi posti (A = croce, B = cerchio, X = quadrato,
     /// Y = triangolo, Back = Share, Start = Options), tradotti da <see cref="PlayStation"/>.
@@ -98,7 +98,8 @@ namespace Salento.Core
         static bool s_usaPad;
         static int s_framePad = -1;
         static readonly KeyCode[] s_tastiComuni = { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D, KeyCode.UpArrow, KeyCode.DownArrow,
-            KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Space, KeyCode.LeftShift, KeyCode.F, KeyCode.E, KeyCode.Y, KeyCode.Tab, KeyCode.Q, KeyCode.C };
+            KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Space, KeyCode.LeftShift, KeyCode.F, KeyCode.E, KeyCode.Y, KeyCode.Tab, KeyCode.Q, KeyCode.C,
+            KeyCode.Escape, KeyCode.Return };
 
         /// <summary>L'ultimo comando è arrivato dal pad (resta vero finché non si tocca tastiera o mouse): decide che tasti scrivere a schermo.</summary>
         public static bool UsaPad
@@ -143,7 +144,7 @@ namespace Salento.Core
                     case KeyCode.Space: return "Spazio";
                     case KeyCode.LeftShift: return "Shift";
                     case KeyCode.Return: return "Invio";
-                    case KeyCode.Escape: return "Esc";
+                    case KeyCode.Escape: case KeyCode.Pause: return "Esc";
                     default: return tasto.ToString();
                 }
             bool ps = PlayStation;
@@ -247,12 +248,15 @@ namespace Salento.Core
                 case KeyCode.F: return KeyCode.JoystickButton3;                                                           // Y
                 case KeyCode.Q: case KeyCode.Minus: return KeyCode.JoystickButton4;                                       // LB
                 case KeyCode.Plus: return KeyCode.JoystickButton5;                                                        // RB
-                case KeyCode.J: return KeyCode.JoystickButton6;                                                           // Back
-                case KeyCode.Tab: return KeyCode.JoystickButton7;                                                         // Start
+                case KeyCode.Tab: return KeyCode.JoystickButton6;                                                         // Back
+                case KeyCode.Pause: return KeyCode.JoystickButton7;                                                       // Start
                 case KeyCode.V: return KeyCode.JoystickButton9;                                                           // levetta destra
                 default: return KeyCode.None;
             }
         }
+
+        /// <summary>Pausa: Esc (o Pausa) sulla tastiera, Start sul pad. Non B, che vale Esc solo dentro i menu.</summary>
+        public static bool Pausa => Input.GetKeyDown(KeyCode.Escape) || Giu(KeyCode.Pause);
 
         /// <summary>Tasto (o il suo pulsante) tenuto premuto.</summary>
         public static bool Tasto(KeyCode tasto)

@@ -296,6 +296,7 @@ namespace Salento.Core
 
         /// <summary>Il clic che ha bloccato il mouse non deve anche sparare: resta vero finché il tasto non si rilascia.</summary>
         public static bool SwallowClick;
+        bool m_menu, m_miaPrima;
 
         static float? s_gira;
 
@@ -326,7 +327,7 @@ namespace Salento.Core
         bool m_showing;
 
         /// <summary>Quanto si sentono rinculo e scossa: 1 = normale, 0 = spenti (per chi soffre i movimenti della visuale).</summary>
-        public static float ForzaScossa = 1f;
+        static float ForzaScossa => Opzioni.Scossa;
         // Rinculo e scossa sono scostamenti sommati alla fine, mai scritti in m_yaw/m_pitch: così non lottano col mouse
         // e tornano a zero da soli. s_rinculo è la spinta ancora da smaltire, m_rinc quella che si vede (la insegue).
         static Vector2 s_rinculo;
@@ -375,11 +376,20 @@ namespace Salento.Core
             Quaternion scostamento = Scostamento();
             if (PlayerController.UiOpen)
             {
+                // un menu libera il mouse; chiuso il menu, la visuale se lo riprende se era sua
+                if (!m_menu) m_miaPrima = Cursor.lockState == CursorLockMode.Locked;
+                m_menu = true;
                 Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = true;
             }
             else
             {
+                if (m_menu && m_miaPrima)
+                {
+                    Cursor.lockState = CursorLockMode.Locked;
+                    SwallowClick = Input.GetMouseButton(0);     // il clic che ha chiuso il menu non deve sparare
+                }
+                m_menu = false;
                 if (Input.GetMouseButtonDown(0) && Cursor.lockState != CursorLockMode.Locked)
                 {
                     Cursor.lockState = CursorLockMode.Locked;
@@ -387,7 +397,6 @@ namespace Salento.Core
                 }
                 // col pad non c'è un clic che blocchi il mouse: lo fa il primo tocco di levetta o grilletto
                 if (Comandi.PadInUso && Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
-                if (Input.GetKeyDown(KeyCode.Escape)) Cursor.lockState = CursorLockMode.None;
                 Cursor.visible = CursorLockMode.Locked != Cursor.lockState;
             }
 
@@ -442,13 +451,13 @@ namespace Salento.Core
 
             if (!PlayerController.UiOpen && Cursor.lockState == CursorLockMode.Locked)
             {
-                float mx = Input.GetAxis("Mouse X"), my = Input.GetAxis("Mouse Y");
+                float mx = Input.GetAxis("Mouse X") * Opzioni.Mouse, my = Input.GetAxis("Mouse Y") * Opzioni.Mouse;
                 if (Mathf.Abs(mx) + Mathf.Abs(my) > 0.01f) m_lastMouse = Time.time;
                 // levetta destra: gradi al secondo, non dipende dai fotogrammi
                 Vector2 leva = Comandi.Visuale;
-                if (leva.sqrMagnitude > 0.04f) { m_lastMouse = Time.time; mx += leva.x * 150f * Time.unscaledDeltaTime / sensitivity; my += leva.y * 95f * Time.unscaledDeltaTime / sensitivity; }
+                if (leva.sqrMagnitude > 0.04f) { m_lastMouse = Time.time; leva *= Opzioni.Levetta * Time.unscaledDeltaTime / sensitivity; mx += leva.x * 150f; my += leva.y * 95f; }
                 m_yaw += mx * sensitivity;
-                m_pitch = Mathf.Clamp(m_pitch - my * sensitivity, -25f, 68f);
+                m_pitch = Mathf.Clamp(m_pitch - my * sensitivity * Opzioni.Verticale, -25f, 68f);
             }
 
             float craftSpeed = car != null ? car.Speed : boat != null ? boat.Speed : jet != null ? jet.Speed : 0f;

@@ -25,6 +25,8 @@ namespace Salento.Missions
         Car m_auto;
         string m_titolo;
         static float s_nero;
+        /// <summary>Lo schermo è nero, o quasi: si sta entrando o uscendo.</summary>
+        public static bool Buio => s_nero > 0f;
         static Texture2D s_px;
 
         /// <summary>p è in piano sulla facciata; fuori = direzione della strada.</summary>
@@ -132,6 +134,7 @@ namespace Salento.Missions
 
         void Update()
         {
+            if (Time.timeScale == 0f) return;       // in pausa non si entra da nessuna parte
             var ped = Ped.Instance;
             var car = ped != null ? ped.CurrentVehicle : null;
             float dt = Time.unscaledDeltaTime;
