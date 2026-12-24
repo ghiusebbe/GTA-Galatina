@@ -117,6 +117,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo
   genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
+  stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
+  insegne_blender.py    insegne dei negozi in rilievo: legno, marmo, neon, cassonetto (Blender; le scritte da lettere.py)
+  posa_stemmi.py        misura dove attaccare gli stemmi su ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
   posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)
   video_calcio.py       taglia gli spezzoni di calcio per il televisore della sala (da Tools/sorgenti/video_calcio/tagli.json; serve ffmpeg)

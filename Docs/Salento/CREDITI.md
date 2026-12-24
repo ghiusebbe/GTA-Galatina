@@ -51,5 +51,7 @@ Da [Sketchfab](https://sketchfab.com), licenza [CC-BY 4.0](http://creativecommon
 ## Schermo, icone e video
 
 - HUD: icone delle armi da "10 pixel weapons" di pixelmannen (OpenGameArt, CC0) e "Gray Fist" (Openclipart, CC0); carattere [Passion One](https://fonts.google.com/specimen/Passion+One) (SIL OFL 1.1). Dettagli in `Assets/Salento/Resources/Salento/Hud/LEGGIMI.md`.
+- ★ Stemmi delle marche (`Tools/stemmi.py`): il giglio di Renò è "Fleur de lys" di [Delapouite](https://delapouite.com), il cervo di Vulva è "Stag head" di [Lorc](https://lorcblog.blogspot.com), da [game-icons.net](https://game-icons.net), licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), modificati. Il resto è nostro.
+- Caratteri di stemmi e insegne (`Tools/caratteri/`, licenze accanto): Oswald, Lobster, Playball, Poppins, Cinzel, Titan One e Pacifico, da [Google Fonts](https://fonts.google.com) (SIL OFL 1.1).
 - Icone delle mappe: [Maki](https://github.com/mapbox/maki) (Mapbox) e [Temaki](https://github.com/rapideditor/temaki) (Rapid), CC0.
 - ★ Filmati di calcio sul televisore della sala: spezzoni da partite di [VBS - Italia](https://www.youtube.com/channel/UCdvpwpJp6y7pqE9tgtiA7yw) e [FLASH SPORT](https://www.youtube.com/watch?v=JIzvyjBdyK0) su YouTube, licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), tagliati, rimpiccioliti, senza audio, senza loghi né tabelloni (dettagli in `Tools/sorgenti/video_calcio/tagli.json`).

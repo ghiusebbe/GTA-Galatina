@@ -135,6 +135,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Avvisi di fallimento**: si capisce sempre perché una missione è fallita
 - [ ] **Nero al posto del trasparente** su insegne dei negozi, stemmi delle auto e insegna JACKPOT delle slot
   - Corretto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila, lo shader si traduce senza errori). Nell'eseguibile lo shader `Unlit/Transparent` non c'era e il codice ripiegava su uno senza trasparenza: ora c'è `Salento/Insegna`, in `Resources`. Da guardare in un eseguibile **nuovo**: Bar Chiavi e Caffè Vanitoso a Galatina, gli stemmi tondi sul muso delle auto, le slot nella sala. Regola: uno shader di Unity cercato per nome (`Shader.Find`) va aggiunto anche all'elenco in `SalentoEditorTools.BuildWindows`.
+- [ ] **Stemma sul serbatoio delle moto**: Ducatti 601 (461) e Monstro (521)
+  - Scritto il 24/12/2026 in una sessione cloud, **non provato in gioco**. `Stemmi.cs` non dà errori con le librerie di Unity 2021.3, le sole trovate dal cloud; compilare con la 6000.6.3. La posizione è stata guardata in Blender coi due modelli veri.
+  - Da guardare: lo stemma sui due lati, dritto e non affondato nella vernice; che le altre moto siano rimaste come prima.
+  - Pegiò, Renò, Vulva e Gip hanno lo stemma ma nessun veicolo.
 - [ ] **Primi dieci minuti**: una missione iniziale che insegna guida, mappa e telefonino senza muri di testo
 - [ ] **Salvataggio automatico** dopo ogni missione
 - [ ] **Ripresa veloce** dopo la morte o l'arresto

@@ -369,10 +369,15 @@ Le immagini preparate stanno in `Tools/grafiche_ia/` e **vincono su quelle diseg
 Tutti i prompt (A loghi delle auto, H interfaccia, I insegne) sono in `Docs/Salento/PROMPT_GRAFICHE.md`, con il
 codice di ogni grafica e la *misura* con cui prepararla; li scrive `Tools/grafiche_ia/prompt_grafiche.py`.
 
+**Senza IA**: Claude può disegnare stemmi (`Tools/stemmi.py`: Ducatti, Pegiò, Renò, Vulva, Gip) e insegne (`Tools/insegne_blender.py`, quattro
+di esempio non ancora nel gioco) con rilievo e materiali. Le mette nelle stesse cartelle. Il metodo è nella skill `salento-grafiche`.
+
 **Stemmi sui veicoli**: `blender -b --python Tools/posa_stemmi.py` spara un raggio sul muso e sul portellone di ogni
 `Veicoli/<n>.fbx` (servono i file veri: `git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/*"`) e
 scrive `Resources/Salento/stemmi_veicoli.json`. Va rilanciato quando si rifà un veicolo. Lo stemma occupa quanto un quadrato
 di 14 cm sulle auto (17 su furgoni e Ape, 22 sui trattori, 26 su bus e camion) e sta attaccato al pezzo che colpisce, così cade con il paraurti.
+Sulle moto va sui due fianchi del serbatoio, per ora solo sulle due Ducatti (461 e 521): il punto si sceglie in `SERBATOIO`, dentro lo script.
+Pegiò, Renò, Vulva e Gip hanno lo stemma pronto ma nessun veicolo: si vedranno col primo di quella marca.
 
 **Targhe dei veicoli**: il gioco nasconde quelle dei modelli (misura americana, 30 × 15 cm) e monta targhe italiane con le misure
 vere (`Core/Targhe.cs`). Il tipo è il campo `targa` di `veicoli.json`; il numero cambia da un'auto all'altra ed è lo stesso davanti e dietro.
