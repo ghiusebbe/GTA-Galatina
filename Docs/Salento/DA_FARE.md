@@ -201,6 +201,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Fanuri e Acca Muta (Torre Colimena): il muro lì è alto meno di 3 m, l'insegna può sporgere sopra il tetto;
     - la rete della porta del Gran Caffè dello Sport (Gallipoli) e i capelli di Coiffeuse Manuela (Corsano): sono fili sottili, da lontano possono tremolare;
     - le lettere sole sul muro: Capolinea (Leuca), Fabio Er (Melpignano), Molo (Lecce), Niente Pesca (Porto Cesareo).
+  - Quarto giro, stesso giorno: altre 67, in tutti i paesi tranne Galatina. **Non provate in gioco.** Da guardare:
+    - Oceano Vivo (Castro), U Purpitiellu (Torre San Giovanni) e Summer Light (Torre Colimena): il muro lì è basso, l'insegna può arrivare al tetto;
+    - gli aculei de La Ricciara (San Cataldo), i denti di Glem (Copertino) e i raggi della bicicletta di Doppio Zero (Lecce): sono fili sottili, da lontano possono tremolare;
+    - quelle senza fondo, sul colore di quella casa: Nicolino (Galatone), Aqua (Otranto), Tu Mancia (San Foca), La Gorgone (Leuca).
   - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
