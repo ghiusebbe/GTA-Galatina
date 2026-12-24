@@ -1,0 +1,122 @@
+{
+ "fonte": "getoutlines.com 'Fiat Scudo Panelled Van 2007' (https://getoutlines.com/blueprints/8711/2007-fiat-scudo-panelled-van-blueprints, Creative Commons), 2892x762 px, disegno quotato: fronte, fianco e dietro alla stessa scala, senza la vista da sopra. Scala 296 px/m dal passo quotato (3000 mm); lunghezza 4,79 (quota 4,805), larghezza dietro 1,91 (quota 1,895), altezza 1,92 (1,94-1,98 secondo l'allestimento). Il fronte e' disegnato piu' largo: 306 in orizzontale. La terra e' 6 px sotto il bordo alto della riga: cosi' il raggio e' quello della 215/60 R16 (0,332). Il fronte stringe il tetto di 8-10 cm rispetto al dietro e alle foto: comandano fianco, dietro e foto.",
+ "soglia": 150,
+ "viste": {
+  "fianco": {
+   "box": [
+    675,
+    0,
+    2098,
+    562
+   ],
+   "origine": [
+    1396,
+    568
+   ],
+   "scala": 296,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     952,
+     470,
+     98
+    ],
+    [
+     1840,
+     470,
+     98
+    ]
+   ],
+   "semi": [
+    [
+     1396,
+     535
+    ],
+    [
+     720,
+     540
+    ],
+    [
+     2080,
+     540
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    10,
+    0,
+    655,
+    562
+   ],
+   "origine": [
+    331,
+    568
+   ],
+   "scala": [
+    306,
+    296
+   ],
+   "assi": [
+    1,
+    -1
+   ],
+   "semi": [
+    [
+     331,
+     540
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    2240,
+    0,
+    2886,
+    562
+   ],
+   "origine": [
+    2570,
+    568
+   ],
+   "scala": 296,
+   "assi": [
+    -1,
+    -1
+   ],
+   "semi": [
+    [
+     2570,
+     545
+    ],
+    [
+     2270,
+     300
+    ],
+    [
+     2880,
+     300
+    ],
+    [
+     2270,
+     500
+    ],
+    [
+     2880,
+     500
+    ]
+   ],
+   "togli": [
+    [
+     2240,
+     0,
+     2398,
+     5
+    ]
+   ]
+  }
+ }
+}

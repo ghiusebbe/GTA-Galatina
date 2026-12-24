@@ -308,3 +308,17 @@ Cosa ha insegnato:
 - **il disegno piccolo si aiuta con quello del restyling**: la cabina è la stessa e lì è più nitida. Il muso no: si legge solo sulla prima serie;
 - **fessura del muso**: disegnata con le facce della maglia viene a denti. Va ritagliata con `kit.incavo_vista(..., fondo=0)`, che cambia solo il colore;
 - **stemma**: il raggio di `posa_stemmi.py` prende il cofano. Se sta più in alto serve la quota in `QUOTE`.
+
+## 19. Fiet Scudetto: il primo furgone, senza vista da sopra (dicembre 2026)
+
+Modello `482`, il lamierato del 2007 a passo corto. Disegno getoutlines 8711 (296 px/m, quotato, solo fianco, fronte e dietro) più sei foto del passo lungo:
+95,4 fianco / 91,0 fronte / 95,0 dietro. Misure: 4,77 x 1,91 m senza specchi, passo 3,000. Triangoli: 18.000 nella zip, 22.700 nell'FBX, 2.050 da lontano.
+
+Cosa ha insegnato:
+- **una vista può mentire**: di fronte il tetto era 8-10 cm più stretto che da dietro. Le foto davano ragione al dietro: la percentuale davanti resta sotto il 92%
+  e va bene così. Prima di inseguire una vista si guarda quale delle altre la smentisce;
+- **senza vista da sopra** la pianta del muso si ricava dai punti che si riconoscono di fronte e di fianco (angoli dei fari, bordi del paraurti);
+- **scatola a due griglie** (`fiet_scudetto_forma.py`): una parete che gira da mezzeria davanti a mezzeria dietro e un tetto. Le colonne vicine agli angoli
+  vanno legate all'angolo quota per quota: con la y fissa si scavalcano, e se la maglia si incrocia `kit.passaruota` restituisce il vuoto;
+- **filo della porta**: dove la fiancata è molto curva il convertitore toglie i tratti più lunghi di 3 cm (li prende per schegge). Passo 0.026;
+- **fari appoggiati su uno spigolo tondo**: servono 5 anelli e 15 mm di spessore, sennò la vernice buca il vetro.
