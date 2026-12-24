@@ -151,12 +151,17 @@ namespace Salento.Missions
                 bool inCar = ped != null && ped.IsInVehicle;
                 if (Salento.Core.Comandi.Giu(KeyCode.Return) || Salento.Core.Comandi.Giu(KeyCode.Backspace)
                     || (!inCar && Salento.Core.Comandi.Giu(skipDialogueKey)))
+                {
                     m_skipRequested = true;
+                    m_saltaScena = m_vista && PlayerController.CutsceneActive;      // già vista a un tentativo prima: via tutta
+                }
 
                 // Sincronizza l'arma equipaggiata nel salvataggio
                 if (ped != null && !ped.IsDead && Save != null && ped.Weapon != Save.equippedWeapon && Save.HasWeapon(ped.Weapon))
                     Save.SetEquippedWeapon(ped.Weapon);
+                if (ped != null && ped.CurrentVehicle != null) m_ultimoMezzo = ped.CurrentVehicle;
             }
+            if (m_saltaScena) m_skipRequested = true;
 
             if (ActiveMission == null)
             {
@@ -233,8 +238,10 @@ namespace Salento.Missions
             if (ActiveMission != null || mission == null) return;
             var ped = Ped.Instance;
             if (ped == null || ped.IsDead) return;
+            SegnaInizio(mission, ped);
             ActiveMission = mission;
             LastFailedMission = null;
+            Finita = null;
             foreach (var marker in m_startMarkers.Values) if (marker != null) Destroy(marker.gameObject);
             m_startMarkers.Clear();
             m_running = StartCoroutine(RunMission(mission));
@@ -248,6 +255,8 @@ namespace Salento.Missions
             m_playerPed = Ped.Instance;
             m_failReason = null;
             m_playAsOnComplete = -1;
+            m_stepIndex = 0;
+            m_vista = m_saltaScena = false;
             Looks.SetPlayerCharacter(mission.playAs);   // le missioni di Uccio si giocano con Uccio anche dopo il finale
             onBigMessage(mission.title, "", mission.dialectTitle);
 
@@ -264,6 +273,9 @@ namespace Salento.Missions
             for (int si = 0; si < mission.steps.Count; si++)
             {
                 m_stepIndex = si;
+                m_vista = si < m_inizio.visto;
+                m_saltaScena = false;
+                m_inizio.visto = Mathf.Max(m_inizio.visto, si);
                 var step = mission.steps[si];
                 if (m_failReason != null) break;
                 IEnumerator routine = null;
@@ -283,18 +295,18 @@ namespace Salento.Missions
             if (m_failReason != null)
                 yield break; // Fail() ha già fatto pulizia
 
-            // Completata! Prima puliamo la missione (senza troncare i sottotitoli) e poi mostriamo l'outro per tutti i 6 secondi!
+            // Completata! Il titolo passa un attimo sul gioco, poi MissionHUD.Compiuta.cs apre il riepilogo: anche la frase finale (outro) si legge lì
             if (m_playAsOnComplete >= 0) Save.playerModel = m_playAsOnComplete;
+            bool primaVolta = !Save.IsCompleted(mission.id);
             Save.Complete(mission.id, mission.reward);
             SalentoAudio.PlayUi("ui_ok");
             WantedSystem.ClearWanted(subito: false);   // le Gazzelle se ne vanno, non spariscono davanti agli occhi
-            string outro = Comandi.Testo(mission.outro);
             int reward = mission.reward;
             string titolo = string.IsNullOrEmpty(mission.dialectTitle) ? mission.title : mission.dialectTitle;
+            var esito = RaccontaCompiuta(mission, primaVolta);
             Cleanup(clearDialogue: false);
+            Finita = esito;
             onBigMessage("Missione compiuta", reward > 0 ? "+" + Hud.Euro(reward) : "", titolo);
-            if (!string.IsNullOrEmpty(outro))
-                onDialogue(new DialogueLine { speaker = "", text = outro, duration = 6f });
         }
 
         // Ogni passo è una coroutine che termina quando l'obiettivo è raggiunto.
@@ -495,7 +507,7 @@ namespace Salento.Missions
                 GameObject reqCar = requiresVehicle ? FirstTagged(s.vehicleTag) : null;
                 if (requiresVehicle && !IsAlive(reqCar))
                 {
-                    Fail("Il veicolo della missione è andato distrutto");
+                    Fail("Il veicolo della missione è andato distrutto", Causa.Veicolo);
                     yield break;
                 }
                 bool inRequiredVehicle = !requiresVehicle
@@ -518,7 +530,7 @@ namespace Salento.Missions
             var vgo = FirstTagged(s.tag);
             if (!IsAlive(vgo))
             {
-                Fail("Il veicolo della missione è andato distrutto");
+                Fail("Il veicolo della missione è andato distrutto", Causa.Veicolo);
                 yield break;
             }
             var chiusa = vgo.GetComponent<Car>();
@@ -530,7 +542,7 @@ namespace Salento.Missions
                 vgo = FirstTagged(s.tag);
                 if (!IsAlive(vgo))
                 {
-                    Fail("Il veicolo è andato distrutto");
+                    Fail("Il veicolo è andato distrutto", Causa.Veicolo);
                     yield break;
                 }
                 CurrentTarget = vgo.transform.position;
@@ -654,26 +666,28 @@ namespace Salento.Missions
         bool CheckFail()
         {
             if (m_failReason != null) return true;
-            if (SalentoGame.InArresto) { Fail("Ti hanno arrestato"); return true; }
-            if (m_playerPed == null || m_playerPed.Health <= 0) { Fail("Sei stato messo fuori gioco"); return true; }
-            if (m_timerEnd > 0 && Time.time > m_timerEnd) { Fail("Tempo scaduto"); return true; }
+            if (SalentoGame.InArresto) { Fail("Ti hanno arrestato", Causa.Arresto); return true; }
+            if (m_playerPed == null || m_playerPed.Health <= 0) { Fail("Sei stato messo fuori gioco", Causa.Morte); return true; }
+            if (m_timerEnd > 0 && Time.time > m_timerEnd) { Fail("Tempo scaduto", Causa.Tempo); return true; }
             foreach (var tag in m_mustSurvive)
             {
                 if (m_tagged.TryGetValue(tag, out var list) && list.Any(go => !IsAlive(go)))
                 {
                     var dead = list.First(go => !IsAlive(go));
                     bool isVehicle = dead != null && dead.GetComponent<Car>() != null;
-                    Fail(isVehicle ? "Il veicolo è andato distrutto" : "Una persona da proteggere è morta");
+                    Fail(isVehicle ? "Il veicolo è andato distrutto" : "Una persona da proteggere è morta", isVehicle ? Causa.Veicolo : Causa.Persona);
                     return true;
                 }
             }
             return false;
         }
 
-        void Fail(string reason)
+        /// <param name="causa">Null: l'ha lasciata il giocatore, e allora non si chiede se vuole riprovare.</param>
+        void Fail(string reason, Causa? causa = null)
         {
             if (ActiveMission == null || m_failReason != null) return;
             LastFailedMission = ActiveMission;
+            Finita = causa.HasValue ? Racconta(reason, causa.Value) : null;
             m_failReason = reason;
             // le Gazzelle se ne vanno, non spariscono davanti agli occhi; durante l'arresto l'agente resta addosso (pulisce SalentoGame)
             if (!SalentoGame.InArresto) WantedSystem.ClearWanted(subito: false);
@@ -686,10 +700,15 @@ namespace Salento.Missions
         {
             ClearStepState();
             Sbarca();
+            m_vista = m_saltaScena = false;
+            m_avanzi.Clear();
             foreach (var kv in m_tagged)
                 foreach (var go in kv.Value)
-                    if (go != null && !Incendio.Spegni(go))
-                        StartCoroutine(DespawnWhenUnoccupied(go, 8f));
+                {
+                    if (go == null) continue;
+                    m_avanzi.Add(go);
+                    if (!Incendio.Spegni(go)) StartCoroutine(DespawnWhenUnoccupied(go, 8f));
+                }
             CambiLuogo.FineMissione();
             m_tagged.Clear();
             m_mustSurvive.Clear();

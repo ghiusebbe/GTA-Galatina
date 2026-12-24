@@ -223,7 +223,7 @@ namespace Salento.Missions
         }
 
         /// <summary>"Bar Sport (fittizio)" diventa "Bar Sport": sulla mappa la nota non serve.</summary>
-        static string SenzaNota(string nome)
+        public static string SenzaNota(string nome)
         {
             int i = nome.IndexOf(" (fittizi", StringComparison.Ordinal);
             return i < 0 ? nome : nome.Substring(0, i);

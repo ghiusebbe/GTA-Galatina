@@ -139,7 +139,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Scritta di tufo che va a capo fra le parole; y è il bordo di sopra. Restituisce quanto è alta.</summary>
-        public static float ScrittaACapo(string s, float x, float y, float larga, float maiuscola, Color colore)
+        public static float ScrittaACapo(string s, float x, float y, float larga, float maiuscola, Color colore, bool disegna = true)
         {
             if (string.IsNullOrEmpty(s)) return 0f;
             float passo = maiuscola * 1.42f, y0 = y;
@@ -154,7 +154,7 @@ namespace Salento.Missions
                 }
                 string riga = s.Substring(0, fine);
                 float l = LargaScritta(riga, maiuscola), k = l > larga ? larga / l : 1f;
-                Scritta(riga, x, y + maiuscola * 1.12f, maiuscola * k, colore);
+                if (disegna) Scritta(riga, x, y + maiuscola * 1.12f, maiuscola * k, colore);
                 y += passo;
                 s = s.Substring(fine).TrimStart();
             }
@@ -289,6 +289,9 @@ namespace Salento.Missions
         }
 
         static readonly Dictionary<int, Texture2D> s_armi = new Dictionary<int, Texture2D>();
+
+        /// <summary>"850 m", "3,2 km".</summary>
+        public static string Metri(int m) => m >= 1000 ? $"{m / 1000},{m % 1000 / 100} km" : m + " m";
 
         /// <summary>Il disegno di un'arma, dal suo numero (arma_346.png); null se non c'è.</summary>
         public static Texture2D Arma(int id)
@@ -446,7 +449,7 @@ namespace Salento.Missions
             {
                 int m = Mathf.RoundToInt(distanza.Value);
                 if (m >= 1000) m = m / 100 * 100;
-                if (m != s_metri) { s_metri = m; s_metriTesto = m >= 1000 ? $"{m / 1000},{m % 1000 / 100} km" : m + " m"; }
+                if (m != s_metri) { s_metri = m; s_metriTesto = Metri(m); }
                 wd = 34f * u + LargaRiga(s_metriTesto, 28f * u);
             }
             if (secondi >= 0f)

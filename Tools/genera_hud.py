@@ -6,7 +6,8 @@
   python3 Tools/genera_hud.py pezzi        Hud/quadrante.png, quadrante_nodi.png, lancetta.png, spia.png, freccia.png, velo.png
   python3 Tools/genera_hud.py cornice      Hud/cornice.png, sonaglio.png, nastro.png: la cornice dei menu, col legno del tamburello
   python3 Tools/genera_hud.py tasti        Hud/tasti.png: pulsanti dei pad, mouse e frecce, da Tools/sorgenti/hud/tasti
-  python3 Tools/genera_hud.py tutto        i primi sei
+  python3 Tools/genera_hud.py motivi       Hud/motivi.png: la pelle del tamburello e le figure di missione fallita e compiuta, da Tools/sorgenti/hud/motivi
+  python3 Tools/genera_hud.py tutto        i primi sette
   python3 Tools/genera_hud.py pugno <foto.png>   colora la foto del pugno, che è di gesso, e la mette fra le altre
 
 Niente disegni inventati: anello, sonagli e nastri sono quelli del logo, srotolati attorno al centro e ripetuti; le armi
@@ -467,6 +468,76 @@ def tasti():
     print("tasti.png", foglio.shape[1], "x", foglio.shape[0])
 
 
+# ---------------------------------------------------------------- com'è finita la missione
+
+# la prima casella è la pelle; poi le figure nell'ordine di MissionManager.Causa e di MissionHUD.Compiuta.cs
+MOTIVI = ["morte", "arresto", "tempo", "veicolo", "persona", "coppa", "stretta", "corona"]
+QUADRO = 320      # tre caselle per riga
+
+
+def _sagoma(nome, lato):
+    """Il disegno di game-icons.net a tutta casella: bianco pieno, nero vuoto."""
+    import re
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    from fontTools.svgLib.path import parse_path
+    with open(os.path.join(QUI, "sorgenti", "hud", "motivi", nome + ".svg"), encoding="utf-8") as f:
+        tracciati = re.findall(r'\sd="([^"]+)"', f.read())[1:]      # il primo è lo sfondo
+    piena = np.zeros((lato, lato), bool)
+    for d in tracciati:
+        penna = DecomposingRecordingPen(None)
+        parse_path(d, penna)
+        anello = []
+        for che, p in penna.value + [("endPath", ())]:
+            if che in ("moveTo", "closePath", "endPath"):
+                if len(anello) > 2:                               # un anello dentro l'altro: pieno, buco, pieno...
+                    im = Image.new("1", (lato, lato))
+                    ImageDraw.Draw(im).polygon([(x * lato / 512, y * lato / 512) for x, y in anello], fill=1)
+                    piena ^= np.asarray(im)
+                anello = [p[0]] if che == "moveTo" else []
+            elif che == "lineTo": anello.append(p[0])
+            else:                                                 # curve: a trattini
+                q, n = [anello[-1], *p], 14
+                for t in np.linspace(0, 1, n + 1)[1:]:
+                    pezzi_ = [np.array(v, float) for v in q]
+                    while len(pezzi_) > 1: pezzi_ = [a * (1 - t) + b * t for a, b in zip(pezzi_, pezzi_[1:])]
+                    anello.append(tuple(pezzi_[0]))
+    return piena
+
+
+def motivi():
+    s, n = 3, QUADRO * 3
+    rid = lambda q: q.reshape(QUADRO, s, QUADRO, s, *q.shape[2:]).mean((1, 3))
+    foglio = np.zeros((QUADRO * 3, QUADRO * 3, 4), np.float32)
+
+    # la pelle: chiara in mezzo, brunita verso il legno, con qualche macchia
+    seme = np.random.default_rng(11)
+    y, x = np.mgrid[0:QUADRO, 0:QUADRO] + 0.5 - QUADRO / 2
+    r = np.hypot(x, y) / (QUADRO / 2 - 3)
+    macchie = nd.gaussian_filter(seme.normal(size=(QUADRO, QUADRO)), 22, mode="wrap")
+    grana = nd.gaussian_filter(seme.normal(size=(QUADRO, QUADRO)), 0.9, mode="wrap")
+    luce = 1 - 0.20 * r ** 2 - 0.34 * np.clip(r - 0.78, 0, 0.22) / 0.22 + 0.030 * macchie / macchie.std() + 0.012 * grana / grana.std() - 0.05 * y / QUADRO
+    luce = np.clip(luce, 0.1, 1.2)
+    foglio[:QUADRO, :QUADRO, :3] = np.array([0.93, 0.83, 0.65]) * luce[..., None] ** np.array([1.0, 1.12, 1.35])
+    foglio[:QUADRO, :QUADRO, 3] = np.clip((1 - r) * (QUADRO / 2 - 3) + 0.5, 0, 1)
+
+    for i, nome in enumerate(MOTIVI, 1):
+        m = _sagoma(nome, n)
+        ys, xs = np.nonzero(m)
+        k = (n - 14 * s * 2) / max(np.ptp(ys), np.ptp(xs))        # tutte grandi uguali, coi 14 pixel del contorno attorno
+        cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+        m = nd.affine_transform(m.astype(np.float32), [1 / k, 1 / k], [cy - n / 2 / k, cx - n / 2 / k], order=1)
+        m = (nd.gaussian_filter(m, 1.5 * s) > 0.5).astype(np.float32)
+        faccia = np.clip(rilievo(m, n * 0.62), 0, 1.25) * 0.8 * m
+        nero = np.clip(6 * s + 0.5 - nd.distance_transform_edt(m < 0.5), 0, 1)
+        a, b = rid(m), rid(nero)
+        v = rid(faccia) + 0.10 * (1 - a)
+        r0, c0 = i // 3 * QUADRO, i % 3 * QUADRO
+        foglio[r0:r0 + QUADRO, c0:c0 + QUADRO, :3] = v[..., None]
+        foglio[r0:r0 + QUADRO, c0:c0 + QUADRO, 3] = b
+    Image.fromarray((np.clip(foglio, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(HUD, "motivi.png"), optimize=True)
+    print("motivi.png", foglio.shape[1], "x", foglio.shape[0])
+
+
 if __name__ == "__main__":
     sys.path.insert(0, QUI)
     cosa = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -476,5 +547,6 @@ if __name__ == "__main__":
     if cosa in ("pezzi", "tutto"): pezzi()
     if cosa in ("armi", "tutto"): armi()
     if cosa in ("tasti", "tutto"): tasti()
+    if cosa in ("motivi", "tutto"): motivi()
     if cosa == "pugno": pugno(sys.argv[2])
-    if cosa not in ("tamburello", "cornice", "scritte", "pezzi", "armi", "tasti", "tutto", "pugno"): print(__doc__)
+    if cosa not in ("tamburello", "cornice", "scritte", "pezzi", "armi", "tasti", "motivi", "tutto", "pugno"): print(__doc__)

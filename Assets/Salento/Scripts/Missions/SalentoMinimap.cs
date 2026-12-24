@@ -24,6 +24,8 @@ namespace Salento.Missions
         public void ApriMappa() => m_chiesta = true;
         /// <summary>Il segnaposto messo dal giocatore sulla mappa grande (in piano). Non si salva con la partita.</summary>
         public Vector3? Segnaposto { get; private set; }
+        /// <summary>Lo mette lì, come un clic sulla mappa grande.</summary>
+        public void Segna(Vector3 p) => Segnaposto = new Vector3(p.x, 0f, p.z);
 
         [Serializable] class Paese { public string id; public float minX, minZ, size; [NonSerialized] public Texture2D tex; [NonSerialized] public bool caricato; }
         [Serializable] class Info { public float minX, minZ, size; public int tiles = 3; public Paese[] paesi; }
@@ -67,7 +69,7 @@ namespace Salento.Missions
             if (m_info == null) return;
             var ped = Ped.Instance;
             bool otherUiOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto
-                || (MissionHUD.Instance != null && MissionHUD.Instance.IsJournalOpen);
+                || (MissionHUD.Instance != null && (MissionHUD.Instance.IsJournalOpen || MissionHUD.Instance.FermoAFineMissione));
 
             bool aperta = m_bigMap;
             if (ped != null && ped.IsDead) m_bigMap = false;
