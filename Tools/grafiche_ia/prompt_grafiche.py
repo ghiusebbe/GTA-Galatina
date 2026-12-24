@@ -298,7 +298,7 @@ def sezione_v():
 SEZIONI = [
     ("A", "Loghi delle auto", "Stemmi delle marche (sul muso e sul serbatoio) e scritte cromate dei modelli.", sezione_a),
     ("H", "Interfaccia", "Logo del gioco, radio, stelle del ricercato, icone delle armi e della mappa, schermate di caricamento.", sezione_h),
-    ("I", "Insegne di Galatina", "Un'insegna diversa per ogni negozio.", sezione_i),
+    ("I", "Insegne di Galatina", "Un'insegna diversa per ogni negozio. Sono tutte fatte: rifalle solo se una non piace.", sezione_i),
     ("L", "Loghi dei paesi", "Il nome che compare in alto la prima volta che si entra in un paese. Quelli già fatti sono in Resources/Salento/Loghi.", sezione_l),
     ("V", "Grafiche di un veicolo solo", "Targhette e adesivi che stanno su un mezzo solo. Sul modello il posto c'è già: quando arriva l'immagine Claude la monta.", sezione_v),
 ]
