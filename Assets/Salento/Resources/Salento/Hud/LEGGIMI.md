@@ -15,14 +15,18 @@ La disegna `Scripts/Missions/Hud.cs`. Icone e caratteri di testo presi da raccol
 | `tamburello.png` | l'anello del tamburello del logo, ricomposto da `Tools/genera_hud.py tamburello`: cornice del radar | del progetto |
 | `cornice.png`, `sonaglio.png`, `nastro.png` | la cornice dei menu e della mappa grande: legno, sonagli e nastro del tamburello del logo, da `Tools/genera_hud.py cornice` | del progetto |
 | `logo_salento_stories.png` | fatto con Nano Banana (prompt H1 in `Docs/Salento/PROMPT_GRAFICHE.md`), ritagliato con `Tools/prepara_grafica.py --logo 1024 --forte`; schermata d'apertura sopra un dipinto di caricamento a caso, poi si apre sul gioco | del progetto |
-| `logo_salentobet.png` | logo della sala scommesse inventata, parodia dei loghi dei bookmaker, fatto con Nano Banana (prompt H25), sfondo verde tolto e ritagliato con ffmpeg (originale in `Tools/grafiche_ia/hud/`); in alto a destra nella diretta dei virtualini (`SalaBet`) | del progetto |
+| `logo_salentobet.png` | logo della sala scommesse inventata, parodia dei loghi dei bookmaker, fatto con Nano Banana (prompt H25), sfondo verde tolto e ritagliato con ffmpeg (originale in `Tools/grafiche_ia/hud/`); in alto a destra nella diretta dei virtualini e sul terminale (`SalaBet`) | del progetto |
+| `bet_console.png`, `bet_telaio.png` | la macchina attorno allo schermo del terminale SalentoBet (telaio, lettore di biglietti, banconote, stampante), fatta in 3D da `Tools/terminale_salentobet.py`. Il gioco le taglia a fette e allunga solo quelle lisce: le misure sono in `SalaBet.Terminale.cs` | del progetto |
+| `bet_carta.png`, `bet_logo_nero.png`, `bet_campo.png` | la carta del biglietto, il logo come lo stampa una termica, il campo di sera sfocato dietro la scheda prima del fischio. Dallo stesso script | del progetto |
+| `bet_icone.png` | simboli del terminale: [Phosphor Icons](https://phosphoricons.com), versione piena (sorgenti in `Tools/sorgenti/salentobet/`) | MIT (`Tools/sorgenti/salentobet/Phosphor-MIT.txt`) |
 | `caricamento_1/2/3.jpg` | schermate di caricamento dipinte, fatte con Nano Banana (prompt H22-H24), 1280x720: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (sulla mascherina lo stemma Fiet al posto di un marchio vero). Fondo della schermata d'apertura, una a caso; se ne possono aggiungere fino a `caricamento_9.jpg` | del progetto |
 | `quadrante.png`, `quadrante_nodi.png`, `lancetta.png` | tachimetro delle auto (km/h) e delle barche (nodi), da `Tools/genera_hud.py pezzi` | del progetto |
 | `spia.png` | la spia dell'officina sul tachimetro: l'icona `officina` della mappa (Maki/Temaki) | CC0 |
 | `freccia.png`, `velo.png` | il giocatore sul radar; la sfumatura scura dietro i titoli. Da `Tools/genera_hud.py pezzi` | del progetto |
-| `BarlowSemiCondensed-Bold.ttf`, `-MediumItalic.ttf` | Barlow Semi Condensed di Jeremy Tribby, da Google Fonts: sottotitoli, obiettivi, tasti | SIL OFL 1.1 (`Barlow-OFL.txt`) |
+| `BarlowSemiCondensed-Bold.ttf`, `-Medium.ttf`, `-MediumItalic.ttf` | Barlow Semi Condensed di Jeremy Tribby, da Google Fonts: sottotitoli, obiettivi, tasti, terminale SalentoBet | SIL OFL 1.1 (`Barlow-OFL.txt`) |
 | `OleoScript-Bold.ttf` | Oleo Script di Soytutype, da Google Fonts: nomi in dialetto, mezzi, stazioni radio | SIL OFL 1.1 (`OleoScript-OFL.txt`) |
-| `PassionOne-Bold.ttf` | Passion One di Fontstage, da Google Fonts: SalentoBet e livree dei veicoli | SIL OFL 1.1 (`PassionOne-OFL.txt`) |
+| `PassionOne-Bold.ttf` | Passion One di Fontstage, da Google Fonts: livree dei veicoli (`Tools/genera_livree.py`) | SIL OFL 1.1 (`PassionOne-OFL.txt`) |
+| `CartaTermica.ttf` | i biglietti di SalentoBet: Share Tech Mono di Carrois, da Google Fonts, ridotto alle lettere latine e rinominato come chiede la licenza | SIL OFL 1.1 (`CartaTermica-OFL.txt`) |
 
 Le icone delle armi si rifanno con `python3 Tools/genera_hud.py armi` dalle foto in `Tools/sorgenti/hud/armi`; le foto
 si fanno con `Tools/icone_armi.py` (Blender). Quadranti e lancetta si disegnano con

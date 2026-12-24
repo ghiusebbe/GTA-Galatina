@@ -73,6 +73,8 @@ Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietter
 | Alzare o abbassare la puntata | **destra** / **sinistra** | **croce destra / sinistra** |
 | Tornare indietro o chiudere | **Esc** | **B** |
 
+Il terminale SalentoBet si usa allo stesso modo (la scelta è il bordo azzurro). L'importo si può anche scrivere coi **numeri** della tastiera; **Backspace** cancella.
+
 Col mouse: un clic sulla voce, sulla scheda o sul tasto disegnato in basso; la rotellina scorre gli elenchi. In officina il primo clic sceglie e mostra il pezzo sull'auto, il secondo lo compra.
 
 Col pad la mira si aggancia al nemico più facilmente che col mouse.

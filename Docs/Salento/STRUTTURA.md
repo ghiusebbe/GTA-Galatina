@@ -63,6 +63,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`) e confronto in scala con gli altri
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
+  negozi_overture.py    bar, locali e negozi veri che OpenStreetMap non ha, da Overture Maps
   genera_negozi.py      mette i locali al loro posto e prepara le insegne (tutti i negozi_*.json)
   genera_pubblicita.py  disegna i cartelloni da pubblicita.json
   costa_osm.py          costa della terraferma da OpenStreetMap (natural=coastline) per world.json
@@ -112,6 +113,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   confronta_modelli.py  confronta un veicolo dell'officina con quello della serie (sagome, distanza delle superfici zona per zona, misure nello stesso punto, triangoli; con Blender)
   modelli/              script per Blender dei monumenti (FBX in Resources/Salento/Landmarks) e degli arredi (Resources/Salento/Props)
   genera_carattere.py   disegna il carattere del gioco, Salento Tufo, dalle lettere del logo (SalentoTufo.ttf)
+  terminale_salentobet.py  la macchina del terminale SalentoBet, in Blender: telaio, stampante, biglietto, simboli (Resources/Salento/Hud)
   genera_hud.py         cornici a tamburello del radar e dei menu, lettere in rilievo, quadranti e icone delle armi (Resources/Salento/Hud)
   icone_armi.py         (con Blender) fotografa un modello d'arma per la sua icona
   genera_effetti.py     texture di fumo, fuoco, esplosione, lampo dello sparo, scintille e acqua delle fontane (Resources/Salento/Effetti)
@@ -122,8 +124,11 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_galatina.py   le insegne dei negozi di Galatina, una funzione l'una (Blender)
-  insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, neon, cassonetto, lettere e figure (scritte da lettere.py)
+  insegne_paesi.py      quelle dei locali più in vista a Lecce, Gallipoli, Otranto, Maglie e Nardò (Blender)
+  insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, maiolica, neon, cassonetto, lettere e figure (scritte da lettere.py)
   insegne_installa.py   le mette nel gioco, col loro .meta
+  loghi_paesi.py        i loghi dei paesi fatti senza IA: lettere scolpite, bordo e contorno (Resources/Salento/Loghi)
+  loghi_figure.py       i disegnini accanto al nome (torri, faro, lanterna, maschera...), in Tools/sorgenti/loghi (Blender)
   posa_stemmi.py        misura dove attaccare gli stemmi su ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
   posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mette nel gioco le insegne disegnate da Tools/insegne_galatina.py.
+"""Mette nel gioco le insegne disegnate da Tools/insegne_galatina.py e Tools/insegne_paesi.py.
 
 Uso:  python3 Tools/insegne_installa.py <cartella> [id...]
 

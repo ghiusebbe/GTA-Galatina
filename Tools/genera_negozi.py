@@ -15,7 +15,7 @@ Uso:
 Le insegne di Galatina sono immagini PNG disegnate qui ("insegne_png": true nel file del paese), oppure
 fatte a mano con l'IA in Tools/grafiche_ia/insegne/<id>.png (vedi prepara_grafica.py), che vincono sul disegno;
 per gli altri paesi l'insegna è composta dal gioco (pannello colorato, testi e icona da _icone.png),
-così 1.500 locali non pesano 40 MB di immagini.
+così 2.600 locali non pesano più di 300 MB di immagini. Fanno eccezione i pochi in vista disegnati da insegne_paesi.py.
 
 Un'attività vera appena fuori dal bordo del paese (dove non ci sono case) prende "entro": metri entro cui cercarle una facciata.
 
@@ -40,6 +40,9 @@ except ImportError:  # con --senza-insegne basta riposizionare i locali (es. dop
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "Assets", "Salento", "Resources", "Salento")
+BOTTEGA = 3.9            # altezza minima di una casa con la vetrina: l'insegna arriva a 3,7 m (la stessa di altezze_ctr.py)
+SENZA_BOTTEGHE = {"shed", "hut", "greenhouse", "garage", "school", "kindergarten", "tower", "bell_tower", "castle", "ruins", "pajaru", "trullo",
+                  "train_station", "grandstand", "toilets", "government", "farm_auxiliary", "service", "hangar"}
 
 
 # ------------------------------------------------------------------ insegne
@@ -300,17 +303,19 @@ def sign_fields(n):
             "signTesto": n["testo"], "icon": ICONS.index(n["icona"]) if n["icona"] in ICONS else 0}
 
 
+def dentro(px, py, g):
+    """Il punto è dentro il giro g (chiuso: l'ultimo punto è uguale al primo)?"""
+    si = False
+    for (ax, ay), (bx, by) in zip(g, g[1:]):
+        if (ay > py) != (by > py) and px < (bx - ax) * (py - ay) / (by - ay) + ax:
+            si = not si
+    return si
+
+
 def ancora_buono(x, y, heading, case):
     """La vetrina già messa sta ancora sul muro esterno di una casa, rivolta in fuori, e davanti non c'è un'altra casa?"""
     nx, ny = -math.sin(math.radians(heading)), -math.cos(math.radians(heading))
     vicine = [c for c in case if c[0] - 4 < x < c[1] + 4 and c[2] - 4 < y < c[3] + 4]
-
-    def dentro(px, py, g):
-        si = False
-        for (ax, ay), (bx, by) in zip(g, g[1:]):
-            if (ay > py) != (by > py) and px < (bx - ax) * (py - ay) / (by - ay) + ax:
-                si = not si
-        return si
 
     for avanti in (0.6, 1.5, 2.5):
         for lato in (-1.2, 0, 1.2):
@@ -366,6 +371,23 @@ def process(spec_path, osm_path, out_all):
                 x, y = x + lx, y + ly
             cleared.append((x, y, p["clearRadius"] + 1))
 
+    # dove il gioco non mette la vetrina (SalentoWorld.NegozioSuMonumento): dentro la clearArea di un luogo o a meno di 8 m da un modello
+    modelli, aree = [], []
+    for p in world["pois"]:
+        if p.get("town") != spec["town"]:
+            continue
+        x, y = p.get("offset", {}).get("x", 0), p.get("offset", {}).get("y", 0)
+        if p.get("lat"):
+            lx, ly = to_local(p["lat"], p["lon"])
+            x, y = x + lx, y + ly
+        if os.path.exists(os.path.join(RES, "Landmarks", (p.get("modello") or p["id"]) + ".prefab")):
+            modelli.append((x, y))
+        if p.get("clearArea"):
+            aree.append([(x + float(a), y + float(b)) for a, b in (q.split(",") for q in p["clearArea"].split(";"))])
+
+    def su_monumento(x, y):
+        return any(math.hypot(x - a, y - b) < 8.5 for a, b in modelli) or any(dentro(x, y, a + a[:1]) for a in aree)
+
     # lati degli edifici (OSM e generati): candidati per le vetrine
     edges = []
     for b in tdata["buildings"]:
@@ -378,6 +400,8 @@ def process(spec_path, osm_path, out_all):
         # isolati veri del DBT (altezze_dbt.py): lati lunghi decine di metri e centro spesso dentro l'area
         # libera di un luogo, quindi si divide il lato in tratti di ~6 m e l'area libera si controlla per tratto
         isolato = b["kind"] == "dbt"
+        # casa troppo bassa per l'insegna, o che non è un posto da bottega: solo se lì attorno non c'è altro
+        inadatta = b.get("height", 9) < BOTTEGA or b["kind"] in SENZA_BOTTEGHE
         if not isolato and any(math.hypot(cx - x, cy - y) < r for x, y, r in cleared):
             continue
         # verso della sagoma: la normale esterna non si può ricavare dal centro in un isolato concavo
@@ -398,7 +422,7 @@ def process(spec_path, osm_path, out_all):
                         continue
                 elif (mx - cx) * nx + (my - cy) * ny < 0:  # normale verso l'esterno
                     nx, ny = -nx, -ny
-                edges.append((mx, my, nx, ny, L / pezzi))
+                edges.append((mx, my, nx, ny, L / pezzi, inadatta))
 
     rng = random.Random(7)
     out = []
@@ -423,18 +447,39 @@ def process(spec_path, osm_path, out_all):
                     return True
         return False
 
-    def place_at(lx, ly, entro=25):
-        """Facciata più vicina al punto reale che guarda una strada (entro 25 m, o i metri scritti in "entro")."""
-        cands = sorted((math.hypot(mx - lx, my - ly), mx, my, nx, ny) for (mx, my, nx, ny, L) in edges
+    muri = [m["points"] for m in tdata.get("muri", ()) if m.get("height", 0) > 0.6]
+
+    def murata(x, y, nx, ny):
+        """C'è un muro di cinta nei 3 metri davanti alla facciata?"""
+        for p in muri:
+            for i in range(0, len(p) - 3, 2):
+                ax, ay, bx, by = p[i] - x, p[i + 1] - y, p[i + 2] - x, p[i + 3] - y
+                da, db = ax * nx + ay * ny, bx * nx + by * ny            # quanto davanti
+                la, lb = -ax * ny + ay * nx, -bx * ny + by * nx          # quanto di lato
+                if (la > 0) != (lb > 0) and 0.3 < da + (db - da) * la / (la - lb) < 3:
+                    return True
+        return False
+
+    def place_at(lx, ly, entro=25, soloBuone=False, sgombra=False):
+        """Facciata più vicina al punto reale che guarda una strada (entro 25 m, o i metri scritti in "entro").
+        soloBuone: niente ripieghi; sgombra: niente facciate che entrano nella carreggiata."""
+        cands = sorted((math.hypot(mx - lx, my - ly), mx, my, nx, ny, no or su_monumento(mx, my) or murata(mx, my, nx, ny)) for (mx, my, nx, ny, L, no) in edges
                        if math.hypot(mx - lx, my - ly) < entro)
-        # prima una facciata su strada col davanti libero, poi una col davanti libero, poi una su strada, poi quel che c'è
-        for strada, libera in ((True, True), (False, True), (True, False), (False, False)):
-            for dist, mx, my, nx, ny in cands:
+        # prima una facciata su strada col davanti libero, poi una col davanti libero, poi le case poco adatte, poi una su strada, poi quel che c'è
+        scelte = ((True, True, True), (False, True, True), (True, True, False), (False, True, False), (True, False, False), (False, False, False))
+        for strada, libera, adatta in scelte[:2] if soloBuone else scelte:
+            for dist, mx, my, nx, ny, no in cands:
+                if adatta and no:
+                    continue
                 if any(math.hypot(mx - x, my - y) < 4.5 for x, y in taken):
                     continue
                 if strada and not near_street(mx + nx * 3.5, my + ny * 3.5, 3.0):
                     continue
-                if entro > 25 and strada and near_street(mx, my, 1.5):   # si può scegliere: niente vetrine a filo della carreggiata
+                if sgombra and near_street(mx, my, -0.4):
+                    continue
+                if soloBuone and not strada and not any(near_street(mx + nx * m, my + ny * m, 1.0) for m in (6, 10, 14, 18, 22, 26)):
+                    continue                                              # lontana dalla via, ma almeno rivolta verso una via
+                if entro > 25 and not soloBuone and strada and near_street(mx, my, 1.5):   # si può scegliere: niente vetrine a filo della carreggiata
                     continue
                 if libera and case and not ancora_buono(mx, my, math.degrees(math.atan2(-nx, -ny)), case):
                     continue
@@ -459,7 +504,8 @@ def process(spec_path, osm_path, out_all):
             continue
         if "lat" in n:
             # locale "ispirato a" un'attività vera: stessa posizione, nome storpiato
-            best = place_at(*to_local(n["lat"], n["lon"]), n.get("entro", 25))
+            qui, nuovo = to_local(n["lat"], n["lon"]), n.get("fonte") == "overture"     # di quelli di Overture si perde qualcuno, ma nessuno sta male
+            best = (place_at(*qui, 25, True, True) or place_at(*qui, 40, True, True) or place_at(*qui, 40, True)) if nuovo else place_at(*qui, n.get("entro", 25))
             if not best:
                 print(f"ATTENZIONE: nessuna facciata vicino a '{full_name}'")
                 continue
@@ -497,7 +543,7 @@ def process(spec_path, osm_path, out_all):
 
         best = None
         for (sx, sy, half) in cands:
-            for (mx, my, nx, ny, L) in edges:
+            for (mx, my, nx, ny, L, _) in edges:
                 dist = math.hypot(mx - sx, my - sy)
                 if dist > half + 7:
                     continue

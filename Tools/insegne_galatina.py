@@ -13,28 +13,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from insegne_blender import (cassonetto, cerchio, disco, disegna_tutte, fascia, ferro, fig, forma, insegna, lettere, materiale,  # noqa: E402
-                             oro_dipinto, ottone, pezzo, pietra, rett, scena, scuro, stella, striscia, tavola, telaio, testo, tinta,
-                             tubi, vernice)
-
-ABRIL, ALFA, ANTON, ARCHIVO, BUNGEE = "AbrilFatface.ttf", "AlfaSlabOne.ttf", "Antonio-Bold.ttf", "ArchivoBlack.ttf", "Bungee.ttf"
-CAVEAT, CINZEL, COMFORTAA, FREDOKA = "CaveatBrush.ttf", "Cinzel.ttf", "Comfortaa-Bold.ttf", "Fredoka-SemiBold.ttf"
-GREAT, JOSEFINO, KAUSHAN = "GreatVibes.ttf", "JosefinSans-SemiBold.ttf", "KaushanScript.ttf"
-LILITA, LOBSTER, META, OLEO, OSWALD = "LilitaOne.ttf", "Lobster-Regular.ttf", "Metamorphous.ttf", "OleoScript-Bold.ttf", "Oswald.ttf"
-PACIFICO, PLAYBALL, PLAYFAIR, POPPINS = "Pacifico-Regular.ttf", "Playball-Regular.ttf", "PlayfairDisplay-Bold.ttf", "Poppins-Medium.ttf"
-RACING, RIGHTEOUS, RYE, SANSITA = "RacingSansOne.ttf", "Righteous.ttf", "Rye.ttf", "SansitaSwashed-Bold.ttf"
-TITAN, YESTER = "TitanOne-Regular.ttf", "Yesteryear.ttf"
-
-CREMA, BIANCO, NERO = tinta("#f3e6c8"), tinta("#f4f2ea", 1.1), (.02, .02, .022)
-
-
-def sotto(t, x, y, z, larg, mat, font=POPPINS, alt=.085, spazio=.04, **altro):
-    """La riga piccola sotto il nome: piatta, se no da lontano si impasta."""
-    testo(t, font, x, y, z, larg, mat, "dipinta", alt, spazio, grasso=.0012, **altro)
-
-
-def bandiera(w, h):
-    scena(tela=(w, h), px=800)
+from insegne_blender import *  # noqa: E402,F403
 
 
 # ---------------------------------------------------------------- centro
@@ -388,13 +367,7 @@ def f():
 @insegna("real_santa_cristina")
 def f():
     scena()
-    m = materiale(tinta("#f2f0e6", 1.05), 0, .10, (.80, .82, .84), (3, 3, 3), .1, lucido=1)
-    lato, nx, ny = .304, 9, 3                                                                                        # piastrelle vere
-    forma([rett(2.72, .90, .006)], materiale(tinta("#8f8a7c"), 0, .9, sporco=.2), -.012, .012, .002)
-    for i in range(nx):
-        for j in range(ny):
-            forma([[(p[0] + (i - nx / 2 + .5) * lato, p[1] + (j - ny / 2 + .5) * lato) for p in rett(lato - .010, lato - .010, .008)]], m, .002 * ((i * 7 + j * 3) % 3) / 3, .02, .004)
-    z, blu, celeste = .0305, vernice(tinta("#1d3f94"), .03), vernice(tinta("#6f95cf"), .03)
+    z, blu, celeste = maiolica(), vernice(tinta("#1d3f94"), .03), vernice(tinta("#6f95cf"), .03)
     pezzo(telaio(2.66, .84, .02, .020), blu, z)
     pezzo(telaio(2.58, .76, .02, .008), celeste, z)
     testo("Trattoria", GREAT, 0, .20, z, .85, blu, alt=.24, grasso=.0035)
