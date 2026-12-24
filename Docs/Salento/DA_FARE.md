@@ -308,8 +308,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare: che i gradini davanti alle tre porte si salgano a piedi; che non ci siano case della mappa dentro il cappellone o il campanile; il lato sud e il retro contro gli edifici vicini.
 - [x] **Tempietto dell'Osanna di Nardò**: modello suo (`nardo_osanna`), sulla rotatoria fuori Porta San Paolo; da provare in gioco
   - Da guardare: salire dalla passerella (a nord-est) e girare attorno alla colonna; le auto girano attorno all'isola senza salire sul cordolo.
-- [ ] **Castro**: blocco di tufo dietro al castello
-  - Era un isolato alto 19 m che nella realtà è di 8-9: corretto con le altezze qui sopra, da vedere in gioco.
+- [ ] **Castro alta: castello, Cattedrale e Torre Capanne alla quota giusta**
+  - Fatto il 24/12/2026 in una sessione cloud, **non provato in gioco** (il paese è stato costruito fuori da Unity col codice vero e guardato). Il castello non si vedeva: i palazzi della mappa, alti 15 m, stavano sopra il modello. Sono stati tagliati lungo i suoi muri; l'isolato a nord è di 9 m, come nella carta tecnica.
+  - Il gioco spianava il terreno attorno ai tre monumenti e sbagliava fino a 13 m in alto e 9 in basso. Ora in tutto il paese le quote del gioco sono quelle misurate: 11 punti su 100 sbagliano ancora più di un metro (prima 16), quasi tutti sul pendio e al porto; in Castro alta 6.
+  - Porte, gradini, lampioni e panchine dei tre modelli rifatti alla quota della loro strada; chiuso un buco nel muro del castello, sul lato della porta est.
+  - Da guardare: si passa a piedi dalla piazza al portale del castello e nel cortile; i gradini della Cattedrale sui tre lati; la salita alla Torre Capanne e il terrazzo coi vasi; nessuna casa che spunta dai muri del castello.
+  - Resta: la scalinata a ponente arriva contro il muretto senza un'apertura.
 - [ ] **Leuca**: piazza lastricata in pendio dietro al faro
   - Scritto il 22/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila, lo shader si traduce senza errori; Leuca costruita fuori da Unity col codice vero e guardata). `Tools/natura_paesi.py` legge dal DBT e dalla foto aerea 2023 dove ci sono pineta, macchia, incolto e roccia (quadretti da 3,5 m) e ogni albero; `Natura.cs` li mette in gioco, con la Scalinata Monumentale a gradini veri, la cascata di massi, i sentieri, statue, colonna e croce. Le strade in mezzo al verde sono asfaltate. Il lastricato finisce con un bordo curvo e irregolare, senza buchi a quadretti.
   - Da guardare: fotogrammi al secondo dal porto e in cima alla scalinata (fino a 700.000 triangoli di alberi in vista); si sale e si scende la scalinata senza incastrarsi; i tronchi fermano; erba e sassi sulla collina; nessuna pianta in mezzo alla strada.

@@ -703,7 +703,10 @@ def livelli(s, h, alto, X, Z, paese, terra, monumento=(), mura=()):
     cartella = os.path.join(QUI, "dbt_cache", paese["id"])
     for nome in ("_quote.json", "_riva.json"):
         m = np.array(json.load(open(cartella + nome, encoding="utf-8")), float)
-        m = m[(accanto(m[:, 0], m[:, 1], ATTORNO)) & (zona.fuori(paese, m[:, 0], m[:, 1]) < -5)]
+        usate = accanto(m[:, 0], m[:, 1], ATTORNO)
+        if alle_mura and "attorno" in s:               # misure prese anche più in là: senza, i nodi in fondo ai pendii ripidi andavano a caso
+            usate = usate | (distanza(alle_mura, m[:, 0], m[:, 1]) < s["attorno"])
+        m = m[usate & (zona.fuori(paese, m[:, 0], m[:, 1]) < -5)]
         for a, b, d, zm in s.get("scartaSotto", []):   # vicino a questi lati il piede delle case è stato misurato sulla banchina
             m = m[(m[:, 2] >= zm) | (distanza([(a, b)], m[:, 0], m[:, 1]) >= d) | (livello(m[:, 0], m[:, 1]) == fondo)]
         for a, b, d, zm, *fuori in s.get("scartaSopra", []):      # e qui sulla cima del muro o su una torre (con un 1 in fondo: solo fuori le mura)
