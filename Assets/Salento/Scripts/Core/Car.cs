@@ -498,9 +498,10 @@ namespace Salento.Core
                 RigidBody.AddTorque(Vector3.Cross(transform.up, Vector3.up) * RigidBody.mass * mult, ForceMode.Force);
             }
 
-            // Se un'auto cade in mare profondo: motore allagato ed espulsione sicura del guidatore (a nuoto!)
+            // Se un'auto cade in mare profondo o in un laghetto: motore allagato ed espulsione sicura del guidatore (a nuoto!)
             var world = Salento.World.SalentoWorld.Instance;
-            if (!IsWrecked && transform.position.y < Boat.WaterY - 0.55f && world != null && !world.IsOnLand(transform.position))
+            float pelo = Salento.World.Laghi.Pelo(transform.position, out float lago) ? lago : Boat.WaterY;
+            if (!IsWrecked && transform.position.y < pelo - 0.55f && world != null && world.SullAcqua(transform.position, out _))
             {
                 if (Driver != null) Driver.ExitVehicle();
                 Wreck();   // in acqua il motore si allaga: niente incendio
