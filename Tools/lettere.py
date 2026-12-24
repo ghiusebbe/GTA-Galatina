@@ -58,7 +58,8 @@ def _misura(g, larg, alt, allarga, tondo, bordi=None):
     if tondo is None:
         tondo = .0035 if larg > .9 else .0008        # spigoli arrotondati: con quelli vivi lo smusso fa le punte
     g = g.buffer(allarga - tondo).buffer(tondo, quad_segs=6).simplify(.00025)
-    return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors)]
+    # via le briciole del taglio (meno di un millimetro quadrato): lo smusso di Blender ci costruisce sopra una scheggia lunga dieci centimetri
+    return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors) if abs(r.envelope.area) > 1e-6]
 
 
 def figura(nome, larg, alt=None, allarga=0, tondo=.0008, pieno=False):

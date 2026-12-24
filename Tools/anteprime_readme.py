@@ -219,11 +219,14 @@ def grafiche():
     col, cw, ch = 5, 256, 112
     righe = -(-len(loghi) // col)
     tav = Image.new("RGB", (col * cw, righe * ch + 24), (48, 28, 18))
-    for k, f in enumerate(loghi):
-        g = Image.open(f).convert("RGBA")
-        g = g.crop(g.getbbox())
-        g.thumbnail((cw - 36, ch - 26), Image.LANCZOS)
-        tav.paste(g, (k % col * cw + (cw - g.width) // 2, 12 + k // col * ch + (ch - g.height) // 2), g)
+    inizi = [r * len(loghi) // righe for r in range(righe + 1)]      # file quasi uguali e centrate, senza un logo solo in fondo
+    for r in range(righe):
+        fila = loghi[inizi[r]:inizi[r + 1]]
+        for k, f in enumerate(fila):
+            g = Image.open(f).convert("RGBA")
+            g = g.crop(g.getbbox())
+            g.thumbnail((cw - 36, ch - 26), Image.LANCZOS)
+            tav.paste(g, (round((k + (col - len(fila)) / 2) * cw) + (cw - g.width) // 2, 12 + r * ch + (ch - g.height) // 2), g)
     tav.save(os.path.join(USCITA, "loghi_paesi.jpg"), quality=90)
     print(f"[readme] copertina.jpg e loghi_paesi.jpg ({len(loghi)} loghi) in Docs/Salento/anteprime")
 

@@ -11,6 +11,7 @@ materiale e luce. Un disegno piatto (SVG, sfumature a mano) l'utente l'ha boccia
 | Cosa | Script | Come lavora |
 |---|---|---|
 | Stemmi delle marche, loghi in metallo e smalto | `python3 Tools/stemmi.py [marca...]` | rilievo calcolato in 2D: 10 s l'uno, niente Blender |
+| Loghi dei paesi | `blender -b -t 1 --python Tools/loghi_figure.py -- [--prova] [figura...]`, poi `python3 Tools/loghi_paesi.py [--prova <cartella>] [paese...]` | disegnini in 3D, lettere col rilievo 2D: 20 s l'uno |
 | Insegne dei negozi | `blender -b -t 1 --python Tools/insegne_galatina.py -- <cartella> [--prova] [id...]` | pezzi veri in 3D e luce di Cycles: un minuto l'una, 10 s con `--prova` |
 
 Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi piccoli veniva plastica. Il rilievo 2D dà il cromo
@@ -57,6 +58,13 @@ aggiunta a `STEMMI`. Ordine: `cornice` → `smalto` → `crepe`/`graffi` → fig
 Copiare il file **non basta perché si veda**: serve un veicolo con quella `marca` in `veicoli.json` e la sua posizione in
 `stemmi_veicoli.json` (`Tools/posa_stemmi.py -- <numero>`). Sulle moto va sul serbatoio, solo per i modelli elencati in `SERBATOIO`:
 per una moto nuova guarda il modello di fianco, scegli `f` e `u` in mezzo al serbatoio e rilancia; lo script si ferma se esce dal bordo.
+
+**Logo di un paese**: una funzione con `@logo` in `Tools/loghi_paesi.py`, col nome uguale all'id in `world.json` (o della frazione); soggetto nella sezione L
+di `PROMPT_GRAFICHE.md`. Ordine: disegnini (`disegno`) → `corpo` (contorno scuro, spessore, base) → bordo → faccia delle lettere. Regole prese da quelli
+già nel gioco: **comanda il nome**, tre quarti della larghezza; i disegnini sono alti poco più delle lettere e ci si appoggiano senza farsi coprire; un materiale del
+posto per ogni paese, mai due uguali; lettere grasse (Lilita, Alfa Slab, Archivo Black, Titan) e materiale tranquillo, se no il nome non si legge (roccia e
+scacchi vanno provati a 500 px). Un disegnino nuovo è una funzione in `loghi_figure.py`: pochi solidi semplici (`tornito`, `scatola`, `tubo`, `palla`), colori
+pieni, le linee scure le mette Freestyle. Le tessere di mosaico (`tessere`) seguono da sole il contorno.
 
 **Insegna**: una funzione in `Tools/insegne_galatina.py` o `Tools/insegne_paesi.py` con `@insegna("<id>")` sopra (`"<id>_bandiera"` per quelle che sporgono dal muro: tela
 grande quanto il pannello, `bandiera(larghezza, altezza)`, senza staffa perché la fa il gioco; il muro deve avere almeno 3,1 m a

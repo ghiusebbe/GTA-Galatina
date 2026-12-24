@@ -125,6 +125,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   insegne_paesi.py      quelle dei locali più in vista a Lecce, Gallipoli, Otranto, Maglie e Nardò (Blender)
   insegne_blender.py    i pezzi con cui sono fatte: legno, marmo, pietra, maiolica, neon, cassonetto, lettere e figure (scritte da lettere.py)
   insegne_installa.py   le mette nel gioco, col loro .meta
+  loghi_paesi.py        i loghi dei paesi fatti senza IA: lettere scolpite, bordo e contorno (Resources/Salento/Loghi)
+  loghi_figure.py       i disegnini accanto al nome (torri, faro, lanterna, maschera...), in Tools/sorgenti/loghi (Blender)
   posa_stemmi.py        misura dove attaccare gli stemmi su ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
   posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)

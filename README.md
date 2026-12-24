@@ -43,9 +43,9 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 
 ![Otto veicoli del gioco in due file](Docs/Salento/anteprime/veicoli.jpg)
 
-**Quasi ogni paese ha il suo logo**, che compare la prima volta che ci entri.
+**Ogni paese ha il suo logo**, che compare la prima volta che ci entri.
 
-![I loghi di 25 paesi e luoghi](Docs/Salento/anteprime/loghi_paesi.jpg)
+![I loghi di 31 paesi e luoghi](Docs/Salento/anteprime/loghi_paesi.jpg)
 
 <sub>Immagini del 22 dicembre 2026, fatte coi modelli e i dati attuali del gioco ma fuori dal gioco (luce e cielo sono di Blender). Non sono schermate di una partita.</sub>
 

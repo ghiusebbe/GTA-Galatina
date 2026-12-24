@@ -212,8 +212,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### HUD
 
 - All'avvio il logo del gioco compare sopra uno di tre dipinti, a caso: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (`Resources/Salento/Hud/caricamento_1..3.jpg`).
-- Quasi ogni paese (e Porto Selvaggio) ha un logo suo, da Lecce a Torre Colimena, Salice Salentino e Tuglie: la prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
-- I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo).
+- Ogni paese ha un logo suo (e anche Porto Selvaggio e Santa Caterina), col materiale del posto: roccia e sale a Corsano, cartapesta ad Aradeo, mosaico stellato a Casarano. La prima volta che ci entri compare per 5 secondi in alto, sopra il personaggio; le volte dopo esce il nome scritto in basso a destra, anche in dialetto.
+- I loghi sono in `Resources/Salento/Loghi/<id>.png` (per aggiungerne uno basta un file con l'id del paese o del luogo). Sei li disegna `Tools/loghi_paesi.py`, gli altri sono fatti con l'IA.
 - Il gioco ha un carattere suo, [Salento Tufo](hud/carattere.jpg): le lettere del logo, scolpite nella pietra. Ci sono scritti ora, soldi, paesi e titoli delle missioni.
 - In alto a destra, come nei GTA: icona dell'arma, ora, barra rossa della vita, soldi color tufo e stelle di ricercato. Quando incassi o paghi il numero gira e sotto esce quanto; la vita persa resta chiara un attimo, sotto un quarto la barra lampeggia.
 - In basso a sinistra il radar è il tamburello del logo: gira con la visuale, la N scorre lungo il bordo, missioni e obiettivo restano lì vicino quando sono lontani. Le icone non si coprono: se due finiscono nello stesso punto si vede la più importante.
