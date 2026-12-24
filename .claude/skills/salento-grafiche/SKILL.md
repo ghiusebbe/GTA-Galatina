@@ -46,6 +46,14 @@ i locali in vista (110-150 KB l'uno, i negozi sono 2.700). Le catene (`CATENE` i
   `Tools/sorgenti/stemmi/` o `Tools/sorgenti/insegne/`, o fatta di pezzi come la spiga di Pegiò. Un animale disegnato a punti a mano viene sempre male.
 - **Un materiale per ogni negozio**, come dice il prompt: se tutte hanno la stessa cornice il corso sembra una fiera. Supporti pronti:
   `cassonetto`, `fascia` (lamiera o intonaco), `tavola` (assi, anche col bordo irregolare), `pietra`, `lastra` (marmo), `maiolica`; oppure lettere sole sul muro (Madò).
+- **Non solo targhe**: il primo giro di 54 era tutto «rettangolo con cornice, figura a sinistra, nome a destra, motto sotto» e l'utente ha chiesto più varietà. In un giro
+  nuovo al massimo un terzo può avere quell'impianto. Le altre, ognuna una volta sola: **l'insegna è l'oggetto** (pesce, barca, pane, occhiali, tavola da surf, spicchio di
+  formaggio), **una tecnica** (mosaico, neon tagliato attorno al nome, lamiera traforata con la luce dietro, scritta dipinta sul muro, lavagna, stoffa cucita, palette
+  delle partenze, luminarie), **lettere sole** (una per piatto o per dado, ferro sul muro), o **a bandiera**. Prima di disegnare guarda in `anteprime/insegne.jpg` quali ci sono già.
+- **Attrezzi per farlo**: `sagoma` (pannello di qualsiasi forma), `margine` (cornici e fondi che seguono la forma; `unione=True` fonde più pezzi), `lungo` + `lampadine`,
+  `mosaico`, `testo(piega=arco(r))` e `pancia`, `legno`, `tubi`. Se una figura non esiste, un pesce o una barca si fanno con due curve (sopra e sotto), non a punti.
+- **Quanto può essere alta**: il gioco tiene fissa la larghezza (3,2 m) e il centro a 3,1 m da terra; l'altezza segue l'immagine, `scena(tela=(3.2, h))` fino a 1,5. Sotto
+  -0,55 c'è la tenda: resta vuoto. Se il muro del negozio è alto meno di 4 m, niente oltre 1,1. A bandiera: larga e alta al massimo 1 m, e il muro alto almeno 1,2 m più di 2,75.
 - **Ottone su pietra chiara e oro su legno**: poco leggibili. Alle lettere va un `contorno` scuro di 5-7 mm, oppure la scritta si fa crema.
 - **Aste sottili** (Playfair, Abril, Cinzel): `MAGRI` le ingrossa da solo. Senza, in rilievo si spezzano ("Galenica" diventava "Calenica").
 - **La battuta sta nel nome**: disegnala (letti d'ottone, un cece nel piatto dei Digiuni, la lampadina fulminata di Elettrobuio). Due parole di altezza diversa sulla

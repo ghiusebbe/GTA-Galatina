@@ -7,6 +7,7 @@ Le scritte e le figure passano da Tools/lettere.py, che ha bisogno di python3 co
 import json
 import math
 import os
+import random
 import subprocess
 import sys
 
@@ -187,20 +188,34 @@ def gira(anelli, gradi=0., specchio=False):
     return [[(m * x * c - y * s, m * x * s + y * c) for x, y in a] for a in anelli]
 
 
-def testo(t, font, x, y, z, larg, mat, stile="dipinta", alt=None, spazio=0., peso=None, grasso=0., ancora="c", contorno=None):
+def arco(r):
+    """Per testo(piega=...): scritta lungo un cerchio di raggio r (metri). Positivo: gobba in su; negativo: sorriso."""
+    return lambda x, y: ((r + y) * math.sin(x / r), (r + y) * math.cos(x / r) - r)
+
+
+def pancia(mezza, k):
+    """Per testo(piega=...): lettere più alte in mezzo (k positivo) o ai lati (negativo). mezza: metà della larghezza."""
+    return lambda x, y: (x, y * (1 + k * (1 - (x / mezza)**2)))
+
+
+def testo(t, font, x, y, z, larg, mat, stile="dipinta", alt=None, spazio=0., peso=None, grasso=0., ancora="c", contorno=None, piega=None, gradi=0.):
     """Scritta larga al massimo `larg` e alta al massimo `alt`. ancora "s" o "d": x è il bordo sinistro o destro.
-    grasso: metri in più sul bordo, per le aste sottili (se no lo smusso se le mangia). contorno: (materiale, metri) dipinto sotto."""
+    grasso: metri in più sul bordo, per le aste sottili (se no lo smusso se le mangia). contorno: (materiale, metri) dipinto sotto.
+    piega: funzione che sposta i punti (arco, pancia); gradi: tutta storta."""
+    storta = lambda a: gira([[piega(*p) for p in r] for r in a] if piega else a, gradi)
     arg = dict(testo=t, font=font, larg=larg, alt=alt, spazio=spazio, peso=peso)
     if stile != "gonfia":
         arg["tondo"] = .0008 if stile == "dipinta" else .0015
         grasso = max(grasso, MAGRI.get(font, 0) * (.4 if stile == "dipinta" else 1))
+    if piega:
+        arg["fitto"] = .02
     a = lettere(allarga=grasso - STILI[stile][1] * .7, **arg)
     mezza = max(p[0] for r in a for p in r)
     x += {"c": 0, "s": mezza, "d": -mezza}[ancora]
     if contorno:
-        pezzo(lettere(allarga=grasso + contorno[1], **arg), contorno[0], z, "dipinta", x, y)
+        pezzo(storta(lettere(allarga=grasso + contorno[1], **arg)), contorno[0], z, "dipinta", x, y)
         z += .0018
-    pezzo(a, mat, z, stile, x, y)
+    pezzo(storta(a), mat, z, stile, x, y)
     return x - mezza, x + mezza
 
 
@@ -268,6 +283,27 @@ def striscia(punti, largo):
     return [su + giu[::-1]]
 
 
+def margine(anelli, allarga=0., tondo=.002, unione=False):
+    """La stessa sagoma più larga (o più stretta, col meno): per cornici, filetti e fondi che seguono la forma. unione: prima fonde i pezzi."""
+    return lettere(anelli=[[list(p) for p in a] for a in anelli], allarga=allarga, tondo=tondo, unione=unione)
+
+
+def lungo(anello, passo):
+    """Punti a distanza uguale lungo una sagoma chiusa (lampadine, borchie, cuciture)."""
+    giro = list(anello) + [anello[0]]
+    tratti = [math.dist(a, b) for a, b in zip(giro, giro[1:])]
+    tutto, n = sum(tratti), max(3, round(sum(tratti) / passo))
+    out, i, fatto = [], 0, 0.
+    for k in range(n):
+        s = tutto * k / n
+        while i < len(tratti) - 1 and fatto + tratti[i] < s:
+            fatto += tratti[i]
+            i += 1
+        t = (s - fatto) / (tratti[i] or 1)
+        out.append((giro[i][0] + (giro[i + 1][0] - giro[i][0]) * t, giro[i][1] + (giro[i + 1][1] - giro[i][1]) * t))
+    return out
+
+
 # --- materiali e supporti: ogni supporto restituisce la quota del suo davanti, dove si appoggiano le scritte
 def ottone(sporco=.10):
     return materiale((.72, .40, .10), 1, .2, sporco=sporco)
@@ -315,6 +351,71 @@ def tavola(col, col2, w=3.1, h=.9, assi=3, vivo=0., sporco=.3, **altro):
         su = [(-fine[0] + (fine[0] + fine[1]) * k / n, b + (onda(k / 9, 5) if i == assi - 1 else 0)) for k in range(n + 1)]
         forma([[(x + 9.7 * i, y) for x, y in giu + su[::-1]]], m, .002 * (i % 2), .03, .007, -9.7 * i)
     return .0465
+
+
+def legno(col, col2, sporco=.3, **altro):
+    return materiale(col, 0, .5, col2, (1.1, 24, 6), sporco, .5, **altro)
+
+
+def sagoma(anelli, col, bordo=None, filo=None, largo=.042, alto=.028, **altro):
+    """Come fascia, ma della forma che si vuole: arco, ovale, freccia, pesce. col: colore o materiale. Più pezzi insieme: prima margine(..., unione=True)."""
+    altro = {"sporco": .28, "rilievo": .06, **altro}
+    m = col if isinstance(col, bpy.types.Material) else materiale(col, 0, .42, scuro(col, .82), (2.2, 2.2, 2.2), **altro)
+    forma(anelli, m, 0, alto, .006)
+    if bordo:
+        forma(margine(anelli, .004) + margine(anelli, -largo), bordo, alto + .006, .008, .007)
+    if filo:
+        forma(margine(anelli, -.075) + margine(anelli, -.082), filo, alto + .012, .0008, .0004)
+    return alto + .0125
+
+
+def lampadine(punti, mat, z, raggio=.018):
+    """Lampadine tonde. mat: un materiale, o una lista di colori da alternare."""
+    import bmesh
+    mat, palle = mat if isinstance(mat, list) else [mat], []
+    for m in mat:
+        me, bm = bpy.data.meshes.new("lampadina"), bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=raggio)
+        for f in bm.faces:
+            f.smooth = True
+        bm.to_mesh(me)
+        me.materials.append(m)
+        palle.append(me)
+    for i, (x, y) in enumerate(punti):
+        o = bpy.data.objects.new("lampadina", palle[i % len(palle)])
+        o.location = (x, y, z)
+        bpy.context.scene.collection.objects.link(o)
+
+
+def mosaico(w, h, y0, z, zone, fondo, passo=.0205, seme=1):
+    """Tessere tagliate a mano. zone: [(anelli, [materiali])], vince la prima che contiene la tessera; fondo: [materiali] per tutto il resto."""
+    import numpy as np
+    r, nx, ny = random.Random(seme), int(w / passo), int(h / passo)
+    X, Y = (v.ravel() for v in np.meshgrid((np.arange(nx) - nx / 2 + .5) * passo, (np.arange(ny) - ny / 2 + .5) * passo + y0))
+    quale = np.full(X.shape, len(zone))
+    for k in range(len(zone) - 1, -1, -1):
+        dentro = np.zeros(X.shape, bool)
+        for a in zone[k][0]:
+            for (x1, y1), (x2, y2) in zip(a, a[1:] + a[:1]):
+                if y1 != y2:
+                    dentro ^= ((y1 > Y) != (y2 > Y)) & (X < (x2 - x1) * (Y - y1) / (y2 - y1) + x1)
+        quale[dentro] = k
+    pezzi = {}
+    for x, y, q in zip(X.tolist(), Y.tolist(), quale.tolist()):
+        mat = r.choice(zone[q][1] if q < len(zone) else fondo)
+        v, f, _ = pezzi.setdefault(mat.name, ([], [], mat))
+        a, storto, n, su = passo * r.uniform(.42, .48), r.uniform(-.10, .10), len(v), z + r.uniform(.006, .009)
+        px, py = r.uniform(-.06, .06), r.uniform(-.06, .06)      # ognuna un po' inclinata: così luccicano a caso
+        for k, quota in ((1., z - .004), (.84, su)):
+            for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                dx, dy = k * a * (sx - sy * storto), k * a * (sy + sx * storto)
+                v.append((x + dx, y + dy, quota + (dx * px + dy * py if k < 1 else 0)))
+        f += [tuple(n + i for i in c) for c in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))]
+    for v, f, mat in pezzi.values():
+        me = bpy.data.meshes.new("tessere")
+        me.from_pydata(v, [], f)
+        me.materials.append(mat)
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new("tessere", me))
 
 
 def pietra(w=3.05, h=.88):
