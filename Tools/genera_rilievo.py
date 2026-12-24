@@ -15,7 +15,8 @@ perché le distanze sono accorciate.
 
 Poi:
   - paesi in MISURATI: il terreno passa per le quote al piede delle case della Carta Tecnica Regionale (Tools/ctr_cache/) o, meglio,
-    per quelle di vie e case del Database Topografico (Tools/dbt_cache/<paese>_quote.json, le scarica Tools/quote_vie.py).
+    per quelle di vie e case del Database Topografico (Tools/dbt_cache/<paese>_quote.json, le scarica Tools/quote_vie.py), meno
+    quelle scartate in sorgenti/terrapieni.json; i binari dentro il paese seguono la media delle misure attorno (quote_binari).
     Il satellite ha un punto ogni 30 m e comprende i tetti: resta 2-4 m più alto, fa gobbe che non ci sono e liscia i gradini
     delle colline (a Tuglie la salita dietro piazza Garibaldi, 10 m in 60, era quasi sparita). Lì i monumenti stanno alla quota
     vera della strada (castelli col fossato: quella attorno allo scavo) e le strade fra i paesi entrano alla quota della via;
@@ -71,6 +72,7 @@ ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
 # paesi a picco sul mare: pendenza che si lascia com'è, salita massima dietro la riva e larghezza della riva (gli altri: i tre numeri sopra)
 RIPIDI = {"castro": (0.9, 1.5, 8.0), "leuca": (1.1, 2.5, 6.0), "otranto": (1.1, 2.5, 6.0)}
+ORLO = {"corsano"}   # la litoranea sale in trincea a due passi dalle ultime case: la sua scarpata si ferma fuori dal paese, non sulle vie
 FERMI = {"portoselvaggio"}   # luoghi delle missioni a due passi da un paese (Santa Caterina): il terreno resta il loro
 STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le loro colline si fermano a 150 m dal bordo
 # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate()): tutti
@@ -284,6 +286,39 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     return alta
 
 
+def quote_binari(p, P, scarto, terreno):
+    """La quota dei binari dentro un paese: la media delle misure attorno, lisciata su un centinaio di metri. Le misure prese vicino ai
+    binari sono spesso ponti, rampe, sottopassi e marciapiedi: seguendole una per una la ferrovia farebbe le montagne russe.
+    P = quote buone, scarto = quanto stanno sopra il terreno di partenza, terreno(x, y) = la sua quota. Restituisce [x, y, quota]."""
+    s = {}
+    for w in p["osm"]["ways"]:
+        v = np.array(w["points"], np.float64).reshape(-1, 2) if w["kind"] == "rail" else ()
+        for a, b in zip(v[:-1], v[1:]):
+            for u in np.linspace(0, 1, max(2, int(math.dist(a, b) / 8) + 1)):
+                x, y = a + (b - a) * u
+                s[round(x / 6), round(y / 6)] = (x, y)
+    s = np.array(list(s.values())).reshape(-1, 2)
+    if not len(s):
+        return np.zeros((0, 3))
+    fila = np.argsort(P[:, 0])
+    da, a_ = np.searchsorted(P[fila, 0], s[:, 0] - 40), np.searchsorted(P[fila, 0], s[:, 0] + 40)
+    q = np.full(len(s), np.nan)
+    for i, (x, y) in enumerate(s):
+        v = fila[da[i]:a_[i]]
+        d = np.hypot(P[v, 0] - x, P[v, 1] - y)
+        v, d = v[d < 40], d[d < 40]
+        if len(v) > 3:
+            q[i] = np.median(scarto[v]) if len(v) < 8 else np.average(np.clip(scarto[v], *np.percentile(scarto[v], (25, 75))), weights=np.exp(-(d / 20) ** 2) + 1e-6)
+    noto = ~np.isnan(q)
+    q = q[noto] + terreno(s[noto, 0], s[noto, 1])
+    out = []
+    for x, y in s:
+        w = np.exp(-(np.hypot(s[noto, 0] - x, s[noto, 1] - y) / 60) ** 2)
+        if w.sum() > 0.05:
+            out.append((x, y, (w * q).sum() / w.sum()))
+    return np.array(out).reshape(-1, 3)
+
+
 def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     """Corregge il terreno di un paese con le quote al piede delle case (Carta Tecnica Regionale 1:5.000, Regione Puglia) oppure,
     dove c'è dbt_cache/<paese>_quote.json (Tools/quote_vie.py), con le quote dei bordi delle vie e di tutti gli angoli delle case.
@@ -336,6 +371,17 @@ def quote_misurate(h, x0, z0, X, Z, p, peso, scavi=()):
     if fitte and cortili < 1.0:                          # dove le case stanno più in basso della via, comanda la via: se no viene storta
         conta[case & ~terrapieni.lungo_vie(p["id"], P[:, 0], P[:, 1])] = cortili
     px, pz, q, r, c, conta = px[buoni], pz[buoni], q[buoni], r[buoni], c[buoni], conta[buoni]
+    s = terrapieni.sorgenti().get(p["id"], {})
+    if fitte and p["osm"] and not {"strati", "lungomare"} & set(s):      # dove ci sono i livelli le vie accanto ai binari sono già a posto
+        dalle_vie = conta < 1.5
+        terreno = lambda x, y: campiona(h, (y + p["cz"] - z0) / CELLA, (x + p["cx"] - x0) / CELLA)
+        B = quote_binari(p, np.stack([px - p["cx"], pz - p["cz"]], 1)[dalle_vie], (q - campiona(h, r, c))[dalle_vie], terreno)
+        if len(B):
+            tieni = np.array([np.abs(B[:, 0] + p["cx"] - x).min() > 25 or np.hypot(B[:, 0] + p["cx"] - x, B[:, 1] + p["cz"] - z).min() > (12 if v else 25)
+                              for x, z, v in zip(px, pz, dalle_vie)])
+            px, pz = np.append(px[tieni], B[:, 0] + p["cx"]), np.append(pz[tieni], B[:, 1] + p["cz"])
+            q, conta = np.append(q[tieni], B[:, 2]), np.append(conta[tieni], np.full(len(B), 3.0))
+            r, c = (pz - z0) / CELLA, (px - x0) / CELLA
     qui = np.argwhere(peso > 0)
     a0, b0 = qui.min(axis=0)
     a1, b1 = qui.max(axis=0) + 1
@@ -698,7 +744,7 @@ def main():
         forza = (1.0 - smoothstep(32.0, 110.0, d_min)) * (acc_w > 0)
         # dentro i paesi le strade fra i paesi non ci sono (ci sono le vie vere): niente spianata
         for p in paesi:
-            da, a = (0.0, 40.0) if p["id"] in RIPIDI else (-50.0, 0.0) if p["id"] in MISURATI else (-p["r"] * 0.4, -p["r"] * 0.2)
+            da, a = (0.0, 40.0) if p["id"] in RIPIDI or p["id"] in ORLO else (-50.0, 0.0) if p["id"] in MISURATI else (-p["r"] * 0.4, -p["r"] * 0.2)
             forza *= smoothstep(da, a, zona.fuori(p, X - p["cx"], Z - p["cz"]))
         q_strada = acc_q / np.maximum(acc_w, 1e-300)
         h = h * (1 - forza) + q_strada * forza
