@@ -280,3 +280,17 @@ Cosa ha insegnato:
   sul vetro 3 cm più su;
 - **vetri curvi**: vanno lisciati (`kit.liscia`), se no riflettono a quadretti;
 - **labbro dei passaruota**: tre tagli concentrici e i vertici spinti in fuori in 2,4 cm; in 1,6 cm il bordo viene seghettato.
+
+## 17. Fiet Seicentu: due volumi corta, un disegno quotato (dicembre 2026)
+
+Modello `408`, la tre porte del 1998. Disegno getoutlines 4639 (216 px/m, ingrandito 4 volte), metodo a lamina partendo dalla `404`: 95,2 fianco /
+93,0 fronte / 94,7 dietro / 98,4 sopra. Misure: 3,36 (con la targa) x 1,51 m, passo 2,20. Triangoli: 20.000 nella zip, 27.700 nell'FBX, 2.200 da lontano.
+
+Cosa ha insegnato:
+- **coda corta e ripida**: dove le sezioni passano dai punti del tetto a quelli del portellone la maglia si piega su se stessa e nell'angolo del
+  lunotto spunta una scheggia. Serve una sezione di passaggio coi punti a metà strada (`FR_PASSO` in `fiet_seicento_forma.py`). Si trova prima di
+  tagliare i vetri: due facce vicine con le normali a più di 45° dove non c'è uno spigolo voluto;
+- **disegno quotato di fabbrica**: l'auto è carica, gomme schiacciate e terra troppo alta. La terra si mette dal raggio della gomma;
+- **linea dello sportello dalle misure**: il convertitore centra l'auto sulla lunghezza (qui 7,2 cm): la y va spostata di altrettanto, se no taglia fuori dal solco;
+- **`Wheel_OEMCarter1` lascia vedere attraverso** fra cerchio e gomma se il convertitore lo riduce (già a 1.200 triangoli): va lasciato intero, `"budget": {"Ruota": 1650}`,
+  come sulla `404`. `Wheel_OEM6HoleB` è pieno. Si vede solo dove il retro delle facce non si disegna: `linea_sportelli.py prova`.
