@@ -1,0 +1,23 @@
+{
+ "_note": "x lungo la facciata ovest (positivo verso sud, a destra di chi guarda), z da terra, d verso ovest; 0 = 5 m dentro la facciata (il punto del luogo). Fronte e retro sono risolti ognuno con le sue foto insieme, con cornicione, marcapiano e lunghezza in comune e la pianta controllata su DBT e ortofoto. Le foto raddrizzate dal telefono sono stirate in altezza: il lato verticale scritto qui è quello corretto. Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "fronte_c8": {"file": "C8.jpg", "lato": [1920, 970], "camera": [0.494886, -0.002681, -0.003827, -0.002788, -0.8135, 2.168805, 18.612716, 0.152721, -0.026008]},
+  "sinistra_c7": {"file": "C7.jpg", "lato": [1920, 1498], "camera": [0.780798, -0.001796, -0.429884, 0.019887, -12.697152, 2.049672, 20.432027, 0.236131, -0.079657]},
+  "nord_c6": {"file": "C6.jpg", "lato": [1920, 1282], "camera": [0.858044, -0.025721, -0.524394, 0.000815, -18.592036, 1.169105, 22.997551, 0.199727, -0.051021]},
+  "nord_s": {"file": "S.jpg", "lato": [1920, 1394], "camera": [0.818078, -0.179263, -0.457457, 0.013443, -15.947888, 1.348828, 23.163843, 0.050517, -0.069113]},
+  "est_c1": {"file": "C1.jpg", "lato": [1920, 1354], "camera": [0.811968, -0.022577, 2.414276, -0.004364, 31.311156, 1.462317, -70.942882, 0.240083, -0.02726]},
+  "est_c2": {"file": "C2.jpg", "lato": [1920, 1482], "camera": [0.814843, -0.015207, 2.561065, -0.018671, 24.988668, 1.203687, -72.189062, 0.280099, -0.110117]},
+  "dietro_c3": {"file": "C3.jpg", "lato": [1920, 1248], "camera": [0.624203, -0.187505, -3.100013, 0.0041, -0.336441, 1.334802, -74.426466, 0.112325, -0.032217]}
+ }
+}

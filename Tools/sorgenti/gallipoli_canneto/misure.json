@@ -1,0 +1,19 @@
+{
+ "_note": "x lungo la facciata (positivo verso ovest, a destra di chi guarda), z dalla via, d verso la piazza del porto; 0 = 7 m dentro la facciata (il punto del luogo). Le tre macchine sono risolte insieme con la geometria della facciata; la scala viene dalla larghezza del cornicione misurata sulle ortofoto (12,55 m). Foto elencate in LEGGIMI.md.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "fronte": {"file": "19.jpg", "lato": [1920, 3400], "camera": [1.4572, -0.112933, -0.143614, 0.013599, -4.559534, 1.419021, 28.023377, 0.006769, -0.026872]},
+  "est": {"file": "20.jpg", "lato": [1920, 3400], "camera": [1.4572, -0.081372, -0.690895, 0.034954, -15.051329, 1.728656, 19.864804, 0.014045, -0.006426]},
+  "ovest": {"file": "21.jpg", "lato": [1920, 1084], "camera": [0.822889, -0.292734, 0.647894, 0.001678, 12.96229, 1.133985, 16.177255, -0.007396, -0.019845]}
+ }
+}
