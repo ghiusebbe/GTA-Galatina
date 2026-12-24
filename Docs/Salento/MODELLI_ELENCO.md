@@ -4,11 +4,11 @@ Questo file tiene il conto dei modelli 3D: luoghi (monumenti, piazze, edifici de
 **Va aggiornato ogni volta che si fa, si rifà o si toglie un modello**: sposta la riga da "Da fare" a "Fatti"
 e segna la data. Come si fanno i modelli è scritto in `MODELLI.md` e `STILE.md`.
 
-## In breve (controllato sui file il 23/12/2026)
+## In breve (controllato sui file il 24/12/2026)
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 95 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
+| Luoghi | 96 modelli propri sulla mappa | ogni paese ha almeno un modello suo; 9 luoghi famosi scelti in più; chiese, palazzi e torri ancora generici: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 73 su 73 hanno un modello: 20 nostri, 49 da Sketchfab | 4 sono ancora il modello semplice, da rifare |
@@ -132,6 +132,7 @@ Stato dei modelli fatti:
 | Corsano | Chiesa dell'Immacolata | `corsano_immacolata` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del Settecento a due ordini con le campate laterali che piegano indietro, lesene rosate coi triglifi e coi capitelli a volute, portale con la Madonna nell'ovale e i riccioli, finestrone a campana, San Francesco di Paola e Sant'Antonio col Bambino nelle nicchie, fastigio a volute col campanile a vela e la campana, guglie, contrafforti coi doccioni, sagrato di basole col muretto. In gioco la facciata era sul fianco nord: ora sta a est, sul sagrato, come nelle foto. 23 mila triangoli, 4 mila da lontano. Stimati il retro, il fianco sud e le finestre della navata. Non ancora vista in gioco |
 | Noha | Torre dell'orologio | `noha_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme e sulle ortofoto: casa rossa col balcone a lira e il cornicione a dentelli, torre con lo specchio azzurro, la targa del 1861 e lo stemma, l'aquila di pietra che tiene il quadrante, cella con le due campane e banderuola. 21 mila triangoli, 1.800 da lontano. Stimati l'altezza da terra, il pianterreno (foto del 2021), i fianchi e il retro. Non ancora vista in gioco |
 | Noha | Le Casiceddhre | `noha_casiceddhre` | in gioco | nuove, 24/12/2026, da una foto dalla strada, cinque primi piani e le ortofoto: i tre palazzetti in miniatura di Cosimo Mariano (col campanile, col balconcino traforato, con la cupolina) sul terrazzo sopra il portale di Via Castello, col muro rosa scrostato e il portone grigio. 9 mila triangoli, 800 da lontano. Stimati la scala (entro il 10%) e il lato verso il terrazzo. Non ancora viste in gioco |
+| Casarano | Santa Maria della Croce (Casaranello) | `casarano_casaranello` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme (fronte, fianco e retro) e sulle ortofoto: facciata di tufo col rosoncino, il portale con la lunetta e l'arco di scarico a due ghiere, le due sante sugli spigoli, fianco nord intonacato col portalino, transetto e coro di pietrame, campaniletto a vela e casetta attaccata; prima era una sagoma alta 2,7 m. 15 mila triangoli, 2.700 da lontano. Stimati il campaniletto sotto i 10 m, il lato sud e la finestra a levante; interno coi mosaici non fatto; non ancora vista in gioco (vedi `Tools/sorgenti/casarano_casaranello/LEGGIMI.md`) |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.363 triangoli (15.579 da lontano). Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
 | Tuglie | Monumento ai Caduti di Piazza Garibaldi | `tuglie_monumento_caduti` | scritto, da provare in gioco | nuovo, 22/12/2026: stele con stella e fiamma, lapide senza nomi, figura di bronzo con la palma, aiuola fiorita; 15.058 triangoli (1.638 da lontano); stimati fianchi e retro |
@@ -275,7 +276,7 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 | Lecce | Chiesa del Gesù, Chiesa del Carmine, Torre del Parco, Teatro Politeama Greco, Teatro Apollo |
 | Gallipoli | Santa Maria della Purità, Santuario del Canneto |
 | Copertino | Basilica di Santa Maria ad Nives, Santuario di San Giuseppe |
-| Casarano | Chiesa di Santa Maria della Croce (Casaranello), Chiesa di Maria Santissima Annunziata, Castello Pio |
+| Casarano | Chiesa di Maria Santissima Annunziata, Castello Pio |
 | Otranto | Torre dell'Orologio |
 | Corigliano d'Otranto | Torre dell'Orologio |
 | Melpignano | Palazzo Marchesale, Chiesa di San Giorgio, Torre dell'Orologio |

@@ -119,6 +119,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - A Copertino, in Piazza Umberto I, il Monumento ai Caduti è un pilastro di blocchi di pietra incastrati: in cima il fante di bronzo col fucile al fianco e la bandiera, a quasi 7 metri da terra; accanto, su una base bassa, un gruppo di corpi di pietra avvinghiati. Attorno la siepe.
 - A Gallipoli, nei giardini di viale Bovio, il Monumento ai Caduti è un obelisco di 15 metri sopra una fontana: da quattro conchiglie di pietra scende l'acqua in una vasca a forma di quadrifoglio.
 - A Casarano, nella villetta di Piazza Garibaldi, c'è la Vittoria Alata di Renato Brozzi: il cippo sui gradini tondi, l'aquila di bronzo che stringe la lapide e, in cima, la Vittoria con le ali spiegate, a 10 metri e mezzo da terra.
+- Sempre a Casarano, in fondo al paese verso sud, c'è Casaranello (Santa Maria della Croce), una delle chiese più antiche del Salento: facciata di tufo col rosoncino, due sante di pietra sugli spigoli, abside di pietrame e campaniletto a vela. Si guarda da fuori.
 
 ### Viabilità e segnaletica
 
