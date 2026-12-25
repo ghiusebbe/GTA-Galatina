@@ -1,22 +1,23 @@
 # Monumenti da fare, dal più pronto al meno pronto
 
-Situazione al 23/12/2026. Oggi in gioco questi monumenti sono al posto giusto ma hanno tutti **lo stesso modello generico** (`monumento_caduti`).
+Situazione al 25/12/2026. Oggi in gioco questi monumenti sono al posto giusto ma hanno tutti **lo stesso modello generico** (`monumento_caduti`).
 Coordinate e codici: OpenStreetMap (`w` = sagoma, `n` = punto). "Vista" = foto aperta e guardata; "pista" = letto solo nel riassunto di una ricerca, **da ricontrollare**.
 
 | # | Paese | OSM | Lat, lon | Foto libere (Wikimedia Commons) | Che cos'è |
 |---|---|---|---|---|---|
-| 7 | Gallipoli, Caduti del Mare | n4083169794 | 40.0567726, 17.9842425 | nessuna trovata | da vedere |
-| 8 | Salice Salentino | w243192606 | 40.3854390, 17.9626085 | nessuna trovata | da vedere |
-| 9 | Corsano | w378906493 | 39.8907168, 18.3651920 | nessuna trovata | da vedere |
-| 10 | Castro, vittime in mare | w399072252 | 40.0059502, 18.4267005 | nessuna trovata | da vedere |
-| 11 | Ugento, seconda guerra | n13092939207 | 39.9318536, 18.1589151 | nessuna sicura (tre "Ugento - Comune di Ugento - 2023-09-22" non aperte) | da vedere |
+| 7 | Gallipoli, Caduti del Mare | n4083169794 | 40.0567726, 17.9842425 | nessuna trovata | dall'alto: basamento di circa 5 m dentro una siepe, accanto alla sede dei marinai sul lungomare Marconi, con sopra qualcosa di alto. Foto solo su un sito che vieta i programmi automatici |
+| 8 | Salice Salentino | w243192606 | 40.3854390, 17.9626085 | nessuna trovata | pista: inaugurato nel 1971. Dall'alto: pedana di 14 x 12 m con le palme |
+| 9 | Corsano | w378906493 | 39.8907168, 18.3651920 | nessuna trovata | dall'alto: dentro un giardinetto alberato, non si distingue |
+| 10 | Castro, vittime in mare | w399072252 | 40.0059502, 18.4267005 | nessuna trovata | dall'alto: circa 4 m di lato, in un'aiuola a triangolo sotto il castello |
 
-**Da quale partire**: nessuno di questi ha abbastanza foto libere per misurarlo. Prima cerca articoli di restauro, blog e associazioni locali (a Casarano sono bastati); poi chiedi all'utente tre o quattro
-foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto sue. A Galatone, per la base,
+**Da quale partire**: da quello di cui l'utente manda le foto (tre o quattro: davanti, di lato, dietro, primo piano della figura o della scritta). Il 24 e 25/12/2026 li ho cercati tutti e quattro su Commons, Openverse,
+Panoramax, Pietre della Memoria, Catalogo dei beni culturali, siti dei Comuni e giornali locali: niente. Non rifare la stessa ricerca. A Galatone, per la base,
 è servito un fermo immagine di un telegiornale locale: si guarda e si misura, ma ha tutti i diritti riservati e non entra né nel progetto né nell'anteprima.
 
 ## Da sapere
 
+- **Tavole di concorso e progetti di piazze** (archilovers.com, divisare.com: "riqualificazione piazza <paese>"): a Ugento una tavola da 4740 pixel mostrava il monumento che nessuna foto aveva. Diritti riservati:
+  si guarda e si misura, mai nell'anteprima. La scala si ricava dall'ombra nell'ortofoto: si provano altezze diverse finché l'ombra calcolata copre quella vera.
 - **Cartoline in vendita** (Delcampe: "<paese> monumento ai caduti"): a Copertino hanno dato le tre viste che nessun archivio libero aveva. Sono coi diritti riservati: si guardano e si
   misurano nello scratchpad, mai nel progetto né nell'anteprima. Le altre piazze della lista ne hanno quasi di sicuro.
 - **Foto di visitatori**: le pagine di Wanderlog ("<paese> war memorial") ne mostrano di grandi, ma il server delle immagini vieta i programmi automatici nel suo `robots.txt`: dal cloud non si scaricano. Le guarda l'utente e manda le sue.
@@ -45,6 +46,7 @@ foto (davanti, di lato, dietro, primo piano della figura). Qui servono solo foto
 | Copertino | `copertino_caduti` | 23/12/2026, non ancora visto in gioco; tre cartoline degli anni Settanta-Ottanta: lato est, fianco destro del fante e retro del gruppo stimati |
 | Gallipoli | `gallipoli_caduti` | 23/12/2026, non ancora visto in gioco; tre foto di visitatori: i due lati che non mostrano sono fatti uguali agli altri |
 | Otranto | `otranto_eroi` | 24/12/2026, non ancora visto in gioco; due foto intere e due primi piani: retro e lati della fascia di bronzo stimati |
+| Ugento | `ugento_caduti` | 25/12/2026, non ancora visto in gioco; una tavola di concorso sola, di fronte: retro, profondità e riquadro stimati |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
 | Leuca | `leuca_papa` | 23/12/2026, senza Blender (`Tools/modelli/leuca_papa.py`: vesti con `scolpire.py`, testa e mani MakeHuman CC0), non ancora visto in gioco |
 | Leuca | `leuca_colonna`, `leuca_porticato`, `leuca_croce_1901`, `leuca_croce_pietrina`, `leuca_colonna_romana` | 23/12/2026, senza Blender (statua con `Tools/modelli/scolpire.py`), non ancora visti in gioco |
