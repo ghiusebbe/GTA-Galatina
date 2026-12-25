@@ -1,6 +1,6 @@
 """
 Chiesa di Santa Maria degli Angeli a Gallipoli (Oratorio Confraternale, 1663) sulla Riviera Nazario Sauro: facciata bianca con due porte, il
-pannello di maioliche, il fastigio a volute con quel che resta degli angeli; il fianco coi finestroni murati su Via Angeli; a sinistra il muro
+pannello di maioliche, il fastigio a volute con quel che resta degli angeli e la croce di pietra; il fianco coi finestroni murati su Via Angeli; a sinistra il muro
 del cortile. Metodo: .claude/skills/salento-modelli-3d/monumenti-da-foto.md.
 
     blender -b Modelli/gallipoli_angeli.blend --python Modelli/gallipoli_angeli.py [-- bozza]
@@ -47,9 +47,9 @@ MU, ML, MF, CR, CO, SP, FA, FS, SC, ED, VA, OV, TO, PO, PB, MS, GR, GN, AL, CB, 
     "basole", "ghisa", "cortile", "portone", "finestroni", "guaina", "terrazzo", "pavimento", "maiolica_su", "maiolica_giu", "targhe", "lettere", "vetro", "ferro", "ruggine", "buio", "statua", "lesene_fianco"))
 kit.COLORS.update({
     MU: (0.875, 0.868, 0.85), ML: (0.875, 0.868, 0.85), MF: (0.855, 0.843, 0.82), LF: (0.86, 0.815, 0.74), CR: (0.875, 0.775, 0.635), CO: (0.70, 0.595, 0.465), SP: (0.555, 0.525, 0.465), FA: (0.77, 0.72, 0.63), FS: (0.80, 0.765, 0.69), SC: (0.765, 0.71, 0.615),
-    ED: (0.655, 0.585, 0.49), VA: (0.655, 0.58, 0.485), OV: (0.885, 0.835, 0.735), TO: (0.875, 0.868, 0.85), PO: (0.15, 0.095, 0.08), PB: (0.25, 0.155, 0.125), MS: (0.90, 0.885, 0.86), GR: (0.735, 0.625, 0.545), GN: (0.80, 0.74, 0.715),
+    ED: (0.725, 0.665, 0.565), VA: (0.655, 0.58, 0.485), OV: (0.885, 0.835, 0.735), TO: (0.875, 0.868, 0.85), PO: (0.15, 0.095, 0.08), PB: (0.25, 0.155, 0.125), MS: (0.90, 0.885, 0.86), GR: (0.735, 0.625, 0.545), GN: (0.80, 0.74, 0.715),
     AL: (0.87, 0.78, 0.655), CB: (0.735, 0.635, 0.51), BA: (0.68, 0.60, 0.50), GH: (0.062, 0.064, 0.07), CM: (0.895, 0.835, 0.735), PC: (0.135, 0.085, 0.066), NF: (0.715, 0.695, 0.655), GU: (0.56, 0.285, 0.235), TE: (0.80, 0.775, 0.725),
-    PV: (0.60, 0.55, 0.48), M1: (0.7, 0.8, 0.9), M2: (0.4, 0.5, 0.7), TG: (0.90, 0.895, 0.87), LT: (0.155, 0.15, 0.17), VT: (0.60, 0.62, 0.58), FE: (0.17, 0.17, 0.175), RI: (0.45, 0.285, 0.185), BU: (0.055, 0.05, 0.047), ST: (0.615, 0.54, 0.45)})
+    PV: (0.60, 0.55, 0.48), M1: (0.7, 0.8, 0.9), M2: (0.4, 0.5, 0.7), TG: (0.90, 0.895, 0.87), LT: (0.155, 0.15, 0.17), VT: (0.60, 0.62, 0.58), FE: (0.17, 0.17, 0.175), RI: (0.45, 0.285, 0.185), BU: (0.055, 0.05, 0.047), ST: (0.60, 0.505, 0.385)})
 kit.TILE.update({MU: 6.0, ML: 6.0, MF: 7.0, CR: 3.0, CO: 1.8, SP: 1.4, FA: 1.8, FS: 2.0, SC: 1.4, ED: 1.4, VA: 1.2, OV: 2.0, TO: 1.0, PO: 1.0, PB: 1.0, MS: 1.0, GR: 1.6, GN: 1.0, AL: 3.0, CB: 1.6, BA: 1.8, GH: 1.0, CM: 5.0, PC: 1.4, NF: 3.0,
                  GU: 4.0, TE: 4.0, PV: 2.4, M1: 1.90, M2: 1.90, TG: 1.0, LT: 1.0, VT: 1.0, FE: 1.0, RI: 1.0, BU: 1.0, ST: 1.2, LF: 5.0})
 A, B = (-12.0, -5.0), (12.0, -5.0)
@@ -253,24 +253,24 @@ def festone(D):
 
 
 def edicola(D):
-    """il piedistallo centrale: due pilastrini, architrave tondo, cimasa a gradoni e sopra l'angelo."""
-    g, z0 = FP - 0.06, 12.36
-    box(ED, -0.58, 0.58, 12.1, 13.45, DIETRO - 0.1, g - 0.10)
+    """il piedistallo centrale, un po' rastremato: cornice, riquadro col resto d'angelo, cimasa a gradoni e sopra la croce."""
+    g, z0, z1 = FP - 0.06, 12.40, 13.09
+    box(ED, -0.50, 0.50, 12.1, 13.15, DIETRO - 0.1, g - 0.14)
+    prisma(FS, [(-0.50, z0 - 0.05), (0.50, z0 - 0.05), (0.41, z1 + 0.04), (-0.41, z1 + 0.04)], DIETRO, g - 0.10)
     for s in LAT:
-        box(ED, *sorted((s * 0.40, s * 0.595)), z0, 13.44, DIETRO - 0.1, g)
-        box(ED, *sorted((s * 0.385, s * 0.42)), z0 + 0.04, 13.30, g - 0.12, g - 0.035)
-    box(ED, -0.62, 0.62, z0 - 0.055, z0 + 0.02, DIETRO, g + 0.030)
-    corsa(ED, [(-0.595, DIETRO - 0.1), (-0.595, g), (0.595, g), (0.595, DIETRO - 0.1)], [(0.0, 13.40), (0.030, 13.425), (0.036, 13.455), (0.020, 13.475), (0.026, 13.50), (0.0, 13.51)], -0.1)
-    tube(ED, (-0.41, 13.335, g - 0.055), (0.41, 13.335, g - 0.055), 0.066, 0.066, 10)
-    box(ED, -0.41, 0.41, 13.36, 13.46, g - 0.12, g - 0.004)
-    posa(SC, D["resto_ed"], 0, 0, g - 0.104)
-    mezzo = [(-0.60, 13.46), (-0.575, 13.58), (-0.535, 13.68), (-0.47, 13.755), (-0.385, 13.795), (-0.375, 13.83), (-0.365, 13.88), (-0.325, 13.925), (-0.27, 13.945), (-0.255, 13.985), (-0.19, 13.99)]
+        prisma(ED, [(s * 0.462, z0), (s * 0.585, z0), (s * 0.522, z1 + 0.10), (s * 0.374, z1 + 0.10)][::s], DIETRO - 0.1, g)
+        prisma(ED, [(s * 0.440, z0), (s * 0.470, z0), (s * 0.384, z1), (s * 0.354, z1)][::s], g - 0.12, g - 0.035)
+    box(ED, -0.60, 0.60, z0 - 0.075, z0 + 0.005, DIETRO, g + 0.030)
+    box(ED, -0.40, 0.40, z1 - 0.005, z1 + 0.10, g - 0.12, g - 0.004)
+    tube(ED, (-0.375, z1 - 0.012, g - 0.050), (0.375, z1 - 0.012, g - 0.050), 0.030, 0.030, 8)
+    lastra(ED, [(-0.545, DIETRO - 0.12), (0.545, DIETRO - 0.12), (0.545, g + 0.022), (-0.545, g + 0.022)], z1 + 0.085, z1 + 0.125)
+    posa(SC, D["resto_ed"], 0.02, -0.03, g - 0.104)
+    mezzo = [(-0.475, 13.20), (-0.470, 13.26), (-0.448, 13.33), (-0.405, 13.39), (-0.340, 13.425), (-0.255, 13.445), (-0.235, 13.47), (-0.228, 13.505)]
     c = mezzo + [(-x, z) for x, z in mezzo[::-1]]
-    prisma(ED, c, DIETRO - 0.06, g - 0.035)
-    box(ED, -0.60, 0.60, 13.38, 13.48, DIETRO - 0.12, g - 0.12)
-    aperto(ED, [(x * 0.90, 13.46 + (z - 13.46) * 0.90) for x, z in c], c, [(0, g - 0.05), (0, g - 0.030), (0.2, g - 0.012), (1, g - 0.012), (1, g - 0.05)])
-    box(ED, -0.185, 0.185, 13.97, 14.055, DIETRO + 0.05, g - 0.06)
-    posa(ST, D["angelo"], 0.0, 14.02, (DIETRO + g) / 2, 0.98)
+    prisma(ED, c, DIETRO - 0.06, g - 0.05)
+    aperto(ED, [(x * 0.86, 13.20 + (z - 13.20) * 0.80) for x, z in c], c, [(0, g - 0.07), (0, g - 0.052), (0.2, g - 0.030), (1, g - 0.030), (1, g - 0.07)])
+    prisma(ED, [(-0.195, 13.49), (0.195, 13.49), (0.188, 13.565), (0.165, 13.60), (0.150, 13.635), (-0.150, 13.635), (-0.165, 13.60), (-0.188, 13.565)], DIETRO + 0.04, g - 0.07)
+    posa(ST, D["croce"], 0.0, 13.62, (DIETRO + g) / 2, 1.0)
 
 
 def dadi(D):
@@ -484,7 +484,7 @@ def masse():
     def f():
         lastra(MU, [(-XF, DR), SINISTRO[0], FIANCO[1], (XF, DR), (XF, DL), (XI, DL), (XI, 0.0), (-XI, 0.0), (-XI, DL), (-XF, DL)][::1], -1.0, 10.4)
         box(FA, -2.0, 2.0, 10.4, 12.6, DIETRO, FP)
-        box(ED, -0.6, 0.6, 12.6, 13.9, DIETRO, FP)
+        box(ED, -0.55, 0.55, 12.6, 13.5, DIETRO, FP)
         for s in LAT:
             box(FA, s * 4.205 - 0.56, s * 4.205 + 0.56, 10.4, 12.3, -0.7, 0.12)
         for c in PORTE:

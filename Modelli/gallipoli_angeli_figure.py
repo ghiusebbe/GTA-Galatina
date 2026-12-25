@@ -1,9 +1,9 @@
-"""Rilievi di Santa Maria degli Angeli a Gallipoli: cherubini dei dadi, palmette, resti d'angeli del fastigio, l'angelo in cima. Usato da gallipoli_angeli.py."""
+"""Rilievi di Santa Maria degli Angeli a Gallipoli: cherubini dei dadi, palmette, resti d'angeli del fastigio, la croce in cima. Usato da gallipoli_angeli.py."""
 import math
 import random
 
 from nardo_carmine_figure import Metri
-from scultura import scolpisci, viso
+from scultura import scolpisci
 
 
 def cherubino(D):
@@ -78,34 +78,25 @@ def resti(D):
     D["resto_ed"] = st.pelle(650)
 
 
-def angelo(D):
-    """l'angelo in cima, consumato: un piede sul piedistallo, i panni al vento. Nelle foto si vede solo fino alla coscia: il resto è stimato."""
-    q = [("c", (-0.20, 0.045, 0.12), (-0.06, 0.075, 0.05), 0.042, 0.060), ("c", (-0.04, 0.06, 0.02), (0.05, 0.34, 0.03), 0.085, 0.135), ("c", (0.05, 0.34, 0.03), (0.05, 0.66, 0.01), 0.145, 0.170),
-         ("u", (0.03, 0.80, 0.0), (0.155, 0.16, 0.13)), ("u", (0.0, 1.00, 0.02), (0.165, 0.17, 0.125)), ("c", (-0.01, 1.12, 0.03), (-0.03, 1.21, 0.05), 0.070, 0.062)]
-    q += viso(-0.04, 1.325, 0.07, 0.122)
-    # la veste: il ginocchio piegato la gonfia, il lembo vola indietro e finisce in un nodo
-    q += [("c", (0.0, 0.70, 0.05), (-0.17, 0.50, 0.13), 0.16, 0.135), ("c", (-0.17, 0.50, 0.13), (-0.10, 0.24, 0.05), 0.125, 0.075), ("c", (-0.12, 0.56, 0.06), (-0.38, 0.38, 0.05), 0.12, 0.080),
-          ("c", (-0.38, 0.38, 0.05), (-0.46, 0.50, 0.05), 0.075, 0.055), ("c", (-0.20, 0.66, 0.02), (-0.44, 0.47, 0.03), 0.085, 0.055), ("c", (0.12, 0.70, 0.0), (0.26, 0.36, -0.02), 0.100, 0.055), ("c", (0.14, 0.78, -0.03), (0.36, 0.52, -0.05), 0.090, 0.035)]
-    for a, b, r in (((0.09, 0.80, 0.13), (0.10, 0.20, 0.13), 0.022), ((0.02, 0.80, 0.14), (0.02, 0.16, 0.10), 0.024), ((-0.05, 0.78, 0.13), (-0.21, 0.32, 0.20), 0.022), ((-0.08, 0.74, 0.13), (-0.40, 0.42, 0.11), 0.022), ((0.14, 0.76, 0.08), (0.26, 0.36, 0.05), 0.020),
-                    ((-0.10, 0.70, 0.12), (-0.34, 0.34, 0.12), 0.018), ((0.05, 0.62, 0.17), (0.07, 0.14, 0.09), 0.018)):
-        q.append(("c", a, b, r * 0.8, r * 1.3))
-    q += [("c", (-0.13, 0.86, 0.09), (0.15, 0.88, 0.09), 0.030, 0.030)]                            # cintura
-    q += [("c", (-0.14, 1.09, 0.03), (-0.31, 1.13, 0.12), 0.066, 0.055), ("c", (-0.31, 1.13, 0.12), (-0.41, 1.30, 0.17), 0.050, 0.034), ("u", (-0.43, 1.34, 0.17), (0.034, 0.045, 0.030)),
-          ("c", (0.13, 1.09, 0.03), (0.27, 0.92, 0.10), 0.066, 0.055), ("c", (0.27, 0.92, 0.10), (0.15, 0.93, 0.19), 0.050, 0.036)]
-    for s in (-1, 1):                                      # ali chiuse a metà: osso in alto, penne fitte che scendono
-        o = [(s * 0.06, 1.02, -0.11), (s * 0.20, 1.32, -0.15), (s * 0.34, 1.42, -0.16), (s * 0.45, 1.34, -0.17)]
-        q += [("c", a, b, 0.060, 0.050) for a, b in zip(o, o[1:])]
-        for k in range(11):
-            t = k / 10
-            a = (s * (0.10 + 0.35 * t), 1.16 + 0.24 * math.sin(math.pi * (0.15 + 0.62 * t)), -0.145)
-            lung = 0.34 + 0.24 * t
-            q.append(("c", a, (a[0] + s * (0.02 + 0.05 * t), a[1] - lung, -0.165 + 0.012 * (k % 2)), 0.040, 0.026))
-    D["angelo"] = scolpisci("gan_angelo", q, 0.0125, 3600, 1)
+def croce(D):
+    """la croce di pietra in cima: bracci gonfi che finiscono a giglio, rosetta nel mezzo e quattro raggi."""
+    c = 0.50                                               # quota della rosetta sopra lo zoccolo
+    q = [("t", (0.0, -0.02, 0.0), (0.0, 0.045, 0.0), 0.125, 0.105), ("c", (0.0, 0.07, 0.0), (0.0, 0.10, 0.0), 0.092, 0.080), ("c", (0.0, 0.10, 0.0), (0.0, 0.26, 0.0), 0.088, 0.112), ("c", (0.0, 0.26, 0.0), (0.0, c, 0.0), 0.112, 0.066)]
+    for u, v, lung in ((1, 0, 0.392), (-1, 0, 0.392), (0, 1, 0.365)):
+        def b(a, l, d=0.0):                                # a lungo il braccio, l di traverso
+            return (u * a + v * l, c + v * a + u * l, d)
+        q += [("c", b(0.03, 0), b(0.16, 0), 0.062, 0.100), ("c", b(0.16, 0), b(lung - 0.10, 0), 0.100, 0.060), ("c", b(lung - 0.10, 0), b(lung - 0.03, 0), 0.060, 0.054)]
+        q += [("c", b(lung - 0.075, 0), b(lung - 0.02, k * 0.088), 0.042, 0.038) for k in (-1, 1)] + [("u", b(lung - 0.014, k * 0.090), (0.044, 0.044, 0.046)) for k in (-1, 1)] + [("u", b(lung + 0.006, 0), (0.044, 0.044, 0.050))]
+        q += [("c", b(0.10, 0.024 * k, 0.078), b(0.22, 0.046 * k, 0.078), 0.016, 0.022) for k in (-1, 1)]     # le due pieghe della foglia
+    for a, lung in ((0.75, 0.275), (2.42, 0.285), (3.93, 0.270), (5.50, 0.300)):
+        q.append(("c", (0.05 * math.cos(a), c + 0.05 * math.sin(a), 0.015), (lung * math.cos(a), c + lung * math.sin(a), 0.020), 0.046, 0.020))
+    q += [("u", (0.0, c, 0.055), (0.078, 0.078, 0.040))] + [("u", (0.052 * math.cos(k * math.pi / 4), c + 0.052 * math.sin(k * math.pi / 4), 0.088), (0.024, 0.024, 0.016)) for k in range(8)] + [("u", (0.0, c, 0.100), (0.026, 0.026, 0.018))]
+    D["croce"] = scolpisci("gan_croce", q, 0.0075, 3600, 1)
 
 
 def catalogo(D):
     cherubino(D)
     palmetta(D)
     resti(D)
-    angelo(D)
+    croce(D)
     return D

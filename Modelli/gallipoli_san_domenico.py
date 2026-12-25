@@ -240,11 +240,8 @@ def lesene(D):
                 scanalata(LE, 0.0, L, 10.18, 14.32, n, 0.022, -0.42)
                 capitello_alto(D, L)
         colonna(D, s)
-        # la lastrina di marmo sulla lesena di sinistra
-    with faccia(*L1, -1) as L:
-        box(MA, 0.10, 0.36, 2.55, 2.82, -0.05, 0.022)
-        for k in range(5):
-            box(FE, 0.13, 0.33 - 0.03 * (k % 2), 2.60 + 0.042 * k, 2.606 + 0.042 * k, 0.0, 0.0235)
+    with faccia((6.42, -1.39), (7.21, -1.39), -1):         # la lapide liscia sulla lesena d'angolo a sinistra
+        box(MC, 0.07, 0.72, 2.88, 3.27, -0.05, 0.026)
 
 
 def colonna(D, s):
@@ -710,9 +707,12 @@ GRADI = [(1.54, 0.324, 0.995), (2.06, 0.565, 0.817)]        # mezza larghezza, f
 MARC = 0.155                                                # quanto sta alto il marciapiede sopra la strada
 
 
+CURVA = [(-8.10, -2.20), (-8.02, -1.10), (-7.88, 0.15), (-7.66, 1.35), (-7.34, 2.30), (-6.90, 2.92), (-6.35, 3.28), (-5.60, 3.428)]     # a sinistra il marciapiede gira e si chiude sull'angolo
+
+
 def orlo(x):
     """filo del cordolo: segue la strada, che non è parallela alla facciata."""
-    return 2.56 - 0.155 * x
+    return 2.56 - 0.155 * x if x > CURVA[-1][0] else float(np.interp(x, [p[0] for p in CURVA], [p[1] for p in CURVA]))
 
 
 def gradini():
@@ -731,28 +731,42 @@ def pianta_muro(x):
 
 
 def marciapiede():
-    x0, x1 = -8.45, 8.55
-    xs = [x0 + (x1 - x0) * i / 17 for i in range(18)]
+    x1 = 8.55
+    xs = [-8.02, -7.95, -7.85, -7.72, -7.55, -7.34, -7.10, -6.80, -6.35] + [-5.60 + (x1 + 5.60) * i / 15 for i in range(16)]
+    m = len(xs) - 1
     v, f = [], []
     for x in xs:
-        a, b = pianta_muro(x), orlo(x) - 0.20
+        a, b = min(pianta_muro(x), orlo(x) - 0.22), orlo(x) - 0.20
         for t in (0.0, 0.5, 1.0):
             d = a + (b - a) * t
             v.append(kit.P(x, terra(x, d) + MARC + 0.012 * (1 - t), d))
         v += [kit.P(x, 0.0, b), kit.P(x, 0.0, a)]
     n = 5
-    f = [[i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n] for i in range(17) for k in range(n)]
-    kit.add(PV, v, f + [list(range(n)), [17 * n + k for k in range(n)][::-1]])
-    x = x0
-    while x < x1 - 0.1:                                    # cordolo a blocchi: giallo davanti alla porta, di pietra a destra
-        w = min(CASO.uniform(0.55, 1.05), x1 - x)
-        if x1 - x - w < 0.35:
-            w = x1 - x
-        a, b, q = x + 0.005, x + w - 0.005, CASO.uniform(-0.010, 0.012)
-        z = terra(x + w / 2, orlo(x)) + MARC + 0.006 + CASO.uniform(-0.006, 0.006)
-        p = [(u, orlo(u) + e, h) for e, h in ((-0.22, z), (-0.03 + q, z), (q, z - 0.03), (0.004 + q, z - 0.55), (-0.22, z - 0.55)) for u in (a, b)]
-        kit.add(GI if x < 4.6 else CB, [kit.P(u, h, d) for u, d, h in p], [[2 * k, 2 * k + 1, (2 * k + 3) % 10, (2 * k + 2) % 10] for k in range(5)] + [[0, 2, 4, 6, 8], [9, 7, 5, 3, 1]])
-        x += w
+    f = [[i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n] for i in range(m) for k in range(n)]
+    kit.add(PV, v, f + [list(range(n)), [m * n + k for k in range(n)][::-1]])
+    filo = curva(CURVA, 4) + [(x1, orlo(x1))]
+    lun = [0.0]
+    for a, b in zip(filo, filo[1:]):
+        lun.append(lun[-1] + math.dist(a, b))
+
+    def punto(t, e):                                       # t metri lungo il filo, e metri verso la strada
+        x, d = (float(np.interp(t, lun, [p[k] for p in filo])) for k in (0, 1))
+        i = min(max(int(np.searchsorted(lun, t)), 1), len(filo) - 1)
+        (a, b), (c, g) = filo[i - 1], filo[i]
+        s = math.dist((a, b), (c, g))
+        return x - (g - b) / s * e, d + (c - a) / s * e
+
+    t = 0.0
+    while t < lun[-1] - 0.1:                               # cordolo a blocchi: giallo dalla curva alla porta, di pietra a destra
+        x = punto(t, 0)[0]
+        w = min(CASO.uniform(0.38, 0.55) if x < CURVA[-1][0] else CASO.uniform(0.55, 1.05), lun[-1] - t)
+        if lun[-1] - t - w < 0.35:
+            w = lun[-1] - t
+        q = CASO.uniform(-0.010, 0.012) if x > CURVA[-1][0] else 0.0
+        z = terra(*punto(t + w / 2, 0)) + MARC + 0.006 + CASO.uniform(-0.006, 0.006)
+        p = [(*punto(u, e), h) for e, h in ((-0.22, z), (-0.03 + q, z), (q, z - 0.03), (0.004 + q, z - 0.55), (-0.22, z - 0.55)) for u in (t + 0.005, t + w - 0.005)]
+        kit.add(GI if -7.6 < x < 4.6 else CB, [kit.P(u, h, d) for u, d, h in p], [[2 * k, 2 * k + 1, (2 * k + 3) % 10, (2 * k + 2) % 10] for k in range(5)] + [[0, 2, 4, 6, 8], [9, 7, 5, 3, 1]])
+        t += w
     for u, d in ((-5.3, 0.55), (-3.1, 1.25), (1.95, 1.15), (6.0, 0.30)):       # faretti nel pavimento
         lathe(FE, u, d, terra(u, d) + MARC + 0.004, [(0.0, 0.165), (0.010, 0.165), (0.014, 0.150), (0.014, 0.01)], seg=14)
         lathe(VE, u, d, terra(u, d) + MARC + 0.010, [(0.0, 0.135), (0.007, 0.130), (0.009, 0.01)], seg=14)
@@ -786,16 +800,15 @@ def masse():
         for w, d, q in GRADI:
             box(GR, -w, w, 0.0, q, -0.05, d)
         box(GR, -1.12, 1.12, 0.0, 1.126, -0.05, 0.11)
-        n = 6
-        for i in range(n):
-            a, b = -8.45 + 17.0 * i / n, -8.45 + 17.0 * (i + 1) / n
-            lastra(CB, [(a, orlo(a)), (b, orlo(b)), (b, pianta_muro(b) - 0.2), (a, pianta_muro(a) - 0.2)], 0.0, terra((a + b) / 2, 1.0) + MARC + 0.003)
+        q = [-8.02, -7.72, -7.34, -6.80, -5.60, -2.80, 0.0, 2.85, 5.70, 8.55]
+        for a, b in zip(q, q[1:]):
+            lastra(CB, [(a, orlo(a)), (b, orlo(b)), (b, min(pianta_muro(b) - 0.2, orlo(b) - 0.3)), (a, min(pianta_muro(a) - 0.2, orlo(a) - 0.3))], 0.0, terra((a + b) / 2, 1.0) + MARC + 0.003)
         box(GH, 6.82, 7.04, 0.0, 1.42, -1.01, -0.79)
     solo_urto(f)
 
 
 # ---- texture ------------------------------------------------------------------------------------------------------------------------
-def carparo(nome, seme, corsi, malta, quanta=0.5, forte=0.105, n=256, largo=(15, 34)):
+def carparo(nome, seme, corsi, malta, quanta=0.5, forte=0.09, n=256, largo=(15, 34)):
     """conci di carparo di altezze diverse, ognuno con la sua tinta dal miele al bruno, coi giunti di malta chiara che ogni tanto debordano."""
     rng = np.random.default_rng(seme)
     base, mc = np.array(kit.COLORS[nome]), np.array(malta)

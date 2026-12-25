@@ -9,15 +9,16 @@ Oratorio della confraternita di Santa Maria degli Angeli, del 1663 (la data è s
 
 ## Foto (solo guardate e misurate: diritti riservati, non sono nel progetto né sul modello)
 Columbia University, Media Center for Art History, scheda `w0001751`, serie `puglia2020`: due foto, la facciata quasi di fronte e l'angolo con Via Angeli. I numeri delle macchine in `misure.json` sono per i file grandi dimezzati.
+In più una panoramica a 360 gradi presa dal bastione di fronte (`gallipoli_vr_003`, scheda `w0001707`), a circa 25 m: è l'unica che mostra la cima intera.
 
 ## Misurato
 - Le due foto sono risolte insieme: scarto medio 2,5 pixel sulla prima e 6,3 sulla seconda, su foto larghe 2.456 e 3.680. La scala viene dalla larghezza della facciata sulla mappa (9,5 m).
 - Facciata: lesene, marcapiano, cornicione (10,2-10,5 m), porte con cornice e timpano, battenti a formelle, riquadro delle maioliche, i due ovali incavati, targhetta.
 - Fastigio: profilo, volute, riquadri con le palmette, festone, edicola, dadi d'angolo col cherubino e il vaso a spicchi. Le due foto danno un profilo simmetrico entro pochi centimetri.
+- Edicola e croce in cima: misurate mettendo insieme le due foto e la panoramica (fra loro discordano di circa 10 cm in altezza).
 - Gradini, cordolo, primi due paletti; sul fianco lesene, finestroni murati, lampione, cavi e targa della via.
 
 ## Stimato, da correggere se arrivano altre foto
-- **Angelo in cima**: nelle foto è tagliato alla coscia. Piede, veste e lembo a sinistra sono veri; busto, testa, braccia e ali sono stimati, l'altezza anche.
 - **Retro, tetto e fianco sinistro**: il tetto si vede solo dall'alto (guaina rossa nell'ortofoto del 2019, chiara in quella del 2016); il resto è fatto come il fianco di Via Angeli.
 - **Muro a sinistra e cortile**: il muro si vede di scorcio; nella realtà va avanti ancora un paio di metri, qui finisce dove la mappa ha la casa accanto. Dietro c'è solo il pavimento del cortile.
 - **Terzo paletto** a destra: messo alla stessa distanza degli altri due.
