@@ -147,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Galatina, casa di nonna Tetta (inventata): interno | `galatina_casa_nonna` | `claude/adoring-edison-beh3gj` | 25/12/2026 |
 | Villa Sangiovanni, Leuca | `leuca_sangiovanni` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
