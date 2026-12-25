@@ -45,7 +45,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Galatone**
 - ✅ Chiesa Madre · Castello · Crocifisso della Pietà · Monumento ai Caduti
-- ❌ Porta San Sebastiano · Chiese: San Sebastiano, Annunziata (Santa Lucia), Madonna Odigitria
+- 🔨 Porta San Sebastiano
+- ❌ Chiese: San Sebastiano, Annunziata (Santa Lucia), Madonna Odigitria
 
 **Gallipoli**
 - ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Santa Cristina · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Porta San Sebastiano, Galatone | `galatone_porta_san_sebastiano` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
