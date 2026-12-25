@@ -5,7 +5,7 @@ inventato e disegnato qui, niente foto e niente marchi veri. Ogni foglio è un P
 Tools/sorgenti/<luogo>/figure.json dice in che riquadro sta ogni disegno: lo legge lo script del modello per metterlo al suo posto.
 
     blender -b --python Tools/foto_interni.py                          prima, solo se cambiano le "fotografie"
-    python3 Tools/figure_interni.py [bar nonna pasticceria] [--mostra <cartella>]        (--mostra: anche una copia ingrandita da guardare)
+    python3 Tools/figure_interni.py [bar nonna pasticceria masseria] [--mostra <cartella>]        (--mostra: anche una copia ingrandita da guardare)
 """
 import json
 import math
@@ -831,7 +831,228 @@ PASTICCERIA = {
                     ("confezione", 64, 64, confezione), ("stecca", 64, 30, stecca), ("c_pasticciotti", 60, 24, cartellino("PASTICCIOTTI", "1,20")), ("c_fruttoni", 60, 24, cartellino("FRUTTONI", "1,50")),
                     ("c_dame", 60, 24, cartellino("BOCCHE DI DAMA", "1,50")), ("c_cannoli", 60, 24, cartellino("CANNOLI", "1,80")), ("c_reale", 60, 24, cartellino("PASTA REALE", "3 l'etto"))],
 }
-FOGLI = {"bar": ("galatina_bar", BAR), "nonna": ("galatina_casa_nonna", NONNA), "pasticceria": ("galatina_pasticceria", PASTICCERIA)}
+# --------------------------------------------------------------------- Masseria Li Ragni
+MASS = "masseria_li_ragni/"
+VINO, SABBIA = (112, 26, 38), (232, 214, 172)
+
+
+def foto_mass(nome, taglia=(0, 0, 1, 1), luce=1.1, colore=1.12):
+    def f(w, h):
+        g = Figura(w, h, (246, 242, 230))
+        scatto(g, MASS + nome, 2.5, 2.5, w - 2.5, h - 2.5, luce, colore, taglia=taglia)
+        return g
+    return f
+
+
+def lato_ragno(g, x, y, k, c):
+    """il ragno di casa: corpo a otto con le zampe piegate."""
+    for s in (-1, 1):
+        for a, b in ((-0.62, -1.30), (-0.20, -0.62), (0.22, 0.34), (0.60, 1.10)):
+            g.riga([(x, y + k * 0.05), (x + s * k * 0.62, y + k * a), (x + s * k * 1.02, y + k * b)], c, k * 0.085)
+    g.tondo(x, y - k * 0.24, k * 0.24, c)
+    g.tondo(x, y + k * 0.32, k * 0.40, c, ry=k * 0.48)
+
+
+def stemma(w, h):
+    g = Figura(w, h, (60, 40, 30))
+    c = w / 2
+    g.tondo(c, c, c * 0.98, ORO)
+    g.tondo(c, c, c * 0.90, VINO)
+    g.tondo(c, c, c * 0.82, None, ORO, 0.7)
+    lato_ragno(g, c, c * 0.96, c * 0.50, ORO)
+    return g
+
+
+def mappa(w, h):
+    """il Salento con uno spillo su ogni festa e un filo rosso da ogni spillo alla masseria: viene fuori una ragnatela."""
+    with open(os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento", "world.json"), encoding="utf-8") as f:
+        d = json.load(f)
+    g = Figura(w, h, (166, 196, 204))
+    x0, x1, y1 = 17.72, 18.60, 40.47
+    kx = (w - 6) / (x1 - x0)
+    ky = kx / math.cos(math.radians(40.1))
+    q = lambda p: (3 + (p["lon"] - x0) * kx, 5 + (y1 - p["lat"]) * ky)
+    g.poli([q(p) for p in d["coastline"]], SABBIA)
+    g.riga([q(p) for p in d["coastline"]], (120, 98, 66), 0.7)
+    casa = q(next(p for p in d["pois"] if p["id"] == "masseria_li_ragni"))
+    dove = [(t["id"], q(t)) for t in d["towns"]]
+    for a, b in (("gallipoli", "ugento"), ("ugento", "tricase"), ("tricase", "otranto"), ("otranto", "sanfoca"), ("sanfoca", "lecce"), ("lecce", "copertino"), ("copertino", "nardo"), ("nardo", "gallipoli"),
+                 ("casarano", "maglie"), ("maglie", "melpignano"), ("galatone", "casarano"), ("galatone", "copertino")):
+        g.riga([dict(dove)[a], dict(dove)[b]], (196, 60, 52), 0.4)
+    for _, b in dove:
+        g.riga([casa, b], (196, 40, 40), 0.55)
+    for i, (_, (x, y)) in enumerate(dove):
+        g.tondo(x, y, 1.9, ((196, 30, 34), (32, 82, 160), (226, 172, 40), (40, 120, 70))[i % 4], (60, 40, 30), 0.35)
+    lato_ragno(g, casa[0], casa[1], 6.5, (24, 18, 18))
+    g.testo("FESTE", w * 0.80, h * 0.055, h * 0.070, VINO, "bastoni")
+    g.ret(0.5, 0.5, w - 0.5, h - 0.5, None, (120, 98, 66), 1)
+    return g
+
+
+def tableau(w, h):
+    """i tavoli degli sposi di Milano, coi nomi in salentino."""
+    g = Figura(w, h, AVORIO)
+    cornice(g, (150, 156, 112))
+    g.testo("Giulia & Marco", w / 2, h * 0.115, h * 0.070, VINO, "mano", largo=w * 0.78)
+    for i, n in enumerate(("SULE", "MARE", "IENTU", "PIZZICA", "TARANTA", "CICERI E TRIA")):
+        x, y = w * (0.28 + 0.44 * (i % 2)), h * (0.235 + 0.245 * (i // 2))
+        g.testo(n, x, y, h * 0.042, (92, 100, 60), "bastoni", largo=w * 0.38)
+        for k in range(5):
+            g.riga([(x - w * (0.13 + 0.02 * ((k + i) % 3)), y + h * (0.045 + 0.030 * k)), (x + w * (0.13 + 0.02 * ((k * 2 + i) % 3)), y + h * (0.045 + 0.030 * k))], (150, 142, 130), 0.5)
+    return g
+
+
+def registro(w, h):
+    """il registro dei contributi per le luminarie."""
+    g = Figura(w, h, (244, 238, 220))
+    for c in (0, 1):
+        for i in range(8):
+            g.riga([(w * (0.03 + 0.5 * c), h * (0.17 + 0.10 * i)), (w * (0.47 + 0.5 * c), h * (0.17 + 0.10 * i))], (186, 196, 206), 0.35)
+    g.testo("LUMINARIE", w * 0.25, h * 0.085, h * 0.10, VINO, "bastoni", largo=w * 0.36)
+    for i, (a, b) in enumerate((("ferramenta", "2000"), ("pasticceria", "1000"), ("giostre", "ok"), ("bar", "500"), ("fioraio", "700"), ("macelleria", "1500"))):
+        y = h * (0.225 + 0.10 * i)
+        g.testo(a, w * 0.04, y, h * 0.070, (40, 48, 110), "mano", centro=False, largo=w * 0.25)
+        g.testo(b, w * 0.41, y, h * 0.070, (40, 48, 110), "mano", largo=w * 0.11)
+    for i in range(7):
+        y = h * (0.125 + 0.10 * i)
+        g.riga([(w * 0.55, y + h * 0.02), (w * (0.70 + 0.02 * (i % 3)), y + h * 0.02)], (60, 66, 120), 1.0)
+        g.riga([(w * 0.86, y + h * 0.02), (w * 0.94, y + h * 0.02)], (60, 66, 120), 1.0)
+    g.riga([(w * 0.5, 0), (w * 0.5, h)], (150, 140, 124), 0.9)
+    return g
+
+
+def slot(w, h):
+    """frontale di una slot delle sue: marca e gioco inventati."""
+    g = Figura(w, h, (54, 14, 60))
+    g.ret(2, 2, w - 2, h * 0.24, (226, 60, 40), ORO, 1)
+    g.testo("TARANTA", w / 2, h * 0.095, h * 0.085, (255, 226, 110), "bastoni", largo=w * 0.84)
+    g.testo("D'ORO", w / 2, h * 0.180, h * 0.065, (255, 255, 255), "bastoni")
+    g.ret(3, h * 0.27, w - 3, h * 0.60, (20, 14, 24), ORO, 1.2)
+    for i in range(3):
+        a, b = 6 + (w - 12) / 3 * i + 0.8, 6 + (w - 12) / 3 * (i + 1) - 0.8
+        g.ret(a, h * 0.295, b, h * 0.575, (246, 242, 230))
+        for j, y in enumerate((0.335, 0.435, 0.535)):
+            x, y, k = (a + b) / 2, h * y, w * 0.085
+            q = (i + j * 2) % 4 if j != 1 else (0, 0, 3)[i]                # due uguali e il terzo no: come sempre
+            if q == 0:
+                lato_ragno(g, x, y, k * 0.72, (30, 20, 24))
+            elif q == 1:
+                g.tondo(x, y + k * 0.1, k * 0.72, (236, 150, 40))
+            elif q == 2:
+                g.testo("7", x, y, k * 1.9, (200, 30, 34), "bastoni")
+            else:
+                for u in (-0.42, 0.42):
+                    g.tondo(x + u * k, y + k * 0.35, k * 0.42, (200, 30, 44))
+                g.riga([(x - 0.42 * k, y), (x, y - k * 0.8), (x + 0.42 * k, y)], (50, 120, 50), 0.6)
+    g.riga([(4, h * 0.435), (w - 4, h * 0.435)], (220, 40, 40), 0.6)
+    g.ret(3, h * 0.63, w - 3, h * 0.72, (84, 82, 90))
+    for i, c in enumerate(((230, 50, 40), (240, 200, 50), (70, 190, 90), (60, 120, 220))):
+        g.tondo(w * (0.18 + 0.21 * i), h * 0.675, w * 0.060, c, (30, 26, 30), 0.6)
+    g.ret(3, h * 0.75, w - 3, h * 0.96, (96, 22, 88), ORO, 0.8)
+    g.testo("GUASTA", w / 2, h * 0.855, h * 0.060, (255, 226, 110), largo=w * 0.7)
+    return g
+
+
+def fuochi(w, h):
+    g = Figura(w, h, (176, 134, 84))
+    for k in range(4):
+        g.ret(0, h * k / 4, w, h * (k + 0.94) / 4, (190 - 7 * (k % 2), 148 - 7 * (k % 2), 96 - 6 * (k % 2)))
+    g.testo("FUOCHI", w * 0.40, h * 0.26, h * 0.25, (150, 28, 30), "grassetto", largo=w * 0.62)
+    g.testo("D'ARTIFICIO", w * 0.40, h * 0.54, h * 0.19, (150, 28, 30), "grassetto", largo=w * 0.66)
+    g.testo("29 GIUGNO", w * 0.40, h * 0.81, h * 0.15, (50, 36, 28), "grassetto", largo=w * 0.5)
+    c, q = (w * 0.86, h * 0.44), h * 0.25                               # rombo del pericolo
+    g.poli([(c[0], c[1] - q), (c[0] + q, c[1]), (c[0], c[1] + q), (c[0] - q, c[1])], (232, 120, 30))
+    for k in range(8):
+        a = math.pi * k / 4
+        g.riga([c, (c[0] + q * 0.42 * math.cos(a), c[1] + q * 0.42 * math.sin(a))], (30, 22, 20), 0.9)
+    return g
+
+
+def pannello(w, h):
+    """un pannello di luminarie spento: legno bianco traforato e lampadine colorate."""
+    g = Figura(w, h, (74, 60, 46))
+    bianco, luci = (232, 228, 214), ((206, 40, 36), (44, 128, 66), (236, 184, 52), (44, 92, 178))
+    for a in (0.5, h - 2.5):
+        g.ret(0, a, w, a + 2, bianco)
+    n = 2
+    r = w / n / 2
+    for i in range(n):
+        cx = r * (2 * i + 1)
+        for j in range(int(h / (2 * r) + 0.5)):
+            cy = r * (2 * j + 1)
+            for q, m in ((0.88, 16), (0.52, 8)):
+                g.tondo(cx, cy, r * q, None, bianco, 1.7)
+                for k in range(m):
+                    b = 2 * math.pi * k / m
+                    g.tondo(cx + r * q * math.cos(b), cy + r * q * math.sin(b), 1.35, luci[(k + i + j) % 4 if q > 0.6 else (i + j) % 4])
+            for k in range(4):
+                b = math.pi / 4 + math.pi * k / 2
+                g.riga([(cx + r * 0.52 * math.cos(b), cy + r * 0.52 * math.sin(b)), (cx + r * 0.88 * math.cos(b), cy + r * 0.88 * math.sin(b))], bianco, 1.4)
+            g.tondo(cx, cy, 2.2, luci[(i * 2 + j) % 4])
+    return g
+
+
+def grancassa(w, h):
+    g = Figura(w, h, (40, 40, 44))
+    c = w / 2
+    g.tondo(c, c, c * 0.99, (150, 30, 36))
+    g.tondo(c, c, c * 0.88, (238, 232, 214))
+    g.testo("BANDA", c, c * 0.62, c * 0.26, VINO, "bastoni")
+    g.testo("LI RAGNI", c, c * 1.52, c * 0.20, VINO, "bastoni")
+    lato_ragno(g, c, c * 1.04, c * 0.24, (30, 22, 22))
+    return g
+
+
+def evviva(w, h):
+    g = Figura(w, h, (246, 240, 228))
+    g.ret(1, 1, w - 1, h - 1, None, (190, 60, 70), 0.8)
+    for x in (w * 0.07, w * 0.93):
+        for q in (-1, 1):
+            g.tondo(x + q * h * 0.10, h * 0.42, h * 0.125, (190, 40, 56))
+        g.poli([(x - h * 0.215, h * 0.48), (x + h * 0.215, h * 0.48), (x, h * 0.78)], (190, 40, 56))
+    g.testo("EVVIVA GLI SPOSI", w / 2, h * 0.52, h * 0.52, VINO, "bastoni", largo=w * 0.74)
+    return g
+
+
+def etichetta(w, h):
+    """il rosato della casa."""
+    g = Figura(w, h, AVORIO)
+    g.ret(0, h * 0.62, w, h * 0.80, (214, 96, 96))
+    lato_ragno(g, w / 2, h * 0.32, w * 0.20, (40, 26, 26))
+    g.testo("LI RAGNI", w / 2, h * 0.71, h * 0.12, AVORIO, "bastoni", largo=w * 0.8)
+    g.testo("rosato", w / 2, h * 0.90, h * 0.10, VINO, "mano")
+    return g
+
+
+def menu_nozze(w, h):
+    g = Figura(w, h, AVORIO)
+    g.ret(1, 1, w - 1, h - 1, None, (150, 156, 112), 0.6)
+    g.testo("MENU", w / 2, h * 0.12, h * 0.11, VINO, "bastoni")
+    for k in range(9):
+        g.riga([(w * (0.22 - 0.05 * (k % 2)), h * (0.24 + 0.080 * k)), (w * (0.78 + 0.05 * (k % 2)), h * (0.24 + 0.080 * k))], (150, 142, 130), 0.55)
+    return g
+
+
+def monitor(nome, taglia=(0, 0, 1, 1)):
+    """una telecamera della masseria: le riprese si fanno dal modello (come: LEGGIMI.md della masseria)."""
+    def f(w, h):
+        g = Figura(w, h, (14, 18, 18))
+        scatto(g, MASS + "cam_" + nome, 0, 0, w, h, 0.85, 0.35, ((206, 232, 216), (10, 18, 18)), 9, taglia)
+        for k in range(int(h / 2)):
+            g.riga([(0, 2 * k), (w, 2 * k)], (30, 44, 42), 0.18)
+        g.testo(nome.upper(), 2.5, h - 5, 4.6, (226, 240, 226), centro=False)
+        g.tondo(w - 4.5, 4.5, 1.5, (230, 40, 36))
+        return g
+    return f
+
+
+MASSERIA = {
+    "mass_foto": [("mappa", 116, 148, mappa), ("festa", 124, 88, foto_mass("festa")), ("sposi", 66, 88, foto_mass("sposi", luce=1.0)), ("tableau", 74, 104, tableau), ("erede", 92, 74, foto_mass("erede", (0.12, 0.10, 0.88, 1))),
+                  ("registro", 62, 42, registro), ("menu", 28, 40, menu_nozze), ("etichetta", 28, 34, etichetta)],
+    "mass_figure": [("slot", 62, 124, slot), ("pannello", 96, 96, pannello), ("evviva", 180, 30, evviva), ("stemma", 72, 72, stemma), ("fuochi", 78, 46, fuochi), ("grancassa", 56, 56, grancassa),
+                    ("cam_cortile", 58, 44, monitor("cortile")), ("cam_cancello", 58, 44, monitor("cancello")), ("cam_salone", 58, 44, monitor("salone")), ("cam_cantina", 58, 44, monitor("cantina"))],
+}
+FOGLI = {"masseria": ("masseria_li_ragni", MASSERIA), "bar": ("galatina_bar", BAR), "nonna": ("galatina_casa_nonna", NONNA), "pasticceria": ("galatina_pasticceria", PASTICCERIA)}
 
 
 def riempi(nome, pezzi):

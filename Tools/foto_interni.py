@@ -701,8 +701,76 @@ def premio():
     scatta("premio", (0.0, 4.3, 1.55), (0, 0, 1.45), 86, 76, 88)
 
 
+def arcate(x0, d, larghi, seme=0, alto=1.45):
+    """un arco di luminarie: giri di lampadine colorate su due piedritti."""
+    colori = [tinta("lume%d" % i, c, 0.9) for i, c in enumerate(((1.0, 0.72, 0.24), (0.95, 0.16, 0.10), (0.20, 0.75, 0.30), (0.22, 0.44, 1.0)))]
+    bianco = tinta("telaio", (0.62, 0.60, 0.54))
+    for k, q in enumerate(larghi):
+        for i in range(int(12 * q) + 9):
+            a = math.pi * i / (int(12 * q) + 8)
+            palla(colori[(k + seme) % 4], x0 + q * math.cos(a), d, alto + q * math.sin(a), 0.042, 8)
+    for s in (-1, 1):
+        cubo(bianco, *sorted((x0 + s * (larghi[0] - 0.05), x0 + s * (larghi[-1] + 0.06))), d - 0.10, d - 0.04, 0, alto)
+        for j in range(int(alto / 0.16)):
+            for i, q in enumerate(larghi):
+                palla(colori[(i + j) % 4], x0 + s * q, d, 0.12 + 0.16 * j, 0.034, 8)
+
+
+def festa():
+    """Scrascia alla festa che ha pagato lui, fra Lu Scarpone e il capobanda."""
+    scena(((0.10, 0.11, 0.22), (0.035, 0.045, 0.13)), 1.0, (2.4, (0.3, 1.0, 0.8), (1.0, 0.92, 0.80)))
+    cubo(terreno("chianche", (0.42, 0.36, 0.28), (0.32, 0.27, 0.21), 1.5), -30, 30, -20, 20, -0.1, 0)
+    arcate(0, -2.6, (1.75, 2.10, 2.45, 2.80), 0)
+    for s in (-1, 1):
+        arcate(s * 4.6, -2.8, (0.95, 1.25, 1.55), 1, 1.2)
+    arcate(0, -5.6, (1.30, 1.70, 2.10), 2, 2.4)
+    persona("spada", "Idle_Loop", 0.5, 0, 0.25, 2)
+    persona("scarpone", "Idle_FoldArms_Loop", 0.4, -0.86, -0.05, -10)
+    persona("bandista_04", "Idle_Loop", 0.8, 0.86, -0.05, 12, tex="capubanda_tex")
+    scatta("festa", (0.1, 6.4, 1.55), (0, 0, 1.62), 52, 124, 88)
+
+
+def erede():
+    """Scrascia e Junior il giorno che hanno aperto il lido."""
+    scena(((0.70, 0.86, 0.94), (0.16, 0.42, 0.80)), 0.9, (3.8, (0.7, 1.0, 1.0)))
+    cubo(terreno("sabbia", lin((236, 212, 168)), lin((224, 196, 150)), 2.4), -30, 30, -5, 20, -0.1, 0)
+    cubo(terreno("acqua", lin((54, 176, 190)), lin((90, 200, 206)), 0.5), -80, 80, -26, -5, -0.13, -0.03)
+    cubo(tinta("largo", lin((24, 96, 160))), -160, 160, -160, -26, -0.13, -0.03)
+    legno, telo = tinta("palo", lin((206, 176, 130))), tinta("telo", (0.86, 0.85, 0.80))
+    for x in (-1.9, 1.9):                                              # il portale del lido
+        cubo(legno, x - 0.07, x + 0.07, -2.2, -2.06, 0, 2.55)
+    cubo(telo, -2.1, 2.1, -2.18, -2.06, 2.12, 2.62)
+    scritta("LIDO JUNIOR", 0, -2.04, 2.36, 0.34, tinta("blu", (0.02, 0.10, 0.34)))
+    persona("folla_elegante_01", "Idle_Loop", 0.3, 0.40, 0.0, 8)
+    persona("spada", "Idle_FoldArms_Loop", 0.5, -0.38, 0.10, -8)
+    filo(tinta("nastro", ROSSO), [(-1.85, 0.62, 0.98), (-0.9, 0.66, 0.90), (0, 0.68, 0.88), (0.9, 0.66, 0.90), (1.85, 0.62, 0.98)], 0.022)
+    scatta("erede", (0.1, 5.4, 1.50), (0, 0, 1.40), 56, 104, 82)
+
+
+def sposi():
+    """i due di Milano, di spalle davanti agli ulivi: la foto che si fanno fare tutti."""
+    scena(((0.92, 0.76, 0.56), (0.40, 0.50, 0.74)), 0.9, (3.0, (-0.8, 0.9, 0.5), (1.0, 0.84, 0.62)))
+    cubo(terreno("terra", lin((176, 104, 66)), lin((150, 86, 54)), 1.4), -40, 40, -40, 20, -0.1, 0)
+    r = random.Random(8)
+    for j in range(4):
+        for i in range(26):
+            o = palla(tinta("sasso%d" % (i % 3), ((0.62, 0.56, 0.44), (0.54, 0.49, 0.39), (0.68, 0.62, 0.50))[i % 3], ruvido=1.0), -3.2 + 0.25 * i + 0.12 * (j % 2), -1.6 + r.uniform(-0.05, 0.05), 0.12 + 0.20 * j, 1, 8)
+            o.scale = (r.uniform(0.12, 0.17), 0.14, r.uniform(0.09, 0.13))
+    for x, y, q in ((-2.4, -5.0, 1.1), (2.6, -6.2, 1.2), (0.2, -10, 1.3)):
+        ulivo(x, y, int(x * 7), q)
+    persona("folla_donna_02", "Idle_Loop", 0.4, -0.26, 0.0, 172, (BIANCO, BIANCO, BIANCO, None), scala=0.97)
+    persona("folla_elegante_01", "Idle_Loop", 0.9, 0.30, 0.0, 186)
+    for m, profilo, pieghe, fondo, da, a in (
+            (tinta("abito", (0.84, 0.83, 0.80), ruvido=0.9), [(1.34, 0.165, 0.135, 0.0), (1.20, 0.155, 0.135, 0.0), (1.04, 0.150, 0.140, 0.01), (0.86, 0.20, 0.19, 0.0), (0.45, 0.28, 0.27, -0.02), (0.02, 0.42, 0.46, -0.12)], 13, 0.07, 0, 2 * math.pi),
+            (tinta("velo", (0.90, 0.89, 0.87), ruvido=1.0), [(1.66, 0.075, 0.095, 0.0), (1.56, 0.115, 0.125, -0.02), (1.42, 0.19, 0.16, -0.06), (1.28, 0.21, 0.18, -0.08), (0.80, 0.26, 0.23, -0.11), (0.03, 0.40, 0.46, -0.34)], 9, 0.10, math.radians(188), math.radians(352))):
+        veste(m, profilo, pieghe, fondo, 0.0, da, a)
+        o = [q for q in bpy.context.scene.collection.all_objects if q.name.startswith("veste")][-1]
+        o.location, o.rotation_euler = (-0.26, 0.0, 0), (0, 0, math.radians(172))
+    scatta("sposi", (0.0, 4.6, 1.45), (0, 0, 1.16), 74, 72, 96)
+
+
 SCATTI = {"galatina_bar": (squadra, vecchia, partita, gol, sagra, santino), "galatina_casa_nonna": (nozze, uliveto, torino, mare, ritratto),
-          "galatina_pasticceria": (fondazione, fatia, premio)}
+          "galatina_pasticceria": (fondazione, fatia, premio), "masseria_li_ragni": (festa, erede, sposi)}
 
 
 def main():

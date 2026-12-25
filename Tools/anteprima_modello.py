@@ -315,10 +315,11 @@ def interno(sc, quota=None):
     import foto_interni                                   # chi ci sta, con le pose del gioco (servono gli FBX veri: git lfs pull)
     with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "personaggi.json"), encoding="utf-8") as f:
         chi = {c["model"]: c for c in json.load(f)["personaggi"]}
-    piano = float((luogo.get("interno", {}).get("stanza", "") + ",,,,0").split(",")[4] or 0)
+    stanze = [[float(n) for n in v.split(",")] for v in luogo.get("interno", {}).get("stanza", "").split(";") if v]      # il pavimento è quello della prima che li contiene
     for voce in filter(None, luogo.get("interno", {}).get("persone", "").split(";")):
         modello, dove = voce.split(":")
         c, (x, z, giro, *posa) = chi[int(modello.split("/")[0])], dove.split(",")
+        piano = next((q[4] for q in stanze if q[0] <= float(x) <= q[1] and q[2] <= float(z) <= q[3]), stanze[0][4] if stanze else 0.0)
         file = os.path.join(foto_interni.PERSONAGGI, os.path.basename(c["risorsa"]) + ".fbx")
         if os.path.getsize(file) > 1000:
             foto_interni.persona(os.path.basename(c["risorsa"]), "Sitting_Idle_Loop" if posa else "Idle_Loop", 0.6, float(x), float(z), -float(giro), scala=c.get("altezza", 1.0), z=piano,

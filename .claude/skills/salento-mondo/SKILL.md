@@ -236,8 +236,10 @@ Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto
    del luogo (come `scavo`), `quota` è relativa al terreno in quel punto. Fondo e rive li porta il modello (esempio: `otranto_bauxite`).
 10. **Locale in cui si entra**: `"interno": { "stanza": "x0,x1,z0,z1,pavimento,soffitto", "luci": "x,altezza,z;...", "persone": "modello[/riserva]:x,z,giro[,seduto];...",
    "banco": "x,z", "briscola": "x,z" }` (`World/Interno.cs`): penombra e lampade, gente che ci sta, cerchio del locale al banco e non fuori dalla porta. Muri e mobili li porta il modello.
-   `z` cresce verso il fondo ed è la y di Blender: se la facciata non è sullo zero va tenuto conto dello scarto (bar: z = -d - 0,5). Le lampade vanno da 2 a 4. Una persona seduta ha i
-   piedi 33 cm davanti alla sedia. Prima di consegnare guarda gli scatti con `interno` in fondo: la gente nel posto sbagliato si vede subito.
+   `z` cresce verso il fondo ed è la y di Blender: se la facciata non è sullo zero va tenuto conto dello scarto (bar: z = -d - 0,5). Lampade: da 2 a 4 per stanza. Una persona seduta ha i
+   piedi 33 cm davanti alla sedia. Più stanze, anche a quote diverse (masseria): altre sei misure dopo `;` in `stanza`, si accendono le quattro lampade più vicine;
+   `"vuoto": "id,id"` = missioni in cui dentro non c'è nessuno. **Cortili dove le missioni fanno comparire qualcuno**: nelle collisioni il lastricato sta 5 cm *sotto*
+   il terreno, se no `FindFreeSpot` lo prende per un edificio e sposta la gente fuori (è successo alla masseria). Prima di consegnare guarda gli scatti con `interno` in fondo: la gente nel posto sbagliato si vede subito.
 11. Lancia il validatore (sotto).
 
 ## Controllo con la foto aerea (obbligatorio per i luoghi con modello)

@@ -148,7 +148,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Villa Sangiovanni, Leuca | `leuca_sangiovanni` | `claude/magical-brown-vntone` | 25/12/2026 |
-| Masseria Li Ragni (inventata): interni | `masseria_li_ragni` | `claude/adoring-edison-beh3gj` | 25/12/2026 |
 
 ## Fatti
 
@@ -165,7 +164,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | rifatto il 25/12/2026 con l'interno: sala col bancone, saletta coi giochi e il tavolo della briscola; 26.840 triangoli; gente e lampade dal campo `interno` (`Scripts/World/Interno.cs`); versione nuova non ancora vista in gioco (vedi `Tools/sorgenti/galatina_bar/LEGGIMI.md`) |
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | rifatta il 25/12/2026 con l'interno: negozio con le vetrine e il banco, laboratorio col forno a legna; fuori è quella di prima; 50.800 triangoli (7.900 da lontano); versione nuova non ancora vista in gioco (vedi `Tools/sorgenti/galatina_pasticceria/LEGGIMI.md`) |
 | Galatina | Casa di nonna Tetta (inventata) | `galatina_casa_nonna` | in gioco | rifatta il 25/12/2026 con l'interno: cucina, dispensa, scala, camera della nonna e camera di Uccio col balcone; fuori è quella di prima; 37.000 triangoli; versione nuova non ancora vista in gioco (vedi `Tools/sorgenti/galatina_casa_nonna/LEGGIMI.md`) |
-| Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | |
+| Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | rifatta il 25/12/2026 con l'interno: salone delle feste, cantina e deposito, studio al primo piano; fuori è quella di prima, con gli archi aperti e la scala che si sale; 46.000 triangoli (8.000 da lontano); versione nuova non ancora vista in gioco (vedi `Tools/sorgenti/masseria_li_ragni/LEGGIMI.md`) |
 | Tutti (sale slot) | Sala Slot SalentoBet, interno (fittizia) | `sala_slot_interno` | in gioco | dic 2026; oggetto JSON in `Props/`, ci si entra a piedi; slot, totem, banconi e cassa da Sketchfab (CC-BY), il resto Poly Haven (CC0); non ancora visto in gioco |
 | Tutte (officine) | Officina, interno (fittizia) | `officina_interno` | in gioco | rifatto dic 2026: ponte, banchi, gru, portagomme, carrelli, fusti da Sketchfab (CC-BY), il resto Poly Haven (CC0); cemento macchiato, pareti vissute e calendario generati, insegna montata dal gioco con il nome dell'officina; non ancora visto in gioco |
 | Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | rifatta dic 2026 con le misure da cinque foto: quote giuste, bifore con strombo a cordoni, archetti su mensole con mascherine, grifi, balaustra traforata, lanterna aperta, cupola a zig-zag; 159.903 triangoli (24.992 da lontano); nuova versione non ancora vista in gioco |

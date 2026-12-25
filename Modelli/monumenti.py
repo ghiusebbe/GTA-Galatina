@@ -2,7 +2,6 @@
 Monumenti salentini e luoghi della storia ad alto dettaglio (pipeline kit.py + arredi CC0 di Poly Haven):
 - lecce_porta_napoli  : Porta Napoli / Arco di Trionfo (Lecce, 1548) — allineata alla sagoma OSM reale
 - lecce_santoronzo    : Colonna di Sant'Oronzo (Piazza Sant'Oronzo, Lecce)
-- masseria_li_ragni   : Masseria Li Ragni (masseria fortificata salentina con torre colombaia e corte)
 - galatina_villa      : Piazza Fortunato Cesari (Villetta di Galatina: giardino con stele all'aviatore, viali e giochi)
 
 Uso:
@@ -34,7 +33,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 import scultura  # noqa: E402
-from kit import box, prism, wedge, slab, disc, half_disc, arch_band, lathe, cyl, ball, tube  # noqa: E402
+from kit import box, prism, slab, disc, arch_band, lathe, cyl, ball, tube  # noqa: E402
 
 
 # ---- helper architettonici riutilizzabili -------------------------------------------
@@ -756,170 +755,6 @@ def santoronzo():
         kit.place(lamp, 5.4 * math.cos(t), 5.4 * math.sin(t), 0.05, rot=t, scale=1.25)
 
 
-# ---- 6. Masseria Li Ragni (masseria fortificata salentina, base del clan) -----------
-def masseria_li_ragni():
-    kit.set_origin(0.0, 0.0)
-    # Complesso fortificato a U attorno a un'aia in basolato (26 x 22 m, ingresso carraio aperto percorribile!)
-    W_ALL = 12.6
-    D_FRONT = 2.0      # muro di cinta frontale (d = +2.0)
-    D_BACK = -19.5     # fondo corte
-
-    # 1. Pavimentazione dell'aia centrale in basolato + stradello d'ingresso
-    box("basolato", -W_ALL + 0.3, W_ALL - 0.3, -0.15, 0.06, D_BACK + 0.3, D_FRONT + 2.4)
-
-    # 2. Muro di cinta fortificato frontale (h = 3.5 m) con grande portale ad arco percorribile in auto (4.4 m)
-    aw = 2.25          # luce 4.5 m -> ci passa comodamente un'auto!
-    z_imp = 2.55
-    for s in (-1, 1):
-        box("pietra", s * aw, s * W_ALL, 0.0, 3.55, D_FRONT - 0.75, D_FRONT)
-        box("zoccolo", s * (aw - 0.04), s * (W_ALL + 0.06), 0.0, 1.05, D_FRONT - 0.80, D_FRONT + 0.08)
-        box("pietra", s * (aw - 0.06), s * (W_ALL + 0.12), 3.55, 3.78, D_FRONT - 0.86, D_FRONT + 0.14)
-        # pilastri del portale rialzati con pinnacoli a pigna/sfera
-        box("pietra", s * (aw + 0.05), s * (aw + 0.95), 0.0, 5.15, D_FRONT - 0.85, D_FRONT + 0.22)
-        box("statua", s * (aw - 0.02), s * (aw + 1.04), 5.15, 5.38, D_FRONT - 0.90, D_FRONT + 0.30)
-        lathe("statua", s * (aw + 0.50), D_FRONT - 0.30, 5.38, [
-            (0.0, 0.24), (0.18, 0.28), (0.50, 0.22), (0.78, 0.05)
-        ], seg=8)
-    # pennacchi sopra l'arco del portale + fastigio con targa MASSERIA LI RAGNI
-    parc = kit.arc_pts(0.0, z_imp, aw, 1.55, 0.0, math.pi, 14)
-    for i in range(14):
-        p0, p1 = parc[i], parc[i + 1]
-        prism("pietra", [p0, p1, (p1[0], 5.15), (p0[0], 5.15)], D_FRONT - 0.75, D_FRONT)
-    arch_band("statua", 0.0, z_imp, aw + 0.34, 1.89, 0.34, D_FRONT - 0.80, D_FRONT + 0.18, n=14)
-    prism("statua", [(-0.22, z_imp + 1.48), (0.22, z_imp + 1.48),
-                     (0.32, z_imp + 2.02), (-0.32, z_imp + 2.02)], D_FRONT - 0.82, D_FRONT + 0.26)
-    box("statua", -aw - 0.15, aw + 0.15, 5.15, 5.42, D_FRONT - 0.84, D_FRONT + 0.28)
-    # timpano curvo del portale + targa incisa
-    half_disc("pietra", 0.0, 5.42, 1.75, D_FRONT - 0.65, D_FRONT + 0.10, seg=12)
-    arch_band("statua", 0.0, 5.42, 1.92, 1.92, 0.22, D_FRONT - 0.68, D_FRONT + 0.18, n=12)
-    box("statua", -1.95, 1.95, 4.46, 5.04, D_FRONT, D_FRONT + 0.12)
-    kit.inscription("MASSERIA LI RAGNI", -1.78, 1.78, 4.75, 0.24, D_FRONT + 0.135, "lettere")
-
-    # 3. Torre fortificata / Torre Colombaia sull'angolo sinistro (x in [-12.6, -6.2], d in [-6.5, 0.2], h = 13.8 m)
-    tx0, tx1, td0, td1 = -12.6, -6.2, -6.5, 0.2
-    # scarpata / basamento a scarpa fortificato (tipico delle masserie fortificate salentine!)
-    prism("zoccolo", [(tx0 - 0.45, 0.0), (tx1 + 0.45, 0.0), (tx1, 3.2), (tx0, 3.2)], td0 - 0.45, td1 + 0.45)
-    box("pietra", tx0, tx1, 3.2, 12.6, td0, td1)
-    # toro marcapiano che separa la scarpata dal fusto
-    box("statua", tx0 - 0.14, tx1 + 0.14, 3.12, 3.44, td0 - 0.14, td1 + 0.14)
-    # beccatelli e piombatoi / caditoie in cima alla torre + merlatura bassa
-    box("pietra", tx0 - 0.36, tx1 + 0.36, 12.6, 13.65, td0 - 0.36, td1 + 0.36)
-    box("statua", tx0 - 0.42, tx1 + 0.42, 13.65, 13.88, td0 - 0.42, td1 + 0.42)
-    # mensole/beccatelli lungo tutti e 4 i lati della torre
-    for mx in (-12.0, -10.8, -9.6, -8.4, -7.2):
-        for md in (td1, td0 - 0.32):
-            box("zoccolo", mx - 0.18, mx + 0.18, 11.85, 12.60, md, md + 0.32)
-    for md in (-5.8, -4.4, -3.0, -1.6, -0.4):
-        for mx in (tx0 - 0.32, tx1):
-            box("zoccolo", mx, mx + 0.32, 11.85, 12.60, md - 0.18, md + 0.18)
-    # finestrelle ferrate e feritoie della torre
-    for wz in (5.6, 9.2):
-        box("pietra", -10.1, -8.7, wz, wz + 1.45, td1, td1 + 0.16)
-        box("grata", -9.9, -8.9, wz + 0.12, wz + 1.32, td1 + 0.12, td1 + 0.18)
-        box("pietra", tx1, tx1 + 0.16, wz, wz + 1.45, -3.9, -2.5)
-        box("grata", tx1 + 0.12, tx1 + 0.18, wz + 0.12, wz + 1.32, -3.7, -2.7)
-
-    # 4. Corpo padronale a due piani sul fondo dell'aia (x in [-12.6, +12.6], d in [-19.5, -11.5], H = 7.8 m)
-    H_MAIN = 7.8
-    D_FAC = -11.5
-    box("intonaco_bianco", -W_ALL, W_ALL, 0.0, H_MAIN, D_BACK, D_FAC)
-    box("zoccolo", -W_ALL - 0.06, W_ALL + 0.06, 0.0, 1.15, D_BACK - 0.06, D_FAC + 0.08)
-    box("pietra", -W_ALL - 0.08, W_ALL + 0.08, 4.05, 4.30, D_BACK - 0.08, D_FAC + 0.14)
-    # cornicione sommitale a gradini posato A FILO di D_FAC (non a d = 0!)
-    box("pietra", -W_ALL - 0.10, W_ALL + 0.10, H_MAIN - 0.35, H_MAIN - 0.05, D_BACK - 0.10, D_FAC + 0.22)
-    box("pietra", -W_ALL - 0.22, W_ALL + 0.22, H_MAIN - 0.05, H_MAIN + 0.25, D_BACK - 0.22, D_FAC + 0.38)
-    # parapetto del lastrico solare
-    box("intonaco_bianco", -W_ALL, W_ALL, H_MAIN + 0.25, H_MAIN + 0.95, D_FAC - 0.30, D_FAC)
-    box("intonaco_bianco", -W_ALL, W_ALL, H_MAIN, H_MAIN + 0.95, D_BACK, D_BACK + 0.30)
-    box("pietra", -W_ALL - 0.06, W_ALL + 0.06, H_MAIN + 0.95, H_MAIN + 1.08, D_FAC - 0.36, D_FAC + 0.06)
-
-    # Loggiato / porticato a 3 archi al piano terra del corpo padronale (piedritti aperti + portoni in legno visibili)
-    for ax in (-5.2, 0.0, 5.2):
-        for s in (-1, 1):
-            box("pietra", ax + s * 1.22, ax + s * 1.56, 0.0, 2.35, D_FAC, D_FAC + 0.24)
-        arch_band("pietra", ax, 2.35, 1.56, 1.22, 0.34, D_FAC, D_FAC + 0.26, n=12)
-        box("legno", ax - 1.22, ax + 1.22, 0.06, 2.35, D_FAC + 0.02, D_FAC + 0.12)
-        box("legno", ax - 0.04, ax + 0.04, 0.06, 2.35, D_FAC + 0.12, D_FAC + 0.16)
-        half_disc("grata", ax, 2.35, 1.22, D_FAC + 0.04, D_FAC + 0.12, seg=10)
-    # 5 finestre al primo piano del corpo padronale con persiane verdi
-    for wx in (-8.8, -4.4, 0.0, 4.4, 8.8):
-        box("pietra", wx - 0.80, wx + 0.80, 4.85, 6.75, D_FAC, D_FAC + 0.16)
-        box("pietra", wx - 0.94, wx + 0.94, 4.70, 4.86, D_FAC, D_FAC + 0.32)
-        box("pietra", wx - 0.94, wx + 0.94, 6.75, 6.94, D_FAC, D_FAC + 0.34)
-        for s in (-1, 1):
-            box("persiana", wx + s * 0.03, wx + s * 0.60, 4.90, 6.70, D_FAC + 0.14, D_FAC + 0.20)
-
-    # Scala esterna in pietra nell'aia che sale al primo piano (lato sinistro, x in [-11.8, -8.2])
-    box("pietra", -11.8, -8.8, 0.06, 4.15, D_FAC, D_FAC + 1.65)
-    for i in range(14):
-        box("pietra", -11.8, -10.3, 0.06, 0.29 * (i + 1), D_FAC + 1.65 + (13 - i) * 0.34, D_FAC + 1.99 + (13 - i) * 0.34)
-    # muretto parapetto lungo la scala
-    prism("pietra", [(-10.3, 0.95), (-10.3, 4.95), (-10.1, 4.95), (-10.1, 0.95)], D_FAC + 1.65, D_FAC + 6.45)
-
-    # 5. Ala destra bassa (frantoio / stalle, x in [7.2, 12.6], d in [-11.5, 1.25], H = 4.4 m) + muro sinistro
-    box("pietra", 7.2, W_ALL, 0.0, 4.40, D_FAC, D_FRONT - 0.70)
-    box("zoccolo", 7.15, W_ALL + 0.06, 0.0, 1.05, D_FAC, D_FRONT - 0.65)
-    box("statua", 7.10, W_ALL + 0.12, 4.40, 4.64, D_FAC, D_FRONT - 0.60)
-    # grande arco del frantoio affacciato sull'aia
-    box("pietra", 7.04, 7.22, 0.06, 2.35, -7.2, -3.6)
-    box("legno", 7.10, 7.22, 0.06, 2.35, -6.9, -3.9)
-    # muro di chiusura sul fianco sinistro tra la torre e il corpo padronale
-    box("pietra", -W_ALL, -W_ALL + 0.65, 0.0, 3.55, D_FAC, td0)
-    box("statua", -W_ALL - 0.08, -W_ALL + 0.72, 3.55, 3.76, D_FAC, td0)
-
-    kit.build("masseria_li_ragni")
-
-    # 6. Arredi CC0 di Poly Haven (botti d'olio/vino, cassette, panchina rustica, vasi di terracotta, lanterne)
-    barrel = kit.prop("wine_barrel_01", 850)
-    crate1 = kit.prop("wooden_crate_01", 380)
-    crate2 = kit.prop("wooden_crate_02", 420)
-    bench = kit.prop("painted_wooden_bench", 380)
-    pot = kit.prop("planter_pot_clay", 260)
-    succ = kit.prop("potted_plant_04", 340)
-    lantern = kit.prop("street_lamp_02", 280)
-
-    # Nota coordinate world: frame di default => (x, y, z) = (x, -d, z)
-    # Lanterne ai lati del portale d'ingresso esterno (d = D_FRONT + 0.4 -> y = -2.4)
-    for s in (-1, 1):
-        kit.place(lantern, s * (aw + 0.50), -(D_FRONT + 0.35), 3.20)
-        kit.place(pot, s * (aw + 1.15), -(D_FRONT + 0.45), 0.0, scale=1.9)
-        kit.place(succ, s * (aw + 1.15), -(D_FRONT + 0.45), 0.38, scale=1.6)
-    # Botti e casse vicino al frantoio dentro la corte (visibili anche dal portale d'ingresso!)
-    kit.place(barrel, 5.8, 5.8, 0.06, rot=0.3, scale=1.1)
-    kit.place(barrel, 6.2, 6.8, 0.06, rot=1.6, scale=1.05)
-    kit.place(barrel, 5.1, 6.4, 0.06, rot=2.4, scale=1.0)
-    kit.place(crate2, 6.2, 8.2, 0.06, rot=0.15, scale=1.15)
-    kit.place(crate1, 6.1, 9.3, 0.06, rot=-0.25, scale=1.2)
-    kit.place(crate1, 6.15, 9.3, 0.48, rot=0.2, scale=1.15)
-    # Panchina e vasi davanti al corpo padronale (d = -10.2 -> y = 10.2)
-    kit.place(bench, -2.6, 10.2, 0.06, rot=math.pi)
-    kit.place(bench, 2.6, 10.2, 0.06, rot=math.pi)
-    kit.place(pot, -7.2, 10.5, 0.06, scale=1.8)
-    kit.place(pot, 6.4, 10.5, 0.06, scale=1.8)
-
-
-    # 3. Arredi CC0 di Poly Haven (panchine sotto la pensilina, cestini, lampioni e piante nelle fioriere)
-    bench = kit.panchina()
-    bin_ = kit.prop("metal_trash_can", 110, key="cestino", keep=lambda n: n in (
-        "metal_trash_can", "metal_trash_can_handle_left", "metal_trash_can_handle_right"))
-    lamp = kit.prop("street_lamp_01", 380)
-    plant_succ = kit.prop("potted_plant_04", 260)
-
-    ang_f = math.atan2(kit.frame[3], kit.frame[2])
-    for bx in (-10.4, -2.6, 5.2, 13.0):
-        p = kit.P(bx, 0.55, -D - 1.25)
-        kit.place(bench, p[0], p[1], p[2], rot=ang_f + math.pi)
-    for bx in (-6.5, 9.1):
-        p = kit.P(bx, 0.55, -D - 1.20)
-        kit.place(bin_, p[0], p[1], p[2])
-    for lx in (-17.8, 17.8):
-        p = kit.P(lx, 0.55, D_PLAT + 0.90)
-        kit.place(lamp, p[0], p[1], p[2], rot=ang_f, scale=1.15)
-    for fx in (-4.80, -1.68, 1.68, 4.80):
-        p = kit.P(fx, 0.56, 0.54)
-        kit.place(plant_succ, p[0], p[1], p[2], scale=1.65)
-
-
 # ---- 8. Piazza Fortunato Cesari / Villetta, Galatina --------------------------------
 # colori e texture proprie della Villetta (prato, siepe e fiori generati qui sotto; giostre a tinta unita)
 kit.COLORS.update({"villa_prato": (0.30, 0.42, 0.17), "villa_siepe": (0.13, 0.24, 0.10), "villa_fiori": (0.30, 0.40, 0.18),
@@ -1374,7 +1209,6 @@ def galatina_villa():
 WHAT = {
     "lecce_porta_napoli": porta_napoli,
     "lecce_santoronzo": santoronzo,
-    "masseria_li_ragni": masseria_li_ragni,
     "galatina_villa": galatina_villa,
 }
 

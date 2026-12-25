@@ -232,15 +232,18 @@ namespace Salento.Geo
     [Serializable]
     public class InternoData
     {
-        /// <summary>"x0,x1,z0,z1,pavimento,soffitto": con la telecamera qui dentro il sole si abbassa. Vuoto = il luogo non ha un interno.</summary>
+        /// <summary>"x0,x1,z0,z1,pavimento,soffitto": con la telecamera qui dentro il sole si abbassa. Vuoto = il luogo non ha un interno.
+        /// Più stanze separate da ';': la gente e il banco stanno sul pavimento della prima che li contiene.</summary>
         public string stanza;
-        /// <summary>Lampade: "x,altezza,z" separate da ';'. Poche (2-4): ognuna ridisegna il modello una volta.</summary>
+        /// <summary>Lampade: "x,altezza,z" separate da ';'. Una o due per stanza: ne restano accese quattro alla volta, le più vicine.</summary>
         public string luci;
         /// <summary>Quanto arriva la luce di ogni lampada, in metri.</summary>
         public float raggio = 6.5f;
         /// <summary>Chi ci sta: "modello[/riserva]:x,z,giro[,seduto]" separati da ';'. giro: 0 = guarda verso il fondo, 180 = verso la strada.
         /// riserva = chi lo sostituisce se il giocatore è lui. Seduto: il punto è quello dei piedi, la sedia sta 33 cm più dietro.</summary>
         public string persone;
+        /// <summary>Missioni (id separati da ',') durante le quali non c'è nessuno di 'persone'.</summary>
+        public string vuoto;
         /// <summary>Dove ci si mette per ordinare, "x,z": il cerchio del locale sta qui e non fuori dalla porta.</summary>
         public string banco;
         /// <summary>Dove ci si mette per sedersi a briscola, "x,z".</summary>

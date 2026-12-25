@@ -9,10 +9,13 @@ namespace Salento.World
     /// <summary>
     /// Un locale in cui si entra a piedi dalla porta (campo "interno" del luogo in world.json): lampade, penombra quando la telecamera è
     /// dentro, gente che sta lì. La stanza e i muri li porta il modello 3D. Da lontano è tutto spento e non c'è nessuno.
+    /// Un luogo grande può avere più stanze (la masseria): le lampade restano accese quattro alla volta, le più vicine.
     /// Dove si ordina e dove si gioca a briscola lo legge SalentoActivities con <see cref="Punto"/>.
     /// </summary>
     public class Interno : MonoBehaviour
     {
+        const int Insieme = 4;              // lampade accese nello stesso momento: ognuna ridisegna il modello una volta
+        const float Forza = 1.15f;
         const float Accese = 45f, Arriva = 40f, VaVia = 60f, Fuori = 70f;   // metri dal giocatore: lampade, gente che compare e che sparisce; dove si cerca un sosia
 
         class Posto
@@ -29,9 +32,11 @@ namespace Salento.World
 
         readonly List<Posto> m_posti = new List<Posto>();
         readonly List<Light> m_luci = new List<Light>();
+        float[] m_lontano;                  // distanza di ogni lampada dal giocatore, all'ultimo controllo
+        float m_soglia = -1f;               // accese quelle fino a questa distanza; -1 = tutte spente
+        string[] m_vuoto;
         Vector3 m_centro;
         float m_prossimo;
-        bool m_accese;
 
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -45,8 +50,17 @@ namespace Salento.World
             return n;
         }
 
-        /// <summary>Il pavimento della stanza, in metri dal terreno del luogo.</summary>
-        static float Pavimento(InternoData d) => Numeri(d.stanza, 6)[4];
+        /// <summary>Il pavimento in quel punto: quello della prima stanza che lo contiene.</summary>
+        static float Pavimento(InternoData d, float x, float z)
+        {
+            string[] stanze = d.stanza.Split(';');
+            foreach (string voce in stanze)
+            {
+                var s = Numeri(voce, 6);
+                if (x >= s[0] && x <= s[1] && z >= s[2] && z <= s[3]) return s[4];
+            }
+            return Numeri(stanze[0], 6)[4];
+        }
 
         /// <summary>Un punto della stanza ("x,z") nel mondo, alla quota del pavimento. Falso se il luogo non ha un interno o quel punto.</summary>
         public static bool Punto(SalentoWorld world, PoiData poi, string xz, out Vector3 dove)
@@ -56,7 +70,7 @@ namespace Salento.World
             if (!world.TryGetPoi(poi.id, out var p, out var r)) return false;
             var n = Numeri(xz, 2);
             dove = p + r * Quaternion.Euler(0f, poi.modelYaw, 0f) * new Vector3(n[0], 0f, n[1]);
-            dove.y = p.y + Pavimento(poi.interno);
+            dove.y = p.y + Pavimento(poi.interno, n[0], n[1]);
             return true;
         }
 
@@ -71,11 +85,16 @@ namespace Salento.World
 
         void Prepara(InternoData d)
         {
-            var s = Numeri(d.stanza, 6);
-            var stanza = new Bounds();
-            stanza.SetMinMax(new Vector3(s[0], s[4] - 0.5f, s[2]), new Vector3(s[1], s[5], s[3]));
-            SalentoAtmosphere.Interni.Add((transform, stanza));
-            m_centro = transform.TransformPoint(stanza.center);
+            string[] stanze = d.stanza.Split(';');
+            for (int i = 0; i < stanze.Length; i++)
+            {
+                var s = Numeri(stanze[i], 6);
+                var stanza = new Bounds();
+                stanza.SetMinMax(new Vector3(s[0], s[4] - 0.5f, s[2]), new Vector3(s[1], s[5], s[3]));
+                SalentoAtmosphere.Interni.Add((transform, stanza));
+                if (i == 0) m_centro = transform.TransformPoint(stanza.center);
+            }
+            m_vuoto = string.IsNullOrEmpty(d.vuoto) ? null : d.vuoto.Split(',');
 
             if (!string.IsNullOrEmpty(d.luci))
                 foreach (string voce in d.luci.Split(';'))
@@ -87,13 +106,14 @@ namespace Salento.World
                     var l = go.AddComponent<Light>();
                     l.type = LightType.Point;
                     l.range = d.raggio;
-                    l.intensity = 1.15f;
+                    l.intensity = 0f;
                     l.color = new Color(1f, 0.86f, 0.64f);
                     l.shadows = LightShadows.None;
                     l.renderMode = LightRenderMode.ForcePixel;         // la stanza è una mesh sola: a vertici farebbe macchie sui muri grandi
                     l.enabled = false;
                     m_luci.Add(l);
                 }
+            m_lontano = new float[m_luci.Count];
 
             if (!string.IsNullOrEmpty(d.persone))
                 foreach (string voce in d.persone.Split(';'))
@@ -105,7 +125,7 @@ namespace Salento.World
                     int riserva = 0;
                     if (chi.Length > 1) int.TryParse(chi[1], NumberStyles.Integer, Inv, out riserva);
                     var n = Numeri(voce.Substring(i + 1), 3);
-                    m_posti.Add(new Posto { modello = modello, riserva = riserva, dove = new Vector3(n[0], s[4] + 0.02f, n[1]), giro = n[2], seduto = voce.EndsWith(",seduto") });
+                    m_posti.Add(new Posto { modello = modello, riserva = riserva, dove = new Vector3(n[0], Pavimento(d, n[0], n[1]) + 0.02f, n[1]), giro = n[2], seduto = voce.EndsWith(",seduto") });
                 }
             m_prossimo = Time.time + Random.value * 0.4f;
         }
@@ -116,20 +136,61 @@ namespace Salento.World
             if (io == null) return;
             foreach (var p in m_posti)
                 if (p.ped != null && p.seduto && p.corpo != null && Paura(p)) Alzati(p, io);
+            Sfuma();
 
             if (Time.time < m_prossimo) return;
             m_prossimo = Time.time + 0.4f;
             float d = Vector3.Distance(io.transform.position, m_centro);
-            if (m_accese != d < Accese)
-            {
-                m_accese = !m_accese;
-                foreach (var l in m_luci) l.enabled = m_accese;
-            }
+            m_soglia = d < Accese ? Vicine(io.transform.position) : -1f;
+            bool vuoto = Vuoto();
             foreach (var p in m_posti)
             {
-                if (p.ped == null) { if (d < Arriva) FaiEntrare(p); }
-                else if (d > VaVia || (!p.ped.IsDead && Sosia(p.ped.Model, p.ped))) Togli(p);
+                if (p.ped == null) { if (d < Arriva && !vuoto) FaiEntrare(p); }
+                else if (d > VaVia || vuoto || (!p.ped.IsDead && Sosia(p.ped.Model, p.ped))) Togli(p);
             }
+        }
+
+        /// <summary>Misura quanto dista ogni lampada e dice fin dove arrivano le prime quattro. I piani contano il triplo: di sopra la luce di sotto non serve.</summary>
+        float Vicine(Vector3 io)
+        {
+            float soglia = float.MaxValue;
+            for (int i = 0; i < m_luci.Count; i++)
+            {
+                Vector3 v = m_luci[i].transform.position - io;
+                v.y = (v.y - 2f) * 3f;                                  // la lampada sta un paio di metri sopra i piedi di chi è in quella stanza
+                m_lontano[i] = v.magnitude;
+            }
+            if (m_luci.Count <= Insieme) return soglia;
+            float prima = -1f;
+            for (int n = 0; n < Insieme; n++)
+            {
+                soglia = float.MaxValue;
+                foreach (float x in m_lontano) if (x > prima && x < soglia) soglia = x;
+                prima = soglia;
+            }
+            return soglia;
+        }
+
+        /// <summary>Le lampade si accendono e si spengono in mezzo secondo: cambiando stanza non si vede lo scatto.</summary>
+        void Sfuma()
+        {
+            for (int i = 0; i < m_luci.Count; i++)
+            {
+                var l = m_luci[i];
+                float meta = m_soglia >= 0f && m_lontano[i] <= m_soglia ? Forza : 0f;
+                if (l.intensity == meta) continue;
+                l.intensity = Mathf.MoveTowards(l.intensity, meta, Time.deltaTime * 2f * Forza);
+                l.enabled = l.intensity > 0f;
+            }
+        }
+
+        /// <summary>Durante le missioni dell'elenco "vuoto" (quelle in cui lì dentro si spara) non c'è nessuno.</summary>
+        bool Vuoto()
+        {
+            if (m_vuoto == null) return false;
+            var m = Missions.MissionManager.Instance;
+            string ora = m != null ? m.ActiveMission?.id : null;
+            return ora != null && System.Array.IndexOf(m_vuoto, ora) >= 0;
         }
 
         /// <summary>C'è già in giro, lì attorno, un'altra persona con questa faccia (o è il giocatore stesso)?</summary>
