@@ -2,7 +2,7 @@
 """
 La Gym: le stanze di prova delle meccaniche (piano in Docs/Salento/GYM.md).
 
-    python3 Tools/genera_gym.py            # scrive Resources/Salento/gym.json, le tre texture a quadretti e la pianta per il radar
+    python3 Tools/genera_gym.py            # scrive Resources/Salento/gym.json e gym_paesino.json, le tre texture a quadretti e la pianta per il radar
     python3 Tools/genera_gym.py --prova    # controlla soltanto, non scrive niente
 
 Tutto quello che c'è nella Gym nasce qui: misure, posti, scritte ed esito che ci si aspetta da ogni ostacolo.
@@ -23,6 +23,9 @@ gym.json
   mezzi    s, model (veicoli.json), p, r
   nemici   s, p, r, n quanti ce ne sono quando compare anche questo
   prove    id, s, tipo, valore, unita, atteso (true = ci deve riuscire), da [x, y, z] dove ci si mette, a [x, y, z] dove si deve arrivare
+
+gym_paesino.json è la stanza 8, nel formato dei paesi (towns/<paese>.json, classe OsmTownData): la costruisce OsmTownBuilder come gli altri.
+Non sta in towns/ perché lì ci sono solo i paesi veri, e gli strumenti della mappa li prendono tutti.
 """
 import json
 import math
@@ -37,6 +40,9 @@ CODICE = os.path.join(RADICE, "Assets", "Salento", "Scripts")
 NOTA = "Scritto da Tools/genera_gym.py: non toccarlo a mano. Che cosa vuol dire ogni campo è scritto in cima a quel file."
 
 gym = {"note": NOTA, "stanze": [], "strade": [], "pezzi": [], "scritte": [], "arredi": [], "mezzi": [], "nemici": [], "prove": []}
+
+FATTA = 2           # le tappe pronte: lo stesso numero di Gym.TappaFatta
+paese = {}          # gym_paesino.json: lo riempie paesino()
 
 SCURO, CHIARO, VERDE, ROSSO, AMBRA = "scuro", "chiaro", "verde", "rosso", "ambra"
 
@@ -152,7 +158,7 @@ def atrio():
         s.scritta(titolo, u + 0.24 * sa, 4.65, 24 + 0.24 * ca, r, 0.5, ROSSO)
         for i, t in enumerate(righe):
             s.scritta(t, u + 0.24 * sa, 3.95 - i * 0.52, 24 + 0.24 * ca, r, 0.32)
-    tabellone(16.5, 155, "Le stanze", ["1 Corpo   2 Poligono", "3 Arena   4 Guida", "5 Menu e schermo", "12 Stanza vuota", "le altre arrivano dopo"])
+    tabellone(16.5, 155, "Le stanze", ["1 Corpo   2 Poligono", "3 Arena   4 Guida", "5 Menu   6 Vicoli", "7 Autorimessa   8 Paesino", "12 Stanza vuota"])
     tabellone(47.5, 205, "Come funziona", ["scegli la stanza dal pannello", "arancio: ci devi riuscire", "blu: non ci devi riuscire", "luce verde: tutto bene", "luce rossa: da sistemare"])
     s.cilindro("cordolo", 32, 12, 0.5, 0.95, 0.38)          # il pannello delle stanze
     s.scatola("ferro", 32, 12, 0.9, 0.06, 0.6, y=0.95)
@@ -433,18 +439,259 @@ def vuota():
     return s
 
 
+# ------------------------------------------------------------------ le stanze della seconda tappa
+
+def vicoli():
+    """Dove la visuale si trova i muri addosso: vicoli sempre più larghi, un gomito, un arco basso, un portico."""
+    s = Stanza("vicoli", 6, "Vicoli e telecamera", 2, (10, 221, 116, 261), (6, 241, 90), "La visuale non entra nei muri, a piedi e in auto")
+    s.pavimento()
+    s.portale(0, 20, 270)
+    alto = 5.0
+
+    def casa(u0, v0, u1, v1):
+        """Un isolato pieno, col suo cornicione dentro il filo del muro: fuori la visuale ci urterebbe."""
+        s.scatola("tufo", (u0 + u1) / 2, (v0 + v1) / 2, u1 - u0, alto, v1 - v0, y=0.06)
+        s.scatola("cordolo", (u0 + u1) / 2, (v0 + v1) / 2, u1 - u0 - 0.2, 0.25, v1 - v0 - 0.2, y=0.06 + alto)
+
+    def visuale(id, valore, da, a):
+        s.prova(id, "visuale", valore, "m", True, (da[0], 0.06, da[1]), (a[0], 0.06, a[1]))
+
+    # quattro vicoli da ovest a est, lunghi 28 m: nel primo si passa solo a piedi, nel terzo e nel quarto anche in auto
+    v = 1.0
+    for largo, sotto, chi in ((1.2, 4.0, "a piedi"), (1.6, 6.9, "in Vespa e in Ape"), (2.5, 6.9, "in auto"), (4.0, 6.9, "in auto")):
+        casa(16, v, 44, v + sotto)
+        v += sotto
+        c = v + largo / 2
+        id = f"vicolo_{round(largo * 100)}"
+        s.scatola("gym_si", 30, c, 28, 0.01, largo, y=0.06)
+        for u, r in ((13.6, 270), (46.4, 90)):
+            s.scritta(numero(largo) + " m", u, 0.07, c, r, 0.8, terra=True)
+        s.scritta(chi, 11.9, 0.07, c, 270, 0.42, terra=True)
+        s.luce(id, 15.4, v - 0.7)
+        visuale(id, largo, (16, c), (44, c))
+        v += largo
+    casa(16, v, 44, 39)
+    # un anello largo 4 m (di meno un'auto grande non gira in una volta) con due gomiti, un'uscita a levante e, nel lato di sotto, un arco lungo 10 m
+    casa(54, 10, 80, 30)
+    casa(54, 34, 87, 39)
+    casa(54, 1, 87, 6)
+    casa(84, 6, 87, 18)
+    casa(84, 22, 87, 34)
+    s.scritta("Gomito", 51.5, 0.07, 32, 270, 0.8, terra=True)
+    s.luce("gomito", 53.4, 29.7)
+    visuale("gomito", 4, (54, 32), (82, 22))
+    luce = 2.3
+    s.scatola("gym_si", 65, 8, 10, alto - luce, 4, y=0.06 + luce)
+    for u, r in ((59.95, 270), (70.05, 90)):
+        s.scritta(numero(luce) + " m", u, 0.06 + luce + 0.5, 8, r, 0.5, CHIARO)
+    s.scritta("Arco basso", 51.5, 0.07, 8, 270, 0.8, terra=True)
+    s.luce("arco", 53.4, 10.4)
+    visuale("arco", luce, (58, 8), (72, 8))
+    # portico: pilastri sottili e un tetto a 3,4 m, da girarci in mezzo
+    for i in range(4):
+        for k in range(5):
+            s.cilindro("tufo", 91 + i * 4, 10 + k * 5, 0.3, 3.4, y=0.06)
+    s.scatola("cordolo", 97, 20, 14, 0.35, 22, y=3.46)
+    s.scritta("Portico", 97, 0.07, 6.5, 180, 0.8, terra=True)
+    s.luce("portico", 89.4, 17.2)
+    visuale("portico", 3.4, (90, 22.5), (104, 22.5))
+    for model, v in ((462, 27.5), (600, 30.5), (401, 33.5), (516, 36.5)):
+        s.mezzo(model, 6, v, 90)
+    return s
+
+
+def misure_veicoli():
+    """[(voce di veicoli.json, larghezza, altezza, quanto sporge davanti al centro delle ruote, quanto dietro)], dalle forme viste da lontano."""
+    sys.path.insert(0, os.path.join(RADICE, "Tools"))
+    import veicoli_lontani
+    with open(os.path.join(RIS, "veicoli.json"), encoding="utf-8") as f:
+        elenco = json.load(f)["veicoli"]
+    for q in elenco:
+        punti = veicoli_lontani.leggi(os.path.join(RIS, "VeicoliLontani", f"{q['model']}.bytes"))["pos"]
+        x, y, z = ([p[i] for p in punti] for i in range(3))
+        yield q, max(x) - min(x), max(y) - min(y), max(z), -min(z)
+
+
+AUTO = ("utilitaria", "berlina", "sportiva", "supercar", "limousine")
+
+
+def autorimessa():
+    """Tutti i mezzi del gioco, uno per modello, coi loro nomi: quattro file col muso sulla corsia."""
+    s = Stanza("autorimessa", 7, "Autorimessa", 2, (-116, 133, -10, 207), (-6, 170, 270), "Tutti i mezzi: sedersi, sportelli, targhe, stemmi, auto viste da lontano")
+    s.pavimento()
+    s.portale(106, 37, 90, luce=10)
+    tutti = list(misure_veicoli())
+    auto = sorted((m for m in tutti if m[0]["classe"] in AUTO), key=lambda m: AUTO.index(m[0]["classe"]))
+    piccoli = [m for m in tutti if m[0]["classe"].startswith("moto") or m[0]["classe"] in ("ape", "trattore")]
+    grossi = [m for m in tutti if m not in auto and m not in piccoli]
+    meta = (len(auto) + 1) // 2
+    # fila, muso (v), verso, passo minimo fra due mezzi, da dove comincia (da levante)
+    for titolo, fila, muso, r, aria, da in (("Auto", auto[:meta], 42.0, 180, 1.85, 97), ("Auto", auto[meta:], 32.0, 0, 1.85, 97),
+                                            ("Furgoni, camion e corriere", grossi, 58.5, 180, 2.4, 80), ("Moto, Ape e trattore", piccoli, 11.0, 0, 2.2, 66)):
+        v = 1 if r == 180 else -1                  # da che parte sta la coda
+        lungo = max(a + b for _, _, _, a, b in fila)
+        u = da
+        s.scatola("vernice", u, muso + v * lungo / 2, 0.1, 0.01, lungo, y=0.06)
+        for q, larga, _, avanti, _ in fila:
+            passo = larga + aria
+            c = u - passo / 2
+            s.mezzo(q["model"], c, muso + v * avanti, r)
+            u -= passo
+            s.scatola("vernice", u, muso + v * lungo / 2, 0.1, 0.01, lungo, y=0.06)
+            for i, (t, h) in enumerate(((q["marca"], 0.24), (q["modello"], 0.34))):      # il nome per terra, davanti al muso
+                h = min(h, (passo - 0.3) / (0.62 * len(t)))
+                s.scritta(t, c, 0.07, muso - v * (0.55 + i * 0.5), r, h, terra=True)
+        assert u > 1, f"autorimessa: la fila «{titolo}» non ci sta ({u:.1f} m)"
+        s.scritta(titolo, da + 1.2 if titolo == "Auto" else da + 6 + len(titolo) * 0.2, 0.07, muso - v * 1.6 if titolo != "Auto" else muso + v * 2.5, r, 0.8, terra=True)
+    # da qui le auto oltre la riga sono quelle leggere (Core/AutoLontana.cs): la visuale sta 4 m dietro a Uccio
+    s.cilindro("gym_si", 97, 37, 0.8, 0.02, y=0.06)
+    s.scritta("guarda da qui", 98.6, 0.07, 37, 90, 0.42, terra=True)
+    s.scatola("gym_no", 97 + 4.1 - 40, 37, 0.3, 0.02, 8.6, y=0.06)
+    s.scritta("40 m: di là auto leggere", 97 + 4.1 - 38.6, 0.085, 37, 90, 0.5, terra=True)
+    s.cilindro("cordolo", 100.5, 32.5, 0.4, 1.0, 0.3, y=0.06)
+    s.cilindro("rosso", 100.5, 32.5, 0.2, 0.08, y=1.06, g="bottone_sportelli")
+    s.cartello("apri gli sportelli", 100.5, 31.2, 90)
+    return s
+
+
+# il paesino, in metri dal suo centro: vie larghe 8, 7 e 6,2 m, isolati da 35 m
+CENTRO = (63, 331)
+
+
+def paesino():
+    """Quattro isolati e un incrocio col semaforo, nel formato dei paesi veri: case, traffico, passanti e cartelli li fa il gioco."""
+    x0, z0, x1, z1 = 10, 271, 116, 391
+    cx, cz = CENTRO
+    s = Stanza("paesino", 8, "Paesino", 2, (x0, z0, x1, z1), (6, cz, 90), "Semaforo, traffico, passanti, stelle, posto di blocco")
+    for u, v, lx, lz in ((53, 0, 106, 0.25), (53, 120, 106, 0.25), (0, 25, 0.25, 50), (0, 95, 0.25, 50), (106, 25, 0.25, 50), (106, 95, 0.25, 50)):
+        s.scatola("cordolo", u, v, lx, 0.12, lz)
+    s.portale(-0.6, 60, 270, luce=11.4)
+    LUNGA, CORTA, GIRO = 44, 45, 6.2                                    # dove passano le vie del giro, e quanto sono larghe
+    vie, case, segnali = [], [], {}
+
+    def via(nome, kind, larga, punti, marciapiede=1.2, **altro):
+        vie.append({"kind": kind, "name": nome, "width": larga, "marciapiede": marciapiede, **altro, "points": [n2(k) for p in punti for k in p]})
+
+    # i punti in comune sono gli incroci; quelli in mezzo servono a far nascere traffico e passanti
+    via("Corso della Prova", "tertiary", 8, [(-53, 0), (-LUNGA, 0), (-22, 0), (0, 0), (22, 0), (LUNGA, 0), (53, 0)], 1.4, limite=50, sosta=1)
+    via("Via del Collaudo", "residential", 7, [(0, -CORTA), (0, -23), (0, 0), (0, 23), (0, CORTA)], limite=30)
+    for q, nome in ((-1, "Via di Sotto"), (1, "Via di Sopra")):
+        via(nome, "residential", GIRO, [(-LUNGA, q * CORTA), (-22, q * CORTA), (0, q * CORTA), (22, q * CORTA), (LUNGA, q * CORTA)], limite=30)
+    for q, nome in ((-1, "Via di Ponente"), (1, "Via di Levante")):
+        via(nome, "residential", GIRO, [(q * LUNGA, -CORTA), (q * LUNGA, -23), (q * LUNGA, 0), (q * LUNGA, 23), (q * LUNGA, CORTA)], limite=30)
+    # due vicoli per seminare i Carabinieri: uno dritto, uno col gomito
+    via("Vico Dritto", "pedestrian", 2.6, [(-LUNGA, -23), (0, -23)], 0)
+    via("Vico Storto", "pedestrian", 2.6, [(0, 23), (-22, 23), (-22, CORTA)], 0)
+
+    def casa(xa, ya, xb, yb, h):
+        case.append(((xa, ya), (xa, yb), (xb, yb), (xb, ya), h))         # in senso orario, come quasi tutte quelle vere
+    a, b, c, d, e = 4.8, 5.5, 39.6, 40.6, 8.7
+    # a nord-est case basse attorno a un cortile chiuso
+    for i, (sotto, sopra) in enumerate(((7.4, 4.3), (7.7, 7.2), (4.4, 7.6), (10.4, 4.5))):
+        casa(a + i * e, b, a + (i + 1) * e, 16.5, sotto)
+        casa(a + i * e, 29.6, a + (i + 1) * e, d, sopra)
+    for i, h in enumerate((4.2, 7.3)):
+        casa(a, 16.5 + i * 6.55, 14.8, 16.5 + (i + 1) * 6.55, h)
+        casa(29.6, 16.5 + i * 6.55, c, 16.5 + (i + 1) * 6.55, h + 0.3)
+    # a nord-ovest il vicolo col gomito
+    for i, h in enumerate((7.5, 4.4, 7.8, 10.6)):
+        casa(-c + i * e, b, -c + (i + 1) * e, 21.6, h)
+    casa(-20.6, 24.4, -12.7, d, 7.3)
+    casa(-12.7, 24.4, -a, d, 4.5)
+    casa(-c, 21.6, -23.4, 31, 4.4)
+    casa(-c, 31, -23.4, d, 7.6)
+    # a sud-ovest i palazzi, col vicolo dritto
+    casa(-c, -21.6, -22.2, -b, 13.4)
+    casa(-22.2, -21.6, -a, -b, 10.5)
+    casa(-c, -d, -28, -24.4, 7.4)
+    casa(-28, -d, -16.4, -24.4, 4.4)
+    casa(-16.4, -d, -a, -24.4, 16.5)
+    # fuori dal giro una fila di case a nord e una a sud, che chiudono la vista
+    for i, h in enumerate((7.4, 4.4, 10.5, 7.6, 4.3)):
+        casa(-40 + i * 16, 49.5, -40 + (i + 1) * 16, 59, h)
+        casa(-40 + i * 16, -59, -40 + (i + 1) * 16, -49.5, h + 0.2)
+
+    def comuni(i):
+        """I lati che per più di metà sono contro un'altra casa: lì niente porte e finestre."""
+        r = []
+        for k in range(4):
+            p, q = case[i][k], case[i][(k + 1) % 4]
+            asse = 0 if p[0] == q[0] else 1                              # 0 = lato verticale
+            su = 1 - asse
+            coperto = 0
+            for j, altra in enumerate(case):
+                if j == i or not any(abs(v[asse] - p[asse]) < 0.01 for v in altra[:4]):
+                    continue
+                lo, hi = min(v[su] for v in altra[:4]), max(v[su] for v in altra[:4])
+                coperto += max(0, min(hi, max(p[su], q[su])) - max(lo, min(p[su], q[su])))
+            if coperto > abs(q[su] - p[su]) * 0.5:
+                r.append(k)
+        return r
+
+    def segnale(k, *p):
+        segnali.setdefault(k, []).extend(n2(v) for v in p)
+    for q in (-1, 1):                                                   # il giro si ferma sul corso, il resto dà la precedenza
+        for lato in (-1, 1):
+            segnale("stop", q * LUNGA, lato * 6.4, 180 if lato > 0 else 0, GIRO, 2.2)
+        segnale("precedenza", 0, q * (CORTA - 5.2), 0 if q > 0 else 180, 7, 2.2)
+        segnale("strisce", q * 6.9, 0, 90, 8, 0)
+        segnale("strisce", 0, q * 7.6, 0, 7, 0)
+    bracci = []
+    for x, y, vx, vy, larga, fase in ((-9.4, 0, 1, 0, 8, 0), (9.4, 0, -1, 0, 8, 0), (0, -10.1, 0, 1, 7, 1), (0, 10.1, 0, -1, 7, 1)):
+        bracci += [x, y, vx, vy, larga, fase]
+    # chi guida per conto suo non esce dal paesino: le Gazzelle e chi gioca sì
+    svolte = []
+    for q in (-1, 1):
+        for da in ((q * LUNGA, 23), (q * LUNGA, -23), (q * 22, 0)):
+            svolte += [*da, q * LUNGA, 0, q * 53, 0]
+    lato, cella = 100, 2                                                 # terra da pavimentare solo dentro la stanza (classe 8 = molo: si lascia stare)
+    tratti = []
+    for riga in range(lato):
+        for col in range(lato):
+            x, y = (col + 0.5) * cella - lato, (riga + 0.5) * cella - lato
+            classe = 0 if abs(x) < 53 and abs(y) < 60 else 8
+            if tratti and tratti[-2] == classe:
+                tratti[-1] += 1
+            else:
+                tratti += [classe, 1]
+    paese.clear()
+    paese.update({
+        "town": "gym_paesino", "centerLat": 0, "centerLon": 0, "radius": 80, "moderno": True, "ways": vie,
+        "buildings": [{"levels": 0, "height": q[4], "gronda": q[4], "kind": "yes", "name": "", "comuni": comuni(i), "points": [n2(k) for p in q[:4] for k in p]}
+                      for i, q in enumerate(case)],
+        "areas": [{"kind": "piazza", "name": "Piazza Palestra", "points": [a, -25, a, -b, c, -b, c, -25]},
+                  {"kind": "parcheggio", "name": "", "points": [a + 0.6, -39.4, a + 0.6, -28, c - 0.6, -28, c - 0.6, -39.4]}],
+        "oggetti": [{"kind": "albero", "x": n2(a + 3 + i * 7.2), "y": -26.4} for i in range(5)],
+        "muri": [{"kind": "muro", "height": 2.4, "points": [q * 51.5, k * 7.5, q * 51.5, k * 59]} for q in (-1, 1) for k in (-1, 1)],
+        "semafori": [{"x": 0, "y": 0, "bracci": bracci}],
+        "segnali": [{"k": k, "p": p} for k, p in segnali.items()],
+        "svolte": svolte, "natura": {"cella": cella, "lato": lato, "tratti": tratti},
+    })
+    # appena dentro, a destra, fra il muro e la via: i bottoni e due auto per scappare (il posto di blocco è 70 m più avanti)
+    for i, (g, t) in enumerate((("stella_1", "una stella"), ("stella_3", "tre stelle"), ("blocco", "posto di blocco"))):
+        u, v = 3.2, 49.5 - i * 3.4
+        s.cilindro("cordolo", u, v, 0.4, 1.0, 0.3, y=0.06)
+        s.cilindro("rosso", u, v, 0.2, 0.08, y=1.06, g="bottone_" + g)
+        s.scatola("ferro", u - 0.8, v, 0.08, 1.7, 0.08, y=0.06)
+        s.scatola("bianco", u - 0.8, v, 0.08, 0.58, 0.5 + 0.2 * len(t), y=1.7)
+        s.scritta(t, u - 0.74, 1.99, v, 90, 0.32)
+    for i, model in enumerate((540, 462)):
+        s.mezzo(model, 3.2, 33 - i * 5, 0)
+    s.prova("blocco", "blocco", 3, "stelle", True, (31, 0, 60), (75, 0, 60))        # chi scappa va da ponente a levante: il blocco è sul corso
+    return s
+
+
 # ------------------------------------------------------------------ quelle che vengono dopo: solo il posto
 
-DOPO = (("vicoli", 6, "Vicoli e telecamera", 2, (10, 221, 116, 261)), ("autorimessa", 7, "Autorimessa", 2, (-116, 133, -10, 207)),
-        ("paesino", 8, "Paesino", 2, (10, 271, 116, 391)), ("porto", 9, "Porto e nuoto", 3, (-65, 435, 65, 497)),
-        ("camerino", 10, "Camerino", 3, (-116, 98, -10, 125)), ("missione", 11, "Missione finta", 3, (-116, 66, -10, 93)))
+DOPO = (("porto", 9, "Porto e nuoto", 3, (-65, 435, 65, 497)), ("camerino", 10, "Camerino", 3, (-116, 98, -10, 125)),
+        ("missione", 11, "Missione finta", 3, (-116, 66, -10, 93)))
 
 
 def dopo():
     for id, num, nome, tappa, (x0, z0, x1, z1) in DOPO:
         sinistra, porto = x0 < 0, id == "porto"
         arrivo = (0, z0 - 4, 0) if porto else (-6 if sinistra else 6, (z0 + z1) / 2, 270 if sinistra else 90)
-        s = Stanza(id, num, nome, tappa, (x0, z0, x1, z1), arrivo, "Arriva nella " + {2: "seconda", 3: "terza"}[tappa] + " tappa")
+        s = Stanza(id, num, nome, tappa, (x0, z0, x1, z1), arrivo, "Arriva nella terza tappa")
         a, b = s.larga, s.lunga
         if porto:       # il resto è riva: il posto lo segna solo il cartello
             s.cartello(f"{num} {nome}", a / 2 + 9, 1, 180, y=2.0, h=0.7)
@@ -471,12 +718,15 @@ def strade():
         {"id": "viale_sud", "tipo": "basolato", "larghezza": 8, "punti": [0, -29, 0, -17]},
         {"id": "traversa", "tipo": "basolato", "larghezza": 8, "punti": [0, 214, -101, 214]},
         {"id": "uscita", "tipo": "asfalto_nuovo", "larghezza": 9, "punti": [0, 24, 140, 24]},
+        # il corso del paesino comincia e finisce sui bordi della stanza: da lì al viale e all'anello ci pensano queste due
+        {"id": "paesino_ovest", "tipo": "asfalto_nuovo", "larghezza": 8, "punti": [0, CENTRO[1], CENTRO[0] - 53, CENTRO[1]]},
+        {"id": "paesino_est", "tipo": "asfalto_nuovo", "larghezza": 8, "punti": [CENTRO[0] + 53, CENTRO[1], 140, CENTRO[1]]},
     ]
 
 
 def verde():
     """Ulivi lungo il viale, mai davanti a un ingresso."""
-    ingressi = [(-1, 266), (-1, 356), (-1, 46), (1, 45), (-1, 214), (1, 24)]
+    ingressi = [(-1, 266), (-1, 356), (-1, 46), (1, 45), (-1, 214), (1, 24), (1, 241), (-1, 170), (1, 331)]
     alberi = ("ulivo_1", "ulivo_2", "ulivo_3", "ulivo_4")
     k = 0
     for z in range(34, 400, 22):
@@ -524,6 +774,33 @@ def controlla():
         if m["model"] not in modelli:
             guai.append(f"mezzo {m['model']} non c'è in veicoli.json")
 
+    # i mezzi fermi non si toccano: lunghi e larghi come sono davvero (chi è girato di traverso conta per quello che occupa)
+    ingombri = {q["model"]: (larga, dietro, avanti) for q, larga, _, avanti, dietro in misure_veicoli()}
+    posti = []
+    for m in gym["mezzi"]:
+        if m["model"] in ingombri:
+            larga, dietro, avanti = ingombri[m["model"]]
+            q = math.radians(m["r"])
+            capi = [(m["p"][0] + math.sin(q) * k, m["p"][2] + math.cos(q) * k) for k in (-dietro, avanti)]
+            lx, lz = abs(math.cos(q)) * larga / 2, abs(math.sin(q)) * larga / 2
+            posti.append((m, min(x for x, _ in capi) - lx, min(z for _, z in capi) - lz, max(x for x, _ in capi) + lx, max(z for _, z in capi) + lz))
+    for i, (m, *p) in enumerate(posti):
+        for o, *q in posti[i + 1:]:
+            if m["s"] == o["s"] and p[0] < q[2] + 0.4 and q[0] < p[2] + 0.4 and p[1] < q[3] + 0.4 and q[1] < p[3] + 0.4:
+                guai.append(f"{m['s']}: i mezzi {m['model']} e {o['model']} si toccano")
+    for m in modelli - {m["model"] for m in gym["mezzi"] if m["s"] == "autorimessa"}:
+        guai.append(f"il mezzo {m} non è nell'autorimessa")
+    # nel paesino le vie si incontrano in un punto che hanno tutte e due, e nessuna casa ci sta sopra
+    for w in paese["ways"]:
+        p = list(zip(w["points"][::2], w["points"][1::2]))
+        mezza = w["width"] / 2 + w["marciapiede"]
+        for (xa, ya), (xb, yb) in zip(p, p[1:]):
+            for b in paese["buildings"]:
+                xs, ys = b["points"][::2], b["points"][1::2]
+                if min(xa, xb) - mezza * (ya != yb) < max(xs) - 0.01 and max(xa, xb) + mezza * (ya != yb) > min(xs) + 0.01 and \
+                        min(ya, yb) - mezza * (xa != xb) < max(ys) - 0.01 and max(ya, yb) + mezza * (xa != xb) > min(ys) + 0.01:
+                    guai.append(f"paesino: una casa a ({min(xs)}, {min(ys)}) sta sulla {w['name']}")
+
     ped, armi, att = leggi("Core/Ped.cs"), leggi("Core/Weapons.cs"), leggi("Missions/SalentoActivities.cs")
     for cosa, testo in (("altezza dei muretti che si scavalcano", "h < 0.4f || h > 1.4f"), ("velocità di corsa", "runSpeed = 5.5f"), ("salto", "? 5.2f : -1f"),
                         ("caduta che fa male", "m_vy < -13f"), ("caduta con capriola", "m_vy < -8.5f"), ("statura", "cc.height = 1.75f"), ("statura da accovacciati", "AltoAccovacciato = 1.1f / 1.75f"), ("gradino", "Gradino = 0.3f")):
@@ -531,6 +808,9 @@ def controlla():
             avvisi.append(f"in Ped.cs è cambiato: {cosa} (cercavo «{testo}»). Rivedi le misure della stanza Corpo")
     if re.search(r"slopeLimit\s*=|stepOffset\s*=(?!\s*(Gradino|corto \? GradinoCorto : Gradino);)", ped):
         avvisi.append("in Ped.cs sono cambiati i gradini o la pendenza: rivedi la stanza Corpo")
+    m = re.search(r"TappaFatta = (\d+)", leggi("World/Gym.cs"))
+    if not m or int(m.group(1)) != FATTA:
+        guai.append(f"Gym.TappaFatta e FATTA ({FATTA}) in genera_gym.py devono essere uguali")
     portate = {float(q) for q in re.findall(r"range = ([\d.]+)f", armi)}
     for d in (24, 48, 65, 150):
         if d not in portate:
@@ -576,16 +856,22 @@ def pianta():
     def qui(x, z):
         return (x - PIANTA["minX"]) * k, lato - (z - PIANTA["minZ"]) * k
 
-    for largo, colore in ((1.6, (128, 114, 96)), (0, (255, 255, 255))):
-        for s in gym["strade"]:
-            punti = [qui(x, z) for x, z in zip(s["punti"][::2], s["punti"][1::2])]
-            w = round((s["larghezza"] + largo) * k)
-            d.line(punti, fill=colore, width=w, joint="curve")
-            for x, y in punti:
-                d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=colore)
+    cx, cz = CENTRO
+    linee = [(s["larghezza"], list(zip(s["punti"][::2], s["punti"][1::2]))) for s in gym["strade"]]
+    vie = [(w["width"], [(cx + x, cz + y) for x, y in zip(w["points"][::2], w["points"][1::2])]) for w in paese["ways"]]
+
+    def traccia(linee):
+        for largo, colore in ((1.6, (128, 114, 96)), (0, (255, 255, 255))):
+            for larghezza, punti in linee:
+                punti = [qui(x, z) for x, z in punti]
+                w = round((larghezza + largo) * k)
+                d.line(punti, fill=colore, width=w, joint="curve")
+                for x, y in punti:
+                    d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=colore)
+    traccia(linee)
     for s in gym["stanze"]:
         x0, z0, x1, z1 = s["riquadro"]
-        pronta = s["tappa"] == 1
+        pronta = s["tappa"] <= FATTA
         d.rectangle((*qui(x0, z1), *qui(x1, z0)), fill=(216, 212, 203) if pronta else (229, 223, 204), outline=(160, 138, 118), width=round((1.2 if pronta else 0.5) * k))
     colori = {"gym_si": (214, 128, 84), "gym_no": (92, 132, 156), "gym_griglia": (201, 181, 160), "tufo": (160, 138, 118), "sterrato": (214, 188, 146),
               "sabbia": (246, 233, 190), "asfalto_nuovo": (176, 176, 180), "asfalto": (190, 190, 192), "viola": (150, 96, 170), "cordolo": (184, 168, 148)}
@@ -603,6 +889,9 @@ def pianta():
             u, v = u * max(e["d"][0], 0.8) / 2, v * max(e["d"][2], 0.8) / 2
             c.append(qui(x + u * math.cos(a) + v * math.sin(a), z - u * math.sin(a) + v * math.cos(a)))
         d.polygon(c, fill=colori[e["m"]])
+    traccia(vie)
+    for b in paese["buildings"]:
+        d.polygon([qui(cx + x, cz + y) for x, y in zip(b["points"][::2], b["points"][1::2])], fill=(201, 181, 160), outline=(160, 138, 118))
     return im.resize((2048, 2048), Image.LANCZOS).quantize(128, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE)
 
 
@@ -620,29 +909,35 @@ def meta(percorso, esempio):
 
 def costruisci():
     if not gym["stanze"]:
-        atrio(), corpo(), poligono(), arena(), guida(), menu(), vuota(), dopo(), strade(), verde()
+        atrio(), corpo(), poligono(), arena(), guida(), menu(), vicoli(), autorimessa(), paesino(), vuota(), dopo(), strade(), verde()
 
 
-def testo():
-    """gym.json: una riga per ogni cosa, così le differenze in git si leggono."""
-    righe = [f'"note": {json.dumps(NOTA, ensure_ascii=False)}']
-    for k, v in gym.items():
-        if k != "note":
+def testo(dati):
+    """Il JSON con una riga per ogni cosa, così le differenze in git si leggono."""
+    righe = []
+    for k, v in {"note": NOTA, **dati}.items():
+        if isinstance(v, list) and v and isinstance(v[0], dict):
             righe.append(f'"{k}": [\n' + ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in v) + "\n]")
+        else:
+            righe.append(f'"{k}": {json.dumps(v, ensure_ascii=False)}')
     return "{\n" + ",\n".join(righe) + "\n}\n"
+
+
+SCRITTI = (("gym.json", gym), ("gym_paesino.json", paese))
 
 
 def verifica():
     """Per validate_salento.py: (errori, avvisi), compreso gym.json rimasto indietro rispetto a questo script."""
     costruisci()
     guai, avvisi = controlla()
-    file = os.path.join(RIS, "gym.json")
-    if not os.path.exists(file):
-        guai.append("manca gym.json: lancia Tools/genera_gym.py")
-    else:
+    for nome, dati in SCRITTI:
+        file = os.path.join(RIS, nome)
+        if not os.path.exists(file):
+            guai.append(f"manca {nome}: lancia Tools/genera_gym.py")
+            continue
         with open(file, encoding="utf-8") as f:
-            if f.read() != testo():
-                guai.append("gym.json non è quello che scrive Tools/genera_gym.py: rilancialo (il file non si tocca a mano)")
+            if f.read() != testo(dati):
+                guai.append(f"{nome} non è quello che scrive Tools/genera_gym.py: rilancialo (il file non si tocca a mano)")
     for f in ("Minimappa/gym.json", "Minimappa/gym_pianta.png", "gym_scene.json"):
         if not os.path.exists(os.path.join(RIS, f)):
             guai.append(f"manca {f}: senza, nella Gym non c'è {'la prova delle missioni' if 'scene' in f else 'il radar'}")
@@ -657,10 +952,11 @@ def main():
     for g in guai:
         print("ERRORE:", g)
     if not guai and "--prova" not in sys.argv:
-        out = os.path.join(RIS, "gym.json")
-        with open(out, "w", encoding="utf-8", newline="\n") as f:
-            f.write(testo())
-        meta(out, os.path.join(RIS, "aeroporto.json"))
+        for nome, dati in SCRITTI:
+            out = os.path.join(RIS, nome)
+            with open(out, "w", encoding="utf-8", newline="\n") as f:
+                f.write(testo(dati))
+            meta(out, os.path.join(RIS, "aeroporto.json"))
         try:
             for png, im in texture():
                 im.save(png, optimize=True)
@@ -673,7 +969,7 @@ def main():
             meta(os.path.join(mappa, "gym.json"), os.path.join(mappa, "minimappa.json"))
         except ImportError:
             print("AVVISO: qui manca Pillow, le texture a quadretti e la pianta del radar restano quelle di prima")
-    print(f"Gym: {sum(1 for s in gym['stanze'] if s['tappa'] == 1)} stanze pronte su {len(gym['stanze'])}, {len(gym['pezzi'])} pezzi, "
+    print(f"Gym: {sum(1 for s in gym['stanze'] if s['tappa'] <= FATTA)} stanze pronte su {len(gym['stanze'])}, {len(gym['pezzi'])} pezzi, "
           f"{len(gym['scritte'])} scritte, {len(gym['prove'])} prove: {len(guai)} errori, {len(avvisi)} avvisi")
     return 1 if guai else 0
 

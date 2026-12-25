@@ -54,7 +54,7 @@ namespace Salento
             go.AddComponent<SalentoGame>();
         }
 
-        /// <summary>Le stanze di prova (World/Gym.cs): gli stessi sistemi del Salento, senza quello che riempie i paesi, e il sole fermo.</summary>
+        /// <summary>Le stanze di prova (World/Gym.cs): gli stessi sistemi del Salento, senza lavori, barche e jet, e col sole fermo.</summary>
         static void AvviaGym(GameObject go)
         {
             go.AddComponent<SalentoWorld>();
@@ -67,7 +67,16 @@ namespace Salento
             go.AddComponent<SalentoChatter>();
             go.AddComponent<WantedSystem>();
             go.AddComponent<SalentoAtmosphere>().pauseCycle = true;
-            go.AddComponent<TrafficManager>().maxCars = 0;      // la rete di strade serve al navigatore e alle Gazzelle, le auto no
+            go.AddComponent<Lampioni>();
+            go.AddComponent<Semafori>();
+            go.AddComponent<ParkedVehicles>();
+            // traffico e passanti li accende GymStanze quando si va nel paesino: nelle altre stanze starebbero fra i piedi
+            var traffico = go.AddComponent<TrafficManager>();
+            traffico.maxCars = 0;
+            traffico.soloInPaese = true;
+            traffico.spawnMin = 25f;
+            traffico.spawnMax = 110f;
+            go.AddComponent<PedestrianManager>().maxPeds = 0;
             go.AddComponent<SalentoMinimap>();
             go.AddComponent<SalentoGame>();
             go.AddComponent<GymStanze>();
@@ -381,6 +390,7 @@ namespace Salento
             int create = 0;
             foreach (var town in world.Data.towns)
             {
+                if (town.id == Gym.Id) continue;        // è tutta la mappa della Gym: le vie sono quelle del paesino
                 Vector3 c = world.GetTownCenter(town.id);
                 float fuori = world.FuoriPaese(town, io);
                 if (fuori > via + 100f)

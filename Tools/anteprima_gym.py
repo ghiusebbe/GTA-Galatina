@@ -5,8 +5,9 @@ La Gym in 3D, prima di averla nel gioco: la costruisce da Resources/Salento/gym.
     blender -b <gym.blend> --python Tools/anteprima_gym.py -- scatta <cartella> [viste]   # fa le foto: le viste sono in VISTE
     blender -b <gym.blend> --python Tools/anteprima_gym.py -- scatta <cartella> nome=x,y,z:x,y,z[:campo]   # una vista a mano
 
-Viste e misure sono in coordinate del gioco: x est, y alto, z nord. I veicoli sono in Git LFS: quelli che mancano vengono saltati
-e detti (git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/<id>.fbx").
+Viste e misure sono in coordinate del gioco: x est, y alto, z nord. I veicoli sono in Git LFS: per quelli che mancano si usano le forme
+leggere che il gioco disegna da lontano (per averli veri: git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/<id>.fbx").
+Il paesino qui è solo volumi e strade: porte, balconi, lampioni e cartelli li mette il gioco quando lo costruisce.
 Più viste insieme: si lanciano due o tre Blender sullo stesso .blend, ognuno con le sue.
 """
 import json
@@ -19,6 +20,8 @@ from mathutils import Matrix, Vector
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RIS = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento")
+sys.path.insert(0, os.path.join(RADICE, "Tools"))
+import veicoli_lontani  # noqa: E402
 
 # texture -> metri coperti da una ripetizione; colore pieno -> tinta (come in gioco)
 TESSUTI = {"gym_griglia": 4, "gym_si": 4, "gym_no": 4, "tufo": 4, "cordolo": 2, "basolato": 5, "asfalto_nuovo": 10, "asfalto": 10,
@@ -26,6 +29,7 @@ TESSUTI = {"gym_griglia": 4, "gym_si": 4, "gym_no": 4, "tufo": 4, "cordolo": 2, 
 TINTE = {"ferro": (0.36, 0.37, 0.38), "bianco": (0.93, 0.91, 0.86), "legno": (0.62, 0.46, 0.30), "rosso": (0.72, 0.16, 0.12),
          "scuro": (0.13, 0.12, 0.12), "vernice": (0.92, 0.90, 0.84), "viola": (0.52, 0.26, 0.62), "spenta": (0.45, 0.45, 0.43),
          "testo_scuro": (0.15, 0.12, 0.10), "testo_chiaro": (0.96, 0.94, 0.88), "testo_verde": (0.16, 0.45, 0.20),
+         "casa_0": (0.90, 0.87, 0.80), "casa_1": (0.86, 0.76, 0.56), "casa_2": (0.84, 0.70, 0.62), "casa_3": (0.80, 0.80, 0.77), "foglie": (0.20, 0.32, 0.14),
          "testo_rosso": (0.70, 0.13, 0.10), "testo_ambra": (0.78, 0.44, 0.05)}
 
 # nome: (occhio, mira, campo visivo in verticale). In gioco il campo è 60 gradi
@@ -48,6 +52,15 @@ VISTE = {
     "guida_muro": ((137, 2.6, 428), (141, 1.2, 449), 55),
     "menu": ((2, 24, 22), (-52, 0, 48), 45),
     "menu_dentro": ((-14, 2.6, 46), (-42, 1.8, 50), 60),
+    "vicoli": ((-6, 40, 206), (56, 0, 243), 48),
+    "vicoli_dentro": ((18, 2.0, 243.85), (54, 1.2, 243.85), 60),
+    "vicoli_arco": ((62, 2.2, 229.6), (92, 1.0, 228.6), 60),
+    "vicoli_portico": ((101.5, 2.4, 224), (106, 1.2, 246), 60),
+    "autorimessa": ((8, 44, 120), (-62, 0, 168), 48),
+    "autorimessa_corsia": ((-9, 3.0, 170), (-60, 0.6, 171.5), 60),
+    "autorimessa_grossi": ((-42, 3.0, 182), (-70, 1.4, 197), 60),
+    "autorimessa_piccoli": ((-49, 2.4, 149.5), (-72, 0.4, 142), 60),
+    "paesino_alto": ((63, 118, 236), (63, 0, 326), 50),
     "vuota": ((0, 3.2, -30), (-6, 1.5, -80), 60),
 }
 
@@ -55,7 +68,9 @@ VISTE = {
 GENTE = (("parado", 0.1, (0, 0, -11), 0), ("correr", 0.3, (-70, 0.06, 278.2), 0), ("parado", 0.1, (-39.6, 0.06, 276.2), 0), ("parado", 0.1, (-20.8, 26.12, 301.2), 180),
          ("andar", 0.3, (-70, 0.06, 256.8), 180), ("parado", 0.1, (-34, 0.06, 245.4), 180), ("parado", 0.1, (-59.6, 0.06, 294.4), 0),
          ("pular", 0.45, (-31.5, 2.5, 227), 270), ("apontar", 0.5, (-107.6, 0.06, 228.2), 0), ("parado", 0.1, (-18, 0.06, 356), 270),
-         ("parado", 0.1, (47, 0.06, 46), 180), ("parado", 0.1, (-18, 0.06, 48.5), 270), ("parado", 0.1, (0, 0.06, -44), 180))
+         ("parado", 0.1, (47, 0.06, 46), 180), ("parado", 0.1, (-18, 0.06, 48.5), 270), ("parado", 0.1, (0, 0.06, -44), 180),
+         ("andar", 0.3, (22, 0.06, 243.85), 90), ("parado", 0.1, (68, 0.06, 229), 270), ("andar", 0.3, (103, 0.06, 238), 0), ("parado", 0.1, (-13, 0.06, 170), 270),
+         ("parado", 0.1, (-56, 0.06, 146.5), 180))
 
 
 def bl(p):
@@ -177,7 +192,7 @@ def costruisci_strade(strade):
     for k, s in enumerate(strade):
         m, metri = Mucchio(), TESSUTI[s["tipo"]]
         p = [Vector((s["punti"][i], s["punti"][i + 1])) for i in range(0, len(s["punti"]), 2)]
-        chiusa, mezzo, alto = (p[0] - p[-1]).length < 0.01, s["larghezza"] / 2, 0.02 + k * 0.003
+        chiusa, mezzo, alto = (p[0] - p[-1]).length < 0.01, s["larghezza"] / 2, s.get("alto", 0.02) + k * 0.003
         bordi = []
         for i, q in enumerate(p):
             prima = p[i - 1] if i else (p[-2] if chiusa else None)
@@ -242,12 +257,36 @@ def costruisci_arredi(arredi):
         bpy.context.scene.collection.objects.link(o)
 
 
+def mezzo_leggero(model, colore, fatti={}):
+    """La mesh che il gioco disegna oltre i 40 m: colori sui vertici, la vernice (alfa 255) si tinge."""
+    k = (model, colore)
+    if k not in fatti:
+        q = veicoli_lontani.leggi(os.path.join(RIS, "VeicoliLontani", f"{model}.bytes"))
+        giu = min(p[1] for p in q["pos"])
+        me = fatti[k] = bpy.data.meshes.new(f"leggero_{model}")
+        me.from_pydata([(x, z, y - giu) for x, y, z in q["pos"]], [], [(a, c, b) for a, b, c in q["tri"] + [t for _, tt in q["livree"] for t in tt]])
+        tinte = me.color_attributes.new("colore", "FLOAT_COLOR", "POINT")
+        for i, (r, g, b, a) in enumerate(q["col"]):
+            tinte.data[i].color = (*lin([v / 255 * (colore[j] if a == 255 else 1) for j, v in enumerate((r, g, b))]), 1)
+        nuovo = "leggero" not in bpy.data.materials
+        m = materiale("leggero")
+        if nuovo:
+            n = m.node_tree.nodes.new("ShaderNodeVertexColor")
+            n.layer_name = "colore"
+            m.node_tree.links.new(n.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+            m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.45
+        me.materials.append(m)
+    return fatti[k]
+
+
 def costruisci_mezzi(mezzi):
     vernici = [(0.70, 0.12, 0.10), (0.36, 0.55, 0.42), (0.35, 0.55, 0.75), (0.85, 0.75, 0.45), (0.16, 0.25, 0.50), (0.88, 0.88, 0.86), (0.25, 0.42, 0.62)]
     for i, e in enumerate(mezzi):
         file = os.path.join(RIS, "Veicoli", f"{e['model']}.fbx")
         if os.path.getsize(file) < 1000:
-            print(f"SALTO il mezzo {e['model']}: è un segnaposto, git lfs pull --include={os.path.relpath(file, RADICE)}")
+            o = bpy.data.objects.new(f"mezzo_{e['model']}", mezzo_leggero(e["model"], vernici[i % len(vernici)]))
+            o.location, o.rotation_euler = bl(e["p"]) + Vector((0, 0, 0.06)), (0, 0, -math.radians(e["r"]))
+            bpy.context.scene.collection.objects.link(o)
             continue
         prima = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=file)
@@ -273,6 +312,33 @@ def costruisci_mezzi(mezzi):
         posto = Matrix.Translation(bl(e["p"]) + Vector((0, 0, 0.06))) @ Matrix.Rotation(-math.radians(e["r"]), 4, "Z")
         for o in [o for o in nuovi if o.parent is None]:
             o.matrix_world = posto @ assi @ o.matrix_world
+
+
+def costruisci_paesino(d, riquadro):
+    """Vie, case, piazza e muri di gym_paesino.json, a volumi."""
+    x0, z0, x1, z1 = riquadro
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    pezzi = [{"f": "scatola", "m": "cordolo", "p": [cx, 0, cz], "d": [x1 - x0, 0.03, z1 - z0]}]
+    for i, b in enumerate(d["buildings"]):
+        xs, ys = b["points"][::2], b["points"][1::2]
+        q = [cx + (min(xs) + max(xs)) / 2, 0, cz + (min(ys) + max(ys)) / 2]
+        lati = max(xs) - min(xs), max(ys) - min(ys)
+        pezzi.append({"f": "scatola", "m": f"casa_{i * 7 % 4}", "p": q, "d": [lati[0], b["height"], lati[1]]})
+        pezzi.append({"f": "scatola", "m": "cordolo", "p": [q[0], b["height"], q[2]], "d": [lati[0] + 0.3, 0.3, lati[1] + 0.3]})
+    for a in d["areas"]:
+        xs, ys = a["points"][::2], a["points"][1::2]
+        pezzi.append({"f": "scatola", "m": "basolato" if a["kind"] == "piazza" else "asfalto_nuovo", "p": [cx + (min(xs) + max(xs)) / 2, 0.03, cz + (min(ys) + max(ys)) / 2],
+                      "d": [max(xs) - min(xs), 0.05, max(ys) - min(ys)]})
+    for m in d["muri"]:
+        xa, ya, xb, yb = m["points"]
+        pezzi.append({"f": "scatola", "m": "tufo", "p": [cx + (xa + xb) / 2, 0, cz + (ya + yb) / 2], "d": [abs(xb - xa) + 0.3, m["height"], abs(yb - ya) + 0.3]})
+    for o in d["oggetti"]:
+        pezzi += [{"f": "cilindro", "m": "legno", "p": [cx + o["x"], 0, cz + o["y"]], "d": [0.18, 2.6, 0.14]},
+                  {"f": "cilindro", "m": "foglie", "p": [cx + o["x"], 2.2, cz + o["y"]], "d": [1.8, 2.8, 1.1]}]
+    costruisci_pezzi(pezzi)
+    vie = [(w, [k + (cz if i % 2 else cx) for i, k in enumerate(w["points"])]) for w in d["ways"]]
+    costruisci_strade([{"id": "marciapiedi", "tipo": "cordolo", "larghezza": w["width"] + 2 * w["marciapiede"], "punti": p, "alto": 0.1} for w, p in vie if w["marciapiede"]])
+    costruisci_strade([{"id": "via", "tipo": "basolato" if w["kind"] == "pedestrian" else "asfalto_nuovo", "larghezza": w["width"], "punti": p, "alto": 0.12} for w, p in vie])
 
 
 def costruisci_gente():
@@ -334,6 +400,8 @@ def scena(file):
     terra.posa("terra", del_gioco("terra_rossa"))
     costruisci_pezzi(g["pezzi"])
     costruisci_strade(g["strade"])
+    with open(os.path.join(RIS, "gym_paesino.json"), encoding="utf-8") as f:
+        costruisci_paesino(json.load(f), next(s["riquadro"] for s in g["stanze"] if s["id"] == "paesino"))
     costruisci_scritte(g["scritte"])
     costruisci_arredi(g["arredi"])
     costruisci_gente()                        # prima dei mezzi: l'importazione degli FBX cambia i fotogrammi al secondo
@@ -349,10 +417,11 @@ def etichette(cam):
     font = next(f for f in bpy.data.fonts if "Tufo" in f.filepath)
     for s in json.loads(bpy.context.scene["gym"]):
         x0, z0, x1, z1 = s["riquadro"]
-        pronta, stretta = s["tappa"] == 1, x1 - x0 < 40
-        h = 12 if pronta else 7.5
+        pronta, stretta = s["tappa"] <= 2, x1 - x0 < 40
+        nome = f"{s['numero']} {s['nome']}" if s["numero"] else "Atrio"
+        h = min(12, max(8.5, 1.15 * (x1 - x0) / (0.62 * len(nome)))) if pronta else 7.5       # non più larga della stanza: accanto ce n'è un'altra
         z = (z0 + z1) / 2 if stretta or not pronta else z0 + min(10, (z1 - z0) / 2)          # sul bordo davanti: dentro si deve vedere
-        o = scritta(font, f"{s['numero']} {s['nome']}" if s["numero"] else "Atrio", Vector(((x0 + x1) / 2, z, 8)), 0, h, "testo_chiaro")
+        o = scritta(font, nome, Vector(((x0 + x1) / 2, z, 20 if s["id"] == "paesino" else 8)), 0, h, "testo_chiaro")
         o.rotation_euler = cam.rotation_euler
         fatti.append(o)
         bpy.context.view_layer.update()

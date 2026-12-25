@@ -335,6 +335,7 @@ namespace Salento.World
             {
                 if (!m_townCenters.TryGetValue(t.id, out var tc)) continue;
                 float d = new Vector2(p.x - tc.x, p.z - tc.z).magnitude;   // in pianta: il centro è in piano, p alla sua quota
+                if (t.id == Gym.Paesino && d > t.radius) continue;          // nella Gym il paese attorno al paesino è la Gym
                 if (d < distance) { distance = d; best = t; }
             }
             return best;

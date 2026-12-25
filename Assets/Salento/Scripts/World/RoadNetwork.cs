@@ -152,6 +152,7 @@ namespace Salento.World
                 float speed = road.kind == "statale" ? 20f : road.kind == "sterrata" ? 9f : 16f;
                 int priority = road.kind == "statale" ? 3 : road.kind == "sterrata" ? 1 : 2;
                 net.AddPolyline(world, Superstrada.Accanto(line, 0f), speed, road.width, priority, false);   // un nodo ogni 100 m almeno: lì nasce il traffico
+                if (Gym.Attiva) continue;       // lì le strade finiscono dove le ha disegnate chi le ha fatte: il paesino ha già i suoi punti in comune
                 net.LinkEndToTown(world, line[0], 90f);
                 net.LinkEndToTown(world, line[line.Count - 1], 90f);
             }

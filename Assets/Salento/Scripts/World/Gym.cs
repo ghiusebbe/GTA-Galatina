@@ -18,6 +18,8 @@ namespace Salento.World
         public const string ChiaveEditor = "Salento.Gym", ChiaveRiparti = "Salento.Gym.Riparti";
         /// <summary>Il "paese" della Gym in SalentoWorldData, e il punto da cui si parte.</summary>
         public const string Id = "gym";
+        /// <summary>La stanza 8: un paese vero, piccolo, nel formato degli altri (Resources/Salento/gym_paesino.json).</summary>
+        public const string Paesino = "gym_paesino";
 
         /// <summary>Si sta giocando nella Gym. Si decide all'avvio e non cambia più.</summary>
         public static bool Attiva => s_attiva && Application.isPlaying;      // finito il Play, l'editor torna a lavorare sul Salento
@@ -138,7 +140,7 @@ namespace Salento.World
 
         public static Stanza Trova(string id) => Leggi().stanze.Find(s => s.id == id);
         /// <summary>Le stanze che nel gioco ci sono già; le altre nell'elenco si vedono ma non si aprono.</summary>
-        public const int TappaFatta = 1;
+        public const int TappaFatta = 2;
 
         public static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
 

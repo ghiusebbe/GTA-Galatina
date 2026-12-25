@@ -8,7 +8,8 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Quello che succede nelle stanze della Gym (World/Gym.cs): si passa da una all'altra dal pannello, un tasto le rimette a posto, i bottoni
-    /// chiamano nemici e pannelli. Le misure e le lampade sono in GymStanze.Prove.cs, i menu in GymStanze.Menu.cs.
+    /// chiamano nemici e pannelli. Le misure e le lampade sono in GymStanze.Prove.cs, i menu in GymStanze.Menu.cs, il paesino e gli sportelli
+    /// dell'autorimessa in GymStanze.Paese.cs.
     /// Esiste solo nella Gym: lo aggiunge SalentoBootstrap.
     /// </summary>
     public partial class GymStanze : MonoBehaviour
@@ -19,7 +20,7 @@ namespace Salento.Missions
 
         /// <summary>Un posto dove premere E.</summary>
         class Bottone { public Vector3 p; public float raggio; public string testo; public Action premi; }
-        class Mezzo { public Gym.Mezzo dati; public Car car; }
+        class Mezzo { public Gym.Mezzo dati; public Gym.Stanza stanza; public Car car; public bool messo; }
         /// <summary>Una sagoma o un cono: cade, e quando si rimette a posto torna dov'era.</summary>
         class Birillo { public string id, stanza; public Transform t; public Rigidbody rb; public Vector3 p; public bool giu; }
 
@@ -47,8 +48,7 @@ namespace Salento.Missions
             m_scene = ta != null ? JsonUtility.FromJson<Scene>(ta.text).scene : new List<MissionData>();
             m_qui = gym.stanze[0];
 
-            foreach (var m in gym.mezzi) m_mezzi.Add(new Mezzo { dati = m });
-            ParcheggiaMezzi();
+            foreach (var m in gym.mezzi) m_mezzi.Add(new Mezzo { dati = m, stanza = Gym.Trova(m.s) });
             foreach (var e in gym.pezzi)
             {
                 if (string.IsNullOrEmpty(e.g)) continue;
@@ -66,6 +66,7 @@ namespace Salento.Missions
                     Metti(p, 1.4f, quanti == 1 ? "Un nemico" : quanti + " nemici", () => { m_quanti = quanti; Apri(Pagina.Nemici); });
                 }
                 else if (e.g.StartsWith("totem_") && e.f == "cilindro") Totem(e.g.Substring(6), p);
+                else if (e.g.StartsWith("bottone_")) BottonePaese(e.g.Substring(8), p);
             }
             Metti(new Vector3(0f, 0f, -5f), 2f, "Scegli la stanza", () => Apri(Pagina.Stanze));
             PreparaProve(gym);
@@ -113,6 +114,8 @@ namespace Salento.Missions
             Vector3 io = ped.transform.position;
             foreach (var s in Gym.Leggi().stanze)
                 if (s != m_qui && s.Dentro(io) && io.y > -5f) { m_qui = s; Annuncia(s); break; }
+            MettiMezzi(io);
+            GuardaPaesino(ped);
             GuardaArena(ped);
             GuardaBirilli(ped);
             Misura(ped);
@@ -167,6 +170,7 @@ namespace Salento.Missions
             var verso = Quaternion.Euler(0f, angolo, 0f);
             FollowCamera.Gira(angolo);
             Disarma();
+            m_ricercatoDa = -1f;
             if (ped == null || ped.IsDead) { SalentoGame.Riparti(p, verso, ped != null ? ped.Weapon : 0); return; }
             Scendi(ped);
             var cc = ped.GetComponent<CharacterController>();
@@ -212,26 +216,38 @@ namespace Salento.Missions
             TogliNemici();
             SpegniLampade(s.id);
             foreach (var b in m_birilli) if (b.stanza == s.id) Raddrizza(b);
-            bool mezzi = m_mezzi.Exists(m => m.dati.s == s.id);
+            m_ricercatoDa = -1f;
+            bool mezzi = m_mezzi.Exists(m => m.stanza == s);
             if (mezzi && ped != null && ped.IsInVehicle) Porta(s.Arrivo, s.arrivo[2]);
             // via anche i mezzi arrivati dopo: quelli noleggiati al totem dell'officina, le Gazzelle rimaste
-            for (int i = Car.All.Count - 1; i >= 0; i--)
+            // (nel paesino no: le auto ferme sono quelle del paese, le tiene ParkedVehicles)
+            for (int i = Car.All.Count - 1; i >= 0 && s != m_paesino; i--)
             {
                 var c = Car.All[i];
                 if (c != null && c.Driver == null && s.Dentro(c.transform.position, 4f) && !m_mezzi.Exists(m => m.car == c)) Destroy(c.gameObject);
             }
-            if (mezzi) ParcheggiaMezzi();
+            foreach (var m in m_mezzi)
+            {
+                if (m.stanza != s) continue;
+                if (m.car != null) { m.car.gameObject.SetActive(false); Destroy(m.car.gameObject); }     // spento subito: quello nuovo nasce nello stesso posto
+                m.messo = false;
+            }
+            m_sportelli = false;
             if (ped != null && !ped.IsDead) ped.Health = ped.MaxHealth;
             SalentoAudio.PlayUi("ui_ok");
             Di(s.nome + ": tutto a posto", Hud.Verde, 3f);
         }
 
-        void ParcheggiaMezzi()
+        /// <summary>I mezzi di una stanza nascono quando ci si avvicina, due per fotogramma: i 75 dell'autorimessa tutti insieme sarebbero uno scatto.</summary>
+        void MettiMezzi(Vector3 io)
         {
+            int fatti = 0;
             foreach (var m in m_mezzi)
             {
-                if (m.car != null) { m.car.gameObject.SetActive(false); Destroy(m.car.gameObject); }     // spento subito: quello nuovo nasce nello stesso posto
+                if (m.messo || !m.stanza.Dentro(io, 60f)) continue;
+                m.messo = true;
                 m.car = Car.Create(m.dati.model, Gym.V(m.dati.p) + Vector3.up * Gym.Pavimento, Quaternion.Euler(0f, m.dati.r, 0f));
+                if (++fatti == 2) break;
             }
         }
 

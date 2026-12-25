@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Salento.World
 {
     /// <summary>
-    /// Il mondo della Gym al posto del Salento: un piano di terra con le stanze di gym.json. Per il resto del gioco è una mappa con un paese
-    /// solo ("gym"), già caricato: traffico, NavMesh, HUD e attività lo leggono come gli altri. Il rilievo non si carica e il suolo è a quota 0.
+    /// Il mondo della Gym al posto del Salento: un piano di terra con le stanze di gym.json. Per il resto del gioco è una mappa con due paesi
+    /// già caricati: "gym", che è tutta la mappa, e il paesino della stanza 8, che nasce come quelli veri. Traffico, NavMesh, HUD e attività li
+    /// leggono come gli altri. Il rilievo non si carica e il suolo è a quota 0.
     /// </summary>
     public partial class SalentoWorld
     {
@@ -59,11 +60,29 @@ namespace Salento.World
             foreach (var a in gym.arredi) arredi.AddInstanced(a.n, Gym.V(a.p), a.r, Vector3.one, 900f);
 
             m_loadedTowns[Gym.Id] = new TownChunk { root = m_root, solid = solidi, deco = dettagli };
+            PaesinoGym();
             GeometryVersion++;
             MeshBatcher.BakePendingColliders();
             Physics.SyncTransforms();
             IsBuilt = true;
             Debug.Log($"[Gym] {gym.stanze.Count} stanze, {gym.pezzi.Count} pezzi, {gym.prove.Count} prove in {tempo.ElapsedMilliseconds} ms");
+        }
+
+        /// <summary>Il paesino passa dal costruttore dei paesi veri: case, marciapiedi, semaforo, cartelli e posti auto sono quelli del gioco.</summary>
+        void PaesinoGym()
+        {
+            var ta = Resources.Load<TextAsset>("Salento/" + Gym.Paesino);
+            if (ta == null) { Debug.LogError("[Gym] Manca Resources/Salento/gym_paesino.json (python3 Tools/genera_gym.py)"); return; }
+            var osm = JsonUtility.FromJson<OsmTownData>(ta.text);
+            osm.centerLat = Data.origin.lat;        // il posto lo dà la stanza, non le coordinate
+            osm.centerLon = Data.origin.lon;
+            var r = Gym.Trova("paesino").riquadro;
+            var centro = new Vector3((r[0] + r[2]) * 0.5f, 0f, (r[1] + r[3]) * 0.5f);
+            Data.towns.Add(new TownData { id = Gym.Paesino, name = "Paesino", lat = Data.origin.lat, lon = Data.origin.lon, radius = osm.radius, moderno = osm.moderno });
+            m_osmTowns[Gym.Paesino] = osm;
+            m_townCenters[Gym.Paesino] = centro;
+            m_townExtent[Gym.Paesino] = osm.radius;
+            LoadTownsAround(centro, 1f);
         }
 
         void Segna(string id, Vector3 p, float angolo)

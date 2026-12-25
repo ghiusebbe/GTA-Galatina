@@ -7,7 +7,7 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Le misure della Gym. Ogni prova di gym.json va da un punto "da" a un punto "a"; qui si guarda il giocatore (o la sua auto) e si dice
-    /// com'è andata: una riga in alto e, nella stanza Corpo, la lampada. Verde vuol dire "come ci si aspetta" (anche quando non si deve passare).
+    /// com'è andata: una riga in alto e, nelle stanze Corpo e Vicoli, la lampada. Verde vuol dire "come ci si aspetta" (anche quando non si deve passare).
     /// </summary>
     public partial class GymStanze
     {
@@ -23,7 +23,7 @@ namespace Salento.Missions
             public Vector3 fermoIn;
         }
 
-        readonly List<Misurata> m_corpo = new List<Misurata>(), m_guida = new List<Misurata>();
+        readonly List<Misurata> m_corpo = new List<Misurata>(), m_guida = new List<Misurata>(), m_vicoli = new List<Misurata>();
         CharacterController m_cc;
         Ped m_ccDi;
         Car m_auto;
@@ -43,7 +43,9 @@ namespace Salento.Missions
                 if (Gym.Oggetti.TryGetValue("luce_" + p.id, out var luce)) m.luce = luce.GetComponent<Renderer>();
                 if (p.s == "corpo") m_corpo.Add(m);
                 else if (p.s == "guida") m_guida.Add(m);
+                else if (p.s == "vicoli") { m.lungo = Mathf.Abs(m.a.x - m.da.x) + Mathf.Abs(m.a.z - m.da.z); m_vicoli.Add(m); }
             }
+            foreach (var e in gym.pezzi) if (e.s == "vicoli" && e.f != "rampa" && e.d[1] > 0.3f && !Gym.OggettoASe(e)) m_muri.Add(e);
         }
 
         /// <summary>Butta i tentativi a metà (ci si è spostati dal pannello).</summary>
@@ -51,12 +53,14 @@ namespace Salento.Missions
         {
             foreach (var m in m_corpo) m.dentro = false;
             foreach (var m in m_guida) m.dentro = false;
+            foreach (var m in m_vicoli) { m.dentro = false; m.ultimo = float.NaN; }
             m_ariaDa = -1f;
         }
 
         void SpegniLampade(string stanza)
         {
             foreach (var m in m_corpo) if (m.p.s == stanza) Accendi(m, "spenta");
+            foreach (var m in m_vicoli) if (m.p.s == stanza) Accendi(m, "spenta");
             Disarma();
         }
 
@@ -78,6 +82,7 @@ namespace Salento.Missions
 
         void Misura(Ped ped)
         {
+            if (m_qui.id == "vicoli") MisuraVisuale(ped);
             if (!ped.IsInCraft) { m_auto = null; if (m_qui.id == "corpo") MisuraCorpo(ped); }
             else if (ped.CurrentVehicle != null && ped.CurrentVehicle.Driver == ped) MisuraGuida(ped.CurrentVehicle);
         }
@@ -154,6 +159,80 @@ namespace Salento.Missions
             m.fermoDa = Time.time;
             if (cunicolo && m.p.valore < 1.75f && !ped.IsCrouching) Di("Qui si passa accovacciati (" + Comandi.Nome(KeyCode.C) + ")", Hud.Tufo, 3f);
             else Esito(m, false, che + Quanto(m.p) + ": non si passa");
+        }
+
+        // ------------------------------------------------------------------ la visuale nei vicoli
+
+        readonly List<Gym.Pezzo> m_muri = new List<Gym.Pezzo>();
+        Camera m_cam;
+
+        /// <summary>
+        /// Da un capo all'altro del passaggio, in un verso o nell'altro, a ogni fotogramma si guarda se la visuale sta dentro un muro: il suo centro o uno
+        /// degli angoli del piano vicino, quello da cui comincia l'immagine (se uno entra nel muro, lì si vede attraverso).
+        /// </summary>
+        void MisuraVisuale(Ped ped)
+        {
+            if (m_cam == null) m_cam = Camera.main;
+            if (m_cam == null) return;
+            Vector3 io = ped.IsInVehicle ? ped.CurrentVehicle.transform.position : ped.transform.position;
+            foreach (var m in m_vicoli)
+            {
+                float s = Lungo(m, io, out float lato);
+                if (lato > 2.2f) { m.dentro = false; m.ultimo = float.NaN; continue; }
+                float prima = m.ultimo;
+                m.ultimo = s;
+                if (!m.dentro)
+                {
+                    bool avanti = prima < 0f && s >= 0f, indietro = prima > m.lungo && s <= m.lungo;      // con NaN sono falsi tutti e due
+                    if (!avanti && !indietro) continue;
+                    m.dentro = true;
+                    m.conto = 0f;                       // secondi con la visuale in un muro
+                    m.vita = float.MaxValue;            // quanto si è avvicinata
+                    m.v0 = avanti ? 1f : -1f;
+                    m.t0 = Time.time;
+                }
+                if (NeiMuri()) m.conto += Time.deltaTime;
+                m.vita = Mathf.Min(m.vita, Vector3.Distance(m_cam.transform.position, io + Vector3.up * 1.4f));
+                if (m.v0 > 0f ? s < 0f : s > m.lungo) { m.dentro = false; continue; }      // tornato indietro: non vale
+                if (m.v0 > 0f ? s < m.lungo : s > 0f) continue;
+                string dove = m.p.id == "gomito" ? "Gomito" : m.p.id == "arco" ? "Arco basso" : m.p.id == "portico" ? "Portico" : "Vicolo da " + Quanto(m.p);
+                dove += ped.IsInVehicle ? ", in " + VehicleCatalog.GetName(ped.CurrentVehicle.Model) : ", a piedi";
+                if (m.conto > 0f) Esito(m, false, $"{dove}: la visuale è stata dentro un muro per {Uno(Mathf.Max(0.1f, m.conto))} secondi");
+                else Esito(m, true, $"{dove}: la visuale non è mai entrata nei muri (la più vicina: {Uno(m.vita)} metri)");
+            }
+        }
+
+        /// <summary>A che metro del passaggio si è (meno di zero = prima dell'imbocco) e quanto di lato. Il gomito gira nel punto (x di "a", z di "da").</summary>
+        static float Lungo(Misurata m, Vector3 io, out float lato)
+        {
+            float primo = Mathf.Abs(m.a.x - m.da.x), secondo = Mathf.Abs(m.a.z - m.da.z);
+            float su = (io.x - m.da.x) * Mathf.Sign(m.a.x - m.da.x);
+            lato = Mathf.Abs(io.z - m.da.z);
+            if (secondo < 0.1f) return su;
+            float dopo = (io.z - m.da.z) * Mathf.Sign(m.a.z - m.da.z), latoDopo = Mathf.Abs(io.x - m.a.x);
+            if (latoDopo >= lato && su < primo + 2.2f) return su;       // nel primo tratto
+            lato = latoDopo;
+            return primo + Mathf.Max(0f, dopo);
+        }
+
+        bool NeiMuri()
+        {
+            if (NelMuro(m_cam.transform.position)) return true;
+            for (int i = 0; i < 4; i++)
+                if (NelMuro(m_cam.ViewportToWorldPoint(new Vector3(i & 1, i >> 1, m_cam.nearClipPlane)))) return true;
+            return false;
+        }
+
+        /// <summary>Dentro un pezzo della stanza dei vicoli, di almeno un centimetro (lì le scatole sono tutte dritte).</summary>
+        bool NelMuro(Vector3 p)
+        {
+            foreach (var e in m_muri)
+            {
+                float x = Mathf.Abs(p.x - e.p[0]), y = p.y - e.p[1], z = Mathf.Abs(p.z - e.p[2]);
+                if (y < 0.01f || y > e.d[1] - 0.01f) continue;
+                if (e.f == "cilindro" ? x * x + z * z < (e.d[0] - 0.01f) * (e.d[0] - 0.01f) : x < e.d[0] * 0.5f - 0.01f && z < e.d[2] * 0.5f - 0.01f) return true;
+            }
+            return false;
         }
 
         // ------------------------------------------------------------------ in auto
