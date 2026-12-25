@@ -48,8 +48,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Porta San Sebastiano · Chiese: San Sebastiano, Annunziata (Santa Lucia), Madonna Odigitria
 
 **Gallipoli**
-- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
-- 🔨 Santa Maria degli Angeli
+- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
 - ❌ Chiese: San Domenico al Rosario, Crocifisso, Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 147 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 148 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Gallipoli, chiesa di Santa Maria degli Angeli | `gallipoli_angeli` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -214,6 +212,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Gallipoli | San Francesco d'Assisi | `gallipoli_san_francesco` | in gioco | nuova, 23/12/2026, misurata su quattro foto con la fotocamera ricostruita e sulle ortofoto: facciata in carparo del 1736 col portico in cui si entra a piedi, loggia concava coi due archi aperti, balaustre, bassorilievi, attico con guglie e croce; cappella a otto lati con l'intonaco caduto; 30.811 triangoli (11.149 da lontano); stimati fianco nord, retro e altezza delle navatelle; porta chiusa; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_san_francesco` |
 | Gallipoli | Santa Maria della Purità | `gallipoli_purita` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto: facciata bianca col cornicione di carparo, attico con volute e pinnacoli, tre pannelli di maiolica ridisegnati (Madonna col Bambino, San Giuseppe, San Francesco), croce di ferro della Passione, portale del cortile, presbiterio rialzato e campanile a vela; prima era una sagoma alta 8 m. 11 mila triangoli, 4.200 da lontano. Stimati il retro e il nord del presbiterio, la base del campanile e il cortile; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/gallipoli_purita` |
 | Gallipoli | Chiesa di San Giuseppe e della Buona Morte (già Santi Pietro e Paolo) | `gallipoli_buona_morte` | in gioco | nuova, 25/12/2026, misurata su due foto dalla via risolte insieme (scarti di 3-4 pixel su 1.920), OpenStreetMap, Carta Tecnica e ortofoto: muro ocra di 28 m su Via Antonietta De Pace, quasi cieco, coi gradoni in cima, due feritoie, due nicchie murate e il contrafforte sul vicolo; portale del Cinquecento scolpito e consumato, col timpano spezzato e la finestra in mezzo, porta a riquadri, ringhiere, vasi e cartello delle chiese; dietro, terrazze di chianche a tre altezze e la torretta bianca; prima era una sagoma. 41.911 triangoli, 2.809 da lontano, collisioni 244. Stimati la parte destra della facciata, il retro e l'altezza della torretta; porta chiusa; non ancora vista in gioco; fonti in `Tools/sorgenti/gallipoli_buona_morte/LEGGIMI.md` |
+| Gallipoli | Santa Maria degli Angeli, sulla Riviera Nazario Sauro | `gallipoli_angeli` | in gioco | nuova, 25/12/2026, misurata su due foto risolte insieme (scarti di 2,5 e 6,3 pixel), OpenStreetMap, Carta Tecnica e ortofoto: facciata bianca del 1663 con due porte a timpano, pannello di maioliche alto quasi tre metri ridisegnato dallo script (la Madonna sopra l'isola di Sant'Andrea col faro), fastigio a volute con quel che resta degli angeli, vasi e angelo in cima; quattro scalini, cordolo e paletti; fianco coi finestroni murati e lampione su Via Angeli; muro del cortile a sinistra; 30.721 triangoli, 13.991 da lontano, 240 di collisione; busto e ali dell'angelo, retro e cortile stimati; non provata in gioco |
 | Gallipoli | Santuario di Santa Maria del Canneto | `gallipoli_canneto` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme (scarti di 3-4 pixel su 1.920), DBT e ortofoto: loggia color ocra con tre archi, capitelli e ghiere scolpite, cancelli di ferro, volte, portale di pietra scura col timpano spezzato, facciata alta col medaglione dipinto e la croce, campanile di carparo, case bianche attorno e gradinata; prima era una sagoma. 33.926 triangoli, 8.951 da lontano, collisioni 552. Stimati il retro, i lati delle case bianche e i tetti bassi; targhe e cartello senza parole; porte chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_canneto` |
 | Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte alla quota della strada); non ancora visto in gioco |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte e gradini alla quota della strada); non ancora visto in gioco |
