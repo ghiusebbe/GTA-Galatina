@@ -588,6 +588,8 @@ namespace Salento.Missions
                 var ped = ai.MyPed;
                 if (s.weapon > 0)
                     ped.Weapon = s.weapon;
+                if (!string.IsNullOrEmpty(s.andatura))
+                    ped.Andatura = Andature.Trova(s.andatura);
 
                 switch (idleOnly ? "idle" : s.behaviour)
                 {
@@ -732,6 +734,7 @@ namespace Salento.Missions
                 foreach (var p in m_sceneWalk.Keys) if (p != null) p.Movement = Vector3.zero;
                 m_sceneWalk.Clear();
                 m_sceneGesture.Clear();
+                RidaiAndature();
             }
         }
 

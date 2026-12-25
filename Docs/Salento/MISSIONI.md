@@ -46,7 +46,7 @@ python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e pu
 | `deliver` | come `goto` + `vehicleTag, passaggio` | Raggiungi il punto **a bordo** del veicolo indicato. Con `passaggio: true` è una tappa in corsa: ci si passa senza fermarsi e i passeggeri restano a bordo (senza, scendono all'arrivo). |
 | `spawnVehicle` | `tag, poi, offset, heading, model, mustSurvive, locked` | Crea un veicolo. Con `locked: true` è chiuso a chiave: chi prova a salirci legge «Chiusa a chiave», e si apre al passo `enterVehicle` con lo stesso `tag`. |
 | `enterVehicle` | `tag, text` | Sali sul veicolo. |
-| `spawnPeds` | `tag, poi, offset, heading, model` o `models[], count, behaviour, weapon` (`-1` = disarmato)`, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). Se vengono subito dopo un `goto`, compaiono già quando sei a 90 m (fermi; i nemici ti attaccano quando arrivi), così non spuntano dal nulla davanti a te. Chi deve entrare in scena va creato subito prima del suo dialogo e fatto arrivare con `cammina`. |
+| `spawnPeds` | `tag, poi, offset, heading, model` o `models[], count, behaviour, weapon` (`-1` = disarmato)`, andatura, mustSurvive` | Crea personaggi: `behaviour` = `idle` (fermi), `hostile` (ti attaccano), `ally` (ti seguono). Se vengono subito dopo un `goto`, compaiono già quando sei a 90 m (fermi; i nemici ti attaccano quando arrivi), così non spuntano dal nulla davanti a te. Chi deve entrare in scena va creato subito prima del suo dialogo e fatto arrivare con `cammina`. |
 | `killAll` | `tag, text` | Elimina tutti i personaggi col tag. |
 | `escape` | `tag, radius, text` | Allontanati di `radius` metri dai personaggi col tag. |
 | `chase` | `tag, count, model, models, weapon, radius, text` | Inseguimento armato: `count` auto (modello `model`, 580 se manca) con scagnozzi (`models`) che ti inseguono e sparano dal finestrino con `weapon`. Finisce quando ogni auto è distrutta, il tiratore è morto o l'hai seminata a più di `radius` metri (170 se manca). Se scendi e ti sono addosso, scendono e ti attaccano a piedi. |
@@ -109,7 +109,16 @@ chi parla gesticola e chi ascolta si gira. Al volante o al telefono resta coi so
 | `spara` | `target` (o in aria), `weapon` | Spara. |
 | `arma` | `weapon` | Prende in mano l'arma. |
 | `sale` / `scende` | `target` = tag del veicolo | Sale in auto (o sulla Vespa) / scende. |
+| `andatura` | `andatura` | Da qui alla fine della scena cammina e sta fermo in un altro modo. Il campo si può mettere anche su un'altra azione (`cammina` con `"andatura": "marcia"`). |
 | uno stato animato | | `Fuma`, `Telefono`, `Braccia`, `Gesticola`, `Guarda`, `Riparati`, `Atterrato`, `Calcio`, `Gancio`, `Mazzata`. |
+
+**Andature** (`Resources/Salento/andature.json`): `vecchio`, `manidietro`, `tasche`, `robusto`, `spavaldo`, `spallate`, `fiero`, `marcia`, `prete`, `turista`,
+`telefono`, `fretta`, `arrabbiato`, `triste`, `felice`, `zoppo`, `inseguito` (si guarda alle spalle), `ubriaco`, `furtivo`, e `normale` (come tutti).
+
+- Ogni personaggio ha la sua in `personaggi.json` (`andatura`; per la folla `andature` dell'archetipo, coi pesi). In `spawnPeds` il campo `andatura` la cambia per tutta la missione.
+- Se chi parla sta camminando e la battuta ha un `mood`, prende da solo quella dell'umore: `arrabbiato`, `triste` (anche `disperato`), `felice`, `inseguito` (`paura`).
+- Molte sono lente (0,6-1 m/s contro 1,6). Da solo il gioco usa un'andatura lenta solo se il personaggio arriva in 6 secondi, altrimenti cammina normale; quella scritta nell'azione
+  invece vale sempre: controlla che la strada sia corta, perché a fine scena chi è ancora per via si ferma.
 
 Esempio (`c1_01_lu_ritornu.json`): gli esattori arrivano camminando, uno spinge a terra lo zio, poi `attack` li fa combattere.
 ```json

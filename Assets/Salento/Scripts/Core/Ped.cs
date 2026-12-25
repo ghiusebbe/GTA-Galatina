@@ -40,6 +40,15 @@ namespace Salento.Core
         CharacterController m_cc;
         Animator m_anim;
         public Animator Animatore => m_anim;
+        Andatura m_andatura;
+        /// <summary>Come cammina e come sta fermo (Core/Andature.cs); null = come tutti.</summary>
+        public Andatura Andatura
+        {
+            get => m_andatura;
+            set { m_andatura = value; if (Andature.Metti(m_anim, value)) RidaiParametri(); }
+        }
+        /// <summary>Quanto è più svelto o più lento degli altri: vale per la clip, e quindi anche per i metri che fa.</summary>
+        float Ritmo => Model != 0 ? Mathf.Clamp(walkSpeed / 1.6f, 0.85f, 1.15f) : 1f;
         readonly HashSet<int> m_animParams = new HashSet<int>();
         int m_visualWeapon = -1;
         int m_punchCombo;
@@ -175,6 +184,7 @@ namespace Salento.Core
                 cc.height = 1.75f * profile.heightScale;
                 cc.center = new Vector3(0, cc.height * 0.5f, 0);
             }
+            ped.m_andatura = Andature.Trova(profile.andatura);
             ped.RefreshAnimator();
             return ped;
         }
@@ -205,14 +215,9 @@ namespace Salento.Core
             {
                 foreach (var p in m_anim.parameters) m_animParams.Add(p.nameHash);
                 if (m_cycleOffset <= 0f) m_cycleOffset = Random.value;
-                SetAnimFloat(P_CycleOffset, m_cycleOffset);
-                if (Model != 0) m_anim.speed = Mathf.Clamp(walkSpeed / 1.6f, 0.85f, 1.15f);
-                if (IsInVehicle)
-                {
-                    SetAnimBool(P_InCar, true);
-                    SetAnimBool(P_OnMoto, CurrentVehicle != null && CurrentVehicle.ShowsDriver);
-                }
-                if (IsDead) SetAnimBool(P_Dead, true);
+                if (Model != 0) m_anim.speed = Ritmo;
+                Andature.Metti(m_anim, m_andatura);
+                RidaiParametri();
             }
             m_visualWeapon = -1;
             SyncWeaponVisual();
@@ -220,6 +225,23 @@ namespace Salento.Core
             // cambio vestito in auto chiusa: il modello nuovo non deve spuntare dal tetto
             if (IsInVehicle) SetVisible(CurrentVehicle.ShowsDriver);
         }
+
+        /// <summary>I parametri che non si riscrivono a ogni fotogramma.</summary>
+        void RidaiParametri()
+        {
+            SetAnimFloat(P_CycleOffset, m_cycleOffset);
+            if (IsInVehicle)
+            {
+                SetAnimBool(P_InCar, true);
+                SetAnimBool(P_OnMoto, CurrentVehicle != null && CurrentVehicle.ShowsDriver);
+            }
+            if (IsDead) SetAnimBool(P_Dead, true);
+            // chi cammina telefonando ha bisogno del telefono in mano
+            if (AlTelefono && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
+        }
+
+        /// <summary>Ha l'andatura di chi parla al telefono (Telefonino gli mette il cellulare in mano finché sta fermo o cammina).</summary>
+        public bool AlTelefono => m_andatura != null && m_andatura.id == "telefono";
 
         public void TriggerInteract() => SetAnimTrigger(P_Interact);
 
@@ -351,6 +373,8 @@ namespace Salento.Core
             float speed = move.sqrMagnitude < 0.01f ? 0f
                 : IsCrouching ? walkSpeed * 0.95f
                 : aiming ? walkSpeed * 1.25f
+                : m_andatura != null && m_andatura.HaCorsa && (IsRunOn || !IsWalkOn) ? m_andatura.velocitaCorsa * Ritmo
+                : m_andatura != null && !IsRunOn && IsWalkOn ? m_andatura.velocita * Ritmo
                 : IsRunOn ? runSpeed
                 : walkSpeed * (IsWalkOn ? 1f : 1.6f);
             if (m_vela != null) speed = 7f;    // appeso al paracadute si va dove si vuole
@@ -389,7 +413,9 @@ namespace Salento.Core
 
             if (m_anim != null)
             {
-                if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, speed * move.magnitude, 0.1f, Time.deltaTime);
+                float passoAnim = speed * move.magnitude;
+                if (m_andatura != null && !IsCrouching) passoAnim = m_andatura.Parametro(passoAnim / Ritmo);
+                if (m_animParams.Contains(P_Speed)) m_anim.SetFloat(P_Speed, passoAnim, 0.1f, Time.deltaTime);
                 SetAnimBool(P_Swimming, false);
                 SetAnimBool(P_Aim, aiming);
                 SetAnimBool(P_Armed, armed);

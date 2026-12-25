@@ -7,11 +7,11 @@ namespace Salento.Missions
 {
     /// <summary>
     /// La Gym: il camerino. Tutti i personaggi di personaggi.json in fila, un manichino per ogni vestito di Uccio, e i bottoni: vestirsi, giocare con
-    /// Gino, far fare a tutti lo stesso gesto, cambiare l'ora e il tempo.
+    /// Gino, far fare a tutti lo stesso gesto o la stessa camminata, cambiare l'ora e il tempo.
     /// </summary>
     public partial class GymStanze
     {
-        class Persona { public Gym.Persona dati; public Ped ped; public bool messa; }
+        class Persona { public Gym.Persona dati; public Ped ped; public bool messa; public Andatura sua; }
 
         const float Passetto = 0.55f;       // secondi avanti, e poi altrettanti indietro: meno di un metro, sul gradone ci si sta
         static readonly float[] s_ore = { 10f, 13f, 19.5f, 23f };
@@ -27,7 +27,8 @@ namespace Salento.Missions
 
         readonly List<Persona> m_persone = new List<Persona>();
         Gym.Stanza m_camerino;
-        float m_passeggioDa = -1f;
+        const float Camminata = 10f;        // secondi sul posto con l'andatura scelta
+        float m_passeggioDa = -1f, m_camminanoFino = -1f;
         int m_cheTempo;
 
         void BottoneCamerino(string quale, Vector3 p)
@@ -99,6 +100,7 @@ namespace Salento.Missions
                     if (!string.IsNullOrEmpty(p.dati.v)) Looks.CurrentUccioOutfit = p.dati.v;      // Looks veste Uccio con quello che c'è scritto qui
                     p.ped = Ped.Spawn(p.dati.model, Gym.V(p.dati.p) + Vector3.up * 0.05f, Quaternion.Euler(0f, p.dati.r, 0f), Mathf.Max(1, p.dati.model));
                     Looks.CurrentUccioOutfit = addosso;
+                    p.sua = p.ped.Andatura;
                     break;
                 }
             Passeggiano();
@@ -112,7 +114,7 @@ namespace Salento.Missions
                 p.ped = null;
                 p.messa = false;
             }
-            m_passeggioDa = -1f;
+            m_passeggioDa = m_camminanoFino = -1f;
         }
 
         void RimettiCamerino()
@@ -127,6 +129,7 @@ namespace Salento.Missions
         {
             m_pagina = Pagina.Niente;
             m_passeggioDa = stato == null ? Time.time : -1f;
+            FermaCammino();
             foreach (var p in m_persone)
             {
                 if (p.ped == null || p.ped.IsDead) continue;
@@ -135,9 +138,30 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>Tutti con la stessa andatura (null = ognuno la sua): camminano sul posto, poi restano fermi come sta fermo chi cammina così.</summary>
+        void TuttiCamminano(bool ognunoLaSua, Andatura a)
+        {
+            TuttiFanno("A piedi");
+            m_camminanoFino = Time.time + Camminata;
+            foreach (var p in m_persone)
+            {
+                if (p.ped == null || p.ped.IsDead || p.ped.Animatore == null) continue;
+                p.ped.Andatura = ognunoLaSua ? p.sua : a;
+                p.ped.enabled = false;                                // se no Ped rimette la velocità a zero
+                p.ped.Animatore.SetFloat("Speed", 1.6f);
+            }
+        }
+
+        void FermaCammino()
+        {
+            m_camminanoFino = -1f;
+            foreach (var p in m_persone) if (p.ped != null) p.ped.enabled = true;
+        }
+
         /// <summary>Avanti, poi indietro, poi di nuovo girati come prima.</summary>
         void Passeggiano()
         {
+            if (m_camminanoFino > 0f && Time.time > m_camminanoFino) FermaCammino();
             if (m_passeggioDa < 0f) return;
             float t = Time.time - m_passeggioDa;
             bool fermi = t > 2f * Passetto;
@@ -154,15 +178,21 @@ namespace Salento.Missions
 
         void PaginaGesti()
         {
-            var r = Menu.Apri("gym gesti", 0, "Gesti", "Lo fanno tutti insieme", 760f, 820f, int.MinValue);
-            Menu.Elenco(r, s_gesti.Length, 60f);
+            var r = Menu.Apri("gym gesti", 0, "Gesti e andature", "Lo fanno tutti insieme", 760f, 820f, int.MinValue);
+            var andature = Andature.Tutte;
+            int primaAndatura = s_gesti.Length + 1;                   // prima c'è "ognuno la sua"
+            Menu.Elenco(r, primaAndatura + andature.Count, 60f);
             int scelto = -1;
             for (int i = 0; i < s_gesti.Length; i++) if (Menu.Voce(i, s_gesti[i].nome, null, null, Hud.Panna)) scelto = i;
+            if (Menu.Voce(s_gesti.Length, "Camminano: ognuno come sa", null, null, Hud.Panna)) scelto = s_gesti.Length;
+            for (int i = 0; i < andature.Count; i++) if (Menu.Voce(primaAndatura + i, "Camminano: " + andature[i].nome, null, null, Hud.Panna)) scelto = primaAndatura + i;
             Menu.ComandoScegli();
             Menu.ComandoConferma("Fallo fare");
             if (Menu.Comando(KeyCode.Escape, "Chiudi")) m_pagina = Pagina.Niente;
             Menu.Chiudi();
-            if (scelto >= 0) TuttiFanno(s_gesti[scelto].stato);
+            if (scelto >= primaAndatura) TuttiCamminano(false, andature[scelto - primaAndatura]);
+            else if (scelto == s_gesti.Length) TuttiCamminano(true, null);
+            else if (scelto >= 0) TuttiFanno(s_gesti[scelto].stato);
         }
     }
 }

@@ -1,0 +1,24 @@
+{
+  "note": "Come camminano i personaggi: clip in Personaggi/Clip e velocità vere in m/s. La scrive Tools/andature_100style.py, non si tocca a mano. Movimenti dal dataset 100STYLE di Ian Mason (CC BY 4.0).",
+  "andature": [
+    {"id": "vecchio", "nome": "Curvo e lento", "giri": 1, "fermo": "Andatura_vecchio_Fermo_Loop", "parla": "Andatura_vecchio_Parla_Loop", "passo": "Andatura_vecchio_Passo_Loop", "velocita": 0.57},
+    {"id": "manidietro", "nome": "Mani dietro la schiena", "giri": 1, "fermo": "Andatura_manidietro_Fermo_Loop", "passo": "Andatura_manidietro_Passo_Loop", "velocita": 0.93},
+    {"id": "tasche", "nome": "Mani in tasca", "giri": 1, "fermo": "Andatura_tasche_Fermo_Loop", "passo": "Andatura_tasche_Passo_Loop", "velocita": 1.16},
+    {"id": "robusto", "nome": "Grosso e minaccioso", "giri": 1, "fermo": "Andatura_robusto_Fermo_Loop", "passo": "Andatura_robusto_Passo_Loop", "velocita": 1.03},
+    {"id": "spavaldo", "nome": "Spavaldo", "giri": 1, "fermo": "Andatura_spavaldo_Fermo_Loop", "passo": "Andatura_spavaldo_Passo_Loop", "velocita": 0.83},
+    {"id": "spallate", "nome": "A spallate", "giri": 1, "fermo": "Andatura_spallate_Fermo_Loop", "passo": "Andatura_spallate_Passo_Loop", "velocita": 0.8},
+    {"id": "fiero", "nome": "Dritto e fiero", "giri": 1, "fermo": "Andatura_fiero_Fermo_Loop", "passo": "Andatura_fiero_Passo_Loop", "velocita": 1.17},
+    {"id": "marcia", "nome": "A passo di marcia", "giri": 1, "fermo": "Andatura_marcia_Fermo_Loop", "passo": "Andatura_marcia_Passo_Loop", "velocita": 0.72},
+    {"id": "prete", "nome": "Mani giunte davanti", "giri": 1, "fermo": "Andatura_prete_Fermo_Loop", "passo": "Andatura_prete_Passo_Loop", "velocita": 0.75},
+    {"id": "turista", "nome": "Naso all'aria", "giri": 1, "fermo": "Andatura_turista_Fermo_Loop", "passo": "Andatura_turista_Passo_Loop", "velocita": 0.74},
+    {"id": "telefono", "nome": "Al telefono", "giri": 1, "fermo": "Andatura_telefono_Fermo_Loop", "passo": "Andatura_telefono_Passo_Loop", "velocita": 0.98},
+    {"id": "fretta", "nome": "Di fretta", "giri": 1, "fermo": "Andatura_fretta_Fermo_Loop", "passo": "Andatura_fretta_Passo_Loop", "velocita": 1.87},
+    {"id": "arrabbiato", "nome": "Arrabbiato", "giri": 1, "fermo": "Andatura_arrabbiato_Fermo_Loop", "passo": "Andatura_arrabbiato_Passo_Loop", "velocita": 1.27},
+    {"id": "triste", "nome": "Triste", "giri": 1, "fermo": "Andatura_triste_Fermo_Loop", "passo": "Andatura_triste_Passo_Loop", "velocita": 0.69},
+    {"id": "felice", "nome": "Felice", "giri": 1, "fermo": "Andatura_felice_Fermo_Loop", "passo": "Andatura_felice_Passo_Loop", "velocita": 1.34},
+    {"id": "zoppo", "nome": "Zoppica a sinistra", "giri": 1, "fermo": "Andatura_zoppo_Fermo_Loop", "passo": "Andatura_zoppo_Passo_Loop", "velocita": 0.61},
+    {"id": "inseguito", "nome": "Si guarda alle spalle", "giri": 4, "fermo": "Andatura_inseguito_Fermo_Loop", "passo": "Andatura_inseguito_Passo_Loop", "velocita": 1.08},
+    {"id": "ubriaco", "nome": "Ubriaco", "giri": 4, "fermo": "Andatura_ubriaco_Fermo_Loop", "passo": "Andatura_ubriaco_Passo_Loop", "velocita": 0.56, "corsa": "Andatura_ubriaco_Corsa_Loop", "velocitaCorsa": 1.58},
+    {"id": "furtivo", "nome": "In punta di piedi", "giri": 1, "fermo": "Andatura_furtivo_Fermo_Loop", "passo": "Andatura_furtivo_Passo_Loop", "velocita": 0.73}
+  ]
+}

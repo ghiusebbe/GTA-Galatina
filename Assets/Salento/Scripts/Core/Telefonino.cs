@@ -10,7 +10,7 @@ namespace Salento.Core
     /// </summary>
     public class Telefonino : MonoBehaviour
     {
-        static readonly int s_stato = Animator.StringToHash("Telefono");
+        static readonly int s_stato = Animator.StringToHash("Telefono"), s_piedi = Animator.StringToHash("A piedi");
         static readonly string[] s_nomi = { "DEF-neck", "DEF-head", "DEF-upper_arm.R", "DEF-forearm.R", "DEF-hand.R" };
         const int Collo = 0, Testa = 1, Braccio = 2, Avambraccio = 3, Mano = 4;
         static Material s_mat, s_schermo;
@@ -31,7 +31,8 @@ namespace Salento.Core
 
             var st = m_anim.GetCurrentAnimatorStateInfo(0);
             var dopo = m_anim.GetNextAnimatorStateInfo(0);
-            bool orecchio = (st.shortNameHash == s_stato && !m_anim.IsInTransition(0)) || dopo.shortNameHash == s_stato;
+            bool orecchio = (st.shortNameHash == s_stato && !m_anim.IsInTransition(0)) || dopo.shortNameHash == s_stato
+                || (m_ped != null && m_ped.AlTelefono && !m_ped.IsRunOn && !m_ped.IsDead && st.shortNameHash == s_piedi && !m_anim.IsInTransition(0));   // ci parla camminando
             bool guarda = !orecchio && m_ped != null && m_ped.ColTelefono && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
             if (m_inMano > 0f) Rimetti();
             else if (guarda) for (int i = 0; i < m_ossa.Length; i++) if (m_ossa[i] != null) m_letto[i] = m_ossa[i].localRotation;

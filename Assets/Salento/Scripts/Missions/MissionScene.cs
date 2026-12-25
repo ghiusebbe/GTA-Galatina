@@ -16,6 +16,8 @@ namespace Salento.Missions
     {
         readonly Dictionary<Ped, Vector3> m_sceneWalk = new Dictionary<Ped, Vector3>();
         readonly HashSet<Ped> m_sceneGesture = new HashSet<Ped>();
+        /// <summary>Chi in questa scena cammina in un modo diverso dal suo, e com'era il suo.</summary>
+        readonly Dictionary<Ped, Andatura> m_sceneAndatura = new Dictionary<Ped, Andatura>();
 
         Ped Actor(string who)
         {
@@ -225,16 +227,18 @@ namespace Salento.Missions
                     while (Time.time < fine) { if (CheckFail()) { EndScene(cam, fov); yield break; } yield return null; }
                 }
                 var sp = SpeakerPed(line.speaker);
+                string umore = !string.IsNullOrEmpty(line.mood) ? line.mood : UmoreDaNota(line.nota);
                 if (line.actions != null)
                     foreach (var a in line.actions) DoAction(a);
+                if (sp != null && m_sceneWalk.TryGetValue(sp, out var arrivo) && !m_sceneAndatura.ContainsKey(sp))   // cammina col suo umore
+                    CamminaCome(sp, Andature.DaUmore(umore) ?? sp.Andatura, arrivo);
 
                 Ped ls = last != null && last != sp && !last.IsDead ? last : null;
                 if (ls == null) ls = sp == player ? NearestCast(player) : player;
 
                 foreach (var g in m_sceneGesture.ToList())
                     if (g != sp && g != null) { g.Gesto("A piedi"); m_sceneGesture.Remove(g); }
-                bool agisce = line.actions != null && line.actions.Exists(x => x.act != "guarda" && (Actor(x.who) == sp || (x.who != null && m_tagged.TryGetValue(x.who, out var l) && sp != null && l.Contains(sp.gameObject))));
-                string umore = !string.IsNullOrEmpty(line.mood) ? line.mood : UmoreDaNota(line.nota);
+                bool agisce = line.actions != null && line.actions.Exists(x => x.act != "guarda" && x.act != "andatura" && (Actor(x.who) == sp || (x.who != null && m_tagged.TryGetValue(x.who, out var l) && sp != null && l.Contains(sp.gameObject))));
                 if (sp != null && !agisce && !m_sceneWalk.ContainsKey(sp) && !sp.IsInVehicle && !m_passeggeri.Contains(sp))
                 {
                     string corpo = CorpoDi(umore);
@@ -327,9 +331,29 @@ namespace Salento.Missions
             var fu = Faccia.Of(m_playerPed); if (fu != null) fu.Umore(null);
             m_sceneWalk.Clear();
             m_sceneGesture.Clear();
+            RidaiAndature();
             if (cam != null) cam.fieldOfView = fov;
             PlayerController.CutsceneActive = false;
             onDialogueEnd();
+        }
+
+        void RidaiAndature()
+        {
+            foreach (var kv in m_sceneAndatura) if (kv.Key != null) kv.Key.Andatura = kv.Value;
+            m_sceneAndatura.Clear();
+        }
+
+        void CambiaAndatura(Ped p, Andatura a)
+        {
+            if (!m_sceneAndatura.ContainsKey(p)) m_sceneAndatura[p] = p.Andatura;
+            p.Andatura = a;
+        }
+
+        /// <summary>Cammina così solo se arriva in tempo: chi ha un passo lento e tanta strada va come tutti, se no alla battuta dopo è ancora lontano.</summary>
+        void CamminaCome(Ped p, Andatura a, Vector3 dove)
+        {
+            if (a != null && a.velocita < 1.2f && Flat(dove - p.transform.position).magnitude > a.velocita * 6f) a = null;
+            if (a != p.Andatura) CambiaAndatura(p, a);
         }
 
         Ped NearestCast(Ped from)
@@ -363,8 +387,10 @@ namespace Salento.Missions
         {
             if (p == null || p.IsDead) return;
             var t = Actor(a.target);
+            if (!string.IsNullOrEmpty(a.andatura)) CambiaAndatura(p, Andature.Trova(a.andatura));
             switch (a.act)
             {
+                case "andatura": break;
                 case "cammina":
                 case "corri":
                     Vector3 dest;
@@ -381,6 +407,7 @@ namespace Salento.Missions
                     m_sceneWalk[p] = dest;
                     p.IsRunOn = a.act == "corri";
                     p.IsWalkOn = a.act == "cammina";
+                    if (!m_sceneAndatura.ContainsKey(p)) CamminaCome(p, p.Andatura, dest);
                     if (m_sceneGesture.Remove(p)) p.Gesto("A piedi");
                     break;
                 case "guarda":

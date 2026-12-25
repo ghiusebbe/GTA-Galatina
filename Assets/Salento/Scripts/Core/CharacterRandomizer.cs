@@ -51,6 +51,8 @@ namespace Salento.Core
             public float widthScale;
             public float speedScale;
             public string archetypeId;
+            /// <summary>Id di andature.json; vuoto = cammina come tutti.</summary>
+            public string andatura;
         }
 
         /// <summary>
@@ -133,6 +135,10 @@ namespace Salento.Core
             // 3) Accessori opzionali per la folla / comparse randomizzabili
             if (randomize)
                 TryAttachAccessories(aspect, profile.archetypeId, ref rng);
+
+            // 4) Come cammina (per ultimo: così colori e accessori di ognuno restano quelli di prima)
+            profile.andatura = entry != null && !string.IsNullOrEmpty(entry.andatura) ? entry.andatura
+                             : randomize ? PescaAndatura(archetype?.andature, ref rng) : null;
 
             return profile;
         }
@@ -296,6 +302,16 @@ namespace Salento.Core
             for (int n = 0; n < names.Length; n++)
                 for (int i = 0; i < all.Length; i++)
                     if (all[i].name == names[n]) return all[i];
+            return null;
+        }
+
+        static string PescaAndatura(List<AndaturaPeso> lista, ref uint rng)
+        {
+            int tot = 0;
+            if (lista != null) foreach (var a in lista) tot += a.peso;
+            if (tot <= 0) return null;
+            int k = NextInt(ref rng, tot);
+            foreach (var a in lista) if ((k -= a.peso) < 0) return a.id;
             return null;
         }
 

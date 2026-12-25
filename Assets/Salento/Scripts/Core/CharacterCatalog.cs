@@ -28,6 +28,16 @@ namespace Salento.Core
         public bool randomizza;
         /// <summary>Cartella con texture da mettere al posto di quelle del modello che hanno lo stesso nome (un'altra divisa sullo stesso corpo).</summary>
         public string texture;
+        /// <summary>Come cammina e come sta fermo: un id di andature.json. Vuoto: se è "randomizza" pesca dall'archetipo, se no cammina come tutti.</summary>
+        public string andatura;
+    }
+
+    /// <summary>Un'andatura con quanto spesso esce ("normale" = come tutti).</summary>
+    [Serializable]
+    public class AndaturaPeso
+    {
+        public string id;
+        public int peso = 1;
     }
 
     [Serializable]
@@ -44,6 +54,7 @@ namespace Salento.Core
         public float velocitaMax = 1.12f;
         public List<string> tinteVestiti = new List<string>();
         public List<string> tintePelle = new List<string>();
+        public List<AndaturaPeso> andature = new List<AndaturaPeso>();
     }
 
     [Serializable]

@@ -37,6 +37,7 @@ poi cerca `error CS` nel log.
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
+| `Core/Andature.cs` | Come cammina e sta fermo ognuno (`Ped.Andatura`, `andature.json`): un `AnimatorOverrideController` per andatura, condiviso. La velocità la decide l'andatura e il parametro `Speed` passa da `Andatura.Parametro`: chi cambia velocità o soglie di "A piedi" guardi lì. Chi si batte torna alla camminata di tutti (`PedAI.Attack`) |
 | `Core/Targhe.cs` | Targhe italiane al posto di quelle dei modelli: un foglio di disegni e un materiale per tutte (`Tools/genera_targhe.py`, `Tools/posa_targhe.py`) |
 | `World/Fontana.cs` | Acqua viva nella vasca di un modello (zampilli, gocce, suono, fari di notte), dal campo `fontana` del luogo in `world.json`; vasca tonda (`raggio`) o di altra forma (`specchio`) |
 | `World/Laghi.cs` | Laghetti a quota diversa dal mare, dal campo `lago` del luogo: acqua da disegnare e `Laghi.Pelo(p, out quota)`. Chi chiede "sono in acqua?" usa `SalentoWorld.SullAcqua`, non solo `Boat.WaterY` e `IsOnLand` |

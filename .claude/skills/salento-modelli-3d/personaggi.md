@@ -91,3 +91,11 @@ Per chi mostra la pelle (la gente delle spiagge). I corpi fatti a mano con cilin
 
 Nota: i personaggi MPFB escono a circa 16k triangoli, sopra il budget scritto qui sopra. Se il numero conta
 (tanti personaggi in scena), chiedi all'utente quale dei due vale.
+
+### Camminate e pose da fermo dal dataset 100STYLE (`Tools/andature_100style.py`)
+
+- 100 stili (vecchio, ubriaco, marcia, zoppo...), ognuno con camminata, corsa e fermo. CC BY 4.0: l'autore è già in `CREDITI.md`. Il dataset non va nel repo: `--scarica` prende solo gli stili che servono.
+- Uno nuovo: una voce in `STILI`, `--solo <id>`, poi `Tools/anteprima_andature.py` e si guardano **tutte** le pose, anche da fermo.
+- Le clip sono testo `.anim` scritto da Python: niente Unity né Blender, e non passano da Git LFS. «Crea animazioni personaggi» non le tocca.
+- Guardale di fronte e di lato, sui personaggi che le useranno: le mani giunte di `prete` finivano tutte dentro la pancia e da lontano non si vedeva. Si corregge con `mani` in `STILI`.
+- Trappole già risolte nello script: la testa di 100STYLE sta 10° più bassa della nostra, il nostro stinco a riposo pende di 5°, chi ha registrato camminava piano (`ritmo`), e gli stili a caso (`giri: 4`) girano in tondo e vanno raddrizzati.
