@@ -26,8 +26,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Monumento alle vittime in mare (servono foto)
 
 **Copertino**
-- ✅ Castello · Basilica (chiesa madre) · Santuario di San Giuseppe · Monumento ai Caduti
-- 🔨 Chiesa della Beata Vergine del Rosario
+- ✅ Castello · Basilica (chiesa madre) · Santuario di San Giuseppe · Chiesa della Beata Vergine del Rosario · Monumento ai Caduti
 - ❌ Porta di San Giuseppe · Chiese: San Giuseppe Patriarca, Santa Chiara
 
 **Corigliano d'Otranto**
@@ -126,7 +125,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 171 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 172 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -148,7 +147,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa della Beata Vergine del Rosario, Copertino | `copertino_rosario` | `claude/magical-brown-vntone` | 25/12/2026 |
 | Chiesa del Sacro Cuore, Gallipoli | `gallipoli_sacro_cuore` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
@@ -177,6 +175,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Copertino | Castello | `copertino_castello` | in gioco | |
 | Copertino | Basilica di Santa Maria ad Nives (chiesa madre) | `copertino_basilica` | in gioco | scelta dall'utente il 24/12/2026 fra due versioni (l'altra sta nel commit `c5ef769e`); nuova, 24/12/2026, misurata su cinque foto, sulla sagoma della mappa e sulla Carta Tecnica: campanile di 35 m con le colonne a coppie, portale rinascimentale coi due leoni e la Madonna, facciata a capanna col portale di bronzo, contrafforti e finestroni a pera, sagrato con tre gradini e vasi; 109.591 triangoli (24.986 da lontano). Abside, fianco sud e facce nascoste del campanile stimati. Non ancora vista in gioco |
 | Copertino | Santuario di San Giuseppe da Copertino | `copertino_san_giuseppe` | in gioco | scelta dall'utente il 24/12/2026 fra due versioni (l'altra sta nel commit `c28894c5`); nuovo, 24/12/2026, misurato su due foto, sulla sagoma della mappa e sulla Carta Tecnica: facciata curva a due ordini con lesene e capitelli, portale bianco con finestra, nicchie, volute, guglie, stemma e croce; dietro il tiburio a otto lati, i contrafforti, l'abside a cupola e le terrazze; 58.884 triangoli (25.000 da lontano). Fianchi e retro stimati. Non ancora visto in gioco |
+| Copertino | Chiesa della Beata Vergine del Rosario, su Via Magistrato Mariano | `copertino_rosario` | in gioco | nuova, 25/12/2026, misurata su una foto di tre quarti, Carta Tecnica e ortofoto: facciata di mattoni rossi e pietra a due ordini, rosoni traforati, portale coi mezzi frontoni curvi e la statuetta, finestrone a grata con l'arco di foglie, frontone rosa e croce di ferro; campanile di mattoni con l'orologio, due campane e il parapetto a croci; calvario di marmo nel recinto di ferro; dietro navate, transetto e cupola bassa; 87.900 triangoli (22.300 da lontano); non ancora vista in gioco; stimati fianco destro e retro (vedi `Tools/sorgenti/copertino_rosario/LEGGIMI.md`) |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Porta Rudiae | `lecce_porta_rudiae` | in gioco | nuova, 24/12/2026, sulle misure di un rilievo pubblicato, su foto e ortofoto: Sant'Oronzo in cima con Sant'Irene e San Domenico, i busti dei fondatori leggendari, le iscrizioni, il lato verso Via Libertini; le auto ci passano sotto. 31 mila triangoli, 2.900 da lontano. Stimati la terrazza e le vesti dei busti. Non ancora vista in gioco |
