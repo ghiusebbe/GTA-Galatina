@@ -57,7 +57,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Leuca**
 - ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana
-- ❌ Ville: Colosso, Arditi, Daniele, Pia, Sangiovanni Romano, Scipione Sangiovanni, Cezzi · Cristo Risorto e altre due statue (servono foto)
+- ❌ Ville: Colosso, Arditi, Pia, Sangiovanni Romano, Scipione Sangiovanni, Cezzi · Cristo Risorto e altre due statue (servono foto)
+- 🔨 Villa Daniele
 
 **Maglie**
 - ✅ Duomo e campanile
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Villa Daniele, Leuca | `leuca_daniele` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
