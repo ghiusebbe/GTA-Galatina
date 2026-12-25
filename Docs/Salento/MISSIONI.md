@@ -84,7 +84,7 @@ diventano ulivi bruciati col cartello del parco):
 ## Scene animate (come nei GTA)
 
 Ogni `dialogue` diventa una scena se chi parla è lì vicino: bande nere, telecamera che stacca su chi parla e si muove piano,
-chi parla gesticola e chi ascolta si gira. Al volante o al telefono resta coi soli sottotitoli.
+chi parla gesticola, chi ascolta si gira, sposta il peso e ogni tanto annuisce. Al volante o al telefono resta coi soli sottotitoli.
 
 - **`cast`** (nella missione): `[{"name": "Zio Cosimo", "tag": "cosimo"}]` lega il nome in `speaker` al personaggio. "Uccio" è sempre il giocatore.
   Si può omettere: chi parla viene cercato da solo tra i `spawnPeds` (una parola del nome di 4+ lettere nel tag, o nel `nome` del modello in
@@ -95,7 +95,7 @@ chi parla gesticola e chi ascolta si gira. Al volante o al telefono resta coi so
   che riparte quando la guida torna tranquilla, e se il `deliver` chiede la macchina la chiacchierata aspetta che risali. Chi parla nella scena dopo
   un `enterVehicle` e sta entro 40 m sale con Uccio (nascosto, come l'autista) e scende all'arrivo del `goto`/`deliver`.
 - **`mood`** (nella battuta): `felice`, `triste`, `arrabbiato`, `sorpreso`, `paura`, `disperato`, `disgusto`, `boh`. Cambia il corpo di chi parla
-  (punta il dito, testa bassa, mani nei capelli, si tira indietro coi palmi aperti, ride, implora a mani giunte, fa no, alza le spalle)
+  (protesta, testa bassa, mani nei capelli, apre le mani sorpreso, ridacchia, prega a mani giunte, fa no con la testa, alza appena le spalle)
   e, per chi ha la faccia animata (Uccio e i personaggi della storia), sopracciglia, occhi e bocca. Chi parla muove le labbra sulla battuta. Se chi parla ha già
   un'azione nella battuta (un pugno, una camminata), quella vince sull'umore.
 - **`shot`** (nella battuta): `campo` (tutti e due di lato), `spalle` (dietro chi ascolta), `primo` (primo piano), `alto`. Se manca si alternano da sole.
@@ -111,6 +111,11 @@ chi parla gesticola e chi ascolta si gira. Al volante o al telefono resta coi so
 | `sale` / `scende` | `target` = tag del veicolo | Sale in auto (o sulla Vespa) / scende. |
 | `andatura` | `andatura` | Da qui alla fine della scena cammina e sta fermo in un altro modo. Il campo si può mettere anche su un'altra azione (`cammina` con `"andatura": "marcia"`). |
 | uno stato animato | | `Fuma`, `Telefono`, `Braccia`, `Gesticola`, `Guarda`, `Riparati`, `Atterrato`, `Calcio`, `Gancio`, `Mazzata`. |
+
+**Gesti dei dialoghi** (`Resources/Salento/gesti.json`): li sceglie il gioco, non serve scriverli. Chi ha un tono normale parla con uno dei `Discorre`, chi ha un `mood` con quelli
+di quell'umore, chi ascolta fa uno degli `Ascolta` (teso se l'altro è arrabbiato) e una volta su tre fa sì con la testa. Una battuta che comincia con «Sine», «No» o «Boh» si dice anche con la testa.
+Anche questi si possono chiedere come `act`: `Discorre1`...`5`, `Protesta`, `Accusa`, `Agitato`, `Supplica`, `Abbattuto`, `Manineicapelli`, `Ridacchia`, `Ascolta1`...`3`, `AscoltaTeso`,
+`Annuisce1`, `Annuisce2`, `Nega1`, `Scrolla1`, `Stupito`; le donne fanno da sole la loro versione. Chi sta in una posa chiesta da un'azione la tiene mentre ascolta; quando parla tiene solo telefono, sigaretta e riparo.
 
 **Andature** (`Resources/Salento/andature.json`): `vecchio`, `manidietro`, `tasche`, `robusto`, `spavaldo`, `spallate`, `fiero`, `marcia`, `prete`, `turista`,
 `telefono`, `fretta`, `arrabbiato`, `triste`, `felice`, `zoppo`, `inseguito` (si guarda alle spalle), `ubriaco`, `furtivo`, e `normale` (come tutti).

@@ -48,7 +48,7 @@ FPS = 30
 # schiena = quanta parte della piega di busto e testa si tiene (1 = tutta); corsa = anche la corsa; parla = busto dello stile e braccia di chi parla; dita = posa delle dita presa da una nostra clip (secondi);
 # mani = polsi spostati di (in fuori, su, avanti) metri, quando sui nostri corpi le mani finiscono dentro la pancia o il fianco
 STILI = {
-    "vecchio":    dict(stile="Old", nome="Curvo e lento", passo="FR", quanto=0.75, schiena=0.65, parla=True),
+    "vecchio":    dict(stile="Old", nome="Curvo e lento", passo="FR", quanto=0.75, sta=0.4, schiena=0.65, parla=True),
     "manidietro": dict(stile="ArmsBehindBack", nome="Mani dietro la schiena", quanto=0.8, braccia=1.0, ritmo=1.15),
     "tasche":     dict(stile="HandsInPockets", nome="Mani in tasca", quanto=0.8, braccia=1.0, ritmo=1.25),
     "robusto":    dict(stile="Heavyset", nome="Grosso e minaccioso", quanto=0.45, ritmo=1.15, dita="pugno"),
@@ -418,6 +418,7 @@ def curva(percorso, tempi, v, tolleranza=0.0):
         d[0] = d[-1] = (v[1] - v[0] + v[-1] - v[-2]) / (tempi[1] - tempi[0] + tempi[-1] - tempi[-2])
     if tolleranza and n > 4:
         tieni = [0, n // 2, n - 1]
+        # chi fa una volta sola non ha un giro da chiudere, ma le tangenti ai capi vanno bene lo stesso: comincia e finisce fermo
         while len(tieni) < n:
             q = np.clip(np.searchsorted(tieni, np.arange(n), "right") - 1, 0, len(tieni) - 2)
             i, j = np.array(tieni)[q], np.array(tieni)[q + 1]
@@ -452,10 +453,11 @@ class Stampo:
         m = re.compile(r"^  m_\w+:", re.M).search(self.t, i + 3)
         return self.t[i:m.start()]
 
-    def scrivi(self, nome, durata, Q, anca, fisse):
-        n = len(anca)
+    def scrivi(self, nome, durata, Q, anca, fisse, giro=True):
+        """giro = la clip si ripete: si chiude sulla prima posa. Se no finisce sull'ultima."""
+        n = len(anca) if giro else len(anca) - 1
         tempi, due = np.linspace(0, durata, n + 1), np.array([0.0, durata])
-        chiudi = lambda v: np.r_[v, v[:1] * (1 if v.shape[1] == 3 or v[0] @ v[-1] >= 0 else -1)]
+        chiudi = lambda v: v if not giro else np.r_[v, v[:1] * (1 if v.shape[1] == 3 or v[0] @ v[-1] >= 0 else -1)]
         r = []
         for p in self.ordine:
             o = p.split("/")[-1]
@@ -470,6 +472,8 @@ class Stampo:
         t = t.replace(self.pezzo("m_PositionCurves"), "  m_PositionCurves:\n" + "\n".join(q) + "\n")
         t = t.replace(self.pezzo("m_ScaleCurves"), scala)
         t = t.replace("m_Name: Walk_Loop", "m_Name: " + nome).replace("m_SampleRate: 24", f"m_SampleRate: {FPS}").replace("m_StopTime: 1.3333334", "m_StopTime: " + fine)
+        if not giro:
+            t = t.replace("m_LoopTime: 1", "m_LoopTime: 0")
         t += "  m_EditorCurves: []\n  m_EulerEditorCurves: []\n  m_HasGenericRootTransform: 0\n  m_HasMotionFloatCurves: 0\n  m_Events: []\n"
         dove = os.path.join(CLIP, nome + ".anim")
         open(dove, "w", encoding="utf-8", newline="\n").write(t)
@@ -568,7 +572,7 @@ def fai(cartella, id, sk, stampo):
     come = dict(schiena=v.get("schiena", 1.0), quanto=v["quanto"], braccia=v.get("braccia"))
     b = apri("ID")
     (i, j, Y), voto = fermo(b)
-    W, anca, durata, _ = ciclo(b, sk, i, j, Y, False, mani=v.get("mani"), normale=normale("ID"), **come)
+    W, anca, durata, _ = ciclo(b, sk, i, j, Y, False, mani=v.get("mani"), normale=normale("ID"), **{**come, "quanto": v.get("sta", v["quanto"])})
     metti("Fermo", W, anca, durata)
     detto = f"{id:11s} {v['stile']:15s} fermo {durata:.1f} s (scarto {voto:.2f})"
     if v.get("parla"):

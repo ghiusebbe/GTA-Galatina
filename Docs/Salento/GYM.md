@@ -30,7 +30,7 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 - Nel **Paesino** traffico e passanti compaiono quando entri. Appena dentro, a destra, tre bottoni: una stella, tre stelle, posto di blocco. Quando li semini esce il tempo.
 - Nel **Porto** le lampade guardano quello che succede in acqua: dove cominci a nuotare, se ti tiri su da un bordo, se il tuffo ti fa male, se sali e scendi dalla barca. Coi cartelli
   "Via" partono due cronometri: 25 metri a nuoto e 100 metri in barca. Porta anche un'auto in mare: devi uscirne vivo.
-- Nel **Camerino** i personaggi stanno in fila. Coi bottoni all'ingresso fanno tutti lo stesso gesto (ce ne sono 23) o camminano sul posto con una delle 19 andature, cambiano l'ora e il tempo in tutta la Gym, e diventi Gino. Davanti a ogni
+- Nel **Camerino** i personaggi stanno in fila. Coi bottoni all'ingresso fanno tutti lo stesso gesto (ce ne sono 23, più i 21 dei dialoghi in fondo all'elenco) o camminano sul posto con una delle 19 andature, cambiano l'ora e il tempo in tutta la Gym, e diventi Gino. Davanti a ogni
   manichino di Uccio c'è il bottone per metterti quel vestito. **N** rimette mattina e sole.
 - Nella **Missione finta** il primo totem fa partire una missione con tutti i tipi di passo: a ogni passo riuscito si accende la sua lampada sul muro, e se la missione si ferma diventa rossa quella dove
   si è fermata. Il secondo ti mette contro quattro uomini armati: perdi, scegli *Riprova* e guarda se si riparte bene.
@@ -50,7 +50,7 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 | 7 | **Autorimessa** | sedersi, sportelli, targhe, stemmi, mani sul manubrio, auto viste da lontano | tutti i 75 mezzi, col nome per terra; da 40 m in là le auto sono quelle leggere |
 | 8 | **Paesino** | semaforo, traffico, passanti, stelle, posto di blocco, come seminare i Carabinieri | quattro isolati, un incrocio, due vicoli e una piazza: lo costruisce lo stesso codice dei paesi veri |
 | 9 | **Porto e nuoto** | entrare in acqua, nuotare, tirarsi su, tuffarsi, salire e scendere dalla barca | si nuota da 0,95 m di fondo; ci si tira su fino a 1,5 m dall'acqua, a 2 m no; tuffo da 12 m; molo, gozzo e motoscafo |
-| 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | tutti i 71 personaggi, i 7 vestiti di Uccio, 23 gesti, 19 andature, quattro ore e quattro tempi |
+| 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | tutti i 71 personaggi, i 7 vestiti di Uccio, 23 gesti e 21 da dialogo, 19 andature, quattro ore e quattro tempi |
 | 11 | **Missione finta** | tutti i tipi di passo in fila, poi morire apposta e *Riprova* | i 24 tipi di passo delle missioni, in una prova da 41 passi |
 | 12 | **Stanza vuota** | la prossima meccanica | |
 

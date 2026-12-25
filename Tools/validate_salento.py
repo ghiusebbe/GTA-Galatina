@@ -277,6 +277,26 @@ def main():
     except (OSError, KeyError, json.JSONDecodeError) as e:
         errors.append(f"andature.json non si legge ({e!r})")
 
+    # --- gesti.json: ogni gesto dei dialoghi ha la clip e lo stato nel controller (Core/Gesti.cs, Tools/gesti_rocketbox.py)
+    with open(os.path.join(ROOT, "Personaggi", "Personaggio.controller"), encoding="utf-8") as fh:
+        stati = set(re.findall(r"\nAnimatorState:\n(?:  .*\n)*?  m_Name: (.+)\n", fh.read()))
+    try:
+        gesti = json.load(open(os.path.join(ROOT, "gesti.json"), encoding="utf-8"))["gesti"]
+        for g in gesti:
+            if g["id"] not in stati:
+                errors.append(f"gesti.json: '{g['id']}' non è uno stato di Personaggio.controller (rilancia Tools/gesti_rocketbox.py --controller)")
+            if not os.path.exists(os.path.join(ROOT, "Personaggi", "Clip", g["clip"] + ".anim")):
+                errors.append(f"gesti.json: '{g['id']}' non ha la clip '{g['clip']}' in Personaggi/Clip")
+            if g["chi"] not in ("parla", "ascolta", "mossa") or (g["chi"] == "mossa") != ("durata" in g):
+                errors.append(f"gesti.json: '{g['id']}' ha 'chi' o 'durata' che non tornano")
+        for chi, umore in (("parla", None), ("ascolta", None), ("mossa", "si"), ("mossa", "no"), ("mossa", "boh")):
+            for lei in (False, True):
+                if not any(g["chi"] == chi and g.get("umore") == umore and g["id"].endswith("_lei") == lei for g in gesti):
+                    errors.append(f"gesti.json: nessun gesto '{chi}' {umore or 'normale'} per {'le donne' if lei else 'gli uomini'}")
+    except (OSError, KeyError, json.JSONDecodeError) as e:
+        errors.append(f"gesti.json non si legge ({e!r})")
+    azioni = stati | {"andatura", "cammina", "corri", "guarda", "colpisci", "calcia", "spara", "arma", "sale", "scende"}
+
     # --- missioni
     mdir = os.path.join(ROOT, "missions")
     missions = {}
@@ -389,6 +409,8 @@ def main():
                             errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' prima che il tag esista")
                     if a.get("poi") and a["poi"] not in pois and a["poi"] not in towns:
                         errors.append(f"{at}: azione con poi '{a['poi']}' inesistente")
+                    if a.get("act") not in azioni:
+                        errors.append(f"{at}: azione '{a.get('act')}' che non esiste: né un'azione né uno stato di Personaggio.controller")
                     if a.get("andatura") and a["andatura"] not in andature:
                         errors.append(f"{at}: azione con andatura '{a['andatura']}' che non è in andature.json")
                     if a.get("act") == "andatura" and not a.get("andatura"):

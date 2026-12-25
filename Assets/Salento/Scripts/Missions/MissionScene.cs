@@ -9,13 +9,12 @@ namespace Salento.Missions
 {
     /// <summary>
     /// I passi "dialogue" diventano scene: la telecamera stacca su chi parla (campo, di spalle, primo piano) e si muove piano,
-    /// chi parla gesticola, chi ascolta si gira, e le "actions" di ogni battuta fanno camminare, fumare, picchiare, salire in auto.
+    /// chi parla gesticola, chi ascolta si gira e annuisce (MissionScene.Corpo.cs), e le "actions" di ogni battuta fanno camminare, fumare, picchiare, salire in auto.
     /// Chi parla si trova col "cast" della missione (nome -> tag); il giocatore è "Uccio", o "Gino" da quando si gioca con lui (Looks.PlayerName).
     /// </summary>
     public partial class MissionManager
     {
         readonly Dictionary<Ped, Vector3> m_sceneWalk = new Dictionary<Ped, Vector3>();
-        readonly HashSet<Ped> m_sceneGesture = new HashSet<Ped>();
         /// <summary>Chi in questa scena cammina in un modo diverso dal suo, e com'era il suo.</summary>
         readonly Dictionary<Ped, Andatura> m_sceneAndatura = new Dictionary<Ped, Andatura>();
 
@@ -207,27 +206,29 @@ namespace Salento.Missions
             }
             bool serveAuto = meta != null && !string.IsNullOrEmpty(meta.vehicleTag);   // se scendi, la chiacchierata aspetta
             m_sceneWalk.Clear();
-            m_sceneGesture.Clear();
+            DimenticaGesti();
             float fov = cam != null ? cam.fieldOfView : 60f;
             bool squillato = false, telefonoInMano = false;
             float side = 0f;
             Ped last = null;
             int shotN = 0;
 
-            foreach (var line in s.lines)
+            for (int n = 0; n < s.lines.Count; n++)
             {
+                var line = s.lines[n];
                 m_skipRequested = false;
                 if (line.AlTelefono && line.speaker.Contains("(al telefono)") && !squillato)
                 {
                     // prima telefonata della scena: squilla, Uccio (se è fermo a piedi) si porta il telefono all'orecchio
                     squillato = true;
                     onSquillo(line.speaker);     // suoneria e telefono sullo schermo: MissionHUD.Telefono.cs
-                    if (player != null && !player.IsInVehicle && !cine) { player.Gesto("Telefono"); telefonoInMano = true; }
+                    if (player != null && !player.IsInVehicle && !cine) { player.Gesto("Telefono"); m_scenePosa[player] = "Telefono"; telefonoInMano = true; }
                     float fine = Time.time + 1.3f;
                     while (Time.time < fine) { if (CheckFail()) { EndScene(cam, fov); yield break; } yield return null; }
                 }
                 var sp = SpeakerPed(line.speaker);
                 string umore = !string.IsNullOrEmpty(line.mood) ? line.mood : UmoreDaNota(line.nota);
+                m_sceneAgisce.Clear();
                 if (line.actions != null)
                     foreach (var a in line.actions) DoAction(a);
                 if (sp != null && m_sceneWalk.TryGetValue(sp, out var arrivo) && !m_sceneAndatura.ContainsKey(sp))   // cammina col suo umore
@@ -236,16 +237,14 @@ namespace Salento.Missions
                 Ped ls = last != null && last != sp && !last.IsDead ? last : null;
                 if (ls == null) ls = sp == player ? NearestCast(player) : player;
 
-                foreach (var g in m_sceneGesture.ToList())
-                    if (g != sp && g != null) { g.Gesto("A piedi"); m_sceneGesture.Remove(g); }
-                bool agisce = line.actions != null && line.actions.Exists(x => x.act != "guarda" && x.act != "andatura" && (Actor(x.who) == sp || (x.who != null && m_tagged.TryGetValue(x.who, out var l) && sp != null && l.Contains(sp.gameObject))));
-                if (sp != null && !agisce && !m_sceneWalk.ContainsKey(sp) && !sp.IsInVehicle && !m_passeggeri.Contains(sp))
+                foreach (var g in m_sceneGesto.Keys.ToList())
                 {
-                    string corpo = CorpoDi(umore);
-                    if (corpo != null) { sp.Gesto(corpo); m_sceneGesture.Add(sp); }
-                    else if (Random.value < 0.5f) { sp.Gesto("Gesticola"); m_sceneGesture.Add(sp); }
-                    else sp.IsTalking = true;
+                    if (g == sp) continue;
+                    if (!cine) SmettiGesto(g);
+                    else if (g != ls && LiberoDiMuoversi(g, false)) AscoltaColCorpo(g, umore);   // chi ha già parlato resta ad ascoltare
                 }
+                if (LiberoDiMuoversi(sp, true) && (cine || sp != player || player.Movement == Vector3.zero)) ParlaColCorpo(sp, line, umore, sp == last);
+                if (cine && LiberoDiMuoversi(ls, false)) AscoltaColCorpo(ls, umore);
 
                 onDialogue(line);
                 float d = line.Durata;
@@ -261,8 +260,16 @@ namespace Salento.Missions
                 }
 
                 float t0 = Time.time;
+                string cenno = cine ? CennoDiChiAscolta(line, umore, ls, n + 1 < s.lines.Count ? s.lines[n + 1] : null) : null;
+                float cennoA = t0 + d * Random.Range(0.45f, 0.7f);
                 while (Time.time < t0 + d && !m_skipRequested)
                 {
+                    if (cenno != null && Time.time > cennoA)
+                    {
+                        if (LiberoDiMuoversi(ls, false)) FaiMossa(ls, Gesti.Scegli("mossa", cenno, ls.Donna), ComeAscolta(ls, ""));
+                        cenno = null;
+                    }
+                    SeguiGesti();
                     if (CheckFail()) { EndScene(cam, fov); yield break; }
                     var auto = player != null ? player.CurrentVehicle : null;
                     if (inAuto && ((auto != null && auto.LastCrash > t0) || (serveAuto && auto == null)))
@@ -305,32 +312,14 @@ namespace Salento.Missions
             EndScene(cam, fov);
         }
 
-        /// <summary>Il corpo dell'umore: chi è arrabbiato punta il dito, chi è triste abbassa la testa...</summary>
-        static string CorpoDi(string umore)
-        {
-            switch (umore)
-            {
-                case "arrabbiato": return "Arrabbiato";
-                case "triste": return "Triste";
-                case "disperato": return "Disperato";
-                case "felice": return Random.value < 0.5f ? "Ride" : "Gesticola";
-                case "sorpreso": return "Sorpreso";
-                case "paura": return "Implora";
-                case "disgusto": return "No";
-                case "boh": return "Spallucce";
-                default: return null;
-            }
-        }
-
         void EndScene(Camera cam, float fov)
         {
             foreach (var p in m_sceneWalk.Keys) if (p != null) p.Movement = Vector3.zero;
-            foreach (var g in m_sceneGesture) if (g != null) g.Gesto("A piedi");
+            SmettonoTutti();
             if (ActiveMission?.cast != null)
                 foreach (var c in ActiveMission.cast) { var f = Faccia.Of(Actor(c.tag)); if (f != null) f.Umore(null); }
             var fu = Faccia.Of(m_playerPed); if (fu != null) fu.Umore(null);
             m_sceneWalk.Clear();
-            m_sceneGesture.Clear();
             RidaiAndature();
             if (cam != null) cam.fieldOfView = fov;
             PlayerController.CutsceneActive = false;
@@ -388,6 +377,7 @@ namespace Salento.Missions
             if (p == null || p.IsDead) return;
             var t = Actor(a.target);
             if (!string.IsNullOrEmpty(a.andatura)) CambiaAndatura(p, Andature.Trova(a.andatura));
+            if (a.act != "guarda" && a.act != "andatura") m_sceneAgisce.Add(p);
             switch (a.act)
             {
                 case "andatura": break;
@@ -408,7 +398,8 @@ namespace Salento.Missions
                     p.IsRunOn = a.act == "corri";
                     p.IsWalkOn = a.act == "cammina";
                     if (!m_sceneAndatura.ContainsKey(p)) CamminaCome(p, p.Andatura, dest);
-                    if (m_sceneGesture.Remove(p)) p.Gesto("A piedi");
+                    m_scenePosa.Remove(p);
+                    SmettiGesto(p);
                     break;
                 case "guarda":
                     if (t != null) Face(p, t, 720f);
@@ -433,13 +424,19 @@ namespace Salento.Missions
                     p.ExitVehicle();
                     break;
                 default:   // uno stato del controller: Fuma, Telefono, Braccia, Guarda, Riparati, Atterrato...
-                    p.Gesto(a.act);
+                    string stato = Gesti.Per(a.act, p.Donna);
+                    p.Gesto(stato);
+                    m_sceneGesto.Remove(p);
+                    m_scenePoi.Remove(p);
+                    if (RestaInPosa(stato)) m_scenePosa[p] = stato;
                     break;
             }
         }
 
         IEnumerator Hit(Ped p, Ped t, string mossa)
         {
+            m_sceneAgisce.Add(t);                                     // chi le prende non si mette ad ascoltare
+            foreach (var x in new[] { p, t }) { m_sceneGesto.Remove(x); m_scenePoi.Remove(x); m_scenePosa.Remove(x); }
             Face(p, t, 9999f);
             p.Gesto(mossa, 0.6f);
             yield return new WaitForSeconds(0.35f);

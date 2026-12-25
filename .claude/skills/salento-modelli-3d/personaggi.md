@@ -100,3 +100,10 @@ Nota: i personaggi MPFB escono a circa 16k triangoli, sopra il budget scritto qu
 - Guardale di fronte e di lato, sui personaggi che le useranno: le mani giunte di `prete` finivano tutte dentro la pancia e da lontano non si vedeva. Si corregge con `mani` in `STILI`.
 - **Misura**: gli attori di 100STYLE calcano la mano, e all'utente sono sembrati troppo espressivi (25/12/2026). `quanto` tiene solo una parte dello stile (0,4-0,8) e il resto è la camminata normale dello stesso attore; `braccia=1` dove le mani devono arrivare in un punto preciso. Lo stesso vale per i gesti.
 - Trappole già risolte nello script: la testa di 100STYLE sta 10° più bassa della nostra, il nostro stinco a riposo pende di 5°, chi ha registrato camminava piano (`ritmo`), e gli stili a caso (`giri: 4`) girano in tondo e vanno raddrizzati.
+
+### Gesti dei dialoghi dalle animazioni di Rocketbox (`Tools/gesti_rocketbox.py`)
+
+- Circa 200 riprese (parlare, ascoltare, annuire, stare fermi, sedersi) con le dita, MIT. Vanno su uno scheletro Biped: i nostri corpi vengono da lì, quindi il passaggio è esatto. Il deposito non va nel repo.
+- Uno nuovo: una voce in `GESTI`, `--solo <id>`, poi `Tools/anteprima_andature.py ... --clip` di fronte e di lato, su un uomo, su uno grosso e su una donna. `"=NomeClip"` prende il busto di una clip nostra e lo mette sulle gambe normali.
+- **Provali dentro una scena, in due, uno di fronte all'altro**: da soli sembravano tutti buoni; in scena si è visto che la nonna si raddrizzava a ogni battuta, che dopo un cenno si tornava a gambe larghe e che la mano si alzava a battuta finita.
+- Le battute durano 2-4 secondi: il giro di chi parla comincia appena prima che la mano si alzi (lo fa lo script).

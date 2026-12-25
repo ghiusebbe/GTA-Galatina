@@ -53,6 +53,7 @@ namespace Salento.Core
             public string archetypeId;
             /// <summary>Id di andature.json; vuoto = cammina come tutti.</summary>
             public string andatura;
+            public bool donna;
         }
 
         /// <summary>

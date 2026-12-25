@@ -185,6 +185,7 @@ namespace Salento.Core
                 cc.center = new Vector3(0, cc.height * 0.5f, 0);
             }
             ped.m_andatura = Andature.Trova(profile.andatura);
+            ped.Donna = profile.donna;
             ped.RefreshAnimator();
             return ped;
         }
@@ -240,20 +241,23 @@ namespace Salento.Core
             if (AlTelefono && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
         }
 
+        /// <summary>Ha il corpo di una donna ("donne" in personaggi.json): sceglie fra i gesti registrati da una donna.</summary>
+        public bool Donna { get; private set; }
+
         /// <summary>Ha l'andatura di chi parla al telefono (Telefonino gli mette il cellulare in mano finché sta fermo o cammina).</summary>
         public bool AlTelefono => m_andatura != null && m_andatura.id == "telefono";
 
         public void TriggerInteract() => SetAnimTrigger(P_Interact);
 
         /// <summary>Fa partire uno stato del controller (pose da fermo o mosse: "Fuma", "Calcio", "Atterrato"...).
-        /// ferma = secondi in cui non si muove da solo.</summary>
-        public void Gesto(string stato, float ferma = 0f)
+        /// ferma = secondi in cui non si muove da solo; dissolvenza = secondi per passare dalla posa di prima.</summary>
+        public void Gesto(string stato, float ferma = 0f, float dissolvenza = 0.15f)
         {
             m_stunUntil = Mathf.Max(m_stunUntil, Time.time + ferma);
             if (m_anim == null || !m_anim.HasState(0, Animator.StringToHash(stato))) return;
             if (stato == "Telefono" && GetComponent<Telefonino>() == null) gameObject.AddComponent<Telefonino>();
             SetAnimFloat(P_Speed, 0f);   // se no la velocità che cala lo riporta subito a camminare
-            m_anim.CrossFadeInFixedTime(stato, 0.15f, 0);
+            m_anim.CrossFadeInFixedTime(stato, dissolvenza, 0);
         }
 
         /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza.</summary>

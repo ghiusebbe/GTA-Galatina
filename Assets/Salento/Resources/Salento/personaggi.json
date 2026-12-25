@@ -330,6 +330,7 @@
       "tinteVestiti": ["#FFFFFF"], "tintePelle": ["#FFFFFF"]
     }
   ],
+  "donne": ["folla_donna_", "folla_anziana_", "bagnante_donna_", "mamma_nzina", "commissaria", "ninetta", "nonna_tetta"],
   "folla": {
     "preferisciUal": true,
     "modelliPedoni": [

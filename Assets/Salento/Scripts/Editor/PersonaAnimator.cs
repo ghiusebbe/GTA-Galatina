@@ -324,6 +324,19 @@ namespace Salento.EditorTools
             Colpo("SaleMoto", "Sale_Moto", moto, 0.95f);
             Colpo("Atterrato", "Hit_Knockback", Colpo("Rialzati", "LayToIdle", move, 0.9f) ?? move, 0.97f);
 
+            // I gesti dei dialoghi (gesti.json): le clip non vengono da un FBX, le scrive Tools/gesti_rocketbox.py, che aggiunge al controller questi stessi stati
+            foreach (var g in Salento.Core.Gesti.Tutti)
+            {
+                var c = AssetDatabase.LoadAssetAtPath<AnimationClip>(HeroClips + g.clip + ".anim");
+                if (c == null) { Debug.LogWarning("[Salento] Manca la clip " + g.clip); continue; }
+                var st = State(sm, g.id, c);
+                if (g.Mossa) { ExitTo(st, move, 0.9f, 0.15f); continue; }
+                var t = st.AddTransition(move);
+                t.hasExitTime = false; t.duration = 0.25f;
+                t.AddCondition(AnimatorConditionMode.Greater, 0.25f, "Speed");
+                Go(st, drive, "InCar", true, 0.12f);
+            }
+
             // --- LAYER 1: UPPER BODY (mira, sparo, pugno, hit, interazione senza fermare le gambe!) ---
             var upperLayer = new AnimatorControllerLayer
             {

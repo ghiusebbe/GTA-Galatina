@@ -72,6 +72,8 @@ namespace Salento.Core
         public List<CharacterEntry> personaggi = new List<CharacterEntry>();
         public List<CrowdArchetype> archetipi = new List<CrowdArchetype>();
         public CrowdSettings folla = new CrowdSettings();
+        /// <summary>Come cominciano i nomi dei modelli di donna.</summary>
+        public List<string> donne = new List<string>();
     }
 
     /// <summary>
@@ -101,6 +103,16 @@ namespace Salento.Core
             ("uccio_tuta",     "Tuta sportiva"),
             ("uccio_elegante", "Giacca e cravatta"),
         };
+
+        /// <summary>Quel modello ha il corpo di una donna?</summary>
+        public static bool Donna(string risorsa)
+        {
+            EnsureLoaded();
+            if (string.IsNullOrEmpty(risorsa)) return false;
+            string nome = risorsa.Substring(risorsa.LastIndexOf('/') + 1);
+            foreach (var d in s_data.donne) if (nome.StartsWith(d, StringComparison.Ordinal)) return true;
+            return false;
+        }
 
         static void EnsureLoaded()
         {

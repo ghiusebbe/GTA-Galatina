@@ -728,12 +728,12 @@ namespace Salento.Missions
             if (Save != null) Looks.SetPlayerCharacter(Save.playerModel);   // fuori missione torna chi dice il salvataggio
             if (SalentoActivities.Instance != null) SalentoActivities.Instance.CancelMissionBet();
             if (clearDialogue) onDialogueEnd();
+            SmettonoTutti();
             if (PlayerController.CutsceneActive)
             {
                 PlayerController.CutsceneActive = false;
                 foreach (var p in m_sceneWalk.Keys) if (p != null) p.Movement = Vector3.zero;
                 m_sceneWalk.Clear();
-                m_sceneGesture.Clear();
                 RidaiAndature();
             }
         }
