@@ -199,6 +199,20 @@ namespace Salento.World
         /// <summary>Su una spiaggia (vere nei paesi, Spiagge.cs fuori) o sul suo fondale: lì non crescono alberi né vigne.</summary>
         public bool SullaSabbia(Vector3 p) => Spiagge.Leggi(p.x, p.z, out _) || (MaskAt(p)?.Spiaggia(p) ?? false);
 
+        /// <summary>Su che cosa poggiano le ruote. Duro = asfalto, pietra, cemento.</summary>
+        public enum Fondo { Duro, Terra, Sabbia }
+
+        /// <summary>Il fondo in un punto, per la polvere delle auto. Fuori dai paesi decide la strada più vicina; dentro un paese è tutto duro,
+        /// anche i giardini. In acqua dice Duro: niente polvere.</summary>
+        public Fondo FondoSotto(Vector3 p)
+        {
+            var q = new Vector2(p.x, p.z);
+            if (DistanceToNearestRoad(q, out var road) <= 0.3f && road != null) return road.kind == "sterrata" ? Fondo.Terra : Fondo.Duro;
+            if (SullAcqua(p, out _)) return Fondo.Duro;
+            if (SullaSabbia(p)) return Fondo.Sabbia;
+            return IsInsideAnyTown(q) || Aeroporto.Dentro(p) ? Fondo.Duro : Fondo.Terra;
+        }
+
         const float LandCell = 200f;
         // la riempie anche la mappa grande, da un altro thread (Missions/CartaDisegno.cs)
         readonly System.Collections.Concurrent.ConcurrentDictionary<long, sbyte> m_landCells = new System.Collections.Concurrent.ConcurrentDictionary<long, sbyte>();

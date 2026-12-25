@@ -211,7 +211,7 @@ namespace Salento.EditorTools
                 {
                     "pistol", "shotgun", "smg", "rifle", "punch", "bat", "hit", "hit_kill",
                     "door", "horn", "crash", "footstep", "ui_ok", "engine", "skid",
-                    "cicadas", "sea", "rain", "thunder", "siren", "jet", "allarme", "cannone"
+                    "cicadas", "sea", "rain", "thunder", "siren", "jet", "allarme", "cannone", "botto", "crepitio"
                 };
                 int okClips = 0;
                 foreach (var cid in requiredClips)

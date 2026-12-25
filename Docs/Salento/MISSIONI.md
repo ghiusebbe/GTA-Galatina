@@ -57,6 +57,7 @@ python3 Tools/anteprima_missione.py <id> <immagine.png>   # distanze, timer e pu
 | `giveWeapon` | `weapon` | Dà un'arma al giocatore. |
 | `despawn` | `tag` | Rimuove i personaggi/veicoli col tag. |
 | `incendio` | `tag, poi` | Dà fuoco al luogo: gli oggetti passano subito da "prima" a "dopo" e i "fuochi" si accendono, con una colonna di fumo che si vede da lontano (vedi sotto). Mettilo quando il giocatore è lontano, a inizio missione. `despawn` col tag spegne: fiamme in pochi secondi, fumo in un minuto. Il fuoco non fa male. |
+| `fuochiArtificio` | `tag, poi, offset` | I fuochi di una festa, sparati da quel punto: vanno avanti finché la missione finisce (o al `despawn` del tag), poi chiudono col gran finale e la batteria di colpi. Solo di notte (`setHour` prima). Metti il punto a 200-300 m da dove si gioca, dalla parte dove il giocatore guarda: più vicino bisogna alzare la testa. |
 | `scoppio` | `poi, offset, radius` | Una carica che salta in quel punto (bancomat, cassaforte): botto, fuoco e danni a persone e mezzi entro `radius` metri (7 se manca), pieni al centro e zero al bordo. Prima fai allontanare il giocatore con un `goto`, e tieni chi ha `mustSurvive` fuori dal raggio. |
 | `message` | `text, seconds` | Scritta grande al centro. |
 | `bet` | `text, minStake` | Apre la Sala Slot & Virtualini (`SalentoActivities`) e attende che il giocatore completi una giocata. |
