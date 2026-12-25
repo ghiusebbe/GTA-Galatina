@@ -7,13 +7,12 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// I pannelli delle attività: sala slot, bar e briscola, ferramenta, officina a piedi, bacheca delle taglie, biglietteria del treno.
+    /// I pannelli delle attività: sala slot, bar, ferramenta, officina a piedi, bacheca delle taglie, biglietteria del treno.
     /// Il telaio (cornice, elenchi, tasti) è in <see cref="Menu"/>.
     /// </summary>
     public partial class SalentoActivities
     {
-        static readonly string[] s_schedeSala = { "Virtualini", "Slot", "Corsa delle Apette" }, s_schedeBar = { "Bancone", "Tavolo di briscola" };
-        static readonly Color[] s_coloriPiloti = { new Color32(236, 178, 60, 255), new Color32(240, 240, 232, 255), new Color32(222, 84, 66, 255), new Color32(110, 178, 92, 255) };
+        static readonly string[] s_schedeSala = { "Virtualini", "Slot", "Corsa dei cavalli" };
         bool m_mostraContinua;      // la giocata della missione è finita: la scelta va su "Continua"
 
         void Pannello(MissionManager mm)
@@ -22,15 +21,10 @@ namespace Salento.Missions
             var qui = m_openSpot;
             bool sala = m_missionBetMode || qui.type == ActivityType.Betting, bar = !sala && qui.type == ActivityType.Food && !qui.pesce;
             string titolo = m_missionBetMode ? "Sala slot SalentoBet" : SenzaCoda(qui.title), sopra = m_missionBetMode ? "La missione" : qui.type == ActivityType.Train ? "Ferrovie del Sud Estremo" : qui.town;
-            var r = Menu.Apri(m_missionBetMode ? (object)"scommessa_missione" : qui, sala ? m_betTab : bar ? m_foodTab : 0, titolo, sopra, 1240f, 900f, save.money);
+            var r = Menu.Apri(m_missionBetMode ? (object)"scommessa_missione" : qui, sala ? m_betTab : 0, titolo, sopra, 1240f, 900f, save.money);
 
             if (sala) PaginaSala(save, r);
-            else if (bar)
-            {
-                m_foodTab = Menu.Schede(ref r, s_schedeBar, m_foodTab);
-                if (m_foodTab == 1) PaginaBriscola(save, r);
-                else PaginaCibo(save, r, s_bancone);
-            }
+            else if (bar) PaginaCibo(save, r, s_bancone);
             else if (qui.type == ActivityType.Food) PaginaCibo(save, r, s_pesce);
             else if (qui.type == ActivityType.Weapons) PaginaArmi(save, r);
             else if (qui.type == ActivityType.Bounty) PaginaTaglie(save, r);
@@ -88,7 +82,7 @@ namespace Salento.Missions
 
             if (m_betTab == 0) Virtualini(r, ferma);
             else if (m_betTab == 1) Slot(r, ferma);
-            else Apette(r, ferma);
+            else Cavalli(r, ferma);
             Menu.ComandoScegli();
             Menu.ComandoConferma("Conferma");
         }
@@ -131,6 +125,7 @@ namespace Salento.Missions
             Hud.Testo(niente ? spiegazione : m_simTicker, r, (niente ? 24f : 30f) * Hud.U, niente ? Menu.Tenue : !m_simResolved ? Hud.Tufo : m_simWon ? Hud.Verde : Hud.Rosso, TextAnchor.MiddleCenter);
         }
 
+        static readonly System.Globalization.NumberFormatInfo s_italiano = new System.Globalization.NumberFormatInfo { NumberDecimalSeparator = "," };
         static readonly string[] s_segni = { "1", "X", "2", "Over 2,5", "Gol" };
 
         void Virtualini(Rect r, bool ferma)
@@ -144,7 +139,7 @@ namespace Salento.Missions
                 for (int k = 0; k < 5; k++)
                 {
                     float quota = k == 0 ? m.odd1 : k == 1 ? m.oddX : k == 2 ? m.odd2 : k == 3 ? m.oddOver : m.oddGoal;
-                    if (!Menu.Bottone(new Rect(r.x + nomi + spazio + k * (larga + spazio), y, larga, alta), quota.ToString("0.0"), ferma, s_segni[k], i == m_selectedMatch && k == m_selectedPick)) continue;
+                    if (!Menu.Bottone(new Rect(r.x + nomi + spazio + k * (larga + spazio), y, larga, alta), quota.ToString("0.0", s_italiano), ferma, s_segni[k], i == m_selectedMatch && k == m_selectedPick)) continue;
                     m_selectedMatch = i;
                     m_selectedPick = k;
                 }
@@ -164,64 +159,109 @@ namespace Salento.Missions
                 Hud.Arrotondato(tab, new Color32(14, 9, 6, 255), 10f * u);
                 bool gioca = m_simRunning || m_simResolved;
                 string casa = gioca ? m_simMatchHome : sel.home, fuori = gioca ? m_simMatchAway : sel.away;
-                float mezzo = 200f * u, cap = Mathf.Min(40f * u, tab.height * 0.5f);
-                Hud.Testo(casa, new Rect(tab.x + 20f * u, tab.y, (tab.width - mezzo) * 0.5f - 30f * u, tab.height), 30f * u, Hud.Panna, TextAnchor.MiddleRight);
-                Hud.Testo(fuori, new Rect(tab.center.x + mezzo * 0.5f + 10f * u, tab.y, (tab.width - mezzo) * 0.5f - 30f * u, tab.height), 30f * u, Hud.Panna);
+                if (gioca) tab.height -= 34f * u;                    // sotto ci sta il tempo che passa
+                float mezzo = 200f * u, cap = Mathf.Min(40f * u, tab.height * 0.5f), fianco = (tab.width - mezzo) * 0.5f - 30f * u;
+                Hud.Testo(casa, new Rect(tab.x + 20f * u, tab.y, fianco, tab.height), 30f * u, Hud.Panna, TextAnchor.MiddleRight);
+                Hud.Testo(fuori, new Rect(tab.center.x + mezzo * 0.5f + 10f * u, tab.y, fianco, tab.height), 30f * u, Hud.Azzurro);
                 Hud.Scritta(gioca ? Hud.Numero(m_simHomeGoals) + " - " + Hud.Numero(m_simAwayGoals) : "-", tab.center.x, tab.center.y + cap * 0.5f, cap, Hud.Tufo, 0.5f);
+                if (gioca)
+                {
+                    var tempo = new Rect(tab.x + 90f * u, tab.yMax + 8f * u, tab.width - 120f * u, 6f * u);
+                    Hud.Testo(Hud.Numero(Mathf.Clamp(Mathf.FloorToInt(m_simProgress * 90f), 1, 90)) + "'", new Rect(tab.x + 10f * u, tempo.center.y - 16f * u, 66f * u, 32f * u), 26f * u, Hud.Tufo, TextAnchor.MiddleRight);
+                    Menu.Tinta(tempo, new Color32(70, 52, 38, 255));
+                    Menu.Tinta(new Rect(tempo.x, tempo.y, tempo.width * m_simProgress, tempo.height), Hud.Tufo);
+                    Menu.Tinta(new Rect(tempo.center.x - u, tempo.y - 5f * u, 2f * u, tempo.height + 10f * u), Menu.Tenue);
+                    Palline(tempo, m_golCasa, m_simHomeGoals, Hud.Panna);
+                    Palline(tempo, m_golFuori, m_simAwayGoals, Hud.Azzurro);
+                    tab.height += 34f * u;
+                }
             }
             Esito(new Rect(r.x, tab.yMax, r.width, scritta), "Over 2,5: almeno tre gol in tutto. Gol: segnano tutte e due.");
         }
 
+        /// <summary>Sulla riga del tempo, un pallino per ogni gol già fatto, del colore di chi l'ha segnato.</summary>
+        static void Palline(Rect tempo, float[] quando, int gol, Color colore)
+        {
+            float d = 18f * Hud.U;
+            for (int i = 0; i < gol; i++)
+            {
+                var r = new Rect(tempo.x + tempo.width * quando[i] - d * 0.5f, tempo.center.y - d * 0.5f, d, d);
+                Hud.Arrotondato(new Rect(r.x - d * 0.12f, r.y - d * 0.12f, d * 1.24f, d * 1.24f), new Color32(14, 9, 6, 255), d * 0.62f);
+                Hud.Arrotondato(r, colore, d * 0.5f);
+            }
+        }
+
+        static Texture2D s_slotFoglio;
+
+        /// <summary>La slot nel pannello: gli stessi rulli e la stessa tabella dei premi della macchina nella sala (props/slot_taranta).</summary>
         void Slot(Rect r, bool ferma)
         {
-            float u = Hud.U, spazio = 14f * u, larga = (r.width - 2f * spazio) / 3f, resto = (124f + AltoGioca) * u + 56f * u, alta = Mathf.Min(240f * u, r.height - resto), y = r.y;
-            if (Hud.Adesso)
+            float u = Hud.U, y = r.y, premi = Mathf.Min(r.width, 760f * u) * 190f / 1264f, alta = Mathf.Min(330f * u, r.height - premi - (AltoGioca + 80f) * u);
+            if (s_slotFoglio == null) s_slotFoglio = Resources.Load<Texture2D>("Salento/Textures/props/slot_taranta");
+            if (m_slotRulli == null) m_slotRulli = new SlotRulli(SlotRegole.Leggi());
+            if (Hud.Adesso && s_slotFoglio != null)
+            {
+                const float Vede = 1.9f;                       // quante caselle si vedono: quella che conta in mezzo, e un po' delle altre
+                float spazio = 10f * u, larga = alta / Vede * 1.25f, tutto = larga * 3f + spazio * 2f, x = r.center.x - tutto * 0.5f;
+                Hud.Arrotondato(new Rect(x - 14f * u, y, tutto + 28f * u, alta), new Color32(14, 9, 6, 255), 14f * u);
                 for (int i = 0; i < 3; i++)
                 {
-                    var rullo = new Rect(r.x + i * (larga + spazio), y, larga, alta);
-                    Hud.Arrotondato(rullo, new Color32(14, 9, 6, 255), 14f * u);
-                    Hud.Arrotondato(new Rect(rullo.x + 5f * u, rullo.y + 5f * u, rullo.width - 10f * u, rullo.height - 10f * u), new Color32(250, 240, 218, 255), 10f * u);
-                    int s = m_slotDisplay[i];
-                    float cap = 46f * u, w = Hud.LargaScritta(s_slotSymbols[s], cap);
-                    cap *= Mathf.Min(s == 5 ? 1.8f : 1f, (rullo.width - 44f * u) / w);
-                    Hud.Scritta(s_slotSymbols[s], rullo.center.x, rullo.center.y + cap * 0.5f, cap, s_coloriRulli[s], 0.5f);
+                    var rullo = new Rect(x + i * (larga + spazio), y + 10f * u, larga, alta - 20f * u);
+                    float vede = Vede * rullo.height / alta, su = m_slotRulli.giro[i] + vede * 0.5f;
+                    GUI.DrawTextureWithTexCoords(rullo, s_slotFoglio, new Rect((i * 256f + 1f) / 2048f, 1f - su / SlotRulli.Celle, 254f / 2048f, vede / SlotRulli.Celle));
+                    // il rullo è tondo: sopra e sotto si scurisce
+                    for (int k = 0; k < 9; k++)
+                    {
+                        float h = rullo.height * 0.03f;
+                        var buio = new Color(0f, 0f, 0f, 0.62f * (1f - k / 9f) * (1f - k / 9f));
+                        Menu.Tinta(new Rect(rullo.x, rullo.y + k * h, rullo.width, h), buio);
+                        Menu.Tinta(new Rect(rullo.x, rullo.yMax - (k + 1) * h, rullo.width, h), buio);
+                    }
                 }
-            y += alta + 16f * u;
-            Hud.Testo("Tre uguali: 777 paga 20 volte, taranta 10, pasticciotto e tamburello 4, limone e campana 3.", new Rect(r.x, y, r.width, 32f * u), 24f * u, Menu.Tenue, TextAnchor.MiddleCenter);
-            Hud.Testo("Due uguali: 1,4 volte.", new Rect(r.x, y + 32f * u, r.width, 32f * u), 24f * u, Menu.Tenue, TextAnchor.MiddleCenter);
-            y += 80f * u;
+                // la riga che conta
+                float linea = y + alta * 0.5f, d = 16f * u;
+                Menu.Tinta(new Rect(x - 14f * u - d, linea - 3f * u, d, 6f * u), Hud.Tufo);
+                Menu.Tinta(new Rect(x + tutto + 14f * u, linea - 3f * u, d, 6f * u), Hud.Tufo);
+                float w = premi * 1264f / 190f;
+                GUI.DrawTextureWithTexCoords(new Rect(r.center.x - w * 0.5f, y + alta + 12f * u, w, premi), s_slotFoglio, new Rect(784f / 2048f, 1f - (876f + 190f) / 2048f, 1264f / 2048f, 190f / 2048f));
+            }
+            y += alta + premi + 26f * u;
             if (Gioca(new Rect(r.x, y, r.width, AltoGioca * u), "Gira per " + Hud.Euro(m_stake), ferma, false)) StartSlotSpin();
             Esito(new Rect(r.x, y + AltoGioca * u + 8f * u, r.width, 44f * u), null);
         }
 
-        static readonly Color[] s_coloriRulli =
+        /// <summary>La corsa dei cavalli nel pannello: la stessa diretta del televisore della sala (CavalliTv), coi cavalli accanto.</summary>
+        void Cavalli(Rect r, bool ferma)
         {
-            new Color32(244, 214, 60, 255), new Color32(238, 160, 48, 255), new Color32(236, 190, 120, 255), new Color32(110, 190, 230, 255), new Color32(240, 92, 70, 255), new Color32(255, 70, 60, 255),
-        };
-
-        void Apette(Rect r, bool ferma)
-        {
-            float u = Hud.U, spazio = 12f * u, nomi = r.width * 0.42f, alta = Mathf.Min(66f * u, (r.height - (AltoGioca + 64f) * u) / 4f - spazio), y = r.y;
-            for (int i = 0; i < 4; i++)
+            float u = Hud.U, spazio = 12f * u, alta = r.height - (AltoGioca + 16f) * u, larga = Mathf.Min(alta * 16f / 9f, r.width - 250f * u);
+            var regole = CavalliRegole.Leggi();
+            m_diretta ??= new DirettaCavalli(regole);
+            var tv = new Rect(r.x, r.y, larga, larga * 9f / 16f);
+            int puntata = m_simRunning || m_simResolved ? m_simStake : m_stake;
+            if (Hud.Adesso && m_diretta.Pronta)
             {
-                if (Menu.Bottone(new Rect(r.x + 3f * u, y, nomi, alta), $"{s_racers[i]}  x{s_racerOdds[i]:0.0}", ferma, null, i == m_selectedRacer)) m_selectedRacer = i;
-                if (Hud.Adesso)
+                m_diretta.Disegna(m_corsa, new DirettaCavalli.Quadro
                 {
-                    // la pista: chi corre lascia la scia del suo colore, in fondo c'è il traguardo
-                    var pista = new Rect(r.x + nomi + 20f * u, y + alta * 0.5f - 13f * u, r.width - nomi - 20f * u, 26f * u);
-                    Hud.Arrotondato(pista, new Color32(14, 9, 6, 255), 13f * u);
-                    for (int k = 0; k < 6; k++) Menu.Tinta(new Rect(pista.xMax - 30f * u + (k % 2) * 6f * u, pista.y + 4f * u + k / 2 * 6f * u, 6f * u, 6f * u), Hud.Panna);
-                    float testa = pista.x + 13f * u + Mathf.Clamp01(m_racerPos[i]) * (pista.width - 26f * u), d = 26f * u;
-                    var scia = s_coloriPiloti[i];
-                    Hud.Arrotondato(new Rect(pista.x + 4f * u, pista.center.y - 5f * u, testa - pista.x, 10f * u), new Color(scia.r * 0.5f, scia.g * 0.5f, scia.b * 0.5f), 5f * u);
-                    Hud.Arrotondato(new Rect(testa - d * 0.5f, pista.center.y - d * 0.5f, d, d), new Color32(14, 9, 6, 255), d * 0.5f);
-                    Hud.Arrotondato(new Rect(testa - d * 0.5f + 3f * u, pista.center.y - d * 0.5f + 3f * u, d - 6f * u, d - 6f * u), scia, d * 0.5f);
-                }
-                y += alta + spazio;
+                    mio = m_cavallo, tempo = Time.time, passo = Time.deltaTime, sinistra = "Punti " + Hud.Euro(puntata), destra = "Se vince prendi " + Hud.Euro(regole.Paga(puntata, m_cavallo)),
+                    esito = !m_simResolved ? null : m_simWon ? "Hai vinto " + Hud.Euro(m_simPayout) : "Hai perso " + Hud.Euro(m_simStake), festa = m_simResolved && m_simWon
+                });
+                m_diretta.InPannello(tv);
             }
-            y += 6f * u;
-            if (Gioca(new Rect(r.x, y, r.width, AltoGioca * u), $"Punta {Hud.Euro(m_stake)} per vincerne {Hud.Euro(Mathf.RoundToInt(m_stake * s_racerOdds[m_selectedRacer]))}", ferma, false)) StartApetteBet();
-            Esito(new Rect(r.x, y + AltoGioca * u + 8f * u, r.width, 40f * u), "Scegli un pilota e la puntata.");
+            else if (!m_diretta.Pronta) Esito(tv, "Scegli un cavallo e la puntata.");
+
+            float x = tv.xMax + 16f * u, passo = (tv.height + spazio) / regole.cavalli.Count;
+            for (int i = 0; i < regole.cavalli.Count; i++)
+            {
+                var p = regole.cavalli[i];
+                var b = new Rect(x, r.y + i * passo, r.xMax - x - 3f * u, passo - spazio);
+                if (Menu.Bottone(b, p.Volte, ferma, p.nome, i == m_cavallo))
+                {
+                    if (m_simResolved) ResetBetSim();       // si torna alla partenza
+                    m_cavallo = i;
+                }
+                if (Hud.Adesso) Hud.Arrotondato(new Rect(b.x + 12f * u, b.y + 14f * u, 8f * u, b.height - 28f * u), p.Tinta, 4f * u);
+            }
+            if (Gioca(new Rect(r.x, r.yMax - AltoGioca * u, r.width, AltoGioca * u), $"Punta {Hud.Euro(m_stake)} per vincerne {Hud.Euro(regole.Paga(m_stake, m_cavallo))}", ferma, false)) StartCavalliBet();
         }
 
         // ------------------------------------------------------------------ bar e ristorante
@@ -280,79 +320,6 @@ namespace Salento.Missions
             }
             if (p.pasticciotto) { save.pasticciottiEaten++; save.Store(); }
             SetStatus(p.caffe ? "Che bello fresco: per 30 secondi corri più forte!" : "Buono!");
-        }
-
-        // ------------------------------------------------------------------ briscola
-
-        void PaginaBriscola(SalentoSave save, Rect r)
-        {
-            float u = Hud.U;
-            Menu.ComandoScegli();
-            Menu.ComandoConferma(m_briscolaActive ? "Cala" : "Conferma");
-            if (!m_briscolaActive)
-            {
-                float y0 = r.y;
-                Hud.Testo("Quaranta carte napoletane, tre in mano: vince chi supera i 60 punti su 120.", new Rect(r.x, y0, r.width, 34f * u), 26f * u, Menu.Tenue);
-                Hud.Testo($"Partite giocate {save.briscolaPlayed}, vinte {save.briscolaWon}", new Rect(r.x, y0 + 36f * u, r.width, 34f * u), 26f * u, Menu.Tenue);
-                y0 += 90f * u;
-                if (m_briscolaOver)
-                {
-                    Hud.Testo(m_briscolaLog, new Rect(r.x, y0, r.width, 50f * u), 38f * u, Hud.Panna, TextAnchor.MiddleCenter);
-                    Hud.Testo(m_ginoQuip, new Rect(r.x, y0 + 54f * u, r.width, 40f * u), 28f * u, Hud.Panna, TextAnchor.MiddleCenter, Hud.Mano.Corsivo);
-                    y0 += 118f * u;
-                }
-                Puntata(new Rect(r.x, y0, r.width, 60f * u), s_briscolaStakes, 0, ref m_briscolaStake, true);
-                if (Menu.AppenaAperto && Hud.Adesso) Menu.Scegli(1);
-                if (Menu.Bottone(new Rect(r.x, y0 + 74f * u, r.width, 64f * u), $"Siediti con {Rivale}: {Hud.Euro(m_briscolaStake)} per vincerne {Hud.Euro(m_briscolaStake * 2)}")) StartBriscola(save);
-                return;
-            }
-
-            // sopra: la briscola, la carta sul tavolo, i punti; sotto: le tre carte in mano e com'è andata l'ultima presa
-            float alta = Mathf.Min(196f * u, (r.height - 92f * u) * 0.5f), larga = alta * 0.7f, col = r.width / 3f, y = r.y;
-            Hud.Testo("Briscola", new Rect(r.x, y, col, 32f * u), 25f * u, Menu.Tenue);
-            Hud.Testo("Sul tavolo", new Rect(r.x + col, y, col, 32f * u), 25f * u, Menu.Tenue);
-            Hud.Testo("Punti", new Rect(r.x + 2f * col, y, col, 32f * u), 25f * u, Menu.Tenue);
-            y += 36f * u;
-            Carta(new Rect(r.x, y, larga, alta), m_trumpCard, false);
-            Hud.Testo($"Nel mazzo:\n{m_deck.Count} carte", new Rect(r.x + larga + 16f * u, y, col - larga - 30f * u, alta), 25f * u, Hud.Panna, TextAnchor.MiddleLeft, Hud.Mano.Forte, true);
-            if (m_cpuLedCardReady) Carta(new Rect(r.x + col, y, larga, alta), m_cpuLedCard, false);
-            else if (Hud.Adesso) Hud.Arrotondato(new Rect(r.x + col, y, larga, alta), new Color(1f, 0.92f, 0.78f, 0.07f), 12f * u);
-            Hud.Testo(m_cpuLedCardReady ? $"{Rivale} ha calato: rispondi" : "Tocca a te: cala la prima carta", new Rect(r.x + col + larga + 16f * u, y, col - larga - 30f * u, alta), 25f * u, Hud.Panna, TextAnchor.MiddleLeft, Hud.Mano.Forte, true);
-            Menu.Dato(new Rect(r.x + 2f * col, y + alta * 0.5f - 56f * u, col, 54f * u), "Tu", Hud.Numero(m_playerPts), Hud.Verde);
-            Menu.Dato(new Rect(r.x + 2f * col, y + alta * 0.5f + 2f * u, col, 54f * u), Rivale, Hud.Numero(m_cpuPts), Hud.Rosso);
-            y += alta + 14f * u;
-            Hud.Testo("Le tue carte", new Rect(r.x, y, col, 32f * u), 25f * u, Menu.Tenue);
-            y += 38f * u;
-            alta = Mathf.Min(alta, r.yMax - y - 4f * u); larga = alta * 0.7f;
-            int calata = -1;
-            for (int i = 0; i < m_playerHand.Count; i++)
-            {
-                var posto = new Rect(r.x + 4f * u + i * (larga + 20f * u), y, larga, alta);
-                if (Menu.Tocca(posto, true, true, out bool scelta)) calata = i;
-                Carta(posto, m_playerHand[i], scelta);
-            }
-            float x = r.x + 3f * (larga + 20f * u) + 20f * u;
-            if (!string.IsNullOrEmpty(m_briscolaLog)) Hud.Testo(m_briscolaLog, new Rect(x, y, r.xMax - x, alta * 0.5f), 27f * u, Hud.Panna, TextAnchor.LowerLeft, Hud.Mano.Forte, true);
-            Hud.Testo(m_ginoQuip, new Rect(x, y + alta * 0.5f + 8f * u, r.xMax - x, alta * 0.5f - 8f * u), 26f * u, Menu.Tenue, TextAnchor.UpperLeft, Hud.Mano.Corsivo, true);
-            if (calata >= 0) PlayBriscolaCard(save, calata);
-        }
-
-        static readonly Color[] s_semi = { new Color32(186, 124, 20, 255), new Color32(190, 52, 42, 255), new Color32(44, 98, 150, 255), new Color32(64, 122, 54, 255) };
-
-        /// <summary>Una carta: color panna, col valore grande e il seme scritto, che ha il suo colore.</summary>
-        static void Carta(Rect r, BriscolaCard c, bool scelta)
-        {
-            if (!Hud.Adesso) return;
-            float u = Hud.U, b = (scelta ? 6f : 3f) * u;
-            var seme = s_semi[c.suit];
-            Hud.Arrotondato(new Rect(r.x - b, r.y - b, r.width + 2f * b, r.height + 2f * b), scelta ? Hud.Tufo : (Color)new Color32(14, 9, 6, 255), 14f * u);
-            Hud.Arrotondato(r, scelta ? new Color32(255, 250, 236, 255) : new Color32(240, 230, 208, 255), 11f * u);
-            float h = r.height, bordo = 10f * u;
-            bool figura = c.rank == 1 || c.rank >= 8;
-            Hud.Testo(NomeCarta(c.rank), new Rect(r.x + bordo, r.y + h * 0.1f, r.width - 2f * bordo, h * 0.42f), h * (figura ? 0.24f : 0.42f), seme, TextAnchor.MiddleCenter);
-            Hud.Testo(s_suitNames[c.suit], new Rect(r.x + bordo, r.y + h * 0.54f, r.width - 2f * bordo, h * 0.2f), h * 0.15f, seme, TextAnchor.MiddleCenter);
-            int punti = s_rankPoints[c.rank];
-            if (punti > 0) Hud.Testo(Hud.Numero(punti) + " punti", new Rect(r.x + bordo, r.y + h * 0.77f, r.width - 2f * bordo, h * 0.16f), h * 0.115f, Menu.Inchiostro, TextAnchor.MiddleCenter);
         }
 
         // ------------------------------------------------------------------ ferramenta

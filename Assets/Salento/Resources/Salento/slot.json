@@ -1,0 +1,18 @@
+{
+  "nome": "La Taranta d'Oro",
+  "puntate": [5, 10, 25, 50, 100, 250],
+  "simboli": [
+    { "id": "limone", "nome": "tre limoni", "paga": 3, "probabilita": 0.0205 },
+    { "id": "campana", "nome": "tre campane", "paga": 3, "probabilita": 0.0205 },
+    { "id": "pasticciotto", "nome": "tre pasticciotti", "paga": 4, "probabilita": 0.0205 },
+    { "id": "tamburello", "nome": "tre tamburelli", "paga": 4, "probabilita": 0.0205 },
+    { "id": "taranta", "nome": "tre tarante", "paga": 10, "probabilita": 0.025 },
+    { "id": "sette", "nome": "tre sette", "paga": 20, "probabilita": 0.008 }
+  ],
+  "dueUguali": { "paga": 1.4, "probabilita": 0.165 },
+  "rulli": [
+    { "giro": [0, 3, 2, 5, 1, 0, 4, 2, 3, 1] },
+    { "giro": [2, 1, 4, 0, 3, 2, 1, 5, 0, 3] },
+    { "giro": [1, 0, 3, 2, 4, 1, 3, 0, 5, 2] }
+  ]
+}

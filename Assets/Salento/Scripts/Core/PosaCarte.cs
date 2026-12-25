@@ -1,0 +1,331 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Salento.Core
+{
+    /// <summary>
+    /// Una persona seduta a un tavolo da gioco. La posa di partenza è in posa_carte.json (Tools/posa_carte.py), osso per osso; qui si
+    /// muovono la mano sinistra, che tiene le carte a ventaglio, la destra, che va dove le dice chi comanda il tavolo, il busto, che si
+    /// china quando la destra non ci arriva, e la testa, che guarda le carte, il tavolo o l'altro. Chi sta seduto ha l'Animator
+    /// spento. Usata da TavoloBriscola.
+    /// </summary>
+    [DefaultExecutionOrder(60)]
+    public class PosaCarte : MonoBehaviour
+    {
+        /// <summary>Dal personaggio al centro del sedile: la clip tiene le anche così, dietro ai piedi.</summary>
+        public const float Anche = 0.3315f;
+        const float BustoMax = 34f, Teso = 0.97f, Alzata = 0.6f;
+
+        [Serializable] class Dati { public List<string> ossa = new List<string>(), ferme = new List<string>(); public List<float> pos = new List<float>(), rot = new List<float>(); }
+        static Dati s_dati;
+
+        // ossa di un braccio: braccio, avambraccio, mano e tre per dito (indice, medio, anulare, mignolo, pollice)
+        const int Mano = 2, Indice = 3, Medio = 6, Mignolo = 12, Pollice = 15, Braccio = 18;
+        static readonly string[] s_braccio =
+        {
+            "DEF-upper_arm", "DEF-forearm", "DEF-hand", "DEF-f_index.0", "DEF-f_middle.0", "DEF-f_ring.0", "DEF-f_pinky.0", "DEF-thumb.0"
+        };
+
+        Transform[] m_ossa, m_ferme;
+        Quaternion[] m_rot;
+        Vector3[] m_pos;
+        readonly Transform[] m_destro = new Transform[Braccio], m_sinistro = new Transform[Braccio];
+        Transform m_schiena, m_schiena2, m_petto, m_collo, m_testa;
+        // le dita in tre modi: posate sul tavolo, a pinza su una carta, attorno al ventaglio
+        readonly Quaternion[] m_posate = new Quaternion[Braccio], m_pinza = new Quaternion[Braccio], m_posateS = new Quaternion[Braccio], m_regge = new Quaternion[Braccio];
+        Vector3 m_presa;             // dal polso al punto fra pollice e indice, nello spazio della mano a pinza
+        Ped m_ped;
+        Animator m_anim;
+        CharacterController m_cc;
+        float m_busto, m_su, m_giu, m_fase, m_peso = 1f;
+        bool m_alzato;
+
+        /// <summary>Dove arriva la punta delle dita della destra, e quanto ci va (0 = mano posata sul tavolo).</summary>
+        public Vector3 Destra;
+        public float Tende;
+        /// <summary>Come sta la destra quando prende: 0 = sul tavolo, palmo in giù; 1 = dal ventaglio, palmo verso il petto.</summary>
+        public float DalVentaglio;
+        /// <summary>Il ventaglio: il punto dove si stringono le carte, il loro verso in su e la faccia; e quanto la sinistra lo regge.</summary>
+        public Vector3 Ventaglio, SuCarte, FacciaCarte;
+        public float Regge;
+        /// <summary>Che cosa guarda, nel mondo.</summary>
+        public Vector3 Guarda;
+        public bool Parla;
+        /// <summary>Quanto è alto il tavolo, nel mondo: mani e dita ci si appoggiano sopra e non ci entrano mai.</summary>
+        public float Piano = float.NegativeInfinity;
+        /// <summary>Di quanto si alza il polso per chi ha le maniche grosse, che se no entrano nel bordo del tavolo.</summary>
+        public float Manica;
+
+        /// <summary>Gli occhi, per la visuale di chi gioca: seguono il busto quando si china.</summary>
+        public Vector3 Occhi => m_collo.position + transform.up * 0.2f + transform.forward * 0.05f;
+
+        static readonly Vector3 s_posata = new Vector3(0.2f, 0f, -0.055f);      // la destra a riposo (il polso), rispetto a chi è seduto; l'altezza è Polso sopra il piano
+        const float Polso = 0.037f;
+
+        /// <summary>Mette seduto un personaggio; 'sedile' è il centro della sedia, a terra. null se lo scheletro è un altro.</summary>
+        public static PosaCarte Siedi(Ped ped, Vector3 sedile, Quaternion giro)
+        {
+            var p = ped.gameObject.AddComponent<PosaCarte>();
+            if (p.Prendi(ped, sedile + giro * Vector3.forward * Anche, giro)) return p;
+            DestroyImmediate(p);
+            return null;
+        }
+
+        bool Prendi(Ped ped, Vector3 dove, Quaternion giro)
+        {
+            if (s_dati == null)
+            {
+                var t = Resources.Load<TextAsset>("Salento/posa_carte");
+                if (t == null) return false;
+                s_dati = JsonUtility.FromJson<Dati>(t.text);
+            }
+            m_ped = ped;
+            m_anim = ped.Animatore;
+            m_cc = GetComponent<CharacterController>();
+            if (m_anim == null) return false;
+            var osso = new Dictionary<string, Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>()) osso[t.name] = t;
+            m_ossa = new Transform[s_dati.ossa.Count];
+            m_rot = new Quaternion[m_ossa.Length];
+            for (int i = 0; i < m_ossa.Length; i++)
+            {
+                if (!osso.TryGetValue(s_dati.ossa[i], out m_ossa[i])) return false;
+                m_rot[i] = new Quaternion(s_dati.rot[i * 4], s_dati.rot[i * 4 + 1], s_dati.rot[i * 4 + 2], s_dati.rot[i * 4 + 3]).normalized;
+            }
+            m_ferme = new Transform[s_dati.ferme.Count];
+            m_pos = new Vector3[m_ferme.Length];
+            for (int i = 0; i < m_ferme.Length; i++)
+            {
+                m_ferme[i] = osso[s_dati.ferme[i]];
+                m_pos[i] = new Vector3(s_dati.pos[i * 3], s_dati.pos[i * 3 + 1], s_dati.pos[i * 3 + 2]);
+            }
+            Trova(osso, m_destro, ".R");
+            Trova(osso, m_sinistro, ".L");
+            m_schiena = osso["DEF-spine.001"]; m_schiena2 = osso["DEF-spine.002"]; m_petto = osso["DEF-spine.003"];
+            m_collo = osso["DEF-neck"]; m_testa = osso["DEF-head"];
+
+            m_anim.enabled = false;
+            if (m_cc != null) m_cc.enabled = false;
+            transform.SetPositionAndRotation(dove, giro);
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = true;    // le mani escono dall'ingombro di chi sta in piedi
+            m_fase = dove.x * 1.7f + dove.z;
+            Base();
+            PrendiDita();
+            Guarda = transform.position + transform.forward * 1.4f + transform.up * 1.2f;
+            m_su = m_giu = 0f;
+            return true;
+        }
+
+        static void Trova(Dictionary<string, Transform> osso, Transform[] b, string lato)
+        {
+            for (int i = 0; i < 3; i++) b[i] = osso[s_braccio[i] + lato];
+            for (int d = 0; d < 5; d++) for (int k = 0; k < 3; k++) b[Indice + d * 3 + k] = osso[s_braccio[3 + d] + (k + 1) + lato];
+        }
+
+        void Base()
+        {
+            for (int i = 0; i < m_ossa.Length; i++) m_ossa[i].localRotation = m_rot[i];
+            for (int i = 0; i < m_ferme.Length; i++) m_ferme[i].localPosition = m_pos[i];
+        }
+
+        /// <summary>Le mani si preparano una volta: le dita si piegano rispetto al palmo e si segnano le rotazioni locali.</summary>
+        void PrendiDita()
+        {
+            Dita(m_destro, 1f, new[] { 10f, 24f, 16f }, 0f, 0.45f, 0.25f, m_posate);
+            Dita(m_sinistro, -1f, new[] { 10f, 24f, 16f }, 0f, 0.45f, 0.25f, m_posateS);
+            Dita(m_sinistro, -1f, new[] { 6f, 12f, 8f }, 2f, 0.55f, 1.15f, m_regge);
+            Dita(m_destro, 1f, new[] { 34f, 46f, 18f }, 9f, 0.62f, 1.05f, m_pinza);
+            Vector3 indice = Polpastrello(m_destro, Indice), pollice = Polpastrello(m_destro, Pollice);
+            m_presa = Quaternion.Inverse(m_destro[Mano].rotation) * ((indice + pollice) * 0.5f - m_destro[Mano].position);
+            Base();
+        }
+
+        /// <summary>La punta del dito: l'ultimo osso va avanti nello stesso verso (nel suo spazio) in cui il secondo porta a lui.</summary>
+        static Vector3 Polpastrello(Transform[] b, int dito) => b[dito + 2].position + b[dito + 2].rotation * b[dito + 2].localPosition.normalized * 0.018f;
+
+        /// <summary>
+        /// Ogni dito sta sopra il tavolo: se la parte più bassa è sotto il piano la nocca lo alza. 'posa' da 0 a 1 = quanto le dita
+        /// che stanno per aria vanno anche giù, fino a toccarlo (mano a riposo).
+        /// </summary>
+        void Appoggia(Transform[] b, float posa)
+        {
+            if (float.IsNegativeInfinity(Piano)) return;
+            for (int d = Indice; d < Braccio; d += 3)
+            {
+                float grosso = d == Pollice ? 0.009f : 0.0068f;
+                for (int giri = 0; giri < 4; giri++)
+                {
+                    Vector3 nocca = b[d].position, basso = Polpastrello(b, d);
+                    float sopra = basso.y - grosso;
+                    for (int k = 1; k < 3; k++)
+                    {
+                        float y = b[d + k].position.y - grosso - 0.0015f;
+                        if (y < sopra) { sopra = y; basso = b[d + k].position; }
+                    }
+                    float manca = Piano - sopra;
+                    if (manca < 0f) manca = Mathf.Max(manca, -0.03f) * posa;
+                    if (Mathf.Abs(manca) < 0.0003f) break;
+                    Vector3 v = basso - nocca, piatto = new Vector3(v.x, 0f, v.z);
+                    float l = Mathf.Max(piatto.magnitude, 0.02f);
+                    Gira(b[d], Quaternion.AngleAxis(Mathf.Clamp(manca / l, -0.6f, 0.6f) * Mathf.Rad2Deg, Vector3.Cross(piatto, Vector3.up).normalized));
+                }
+            }
+        }
+
+        /// <summary>Piega le dita di 'piega' gradi a nocca (di 'chiude' in più ogni dito verso il mignolo); il pollice va in avanti e sotto il palmo.</summary>
+        static void Dita(Transform[] b, float lato, float[] piega, float chiude, float avanti, float sotto, Quaternion[] segna)
+        {
+            Assi(b, lato, out var dita, out var palmo);
+            Vector3 fuori = Vector3.Cross(dita, palmo) * -lato;      // dalla parte del pollice
+            for (int d = 0; d < 4; d++)
+            {
+                float g = chiude * d;
+                for (int k = 0; k < 2; k++)
+                {
+                    g += piega[k];
+                    Transform o = b[Indice + d * 3 + k], poi = b[Indice + d * 3 + k + 1];
+                    Vector3 verso = dita * Mathf.Cos(g * Mathf.Deg2Rad) + palmo * Mathf.Sin(g * Mathf.Deg2Rad);
+                    Gira(o, Quaternion.FromToRotation(poi.position - o.position, verso));
+                }
+                Gira(b[Indice + d * 3 + 2], Quaternion.AngleAxis(piega[2], Vector3.Cross(dita, palmo)));
+            }
+            Punta(b, Pollice, fuori * 0.55f + dita * avanti + palmo * sotto);
+            Punta(b, Pollice + 1, fuori * 0.05f + dita * (avanti + 0.35f) + palmo * sotto * 0.55f);
+            Gira(b[Pollice + 2], Quaternion.FromToRotation(dita, dita - fuori * 0.35f));
+            for (int i = Indice; i < Braccio; i++) segna[i] = b[i].localRotation;
+        }
+
+        static void Punta(Transform[] b, int i, Vector3 verso) => Gira(b[i], Quaternion.FromToRotation(b[i + 1].position - b[i].position, verso));
+        static void Gira(Transform t, Quaternion q) => t.rotation = q * t.rotation;
+
+        static void Assi(Transform[] b, float lato, out Vector3 dita, out Vector3 palmo)
+        {
+            dita = (b[Medio].position - b[Mano].position).normalized;
+            palmo = (lato * Vector3.Cross(dita, b[Indice].position - b[Mignolo].position)).normalized;
+        }
+
+        /// <summary>Si alza: le ossa tornano piano alle animazioni, poi questo componente se ne va da solo.</summary>
+        public void Alzati(bool subito)
+        {
+            m_alzato = true;
+            m_testa.localScale = Vector3.one;
+            if (m_anim != null) m_anim.enabled = true;
+            if (m_cc != null) m_cc.enabled = true;
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = false;
+            if (subito) { enabled = false; Destroy(this); }
+        }
+
+        /// <summary>La testa di chi gioca sparisce quando la visuale è nei suoi occhi.</summary>
+        public void Testa(bool si) => m_testa.localScale = si ? Vector3.one : Vector3.one * 0.0001f;
+
+        void LateUpdate()
+        {
+            if (m_alzato)
+            {
+                m_peso = Mathf.MoveTowards(m_peso, 0f, Time.deltaTime / Alzata);
+                if (m_peso <= 0f) { Destroy(this); return; }
+                float k = Mathf.SmoothStep(0f, 1f, m_peso);
+                for (int i = 0; i < m_ossa.Length; i++) m_ossa[i].localRotation = Quaternion.Slerp(m_ossa[i].localRotation, m_rot[i], k);
+                for (int i = 0; i < m_ferme.Length; i++) m_ferme[i].localPosition = Vector3.Lerp(m_ferme[i].localPosition, m_pos[i], k);
+                return;
+            }
+            Posa(Time.deltaTime);
+        }
+
+        void Posa(float dt)
+        {
+            Base();
+            Vector3 destra = transform.right, su = transform.up, avanti = transform.forward;
+            float t = Time.time + m_fase;
+            float respiro = Mathf.Sin(t * 1.5f);
+
+            // la destra: posata, o a pinza sulla carta. Le due pose della mano si mescolano, la punta delle dita resta sul bersaglio
+            float tende = Mathf.SmoothStep(0f, 1f, Tende);
+            Quaternion presa = Quaternion.Slerp(Verso(avanti * 0.55f - destra * 0.5f - su * 0.62f, -su * 0.75f - avanti * 0.3f - destra * 0.35f),
+                                                Verso(-destra * 0.72f + avanti * 0.6f + su * 0.05f, -avanti * 0.55f - destra * 0.6f - su * 0.35f), DalVentaglio);
+            Quaternion posata = Verso(avanti * 0.9f - destra * 0.42f - su * 0.1f, -su);
+            Quaternion mano = Quaternion.Slerp(posata, presa, tende);
+            Assi(m_destro, 1f, out var d0, out var p0);
+            Quaternion giro = mano * Quaternion.Inverse(Quaternion.LookRotation(d0, p0)) * m_destro[Mano].rotation;      // com'è girato l'osso con la mano così
+            Assi(m_sinistro, -1f, out var ds, out var ps);
+            Quaternion sciolta = Quaternion.Inverse(Quaternion.LookRotation(ds, ps)) * m_sinistro[Mano].rotation;
+            float alto = float.IsNegativeInfinity(Piano) ? transform.position.y + 0.77f : Piano;
+            Vector3 riposo = transform.TransformPoint(s_posata), prende = Destra;
+            riposo.y = alto + Polso + Manica;
+            prende.y = Mathf.Max(prende.y, alto + 0.012f);       // la carta si tocca da sopra
+            Vector3 polso = Vector3.Lerp(riposo, prende - giro * m_presa, tende) + su * (Mathf.Sin(tende * Mathf.PI) * 0.03f);
+
+            Busto(polso, destra);
+            Gira(m_petto, Quaternion.AngleAxis(respiro * 0.8f, destra));
+
+            Arto(m_destro, 1f, polso, giro, destra, su, avanti);
+            for (int i = Indice; i < Braccio; i++) m_destro[i].localRotation = Quaternion.Slerp(m_posate[i], m_pinza[i], tende);
+            Appoggia(m_destro, 1f - tende);
+
+            // la sinistra: dita dietro alle carte, pollice davanti; senza carte sta posata come la destra
+            float regge = Mathf.SmoothStep(0f, 1f, Regge);
+            Vector3 traverso = Vector3.Cross(FacciaCarte, SuCarte).normalized;      // la destra di chi guarda le carte
+            if (Vector3.Dot(traverso, destra) < 0f) traverso = -traverso;
+            Quaternion tiene = regge > 0f ? Verso(traverso * 0.75f + SuCarte * 0.62f, FacciaCarte) : posata;
+            Quaternion manoS = Quaternion.Slerp(Verso(avanti * 0.9f + destra * 0.42f - su * 0.1f, -su), tiene, regge);
+            Vector3 riposoS = transform.TransformPoint(new Vector3(-s_posata.x, 0f, s_posata.z));
+            riposoS.y = alto + Polso + Manica;
+            Vector3 polsoS = Vector3.Lerp(riposoS, Ventaglio - (tiene * Vector3.forward) * 0.088f - FacciaCarte * 0.036f, regge) + su * respiro * 0.001f;
+            Arto(m_sinistro, -1f, polsoS, manoS * sciolta, destra, su, avanti);
+            for (int i = Indice; i < Braccio; i++) m_sinistro[i].localRotation = Quaternion.Slerp(m_posateS[i], m_regge[i], regge);
+            Appoggia(m_sinistro, 1f - regge);
+
+            // la testa: 40% il collo, 60% la testa; chi parla la muove un po'
+            Vector3 v = transform.InverseTransformDirection(Guarda - m_testa.position);
+            float lato = Mathf.Clamp(Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg, -65f, 65f);
+            float giu = Mathf.Clamp(Mathf.Atan2(-v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg, -30f, 42f) * 0.8f - m_busto * 0.8f;
+            if (Parla) giu += Mathf.Sin(t * 7f) * 2.2f + Mathf.Sin(t * 3.1f) * 2f;
+            float q = 1f - Mathf.Exp(-6f * dt);
+            m_su = Mathf.Lerp(m_su, lato + (Mathf.PerlinNoise(t * 0.3f, m_fase) - 0.5f) * 6f, q);
+            m_giu = Mathf.Lerp(m_giu, giu, q);
+            Gira(m_collo, Quaternion.AngleAxis(m_su * 0.4f, su) * Quaternion.AngleAxis(m_giu * 0.4f, destra));
+            Gira(m_testa, Quaternion.AngleAxis(m_su * 0.6f, su) * Quaternion.AngleAxis(m_giu * 0.6f, destra));
+        }
+
+        static Quaternion Verso(Vector3 dita, Vector3 palmo) => Quaternion.LookRotation(dita, palmo);
+
+        /// <summary>Si china quanto basta perché la destra arrivi, coi numeri giusti per ogni corporatura.</summary>
+        void Busto(Vector3 polso, Vector3 destra)
+        {
+            Vector3 spalla = m_destro[0].position, perno = m_schiena.position;
+            float lungo = ((m_destro[1].position - spalla).magnitude + (m_destro[2].position - m_destro[1].position).magnitude) * Teso;
+            float da = 0f, a = BustoMax;
+            if ((polso - spalla).sqrMagnitude <= lungo * lungo) a = 0f;
+            for (int i = 0; i < 8 && a > 0f; i++)
+            {
+                float m = (da + a) * 0.5f;
+                if ((polso - perno - Quaternion.AngleAxis(m, destra) * (spalla - perno)).sqrMagnitude <= lungo * lungo) a = m; else da = m;
+            }
+            m_busto = a;
+            if (a <= 0f) return;
+            Gira(m_schiena, Quaternion.AngleAxis(a * 0.6f, destra));
+            Gira(m_schiena2, Quaternion.AngleAxis(a * 0.4f, destra));
+        }
+
+        /// <summary>Spalla e gomito portano il polso sul bersaglio, col gomito in basso e in fuori; poi si gira la mano.</summary>
+        static void Arto(Transform[] b, float lato, Vector3 polso, Quaternion giro, Vector3 destra, Vector3 su, Vector3 avanti)
+        {
+            Vector3 s = b[0].position, v = polso - s;
+            float l1 = (b[1].position - s).magnitude, l2 = (b[2].position - b[1].position).magnitude;
+            float d = Mathf.Clamp(v.magnitude, Mathf.Abs(l1 - l2) + 0.02f, (l1 + l2) * 0.995f);
+            v.Normalize();
+            float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d);
+            Vector3 polo = Vector3.ProjectOnPlane(destra * (lato * 0.6f) - su - avanti * 0.35f, v).normalized;
+            Vector3 gomito = s + v * x + polo * Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f));
+            Gira(b[0], Quaternion.FromToRotation(b[1].position - s, gomito - s));
+            Gira(b[1], Quaternion.FromToRotation(b[2].position - b[1].position, s + v * d - b[1].position));
+            // metà della torsione la fa l'avambraccio, se no il polso si strizza
+            Vector3 asse = (b[2].position - b[1].position).normalized, nocche = b[Indice].position - b[Mignolo].position;
+            Vector3 dopo = giro * Quaternion.Inverse(b[2].rotation) * nocche;
+            float torsione = Vector3.SignedAngle(Vector3.ProjectOnPlane(nocche, asse), Vector3.ProjectOnPlane(dopo, asse), asse);
+            Gira(b[1], Quaternion.AngleAxis(torsione * 0.5f, asse));
+            b[2].rotation = giro;
+        }
+    }
+}

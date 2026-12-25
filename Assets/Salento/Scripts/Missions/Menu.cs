@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// I menu del gioco (diario, negozi, officina, treno, briscola...) in OnGUI, con la stessa mano della HUD: la cornice è il legno del
+    /// I menu del gioco (diario, negozi, officina, treno...) in OnGUI, con la stessa mano della HUD: la cornice è il legno del
     /// tamburello, i titoli sono di tufo, la voce scelta è dorata, in fondo ci sono i tasti disegnati. Misure come in <see cref="Hud"/>.
     ///
     /// Si usano uguale con tutto: mouse (passare sopra sceglie, il clic conferma, la rotellina scorre), tastiera (frecce o WASD, Invio) e

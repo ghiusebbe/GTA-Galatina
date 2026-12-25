@@ -1,0 +1,12 @@
+{
+  "puntate": [5, 10, 25, 50, 100, 250],
+  "dura": 10,
+  "cavalli": [
+    { "nome": "Scirocco", "quota": 2.6, "colore": [232, 66, 54] },
+    { "nome": "Pasticciotto", "quota": 4.0, "colore": [240, 238, 230] },
+    { "nome": "Tramontana", "quota": 5.0, "colore": [74, 124, 226] },
+    { "nome": "Caffè in Ghiaccio", "quota": 6.5, "colore": [248, 208, 54] },
+    { "nome": "Primitivo", "quota": 9.0, "colore": [58, 176, 92] },
+    { "nome": "Mezzo Ciuccio", "quota": 14.0, "colore": [96, 92, 98] }
+  ]
+}

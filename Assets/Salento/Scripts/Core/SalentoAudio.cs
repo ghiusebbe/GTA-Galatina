@@ -170,6 +170,16 @@ namespace Salento.Core
             Register("crash",    () => SynthCrash(0.42f));
             Register("glass",    () => SynthGlass(0.34f));
             Register("footstep", () => SynthThud(0.06f, 160f, 70f, 0.32f));
+            Register("carta",    () => SynthCarta(0.13f, 0.30f, 0f));
+            Register("cala",     () => SynthCarta(0.16f, 0.26f, 0.55f));
+            Register("sfiora",   () => SynthCarta(0.045f, 0.12f, 0f));
+            Register("mazzo",    () => SynthMazzo());
+            Register("leva",     () => SynthLeva());
+            Register("rullo",    () => SynthThud(0.09f, 240f, 90f, 0.55f));
+            Register("monete",   () => SynthMonete(0.7f, 7));
+            Register("jackpot",  () => SynthMonete(3.0f, 60));
+            Register("galoppo",  () => SynthGaloppoLoop(2.0f));
+            Register("campana",  () => SynthCampana());
             Register("squillo",  () => SynthSquillo());
             Register("vibra",    () => SynthVibra());
             Register("linea",    () => SynthLinea());
@@ -237,7 +247,7 @@ namespace Salento.Core
 
         void UpdateEngineAndSkid(Ped ped)
         {
-            float uiDuck = PlayerController.UiOpen ? 0.25f : 1f;
+            float uiDuck = PlayerController.UiOpen && !PlayerController.Seduto ? 0.25f : 1f;
             var boat = ped.CurrentBoat;
             var car = ped.CurrentVehicle;
             var jet = ped.CurrentPlane;
@@ -646,6 +656,93 @@ namespace Salento.Core
             return MakeClip("crash", data);
         }
 
+        /// <summary>Una carta che scivola sul panno (fruscio che si spegne) e, con 'colpo', il dito che la batte sul tavolo.</summary>
+        static AudioClip SynthCarta(float dur, float gain, float colpo)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(n * 31);
+            float basso = 0f, prima = 0f, fase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / n, r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                basso += (r - basso) * Mathf.Lerp(0.55f, 0.22f, u);
+                float fruscio = (basso - prima) * 1.6f * Mathf.Min(1f, u * 14f) * Mathf.Pow(1f - u, 1.6f);
+                prima = basso;
+                fase += 2f * Mathf.PI * Mathf.Lerp(230f, 120f, u) / SampleRate;
+                data[i] = Mathf.Clamp(fruscio * gain * 2f + Mathf.Sin(fase) * colpo * Mathf.Exp(-u * 16f), -1f, 1f);
+            }
+            return MakeClip("carta", data);
+        }
+
+        /// <summary>Il mazzo mescolato: due volte le carte che si infilano una nell'altra, sempre più in fretta.</summary>
+        /// <summary>La leva della slot: la molla che si carica a scatti, poi il fermo.</summary>
+        static AudioClip SynthLeva()
+        {
+            int n = Mathf.RoundToInt(0.34f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(77);
+            for (int k = 0; k < 6; k++)
+            {
+                bool fermo = k == 5;
+                int da = Mathf.RoundToInt((fermo ? 0.25f : 0.02f + k * 0.042f) * SampleRate), lungo = Mathf.RoundToInt((fermo ? 0.08f : 0.016f) * SampleRate);
+                float fase = 0f;
+                for (int i = 0; i < lungo && da + i < n; i++)
+                {
+                    float env = Mathf.Exp(-6f * i / lungo);
+                    fase += 2f * Mathf.PI * (fermo ? 170f : 900f + k * 60f) / SampleRate;
+                    data[da + i] += (Mathf.Sin(fase) * 0.5f + (float)(rng.NextDouble() - 0.5)) * env * (fermo ? 0.7f : 0.25f);
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("leva", data);
+        }
+
+        /// <summary>Monete che cadono nella vaschetta: tanti tintinnii corti, ognuno con la sua nota.</summary>
+        static AudioClip SynthMonete(float dura, int quante)
+        {
+            int n = Mathf.RoundToInt(dura * SampleRate), lungo = Mathf.RoundToInt(0.16f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(quante);
+            for (int k = 0; k < quante; k++)
+            {
+                int da = Mathf.RoundToInt((k + (float)rng.NextDouble() * 0.7f) / quante * (n - lungo));
+                float nota = 2300f + (float)rng.NextDouble() * 1900f, forte = 0.10f + (float)rng.NextDouble() * 0.12f;
+                for (int i = 0; i < lungo && da + i < n; i++)
+                {
+                    float t = (float)i / SampleRate;
+                    data[da + i] += forte * (Mathf.Sin(2f * Mathf.PI * nota * t) * Mathf.Exp(-34f * t) + 0.6f * Mathf.Sin(2f * Mathf.PI * nota * 1.51f * t) * Mathf.Exp(-55f * t));
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("monete", data);
+        }
+
+        static AudioClip SynthMazzo()
+        {
+            int n = Mathf.RoundToInt(0.95f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(404);
+            for (int giro = 0; giro < 2; giro++)
+            {
+                float t = giro * 0.5f;
+                for (int k = 0; k < 22; k++)
+                {
+                    int da = Mathf.RoundToInt(t * SampleRate), lungo = Mathf.RoundToInt(0.012f * SampleRate);
+                    float forte = 0.16f + (float)rng.NextDouble() * 0.12f, prima = 0f;
+                    for (int i = 0; i < lungo && da + i < n; i++)
+                    {
+                        float r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                        data[da + i] += (r - prima) * forte * Mathf.Exp(-6f * i / lungo);
+                        prima = r;
+                    }
+                    t += Mathf.Lerp(0.024f, 0.011f, k / 21f);
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("mazzo", data);
+        }
+
         static AudioClip SynthThud(float dur, float fStart, float fEnd, float gain)
         {
             int n = Mathf.Max(64, Mathf.RoundToInt(dur * SampleRate));
@@ -778,6 +875,58 @@ namespace Salento.Core
             }
             CrossfadeLoop(data, SampleRate / 12);
             return MakeClip("engine", data);
+        }
+
+        /// <summary>Gli zoccoli della corsa dei cavalli: sei al galoppo, ognuno col suo passo, sull'erba. Falcate intere, così gira senza scatti.</summary>
+        static AudioClip SynthGaloppoLoop(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate), lungo = Mathf.RoundToInt(0.16f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(1606);
+            for (int cavallo = 0; cavallo < 6; cavallo++)
+            {
+                int falcate = cavallo % 3 == 2 ? 5 : 4;                       // nei due secondi del giro
+                float sfasa = (float)rng.NextDouble(), forte = cavallo == 0 ? 0.42f : 0.14f + 0.12f * (float)rng.NextDouble();
+                for (int k = 0; k < falcate * 4; k++)
+                {
+                    // "tatatàm": quattro zoccoli ravvicinati, poi il volo; l'ultimo è il più forte
+                    float quando = (k / 4 + k % 4 * 0.14f + sfasa + (float)rng.NextDouble() * 0.012f) / falcate, colpo = forte * (k % 4 == 3 ? 1f : 0.7f), nota = 84f + 26f * (float)rng.NextDouble(), lp = 0f;
+                    int da = Mathf.RoundToInt(quando * n);
+                    for (int i = 0; i < lungo; i++)
+                    {
+                        float t = (float)i / SampleRate;
+                        lp = lp * 0.72f + (float)(rng.NextDouble() * 2.0 - 1.0) * 0.28f;
+                        data[(da + i) % n] += colpo * Mathf.Min(1f, t * 500f) * (Mathf.Sin(2f * Mathf.PI * (nota * t - 130f * t * t)) * Mathf.Exp(-32f * t) + 0.9f * lp * Mathf.Exp(-60f * t));
+                    }
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("galoppo", data);
+        }
+
+        /// <summary>La campana del via, con lo scatto delle gabbie che si aprono.</summary>
+        static AudioClip SynthCampana()
+        {
+            int n = Mathf.RoundToInt(1.6f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(77);
+            (float nota, float forte, float cala)[] parti = { (1046f, 0.30f, 5f), (2130f, 0.20f, 8f), (2790f, 0.14f, 11f), (4310f, 0.08f, 16f) };
+            for (int colpo = 0; colpo < 7; colpo++)
+            {
+                int da = Mathf.RoundToInt(colpo * 0.115f * SampleRate);
+                for (int i = 0; da + i < n; i++)
+                {
+                    float t = (float)i / SampleRate;
+                    foreach (var (nota, forte, cala) in parti) data[da + i] += 0.5f * forte * Mathf.Sin(2f * Mathf.PI * nota * t) * Mathf.Exp(-cala * t);
+                }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                data[i] += 0.35f * (float)(rng.NextDouble() * 2.0 - 1.0) * Mathf.Exp(-45f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * 190f * t) * Mathf.Exp(-30f * t);
+                data[i] = Mathf.Clamp(data[i] * Mathf.Min(1f, (n - i) / 2000f), -1f, 1f);
+            }
+            return MakeClip("campana", data);
         }
 
         static AudioClip SynthSkidLoop(float dur)
