@@ -1449,7 +1449,7 @@ def intonaco(nome, seme, forza, n=256):
     return salva(nome, np.clip(np.array(kit.COLORS[nome]) * t[..., None], 0, 1), FILE)
 
 
-def ammuffito(nome, seme, fasce, corsi=0.0, n=256):
+def ammuffito(nome, seme, fasce, corsi=0.0, n=256, scuro=(0.20, 0.185, 0.165)):
     """intonaco con la muffa nera colata dall'alto. fasce = [(da, a, cima, fondo, forza)] in metri del modello (x, o -5-d sui fianchi; z)."""
     rng, lato = np.random.default_rng(seme), kit.TILE[nome]
     def sfuma(t, k, asse):
@@ -1477,7 +1477,7 @@ def ammuffito(nome, seme, fasce, corsi=0.0, n=256):
         t *= np.where((z % corsi)[:, None] < lato / n * 1.2, 0.93, 1.0)
     base = np.array(kit.COLORS[nome]) * (t * (1 - 0.13 * np.clip(quanto * 1.5, 0, 1)))[..., None]
     base = base * (1 + 0.05 * morbida(rng, n, 8)[..., None] * np.array((1.0, 0.0, -1.4)))
-    return salva(nome, np.clip(base * (1 - nero[..., None]) + np.array((0.20, 0.185, 0.165)) * nero[..., None], 0, 1), FILE)
+    return salva(nome, np.clip(base * (1 - nero[..., None]) + np.array(scuro) * nero[..., None], 0, 1), FILE)
 
 
 def mattonelle(nome, n=128):
