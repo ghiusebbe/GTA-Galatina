@@ -37,6 +37,7 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 # 405: lo stemma nella parte larga dello scudetto, la scritta sul bordo del baule sopra i fanali.
 # 540: lo stemma in cima allo scudetto, la scritta sul portellone fra i fanali.
 # 585: lo stemma in alto nello scudo grande, come nel disegno.
+# 409: lo stemma piatto sulla punta del cofano, sopra la griglia, come sulla vera.
 # 580: lo stemma al centro della griglia ovale, la scritta fra il bordo del baule e la modanatura sopra la targa.
 # 467: lo stemma sul dischetto cromato in alto al centro della griglia, come quello vero.
 # 408: lo stemma al centro del cofano appena sopra il bordo, la scritta sul portellone sopra i fanali, come nel disegno.
@@ -45,7 +46,7 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 # 428: lo stemma sul bordo del cofano appena sopra la griglia, la scritta sul portellone sotto il fanale, come nelle foto.
 # 531: lo stemma in cima alla barra in mezzo alla griglia, piccolo: sopra c'è la targhetta, sotto la barra si stringe.
 QUOTE = {"531": {"ant": 0.585, "lato": 0.085}, "499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76}, "428": {"ant": 0.448, "post": 0.557},
-         "507": {"ant": 0.415}, "585": {"ant": 0.45}, "580": {"ant": 0.184, "post": 0.625}, "467": {"ant": 0.361}}
+         "409": {"ant": 0.462}, "507": {"ant": 0.415}, "585": {"ant": 0.45}, "580": {"ant": 0.184, "post": 0.625}, "467": {"ant": 0.361}}
 
 
 # Stemma sui fianchi del serbatoio delle moto: centro (f, u dal centro delle ruote) e lato, scelti guardando il modello di fianco.
