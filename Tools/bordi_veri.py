@@ -42,7 +42,8 @@ COSTO = {"trunk": 1.5, "trunk_link": 1.6, "primary": 1.0, "primary_link": 1.1, "
 SIGLE = {"ss275": ("SS275",), "litoranea": ("SP358", "SS173"), "litoranea_adriatica": ("SP366",), "litoranea_ionica": ("SP215", "SP91", "SP214"),
          "litoranea_cesareo": ("SP286",)}      # queste seguono la strada vera con quella sigla
 ACCANTO = {1: 15.0, 2: 14.0}  # m dall'asse: più in là è il muro di un campo, non della strada
-LUOGHI = {"sp_selvaggio": "portoselvaggio", "litoranea_cesareo": "portoselvaggio", "litoranea_santamaria": "portoselvaggio"}                          # tappa che non è un paese
+LUOGHI = {"sp_selvaggio": "portoselvaggio", "litoranea_cesareo": "portoselvaggio", "litoranea_santamaria": "portoselvaggio",
+          "sp_corigliano_galatina": "galatina_cementificio"}                          # tappa che non è un paese
 MX, MZ = 111320 * math.cos(math.radians(40.17)), 110574
 
 

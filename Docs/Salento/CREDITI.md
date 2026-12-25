@@ -11,6 +11,7 @@ Le voci con **★** hanno una licenza che chiede di citare chi le ha fatte: vann
 ## Mappa e dati ★
 
 - Mappa: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL); sagome, uso del suolo e altezze degli edifici da DBT e Carta Tecnica Regionale, © Regione Puglia – SIT Puglia (la carta è CC BY 4.0); fondo delle vie dal colore dell'ortofoto 2023, © Regione Puglia – SIT Puglia; quote del terreno da Copernicus DEM e, dentro i paesi, dalla stessa Carta Tecnica (a Ugento, Casarano, Tuglie, Santa Maria al Bagno e Castro dal DBT).
+- Cementificio di Galatina: pianta e altezze dalle stesse carte della Regione e dalle planimetrie pubblicate dalla [Provincia di Lecce](https://www.provincia.le.it/cds_colacem/); le foto sono servite solo per misurare.
 - Dati dei paesi e delle attività: © OpenStreetMap contributors, licenza ODbL. Bar, locali e negozi che lì mancano: [Overture Maps Foundation](https://overturemaps.org), tema Places (dati di Meta, BrightQuery, Foursquare, Microsoft e altri), licenze CDLA-Permissive 2.0 e Apache 2.0, coi nomi cambiati.
 - Quote del terreno: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornito nell'ambito di COPERNICUS dall'Unione Europea e dall'ESA.
 
