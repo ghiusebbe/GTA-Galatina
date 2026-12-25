@@ -1,0 +1,168 @@
+using System.Collections.Generic;
+using Salento.Core;
+using Salento.World;
+using UnityEngine;
+
+namespace Salento.Missions
+{
+    /// <summary>
+    /// La Gym: il camerino. Tutti i personaggi di personaggi.json in fila, un manichino per ogni vestito di Uccio, e i bottoni: vestirsi, giocare con
+    /// Gino, far fare a tutti lo stesso gesto, cambiare l'ora e il tempo.
+    /// </summary>
+    public partial class GymStanze
+    {
+        class Persona { public Gym.Persona dati; public Ped ped; public bool messa; }
+
+        const float Passetto = 0.55f;       // secondi avanti, e poi altrettanti indietro: meno di un metro, sul gradone ci si sta
+        static readonly float[] s_ore = { 10f, 13f, 19.5f, 23f };
+        static readonly string[] s_tempo = { "sereno", "scirocco", "nuvoloso", "temporale" };       // SalentoAtmosphere.Weather
+        /// <summary>I gesti: come si chiamano nel pannello, e lo stato del controller (Editor/PersonaAnimator.cs).</summary>
+        static readonly (string nome, string stato)[] s_gesti =
+        {
+            ("Fermi", "A piedi"), ("Due passi avanti e indietro", null), ("Telefonano", "Telefono"), ("A braccia conserte", "Braccia"), ("Fumano", "Fuma"),
+            ("Parlano con le mani", "Gesticola"), ("Si guardano attorno", "Guarda"), ("Si riparano", "Riparati"), ("Arrabbiati", "Arrabbiato"), ("Tristi", "Triste"),
+            ("Disperati", "Disperato"), ("Ridono", "Ride"), ("Implorano", "Implora"), ("Dicono di no", "No"), ("Dicono di sì", "Si"), ("Scrollano le spalle", "Spallucce"),
+            ("Sorpresi", "Sorpreso"), ("Accovacciati", "Accovacciato"), ("Calcio", "Calcio"), ("Gancio", "Gancio"), ("Mazzata", "Mazzata"), ("Capriola", "Rotola"), ("Cadono a terra", "Atterrato"),
+        };
+
+        readonly List<Persona> m_persone = new List<Persona>();
+        Gym.Stanza m_camerino;
+        float m_passeggioDa = -1f;
+        int m_cheTempo;
+
+        void BottoneCamerino(string quale, Vector3 p)
+        {
+            if (quale.StartsWith("vestito_"))
+            {
+                string id = quale.Substring(8);
+                string nome = System.Array.Find(Looks.UccioOutfits, o => o.id == id).label;
+                Metti(p, 1.4f, "Mettiti: " + nome, () =>
+                {
+                    if (Looks.PlayerModel != 0) { Di("Sei Gino: i vestiti sono di Uccio", Hud.Rosso, 4f); return; }
+                    if (!Looks.SetPlayerOutfit(id)) { Di("Il vestito «" + nome + "» non si carica", Hud.Rosso, 5f); return; }
+                    var save = MissionManager.Instance.Save;
+                    save.uccioOutfit = id;
+                    save.Store();
+                    Di("Addosso: " + nome, Hud.Verde, 3f);
+                });
+                return;
+            }
+            switch (quale)
+            {
+                case "gesti": Metti(p, 1.4f, "Fai fare un gesto a tutti", () => Apri(Pagina.Gesti)); break;
+                case "gino":
+                    Metti(p, 1.4f, "Uccio o Gino", () =>
+                    {
+                        Looks.SetPlayerCharacter(Looks.PlayerModel == 0 ? 7 : 0);
+                        Di("Adesso sei " + Looks.PlayerName, Hud.Verde, 3f);
+                    });
+                    break;
+                case "ora":
+                    Metti(p, 1.4f, "Cambia l'ora", () =>
+                    {
+                        float ora = SalentoAtmosphere.Instance.Hours;
+                        int i = System.Array.FindIndex(s_ore, o => o > ora + 0.1f);
+                        Ora(s_ore[Mathf.Max(0, i)]);
+                        Di("Sono le " + Orologio(s_ore[Mathf.Max(0, i)]) + ", in tutta la Gym", Hud.Verde, 4f);
+                    });
+                    break;
+                case "tempo":
+                    Metti(p, 1.4f, "Cambia il tempo", () =>
+                    {
+                        m_cheTempo = (m_cheTempo + 1) % s_tempo.Length;
+                        SalentoAtmosphere.SetWeather((SalentoAtmosphere.Weather)m_cheTempo, true);
+                        Di("Tempo: " + s_tempo[m_cheTempo] + ", in tutta la Gym", Hud.Verde, 4f);
+                    });
+                    break;
+            }
+        }
+
+        static void Ora(float ora)
+        {
+            int minuti = Mathf.RoundToInt(ora * 60f);
+            SalentoGame.SetHour(minuti / 60 % 24, minuti % 60);
+        }
+
+        static string Orologio(float ora) => Mathf.FloorToInt(ora) + ":" + Mathf.RoundToInt((ora - Mathf.Floor(ora)) * 60f).ToString("00");
+
+        /// <summary>Uno per fotogramma quando ci si avvicina (sono più di settanta, ognuno col suo modello), via tutti quando si è lontani.</summary>
+        void MettiPersone(Vector3 io)
+        {
+            if (m_camerino == null) m_camerino = Gym.Trova("camerino");
+            if (!m_camerino.Dentro(io, 60f)) TogliPersone();
+            else if (m_camerino.Dentro(io, 30f))
+                foreach (var p in m_persone)
+                {
+                    if (p.messa) continue;
+                    p.messa = true;
+                    string addosso = Looks.CurrentUccioOutfit;
+                    if (!string.IsNullOrEmpty(p.dati.v)) Looks.CurrentUccioOutfit = p.dati.v;      // Looks veste Uccio con quello che c'è scritto qui
+                    p.ped = Ped.Spawn(p.dati.model, Gym.V(p.dati.p) + Vector3.up * 0.05f, Quaternion.Euler(0f, p.dati.r, 0f), Mathf.Max(1, p.dati.model));
+                    Looks.CurrentUccioOutfit = addosso;
+                    break;
+                }
+            Passeggiano();
+        }
+
+        void TogliPersone()
+        {
+            foreach (var p in m_persone)
+            {
+                if (p.ped != null) Destroy(p.ped.gameObject);
+                p.ped = null;
+                p.messa = false;
+            }
+            m_passeggioDa = -1f;
+        }
+
+        void RimettiCamerino()
+        {
+            TogliPersone();
+            Ora(s_ore[0]);
+            m_cheTempo = 0;
+            SalentoAtmosphere.SetWeather(SalentoAtmosphere.Weather.Sereno, true);
+        }
+
+        void TuttiFanno(string stato)
+        {
+            m_pagina = Pagina.Niente;
+            m_passeggioDa = stato == null ? Time.time : -1f;
+            foreach (var p in m_persone)
+            {
+                if (p.ped == null || p.ped.IsDead) continue;
+                p.ped.Movement = Vector3.zero;
+                p.ped.Gesto(stato ?? "A piedi");
+            }
+        }
+
+        /// <summary>Avanti, poi indietro, poi di nuovo girati come prima.</summary>
+        void Passeggiano()
+        {
+            if (m_passeggioDa < 0f) return;
+            float t = Time.time - m_passeggioDa;
+            bool fermi = t > 2f * Passetto;
+            foreach (var p in m_persone)
+            {
+                if (p.ped == null || p.ped.IsDead) continue;
+                Vector3 avanti = Quaternion.Euler(0f, p.dati.r, 0f) * Vector3.forward, verso = t > Passetto && !fermi ? -avanti : avanti;
+                p.ped.IsWalkOn = true;
+                p.ped.Heading = verso;
+                p.ped.Movement = fermi ? Vector3.zero : verso;
+            }
+            if (fermi) m_passeggioDa = -1f;
+        }
+
+        void PaginaGesti()
+        {
+            var r = Menu.Apri("gym gesti", 0, "Gesti", "Lo fanno tutti insieme", 760f, 820f, int.MinValue);
+            Menu.Elenco(r, s_gesti.Length, 60f);
+            int scelto = -1;
+            for (int i = 0; i < s_gesti.Length; i++) if (Menu.Voce(i, s_gesti[i].nome, null, null, Hud.Panna)) scelto = i;
+            Menu.ComandoScegli();
+            Menu.ComandoConferma("Fallo fare");
+            if (Menu.Comando(KeyCode.Escape, "Chiudi")) m_pagina = Pagina.Niente;
+            Menu.Chiudi();
+            if (scelto >= 0) TuttiFanno(s_gesti[scelto].stato);
+        }
+    }
+}

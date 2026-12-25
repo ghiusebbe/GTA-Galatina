@@ -22,6 +22,10 @@ gym.json
   arredi   s, n nome in Resources/Salento/Props, p, r
   mezzi    s, model (veicoli.json), p, r
   nemici   s, p, r, n quanti ce ne sono quando compare anche questo
+  barche   s, kind (gozzo o motoscafo), p, r
+  persone  s, model (personaggi.json), p, r, v = vestito di Uccio (allora è un manichino)
+  luoghi   id, p, r: punti che le missioni di gym_scene.json chiamano per nome; missione, prima, dopo, fuochi come i "cambi" di world.json
+  coste    tipo (come in World/Riva.cs), punti [x, z, x, z...]: tutta la riva da levante a ponente, con la terra a sinistra
   prove    id, s, tipo, valore, unita, atteso (true = ci deve riuscire), da [x, y, z] dove ci si mette, a [x, y, z] dove si deve arrivare
 
 gym_paesino.json è la stanza 8, nel formato dei paesi (towns/<paese>.json, classe OsmTownData): la costruisce OsmTownBuilder come gli altri.
@@ -39,9 +43,9 @@ CODICE = os.path.join(RADICE, "Assets", "Salento", "Scripts")
 
 NOTA = "Scritto da Tools/genera_gym.py: non toccarlo a mano. Che cosa vuol dire ogni campo è scritto in cima a quel file."
 
-gym = {"note": NOTA, "stanze": [], "strade": [], "pezzi": [], "scritte": [], "arredi": [], "mezzi": [], "nemici": [], "prove": []}
+gym = {"note": NOTA, "stanze": [], "strade": [], "pezzi": [], "scritte": [], "arredi": [], "mezzi": [], "nemici": [], "barche": [], "persone": [], "luoghi": [], "coste": [], "prove": []}
 
-FATTA = 2           # le tappe pronte: lo stesso numero di Gym.TappaFatta
+FATTA = 3           # le tappe pronte: lo stesso numero di Gym.TappaFatta
 paese = {}          # gym_paesino.json: lo riempie paesino()
 
 SCURO, CHIARO, VERDE, ROSSO, AMBRA = "scuro", "chiaro", "verde", "rosso", "ambra"
@@ -135,6 +139,29 @@ class Stanza:
         self.scatola("bianco", u, v, larga, h + 0.26, 0.08, y=y, r=r)
         self.scritta(t, u + 0.06 * math.sin(q), y + (h + 0.26) / 2, v + 0.06 * math.cos(q), r, h, c)
 
+    def bottone(self, g, t, u, v, r, terra=False):
+        """Il fungo rosso da premere con E; che cosa fa sta scritto su un cartello dietro o, con "terra", sul pavimento davanti."""
+        q = math.radians(r)
+        self.cilindro("cordolo", u, v, 0.4, 1.0, 0.3, y=0.06)
+        self.cilindro("rosso", u, v, 0.2, 0.08, y=1.06, g="bottone_" + g)
+        if terra:
+            self.scritta(t, u + 1.1 * math.sin(q), 0.07, v + 1.1 * math.cos(q), r, 0.24, terra=True)
+            return
+        a, b = u - 0.8 * math.sin(q), v - 0.8 * math.cos(q)
+        self.scatola("ferro", a, b, 0.08, 1.7, 0.08, y=0.06, r=r)
+        self.scatola("bianco", a, b, 0.5 + 0.2 * len(t), 0.58, 0.08, y=1.7, r=r)
+        self.scritta(t, a + 0.06 * math.sin(q), 1.99, b + 0.06 * math.cos(q), r, 0.32)
+
+    def totem(self, id, nome, u, v, r):
+        """Uno schermo in piedi col cerchio viola davanti, come quelli delle attività."""
+        q, g = math.radians(r), "totem_" + id
+        self.scatola("cordolo", u, v, 3.4, 0.25, 1.4, y=0.06, r=r)
+        self.scatola("tufo", u, v, 2.8, 3.2, 0.8, y=0.31, r=r)
+        self.scatola("scuro", u, v + 0.42 * math.cos(q), 2.3, 1.5, 0.06, y=1.2, r=r, g=g)     # lo schermo
+        self.scatola("cordolo", u, v, 3.1, 0.15, 1.1, y=3.51, r=r)
+        self.scritta(nome, u, 3.1, v + 0.44 * math.cos(q), r, 0.36)
+        self.cilindro("viola", u, v + 2.4 * math.cos(q), 0.9, 0.02, y=0.06, g=g)              # il marcatore, viola come le attività
+
     def luce(self, id, u, v, y=0.0):
         """La luce della prova: spenta finché non si prova, poi verde o rossa (la accende il gioco)."""
         self.cilindro("ferro", u, v, 0.06, 1.1, y=y)
@@ -158,7 +185,7 @@ def atrio():
         s.scritta(titolo, u + 0.24 * sa, 4.65, 24 + 0.24 * ca, r, 0.5, ROSSO)
         for i, t in enumerate(righe):
             s.scritta(t, u + 0.24 * sa, 3.95 - i * 0.52, 24 + 0.24 * ca, r, 0.32)
-    tabellone(16.5, 155, "Le stanze", ["1 Corpo   2 Poligono", "3 Arena   4 Guida", "5 Menu   6 Vicoli", "7 Autorimessa   8 Paesino", "12 Stanza vuota"])
+    tabellone(16.5, 155, "Le stanze", ["1 Corpo   2 Poligono", "3 Arena   4 Guida", "5 Menu   6 Vicoli", "7 Autorimessa   8 Paesino", "9 Porto   10 Camerino", "11 Missione   12 Vuota"])
     tabellone(47.5, 205, "Come funziona", ["scegli la stanza dal pannello", "arancio: ci devi riuscire", "blu: non ci devi riuscire", "luce verde: tutto bene", "luce rossa: da sistemare"])
     s.cilindro("cordolo", 32, 12, 0.5, 0.95, 0.38)          # il pannello delle stanze
     s.scatola("ferro", 32, 12, 0.9, 0.06, 0.6, y=0.95)
@@ -412,15 +439,7 @@ def menu():
     s.portale(106, 15, 90)
     for i, (id, nome) in enumerate(TOTEM):
         nord = i < 6
-        u, v, r = 92 - (i % 6) * 16, 25 if nord else 5, 180 if nord else 0
-        q = math.radians(r)
-        g = "totem_" + id.strip(":").lower()
-        s.scatola("cordolo", u, v, 3.4, 0.25, 1.4, y=0.06, r=r)
-        s.scatola("tufo", u, v, 2.8, 3.2, 0.8, y=0.31, r=r)
-        s.scatola("scuro", u, v + 0.42 * math.cos(q), 2.3, 1.5, 0.06, y=1.2, r=r, g=g)     # lo schermo
-        s.scatola("cordolo", u, v, 3.1, 0.15, 1.1, y=3.51, r=r)
-        s.scritta(nome, u, 3.1, v + 0.44 * math.cos(q), r, 0.36)
-        s.cilindro("viola", u, v + 2.4 * math.cos(q), 0.9, 0.02, y=0.06, g=g)              # il marcatore, viola come le attività
+        s.totem(id.strip(":").lower(), nome, 92 - (i % 6) * 16, 25 if nord else 5, 180 if nord else 0)
     s.scritta("Con ESC si torna qui", 50, 0.07, 15, 90, 1.0, terra=True)
     return s
 
@@ -669,36 +688,213 @@ def paesino():
     })
     # appena dentro, a destra, fra il muro e la via: i bottoni e due auto per scappare (il posto di blocco è 70 m più avanti)
     for i, (g, t) in enumerate((("stella_1", "una stella"), ("stella_3", "tre stelle"), ("blocco", "posto di blocco"))):
-        u, v = 3.2, 49.5 - i * 3.4
-        s.cilindro("cordolo", u, v, 0.4, 1.0, 0.3, y=0.06)
-        s.cilindro("rosso", u, v, 0.2, 0.08, y=1.06, g="bottone_" + g)
-        s.scatola("ferro", u - 0.8, v, 0.08, 1.7, 0.08, y=0.06)
-        s.scatola("bianco", u - 0.8, v, 0.08, 0.58, 0.5 + 0.2 * len(t), y=1.7)
-        s.scritta(t, u - 0.74, 1.99, v, 90, 0.32)
+        s.bottone(g, t, 3.2, 49.5 - i * 3.4, 90)
     for i, model in enumerate((540, 462)):
         s.mezzo(model, 3.2, 33 - i * 5, 0)
     s.prova("blocco", "blocco", 3, "stelle", True, (31, 0, 60), (75, 0, 60))        # chi scappa va da ponente a levante: il blocco è sul corso
     return s
 
 
-# ------------------------------------------------------------------ quelle che vengono dopo: solo il posto
+# ------------------------------------------------------------------ le stanze della terza tappa
 
-DOPO = (("porto", 9, "Porto e nuoto", 3, (-65, 435, 65, 497)), ("camerino", 10, "Camerino", 3, (-116, 98, -10, 125)),
-        ("missione", 11, "Missione finta", 3, (-116, 66, -10, 93)))
+ACQUA, RIVA = -0.6, 12      # quota del mare (Boat.WaterY), e a che metro della stanza comincia
 
 
-def dopo():
-    for id, num, nome, tappa, (x0, z0, x1, z1) in DOPO:
-        sinistra, porto = x0 < 0, id == "porto"
-        arrivo = (0, z0 - 4, 0) if porto else (-6 if sinistra else 6, (z0 + z1) / 2, 270 if sinistra else 90)
-        s = Stanza(id, num, nome, tappa, (x0, z0, x1, z1), arrivo, "Arriva nella terza tappa")
-        a, b = s.larga, s.lunga
-        if porto:       # il resto è riva: il posto lo segna solo il cartello
-            s.cartello(f"{num} {nome}", a / 2 + 9, 1, 180, y=2.0, h=0.7)
-            continue
-        for u, v, lx, lz in ((a / 2, 0, a, 0.25), (a / 2, b, a, 0.25), (0, b / 2, 0.25, b), (a, b / 2, 0.25, b)):
-            s.scatola("cordolo", u, v, lx, 0.12, lz)
-        s.cartello(f"{num} {nome}", a - 1.5 if sinistra else 1.5, b / 2, 90 if sinistra else 270, y=2.0, h=0.7)
+def coste():
+    """Tutta la costa della Gym, da levante a ponente: scogli, la banchina e la spiaggia del porto, ancora scogli. Oltre i 600 metri non si vede: la terra finisce e basta."""
+    z = 435 + RIVA
+    for tipo, punti in (("ponte", (2000, 560, 600, 560)),
+                        ("scoglio", (600, 560, 505, 528, 430, 507, 362, 526, 300, 518, 262, 494, 226, 479, 190, 484, 164, 472, 140, 478, 118, 470, 101, 459, 88, 464, 76, 452, 65, z)),
+                        ("banchina", (65, z, -15, z)), ("spiaggia", (-15, z, -65, z)),
+                        ("scoglio", (-65, z, -77, 454, -92, 450, -108, 463, -131, 467, -152, 480, -188, 476, -226, 497, -268, 490, -318, 511, -392, 505, -470, 534, -600, 552)),
+                        ("ponte", (-600, 552, -2000, 560))):
+        gym["coste"].append({"tipo": tipo, "punti": [n2(q) for q in punti]})
+
+
+def porto():
+    coste()
+    s = Stanza("porto", 9, "Porto e nuoto", 3, (-65, 435, 65, 497), (0, 431, 0), "Entrare in acqua, nuotare, risalire, tuffarsi, guidare le barche")
+    s.scatola("gym_griglia", 25, RIVA / 2, 50, 0.06, RIVA)
+    s.scatola("gym_griglia", 90, 5.75, 80, 0.06, 11.5)              # poi c'è il cordolo della banchina, quella vera del gioco (Riva.cs)
+    for u, v, a, b in ((65, 0, 130.3, 0.3), (0, RIVA / 2, 0.3, RIVA - 0.3), (130, RIVA / 2, 0.3, RIVA - 0.3)):
+        s.scatola("cordolo", u, v, a, 0.1, b)
+    s.portale(65, 0, 180)
+
+    def palo(t, u, v, h=0.34, c=SCURO):
+        """Un cartello piantato sul fondo, che guarda chi arriva da terra."""
+        s.scatola("ferro", u, v, 0.1, 4.0, 0.1, y=-3.1)
+        s.scatola("bianco", u, v, 0.5 + 0.62 * h * len(t), h + 0.26, 0.08, y=0.7)
+        s.scritta(t, u, 0.83 + h / 2, v - 0.06, 180, h, c)
+
+    # la spiaggia scende di un metro ogni dieci: Ped.cs fa nuotare quando l'acqua supera 95 cm
+    s.rampa("sabbia", 25, RIVA + 15.5, 50, 3.1, 31, r=180, y=-3.04)
+    fondo = lambda v: 0.06 - 0.1 * (v - RIVA)
+    for profondo in (0.5, 1.0, 1.5):
+        palo(numero(profondo) + " m", 47, RIVA + (0.06 - ACQUA + profondo) * 10)
+    s.scritta("Entra in acqua camminando", 17, 0.07, 6.5, 180, 0.7, terra=True)
+    for u, id, t in ((13, "acqua_entra", "si nuota"), (21, "acqua_esce", "si esce")):
+        s.luce(id, u, 11)
+        s.scritta(t, u, 0.07, 9.8, 180, 0.34, terra=True)
+        s.prova(id, id, 0.95, "m", True, (25, 0.06, 11), (25, ACQUA - 0.95, RIVA + 16.1))
+    for i, (u, v) in enumerate(((4, 14.2), (8.6, 15.4), (13.4, 14.0))):
+        s.arredo(f"spiaggia_ombrellone_{i + 1}", u, v, y=fondo(v) - 0.05)
+        s.arredo("spiaggia_lettino_blu_1", u + 1.4, v + 0.2, 0, y=fondo(v) + 0.05)
+    # in mare con l'auto: si spegne, si esce e si nuota
+    s.mezzo(410, 37, 5, 0)
+    s.scritta("in mare con l'auto", 37, 0.07, 9.6, 180, 0.4, terra=True)
+    s.luce("auto_mare", 41.5, 11)
+    s.prova("auto_mare", "auto_mare", 0, "", True, (37, 0.06, 5), (37, ACQUA, RIVA + 13))
+
+    # il molo e le due barche
+    s.scatola("cordolo", 52, RIVA + 22, 4, 3.16, 44, y=-3.1)
+    for v in (26, 34, 42, 50):
+        s.arredo("porto_bitta", 53.6, v, y=0.06)
+    for i, (id, t) in enumerate((("barca_sali_molo", "sali dal molo"), ("barca_sali_acqua", "sali dall'acqua"), ("barca_scendi_molo", "scendi sul molo"), ("barca_scendi_mare", "scendi in mare"))):
+        s.luce(id, 50.5, 16 + i * 2.6, y=0.06)
+        s.scritta(t, 52.4, 0.07, 16 + i * 2.6, 180, 0.3, terra=True)
+        s.prova(id, "barca", 0, "", True, (57, ACQUA, 30), (57, ACQUA, 30))
+    for kind, v in (("gozzo", 31), ("motoscafo", 42)):
+        gym["barche"].append({"s": s.id, "kind": kind, "p": s.pos(57.2, ACQUA, v), "r": 0})
+    # cento metri di corsa, dritti davanti alle barche
+    for v, m, t in ((70, "rosso", "via"), (120, "bianco", ""), (170, "rosso", "100 m")):
+        for u in (47, 73):
+            s.cilindro(m, u, v, 0.55, 1.5, 0.3, y=-1.0)
+        if t:
+            palo(t, 74.5, v, 0.8)
+    s.prova("corsa_barca", "corsa", 100, "m", True, (60, ACQUA, 70), (60, ACQUA, 170))
+
+    # una vasca da 25 metri sotto la banchina
+    for u in range(62, 88, 5):
+        for v in (15.4, 20.6):
+            s.arredo(f"spiaggia_boa_{1 + u % 2}", u, v, y=ACQUA)
+    palo("via", 62, 21.4)
+    palo("25 m", 87, 21.4)
+    s.scritta("Nuota 25 metri", 74.5, 0.07, 9.6, 180, 0.6, terra=True)
+    s.prova("nuoto", "nuoto", 25, "m", True, (62, ACQUA, 18), (87, ACQUA, 18))
+    # dall'acqua ci si tira su fino a 1,7 m
+    s.scritta("Tirati su dall'acqua", 98, 0.07, 9.6, 180, 0.6, terra=True)
+    for i, (h, ok) in enumerate(((0.5, 1), (1.0, 1), (1.5, 1), (2.0, 0), (2.5, 0))):
+        u, v, alto = 70 + i * 11, 32, ACQUA + h
+        s.scatola("gym_si" if ok else "gym_no", u, v, 4, alto + 3.1, 4, y=-3.1)
+        s.scatola("ferro", u, v + 1.85, 0.08, 1.0, 0.08, y=alto)
+        s.scatola("bianco", u, v + 1.85, 2.4, 0.8, 0.08, y=alto + 1.0)
+        s.scritta(numero(h) + " m", u, alto + 1.4, v + 1.79, 180, 0.5)
+        s.luce(f"sale_{round(h * 100)}", u + 1.7, v + 1.7, y=alto)
+        s.prova(f"sale_{round(h * 100)}", "sale", h, "m", bool(ok), (u, ACQUA, v - 2), (u, alto, v))
+    # il tuffo: in acqua non ci si fa male
+    alto = ACQUA + 12
+    s.scatola("gym_griglia", 122, 6, 4, alto - 0.36, 4, y=0.06)
+    s.scatola("gym_si", 122, 10, 4, 0.3, 12, y=alto - 0.3)
+    s.scritta("tuffo da 12 m", 122, 4.6, 3.96, 180, 0.42)
+    s.cilindro("gym_si", 117.4, 7, 0.8, 0.06, y=0.06, g="ascensore_tuffo")
+    s.scritta("su", 117.4, 0.13, 7, 180, 0.5, CHIARO, terra=True)
+    s.luce("caduta_tuffo", 118.4, 10.6)
+    s.prova("caduta_tuffo", "tuffo", 12, "m", True, (122, alto, 6), (122, ACQUA, 24))
+    return s
+
+
+def camerino():
+    s = Stanza("camerino", 10, "Camerino", 3, (-116, 98, -10, 125), (-14, 111.5, 270), "Tutti i personaggi, i vestiti, i gesti, la luce di giorno e di notte")
+    s.pavimento()
+    s.portale(106, 13.5, 90)
+    for u, v in ((60, 2), (60, 25), (103, 2), (103, 25), (2, 13.5)):
+        s.arredo("lampione", u, v)
+    # i personaggi su quattro file, due per lato: dietro stanno su un gradone, sfalsati, così si vedono tutti
+    with open(os.path.join(RIS, "personaggi.json"), encoding="utf-8") as f:
+        catalogo = json.load(f)
+    tutti = [p for p in catalogo["personaggi"] if p["model"]]                    # Uccio no: è di là coi suoi vestiti
+    passo, colonne = 3.1, 17
+    file = ((8.7, 0, 0, 0.06), (18.3, 180, 0, 0.06), (5, 0, passo / 2, 0.56), (22, 180, passo / 2, 0.56))      # v, verso, sfalsata, quota
+    for v in (5, 22):
+        s.scatola("cordolo", 30, v, 56, 0.5, 3.2, y=0.06)
+    if len(tutti) > colonne * len(file):
+        raise SystemExit(f"Camerino: {len(tutti)} personaggi, ma i posti sono {colonne * len(file)}: allunga le file")
+    for i, p in enumerate(tutti):
+        v, r, sfalsa, y = file[i // colonne]
+        u = 54.4 - (i % colonne) * passo + sfalsa
+        gym["persone"].append({"s": s.id, "model": p["model"], "p": s.pos(u, y, v), "r": r})
+        nome = f'{p["nome"].split(" (")[0].split(" / ")[0]} {p["model"]}'
+        h, avanti = min(0.2, (passo - 0.3) / (0.62 * len(nome))), 1 if r == 0 else -1
+        if y > 0.1:
+            s.scritta(nome, u, 0.32, v + 1.63 * avanti, r, h)
+        else:
+            s.scritta(nome, u, 0.07, v + 1.0 * avanti, r, h, terra=True)
+    # il guardaroba: un manichino per vestito, col suo bottone
+    s.scritta("Vestiti", 81, 0.07, 13.2, 180, 0.6, terra=True)
+    for i, o in enumerate(catalogo["outfitsGiocatore"]):
+        u = 64 + i * 5.8
+        s.cilindro("cordolo", u, 21.5, 0.9, 0.3, 0.8, y=0.06)
+        gym["persone"].append({"s": s.id, "model": 0, "v": o["id"], "p": s.pos(u, 0.36, 21.5), "r": 180})
+        s.bottone("vestito_" + o["id"], o["label"], u, 18, 180, terra=True)
+    for i, (g, t) in enumerate((("gesti", "gesti"), ("gino", "Uccio o Gino"), ("ora", "che ora è"), ("tempo", "che tempo fa"))):
+        s.bottone(g, t, 67 + i * 9.4, 6, 0)
+    return s
+
+
+# i passi che una missione può avere, nell'ordine in cui li fa la missione finta, e come si chiamano sul muro
+PASSI = (("message", "messaggio"), ("spawnPeds", "arrivano"), ("dialogue", "dialogo"), ("goto", "vai qui"), ("spawnVehicle", "un mezzo"), ("enterVehicle", "sali"), ("timer", "a tempo"),
+         ("deliver", "consegna"), ("clearTimer", "stop tempo"), ("giveWeapon", "un'arma"), ("attack", "ti attaccano"), ("killAll", "stendili"), ("heal", "vita piena"), ("despawn", "spariscono"),
+         ("protect", "proteggi"), ("escape", "allontanati"), ("wait", "aspetta"), ("scoppio", "scoppio"), ("incendio", "incendio"), ("bet", "scommetti"), ("setHour", "cambia ora"),
+         ("fuochiArtificio", "fuochi"), ("playAs", "sei Gino"), ("chase", "ti inseguono"))
+
+
+def missione():
+    s = Stanza("missione", 11, "Missione finta", 3, (-116, 66, -10, 93), (-14, 79.5, 270), "Tutti i passi di una missione in fila, e una da perdere apposta")
+    s.pavimento()
+    s.portale(106, 13.5, 90)
+    s.totem("passi", "Tutti i passi", 96, 3, 0)
+    s.totem("riprova", "Riprova", 87, 3, 0)
+    s.luce("riprova", 84.4, 5)
+    # il muro coi passi: ognuno ha la sua lampada
+    largo = 3.2
+    u0 = 101 - largo * len(PASSI)
+    s.scatola("tufo", u0 + largo * len(PASSI) / 2, 25.6, largo * len(PASSI) + 0.4, 2.2, 0.4, y=0.06)
+    s.scatola("cordolo", u0 + largo * len(PASSI) / 2, 25.6, largo * len(PASSI) + 0.7, 0.14, 0.7, y=2.26)
+    for i, (tipo, t) in enumerate(PASSI):
+        u = 101 - largo * (i + 0.5)                                     # si legge venendo dall'ingresso: il primo è a levante
+        s.scatola("bianco", u, 25.38, largo - 0.24, 1.0, 0.06, y=0.85)
+        s.scritta(str(i + 1), u, 1.6, 25.33, 180, 0.24, ROSSO)
+        s.scritta(t, u, 1.16, 25.33, 180, min(0.36, (largo - 0.5) / (0.62 * len(t))))
+        s.cilindro("spenta", u, 25.6, 0.2, 0.34, y=2.4, g="luce_passo_" + tipo)
+    for u, v in ((104, 2), (104, 25), (52, 1.5), (3, 2), (3, 25)):
+        s.arredo("lampione", u, v)
+    for u in (30, 56, 82):
+        s.scatola("vernice", u, 12, 0.12, 0.01, 18, y=0.06)
+    gym["luoghi"] += [
+        {"id": "gym_incendio", "p": s.pos(9, 0, 8), "r": 0, "missione": "gym_passi", "prima": "ulivo_secco_1:0,0,0.8", "dopo": "uliveto_bruciato_1:0,0,1", "fuochi": "0,0,0.8;1.4,0.9,0.5"},
+        {"id": "gym_fuochi", "p": [-330, 0, 80], "r": 0},
+    ]
+    return s
+
+
+def controlla_scene():
+    """Le missioni finte (gym_scene.json) usano solo posti che ci sono, e quella dei passi li fa tutti: se nel codice ne nasce uno nuovo, qui si vede."""
+    guai = []
+    with open(os.path.join(RIS, "gym_scene.json"), encoding="utf-8") as f:
+        scene = {m["id"]: m for m in json.load(f)["scene"]}
+    posti = {"gym", "gym_arena"} | {q["id"] for q in gym["luoghi"]} | {"gym_" + e["g"][6:] for e in gym["pezzi"] if e.get("g", "").startswith("totem_")}
+    for id, m in scene.items():
+        nati = set()
+        for i, p in enumerate(m["steps"]):
+            dove = f"gym_scene.json, {id}, passo {i + 1} ({p['type']})"
+            if p.get("poi") and p["poi"] not in posti:
+                guai.append(f"{dove}: il posto {p['poi']} non c'è")
+            for tag in {p.get("vehicleTag"), p.get("tag") if p["type"] in ("enterVehicle", "killAll", "escape", "despawn", "attack", "protect") else None} - {None}:
+                if tag not in nati:
+                    guai.append(f"{dove}: «{tag}» non è ancora nato, o è già sparito")
+            if p["type"] == "despawn":
+                nati.discard(p["tag"])
+            elif p.get("tag"):
+                nati.add(p["tag"])
+    codice = leggi("Missions/MissionManager.cs")
+    codice = codice[codice.index("IEnumerator RunStep("):codice.index("IEnumerator Dialogue(")]
+    noti = set(re.findall(r'case "(\w+)"', codice))
+    fatti = list(dict.fromkeys(p["type"] for p in scene["gym_passi"]["steps"]))
+    if noti != set(fatti):
+        guai.append(f"la missione finta non fa questi passi, o ne fa di sconosciuti: {', '.join(sorted(noti ^ set(fatti)))}")
+    if fatti != [t for t, _ in PASSI]:
+        guai.append("i passi sul muro (PASSI) non sono nell'ordine in cui li fa la missione finta gym_passi")
+    return guai
 
 
 # ------------------------------------------------------------------ strade e verde
@@ -726,7 +922,7 @@ def strade():
 
 def verde():
     """Ulivi lungo il viale, mai davanti a un ingresso."""
-    ingressi = [(-1, 266), (-1, 356), (-1, 46), (1, 45), (-1, 214), (1, 24), (1, 241), (-1, 170), (1, 331)]
+    ingressi = [(-1, 266), (-1, 356), (-1, 46), (1, 45), (-1, 214), (1, 24), (1, 241), (-1, 170), (1, 331), (-1, 111.5), (-1, 79.5)]
     alberi = ("ulivo_1", "ulivo_2", "ulivo_3", "ulivo_4")
     k = 0
     for z in range(34, 400, 22):
@@ -754,8 +950,8 @@ def controlla():
             p, q = st[a]["riquadro"], st[b]["riquadro"]
             if p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]:
                 guai.append(f"le stanze {a} e {b} si sovrappongono")
-    fuori = {"poligono": (-132, 221, -86, 391), "guida": (10, -210, 156, 452)}   # queste hanno anche un pezzo di anello
-    for e in gym["pezzi"] + gym["scritte"] + gym["arredi"] + gym["mezzi"]:
+    fuori = {"poligono": (-132, 221, -86, 391), "guida": (10, -210, 156, 452), "porto": (-65, 435, 65, 606)}   # un pezzo di anello, un pezzo di mare
+    for e in gym["pezzi"] + gym["scritte"] + gym["arredi"] + gym["mezzi"] + gym["barche"] + gym["persone"]:
         if not e["s"]:
             continue
         r = fuori.get(e["s"], st[e["s"]]["riquadro"])
@@ -801,11 +997,15 @@ def controlla():
                         min(ya, yb) - mezza * (xa != xb) < max(ys) - 0.01 and max(ya, yb) + mezza * (xa != xb) > min(ys) + 0.01:
                     guai.append(f"paesino: una casa a ({min(xs)}, {min(ys)}) sta sulla {w['name']}")
 
+    guai += controlla_scene()
     ped, armi, att = leggi("Core/Ped.cs"), leggi("Core/Weapons.cs"), leggi("Missions/SalentoActivities.cs")
     for cosa, testo in (("altezza dei muretti che si scavalcano", "h < 0.4f || h > 1.4f"), ("velocità di corsa", "runSpeed = 5.5f"), ("salto", "? 5.2f : -1f"),
-                        ("caduta che fa male", "m_vy < -13f"), ("caduta con capriola", "m_vy < -8.5f"), ("statura", "cc.height = 1.75f"), ("statura da accovacciati", "AltoAccovacciato = 1.1f / 1.75f"), ("gradino", "Gradino = 0.3f")):
+                        ("caduta che fa male", "m_vy < -13f"), ("caduta con capriola", "m_vy < -8.5f"), ("statura", "cc.height = 1.75f"), ("statura da accovacciati", "AltoAccovacciato = 1.1f / 1.75f"), ("gradino", "Gradino = 0.3f"),
+                        ("dove si comincia a nuotare", "IsSwimming ? 0.85f : 0.95f"), ("quanto ci si tira su dall'acqua", "pelo, 1.7f, true")):
         if testo not in ped:
-            avvisi.append(f"in Ped.cs è cambiato: {cosa} (cercavo «{testo}»). Rivedi le misure della stanza Corpo")
+            avvisi.append(f"in Ped.cs è cambiato: {cosa} (cercavo «{testo}»). Rivedi le misure delle stanze Corpo e Porto")
+    if "WaterY = -0.6f" not in leggi("Core/Boat.cs"):
+        avvisi.append("in Boat.cs è cambiata la quota del mare: rivedi la stanza Porto")
     if re.search(r"slopeLimit\s*=|stepOffset\s*=(?!\s*(Gradino|corto \? GradinoCorto : Gradino);)", ped):
         avvisi.append("in Ped.cs sono cambiati i gradini o la pendenza: rivedi la stanza Corpo")
     m = re.search(r"TappaFatta = (\d+)", leggi("World/Gym.cs"))
@@ -856,6 +1056,9 @@ def pianta():
     def qui(x, z):
         return (x - PIANTA["minX"]) * k, lato - (z - PIANTA["minZ"]) * k
 
+    costa = [q for c in gym["coste"] for q in zip(c["punti"][::2], c["punti"][1::2])]
+    d.polygon([qui(*q) for q in costa] + [qui(costa[-1][0], 2000), qui(costa[0][0], 2000)], fill=(104, 160, 194))
+    d.line([qui(*q) for q in costa], fill=(160, 138, 118), width=round(1.6 * k), joint="curve")
     cx, cz = CENTRO
     linee = [(s["larghezza"], list(zip(s["punti"][::2], s["punti"][1::2]))) for s in gym["strade"]]
     vie = [(w["width"], [(cx + x, cz + y) for x, y in zip(w["points"][::2], w["points"][1::2])]) for w in paese["ways"]]
@@ -872,12 +1075,14 @@ def pianta():
     for s in gym["stanze"]:
         x0, z0, x1, z1 = s["riquadro"]
         pronta = s["tappa"] <= FATTA
+        if s["id"] == "porto":
+            z1 = z0 + RIVA                  # il resto della stanza è acqua
         d.rectangle((*qui(x0, z1), *qui(x1, z0)), fill=(216, 212, 203) if pronta else (229, 223, 204), outline=(160, 138, 118), width=round((1.2 if pronta else 0.5) * k))
     colori = {"gym_si": (214, 128, 84), "gym_no": (92, 132, 156), "gym_griglia": (201, 181, 160), "tufo": (160, 138, 118), "sterrato": (214, 188, 146),
               "sabbia": (246, 233, 190), "asfalto_nuovo": (176, 176, 180), "asfalto": (190, 190, 192), "viola": (150, 96, 170), "cordolo": (184, 168, 148)}
     for e in sorted(gym["pezzi"], key=lambda e: e["p"][1] + e["d"][1]):
         fondo = e["m"] in ("sterrato", "sabbia", "asfalto", "asfalto_nuovo")
-        if e["m"] not in colori or e["p"][1] > 1.8 or (e["d"][1] < 0.1 and not fondo and e["m"] != "viola"):
+        if e["m"] not in colori or e["p"][1] > 1.8 or e["p"][1] + e["d"][1] < -0.5 or (e["d"][1] < 0.1 and not fondo and e["m"] != "viola"):
             continue
         x, _, z = e["p"]
         if e["f"] == "cilindro":
@@ -909,7 +1114,7 @@ def meta(percorso, esempio):
 
 def costruisci():
     if not gym["stanze"]:
-        atrio(), corpo(), poligono(), arena(), guida(), menu(), vicoli(), autorimessa(), paesino(), vuota(), dopo(), strade(), verde()
+        atrio(), corpo(), poligono(), arena(), guida(), menu(), vicoli(), autorimessa(), paesino(), porto(), camerino(), missione(), vuota(), strade(), verde()
 
 
 def testo(dati):

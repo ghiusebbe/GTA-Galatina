@@ -55,6 +55,76 @@
       "steps": [
         { "type": "wait", "seconds": 2, "text": "Aspetta due secondi" }
       ]
+    },
+    {
+      "id": "gym_passi",
+      "title": "Tutti i passi",
+      "summary": "Fai una missione con tutti i passi",
+      "repeatable": true,
+      "reward": 100,
+      "outro": "Ventiquattro passi su ventiquattro.",
+      "cast": [ { "name": "Don Mimmo", "tag": "mimmo" } ],
+      "steps": [
+        { "type": "message", "text": "Ventiquattro passi: guarda le lampade sul muro", "seconds": 4 },
+        { "type": "spawnPeds", "poi": "gym_passi", "offset": { "x": -8, "y": 8.6 }, "tag": "mimmo", "model": 50, "count": 1, "behaviour": "idle", "heading": 90 },
+        {
+          "type": "dialogue",
+          "lines": [
+            { "speaker": "Don Mimmo", "text": "Allora, Uccio: li facciamo tutti in fila, senza fermarci.", "shot": "campo" },
+            { "speaker": "Uccio", "text": "E se qualcosa non va?", "shot": "spalle" },
+            { "speaker": "Don Mimmo", "text": "Sul muro resta la lampada rossa, e si vede quale.", "shot": "primo" }
+          ]
+        },
+        { "type": "goto", "poi": "gym_passi", "offset": { "x": -20, "y": 6.6 }, "radius": 2.5, "text": "Vai nel cerchio" },
+        { "type": "spawnVehicle", "poi": "gym_passi", "offset": { "x": -28, "y": 3.6 }, "tag": "auto", "model": 410, "heading": 270 },
+        { "type": "enterVehicle", "tag": "auto", "text": "Sali in macchina" },
+        { "type": "timer", "seconds": 60 },
+        { "type": "deliver", "poi": "gym_passi", "offset": { "x": -62, "y": 4.6 }, "radius": 5, "vehicleTag": "auto", "text": "Porta la macchina in fondo, prima che scada il tempo" },
+        { "type": "clearTimer" },
+        { "type": "giveWeapon", "weapon": 346 },
+        { "type": "spawnPeds", "poi": "gym_passi", "offset": { "x": -38, "y": 12.6 }, "tag": "guappo", "model": 125, "count": 1, "behaviour": "idle", "weapon": 336, "heading": 270 },
+        { "type": "attack", "tag": "guappo" },
+        { "type": "killAll", "tag": "guappo", "text": "Stendi chi ti attacca" },
+        { "type": "heal" },
+        { "type": "despawn", "tag": "auto" },
+        { "type": "spawnPeds", "poi": "gym_passi", "offset": { "x": -56, "y": 10 }, "tag": "amica", "model": 40, "count": 1, "behaviour": "ally", "heading": 90 },
+        { "type": "protect", "tag": "amica", "seconds": 5, "text": "Proteggi Ninetta per cinque secondi" },
+        { "type": "despawn", "tag": "amica" },
+        { "type": "spawnPeds", "poi": "gym_passi", "offset": { "x": -72, "y": 8 }, "tag": "paesano", "model": 14, "count": 1, "behaviour": "idle", "heading": 90 },
+        { "type": "escape", "tag": "paesano", "radius": 32, "text": "Allontanati dal paesano, verso l'ingresso" },
+        { "type": "despawn", "tag": "paesano" },
+        { "type": "wait", "seconds": 2, "text": "Adesso guarda in fondo alla stanza" },
+        { "type": "scoppio", "poi": "gym_passi", "offset": { "x": -78, "y": 8 }, "radius": 6 },
+        { "type": "wait", "seconds": 2 },
+        { "type": "incendio", "poi": "gym_incendio", "tag": "fuoco" },
+        { "type": "wait", "seconds": 7, "text": "Guarda l'ulivo in fondo: secco, poi bruciato" },
+        { "type": "despawn", "tag": "fuoco" },
+        { "type": "bet", "minStake": 10, "text": "Gioca una schedina da dieci euro" },
+        { "type": "setHour", "hour": 22, "minute": 0 },
+        { "type": "fuochiArtificio", "poi": "gym_fuochi", "tag": "festa" },
+        { "type": "wait", "seconds": 14, "text": "Guarda i fuochi, a ponente" },
+        { "type": "despawn", "tag": "festa" },
+        { "type": "wait", "seconds": 5, "text": "Il gran finale" },
+        { "type": "setHour", "hour": 10, "minute": 0 },
+        { "type": "playAs", "model": 7, "text": "Adesso sei Gino" },
+        { "type": "wait", "seconds": 5, "text": "Cammina un po' con Gino" },
+        { "type": "playAs", "model": 0, "text": "Adesso sei Uccio" },
+        { "type": "spawnVehicle", "poi": "gym_passi", "offset": { "x": -4, "y": 8 }, "tag": "fuga", "model": 540, "heading": 90 },
+        { "type": "enterVehicle", "tag": "fuga", "text": "Sali in macchina: stanno arrivando" },
+        { "type": "chase", "tag": "inseguitori", "count": 1, "model": 580, "weapon": 346, "text": "Fermali o seminali" },
+        { "type": "message", "text": "Fatti tutti", "seconds": 2 }
+      ]
+    },
+    {
+      "id": "gym_riprova",
+      "title": "Da perdere apposta",
+      "summary": "Perdi apposta, poi scegli Riprova",
+      "repeatable": true,
+      "steps": [
+        { "type": "message", "text": "Fatti stendere, poi scegli Riprova", "seconds": 4 },
+        { "type": "spawnPeds", "poi": "gym_riprova", "offset": { "x": -20, "y": 8 }, "tag": "scagnozzi", "models": [124, 125, 126, 127], "count": 4, "behaviour": "hostile", "weapon": 350, "heading": 90 },
+        { "type": "killAll", "tag": "scagnozzi", "text": "Fatti stendere da loro" }
+      ]
     }
   ]
 }

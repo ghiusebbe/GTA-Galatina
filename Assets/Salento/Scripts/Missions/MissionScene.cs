@@ -46,6 +46,8 @@ namespace Salento.Missions
         }
 
         int m_stepIndex;
+        /// <summary>A che passo è la missione in corso (0 = il primo).</summary>
+        public int Passo => m_stepIndex;
         readonly List<Ped> m_passeggeri = new List<Ped>();
 
         static string Norm(string s)

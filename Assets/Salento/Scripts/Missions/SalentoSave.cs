@@ -163,7 +163,8 @@ namespace Salento.Missions
         {
             var s = Leggi();
             if (!Salento.World.Gym.Attiva) return s;
-            // nella Gym ci sono sempre soldi e tutte le armi
+            // nella Gym le missioni finte si rifanno da capo a ogni avvio, e ci sono sempre soldi e tutte le armi
+            s.completed.Clear();
             s.money = Mathf.Max(s.money, 100000);
             foreach (int arma in Salento.Core.Weapons.Order) if (arma != 0 && !s.ownedWeapons.Contains(arma)) s.ownedWeapons.Add(arma);
             return s;

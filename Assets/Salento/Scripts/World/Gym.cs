@@ -76,6 +76,10 @@ namespace Salento.World
             public List<Arredo> arredi = new List<Arredo>();
             public List<Mezzo> mezzi = new List<Mezzo>();
             public List<Nemico> nemici = new List<Nemico>();
+            public List<Barca> barche = new List<Barca>();
+            public List<Persona> persone = new List<Persona>();
+            public List<Luogo> luoghi = new List<Luogo>();
+            public List<Costa> coste = new List<Costa>();
             public List<Prova> prove = new List<Prova>();
         }
 
@@ -121,6 +125,21 @@ namespace Salento.World
         [Serializable]
         public class Nemico { public string s; public float[] p; public float r; public int n; }
 
+        [Serializable]
+        public class Barca { public string s, kind; public float[] p; public float r; }
+
+        /// <summary>Uno dei personaggi del camerino; con "v" è un manichino, cioè Uccio con quel vestito.</summary>
+        [Serializable]
+        public class Persona { public string s, v; public int model; public float[] p; public float r; }
+
+        /// <summary>Un posto che le missioni finte chiamano per nome; se ha "missione" cambia quando quella lo incendia (World/CambiLuogo.cs).</summary>
+        [Serializable]
+        public class Luogo { public string id, missione, prima, dopo, fuochi; public float[] p; public float r; }
+
+        /// <summary>Un pezzo di riva: il tipo è uno di quelli di Riva, i punti vanno da levante a ponente (la terra è a sinistra).</summary>
+        [Serializable]
+        public class Costa { public string tipo; public float[] punti; }
+
         /// <summary>Una misura: si passa da "da" a "a", e il gioco dice se è andata come ci si aspettava.</summary>
         [Serializable]
         public class Prova { public string id, s, tipo, unita; public float valore; public bool atteso; public float[] da, a; }
@@ -140,7 +159,7 @@ namespace Salento.World
 
         public static Stanza Trova(string id) => Leggi().stanze.Find(s => s.id == id);
         /// <summary>Le stanze che nel gioco ci sono già; le altre nell'elenco si vedono ma non si aprono.</summary>
-        public const int TappaFatta = 2;
+        public const int TappaFatta = 3;
 
         public static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
 

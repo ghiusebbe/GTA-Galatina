@@ -10,7 +10,7 @@ Assets/Salento/
   Resources/Salento/missions/*.json   ← le missioni
   Resources/Salento/towns/<id>.json   ← vie, edifici e costa reali da OpenStreetMap (tutti i paesi)
   Resources/Salento/aeroporto.json    ← la base aerea: pista, edifici, rete, cancelli, posti di guardia, jet (generato da Tools/aeroporto.py)
-  Resources/Salento/gym.json          ← le stanze di prova della Gym: pezzi, scritte, misure ed esito atteso (generato da Tools/genera_gym.py); gym_paesino.json è la sua stanza 8, nel formato di towns/; gym_scene.json ha le missioncine dei suoi totem
+  Resources/Salento/gym.json          ← le stanze di prova della Gym: pezzi, scritte, misure ed esito atteso (generato da Tools/genera_gym.py); gym_paesino.json è la sua stanza 8, nel formato di towns/; gym_scene.json ha le missioni finte dei suoi totem
   Resources/Salento/rilievo.bytes     ← quote del terreno (generato da Tools/genera_rilievo.py)
   Resources/Salento/suolo.bytes       ← uso del suolo (generato da Tools/genera_suolo.py)
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)

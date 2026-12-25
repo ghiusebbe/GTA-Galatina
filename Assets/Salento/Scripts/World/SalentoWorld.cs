@@ -1105,6 +1105,30 @@ namespace Salento.World
         /// <summary>Lato massimo dei triangoli di terra attorno a uno scavo: il modello copre lo scalino con un bordo di 3,5 m.</summary>
         const float ScavoEdge = 3f;
 
+        /// <summary>Il mare attorno alla terra: un piano trasparente, e sotto il fondale con la collisione (per non cadere nel vuoto).</summary>
+        Bounds StendiMare()
+        {
+            Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
+            foreach (var v in Coast2D) bounds.Encapsulate(new Vector3(v.x, 0, v.y));
+            float size = Mathf.Max(bounds.size.x, bounds.size.z) + 6000f;
+
+            var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            sea.name = "Mare";
+            sea.transform.SetParent(m_root, false);
+            sea.transform.position = new Vector3(bounds.center.x, -0.6f, bounds.center.z);
+            sea.transform.localScale = new Vector3(size / 10f, 1, size / 10f);
+            SafeDestroy(sea.GetComponent<Collider>());
+            sea.GetComponent<MeshRenderer>().sharedMaterial = Materials.Mare;
+
+            var seabed = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            seabed.name = "Fondale";
+            seabed.transform.SetParent(m_root, false);
+            seabed.transform.position = new Vector3(bounds.center.x, -3.5f, bounds.center.z);
+            seabed.transform.localScale = new Vector3(size, 1f, size);
+            seabed.GetComponent<MeshRenderer>().sharedMaterial = Materials.Fondale;
+            return bounds;
+        }
+
         // vertici condivisi tra i triangoli della terra (prima 3 per triangolo: 1,8 milioni, 124 MB + la fisica)
         readonly Dictionary<Vector3, int> m_landVerts = new Dictionary<Vector3, int>();
         int LandVertex(MeshBuilder mb, Vector3 p)
@@ -1187,25 +1211,7 @@ namespace Salento.World
             MeshBatcher.BakePendingColliders();
             Debug.Log($"[Salento] Terra: {triTerra} triangoli, quota massima {Rilievo.Massima:0} m");
 
-            // mare: piano trasparente + fondale con collider (per non cadere nel vuoto)
-            Bounds bounds = new Bounds(Vector3.zero, Vector3.zero);
-            foreach (var v in Coast2D) bounds.Encapsulate(new Vector3(v.x, 0, v.y));
-            float size = Mathf.Max(bounds.size.x, bounds.size.z) + 6000f;
-
-            var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            sea.name = "Mare";
-            sea.transform.SetParent(m_root, false);
-            sea.transform.position = new Vector3(bounds.center.x, -0.6f, bounds.center.z);
-            sea.transform.localScale = new Vector3(size / 10f, 1, size / 10f);
-            SafeDestroy(sea.GetComponent<Collider>());
-            sea.GetComponent<MeshRenderer>().sharedMaterial = Materials.Mare;
-
-            var seabed = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            seabed.name = "Fondale";
-            seabed.transform.SetParent(m_root, false);
-            seabed.transform.position = new Vector3(bounds.center.x, -3.5f, bounds.center.z);
-            seabed.transform.localScale = new Vector3(size, 1f, size);
-            seabed.GetComponent<MeshRenderer>().sharedMaterial = Materials.Fondale;
+            Bounds bounds = StendiMare();
 
             // Confini sui 4 lati della mappa (nord al confine provinciale, est/ovest/sud oltre la fascia di mare navigabile)
             float seaMargin = 1800f;

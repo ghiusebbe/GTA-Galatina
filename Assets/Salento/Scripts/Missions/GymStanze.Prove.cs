@@ -7,7 +7,7 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Le misure della Gym. Ogni prova di gym.json va da un punto "da" a un punto "a"; qui si guarda il giocatore (o la sua auto) e si dice
-    /// com'è andata: una riga in alto e, nelle stanze Corpo e Vicoli, la lampada. Verde vuol dire "come ci si aspetta" (anche quando non si deve passare).
+    /// com'è andata: una riga in alto e, nelle stanze Corpo, Vicoli e Porto, la lampada. Verde vuol dire "come ci si aspetta" (anche quando non si deve passare).
     /// </summary>
     public partial class GymStanze
     {
@@ -23,7 +23,7 @@ namespace Salento.Missions
             public Vector3 fermoIn;
         }
 
-        readonly List<Misurata> m_corpo = new List<Misurata>(), m_guida = new List<Misurata>(), m_vicoli = new List<Misurata>();
+        readonly List<Misurata> m_corpo = new List<Misurata>(), m_guida = new List<Misurata>(), m_vicoli = new List<Misurata>(), m_porto = new List<Misurata>();
         CharacterController m_cc;
         Ped m_ccDi;
         Car m_auto;
@@ -43,6 +43,7 @@ namespace Salento.Missions
                 if (Gym.Oggetti.TryGetValue("luce_" + p.id, out var luce)) m.luce = luce.GetComponent<Renderer>();
                 if (p.s == "corpo") m_corpo.Add(m);
                 else if (p.s == "guida") m_guida.Add(m);
+                else if (p.s == "porto") m_porto.Add(m);
                 else if (p.s == "vicoli") { m.lungo = Mathf.Abs(m.a.x - m.da.x) + Mathf.Abs(m.a.z - m.da.z); m_vicoli.Add(m); }
             }
             foreach (var e in gym.pezzi) if (e.s == "vicoli" && e.f != "rampa" && e.d[1] > 0.3f && !Gym.OggettoASe(e)) m_muri.Add(e);
@@ -53,6 +54,7 @@ namespace Salento.Missions
         {
             foreach (var m in m_corpo) m.dentro = false;
             foreach (var m in m_guida) m.dentro = false;
+            foreach (var m in m_porto) m.dentro = false;
             foreach (var m in m_vicoli) { m.dentro = false; m.ultimo = float.NaN; }
             m_ariaDa = -1f;
         }
@@ -61,6 +63,7 @@ namespace Salento.Missions
         {
             foreach (var m in m_corpo) if (m.p.s == stanza) Accendi(m, "spenta");
             foreach (var m in m_vicoli) if (m.p.s == stanza) Accendi(m, "spenta");
+            foreach (var m in m_porto) if (m.p.s == stanza) Accendi(m, "spenta");
             Disarma();
         }
 
@@ -82,6 +85,7 @@ namespace Salento.Missions
 
         void Misura(Ped ped)
         {
+            if (m_qui.id == "porto") { MisuraPorto(ped); return; }
             if (m_qui.id == "vicoli") MisuraVisuale(ped);
             if (!ped.IsInCraft) { m_auto = null; if (m_qui.id == "corpo") MisuraCorpo(ped); }
             else if (ped.CurrentVehicle != null && ped.CurrentVehicle.Driver == ped) MisuraGuida(ped.CurrentVehicle);

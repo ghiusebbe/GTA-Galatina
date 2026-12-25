@@ -8,8 +8,9 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Quello che succede nelle stanze della Gym (World/Gym.cs): si passa da una all'altra dal pannello, un tasto le rimette a posto, i bottoni
-    /// chiamano nemici e pannelli. Le misure e le lampade sono in GymStanze.Prove.cs, i menu in GymStanze.Menu.cs, il paesino e gli sportelli
-    /// dell'autorimessa in GymStanze.Paese.cs.
+    /// chiamano nemici e pannelli. Le misure e le lampade sono in GymStanze.Prove.cs (quelle in mare in GymStanze.Porto.cs), i menu in
+    /// GymStanze.Menu.cs, il paesino e gli sportelli dell'autorimessa in GymStanze.Paese.cs, i personaggi in GymStanze.Camerino.cs, la missione
+    /// finta in GymStanze.Missione.cs.
     /// Esiste solo nella Gym: lo aggiunge SalentoBootstrap.
     /// </summary>
     public partial class GymStanze : MonoBehaviour
@@ -49,6 +50,8 @@ namespace Salento.Missions
             m_qui = gym.stanze[0];
 
             foreach (var m in gym.mezzi) m_mezzi.Add(new Mezzo { dati = m, stanza = Gym.Trova(m.s) });
+            foreach (var b in gym.barche) m_barche.Add(new Barca { dati = b });
+            foreach (var p in gym.persone) m_persone.Add(new Persona { dati = p });
             foreach (var e in gym.pezzi)
             {
                 if (string.IsNullOrEmpty(e.g)) continue;
@@ -66,7 +69,11 @@ namespace Salento.Missions
                     Metti(p, 1.4f, quanti == 1 ? "Un nemico" : quanti + " nemici", () => { m_quanti = quanti; Apri(Pagina.Nemici); });
                 }
                 else if (e.g.StartsWith("totem_") && e.f == "cilindro") Totem(e.g.Substring(6), p);
-                else if (e.g.StartsWith("bottone_")) BottonePaese(e.g.Substring(8), p);
+                else if (e.g.StartsWith("bottone_"))
+                {
+                    if (e.s == "camerino") BottoneCamerino(e.g.Substring(8), p);
+                    else BottonePaese(e.g.Substring(8), p);
+                }
             }
             Metti(new Vector3(0f, 0f, -5f), 2f, "Scegli la stanza", () => Apri(Pagina.Stanze));
             PreparaProve(gym);
@@ -97,7 +104,7 @@ namespace Salento.Missions
                     break;
                 default:
                     var scena = m_scene.Find(m => m.id == "gym_" + quale);
-                    if (scena != null) Metti(p, 2f, scena.summary, () => MissionManager.Instance.StartMission(scena));
+                    if (scena != null) Metti(p, 2f, scena.summary, () => Comincia(scena));
                     break;
             }
         }
@@ -115,6 +122,9 @@ namespace Salento.Missions
             foreach (var s in Gym.Leggi().stanze)
                 if (s != m_qui && s.Dentro(io) && io.y > -5f) { m_qui = s; Annuncia(s); break; }
             MettiMezzi(io);
+            MettiBarche(io);
+            MettiPersone(io);
+            GuardaMissione();
             GuardaPaesino(ped);
             GuardaArena(ped);
             GuardaBirilli(ped);
@@ -183,6 +193,7 @@ namespace Salento.Missions
         /// <summary>Giù dal mezzo, che si ferma: scendere in corsa farebbe male.</summary>
         static void Scendi(Ped ped)
         {
+            if (ped.IsInBoat) { ped.ExitBoat(); return; }
             var car = ped.CurrentVehicle;
             if (car == null) return;
             if (car.RigidBody != null) { car.RigidBody.linearVelocity = Vector3.zero; car.RigidBody.angularVelocity = Vector3.zero; }
@@ -206,7 +217,7 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ rimettere a posto
 
-        /// <summary>La stanza torna come all'inizio: mezzi, sagome, coni, nemici, lampade, stelle e vita.</summary>
+        /// <summary>La stanza torna come all'inizio: mezzi, barche, personaggi, sagome, coni, nemici, lampade, stelle e vita.</summary>
         void Rimetti(Gym.Stanza s)
         {
             m_pagina = Pagina.Niente;
@@ -233,6 +244,9 @@ namespace Salento.Missions
                 m.messo = false;
             }
             m_sportelli = false;
+            if (s.id == "porto") RimettiBarche(ped);
+            else if (s.id == "camerino") RimettiCamerino();
+            else if (s.id == "missione") SpegniPassi();
             if (ped != null && !ped.IsDead) ped.Health = ped.MaxHealth;
             SalentoAudio.PlayUi("ui_ok");
             Di(s.nome + ": tutto a posto", Hud.Verde, 3f);

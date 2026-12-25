@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace Salento.Missions
 {
-    /// <summary>Lo schermo della Gym: il pannello delle stanze, la scelta delle armi dei nemici, le righe con le misure.</summary>
+    /// <summary>Lo schermo della Gym: il pannello delle stanze, la scelta delle armi dei nemici e dei gesti, le righe con le misure.</summary>
     public partial class GymStanze
     {
-        enum Pagina { Niente, Stanze, Nemici }
+        enum Pagina { Niente, Stanze, Nemici, Gesti }
 
         Pagina m_pagina;
         int m_quanti;
@@ -48,6 +48,7 @@ namespace Salento.Missions
             GUI.depth = m_pagina != Pagina.Niente ? -10 : 0;
             if (m_pagina == Pagina.Stanze) { PaginaStanze(); return; }
             if (m_pagina == Pagina.Nemici) { PaginaNemici(); return; }
+            if (m_pagina == Pagina.Gesti) { PaginaGesti(); return; }
             if (PlayerController.UiOpen || !Hud.Adesso) return;
             if (m_inPiedi > 0) Hud.Obiettivo(m_obiettivo, null, 0f, -1f);
             if (m_vicino != null) Hud.Invito(tastoUsa, m_vicino.testo);

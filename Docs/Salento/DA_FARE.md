@@ -42,7 +42,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 - [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
-  - Prima e seconda tappa (stanze da 1 a 8) scritte il 25/12/2026, stanze e codice: compila, **non provate in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
+  - Tutte e tre le tappe (dodici stanze) scritte il 25/12/2026, stanze e codice: compila, **non provate in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
   - Manca la terza tappa (porto, camerino, missione finta).
   - Trovato preparando i vicoli e corretto il 25/12/2026 (`FollowCamera`, in `Player.cs`): accanto a un muro, con la visuale un po' girata, un angolo dell'immagine ci entrava e si vedeva attraverso.
     Simulato, **non provato in gioco**: guardare che da lontano strisce, finestre e insegne non sfarfallino.

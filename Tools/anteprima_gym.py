@@ -7,7 +7,9 @@ La Gym in 3D, prima di averla nel gioco: la costruisce da Resources/Salento/gym.
 
 Viste e misure sono in coordinate del gioco: x est, y alto, z nord. I veicoli sono in Git LFS: per quelli che mancano si usano le forme
 leggere che il gioco disegna da lontano (per averli veri: git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/<id>.fbx").
-Il paesino qui è solo volumi e strade: porte, balconi, lampioni e cartelli li mette il gioco quando lo costruisce.
+I personaggi del camerino sono quelli veri, se ci sono (git lfs pull --include="Assets/Salento/Resources/Salento/Personaggi/*.fbx").
+Il paesino qui è solo volumi e strade: porte, balconi, lampioni e cartelli li mette il gioco quando lo costruisce. Gli scogli
+sono un gradino dritto: quelli veri li fa Riva.cs.
 Più viste insieme: si lanciano due o tre Blender sullo stesso .blend, ognuno con le sue.
 """
 import json
@@ -30,7 +32,7 @@ TINTE = {"ferro": (0.36, 0.37, 0.38), "bianco": (0.93, 0.91, 0.86), "legno": (0.
          "scuro": (0.13, 0.12, 0.12), "vernice": (0.92, 0.90, 0.84), "viola": (0.52, 0.26, 0.62), "spenta": (0.45, 0.45, 0.43),
          "testo_scuro": (0.15, 0.12, 0.10), "testo_chiaro": (0.96, 0.94, 0.88), "testo_verde": (0.16, 0.45, 0.20),
          "casa_0": (0.90, 0.87, 0.80), "casa_1": (0.86, 0.76, 0.56), "casa_2": (0.84, 0.70, 0.62), "casa_3": (0.80, 0.80, 0.77), "foglie": (0.20, 0.32, 0.14),
-         "testo_rosso": (0.70, 0.13, 0.10), "testo_ambra": (0.78, 0.44, 0.05)}
+         "testo_rosso": (0.70, 0.13, 0.10), "testo_ambra": (0.78, 0.44, 0.05), "fondale": (0.45, 0.52, 0.42), "scoglio": (0.62, 0.55, 0.45)}
 
 # nome: (occhio, mira, campo visivo in verticale). In gioco il campo è 60 gradi
 VISTE = {
@@ -62,6 +64,17 @@ VISTE = {
     "autorimessa_piccoli": ((-49, 2.4, 149.5), (-72, 0.4, 142), 60),
     "paesino_alto": ((63, 118, 236), (63, 0, 326), 50),
     "vuota": ((0, 3.2, -30), (-6, 1.5, -80), 60),
+    "porto": ((70, 52, 396), (4, -2, 470), 50),
+    "porto_spiaggia": ((-44, 2.4, 432), (-30, -0.4, 462), 60),
+    "porto_molo": ((-13.4, 2.8, 443), (-6, -0.6, 476), 60),
+    "porto_risalita": ((27, 3.0, 443.5), (32, 0.4, 468), 60),
+    "porto_tuffo": ((38, 2.2, 440), (58, 6.5, 446), 60),
+    "camerino": ((2, 26, 88), (-62, 0, 114), 45),
+    "camerino_file": ((-59, 2.3, 111.5), (-84, 1.0, 111.5), 60),
+    "camerino_vestiti": ((-34, 2.4, 107), (-36, 1.1, 120), 60),
+    "missione": ((4, 26, 52), (-58, 0, 82), 45),
+    "missione_muro": ((-22, 2.6, 78), (-34, 1.4, 92), 60),
+    "missione_totem": ((-22, 2.4, 82), (-23, 1.6, 68), 60),
 }
 
 # chi c'è nelle foto, per capire le misure: posa (azione del modello), fotogramma, posto, angolo
@@ -70,7 +83,9 @@ GENTE = (("parado", 0.1, (0, 0, -11), 0), ("correr", 0.3, (-70, 0.06, 278.2), 0)
          ("pular", 0.45, (-31.5, 2.5, 227), 270), ("apontar", 0.5, (-107.6, 0.06, 228.2), 0), ("parado", 0.1, (-18, 0.06, 356), 270),
          ("parado", 0.1, (47, 0.06, 46), 180), ("parado", 0.1, (-18, 0.06, 48.5), 270), ("parado", 0.1, (0, 0.06, -44), 180),
          ("andar", 0.3, (22, 0.06, 243.85), 90), ("parado", 0.1, (68, 0.06, 229), 270), ("andar", 0.3, (103, 0.06, 238), 0), ("parado", 0.1, (-13, 0.06, 170), 270),
-         ("parado", 0.1, (-56, 0.06, 146.5), 180))
+         ("parado", 0.1, (-56, 0.06, 146.5), 180),
+         ("andar", 0.3, (-35, -0.45, 451.5), 0), ("parado", 0.1, (-13, 0.06, 461), 90), ("parado", 0.1, (27, -0.1, 467), 180), ("parado", 0.1, (57, 11.4, 449), 0),
+         ("parado", 0.1, (-20, 0.06, 74), 180), ("parado", 0.1, (-31, 0.06, 88), 0))
 
 
 def bl(p):
@@ -375,6 +390,80 @@ def costruisci_gente():
         o.hide_render = True
 
 
+def costruisci_costa(coste):
+    """La terra finisce sulla costa; più in là acqua trasparente e il fondale, alle quote del gioco."""
+    terra, scogli, l, p = Mucchio(), Mucchio(), 1500, []
+    for c in coste:
+        q = list(zip(c["punti"][::2], c["punti"][1::2]))
+        p += q
+        if c["tipo"] == "banchina":                     # il cordolo di Riva.Muro
+            (xa, za), (xb, _) = q
+            costruisci_pezzi([{"f": "scatola", "m": "cordolo", "p": [(xa + xb) / 2, 0, za - 0.25], "d": [abs(xa - xb), 0.07, 0.5]}])
+        if c["tipo"] != "spiaggia":                     # la spiaggia è una rampa della stanza
+            for (xa, za), (xb, zb) in zip(q, q[1:]):
+                scogli.faccia([Vector((xa, za, -3)), Vector((xb, zb, -3)), Vector((xb, zb, 0.06)), Vector((xa, za, 0.06))], [(0, 0)] * 4)
+    for (xa, za), (xb, zb) in zip(p, p[1:]):
+        if xa > xb:
+            q = [Vector((xb, -l, 0)), Vector((xa, -l, 0)), Vector((xa, za, 0)), Vector((xb, zb, 0))]
+            terra.faccia(q, [(v.x / 8, v.y / 8) for v in q])
+    terra.posa("terra", del_gioco("terra_rossa"))
+    scogli.posa("scogli", del_gioco("scoglio"))
+    for nome, quota, giu, m in (("fondale", -3, 300, del_gioco("fondale")), ("acqua", -0.6, 440, materiale("acqua", (0.13, 0.42, 0.52)))):
+        d = Mucchio()
+        d.faccia([Vector((-2500, giu, quota)), Vector((2500, giu, quota)), Vector((2500, 4000, quota)), Vector((-2500, 4000, quota))], [(0, 0)] * 4)
+        d.posa(nome, m)
+    b = m.node_tree.nodes["Principled BSDF"].inputs
+    b["Alpha"].default_value, b["Roughness"].default_value, b["Specular IOR Level"].default_value = 0.72, 0.25, 0.5
+    m.surface_render_method = "BLENDED"
+
+
+def costruisci_persone(persone):
+    """I personaggi veri, uno per file, con le braccia giù (le animazioni le ha solo il gioco)."""
+    with open(os.path.join(RIS, "personaggi.json"), encoding="utf-8") as f:
+        catalogo = json.load(f)
+    risorsa = {p["model"]: p["risorsa"] for p in catalogo["personaggi"]}
+    vestiti = {o["id"]: o["risorsa"] for o in catalogo["outfitsGiocatore"]}
+    fatti = {}
+    for p in persone:
+        nome = (vestiti[p["v"]] if p.get("v") else risorsa[p["model"]]).split("/")[-1]
+        file = os.path.join(RIS, "Personaggi", nome + ".fbx")
+        if not os.path.isfile(file) or os.path.getsize(file) < 1000:
+            print("manca il personaggio", nome)
+            continue
+        if nome not in fatti:
+            prima = set(bpy.data.objects)
+            bpy.ops.import_scene.fbx(filepath=file)
+            nuovi = [o for o in bpy.data.objects if o not in prima]
+            arm = next(o for o in nuovi if o.type == "ARMATURE")
+            arm.animation_data_clear()
+            for b in arm.pose.bones:
+                b.matrix_basis = Matrix()
+            bpy.context.view_layer.update()
+            for lato, segno in (("L", -1), ("R", 1)):
+                b = arm.pose.bones["DEF-upper_arm." + lato]
+                c = b.head.copy()
+                giu = math.atan2(b.head.z - b.tail.z, abs(b.tail.x - b.head.x))
+                b.matrix = Matrix.Translation(c) @ Matrix.Rotation(segno * (math.radians(76) - giu), 4, "Y") @ Matrix.Translation(-c) @ b.matrix
+            bpy.context.view_layer.update()
+            dg = bpy.context.evaluated_depsgraph_get()
+            fatti[nome] = []
+            for o in nuovi:
+                for s in getattr(o.data, "materials", None) or []:      # basta il colore: rilievi e riflessi qui sono solo megabyte da caricare
+                    for l in list(s.node_tree.links) if s else []:
+                        if l.to_socket.name not in ("Base Color", "Alpha", "Surface"):
+                            s.node_tree.links.remove(l)
+                if o.type == "MESH" and "LOD1" not in o.name:
+                    me = bpy.data.meshes.new_from_object(o.evaluated_get(dg), depsgraph=dg)
+                    me.transform(o.matrix_world)
+                    fatti[nome].append(me)
+            for o in nuovi:
+                bpy.data.objects.remove(o)
+        for me in fatti[nome]:
+            o = bpy.data.objects.new("persona_" + nome, me)
+            o.location, o.rotation_euler = bl(p["p"]), (0, 0, -math.radians(p["r"]))       # questi guardano verso +y
+            bpy.context.scene.collection.objects.link(o)
+
+
 def scena(file):
     with open(os.path.join(RIS, "gym.json"), encoding="utf-8") as f:
         g = json.load(f)
@@ -395,43 +484,42 @@ def scena(file):
     cam.data.sensor_fit, cam.data.clip_end = "VERTICAL", 4000
     sc.collection.objects.link(cam)
     sc.camera = cam
-    terra, l = Mucchio(), 1500
-    terra.faccia([Vector((-l, -l, 0)), Vector((l, -l, 0)), Vector((l, l, 0)), Vector((-l, l, 0))], [(-l / 8, -l / 8), (l / 8, -l / 8), (l / 8, l / 8), (-l / 8, l / 8)])
-    terra.posa("terra", del_gioco("terra_rossa"))
+    costruisci_costa(g["coste"])
     costruisci_pezzi(g["pezzi"])
     costruisci_strade(g["strade"])
     with open(os.path.join(RIS, "gym_paesino.json"), encoding="utf-8") as f:
         costruisci_paesino(json.load(f), next(s["riquadro"] for s in g["stanze"] if s["id"] == "paesino"))
     costruisci_scritte(g["scritte"])
-    costruisci_arredi(g["arredi"])
+    costruisci_arredi(g["arredi"] + [{"n": f"barca_{b['kind']}_1", "p": b["p"], "r": b["r"]} for b in g["barche"]])
     costruisci_gente()                        # prima dei mezzi: l'importazione degli FBX cambia i fotogrammi al secondo
     costruisci_mezzi(g["mezzi"])
+    costruisci_persone(g["persone"])
     sc["gym"] = json.dumps(g["stanze"], ensure_ascii=False)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(file))
     print(f"SCENA {len(g['pezzi'])} pezzi, {len(g['scritte'])} scritte, {len(g['mezzi'])} mezzi, {len(bpy.data.objects)} oggetti")
 
 
 def etichette(cam):
-    """Per la vista d'insieme: il nome di ogni stanza, girato verso la camera. Quelle che non ci sono ancora in piccolo."""
+    """Per la vista d'insieme: il nome di ogni stanza, girato verso la camera."""
     fatti = []
     font = next(f for f in bpy.data.fonts if "Tufo" in f.filepath)
     for s in json.loads(bpy.context.scene["gym"]):
         x0, z0, x1, z1 = s["riquadro"]
-        pronta, stretta = s["tappa"] <= 2, x1 - x0 < 40
         nome = f"{s['numero']} {s['nome']}" if s["numero"] else "Atrio"
-        h = min(12, max(8.5, 1.15 * (x1 - x0) / (0.62 * len(nome)))) if pronta else 7.5       # non più larga della stanza: accanto ce n'è un'altra
-        z = (z0 + z1) / 2 if stretta or not pronta else z0 + min(10, (z1 - z0) / 2)          # sul bordo davanti: dentro si deve vedere
+        h = min(12, max(8.5, 1.15 * (x1 - x0) / (0.62 * len(nome))))       # non più larga della stanza: accanto ce n'è un'altra
+        z = (z0 + z1) / 2 if x1 - x0 < 40 else z0 + min(10, (z1 - z0) / 2)          # sul bordo davanti: dentro si deve vedere
+        if s["id"] == "porto":
+            z = 548                                     # al largo: molo e barche stanno fuori dal riquadro
         o = scritta(font, nome, Vector(((x0 + x1) / 2, z, 20 if s["id"] == "paesino" else 8)), 0, h, "testo_chiaro")
         o.rotation_euler = cam.rotation_euler
         fatti.append(o)
         bpy.context.view_layer.update()
-        if pronta:
-            q = Mucchio()
-            a, b = o.dimensions.x / 2 + 4, h * 0.85
-            q.faccia([Vector((-a, -b, -2)), Vector((a, -b, -2)), Vector((a, b, -2)), Vector((-a, b, -2))], [(0, 0)] * 4)
-            t = q.posa("targa", del_gioco("scuro"))
-            t.matrix_world = o.matrix_world
-            fatti.append(t)
+        q = Mucchio()
+        a, b = o.dimensions.x / 2 + 4, h * 0.85
+        q.faccia([Vector((-a, -b, -2)), Vector((a, -b, -2)), Vector((a, b, -2)), Vector((-a, b, -2))], [(0, 0)] * 4)
+        t = q.posa("targa", del_gioco("scuro"))
+        t.matrix_world = o.matrix_world
+        fatti.append(t)
     for o in fatti:
         o.visible_shadow = False
     return fatti

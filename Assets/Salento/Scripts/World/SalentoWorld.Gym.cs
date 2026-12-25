@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Salento.World
 {
     /// <summary>
-    /// Il mondo della Gym al posto del Salento: un piano di terra con le stanze di gym.json. Per il resto del gioco è una mappa con due paesi
-    /// già caricati: "gym", che è tutta la mappa, e il paesino della stanza 8, che nasce come quelli veri. Traffico, NavMesh, HUD e attività li
-    /// leggono come gli altri. Il rilievo non si carica e il suolo è a quota 0.
+    /// Il mondo della Gym al posto del Salento: un piano di terra con le stanze di gym.json, e a nord il mare. Per il resto del gioco è una mappa
+    /// con due paesi già caricati: "gym", che è tutta la mappa, e il paesino della stanza 8, che nasce come quelli veri. Traffico, NavMesh, HUD e
+    /// attività li leggono come gli altri. Il rilievo non si carica e il suolo è a quota 0.
     /// </summary>
     public partial class SalentoWorld
     {
@@ -23,7 +23,17 @@ namespace Salento.World
 
             m_root = new GameObject("Gym").transform;
             m_root.SetParent(transform, false);
-            foreach (var (x, z) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) }) Coast2D.Add(new Vector2(x, z) * (LatoGym + 500f));
+            var costa = gym.coste.ConvertAll(c =>
+            {
+                var tratto = new Riva.Tratto { tipo = c.tipo };
+                for (int i = 0; i + 1 < c.punti.Length; i += 2) tratto.punti.Add(new Vector2(c.punti[i], c.punti[i + 1]));
+                return tratto;
+            });
+            Coast2D.Add(new Vector2(-1f, -1f) * (LatoGym + 500f));
+            Coast2D.Add(new Vector2(1f, -1f) * (LatoGym + 500f));
+            foreach (var t in costa)
+                foreach (var p in t.punti)
+                    if ((Coast2D[Coast2D.Count - 1] - p).sqrMagnitude > 0.01f) Coast2D.Add(p);
             m_townCenters[Gym.Id] = Vector3.zero;
             m_townExtent[Gym.Id] = 480f;
             PlayableBounds = new Bounds(Vector3.zero, new Vector3(2f * LatoGym - 100f, 4000f, 2f * LatoGym - 100f));
@@ -36,12 +46,20 @@ namespace Salento.World
 
             var arena = Gym.Trova("arena").riquadro;
             Segna("gym_arena", new Vector3((arena[0] + arena[2]) * 0.5f, 0f, (arena[1] + arena[3]) * 0.5f), 90f);
+            foreach (var l in gym.luoghi)
+            {
+                Segna(l.id, Gym.V(l.p), l.r);
+                if (string.IsNullOrEmpty(l.missione)) continue;
+                var cambio = new CambioLuogo { missione = l.missione, prima = l.prima, dopo = l.dopo, fuochi = l.fuochi };
+                CambiLuogo.Crea(new PoiData { id = l.id, cambi = new List<CambioLuogo> { cambio } }, Gym.V(l.p), Quaternion.Euler(0f, l.r, 0f), m_root, Materials);
+            }
 
             // quello che si calpesta si chiama "Terra": FindFreeSpot accetta solo quello come suolo
             var terra = new MeshBatcher(m_root, "Terra", true);
             var solidi = new MeshBatcher(m_root, "Stanze", true, 200f);
             var dettagli = new MeshBatcher(m_root, "Dettagli", false, 200f);
-            StendiTerra(terra.Get(Gym.Materiale(Materials, "terra_rossa")), 8f);
+            StendiTerra(terra.Get(Gym.Materiale(Materials, "terra_rossa")), 8f, costa);
+            RivaGym(costa);
             StradeGym(gym, terra);
             var ingombri = new Dictionary<string, MeshBuilder>();
             foreach (var e in gym.pezzi)
@@ -91,17 +109,48 @@ namespace Salento.World
             m_poiRotations[id] = Quaternion.Euler(0f, angolo, 0f);
         }
 
-        /// <summary>Il piano di terra, a riquadri da 100 m: i triangoli enormi la fisica li sopporta male.</summary>
-        static void StendiTerra(MeshBuilder mb, float metri)
+        /// <summary>Il piano di terra, a riquadri di 100 m al massimo (i triangoli enormi la fisica li sopporta male): regolari fino a
+        /// <c>diritta</c>, poi a strisce che finiscono poco prima della costa. Il bordo lo copre la riva.</summary>
+        static void StendiTerra(MeshBuilder mb, float metri, List<Riva.Tratto> costa)
         {
-            const float passo = 100f;
+            const float passo = 100f, diritta = 400f;
+            void Riquadro(float x0, float x1, float z, float z0, float z1)
+            {
+                int i = mb.vertices.Count;
+                mb.AddQuad(new Vector3(x0, 0f, z), new Vector3(x0, 0f, z0), new Vector3(x1, 0f, z1), new Vector3(x1, 0f, z));
+                for (; i < mb.vertices.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) / metri;
+            }
             for (float x = -LatoGym; x < LatoGym; x += passo)
-                for (float z = -LatoGym; z < LatoGym; z += passo)
+                for (float z = -LatoGym; z < diritta; z += passo) Riquadro(x, x + passo, z, z + passo, z + passo);
+            foreach (var t in costa)
+            {
+                // la spiaggia comincia dove finisce la terra: è una rampa della stanza. Gli scogli tornano indietro cinque metri, anche dove la costa è storta
+                float rientro = t.tipo == Riva.Spiaggia ? 0f : t.tipo == Riva.Scoglio ? 2.5f : Riva.Rientro(t.tipo);
+                for (int k = 0; k + 1 < t.punti.Count; k++)
                 {
-                    int i = mb.vertices.Count;
-                    mb.AddQuad(new Vector3(x, 0f, z), new Vector3(x, 0f, z + passo), new Vector3(x + passo, 0f, z + passo), new Vector3(x + passo, 0f, z));
-                    for (; i < mb.vertices.Count; i++) mb.uvs[i] = new Vector2(mb.vertices[i].x, mb.vertices[i].z) / metri;
+                    Vector2 a = t.punti[k + 1], b = t.punti[k];        // a a ponente, b a levante
+                    int n = Mathf.Max(1, Mathf.CeilToInt((b.x - a.x) / passo));
+                    for (int q = 0; q < n; q++)
+                    {
+                        Vector2 p0 = Vector2.Lerp(a, b, (float)q / n), p1 = Vector2.Lerp(a, b, (q + 1f) / n);
+                        Riquadro(p0.x, p1.x, diritta, p0.y - rientro, p1.y - rientro);
+                    }
                 }
+            }
+        }
+
+        /// <summary>Il mare e la riva: scogli e banchina sono quelli dei paesi veri; la spiaggia è un pezzo della stanza, con la pendenza misurata.</summary>
+        void RivaGym(List<Riva.Tratto> costa)
+        {
+            StendiMare();
+            var riva = new MeshBatcher(m_root, "Terra riva", true);
+            var acqua = new MeshBatcher(m_root, "Schiuma", false);
+            MeshBuilder Terra(string tipo, Vector2 p) { var mb = riva.Get(Materials.RivaDi(tipo)); mb.posata = true; return mb; }
+            MeshBuilder Acqua(Vector2 p) { var mb = acqua.Get(Materials.Schiuma); mb.posata = true; return mb; }
+            Riva.Costruisci(costa, Terra, Materials.Schiuma != null ? Acqua : (System.Func<Vector2, MeshBuilder>)null, ferma: p => IsOnLand(new Vector3(p.x, 0f, p.y)));
+            riva.Flush();
+            acqua.Flush();
+            Spiagge.AcquaBassa(costa);
         }
 
         /// <summary>Le strade: asfalto da vedere e da toccare, e le linee che leggono traffico, navigatore e polvere delle ruote.</summary>

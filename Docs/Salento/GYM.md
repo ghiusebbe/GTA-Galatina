@@ -1,6 +1,6 @@
 # La Gym: le stanze di prova
 
-Piano del 25/12/2026. **A che punto siamo**: le prime due tappe (atrio e stanze da 1 a 8, più la 12) sono nel gioco, stanze e codice.
+Piano del 25/12/2026. **A che punto siamo**: le tre tappe sono finite: atrio e dodici stanze sono nel gioco, stanze e codice.
 Il codice compila con le librerie di Unity 6000.6.3, ma **nessuno ci ha ancora giocato**: vedi [che cosa è stato provato](#che-cosa-è-stato-provato).
 
 Una mappa piccola, separata dal Salento, con una stanza per ogni meccanica. Si entra, si prova una cosa sola, si vede subito se funziona.
@@ -28,8 +28,14 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 - Nei **Vicoli** la lampada dice se la visuale è entrata in un muro, e per quanti secondi: attraversa ogni passaggio girandola. Per ripartire ci sono quattro mezzi all'ingresso.
 - Nell'**Autorimessa** un bottone apre e chiude tutti gli sportelli. Dal cerchio arancio, le auto oltre la riga blu sono quelle leggere: la differenza non si deve notare.
 - Nel **Paesino** traffico e passanti compaiono quando entri. Appena dentro, a destra, tre bottoni: una stella, tre stelle, posto di blocco. Quando li semini esce il tempo.
+- Nel **Porto** le lampade guardano quello che succede in acqua: dove cominci a nuotare, se ti tiri su da un bordo, se il tuffo ti fa male, se sali e scendi dalla barca. Coi cartelli
+  "Via" partono due cronometri: 25 metri a nuoto e 100 metri in barca. Porta anche un'auto in mare: devi uscirne vivo.
+- Nel **Camerino** i personaggi stanno in fila. Coi bottoni all'ingresso fanno tutti lo stesso gesto (ce ne sono 23), cambiano l'ora e il tempo in tutta la Gym, e diventi Gino. Davanti a ogni
+  manichino di Uccio c'è il bottone per metterti quel vestito. **N** rimette mattina e sole.
+- Nella **Missione finta** il primo totem fa partire una missione con tutti i tipi di passo: a ogni passo riuscito si accende la sua lampada sul muro, e se la missione si ferma diventa rossa quella dove
+  si è fermata. Il secondo ti mette contro quattro uomini armati: perdi, scegli *Riprova* e guarda se si riparte bene.
 - Se muori, dopo due secondi e mezzo sei di nuovo alla porta della stanza.
-- Ci sono già soldi e tutte le armi. Quello che fai qui ha un salvataggio suo e non tocca la partita vera. È sempre mattina e c'è sempre il sole.
+- Ci sono già soldi e tutte le armi. Quello che fai qui ha un salvataggio suo e non tocca la partita vera. È sempre mattina col sole, finché non lo cambi dal Camerino.
 
 ## Le stanze
 
@@ -43,9 +49,9 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 | 6 | **Vicoli e telecamera** | la visuale non entra nei muri, a piedi e in auto | corridoi da 1,2 / 1,6 / 2,5 / 4 m, un anello con due gomiti, un arco da 2,3 m, un portico |
 | 7 | **Autorimessa** | sedersi, sportelli, targhe, stemmi, mani sul manubrio, auto viste da lontano | tutti i 75 mezzi, col nome per terra; da 40 m in là le auto sono quelle leggere |
 | 8 | **Paesino** | semaforo, traffico, passanti, stelle, posto di blocco, come seminare i Carabinieri | quattro isolati, un incrocio, due vicoli e una piazza: lo costruisce lo stesso codice dei paesi veri |
-| 9 | **Porto e nuoto** | entrare in acqua, nuotare, salire e scendere dalla barca | spiaggia in pendenza, un molo, gozzo e motoscafo |
-| 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | 67 personaggi e i 7 vestiti del giocatore |
-| 11 | **Missione finta** | tutti i tipi di passo in fila, poi morire apposta e *Riprova* | i 22 tipi di passo usati nelle 63 missioni |
+| 9 | **Porto e nuoto** | entrare in acqua, nuotare, tirarsi su, tuffarsi, salire e scendere dalla barca | si nuota da 0,95 m di fondo; ci si tira su fino a 1,5 m dall'acqua, a 2 m no; tuffo da 12 m; molo, gozzo e motoscafo |
+| 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | tutti i 67 personaggi, i 7 vestiti di Uccio, 23 gesti, quattro ore e quattro tempi |
+| 11 | **Missione finta** | tutti i tipi di passo in fila, poi morire apposta e *Riprova* | i 24 tipi di passo delle missioni, in una prova da 41 passi |
 | 12 | **Stanza vuota** | la prossima meccanica | |
 
 I jet restano fuori: hanno già la loro prova automatica nella base vera ([PROVE_CLOUD.md](PROVE_CLOUD.md)).
@@ -65,6 +71,8 @@ Sono foto fatte con Blender, non del gioco. **Arancio** = ci devi riuscire, **bl
 | ![Guida](gym/3d_guida.jpg) | ![Menu e schermo](gym/3d_menu.jpg) |
 | ![Atrio e stanza vuota](gym/3d_atrio.jpg) | ![Vicoli](gym/3d_vicoli.jpg) |
 | ![Autorimessa](gym/3d_autorimessa.jpg) | ![Paesino](gym/3d_paesino.jpg) |
+| ![Porto e nuoto](gym/3d_porto.jpg) | ![Camerino](gym/3d_camerino.jpg) |
+| ![Missione finta](gym/3d_missione.jpg) | |
 
 Il **paesino** è diverso dalle altre: case, balconi, lampioni e strisce li ha costruiti il codice del gioco, fatto girare fuori da Unity. Colori e luci sono di Blender, e nelle foto
 mancano auto e gente.
@@ -79,9 +87,9 @@ Rispetto al piano sono cambiate tre cose:
 
 1. **Prima tappa: atrio e stanze 1, 2, 3, 4, 5 e 12.** Sono le cose che si sentono di più giocando, e c'è dentro la HUD.
 2. **Seconda: 6, 7 e 8.** Fatta. Il paesino era la stanza più difficile, perché serve una rete di strade vera.
-3. **Terza: 9, 10 e 11.**
+3. **Terza: 9, 10 e 11.** Fatta.
 
-Ogni tappa si gioca prima di cominciare quella dopo.
+Il piano diceva di giocare ogni tappa prima di cominciare quella dopo. Senza Unity non si è potuto: adesso vanno giocate tutte e tre.
 
 ## Senza Unity: che cosa si può fare
 
@@ -123,9 +131,18 @@ Della seconda tappa, sempre fuori da Unity:
   schermo e il campo visivo del momento (22 cm su uno schermo normale). Rifatta la prova con schermi da 4:3 a 32:9, mirando e in velocità: 0 volte su 964.
 - **Autorimessa**: nessun mezzo tocca l'altro, con le misure vere. Lo controlla anche `validate_salento.py`.
 
+Della terza tappa, sempre fuori da Unity:
+
+- **Mare**: la costa la costruisce il codice dei paesi di mare. Terra e riva guardate dall'alto ogni metro, in 118.000 punti: nessun buco, e nessuna stanza in acqua.
+- **Porto**: un omino e due barche simulati, con le regole di `Ped.cs`, hanno fatto le quindici prove. Le tredici lampade sono verdi e i due cronometri contano giusto:
+  25 metri a nuoto in 7,4 secondi, 100 metri in 7,4 col gozzo e in 4,2 col motoscafo. Chi si butta dalla banchina non accende le lampade della spiaggia.
+- **Camerino e Missione finta**: il codice compila e i dati sono controllati (personaggi, vestiti, tipi di passo, luoghi), ma **qui non si è potuto simulare niente**: gesti, vestiti, passi e *Riprova* vanno visti in gioco.
+
 Da guardare giocando: che la Gym si apra e si chiuda dalla pausa, che i totem aprano i pannelli, che le scritte si leggano dal verso giusto, che i nemici girino
 attorno ai muretti, e che le lampade dicano le stesse cose con la fisica vera. Nel paesino: che auto e passanti compaiano senza scatti e che i Carabinieri si riescano a seminare
 nei vicoli. Nel Salento, all'aperto: che da lontano strisce, finestre e insegne non sfarfallino più di prima (è il rischio della correzione alla visuale). Nell'autorimessa: che i 75 mezzi non facciano rallentare il gioco.
+Nel porto: che le lampade dicano lo stesso con l'acqua vera e che la barca non urti il molo da sola. Nel camerino: che i 73 personaggi in fila non facciano rallentare il gioco, che i piedi stiano sul gradone
+e che nessun gesto deformi i vestiti. Nella missione finta: che arrivi in fondo, e quale lampada resta grigia se si pianta.
 
 ## La regola da qui in poi
 
@@ -140,24 +157,30 @@ La prima candidata è **muoversi di nascosto** (vista, udito e giri di guardia d
 | Dove | Che cosa c'è |
 |---|---|
 | `Tools/genera_gym.py` | Le stanze: pezzi, scritte, mezzi, nemici, prove. Scrive `gym.json`, `gym_paesino.json` (la stanza 8, nel formato di `towns/`), le texture a quadretti e la pianta del radar. Si cambia questo, mai il JSON |
-| `Resources/Salento/gym_scene.json` | Le missioncine dei totem (telefonata, dialogo, fallita, compiuta), nel formato di [MISSIONI.md](MISSIONI.md) |
+| `Resources/Salento/gym_scene.json` | Le missioni finte dei totem (telefonata, dialogo, fallita, compiuta, tutti i passi, da perdere apposta), nel formato di [MISSIONI.md](MISSIONI.md) |
 | `World/Gym.cs`, `Gym.Costruzione.cs` | Se si è nella Gym (`Gym.Attiva`), come si riavvia, lettura dei dati, forme, lampade, coni, scritte |
-| `World/SalentoWorld.Gym.cs` | Il mondo: terra, strade, posti dei totem. Rilievo, negozi e cartelli del Salento non si caricano |
+| `World/SalentoWorld.Gym.cs` | Il mondo: terra, mare e riva, strade, posti dei totem. Rilievo, negozi e cartelli del Salento non si caricano |
 | `Missions/GymStanze.cs` | Pannello, spostamenti, "rimetti a posto", nemici, bottoni |
 | `Missions/GymStanze.Prove.cs` | Le misure e le lampade |
 | `Missions/GymStanze.Paese.cs` | I bottoni di paesino e autorimessa, il traffico che si accende solo lì, il tempo per seminare i Carabinieri |
+| `Missions/GymStanze.Porto.cs` | Le due barche e le misure in acqua |
+| `Missions/GymStanze.Camerino.cs` | I personaggi, i vestiti, i gesti, l'ora e il tempo |
+| `Missions/GymStanze.Missione.cs` | Le lampade dei passi e di *Riprova* |
 | `Editor/GymEditor.cs` | La voce di menu, e il Play che riparte dalla parte giusta |
 
 - **Avvio**: la scena è sempre `Salento`; `Gym.Attiva` si decide all'inizio (argomento `-gym`, o il menu nell'editor) e `SalentoBootstrap.AvviaGym` accende
   gli stessi sistemi senza quello che riempie i paesi. Per passare da una mappa all'altra il gioco si chiude e si riapre: così niente resta a metà.
-- **Un pezzo nuovo di gioco che cerca paesi, luoghi o sistemi** deve reggere anche quando non ci sono: nella Gym mancano lavori, barche, jet, base militare e briscola.
+- **Un pezzo nuovo di gioco che cerca paesi, luoghi o sistemi** deve reggere anche quando non ci sono: nella Gym mancano lavori, jet, base militare e briscola, e le barche sono solo le due del porto.
   I paesi sono due, uno dentro l'altro: `gym` (tutta la mappa) e `gym_paesino` (la stanza 8). `GetNearestTown` dà il secondo solo a chi è vicino.
 - **Una stanza nuova**: si scrive in `genera_gym.py`, si alza `Gym.TappaFatta` e, se ha una misura di tipo nuovo, si aggiunge il suo caso in `GymStanze.Prove.cs`.
 - **Log**: ogni esito finisce anche nel log con `[Gym]` davanti.
 - **Paesino**: `gym_paesino.json` non sta in `towns/` perché lì gli strumenti della mappa prendono tutto. `TrafficManager.maxCars` e `PedestrianManager.maxPeds` sono 0 finché non si entra
   nella stanza; `soloInPaese` tiene il traffico fuori da viale e anello, e le `svolte` vietate gli impediscono di uscire. Le Gazzelle vanno dappertutto.
 - **I mezzi** nascono quando ci si avvicina alla loro stanza, due per fotogramma. Un veicolo nuovo in `veicoli.json` va da solo nell'autorimessa: si rilancia `genera_gym.py` (se no il validatore avvisa).
-- **Porto** (terza tappa): serve una costa vera; oggi la Gym è tutta terra.
+- **Porto**: la costa è in `coste` di `gym.json` (scogli, banchina, spiaggia). Scogli e banchina li fa `Riva.cs`; la spiaggia è una rampa della stanza, perché il fondo deve scendere di quanto dice il cartello.
+  Molo, piattaforme e corsie stanno in mare, fuori dal riquadro della stanza ma dentro il suo margine.
+- **Camerino**: i personaggi nascono uno per fotogramma a 30 m dalla stanza e spariscono a 60. Uno nuovo in `personaggi.json` si mette in fila da solo: si rilancia `genera_gym.py`.
+- **Missione finta**: un tipo di passo nuovo va aggiunto a `PASSI` in `genera_gym.py` e alla scena `gym_passi`; se manca, lo script si ferma con un errore.
 - **Prova automatica** (da fare): dalle stesse `prove`, una in `ProveAutomatiche.cs` che guidi omino e auto, così le luci arrivano dal cloud senza giocare.
 - **Numeri di oggi**: `Core/Ped.cs` (corsa 5,5 m/s, salto 5,2 m/s, `TryVault` da 0,4 a 1,4 m, caduta: gesto oltre 8,5 m/s, danno oltre 13),
   `Core/Weapons.cs` (portate). Gradini (30 cm) e pendenza (45°) sono i valori di partenza del `CharacterController`: nel codice non sono impostati.
