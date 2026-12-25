@@ -7,12 +7,12 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// I pannelli delle attività: sala slot, bar e briscola, ferramenta, officina a piedi, bacheca delle taglie, biglietteria del treno.
+    /// I pannelli delle attività: sala slot, bar, ferramenta, officina a piedi, bacheca delle taglie, biglietteria del treno.
     /// Il telaio (cornice, elenchi, tasti) è in <see cref="Menu"/>.
     /// </summary>
     public partial class SalentoActivities
     {
-        static readonly string[] s_schedeSala = { "Virtualini", "Slot", "Corsa delle Apette" }, s_schedeBar = { "Bancone", "Tavolo di briscola" };
+        static readonly string[] s_schedeSala = { "Virtualini", "Slot", "Corsa delle Apette" };
         static readonly Color[] s_coloriPiloti = { new Color32(236, 178, 60, 255), new Color32(240, 240, 232, 255), new Color32(222, 84, 66, 255), new Color32(110, 178, 92, 255) };
         bool m_mostraContinua;      // la giocata della missione è finita: la scelta va su "Continua"
 
@@ -22,15 +22,10 @@ namespace Salento.Missions
             var qui = m_openSpot;
             bool sala = m_missionBetMode || qui.type == ActivityType.Betting, bar = !sala && qui.type == ActivityType.Food && !qui.pesce;
             string titolo = m_missionBetMode ? "Sala slot SalentoBet" : SenzaCoda(qui.title), sopra = m_missionBetMode ? "La missione" : qui.type == ActivityType.Train ? "Ferrovie del Sud Estremo" : qui.town;
-            var r = Menu.Apri(m_missionBetMode ? (object)"scommessa_missione" : qui, sala ? m_betTab : bar ? m_foodTab : 0, titolo, sopra, 1240f, 900f, save.money);
+            var r = Menu.Apri(m_missionBetMode ? (object)"scommessa_missione" : qui, sala ? m_betTab : 0, titolo, sopra, 1240f, 900f, save.money);
 
             if (sala) PaginaSala(save, r);
-            else if (bar)
-            {
-                m_foodTab = Menu.Schede(ref r, s_schedeBar, m_foodTab);
-                if (m_foodTab == 1) PaginaBriscola(save, r);
-                else PaginaCibo(save, r, s_bancone);
-            }
+            else if (bar) PaginaCibo(save, r, s_bancone);
             else if (qui.type == ActivityType.Food) PaginaCibo(save, r, s_pesce);
             else if (qui.type == ActivityType.Weapons) PaginaArmi(save, r);
             else if (qui.type == ActivityType.Bounty) PaginaTaglie(save, r);
@@ -280,79 +275,6 @@ namespace Salento.Missions
             }
             if (p.pasticciotto) { save.pasticciottiEaten++; save.Store(); }
             SetStatus(p.caffe ? "Che bello fresco: per 30 secondi corri più forte!" : "Buono!");
-        }
-
-        // ------------------------------------------------------------------ briscola
-
-        void PaginaBriscola(SalentoSave save, Rect r)
-        {
-            float u = Hud.U;
-            Menu.ComandoScegli();
-            Menu.ComandoConferma(m_briscolaActive ? "Cala" : "Conferma");
-            if (!m_briscolaActive)
-            {
-                float y0 = r.y;
-                Hud.Testo("Quaranta carte napoletane, tre in mano: vince chi supera i 60 punti su 120.", new Rect(r.x, y0, r.width, 34f * u), 26f * u, Menu.Tenue);
-                Hud.Testo($"Partite giocate {save.briscolaPlayed}, vinte {save.briscolaWon}", new Rect(r.x, y0 + 36f * u, r.width, 34f * u), 26f * u, Menu.Tenue);
-                y0 += 90f * u;
-                if (m_briscolaOver)
-                {
-                    Hud.Testo(m_briscolaLog, new Rect(r.x, y0, r.width, 50f * u), 38f * u, Hud.Panna, TextAnchor.MiddleCenter);
-                    Hud.Testo(m_ginoQuip, new Rect(r.x, y0 + 54f * u, r.width, 40f * u), 28f * u, Hud.Panna, TextAnchor.MiddleCenter, Hud.Mano.Corsivo);
-                    y0 += 118f * u;
-                }
-                Puntata(new Rect(r.x, y0, r.width, 60f * u), s_briscolaStakes, 0, ref m_briscolaStake, true);
-                if (Menu.AppenaAperto && Hud.Adesso) Menu.Scegli(1);
-                if (Menu.Bottone(new Rect(r.x, y0 + 74f * u, r.width, 64f * u), $"Siediti con {Rivale}: {Hud.Euro(m_briscolaStake)} per vincerne {Hud.Euro(m_briscolaStake * 2)}")) StartBriscola(save);
-                return;
-            }
-
-            // sopra: la briscola, la carta sul tavolo, i punti; sotto: le tre carte in mano e com'è andata l'ultima presa
-            float alta = Mathf.Min(196f * u, (r.height - 92f * u) * 0.5f), larga = alta * 0.7f, col = r.width / 3f, y = r.y;
-            Hud.Testo("Briscola", new Rect(r.x, y, col, 32f * u), 25f * u, Menu.Tenue);
-            Hud.Testo("Sul tavolo", new Rect(r.x + col, y, col, 32f * u), 25f * u, Menu.Tenue);
-            Hud.Testo("Punti", new Rect(r.x + 2f * col, y, col, 32f * u), 25f * u, Menu.Tenue);
-            y += 36f * u;
-            Carta(new Rect(r.x, y, larga, alta), m_trumpCard, false);
-            Hud.Testo($"Nel mazzo:\n{m_deck.Count} carte", new Rect(r.x + larga + 16f * u, y, col - larga - 30f * u, alta), 25f * u, Hud.Panna, TextAnchor.MiddleLeft, Hud.Mano.Forte, true);
-            if (m_cpuLedCardReady) Carta(new Rect(r.x + col, y, larga, alta), m_cpuLedCard, false);
-            else if (Hud.Adesso) Hud.Arrotondato(new Rect(r.x + col, y, larga, alta), new Color(1f, 0.92f, 0.78f, 0.07f), 12f * u);
-            Hud.Testo(m_cpuLedCardReady ? $"{Rivale} ha calato: rispondi" : "Tocca a te: cala la prima carta", new Rect(r.x + col + larga + 16f * u, y, col - larga - 30f * u, alta), 25f * u, Hud.Panna, TextAnchor.MiddleLeft, Hud.Mano.Forte, true);
-            Menu.Dato(new Rect(r.x + 2f * col, y + alta * 0.5f - 56f * u, col, 54f * u), "Tu", Hud.Numero(m_playerPts), Hud.Verde);
-            Menu.Dato(new Rect(r.x + 2f * col, y + alta * 0.5f + 2f * u, col, 54f * u), Rivale, Hud.Numero(m_cpuPts), Hud.Rosso);
-            y += alta + 14f * u;
-            Hud.Testo("Le tue carte", new Rect(r.x, y, col, 32f * u), 25f * u, Menu.Tenue);
-            y += 38f * u;
-            alta = Mathf.Min(alta, r.yMax - y - 4f * u); larga = alta * 0.7f;
-            int calata = -1;
-            for (int i = 0; i < m_playerHand.Count; i++)
-            {
-                var posto = new Rect(r.x + 4f * u + i * (larga + 20f * u), y, larga, alta);
-                if (Menu.Tocca(posto, true, true, out bool scelta)) calata = i;
-                Carta(posto, m_playerHand[i], scelta);
-            }
-            float x = r.x + 3f * (larga + 20f * u) + 20f * u;
-            if (!string.IsNullOrEmpty(m_briscolaLog)) Hud.Testo(m_briscolaLog, new Rect(x, y, r.xMax - x, alta * 0.5f), 27f * u, Hud.Panna, TextAnchor.LowerLeft, Hud.Mano.Forte, true);
-            Hud.Testo(m_ginoQuip, new Rect(x, y + alta * 0.5f + 8f * u, r.xMax - x, alta * 0.5f - 8f * u), 26f * u, Menu.Tenue, TextAnchor.UpperLeft, Hud.Mano.Corsivo, true);
-            if (calata >= 0) PlayBriscolaCard(save, calata);
-        }
-
-        static readonly Color[] s_semi = { new Color32(186, 124, 20, 255), new Color32(190, 52, 42, 255), new Color32(44, 98, 150, 255), new Color32(64, 122, 54, 255) };
-
-        /// <summary>Una carta: color panna, col valore grande e il seme scritto, che ha il suo colore.</summary>
-        static void Carta(Rect r, BriscolaCard c, bool scelta)
-        {
-            if (!Hud.Adesso) return;
-            float u = Hud.U, b = (scelta ? 6f : 3f) * u;
-            var seme = s_semi[c.suit];
-            Hud.Arrotondato(new Rect(r.x - b, r.y - b, r.width + 2f * b, r.height + 2f * b), scelta ? Hud.Tufo : (Color)new Color32(14, 9, 6, 255), 14f * u);
-            Hud.Arrotondato(r, scelta ? new Color32(255, 250, 236, 255) : new Color32(240, 230, 208, 255), 11f * u);
-            float h = r.height, bordo = 10f * u;
-            bool figura = c.rank == 1 || c.rank >= 8;
-            Hud.Testo(NomeCarta(c.rank), new Rect(r.x + bordo, r.y + h * 0.1f, r.width - 2f * bordo, h * 0.42f), h * (figura ? 0.24f : 0.42f), seme, TextAnchor.MiddleCenter);
-            Hud.Testo(s_suitNames[c.suit], new Rect(r.x + bordo, r.y + h * 0.54f, r.width - 2f * bordo, h * 0.2f), h * 0.15f, seme, TextAnchor.MiddleCenter);
-            int punti = s_rankPoints[c.rank];
-            if (punti > 0) Hud.Testo(Hud.Numero(punti) + " punti", new Rect(r.x + bordo, r.y + h * 0.77f, r.width - 2f * bordo, h * 0.16f), h * 0.115f, Menu.Inchiostro, TextAnchor.MiddleCenter);
         }
 
         // ------------------------------------------------------------------ ferramenta

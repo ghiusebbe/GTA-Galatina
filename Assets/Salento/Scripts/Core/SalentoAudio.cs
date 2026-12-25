@@ -170,6 +170,10 @@ namespace Salento.Core
             Register("crash",    () => SynthCrash(0.42f));
             Register("glass",    () => SynthGlass(0.34f));
             Register("footstep", () => SynthThud(0.06f, 160f, 70f, 0.32f));
+            Register("carta",    () => SynthCarta(0.13f, 0.30f, 0f));
+            Register("cala",     () => SynthCarta(0.16f, 0.26f, 0.55f));
+            Register("sfiora",   () => SynthCarta(0.045f, 0.12f, 0f));
+            Register("mazzo",    () => SynthMazzo());
             Register("squillo",  () => SynthSquillo());
             Register("vibra",    () => SynthVibra());
             Register("linea",    () => SynthLinea());
@@ -237,7 +241,7 @@ namespace Salento.Core
 
         void UpdateEngineAndSkid(Ped ped)
         {
-            float uiDuck = PlayerController.UiOpen ? 0.25f : 1f;
+            float uiDuck = PlayerController.UiOpen && !PlayerController.Seduto ? 0.25f : 1f;
             var boat = ped.CurrentBoat;
             var car = ped.CurrentVehicle;
             var jet = ped.CurrentPlane;
@@ -644,6 +648,51 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp(s * 0.95f, -1f, 1f);
             }
             return MakeClip("crash", data);
+        }
+
+        /// <summary>Una carta che scivola sul panno (fruscio che si spegne) e, con 'colpo', il dito che la batte sul tavolo.</summary>
+        static AudioClip SynthCarta(float dur, float gain, float colpo)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(n * 31);
+            float basso = 0f, prima = 0f, fase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / n, r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                basso += (r - basso) * Mathf.Lerp(0.55f, 0.22f, u);
+                float fruscio = (basso - prima) * 1.6f * Mathf.Min(1f, u * 14f) * Mathf.Pow(1f - u, 1.6f);
+                prima = basso;
+                fase += 2f * Mathf.PI * Mathf.Lerp(230f, 120f, u) / SampleRate;
+                data[i] = Mathf.Clamp(fruscio * gain * 2f + Mathf.Sin(fase) * colpo * Mathf.Exp(-u * 16f), -1f, 1f);
+            }
+            return MakeClip("carta", data);
+        }
+
+        /// <summary>Il mazzo mescolato: due volte le carte che si infilano una nell'altra, sempre più in fretta.</summary>
+        static AudioClip SynthMazzo()
+        {
+            int n = Mathf.RoundToInt(0.95f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(404);
+            for (int giro = 0; giro < 2; giro++)
+            {
+                float t = giro * 0.5f;
+                for (int k = 0; k < 22; k++)
+                {
+                    int da = Mathf.RoundToInt(t * SampleRate), lungo = Mathf.RoundToInt(0.012f * SampleRate);
+                    float forte = 0.16f + (float)rng.NextDouble() * 0.12f, prima = 0f;
+                    for (int i = 0; i < lungo && da + i < n; i++)
+                    {
+                        float r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                        data[da + i] += (r - prima) * forte * Mathf.Exp(-6f * i / lungo);
+                        prima = r;
+                    }
+                    t += Mathf.Lerp(0.024f, 0.011f, k / 21f);
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("mazzo", data);
         }
 
         static AudioClip SynthThud(float dur, float fStart, float fEnd, float gain)

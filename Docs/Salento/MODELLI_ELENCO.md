@@ -345,6 +345,7 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Gradini davanti ai portoni | `gradini_1`, `gradini_2` | 2 | `chiese_piazze.py` |
 | Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
 | Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
+| Tavolo di briscola col panno verde, due sedie e i caffè in ghiaccio (25/12/2026) | `tavolo_briscola` | 1 | `tavolo_briscola.py` |
 | Vasi, tavolino del bar, lavagnetta | `vaso_*`, `tavolino_bar`, `lavagnetta` | 4 | `props_citta.py` |
 | Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 10 | `alberi_citta.py`, `palma_cc0.py`, `pini_aleppo.py` (pini d'Aleppo storti `pino_3` e `pino_4`, 25/12/2026: escono in tutte le pinete insieme a quelli a ombrello), `palme_ventaglio.py` (washingtonia alta `palma_3` e palma bassa a ventaglio `palma_4`, 25/12/2026: per ora solo sul sagrato del Carmine a Galatina) |
 | Ulivi sani (4) e secchi (2), pajare (2) | `ulivo_*`, `pajara_*` | 8 | `props_campagna.py` |

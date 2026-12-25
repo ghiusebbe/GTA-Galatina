@@ -12,6 +12,8 @@ namespace Salento.Core
         public static bool UiOpen;
         /// <summary>Durante le scene delle missioni: niente comandi, la telecamera la muove la scena.</summary>
         public static bool CutsceneActive;
+        /// <summary>Seduto al tavolo di briscola: la visuale e i comandi li tiene TavoloBriscola, sullo schermo restano solo le battute.</summary>
+        public static bool Seduto;
         /// <summary>È aperta la ruota delle armi o della radio: si continua a camminare e a guidare, ma niente spari, salti o visuale.</summary>
         public static bool RuotaAperta;
         /// <summary>Il telefono è in mano: si cammina e si guida, ma non si corre, non si salta, non si spara e non si mira.</summary>
@@ -387,6 +389,7 @@ namespace Salento.Core
             if (m_cam == null) m_cam = GetComponent<Camera>();
             // calcolato sempre, anche in officina o in una scena: così lì si spegne e non riparte all'uscita
             Quaternion scostamento = Scostamento();
+            if (PlayerController.Seduto) return;
             if (PlayerController.UiOpen)
             {
                 // un menu libera il mouse; chiuso il menu, la visuale se lo riprende se era sua

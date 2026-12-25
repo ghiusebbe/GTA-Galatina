@@ -527,6 +527,29 @@ def main():
             if not fdata.get(cat):
                 errors.append(f"frasi_salento.json: categoria '{cat}' vuota o mancante")
 
+    # --- briscola.json: tavoli, avversari e battute (Missions/TavoloBriscola.cs)
+    try:
+        bri = json.load(open(os.path.join(ROOT, "briscola.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"briscola.json: non si legge ({e})")
+        bri = {}
+    rivali = {r.get("id"): r for r in bri.get("rivali", [])}
+    modelli = {c.get("model") for c in json.load(open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8")).get("personaggi", [])}
+    for t in bri.get("tavoli", []):
+        for k in ("rivale", "riserva"):
+            if t.get(k) not in rivali:
+                errors.append(f"briscola.json: tavolo '{t.get('bar')}', {k} '{t.get(k)}' non è fra i rivali")
+        if t.get("rivale") == t.get("riserva"):
+            errors.append(f"briscola.json: tavolo '{t.get('bar')}', la riserva è lo stesso rivale")
+    for i, r in rivali.items():
+        if r.get("modello") not in modelli:
+            errors.append(f"briscola.json: rivale '{i}', modello {r.get('modello')} non in personaggi.json")
+        if not 0 <= r.get("bravura", 0.7) <= 1:
+            errors.append(f"briscola.json: rivale '{i}', bravura fuori da 0-1")
+        for q in ("saluta", "torna", "prende", "perde_carico", "vince", "perde", "pari", "aspetta", "lascia"):
+            if not any(f.get("chi") == i and f.get("quando") == q and f.get("text") and f.get("it") for f in bri.get("frasi", [])):
+                errors.append(f"briscola.json: '{i}' non ha una frase con traduzione per '{q}'")
+
     # --- radio.json: le stazioni della ruota
     radio_path = os.path.join(ROOT, "radio.json")
     try:

@@ -136,31 +136,6 @@ namespace Salento.Missions
         readonly float[] m_racerSpeed = new float[4];
         int m_raceWinner = -1;
 
-        // ---- stato Bar / Briscola Salentina ----
-        int m_foodTab; // 0 = Bancone, 1 = Tavolo di Briscola
-        struct BriscolaCard { public int suit, rank; } // suit: 0=Denari,1=Coppe,2=Spade,3=Bastoni; rank: 1..10
-        static readonly string[] s_suitNames = { "Denari", "Coppe", "Spade", "Bastoni" };
-        static readonly string[] s_suitColors = { "#ffd24d", "#ff7b7b", "#9fd8ff", "#88e088" };
-        static readonly int[] s_rankPoints = { 0, 11, 0, 10, 0, 0, 0, 0, 2, 3, 4 };
-        static readonly int[] s_rankPower = { 0, 10, 1, 9, 2, 3, 4, 5, 6, 7, 8 };
-        readonly List<BriscolaCard> m_deck = new List<BriscolaCard>(40);
-        readonly List<BriscolaCard> m_playerHand = new List<BriscolaCard>(3);
-        readonly List<BriscolaCard> m_cpuHand = new List<BriscolaCard>(3);
-        BriscolaCard m_trumpCard;
-        bool m_briscolaActive;
-        bool m_briscolaOver;
-        bool m_playerLeads;
-        int m_playerPts, m_cpuPts;
-        int m_briscolaStake = 10;
-        static readonly int[] s_briscolaStakes = { 5, 10, 25, 50, 100 };
-        string m_briscolaSpotId;
-        string m_briscolaLog = "";
-        string m_ginoQuip = "";
-        /// <summary>Contro chi si gioca a briscola: Gino, o Zi' Ntoni quando il giocatore è Gino.</summary>
-        static string Rivale => Looks.PlayerModel == 7 ? "Zi' Ntoni" : "Gino";
-        bool m_cpuLedCardReady;
-        BriscolaCard m_cpuLedCard;
-
         // ---- stato Officina / Tuning Don Mimmo ----
         readonly OfficinaModShop m_shop = new OfficinaModShop();   // al volante: officina alla GTA
         internal static readonly (string name, Color color)[] s_paints =
@@ -390,6 +365,7 @@ namespace Salento.Missions
                     cand = null;
                 else if (cand != null && (ped.IsInBoat || ped.IsInPlane))
                     cand = null;
+                if (TavoloBriscola.Vicino) cand = null;       // accanto al tavolo di briscola il tasto serve a sedersi
 
                 NearbySpot = cand;
                 if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage
@@ -410,18 +386,10 @@ namespace Salento.Missions
                     SalentoAudio.PlayUi("hit");
                     m_openSpot = NearbySpot;
                     m_statusMsg = null;
-                    m_foodTab = 0;
                     if (m_openSpot.type == ActivityType.Betting)
                     {
                         ResetBetSim();
                         RollVirtualBoard();
-                    }
-                    else if (m_openSpot.type == ActivityType.Food && m_briscolaActive && m_briscolaSpotId != m_openSpot.id)
-                    {
-                        // Se si entra in un bar diverso, azzera la partita lasciata a metà altrove
-                        m_briscolaActive = false;
-                        m_briscolaOver = false;
-                        m_briscolaLog = "";
                     }
                 }
             }
@@ -805,7 +773,7 @@ namespace Salento.Missions
                 string sub = NearbySpot.type switch
                 {
                     ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o alle Apette",
-                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
+                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino e caffè in ghiaccio",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
                     ActivityType.Train => "Prendi il treno per un altro paese",
@@ -828,186 +796,6 @@ namespace Salento.Missions
             if (m_viaggio != null) Viaggio();
             else if (m_shop.Active) m_shop.Draw();
             else if (IsOpen) Pannello(mm);
-        }
-
-        // ---- Minigioco Briscola Salentina (40 carte napoletane, 1v1 contro Gino / anziani del bar) ----
-
-        static string NomeCarta(int rank) => rank switch { 1 => "Asso", 8 => "Fante", 9 => "Cavallo", 10 => "Re", _ => Hud.Numero(rank) };
-
-        static string CardLabel(BriscolaCard c)
-        {
-            return $"<color={s_suitColors[c.suit]}>{NomeCarta(c.rank)} di {s_suitNames[c.suit]}</color>";
-        }
-
-        void StartBriscola(SalentoSave save)
-        {
-            if (!save.TrySpend(m_briscolaStake)) { SetStatus("Non hai abbastanza soldi per questa puntata!"); return; }
-            m_deck.Clear();
-            for (int s = 0; s < 4; s++)
-                for (int r = 1; r <= 10; r++)
-                    m_deck.Add(new BriscolaCard { suit = s, rank = r });
-            // Fisher-Yates shuffle
-            for (int i = m_deck.Count - 1; i > 0; i--)
-            {
-                int j = UnityEngine.Random.Range(0, i + 1);
-                var tmp = m_deck[i]; m_deck[i] = m_deck[j]; m_deck[j] = tmp;
-            }
-            m_playerHand.Clear();
-            m_cpuHand.Clear();
-            for (int i = 0; i < 3; i++)
-            {
-                m_playerHand.Add(DrawCard());
-                m_cpuHand.Add(DrawCard());
-            }
-            m_trumpCard = m_deck[0]; // fondo mazzo visibile (briscola)
-            m_playerPts = 0;
-            m_cpuPts = 0;
-            m_playerLeads = true;
-            m_cpuLedCardReady = false;
-            m_briscolaActive = true;
-            m_briscolaOver = false;
-            m_briscolaSpotId = m_openSpot != null ? m_openSpot.id : null;
-            m_briscolaLog = "";
-            m_ginoQuip = Looks.PlayerModel == 7
-                ? "Zi' Ntoni: «Ssèttate, Gino. Osce te mparu comu se perde.»"
-                : Rivale + ": «Mena Uccio, famme vidire se a Turinu t'ài scordatu la briscula!»";
-        }
-
-        BriscolaCard DrawCard()
-        {
-            int idx = m_deck.Count - 1;
-            var c = m_deck[idx];
-            m_deck.RemoveAt(idx);
-            return c;
-        }
-
-        bool FirstWinsTrick(BriscolaCard lead, BriscolaCard reply)
-        {
-            int tr = m_trumpCard.suit;
-            if (reply.suit == lead.suit)
-                return s_rankPower[lead.rank] > s_rankPower[reply.rank];
-            if (reply.suit == tr)
-                return false;
-            return true;
-        }
-
-        int PickCpuCard(bool responding, BriscolaCard playerCard)
-        {
-            int tr = m_trumpCard.suit;
-            if (!responding)
-            {
-                // di mano: gioca la carta di minor valore non-briscola
-                int best = 0, bestScore = 999;
-                for (int i = 0; i < m_cpuHand.Count; i++)
-                {
-                    var c = m_cpuHand[i];
-                    int sc = s_rankPoints[c.rank] * 3 + (c.suit == tr ? 25 : 0) + s_rankPower[c.rank];
-                    if (sc < bestScore) { bestScore = sc; best = i; }
-                }
-                return best;
-            }
-
-            // di risposta: se sul tavolo ci sono punti (o un carico), prova a prendere con la carta più economica
-            int pPts = s_rankPoints[playerCard.rank];
-            int winIdx = -1, winCost = 999;
-            for (int i = 0; i < m_cpuHand.Count; i++)
-            {
-                var c = m_cpuHand[i];
-                if (!FirstWinsTrick(playerCard, c))
-                {
-                    int cost = (c.suit == tr ? 20 : 0) + s_rankPoints[c.rank] * 2 + s_rankPower[c.rank];
-                    if (pPts >= 4 || (c.suit == playerCard.suit && s_rankPoints[c.rank] >= 2))
-                    {
-                        if (cost < winCost) { winCost = cost; winIdx = i; }
-                    }
-                }
-            }
-            if (winIdx >= 0) return winIdx;
-
-            // altrimenti liscia con la carta più bassa non-briscola
-            int dump = 0, dumpScore = 999;
-            for (int i = 0; i < m_cpuHand.Count; i++)
-            {
-                var c = m_cpuHand[i];
-                int sc = s_rankPoints[c.rank] * 4 + (c.suit == tr ? 35 : 0) + s_rankPower[c.rank];
-                if (sc < dumpScore) { dumpScore = sc; dump = i; }
-            }
-            return dump;
-        }
-
-        void PlayBriscolaCard(SalentoSave save, int handIdx)
-        {
-            if (!m_briscolaActive || m_briscolaOver || handIdx < 0 || handIdx >= m_playerHand.Count) return;
-
-            var pCard = m_playerHand[handIdx];
-            m_playerHand.RemoveAt(handIdx);
-
-            BriscolaCard cCard;
-            bool playerWonTrick;
-            if (m_playerLeads)
-            {
-                int ci = PickCpuCard(true, pCard);
-                cCard = m_cpuHand[ci];
-                m_cpuHand.RemoveAt(ci);
-                playerWonTrick = FirstWinsTrick(pCard, cCard);
-            }
-            else
-            {
-                cCard = m_cpuLedCard;
-                m_cpuLedCardReady = false;
-                playerWonTrick = !FirstWinsTrick(cCard, pCard);
-            }
-
-            int trickPts = s_rankPoints[pCard.rank] + s_rankPoints[cCard.rank];
-            if (playerWonTrick)
-            {
-                m_playerPts += trickPts;
-                m_playerLeads = true;
-                m_briscolaLog = $"{CardLabel(pCard)} contro {CardLabel(cCard)}: <color=#96d66e>prendi tu, {trickPts} punti</color>";
-                m_ginoQuip = trickPts >= 10
-                    ? Rivale + ": «Mannaggia! M'ài pijatu lu caricu!»"
-                    : Rivale + ": «Bona presa, " + Looks.PlayerName + "... ma la partita è longa!»";
-            }
-            else
-            {
-                m_cpuPts += trickPts;
-                m_playerLeads = false;
-                m_briscolaLog = $"{CardLabel(pCard)} contro {CardLabel(cCard)}: <color=#ff8c78>prende {Rivale}, {trickPts} punti</color>";
-                m_ginoQuip = trickPts >= 10
-                    ? Rivale + ": «A casa mia! Stu caricu è miu!»"
-                    : Rivale + ": «Liscio... e me la piju iu!»";
-            }
-
-            // pesca dal mazzo (chi ha preso pesca per primo)
-            if (m_deck.Count >= 2)
-            {
-                if (m_playerLeads) { m_playerHand.Add(DrawCard()); m_cpuHand.Add(DrawCard()); }
-                else { m_cpuHand.Add(DrawCard()); m_playerHand.Add(DrawCard()); }
-            }
-
-            if (m_playerHand.Count == 0)
-            {
-                m_briscolaOver = true;
-                m_briscolaActive = false;
-                bool won = m_playerPts > 60;
-                bool draw = m_playerPts == 60;
-                int payout = won ? m_briscolaStake * 2 : draw ? m_briscolaStake : 0;
-                save.RecordBriscola(m_briscolaStake, payout, won);
-                m_briscolaLog = won ? $"<color=#96d66e>Hai vinto {m_playerPts} a {m_cpuPts}! +{Hud.Euro(payout)}</color>"
-                    : draw ? $"<color=#ffdb92>Pareggio, 60 a 60: ti tieni i tuoi {Hud.Euro(payout)}</color>"
-                    : $"<color=#ff8c78>Vince {Rivale}, {m_cpuPts} a {m_playerPts}. -{Hud.Euro(m_briscolaStake)}</color>";
-                m_ginoQuip = won
-                    ? Rivale + ": «Te si' imparatu bbuenu! Caffè pagatu!»"
-                    : Rivale + ": «Ah! A Sampietru la briscula la cumandamu nui!»";
-            }
-            else if (!m_playerLeads)
-            {
-                // Gino gioca la prima carta della nuova mano
-                int ci = PickCpuCard(false, default);
-                m_cpuLedCard = m_cpuHand[ci];
-                m_cpuHand.RemoveAt(ci);
-                m_cpuLedCardReady = true;
-            }
         }
 
         // ---- Bacheca Taglie (Maresciallo Greco) ----

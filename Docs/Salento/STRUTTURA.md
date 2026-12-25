@@ -19,6 +19,8 @@ Assets/Salento/
   Resources/Salento/palazzi.json      ← i condomini: da che altezza una casa lo diventa, stili, colori di muri, balconi e tende
   Resources/Salento/Palazzo.shader    ← facciate con le finestre che si accendono di notte (condomini e Palazzo di Vetro)
   Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
+  Resources/Salento/briscola.json     ← tavoli di briscola: dove stanno, chi ci gioca e quanto è bravo, che cosa dice; posa_carte.json è la posa di chi sta seduto (Tools/posa_carte.py)
+  Resources/Salento/Carte/            ← il mazzo napoletano, le banconote e il quaderno in un foglio solo (Tools/genera_carte.py), carattere della penna
   Resources/Salento/radio.json        ← le stazioni radio: nome, genere, logo (Hud/<logo>.png, se manca la ruota scrive il nome), cartella dei brani in Radio/, chi parla. Da 3 a 7: "spenta" la aggiunge il gioco
   Resources/Salento/telefono.json     ← il telefono: chi c'è in rubrica e da quando, prezzi, che cosa risponde, facce di chi chiama
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
@@ -140,6 +142,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   loghi_paesi.py        i loghi dei paesi fatti senza IA: lettere scolpite, bordo e contorno (Resources/Salento/Loghi)
   loghi_figure.py       i disegnini accanto al nome (torri, faro, lanterna, maschera...), in Tools/sorgenti/loghi (Blender)
   posa_stemmi.py        misura dove attaccare gli stemmi su ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
+  genera_carte.py       compone il foglio delle carte da briscola dalle scansioni in Tools/sorgenti/carte, con le banconote della Banca Impopolare Pugliese e il quaderno
+  soggetti_banconote.py  fotografa i monumenti del gioco per le banconote (Blender), poi genera_carte.py li incide
+  posa_carte.py         la posa di chi gioca a carte, presa dalla clip seduta (Resources/Salento/posa_carte.json)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
   posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)
   video_calcio.py       taglia gli spezzoni di calcio per il televisore della sala (da Tools/sorgenti/video_calcio/tagli.json; serve ffmpeg)
