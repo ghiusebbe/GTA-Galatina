@@ -557,6 +557,42 @@ def main():
             if not any(f.get("chi") == i and f.get("quando") == q and f.get("text") and f.get("it") for f in bri.get("frasi", [])):
                 errors.append(f"briscola.json: '{i}' non ha una frase con traduzione per '{q}'")
 
+    # --- patrunu.json: tavoli, compagni e battute (Missions/TavoloPatrunu.cs)
+    try:
+        pat = json.load(open(os.path.join(ROOT, "patrunu.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"patrunu.json: non si legge ({e})")
+        pat = {}
+    compagni = {g.get("id"): g for g in pat.get("giocatori", [])}
+    for t in pat.get("tavoli", []):
+        dove = f"patrunu.json: tavolo '{t.get('luogo')}'"
+        if t.get("luogo") not in pois:
+            errors.append(f"{dove}: il luogo non esiste")
+        chi = t.get("giocatori", [])
+        if len(set(chi)) < 4 or len(set(chi)) != len(chi):
+            errors.append(f"{dove}: servono almeno 4 compagni diversi (tre giocano, uno prende il posto di chi dorme)")
+        errors.extend(f"{dove}: '{g}' non è fra i giocatori" for g in chi if g not in compagni)
+        if not t.get("risvegli"):
+            errors.append(f"{dove}: nessun posto dove svegliarsi")
+        errors.extend(f"{dove}: risveglio in un luogo che non esiste, '{r.get('luogo')}'" for r in t.get("risvegli", []) if r.get("luogo") not in pois)
+    for i, g in compagni.items():
+        if g.get("modello") not in modelli:
+            errors.append(f"patrunu.json: '{i}', modello {g.get('modello')} non in personaggi.json")
+        if not (0 <= g.get("bravura", 0.6) <= 1 and 0 <= g.get("sete", 0.5) <= 1 and g.get("regge", 6) >= 3):
+            errors.append(f"patrunu.json: '{i}', bravura e sete vanno da 0 a 1, e deve reggere almeno 3 bicchieri")
+    tutti = ("saluta", "torna", "regole1", "regole2", "regole3", "patrunu", "patrunu_io", "offre", "offre_tie", "passa", "passa_mie", "contro", "contro_tie", "mie",
+             "rifiuta", "beve", "brillo", "urmu", "crolla", "crolla_io", "vince", "perde", "aspetta", "lascia")
+    io = ("io_patrunu", "offre", "offre_tie", "passa", "passa_mie", "contro", "contro_tie", "mie", "rifiuta")
+    for chi, quali in (("", tutti), ("io", io)):
+        for q in quali:
+            if not any(f.get("chi") == chi and f.get("quando") == q and f.get("text") and f.get("it") for f in pat.get("frasi", [])):
+                errors.append(f"patrunu.json: manca una frase con traduzione per '{q}'" + (" detta da chi gioca" if chi else " che possano dire tutti"))
+    for f in pat.get("frasi", []):
+        if f.get("chi") not in ("", "io") and f.get("chi") not in compagni:
+            errors.append(f"patrunu.json: frase di '{f.get('chi')}', che non è fra i giocatori")
+        if f.get("quando") not in tutti + io:
+            errors.append(f"patrunu.json: il gioco non usa mai le frasi '{f.get('quando')}'")
+
     # --- slot.json: premi e rulli della slot "La Taranta d'Oro" (Missions/SlotRegole.cs, Tools/genera_slot.py)
     try:
         slot = json.load(open(os.path.join(ROOT, "slot.json"), encoding="utf-8"))

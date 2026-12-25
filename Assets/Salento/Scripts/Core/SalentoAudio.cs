@@ -766,7 +766,7 @@ namespace Salento.Core
                 float y = lp * 0.05f + 2f * q * Mathf.Cos(w) * y1 - q * q * y2;
                 y2 = y1; y1 = y;
                 float bolle = 0.65f + 0.35f * Mathf.Sin(i * 2f * Mathf.PI * (17f + 6f * Mathf.Sin(u * 9f)) / SampleRate);
-                data[i] = Mathf.Clamp((y * 0.9f + (r - lp) * 0.05f) * bolle * Mathf.Min(1f, u * 18f) * Mathf.Min(1f, (1f - u) * 9f), -1f, 1f);
+                data[i] = Mathf.Clamp((y * 0.4f + (r - lp) * 0.03f) * bolle * Mathf.Min(1f, u * 18f) * Mathf.Min(1f, (1f - u) * 9f), -1f, 1f);
             }
             return MakeClip("versa", data);
         }
@@ -785,7 +785,7 @@ namespace Salento.Core
                 {
                     float u = (float)i / lungo;
                     fase += 2f * Mathf.PI * (150f + 210f * u * u + k * 12f) / SampleRate;
-                    data[da + i] += Mathf.Sin(fase) * Mathf.Sin(u * Mathf.PI) * (1f - u * 0.5f) * 0.55f;
+                    data[da + i] += Mathf.Sin(fase) * Mathf.Sin(u * Mathf.PI) * (1f - u * 0.5f) * 0.42f;
                 }
             }
             float lp = 0f, lp2 = 0f;

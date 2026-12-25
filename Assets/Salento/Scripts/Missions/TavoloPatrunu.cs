@@ -288,10 +288,9 @@ namespace Salento.Missions
             Inquadra(Vista.Fianco, true);
             m_neroMeta = 0f;
             yield return Aspetta(0.35f);
-            var save = MissionManager.Instance.Save;
             int chi = 1 + UnityEngine.Random.Range(0, 3);
-            yield return Attesa(Dice(chi, save.patrunuPlayed > 0 ? "torna" : "saluta"));
-            if (save.patrunuPlayed == 0)
+            yield return Attesa(Dice(chi, PrimaVolta ? "saluta" : "torna"));
+            if (PrimaVolta)
             {
                 // le regole le racconta uno di loro, solo la prima volta
                 Inquadra(Vista.Gente);
@@ -636,7 +635,7 @@ namespace Salento.Missions
                 SalentoAudio.PlayUi("tocco");
                 StartCoroutine(Ritira(tocca));
                 // il tempo di leggere chi l'ha detto e a chi tocca; con il tasto si va avanti
-                yield return Attesa(tocca == 0 ? Mathf.Min(0.8f, dura) : Mathf.Clamp(dura, 1.3f, 2.4f));
+                yield return Attesa(tocca == 0 ? Mathf.Min(0.8f, dura) : Mathf.Clamp(dura, 1.3f, 2.4f) * (g.Capo == 0 || g.Sutta == 0 ? 1f : 0.75f));      // se la cosa è fra loro si sbrigano
                 if (beve >= 0) break;
             }
             yield return Bevi(g, b, beve);
@@ -932,14 +931,20 @@ namespace Salento.Missions
             if (p != null) p.Parla = false;
         }
 
+        static bool PrimaVolta => MissionManager.Instance.Save.patrunuPlayed == 0;
+
         /// <summary>Si aspetta, ma chi ha già letto va avanti col tasto.</summary>
-        static IEnumerator Attesa(float s)
+        IEnumerator Attesa(float s)
         {
+            // alla prima serata si dice che si può andare avanti
+            bool dillo = PrimaVolta && s > 1f && m_invito == null;
+            if (dillo) Invito("Avanti", TastoConferma);
             for (float t = 0f; t < s; t += Time.deltaTime)
             {
                 yield return null;
-                if (t > 0.35f && ConfermaTasto) yield break;
+                if (t > 0.35f && ConfermaTasto) break;
             }
+            if (dillo) Zitto();
         }
 
         void Guardano(Vector3 dove) { for (int k = 0; k < Posti; k++) if (m_posa[k] != null) m_posa[k].Guarda = dove; }

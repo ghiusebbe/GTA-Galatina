@@ -57,7 +57,7 @@
     {"chi": "", "quando": "beve", "text": "Scinde ca pare oju!", "it": "Scende che sembra olio!"},
     {"chi": "", "quando": "beve", "text": "Ah! Quistu ete mieru.", "it": "Ah! Questo sì che è vino."},
     {"chi": "cici", "quando": "beve", "text": "Buenu! N'addhru!", "it": "Buono! Un altro!"},
-    {"chi": "ntoni", "quando": "beve", "text": "Novantadoi anni, e lu mieru nu m'à fattu mai male.", "it": "Novantadue anni, e il vino non mi ha mai fatto male."},
+    {"chi": "ntoni", "quando": "beve", "text": "Novantadoi anni, e mai na fiata mbriacu.", "it": "Novantadue anni, e mai una volta ubriaco."},
     {"chi": "vitu", "quando": "beve", "text": "Mamma mia, ce forte!", "it": "Mamma mia, com'è forte!"},
     {"chi": "", "quando": "brillo", "text": "{io}... quanti siti?", "it": "{io}... quanti siete?"},
     {"chi": "", "quando": "brillo", "text": "Lu tavulu... sta se move.", "it": "Il tavolo... si sta muovendo."},
@@ -74,7 +74,6 @@
     {"chi": "", "quando": "perde", "text": "Mannaggia a lu mieru!", "it": "Mannaggia al vino!"},
     {"chi": "", "quando": "aspetta", "text": "Mena, ca lu mieru se scarfa!", "it": "Sbrigati, che il vino si scalda!"},
     {"chi": "", "quando": "aspetta", "text": "{io}, a ci tocca? Tegnu site!", "it": "{io}, a chi tocca? Ho sete!"},
-    {"chi": "", "quando": "lascia", "text": "Te nde vai? E li sordi restanu quai.", "it": "Te ne vai? E i soldi restano qui."},
-    {"chi": "", "quando": "dorme", "text": "Zitti, ca {nome} sta dorme. Torna cchiùi tardu.", "it": "Zitti, che {nome} dorme. Torna più tardi."}
+    {"chi": "", "quando": "lascia", "text": "Te nde vai? E li sordi restanu quai.", "it": "Te ne vai? E i soldi restano qui."}
   ]
 }
