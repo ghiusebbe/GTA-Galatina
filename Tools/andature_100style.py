@@ -42,29 +42,31 @@ CLIP = os.path.join(F.PERSONAGGI, "Clip")
 FPS = 30
 
 # id: stile = nome in 100STYLE; giri = quanti passi doppi nel ciclo (più di uno per chi cammina a caso: con uno solo si vede che si ripete);
+# quanto = quanta parte dello stile si tiene: gli attori calcano la mano, il resto è la camminata normale (Neutral) dello stesso attore; braccia = lo stesso
+# per le braccia, 1 dove le mani devono arrivare in un punto preciso (in tasca, giunte, all'orecchio);
 # ritmo = quanto più svelto del vero (chi ha registrato cammina piano, in una stanza); passo = ripresa del passo, se non è FW;
 # schiena = quanta parte della piega di busto e testa si tiene (1 = tutta); corsa = anche la corsa; parla = busto dello stile e braccia di chi parla; dita = posa delle dita presa da una nostra clip (secondi);
 # mani = polsi spostati di (in fuori, su, avanti) metri, quando sui nostri corpi le mani finiscono dentro la pancia o il fianco
 STILI = {
-    "vecchio":    dict(stile="Old", nome="Curvo e lento", passo="FR", schiena=0.55, parla=True),
-    "manidietro": dict(stile="ArmsBehindBack", nome="Mani dietro la schiena", ritmo=1.15),
-    "tasche":     dict(stile="HandsInPockets", nome="Mani in tasca", ritmo=1.25),
-    "robusto":    dict(stile="Heavyset", nome="Grosso e minaccioso", ritmo=1.15, dita="pugno"),
-    "spavaldo":   dict(stile="Strutting", nome="Spavaldo", ritmo=1.3),
-    "spallate":   dict(stile="SwingShoulders", nome="A spallate", ritmo=1.3),
-    "fiero":      dict(stile="Proud", nome="Dritto e fiero", ritmo=1.25),
-    "marcia":     dict(stile="March", nome="A passo di marcia", dita="pugno", mani=(0.03, 0.0, 0.0)),
-    "prete":      dict(stile="Monk", nome="Mani giunte davanti", ritmo=1.35, schiena=0.6, mani=(0.0, 0.02, 0.17)),
-    "turista":    dict(stile="LookUp", nome="Naso all'aria", ritmo=1.35),
-    "telefono":   dict(stile="OnPhoneRight", nome="Al telefono", ritmo=1.25, dita="telefono"),
-    "fretta":     dict(stile="Rushed", nome="Di fretta", ritmo=0.9),
-    "arrabbiato": dict(stile="Angry", nome="Arrabbiato", schiena=0.75, dita="pugno"),
-    "triste":     dict(stile="Depressed", nome="Triste", ritmo=1.15, schiena=0.8),
-    "felice":     dict(stile="Elated", nome="Felice"),
-    "zoppo":      dict(stile="LimpLeft", nome="Zoppica a sinistra", ritmo=1.2),
-    "inseguito":  dict(stile="Followed", nome="Si guarda alle spalle", giri=4),
-    "ubriaco":    dict(stile="Drunk", nome="Ubriaco", giri=4, corsa=True),
-    "furtivo":    dict(stile="Tiptoe", nome="In punta di piedi"),
+    "vecchio":    dict(stile="Old", nome="Curvo e lento", passo="FR", quanto=0.75, schiena=0.65, parla=True),
+    "manidietro": dict(stile="ArmsBehindBack", nome="Mani dietro la schiena", quanto=0.8, braccia=1.0, ritmo=1.15),
+    "tasche":     dict(stile="HandsInPockets", nome="Mani in tasca", quanto=0.8, braccia=1.0, ritmo=1.25),
+    "robusto":    dict(stile="Heavyset", nome="Grosso e minaccioso", quanto=0.45, ritmo=1.15, dita="pugno"),
+    "spavaldo":   dict(stile="Strutting", nome="Spavaldo", quanto=0.5, ritmo=1.2),
+    "spallate":   dict(stile="SwingShoulders", nome="A spallate", quanto=0.4, ritmo=1.2),
+    "fiero":      dict(stile="Proud", nome="Dritto e fiero", quanto=0.6, ritmo=1.2),
+    "marcia":     dict(stile="March", nome="A passo di marcia", quanto=0.7, dita="pugno", mani=(0.03, 0.0, 0.0)),
+    "prete":      dict(stile="Monk", nome="Mani giunte davanti", quanto=0.8, braccia=1.0, ritmo=1.35, schiena=0.7, mani=(0.0, 0.02, 0.17)),
+    "turista":    dict(stile="LookUp", nome="Naso all'aria", quanto=0.55, ritmo=1.3),
+    "telefono":   dict(stile="OnPhoneRight", nome="Al telefono", quanto=0.8, braccia=1.0, ritmo=1.25, dita="telefono"),
+    "fretta":     dict(stile="Rushed", nome="Di fretta", quanto=0.6, ritmo=0.9),
+    "arrabbiato": dict(stile="Angry", nome="Arrabbiato", quanto=0.55, schiena=0.8, dita="pugno"),
+    "triste":     dict(stile="Depressed", nome="Triste", quanto=0.65, ritmo=1.15, schiena=0.65),
+    "felice":     dict(stile="Elated", nome="Felice", quanto=0.5),
+    "zoppo":      dict(stile="LimpLeft", nome="Zoppica a sinistra", quanto=0.65, ritmo=1.2),
+    "inseguito":  dict(stile="Followed", nome="Si guarda alle spalle", quanto=0.7, giri=4),
+    "ubriaco":    dict(stile="Drunk", nome="Ubriaco", quanto=0.7, giri=4, corsa=True),
+    "furtivo":    dict(stile="Tiptoe", nome="In punta di piedi", quanto=0.7),
 }
 TESTA = 10.0    # gradi: in 100STYLE tutti, anche chi cammina normale (Neutral), tengono la testa più bassa dei nostri
 DITA = {"molle": ("Walk_Loop", 0.0), "pugno": ("Punch_Enter", 9.0), "telefono": ("Idle_TalkingPhone_Loop", 0.5)}
@@ -338,7 +340,29 @@ def sposta_mani(sk, W, dove):
             W[osso] = terna[1] @ np.swapaxes(terna[0], 1, 2) @ W[osso]
 
 
-def ciclo(b, sk, i, j, Y, cammina, ritmo=1.0, giri=1, schiena=1.0, mani=None):
+def misurato(sk, W, anca, fase, normale, quanto, braccia):
+    """Mescola lo stile con la camminata normale alla stessa fase del passo (0 = piede sinistro tutto avanti), osso per osso rispetto a quello prima."""
+    WN, ancaN = normale
+    n = len(ancaN)
+    x = np.mod(fase, 1.0) * n
+    a = np.floor(x).astype(int) % n
+    u = (x - np.floor(x))[:, None]
+    succ, M = (a + 1) % n, {}
+    for o in sk.c.ordine:
+        if o not in W:
+            continue
+        su = sk.su[o]
+        if su in W:
+            N, L, k = np.swapaxes(WN[su], 1, 2) @ WN[o], np.swapaxes(W[su], 1, 2) @ W[o], braccia if any(q in o for q in ("shoulder", "arm", "hand")) else quanto
+        else:
+            N, L, k = WN[o], W[o], quanto
+        N = N[a] @ matrice(vettore(np.swapaxes(N[a], 1, 2) @ N[succ]) * u)
+        R = N @ matrice(vettore(np.swapaxes(N, 1, 2) @ L) * k)
+        M[o] = M[su] @ R if su in W else R
+    return M, anca * quanto + (ancaN[a] * (1 - u) + ancaN[succ] * u) * (1 - quanto)
+
+
+def ciclo(b, sk, i, j, Y, cammina, ritmo=1.0, giri=1, schiena=1.0, mani=None, quanto=1.0, braccia=None, normale=None):
     """Fotogrammi i..j della ripresa -> rotazioni nel mondo delle nostre ossa e bacino, a FPS, chiuso su se stesso."""
     n = max(2, round((j - i) / b.fps * FPS / ritmo))
     t = np.linspace(i, j, n + 1)
@@ -361,14 +385,20 @@ def ciclo(b, sk, i, j, Y, cammina, ritmo=1.0, giri=1, schiena=1.0, mani=None):
         if nostro in ("DEF-neck", "DEF-head"):
             R = R @ asse("X", np.array(-np.radians(TESTA)))
         W[nostro] = (R @ sk.dritto[nostro])[:-1]
-    if mani:
-        sposta_mani(sk, W, mani)
     p = h[a] * (1 - u) + h[a + 1] * u
     via = p[-1] - p[0]
     p = p - (k + 0.5) * via                                       # sul posto, e richiuso anche in altezza
     p = p[:-1] - p[:-1].mean(0) * [1, 0, 1]
     s = sk.gamba / b.gamba
-    return W, sk.a_terra(W, p * s), (n / FPS), (np.linalg.norm(via[[0, 2]]) * s / (n / FPS) if cammina else 0.0)
+    p, strada = p * s, np.linalg.norm(via[[0, 2]]) * s if cammina else 0.0
+    if normale:
+        segni = [i] + [k for k in passi(b) if i < k < j] + [j] if cammina else [i, j]        # un passo doppio dopo l'altro: a caso non durano uguale
+        fase = np.interp(t[:-1], segni, np.arange(len(segni)))
+        W, p = misurato(sk, W, p, fase, normale[:2], quanto, quanto if braccia is None else braccia)
+        strada = strada * quanto + normale[2] * (len(segni) - 1) * (1 - quanto)
+    if mani:
+        sposta_mani(sk, W, mani)
+    return W, sk.a_terra(W, p), n / FPS, strada / (n / FPS)
 
 
 # ---- il file di Unity -----------------------------------------------------------------------------------------
@@ -512,7 +542,8 @@ def fai(cartella, id, sk, stampo):
     v = STILI[id]
     righe = open(os.path.join(cartella, "Frame_Cuts.csv"), encoding="utf-8-sig").read().split("\n")
     colonne = righe[0].strip().split(",")
-    taglio = dict(zip(colonne, next(r for r in righe if r.startswith(v["stile"] + ",")).strip().split(",")))
+    tagli = {r.split(",")[0]: dict(zip(colonne, r.strip().split(","))) for r in righe[1:]}
+    taglio = tagli[v["stile"]]
     apri = lambda k: Bvh(os.path.join(cartella, f"{v['stile']}_{k}.bvh"), int(taglio[k + "_START"]), int(taglio[k + "_STOP"]))
     dita = v.get("dita", "molle")
     fisse = {**sk.fisse, **sk.dita["molle"], **{o: q for o, q in sk.dita[dita].items() if dita != "telefono" or ".R" in o}}
@@ -523,9 +554,21 @@ def fai(cartella, id, sk, stampo):
         stampo.scrivi(nome, durata, Q or sk.locali(W), anca_locale(anca), fisse)
         voce[tipo.lower()] = nome
 
+    def normale(k):
+        """La stessa ripresa fatta dall'attore senza stile: rotazioni, bacino e metri per passo doppio."""
+        b = Bvh(os.path.join(cartella, f"Neutral_{k}.bvh"), int(tagli["Neutral"][k + "_START"]), int(tagli["Neutral"][k + "_STOP"]))
+        if k == "ID":
+            (i, j, Y), _ = fermo(b)
+        else:
+            (i, j), _, _ = scegli(b, 1)
+            Y = verso(b, i, j)
+        W, anca, durata, vel = ciclo(b, sk, i, j, Y, k != "ID")
+        return W, anca, vel * durata
+
+    come = dict(schiena=v.get("schiena", 1.0), quanto=v["quanto"], braccia=v.get("braccia"))
     b = apri("ID")
     (i, j, Y), voto = fermo(b)
-    W, anca, durata, _ = ciclo(b, sk, i, j, Y, False, schiena=v.get("schiena", 1.0), mani=v.get("mani"))
+    W, anca, durata, _ = ciclo(b, sk, i, j, Y, False, mani=v.get("mani"), normale=normale("ID"), **come)
     metti("Fermo", W, anca, durata)
     detto = f"{id:11s} {v['stile']:15s} fermo {durata:.1f} s (scarto {voto:.2f})"
     if v.get("parla"):
@@ -536,8 +579,8 @@ def fai(cartella, id, sk, stampo):
             continue
         b = apri(k)
         (i, j), voto, quanti = scegli(b, v.get("giri", 1))
-        W, anca, durata, vel = ciclo(b, sk, i, j, verso(b, i, j), True, v.get("ritmo", 1.0) if tipo == "Passo" else 1.0, v.get("giri", 1), v.get("schiena", 1.0),
-                                     v.get("mani") if tipo == "Passo" else None)
+        W, anca, durata, vel = ciclo(b, sk, i, j, verso(b, i, j), True, v.get("ritmo", 1.0) if tipo == "Passo" else 1.0, v.get("giri", 1),
+                                     mani=v.get("mani") if tipo == "Passo" else None, normale=normale("FW" if tipo == "Passo" else "FR"), **come)
         metti(tipo, W, anca, durata)
         voce[campo] = round(vel, 2)
         detto += f" | {tipo.lower()} {durata:.2f} s a {vel:.2f} m/s (scarto {voto:.2f}, fra {quanti})"
@@ -568,7 +611,7 @@ def main():
     a.add_argument("--solo", default="")
     a = a.parse_args()
     if a.scarica:
-        return scarica(a.cartella, a.stili.split(",") if a.stili else [v["stile"] for v in STILI.values()])
+        return scarica(a.cartella, a.stili.split(",") if a.stili else ["Neutral"] + [v["stile"] for v in STILI.values()])
     tabella = os.path.join(RADICE, "andature.json")
     vecchie = {}
     if os.path.exists(tabella):

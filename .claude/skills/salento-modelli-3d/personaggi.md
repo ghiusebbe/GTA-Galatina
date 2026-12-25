@@ -98,4 +98,5 @@ Nota: i personaggi MPFB escono a circa 16k triangoli, sopra il budget scritto qu
 - Uno nuovo: una voce in `STILI`, `--solo <id>`, poi `Tools/anteprima_andature.py` e si guardano **tutte** le pose, anche da fermo.
 - Le clip sono testo `.anim` scritto da Python: niente Unity né Blender, e non passano da Git LFS. «Crea animazioni personaggi» non le tocca.
 - Guardale di fronte e di lato, sui personaggi che le useranno: le mani giunte di `prete` finivano tutte dentro la pancia e da lontano non si vedeva. Si corregge con `mani` in `STILI`.
+- **Misura**: gli attori di 100STYLE calcano la mano, e all'utente sono sembrati troppo espressivi (25/12/2026). `quanto` tiene solo una parte dello stile (0,4-0,8) e il resto è la camminata normale dello stesso attore; `braccia=1` dove le mani devono arrivare in un punto preciso. Lo stesso vale per i gesti.
 - Trappole già risolte nello script: la testa di 100STYLE sta 10° più bassa della nostra, il nostro stinco a riposo pende di 5°, chi ha registrato camminava piano (`ritmo`), e gli stili a caso (`giri: 4`) girano in tondo e vanno raddrizzati.
