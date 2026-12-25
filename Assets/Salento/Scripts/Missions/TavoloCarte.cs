@@ -172,10 +172,13 @@ namespace Salento.Missions
 
         protected static float Dolce(float t) => t * t * (3f - 2f * t);
 
+        /// <summary>Quanto si va piano a questo tavolo: 1,5 = ogni gesto dura una volta e mezza.</summary>
+        protected virtual float Calma => 1f;
+
         protected void Vola(Transform cosa, Posto a, float dura, float arco, System.Action arriva = null)
         {
             for (int i = m_voli.Count - 1; i >= 0; i--) if (m_voli[i].cosa == cosa) m_voli.RemoveAt(i);
-            m_voli.Add(new Volo { cosa = cosa, da = new Posto(cosa.localPosition, cosa.localRotation), a = a, dura = Mathf.Max(0.01f, dura), arco = arco, arriva = arriva });
+            m_voli.Add(new Volo { cosa = cosa, da = new Posto(cosa.localPosition, cosa.localRotation), a = a, dura = Mathf.Max(0.01f, dura * Calma), arco = arco, arriva = arriva });
         }
 
         protected void MuoviVoli(float dt)

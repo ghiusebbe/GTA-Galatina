@@ -31,7 +31,7 @@ namespace Salento.Core
         Quaternion[] m_rot;
         Vector3[] m_pos;
         readonly Transform[] m_destro = new Transform[Braccio], m_sinistro = new Transform[Braccio];
-        Transform m_schiena, m_schiena2, m_petto, m_collo, m_testa;
+        Transform m_schiena, m_schiena2, m_petto, m_collo, m_testa, m_clavicolaD, m_clavicolaS;
         // le dita in tre modi: posate sul tavolo, a pinza su una carta, attorno al ventaglio
         readonly Quaternion[] m_posate = new Quaternion[Braccio], m_pinza = new Quaternion[Braccio], m_posateS = new Quaternion[Braccio], m_regge = new Quaternion[Braccio], m_manico = new Quaternion[Braccio], m_bicchiere = new Quaternion[Braccio];
         Vector3 m_presa;             // dal polso al punto fra pollice e indice, nello spazio della mano a pinza
@@ -76,7 +76,7 @@ namespace Salento.Core
         public Vector3 Occhi => m_collo.position + transform.up * 0.2f + transform.forward * 0.05f;
 
         static readonly Vector3 s_posata = new Vector3(0.2f, 0f, -0.055f);      // la destra a riposo (il polso), rispetto a chi è seduto; l'altezza è Polso sopra il piano
-        const float Polso = 0.037f;
+        const float Polso = 0.037f, Spalla = 0.11f;
 
         /// <summary>Mette seduto un personaggio; 'sedile' è il centro della sedia, a terra. null se lo scheletro è un altro.</summary>
         public static PosaCarte Siedi(Ped ped, Vector3 sedile, Quaternion giro)
@@ -118,6 +118,7 @@ namespace Salento.Core
             Trova(osso, m_destro, ".R");
             Trova(osso, m_sinistro, ".L");
             m_schiena = osso["DEF-spine.001"]; m_schiena2 = osso["DEF-spine.002"]; m_petto = osso["DEF-spine.003"];
+            m_clavicolaD = osso["DEF-shoulder.R"]; m_clavicolaS = osso["DEF-shoulder.L"];
             m_collo = osso["DEF-neck"]; m_testa = osso["DEF-head"];
 
             m_anim.enabled = false;
@@ -332,7 +333,7 @@ namespace Salento.Core
                 polso = Vector3.Lerp(polso, transform.TransformPoint(new Vector3(0.2f, 0f, 0.14f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
             }
 
-            Arto(m_destro, 1f, polso, giro, destra, su, avanti, crolla);
+            Arto(m_clavicolaD, m_destro, 1f, polso, giro, destra, su, avanti, crolla);
             float largo = Mathf.InverseLerp(GrossoManico, GrossoBicchiere, Grosso);
             for (int i = Indice; i < Braccio; i++)
             {
@@ -352,7 +353,7 @@ namespace Salento.Core
             riposoS.y = alto + Polso + Manica;
             Vector3 polsoS = Vector3.Lerp(riposoS, Ventaglio - (tiene * Vector3.forward) * 0.088f - FacciaCarte * 0.036f, regge) + su * respiro * 0.001f;
             if (crolla > 0f) polsoS = Vector3.Lerp(polsoS, transform.TransformPoint(new Vector3(-0.2f, 0f, 0.14f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
-            Arto(m_sinistro, -1f, polsoS, manoS * sciolta, destra, su, avanti, crolla);
+            Arto(m_clavicolaS, m_sinistro, -1f, polsoS, manoS * sciolta, destra, su, avanti, crolla);
             for (int i = Indice; i < Braccio; i++) m_sinistro[i].localRotation = Quaternion.Slerp(m_posateS[i], m_regge[i], regge);
             Appoggia(m_sinistro, 1f - regge);
 
@@ -392,8 +393,11 @@ namespace Salento.Core
         }
 
         /// <summary>Spalla e gomito portano il polso sul bersaglio, col gomito in basso e in fuori (solo in fuori a chi è sdraiato sul tavolo); poi si gira la mano.</summary>
-        static void Arto(Transform[] b, float lato, Vector3 polso, Quaternion giro, Vector3 destra, Vector3 su, Vector3 avanti, float sdraiato)
+        static void Arto(Transform clavicola, Transform[] b, float lato, Vector3 polso, Quaternion giro, Vector3 destra, Vector3 su, Vector3 avanti, float sdraiato)
         {
+            // la spalla accompagna il braccio che si alza, se no resta uno spigolo
+            Vector3 cade = destra * (lato * 0.25f) - su, sale = polso - b[0].position;
+            Gira(clavicola, Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(cade, sale), Spalla));
             Vector3 s = b[0].position, v = polso - s;
             float l1 = (b[1].position - s).magnitude, l2 = (b[2].position - b[1].position).magnitude;
             float d = Mathf.Clamp(v.magnitude, Mathf.Abs(l1 - l2) + 0.02f, (l1 + l2) * 0.995f);
@@ -401,13 +405,14 @@ namespace Salento.Core
             float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d);
             Vector3 polo = Vector3.ProjectOnPlane(destra * (lato * 0.6f) - su * (1f - sdraiato * 1.2f) - avanti * 0.35f, v).normalized;
             Vector3 gomito = s + v * x + polo * Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f));
-            Gira(b[0], Quaternion.FromToRotation(b[1].position - s, gomito - s));
-            Gira(b[1], Quaternion.FromToRotation(b[2].position - b[1].position, s + v * d - b[1].position));
-            // metà della torsione la fa l'avambraccio, se no il polso si strizza
-            Vector3 asse = (b[2].position - b[1].position).normalized, nocche = b[Indice].position - b[Mignolo].position;
-            Vector3 dopo = giro * Quaternion.Inverse(b[2].rotation) * nocche;
-            float torsione = Vector3.SignedAngle(Vector3.ProjectOnPlane(nocche, asse), Vector3.ProjectOnPlane(dopo, asse), asse);
-            Gira(b[1], Quaternion.AngleAxis(torsione * 0.5f, asse));
+            // le ossa hanno la lunghezza su y e la punta del gomito su z: braccio e avambraccio si piegano come una cerniera, senza girarsi fra loro
+            Vector3 omero = (gomito - s).normalized, ulna = (s + v * d - gomito).normalized;
+            b[0].rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(polo, omero), omero);
+            b[1].rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(polo, ulna), ulna);
+            // il palmo si gira metà nell'avambraccio e metà nel polso, se no uno dei due si strizza
+            Quaternion q = Quaternion.Inverse(b[1].rotation) * giro;
+            float torsione = Mathf.DeltaAngle(0f, 2f * Mathf.Atan2(q.y, q.w) * Mathf.Rad2Deg);
+            b[1].rotation *= Quaternion.AngleAxis(torsione * 0.5f, Vector3.up);
             b[2].rotation = giro;
         }
     }

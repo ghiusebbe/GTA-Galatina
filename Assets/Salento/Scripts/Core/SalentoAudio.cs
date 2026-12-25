@@ -174,8 +174,8 @@ namespace Salento.Core
             Register("cala",     () => SynthCarta(0.16f, 0.26f, 0.55f));
             Register("sfiora",   () => SynthCarta(0.045f, 0.12f, 0f));
             Register("mazzo",    () => SynthMazzo());
-            Register("versa",    () => SynthVersa(0.55f));
-            Register("sorsi",    () => SynthSorsi(3));
+            Register("versa",    () => SynthVersa(0.8f));
+            Register("sorsi",    () => SynthSorsi(4));
             Register("tocco",    () => SynthTocco(0.32f));
             Register("posa",     () => SynthTocco(0.55f));
             Register("tonfo",    () => SynthThud(0.24f, 105f, 40f, 0.9f));
@@ -771,7 +771,7 @@ namespace Salento.Core
             return MakeClip("versa", data);
         }
 
-        /// <summary>Tre sorsi e un sospiro.</summary>
+        /// <summary>Qualche sorso e un sospiro.</summary>
         static AudioClip SynthSorsi(int quanti)
         {
             int n = Mathf.RoundToInt((quanti * 0.27f + 0.45f) * SampleRate);

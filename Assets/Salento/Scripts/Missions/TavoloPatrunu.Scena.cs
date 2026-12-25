@@ -331,7 +331,7 @@ namespace Salento.Missions
                 }
                 punto = dove + m_radice.rotation * Quaternion.Euler(giu, lato, 0f) * Vector3.forward;
             }
-            float k = m_stacco > 0f ? 1f : 1f - Mathf.Exp(-5f * dt);
+            float k = m_stacco > 0f ? 1f : 1f - Mathf.Exp(-3.2f * dt);
             m_stacco = 0f;
             m_camera = k >= 1f ? dove : Vector3.Lerp(m_camera, dove, m_vista == Vista.Fianco ? k : 1f - Mathf.Exp(-14f * dt));
             m_punto = k >= 1f ? punto : m_camera + Vector3.Slerp((m_punto - m_camera).normalized, (punto - dove).normalized, k);
