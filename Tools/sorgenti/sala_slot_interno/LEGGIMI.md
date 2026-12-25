@@ -25,13 +25,13 @@ Scaricati in glTF 1k in `Tools/ref_models/polyhaven/<id>/`; lo script li allegge
 
 ## Arredi CC-BY (Sketchfab, licenza Creative Commons Attribution 4.0)
 
-Slot, totem, banconi e cassa sono modelli già fatti, scaricati da Sketchfab in `Tools/ref_models/sketchfab/<nome>/model.glb`.
+Totem, banconi e cassa sono modelli già fatti, scaricati da Sketchfab in `Tools/ref_models/sketchfab/<nome>/model.glb`.
 La licenza CC-BY chiede di citare l'autore: i crediti sono qui e in `Docs/Salento/CREDITI.md`.
 Lo script li alleggerisce, li riscala alle misure vere e riduce le texture a 128 px.
 
 | nome | Modello (autore) | Link | Uso |
 |---|---|---|---|
-| `slot_jackpot` | "Slot Machine" di deepakyhr | https://sketchfab.com/3d-models/slot-machine-aff86b4e07fe4a22bc1b6bc3fa91d662 | le sei slot |
+| `slot_jackpot` | "Slot Machine" di deepakyhr | https://sketchfab.com/3d-models/slot-machine-aff86b4e07fe4a22bc1b6bc3fa91d662 | non più usato (dal 25/12/2026 le slot sono nostre: `Tools/modelli/slot_taranta.py`) |
 | `totem_biglietti` | "Train Ticket Machine" di Nader.Kaseb | https://sketchfab.com/3d-models/train-ticket-machine-1dcdc3cc7052413f8822878470bca9c6 | i tre totem self-service |
 | `bancone_curvo` | "Reception Desk" di Guilherme Sena | https://sketchfab.com/3d-models/reception-desk-b6785150cb1f4855b5c9d13cb7d32550 | i banconi delle schedine |
 | `bancone_l` | "Reception Desk" di mrhopps | https://sketchfab.com/3d-models/reception-desk-d3c80240c2fc446688958311a8e3c086 | il bancone della cassa |

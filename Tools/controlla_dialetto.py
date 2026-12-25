@@ -15,6 +15,7 @@ from genera_copione import VOCE  # noqa: E402
 
 MDIR = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "missions")
 FRASI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "frasi_salento.json")
+BRISCOLA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "briscola.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 
 # (regex, messaggio): valgono per tutto il dialetto
@@ -154,6 +155,12 @@ def main():
                 for i, testo in enumerate(lst, 1):
                     # i passanti non hanno un paese: valgono le regole di Galatina, la base del gioco
                     stampa(f"frasi_salento:{cat}#{i}", "passante", testo, controlla(testo, "galatina", avvisi))
+
+    if os.path.exists(BRISCOLA):
+        d = json.load(open(BRISCOLA, encoding="utf-8"))
+        for f in d["frasi"]:        # chi gioca al tavolo del bar: tutti di Galatina
+            if f["it"] != f["text"]:
+                stampa("briscola:" + f["quando"], f["chi"], f["text"], controlla(f["text"], "galatina", avvisi))
 
     print(f"\ndialetto: {n_err} errori, {n_avv} avvisi" + ("" if avvisi else " (con -a anche gli avvisi)"))
     sys.exit(1 if n_err else 0)

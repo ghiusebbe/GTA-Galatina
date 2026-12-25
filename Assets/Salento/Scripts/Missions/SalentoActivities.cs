@@ -9,7 +9,7 @@ namespace Salento.Missions
     /// <summary>
     /// Attività libere nel Salento (tasto E nei marcatori viola):
     /// - Sale Slot &amp; Virtualini (Virtualini di calcio virtuale con 1/X/2/Over 2.5/Gol, Slot Machine animata a 3 rulli,
-    ///   Virtualini delle Apette) — usate anche dal passo missione "bet"
+    ///   corsa dei cavalli) — usate anche dal passo missione "bet"
     /// - Pasticceria e Bar (pasticciotti caldi, caffè leccese con boost corsa, rustici, Birra Ruffo)
     /// - Ferramenta / Armeria (armi salvate e giubbotto rinforzato)
     /// - Officina e Garage (riparazioni e noleggio mezzi salentini)
@@ -92,7 +92,7 @@ namespace Salento.Missions
         float m_statusUntil;
 
         // ---- stato Sala Slot & Virtualini ----
-        int m_betTab; // 0 = Virtualini (Calcio), 1 = Slot Machine, 2 = Virtualini Apette
+        int m_betTab; // 0 = Virtualini (Calcio), 1 = Slot Machine, 2 = corsa dei cavalli
         int m_stake = 25;
         static readonly int[] s_stakes = { 5, 10, 25, 50, 100, 250 };
 
@@ -115,6 +115,7 @@ namespace Salento.Missions
         float m_simProgress;
         int m_simHomeGoals, m_simAwayGoals;
         int m_simFinalHome, m_simFinalAway;
+        readonly float[] m_golCasa = new float[4], m_golFuori = new float[4];       // quando segnano, da 0 a 1 (in ordine)
         string m_simMatchHome = "", m_simMatchAway = "";
         string m_simTicker = "";
         bool m_simResolved;
@@ -123,43 +124,16 @@ namespace Salento.Missions
         int m_simStake;
 
         // Slot Machine a 3 rulli ("La Taranta d'Oro")
-        static readonly string[] s_slotSymbols = { "LIMONE", "CAMPANA", "PASTICCIOTTO", "TAMBURELLO", "TARANTA", "777" };
-        readonly int[] m_slotFinal = new int[3];
-        readonly int[] m_slotDisplay = { 2, 3, 4 };
-        float m_slotAnimTimer;
+        // (premi e rulli in SlotRegole, gli stessi della macchina vera: qui si gioca nelle missioni e dove manca il modello della sala)
+        readonly int[] m_slotUscita = new int[3];
+        SlotRulli m_slotRulli;
 
-        // Virtualini Apette
-        static readonly string[] s_racers = { "Apetta Turbo di Totò", "Vespetta Bianca", "Fiet Pandora '89", "Lamborghina Trattore" };
-        static readonly float[] s_racerOdds = { 2.2f, 3.0f, 4.5f, 6.5f };
-        int m_selectedRacer;
-        readonly float[] m_racerPos = new float[4];
-        readonly float[] m_racerSpeed = new float[4];
-        int m_raceWinner = -1;
-
-        // ---- stato Bar / Briscola Salentina ----
-        int m_foodTab; // 0 = Bancone, 1 = Tavolo di Briscola
-        struct BriscolaCard { public int suit, rank; } // suit: 0=Denari,1=Coppe,2=Spade,3=Bastoni; rank: 1..10
-        static readonly string[] s_suitNames = { "Denari", "Coppe", "Spade", "Bastoni" };
-        static readonly string[] s_suitColors = { "#ffd24d", "#ff7b7b", "#9fd8ff", "#88e088" };
-        static readonly int[] s_rankPoints = { 0, 11, 0, 10, 0, 0, 0, 0, 2, 3, 4 };
-        static readonly int[] s_rankPower = { 0, 10, 1, 9, 2, 3, 4, 5, 6, 7, 8 };
-        readonly List<BriscolaCard> m_deck = new List<BriscolaCard>(40);
-        readonly List<BriscolaCard> m_playerHand = new List<BriscolaCard>(3);
-        readonly List<BriscolaCard> m_cpuHand = new List<BriscolaCard>(3);
-        BriscolaCard m_trumpCard;
-        bool m_briscolaActive;
-        bool m_briscolaOver;
-        bool m_playerLeads;
-        int m_playerPts, m_cpuPts;
-        int m_briscolaStake = 10;
-        static readonly int[] s_briscolaStakes = { 5, 10, 25, 50, 100 };
-        string m_briscolaSpotId;
-        string m_briscolaLog = "";
-        string m_ginoQuip = "";
-        /// <summary>Contro chi si gioca a briscola: Gino, o Zi' Ntoni quando il giocatore è Gino.</summary>
-        static string Rivale => Looks.PlayerModel == 7 ? "Zi' Ntoni" : "Gino";
-        bool m_cpuLedCardReady;
-        BriscolaCard m_cpuLedCard;
+        // Corsa dei cavalli
+        // (cavalli e quote in cavalli.json, la corsa e il disegno sono quelli del televisore della sala: qui si gioca nelle missioni)
+        int m_cavallo = 1;
+        readonly CorsaCavalli m_corsa = new CorsaCavalli();
+        DirettaCavalli m_diretta;
+        VoceCavalli m_voceCavalli;
 
         // ---- stato Officina / Tuning Don Mimmo ----
         readonly OfficinaModShop m_shop = new OfficinaModShop();   // al volante: officina alla GTA
@@ -343,7 +317,7 @@ namespace Salento.Missions
             if (ped.IsDead && m_openSpot != null) ClosePanel();
             if (m_shop.Active) m_shop.Tick();
 
-            if (m_simRunning)
+            if (m_simRunning || (m_betTab == 2 && m_corsa.Corre))       // i cavalli corrono ancora un po' dopo il traguardo
                 UpdateSimulation();
 
             if (m_activeBounty >= 0)
@@ -390,6 +364,7 @@ namespace Salento.Missions
                     cand = null;
                 else if (cand != null && (ped.IsInBoat || ped.IsInPlane))
                     cand = null;
+                if (TavoloBriscola.Vicino) cand = null;       // accanto al tavolo di briscola il tasto serve a sedersi
 
                 NearbySpot = cand;
                 if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage
@@ -410,18 +385,10 @@ namespace Salento.Missions
                     SalentoAudio.PlayUi("hit");
                     m_openSpot = NearbySpot;
                     m_statusMsg = null;
-                    m_foodTab = 0;
                     if (m_openSpot.type == ActivityType.Betting)
                     {
                         ResetBetSim();
                         RollVirtualBoard();
-                    }
-                    else if (m_openSpot.type == ActivityType.Food && m_briscolaActive && m_briscolaSpotId != m_openSpot.id)
-                    {
-                        // Se si entra in un bar diverso, azzera la partita lasciata a metà altrove
-                        m_briscolaActive = false;
-                        m_briscolaOver = false;
-                        m_briscolaLog = "";
                     }
                 }
             }
@@ -445,7 +412,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Dentro la sala slot (SalaSlotInterno): apre il pannello della sala su una scheda
-        /// (0 = virtualini di calcio, 1 = slot, 2 = Apette).</summary>
+        /// (0 = virtualini di calcio, 1 = slot, 2 = cavalli).</summary>
         public void ApriSala(ActivitySpot sala, int scheda)
         {
             if (sala == null || IsOpen) return;
@@ -458,16 +425,6 @@ namespace Salento.Missions
 
         // ---- per gli schermi della sala slot (SalaSlotInterno)
         public static IReadOnlyList<string> SquadreVirtuali => s_teams;
-        public static IReadOnlyList<string> PilotiApette => s_racers;
-
-        /// <summary>La corsa delle Apette su cui il giocatore ha puntato, se c'è: copia le posizioni (0..1).</summary>
-        public bool ApetteInTv(float[] posizioni)
-        {
-            if (!(m_simRunning && m_betTab == 2)) return false;
-            for (int i = 0; i < posizioni.Length && i < m_racerPos.Length; i++) posizioni[i] = m_racerPos[i];
-            return true;
-        }
-
 
         void ClosePanel()
         {
@@ -545,8 +502,8 @@ namespace Salento.Missions
             m_simProgress = 0f;
             m_simHomeGoals = m_simAwayGoals = 0;
             m_simTicker = "";
-            for (int i = 0; i < 4; i++) m_racerPos[i] = 0f;
-            m_raceWinner = -1;
+            m_corsa.Schiera();
+            m_voceCavalli?.Ferma();
         }
 
         void RollVirtualBoard()
@@ -597,6 +554,8 @@ namespace Salento.Missions
             if (outcome == 0) { m_simFinalHome = UnityEngine.Random.Range(1, 5); m_simFinalAway = UnityEngine.Random.Range(0, m_simFinalHome); }
             else if (outcome == 1) { m_simFinalHome = m_simFinalAway = UnityEngine.Random.Range(0, 3); }
             else { m_simFinalAway = UnityEngine.Random.Range(1, 5); m_simFinalHome = UnityEngine.Random.Range(0, m_simFinalAway); }
+            Minuti(m_golCasa, m_simFinalHome);
+            Minuti(m_golFuori, m_simFinalAway);
 
             bool won;
             float odd;
@@ -627,74 +586,29 @@ namespace Salento.Missions
             int stake = m_missionBetMode ? Mathf.Max(m_stake, m_missionMinStake) : m_stake;
             if (!save.TrySpend(stake)) { SetStatus("Non hai abbastanza soldi per girare la slot!"); return; }
 
-            // Estrazione bilanciata (~92% RTP: divertente ma senza diventare stampante infinita di soldi!)
-            float roll = UnityEngine.Random.value;
-            int payout = 0;
-            if (roll < 0.008f)
-            {
-                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = 5; // 777 JACKPOT!
-                payout = stake * 20;
-            }
-            else if (roll < 0.033f)
-            {
-                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = 4; // 3x TARANTA
-                payout = stake * 10;
-            }
-            else if (roll < 0.115f)
-            {
-                int sym = UnityEngine.Random.Range(0, 4);
-                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = sym; // 3 uguali
-                payout = stake * (sym >= 2 ? 4 : 3);
-            }
-            else if (roll < 0.28f)
-            {
-                int sym = UnityEngine.Random.Range(0, 5);
-                int other = (sym + UnityEngine.Random.Range(1, 5)) % 5;
-                m_slotFinal[0] = sym; m_slotFinal[1] = sym; m_slotFinal[2] = other; // 2 uguali
-                payout = Mathf.RoundToInt(stake * 1.4f);
-            }
-            else
-            {
-                int a = UnityEngine.Random.Range(0, s_slotSymbols.Length);
-                int b = (a + UnityEngine.Random.Range(1, 3)) % s_slotSymbols.Length;
-                int c = (b + UnityEngine.Random.Range(1, 3)) % s_slotSymbols.Length;
-                m_slotFinal[0] = a; m_slotFinal[1] = b; m_slotFinal[2] = c;
-                payout = 0;
-            }
-
+            int payout = SlotRegole.Leggi().Estrai(stake, m_slotUscita);
+            m_slotRulli.Parte(m_slotUscita);
             m_simStake = stake;
             m_simPayout = payout;
             m_simWon = payout > 0;
             m_simProgress = 0f;
-            m_slotAnimTimer = 0f;
             m_simResolved = false;
             m_simRunning = true;
             m_simTicker = "I rulli girano... incrocia le dita!";
         }
 
-        void StartApetteBet()
+        void StartCavalliBet()
         {
             var save = MissionManager.Instance.Save;
             int stake = m_missionBetMode ? Mathf.Max(m_stake, m_missionMinStake) : m_stake;
             if (!save.TrySpend(stake)) { SetStatus("Non hai abbastanza soldi per questa puntata!"); return; }
 
-            float sum = 0f;
-            for (int i = 0; i < 4; i++) sum += 1f / s_racerOdds[i];
-            float r = UnityEngine.Random.value * sum;
-            m_raceWinner = 3;
-            for (int i = 0; i < 4; i++)
-            {
-                float p = 1f / s_racerOdds[i];
-                if (r < p) { m_raceWinner = i; break; }
-                r -= p;
-            }
-            for (int i = 0; i < 4; i++)
-            {
-                m_racerPos[i] = 0f;
-                m_racerSpeed[i] = i == m_raceWinner ? 0.295f : UnityEngine.Random.Range(0.20f, 0.245f);
-            }
-            m_simWon = m_raceWinner == m_selectedRacer;
-            m_simPayout = m_simWon ? Mathf.RoundToInt(stake * s_racerOdds[m_selectedRacer]) : 0;
+            var regole = CavalliRegole.Leggi();
+            m_voceCavalli ??= new VoceCavalli(gameObject, 0f);
+            m_voceCavalli.Ferma();
+            m_corsa.Parte(regole.Estrai(), regole.dura);
+            m_simWon = m_corsa.Vince == m_cavallo;
+            m_simPayout = m_simWon ? regole.Paga(stake, m_cavallo) : 0;
             m_simStake = stake;
             m_simProgress = 0f;
             m_simResolved = false;
@@ -702,14 +616,32 @@ namespace Salento.Missions
             m_simTicker = "Motori accesi... via!";
         }
 
+        static void Minuti(float[] quando, int gol)
+        {
+            for (int i = 0; i < gol; i++)
+            {
+                float a = UnityEngine.Random.Range(0.05f, 0.97f);
+                int k = i;
+                for (; k > 0 && quando[k - 1] > a; k--) quando[k] = quando[k - 1];
+                quando[k] = a;
+            }
+        }
+
+        int Segnati(float[] quando, int gol)
+        {
+            int n = 0;
+            while (n < gol && quando[n] <= m_simProgress) n++;
+            return n;
+        }
+
         void UpdateSimulation()
         {
             if (m_betTab == 0)
             {
-                m_simProgress += Time.deltaTime / 3.4f;
+                m_simProgress = Mathf.Min(1f, m_simProgress + Time.deltaTime / 5.5f);
                 int minute = Mathf.Clamp(Mathf.FloorToInt(m_simProgress * 90f), 1, 90);
-                int hNow = Mathf.Min(m_simFinalHome, Mathf.FloorToInt(m_simProgress * (m_simFinalHome + 0.65f)));
-                int aNow = Mathf.Min(m_simFinalAway, Mathf.FloorToInt(m_simProgress * (m_simFinalAway + 0.45f)));
+                int hNow = Segnati(m_golCasa, m_simFinalHome);
+                int aNow = Segnati(m_golFuori, m_simFinalAway);
                 var m = m_matches[m_selectedMatch];
                 if (hNow > m_simHomeGoals)
                 {
@@ -721,7 +653,7 @@ namespace Salento.Missions
                     m_simAwayGoals = aNow;
                     m_simTicker = $"{minute}': gol {m.away}!";
                 }
-                else if (minute == 45)
+                else if (minute == 45 || minute == 46)
                 {
                     m_simTicker = "45': intervallo";
                 }
@@ -736,41 +668,20 @@ namespace Salento.Missions
             }
             else if (m_betTab == 1)
             {
-                m_simProgress += Time.deltaTime;
-                m_slotAnimTimer += Time.deltaTime;
-                if (m_slotAnimTimer >= 0.08f)
-                {
-                    m_slotAnimTimer = 0f;
-                    for (int i = 0; i < 3; i++)
-                    {
-                        float stopAt = 0.85f + i * 0.65f;
-                        m_slotDisplay[i] = m_simProgress >= stopAt
-                            ? m_slotFinal[i]
-                            : (m_slotDisplay[i] + 1) % s_slotSymbols.Length;
-                    }
-                }
-                if (m_simProgress >= 2.35f)
-                {
-                    for (int i = 0; i < 3; i++) m_slotDisplay[i] = m_slotFinal[i];
-                    FinishSim(m_slotFinal[0] == m_slotFinal[1] && m_slotFinal[1] == m_slotFinal[2] ? "Tre uguali" : m_simWon ? "Due uguali" : "Niente");
-                }
+                int fermi = m_slotRulli.Fermi;
+                bool gira = m_slotRulli.Avanza(Time.deltaTime);
+                if (m_slotRulli.Fermi > fermi) SalentoAudio.PlayUi("rullo");
+                if (!gira) FinishSim(SlotRegole.Leggi().Esito(m_slotUscita));
             }
             else if (m_betTab == 2)
             {
-                m_simProgress += Time.deltaTime;
-                int leader = 0;
-                for (int i = 0; i < 4; i++)
+                if (!IsOpen) { ResetBetSim(); return; }
+                m_corsa.Avanza(Time.deltaTime);
+                m_voceCavalli.Segui(m_corsa, Time.deltaTime);
+                if (m_simRunning && m_corsa.Arrivata)
                 {
-                    float jitter = Mathf.Sin(m_simProgress * (3.5f + i) + i * 2f) * 0.02f;
-                    float maxPos = i == m_raceWinner ? 1f : 0.96f;
-                    m_racerPos[i] = Mathf.Clamp(m_racerPos[i] + (m_racerSpeed[i] + jitter) * Time.deltaTime, 0f, maxPos);
-                    if (m_racerPos[i] > m_racerPos[leader]) leader = i;
-                }
-                m_simTicker = $"In testa: {s_racers[leader]}!";
-                if (m_racerPos[m_raceWinner] >= 1f || m_simProgress > 4.2f)
-                {
-                    m_racerPos[m_raceWinner] = 1f;
-                    FinishSim("Vince " + s_racers[m_raceWinner]);
+                    FinishSim("Vince " + CavalliRegole.Leggi().cavalli[m_corsa.Vince].nome);
+                    if (m_simWon) m_voceCavalli.Suona("monete", 0.9f);
                 }
             }
         }
@@ -804,8 +715,8 @@ namespace Salento.Missions
             {
                 string sub = NearbySpot.type switch
                 {
-                    ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o alle Apette",
-                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
+                    ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o ai cavalli",
+                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino e caffè in ghiaccio",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
                     ActivityType.Train => "Prendi il treno per un altro paese",
@@ -828,186 +739,6 @@ namespace Salento.Missions
             if (m_viaggio != null) Viaggio();
             else if (m_shop.Active) m_shop.Draw();
             else if (IsOpen) Pannello(mm);
-        }
-
-        // ---- Minigioco Briscola Salentina (40 carte napoletane, 1v1 contro Gino / anziani del bar) ----
-
-        static string NomeCarta(int rank) => rank switch { 1 => "Asso", 8 => "Fante", 9 => "Cavallo", 10 => "Re", _ => Hud.Numero(rank) };
-
-        static string CardLabel(BriscolaCard c)
-        {
-            return $"<color={s_suitColors[c.suit]}>{NomeCarta(c.rank)} di {s_suitNames[c.suit]}</color>";
-        }
-
-        void StartBriscola(SalentoSave save)
-        {
-            if (!save.TrySpend(m_briscolaStake)) { SetStatus("Non hai abbastanza soldi per questa puntata!"); return; }
-            m_deck.Clear();
-            for (int s = 0; s < 4; s++)
-                for (int r = 1; r <= 10; r++)
-                    m_deck.Add(new BriscolaCard { suit = s, rank = r });
-            // Fisher-Yates shuffle
-            for (int i = m_deck.Count - 1; i > 0; i--)
-            {
-                int j = UnityEngine.Random.Range(0, i + 1);
-                var tmp = m_deck[i]; m_deck[i] = m_deck[j]; m_deck[j] = tmp;
-            }
-            m_playerHand.Clear();
-            m_cpuHand.Clear();
-            for (int i = 0; i < 3; i++)
-            {
-                m_playerHand.Add(DrawCard());
-                m_cpuHand.Add(DrawCard());
-            }
-            m_trumpCard = m_deck[0]; // fondo mazzo visibile (briscola)
-            m_playerPts = 0;
-            m_cpuPts = 0;
-            m_playerLeads = true;
-            m_cpuLedCardReady = false;
-            m_briscolaActive = true;
-            m_briscolaOver = false;
-            m_briscolaSpotId = m_openSpot != null ? m_openSpot.id : null;
-            m_briscolaLog = "";
-            m_ginoQuip = Looks.PlayerModel == 7
-                ? "Zi' Ntoni: «Ssèttate, Gino. Osce te mparu comu se perde.»"
-                : Rivale + ": «Mena Uccio, famme vidire se a Turinu t'ài scordatu la briscula!»";
-        }
-
-        BriscolaCard DrawCard()
-        {
-            int idx = m_deck.Count - 1;
-            var c = m_deck[idx];
-            m_deck.RemoveAt(idx);
-            return c;
-        }
-
-        bool FirstWinsTrick(BriscolaCard lead, BriscolaCard reply)
-        {
-            int tr = m_trumpCard.suit;
-            if (reply.suit == lead.suit)
-                return s_rankPower[lead.rank] > s_rankPower[reply.rank];
-            if (reply.suit == tr)
-                return false;
-            return true;
-        }
-
-        int PickCpuCard(bool responding, BriscolaCard playerCard)
-        {
-            int tr = m_trumpCard.suit;
-            if (!responding)
-            {
-                // di mano: gioca la carta di minor valore non-briscola
-                int best = 0, bestScore = 999;
-                for (int i = 0; i < m_cpuHand.Count; i++)
-                {
-                    var c = m_cpuHand[i];
-                    int sc = s_rankPoints[c.rank] * 3 + (c.suit == tr ? 25 : 0) + s_rankPower[c.rank];
-                    if (sc < bestScore) { bestScore = sc; best = i; }
-                }
-                return best;
-            }
-
-            // di risposta: se sul tavolo ci sono punti (o un carico), prova a prendere con la carta più economica
-            int pPts = s_rankPoints[playerCard.rank];
-            int winIdx = -1, winCost = 999;
-            for (int i = 0; i < m_cpuHand.Count; i++)
-            {
-                var c = m_cpuHand[i];
-                if (!FirstWinsTrick(playerCard, c))
-                {
-                    int cost = (c.suit == tr ? 20 : 0) + s_rankPoints[c.rank] * 2 + s_rankPower[c.rank];
-                    if (pPts >= 4 || (c.suit == playerCard.suit && s_rankPoints[c.rank] >= 2))
-                    {
-                        if (cost < winCost) { winCost = cost; winIdx = i; }
-                    }
-                }
-            }
-            if (winIdx >= 0) return winIdx;
-
-            // altrimenti liscia con la carta più bassa non-briscola
-            int dump = 0, dumpScore = 999;
-            for (int i = 0; i < m_cpuHand.Count; i++)
-            {
-                var c = m_cpuHand[i];
-                int sc = s_rankPoints[c.rank] * 4 + (c.suit == tr ? 35 : 0) + s_rankPower[c.rank];
-                if (sc < dumpScore) { dumpScore = sc; dump = i; }
-            }
-            return dump;
-        }
-
-        void PlayBriscolaCard(SalentoSave save, int handIdx)
-        {
-            if (!m_briscolaActive || m_briscolaOver || handIdx < 0 || handIdx >= m_playerHand.Count) return;
-
-            var pCard = m_playerHand[handIdx];
-            m_playerHand.RemoveAt(handIdx);
-
-            BriscolaCard cCard;
-            bool playerWonTrick;
-            if (m_playerLeads)
-            {
-                int ci = PickCpuCard(true, pCard);
-                cCard = m_cpuHand[ci];
-                m_cpuHand.RemoveAt(ci);
-                playerWonTrick = FirstWinsTrick(pCard, cCard);
-            }
-            else
-            {
-                cCard = m_cpuLedCard;
-                m_cpuLedCardReady = false;
-                playerWonTrick = !FirstWinsTrick(cCard, pCard);
-            }
-
-            int trickPts = s_rankPoints[pCard.rank] + s_rankPoints[cCard.rank];
-            if (playerWonTrick)
-            {
-                m_playerPts += trickPts;
-                m_playerLeads = true;
-                m_briscolaLog = $"{CardLabel(pCard)} contro {CardLabel(cCard)}: <color=#96d66e>prendi tu, {trickPts} punti</color>";
-                m_ginoQuip = trickPts >= 10
-                    ? Rivale + ": «Mannaggia! M'ài pijatu lu caricu!»"
-                    : Rivale + ": «Bona presa, " + Looks.PlayerName + "... ma la partita è longa!»";
-            }
-            else
-            {
-                m_cpuPts += trickPts;
-                m_playerLeads = false;
-                m_briscolaLog = $"{CardLabel(pCard)} contro {CardLabel(cCard)}: <color=#ff8c78>prende {Rivale}, {trickPts} punti</color>";
-                m_ginoQuip = trickPts >= 10
-                    ? Rivale + ": «A casa mia! Stu caricu è miu!»"
-                    : Rivale + ": «Liscio... e me la piju iu!»";
-            }
-
-            // pesca dal mazzo (chi ha preso pesca per primo)
-            if (m_deck.Count >= 2)
-            {
-                if (m_playerLeads) { m_playerHand.Add(DrawCard()); m_cpuHand.Add(DrawCard()); }
-                else { m_cpuHand.Add(DrawCard()); m_playerHand.Add(DrawCard()); }
-            }
-
-            if (m_playerHand.Count == 0)
-            {
-                m_briscolaOver = true;
-                m_briscolaActive = false;
-                bool won = m_playerPts > 60;
-                bool draw = m_playerPts == 60;
-                int payout = won ? m_briscolaStake * 2 : draw ? m_briscolaStake : 0;
-                save.RecordBriscola(m_briscolaStake, payout, won);
-                m_briscolaLog = won ? $"<color=#96d66e>Hai vinto {m_playerPts} a {m_cpuPts}! +{Hud.Euro(payout)}</color>"
-                    : draw ? $"<color=#ffdb92>Pareggio, 60 a 60: ti tieni i tuoi {Hud.Euro(payout)}</color>"
-                    : $"<color=#ff8c78>Vince {Rivale}, {m_cpuPts} a {m_playerPts}. -{Hud.Euro(m_briscolaStake)}</color>";
-                m_ginoQuip = won
-                    ? Rivale + ": «Te si' imparatu bbuenu! Caffè pagatu!»"
-                    : Rivale + ": «Ah! A Sampietru la briscula la cumandamu nui!»";
-            }
-            else if (!m_playerLeads)
-            {
-                // Gino gioca la prima carta della nuova mano
-                int ci = PickCpuCard(false, default);
-                m_cpuLedCard = m_cpuHand[ci];
-                m_cpuHand.RemoveAt(ci);
-                m_cpuLedCardReady = true;
-            }
         }
 
         // ---- Bacheca Taglie (Maresciallo Greco) ----

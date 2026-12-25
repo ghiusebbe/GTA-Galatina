@@ -13,8 +13,9 @@ Arredi veri presi da internet, alleggeriti e con le texture ridotte a 128 px:
 - Poly Haven (CC0, in Tools/ref_models/polyhaven/<id>/, glTF 1k): bar_chair_round_01, modern_arm_chair_01,
   security_camera_01, WetFloorSign_01, office_notepads, potted_plant_02;
 - Sketchfab (CC-BY, in Tools/ref_models/sketchfab/<nome>/model.glb; autori e link in
-  Tools/sorgenti/sala_slot_interno/LEGGIMI.md e in Docs/Salento/CREDITI.md): slot_jackpot, totem_biglietti, bancone_curvo,
+  Tools/sorgenti/sala_slot_interno/LEGGIMI.md e in Docs/Salento/CREDITI.md): totem_biglietti, bancone_curvo,
   bancone_l (la cassa), cassa_pos (i registratori).
+Le slot non sono qui: sono oggetti a sé coi rulli che girano (Tools/modelli/slot_taranta.py), qui ci sono solo gli sgabelli.
 
 Convenzioni (come Tools/modelli/officina.py): origine al centro del pavimento, la porta d'ingresso sulla parete a -Y,
 la parete degli schermi a +Y. In Unity (x, z, y): la porta è a -Z. Le posizioni dei punti dove si gioca sono
@@ -334,9 +335,9 @@ def ruota(oggetti, rz, x, y):
 # ------------------------------------------------------------------ pezzi
 
 def slot_machine(x, y):
-    """Slot moderna (modello Sketchfab "slot_jackpot") contro la parete sinistra, guarda +X, con lo sgabello."""
-    arredo("slot_jackpot", 800, 128, (x + 0.36, y, 0), rot=math.pi / 2, misure=(0.7, 0.74, 1.85))
-    arredo("bar_chair_round_01", 200, 128, (x + 1.0, y, 0), rot=math.pi / 2, scala=0.85)
+    """Solo lo sgabello: la macchina è l'oggetto "slot_taranta" (Tools/modelli/slot_taranta.py) e la mette SalaSlotInterno.cs,
+    perché i rulli girano. Lo sgabello sta a 1,18 dalla parete, cioè a 0,56 dal filo del ripiano: ci si siede SlotTaranta.cs."""
+    arredo("bar_chair_round_01", 200, 128, (x + 1.18, y, 0), rot=math.pi / 2, scala=0.85)
 
 
 def totem(x, y):

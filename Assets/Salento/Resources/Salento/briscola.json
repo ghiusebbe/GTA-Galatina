@@ -1,0 +1,31 @@
+{
+  "tavoli": [
+    { "bar": "act_food_bar", "x": 2.6, "z": 1.4, "gira": 20, "rivale": "gino", "riserva": "ntoni" },
+    { "bar": "act_food_pasticceria", "x": -2.6, "z": 1.0, "gira": -15, "rivale": "ntoni", "riserva": "gino" },
+    { "bar": "act_food_lecce", "x": 2.8, "z": -1.2, "gira": 35, "rivale": "gino", "riserva": "ntoni" }
+  ],
+  "rivali": [
+    { "id": "gino", "nome": "Gino", "modello": 7, "bravura": 0.6 },
+    { "id": "ntoni", "nome": "Zi' Ntoni", "modello": 911, "bravura": 0.95, "manica": 0.012 }
+  ],
+  "frasi": [
+    { "chi": "gino", "quando": "saluta", "text": "Mena, assèttate! Famme vidire se a Turinu t'ài scurdatu la briscula!", "it": "Dai, siediti! Fammi vedere se a Torino ti sei scordato la briscola!" },
+    { "chi": "gino", "quando": "torna", "text": "Ntorna tie? Mena, assèttate.", "it": "Di nuovo tu? Dai, siediti." },
+    { "chi": "gino", "quando": "prende", "text": "A casa mia! Stu caricu è miu!", "it": "A casa mia! Questo carico è mio!" },
+    { "chi": "gino", "quando": "perde_carico", "text": "Mannaggia! M'ài pijatu lu caricu!", "it": "Mannaggia! Mi hai preso il carico!" },
+    { "chi": "gino", "quando": "vince", "text": "Ah! A Sampietru la briscula la cumandamu nui!", "it": "Ah! A San Pietro la briscola la comandiamo noi!" },
+    { "chi": "gino", "quando": "perde", "text": "T'ài mparatu buenu! Lu cafè lu pacu iu.", "it": "Hai imparato bene! Il caffè lo pago io." },
+    { "chi": "gino", "quando": "pari", "text": "Sessanta a testa. Ntorna, mena!", "it": "Sessanta a testa. Di nuovo, dai!" },
+    { "chi": "gino", "quando": "aspetta", "text": "Mena, ca lu cafè se scarfa!", "it": "Sbrigati, che il caffè si scalda!" },
+    { "chi": "gino", "quando": "lascia", "text": "Te nde vai? E li sordi restanu quai.", "it": "Te ne vai? E i soldi restano qui." },
+    { "chi": "ntoni", "quando": "saluta", "text": "Assèttate. Osci te mparu comu se perde.", "it": "Siediti. Oggi ti insegno come si perde." },
+    { "chi": "ntoni", "quando": "torna", "text": "Ntorna quai? Allora te piace cu perdi.", "it": "Di nuovo qui? Allora ti piace perdere." },
+    { "chi": "ntoni", "quando": "prende", "text": "Novantadoi anni, fiju meu. E lu caricu lu piju iu.", "it": "Novantadue anni, figlio mio. E il carico lo prendo io." },
+    { "chi": "ntoni", "quando": "perde_carico", "text": "Furtuna. Sulu furtuna.", "it": "Fortuna. Solo fortuna." },
+    { "chi": "ntoni", "quando": "vince", "text": "Nu m'à vintu mai ciuvieddhri. E lu cafè lu pachi tie.", "it": "Non mi ha mai vinto nessuno. E il caffè lo paghi tu." },
+    { "chi": "ntoni", "quando": "perde", "text": "Nu tenìa l'ucchiali. Ntorna!", "it": "Non avevo gli occhiali. Di nuovo!" },
+    { "chi": "ntoni", "quando": "pari", "text": "Pari. A l'età mia è comu cu vinci.", "it": "Pari. All'età mia è come vincere." },
+    { "chi": "ntoni", "quando": "aspetta", "text": "Mena, fiju meu, ca iu tantu tiempu nu ne tegnu.", "it": "Sbrigati, figlio mio, che io tanto tempo non ne ho." },
+    { "chi": "ntoni", "quando": "lascia", "text": "Vane, vane. Li sordi stanu buenu cu mie.", "it": "Vai, vai. I soldi stanno bene con me." }
+  ]
+}

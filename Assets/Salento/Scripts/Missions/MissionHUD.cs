@@ -119,7 +119,7 @@ namespace Salento.Missions
         {
             TryHook();
             var ped = Ped.Instance;
-            bool actOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto;
+            bool actOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto || PlayerController.Seduto;
             bool mapOpen = MappaAperta;
 
             // quello che era aperto prima dei tasti di adesso: il tasto che chiude un pannello non ne apre un altro e non arriva al gioco
@@ -272,6 +272,12 @@ namespace Salento.Missions
                 // come nei GTA: durante la scena solo bande e sottotitoli, niente soldi, vita, comandi
                 if (m_line != null && Time.time < m_lineUntil) DrawSubtitle(W, H, 36f * u);
                 if (mm.ScenaGiaVista) InvitoSalto(W, H);
+                return;
+            }
+
+            if (PlayerController.Seduto)       // al tavolo di briscola niente HUD: solo quello che si dice
+            {
+                if (m_line != null && Time.time < m_lineUntil) DrawSubtitle(W, H, 0f);
                 return;
             }
 

@@ -140,7 +140,7 @@ namespace Salento.Missions
                 var s = acts.Spots[i];
                 string cosa = s.type switch
                 {
-                    SalentoActivities.ActivityType.Betting => "Virtualini di calcio, slot e corsa delle Apette",
+                    SalentoActivities.ActivityType.Betting => "Virtualini di calcio, slot e corsa dei cavalli",
                     SalentoActivities.ActivityType.Food => s.pesce ? "Cucina di mare, sull'acqua" : "Si mangia, si beve e si gioca a briscola",
                     SalentoActivities.ActivityType.Weapons => "Armi e giubbotto rinforzato",
                     SalentoActivities.ActivityType.Bounty => "Le taglie del Maresciallo Greco",
