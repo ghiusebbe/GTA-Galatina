@@ -158,6 +158,9 @@ namespace Salento.Geo
         /// <summary>Sagoma da tenere libera oltre al cerchio di clearRadius, per i luoghi larghi e non tondi (un parco):
         /// "x,z;x,z;..." in metri dal punto del luogo (x = est, z = nord). Dentro niente alberi, arredi o edifici automatici.</summary>
         public string clearArea;
+        /// <summary>Piazzale di pietra o cemento che sta nel modello 3D, "x,z;x,z;..." come clearArea: serve solo fuori dai paesi, perché
+        /// le auto non ci alzino la polvere come sulla terra (SalentoWorld.FondoSotto).</summary>
+        public string lastricato;
         /// <summary>Solo modelli della libreria (Props): il modello sta tutto alla quota del suo punto e solo i piedi seguono il terreno,
         /// come i palazzi. Senza, ogni pezzo segue il terreno per conto suo: giusto per una tettoia lunga, non per una torre.</summary>
         public bool rigido;
