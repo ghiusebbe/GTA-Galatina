@@ -82,6 +82,75 @@ namespace Salento.Core
         }
         bool m_entering;
 
+        // Il corpo che urta le cose, da accovacciati: nell'animazione la testa arriva a 1,17 m, e qui 8 cm sono di margine sotto i piedi.
+        const float AltoAccovacciato = 1.1f / 1.75f;
+        float m_alto;    // l'altezza in piedi, tenuta da parte
+        static readonly Collider[] s_sopra = new Collider[16];
+
+        /// <summary>Accovacciato davvero, col corpo più basso. IsCrouching è quello che vuole fare: sotto un soffitto basso non si rialza.</summary>
+        public bool Basso { get; private set; }
+        /// <summary>A che altezza dai piedi partono i suoi colpi (in auto, dal finestrino).</summary>
+        public float AltezzaArma => IsInVehicle ? 0.95f : Basso ? 1f : 1.38f;
+        /// <summary>A che altezza dai piedi mira chi gli spara.</summary>
+        public float AltezzaMira => Basso ? 0.8f : 1.2f;
+
+        /// <summary>Abbassa o rialza il corpo secondo IsCrouching; se sopra la testa non c'è posto resta giù.</summary>
+        void Accovaccia()
+        {
+            if (IsCrouching == Basso || m_cc == null) return;
+            if (!IsCrouching)
+            {
+                if (CiStaInPiedi()) Rialza(); else IsCrouching = true;
+                return;
+            }
+            Basso = true;
+            m_alto = m_cc.height;
+            m_cc.height = m_alto * AltoAccovacciato;
+            m_cc.center = new Vector3(0f, m_cc.height * 0.5f, 0f);    // i piedi restano dove sono
+        }
+
+        /// <summary>In piedi senza guardare se c'è posto: per chi sale su un mezzo o muore.</summary>
+        void Rialza()
+        {
+            IsCrouching = false;
+            if (!Basso) return;
+            Basso = false;
+            m_cc.height = m_alto;
+            m_cc.center = new Vector3(0f, m_alto * 0.5f, 0f);
+        }
+
+        bool CiStaInPiedi()
+        {
+            float r = m_cc.radius * 0.9f;    // un po' più stretto del corpo: il muro accanto non conta
+            Vector3 p = transform.position;
+            int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (m_cc.height - r), p + Vector3.up * (m_alto + 0.05f - r), r, s_sopra, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (s_sopra[i].transform.root != transform.root && s_sopra[i].GetComponentInParent<Ped>() == null) return false;
+            return true;
+        }
+
+        // Per salire i gradini Unity a ogni passo solleva il corpo di 30 cm: sotto un architrave basso la testa ci sbatte e si resta inceppati.
+        const float Gradino = 0.3f, GradinoCorto = 0.05f;
+        bool m_corto;
+        float m_cortoFino;
+
+        /// <summary>
+        /// Chi cammina e non va avanti prova col passo corto, che passa sotto gli architravi; se è fermo anche così (un gradino, un muro)
+        /// al fotogramma dopo torna quello normale. Così i gradini si salgono come prima e non serve cercare i soffitti a ogni passo.
+        /// </summary>
+        void Sblocca(bool aTerra, Vector3 voluto, Vector3 fatto)
+        {
+            bool corto = m_corto && Time.time < m_cortoFino;
+            if (aTerra && voluto.sqrMagnitude > 1e-7f && Vector3.Dot(fatto, voluto) < 0.8f * voluto.sqrMagnitude)
+            {
+                corto = !m_corto;
+                m_cortoFino = Time.time + 0.3f;
+            }
+            if (corto == m_corto) return;
+            m_corto = corto;
+            m_cc.stepOffset = corto ? GradinoCorto : Gradino;
+        }
+
         static int s_spawnCounter = 1;
 
         public static Ped Spawn(int model, Vector3 pos, Quaternion rot, int variantSeed = 0)
@@ -89,7 +158,7 @@ namespace Salento.Core
             var go = new GameObject("Persona " + model);
             go.transform.SetPositionAndRotation(pos, rot);
             var cc = go.AddComponent<CharacterController>();
-            cc.height = 1.75f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.875f, 0);
+            cc.height = 1.75f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.875f, 0); cc.stepOffset = Gradino;
             var ped = go.AddComponent<Ped>();
             ped.m_cc = cc;
             ped.Model = model;
@@ -231,12 +300,13 @@ namespace Salento.Core
             Vector3 move = Vector3.ClampMagnitude(new Vector3(Movement.x, 0, Movement.z), 1f);
             bool stunned = Time.time < m_stunUntil;
             if (stunned) { move = Vector3.zero; JumpRequested = false; }
+            if (inSea) IsCrouching = false;
+            Accovaccia();
 
             if (inSea)
             {
                 ChiudiParacadute();
                 IsSwimming = true;
-                IsCrouching = false;
                 IsTalking = false;
                 float swimSpeed = move.sqrMagnitude < 0.01f ? 0f : (IsRunOn ? 3.4f : 2.1f);
                 float targetY = pelo - 1.12f + Mathf.Sin(Time.time * 2.2f) * 0.04f;
@@ -305,7 +375,9 @@ namespace Salento.Core
             else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
             if (m_paracadute) Paracadute();
             JumpRequested = false;
-            m_cc.Move((move * speed + Vector3.up * m_vy + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime);
+            Vector3 prima = transform.position, passo = (move * speed + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime;
+            m_cc.Move(passo + Vector3.up * (m_vy * Time.deltaTime));
+            Sblocca(aTerra, passo, transform.position - prima);
             // in aria: subito se ha saltato, dopo un attimo se cade (niente scatti scendendo un gradino)
             m_airTime = m_cc.isGrounded ? 0f : m_airTime + Time.deltaTime;
             SetAnimBool(P_Airborne, m_vy > 0.5f || m_airTime > 0.25f);
@@ -424,7 +496,7 @@ namespace Salento.Core
             Movement = Vector3.zero;
             IsSwimming = false;
             IsTalking = false;
-            IsCrouching = false;
+            Rialza();
             if (m_cc != null) m_cc.enabled = false;
             if (m_anim != null && m_animParams.Contains(P_Dead))
             {
@@ -466,7 +538,7 @@ namespace Salento.Core
             }
 
             // dal finestrino il colpo parte all'altezza del vetro (la propria auto non ferma il colpo: stesso root)
-            Vector3 from = transform.position + Vector3.up * (IsInVehicle ? 0.95f : 1.38f);
+            Vector3 from = transform.position + Vector3.up * AltezzaArma;
             SalentoAudio.PlayShot(Weapon, from);
 
             // 1) Corpo a corpo (Pugni, Mazza): colpisce in modo affidabile chiunque sia nel cono frontale
@@ -571,7 +643,7 @@ namespace Salento.Core
                         if (along < 0.2f || along >= bestPedD) continue;
                         Vector3 closest = from + shotDir * along;
                         Vector3 diff = center - closest;
-                        if (diff.x * diff.x + diff.z * diff.z <= 0.42f * 0.42f && Mathf.Abs(diff.y) <= 0.92f
+                        if (diff.x * diff.x + diff.z * diff.z <= 0.42f * 0.42f && Mathf.Abs(diff.y) <= (other.Basso ? 0.58f : 0.92f)
                             && InSight(closest, other))   // il margine di 0.42 m non deve girare dietro gli spigoli
                         {
                             bestPedD = along;
@@ -623,7 +695,7 @@ namespace Salento.Core
 
         /// <summary>A che altezza dai piedi sta il busto: più in basso per chi è steso o seduto (Bagnante).</summary>
         [System.NonSerialized] public float Petto = 1.05f;
-        Vector3 Chest => transform.position + Vector3.up * (IsInVehicle ? 0.6f : Petto);
+        Vector3 Chest => transform.position + Vector3.up * (IsInVehicle ? 0.6f : Basso ? 0.7f : Petto);
 
         bool CanHit(Ped o) => o != null && o != this && !o.IsDead && (!o.IsInVehicle || o.CurrentVehicle.ShowsDriver);
 
@@ -668,7 +740,7 @@ namespace Salento.Core
             transform.localRotation = Quaternion.identity;
             SetVisible(car.ShowsDriver);
             IsTalking = false;
-            IsCrouching = false;
+            Rialza();
             SetAnimBool(P_OnMoto, car.ShowsDriver);
             SetAnimBool(P_InCar, true);
             if (car.ShowsDriver) Gesto("SaleMoto");
@@ -761,7 +833,7 @@ namespace Salento.Core
             boat.Driver = this;
             IsSwimming = false;
             IsTalking = false;
-            IsCrouching = false;
+            Rialza();
             if (m_cc != null) m_cc.enabled = false;
             transform.SetParent(boat.transform, false);
             transform.localPosition = boat.Seat;
@@ -836,7 +908,7 @@ namespace Salento.Core
             CurrentPlane = aereo;
             aereo.Driver = this;
             IsTalking = false;
-            IsCrouching = false;
+            Rialza();
             if (m_cc != null) m_cc.enabled = false;
             transform.SetParent(aereo.transform, false);
             transform.localPosition = Aereo.Seat;

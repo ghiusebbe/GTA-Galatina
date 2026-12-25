@@ -251,13 +251,15 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Hanno lo stile della HUD: cornice di legno coi sonagli del tamburello, titoli in lettere di tufo, i soldi in alto a destra, la voce scelta color oro e in basso i tasti da usare.
 - Il [diario](hud/diario.jpg) (**J**) ha sei schede: storia, attività, tamburelli, vestiti, numeri e comandi. Si apre sulla missione in corso e, per abbandonarla, chiede conferma.
-- La [pausa](hud/pausa.jpg) (**Esc**, **Start** sul pad) ferma il tempo e i suoni: fa vedere il logo del paese dove sei, l'ora, a che punto è la storia e che cosa devi fare. Da lì si aprono mappa e diario, si lascia la missione e si esce dal gioco.
+- La [pausa](hud/pausa.jpg) (**Esc**, **Start** sul pad) ferma il tempo e i suoni: fa vedere il logo del paese dove sei, l'ora, a che punto è la storia e che cosa devi fare. Da lì si aprono mappa e diario, si lascia la missione e si esce dal gioco. C'è anche l'ingresso della [Gym](GYM.md), le stanze per provare una cosa del gioco alla volta.
 - Se una [missione fallisce](hud/riprova.jpg) il gioco si ferma, dice perché, fin dove eri arrivato e dà un consiglio. *Riprova* riporta subito all'inizio, alla stessa ora e col mezzo che avevi, senza ospedale né multa, e le scene già viste si saltano con un tasto; *Lascia stare* la rimette sulla mappa.
 - A [missione compiuta](hud/compiuta.jpg), dopo il titolo, c'è il riepilogo: quanto hai guadagnato, quanto ci hai messo, in quanti tentativi, com'è andata a finire e che cosa hai sbloccato (armi e missioni nuove). *Segna la prossima* mette il segnaposto sulla missione che viene dopo, e la linea viola ti ci porta.
 - Nella scheda [Comandi](hud/pausa_comandi.jpg), della pausa e del diario, ogni azione ha il suo tasto sulla tastiera e sul pad, con le icone del pad collegato (PlayStation o Xbox).
 - Nelle [opzioni](hud/pausa_opzioni.jpg) si regolano volumi, velocità della visuale, scossa, schermo e nitidezza; ogni volume si sente mentre lo cambi.
 - Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va.
 - La [briscola](hud/briscola.jpg) non ha un pannello: ci si siede al tavolo, fuori dal bar, e si gioca coi propri occhi. Le carte napoletane si tengono in mano e si calano sul panno, la puntata è una banconota, i punti li segna un quaderno; di fronte c'è Gino o Zi' Ntoni, che pensa, commenta e gioca con quello che ha visto passare. La carta da buttare si sceglie passandoci sopra col mouse (o coi tasti): si alza dal ventaglio, e in basso c'è scritto quale stai per calare. Per il resto sullo schermo ci sono solo le battute.
+- Il [patrunu](hud/patrunu.jpg), il «patruni e sotto» delle puteche salentine, si gioca allo stesso modo, fuori da tre cantine (Galatina, Soleto, Corigliano): in quattro, senza squadre, con le carte, un rsulu di vino e la lavagna. Si comincia subito dalla primiera: chi ha la più alta è il *patrunu* e versa, il secondo è il *sutta*. Per ogni bicchiere il patrunu dice a chi tocca e il sutta risponde «quistu passa», o lo manda a un altro. Dopo quattro mani perde chi è rimasto a secco («all'urmu») e chi ha bevuto troppo e dorme sul tavolo; gli altri si dividono il piatto. Una serata dura 5-6 minuti, con calma; chi ha già letto una battuta va avanti con E.
+- Il [vino si sente](hud/sbornia.jpg), anche dopo essersi alzati: si vede doppio, si cammina e si guida storti, i suoni arrivano ovattati, a correre si inciampa. Passa da solo in qualche minuto, prima con un caffè; la birra del bar fa il contrario. Chi crolla al tavolo si sveglia da un'altra parte del paese. Dentro una missione passa subito.
 - In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.
 - Nella [mappa grande](hud/mappa_grande.jpg) i paesi sono scritti in lettere di tufo; a destra l'elenco di quello che c'è, in basso il nome del posto sotto il puntatore.
 - Tutto si usa con mouse, tastiera o pad. Il terminale delle scommesse di SalentoBet ha un aspetto suo, da macchina vera (vedi *Attività*).
@@ -265,6 +267,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Combattimento
 
 - Pugni e armi da fuoco con mira, salto e accovacciamento, telecamera libera.
+- Accovacciati si è alti 1,10 m: si passa sotto le cose basse e, stando a ridosso di un muretto alto un metro, i nemici lontani non ti vedono. Sotto un soffitto basso non ci si rialza.
 - La mira si aggancia da sola al nemico vicino al mirino (poco col mouse, di più col pad).
 - Ogni colpo d'arma da fuoco dà un rinculo che alza un attimo la visuale e una piccola scossa, più forti con doppietta e fucile.
 - A mani nude Uccio scatta sul bersaglio, i colpi spingono indietro e interrompono chi li prende.

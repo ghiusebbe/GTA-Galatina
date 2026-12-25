@@ -20,7 +20,7 @@ namespace Salento.Missions
         KeyCode m_invitoTasto;
         string m_scegli, m_scegliSu;              // le righe di sopra: come si cambia carta o puntata, e quello che si sceglie con su e giù
         bool m_alzarsi;                           // la riga per alzarsi
-        Coroutine m_corso;
+        protected Coroutine m_corso;
         float m_vitaIo, m_vicinoPrima, m_campoPrima;
         Vector3 m_prima;                          // dov'era il giocatore prima di sedersi
         Quaternion m_primaGiro;
@@ -137,12 +137,24 @@ namespace Salento.Missions
         /// <summary>Che cosa fa Esc.</summary>
         protected virtual string Smetti => "Ti alzi";
 
+        /// <summary>Finché dura, al posto delle righe c'è solo questa, con Esc: chi si alza a gioco cominciato deve volerlo.</summary>
+        protected string m_sicuro;
+        protected float m_sicuroFino;
+
         protected void Zitto() { m_invito = m_scegli = m_scegliSu = null; m_alzarsi = m_puntatore = false; }
 
         /// <summary>In basso a destra, una riga per comando, finché tocca a chi gioca; se c'è una battuta lunga stanno sopra.</summary>
         protected void Suggerimenti()
         {
-            if (m_invito == null || !PlayerController.Seduto) return;
+            bool sicuro = Time.time < m_sicuroFino;
+            if ((m_invito == null && !sicuro) || !PlayerController.Seduto) return;
+            if (sicuro)
+            {
+                float yy = 50f * Hud.U, l = LargoRiga(Comandi.Nome(KeyCode.Escape), null, m_sicuro);
+                var dove = new Rect(Screen.width - 60f * Hud.U - l, Screen.height - 60f * Hud.U - yy, l, yy);
+                if (Hud.Posa(Hud.Posto.Comandi, ref dove, -1, Screen.height * 0.4f)) RigaTasto(Comandi.Nome(KeyCode.Escape), null, m_sicuro, dove.xMax, dove.y + yy * 0.5f, 1f);
+                return;
+            }
             float u = Hud.U, a = Mathf.Clamp01((Time.time - m_invitoDa) / 0.15f), passo = 50f * u, x = Screen.width - 60f * u;
             int righe = 1 + (m_scegliSu != null ? 1 : 0) + (m_scegli != null ? 1 : 0) + (m_alzarsi ? 1 : 0);
             bool pad = Comandi.UsaPad;

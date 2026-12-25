@@ -47,13 +47,13 @@ namespace Salento.Missions
 
         void Start()
         {
-            var ta = Resources.Load<TextAsset>("Salento/Minimappa/minimappa");
+            var ta = Resources.Load<TextAsset>(Gym.Attiva ? "Salento/Minimappa/gym" : "Salento/Minimappa/minimappa");
             if (ta == null) { enabled = false; return; }
             m_info = JsonUtility.FromJson<Info>(ta.text);
             m_tiles = new Texture2D[m_info.tiles, m_info.tiles];
             for (int r = 0; r < m_info.tiles; r++)
                 for (int c = 0; c < m_info.tiles; c++)
-                    m_tiles[r, c] = Resources.Load<Texture2D>($"Salento/Minimappa/r{r}c{c}");
+                    m_tiles[r, c] = Resources.Load<Texture2D>(Gym.Attiva ? "Salento/Minimappa/gym_pianta" : $"Salento/Minimappa/r{r}c{c}");
             m_white = Texture2D.whiteTexture;
             m_arrow = Hud.Immagine("freccia");
             m_tamburello = Hud.Immagine("tamburello");
@@ -68,13 +68,13 @@ namespace Salento.Missions
         {
             if (m_info == null) return;
             var ped = Ped.Instance;
-            bool otherUiOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto || PlayerController.Seduto
+            bool otherUiOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto || GymStanze.Aperto || PlayerController.Seduto
                 || (MissionHUD.Instance != null && (MissionHUD.Instance.IsJournalOpen || MissionHUD.Instance.FermoAFineMissione));
 
             bool aperta = m_bigMap;
             if (ped != null && ped.IsDead) m_bigMap = false;
 
-            bool apri = Salento.Core.Comandi.Giu(bigMapKey) || m_chiesta;
+            bool apri = !Gym.Attiva && (Salento.Core.Comandi.Giu(bigMapKey) || m_chiesta);      // nella Gym lo stesso tasto apre l'elenco delle stanze
             m_chiesta = false;
             if (apri && !otherUiOpen && (ped == null || !ped.IsDead) && !PlayerController.CutsceneActive)
             {

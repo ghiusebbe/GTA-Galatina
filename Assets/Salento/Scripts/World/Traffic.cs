@@ -14,6 +14,7 @@ namespace Salento.World
         public int maxCars = 16;
         public float spawnMin = 65f, spawnMax = 240f, despawnDistance = 330f;
         public float checkInterval = 1.0f;
+        public bool soloInPaese;        // nella Gym: solo sulle vie del paesino, non sul viale e sull'anello
         public int[] driverModels = { 7, 14, 15, 17, 20, 23, 29, 32, 33, 34, 43, 44, 46, 47, 48, 57, 58, 59, 60, 72, 98, 128, 132, 133, 158, 161, 184, 185, 202, 206 };
 
         public static RoadNetwork Network { get; private set; }
@@ -66,6 +67,7 @@ namespace Salento.World
                 if (IsVisible(node.pos) && Vector3.Distance(node.pos, focus) < 160f) continue;
                 var edge = node.edges[m_rng.Next(node.edges.Count)];
                 if (edge.contromano || edge.cieca || (edge.ztl && m_rng.NextDouble() < 0.7)) continue;
+                if (soloInPaese && (!node.inTown || net.nodes[edge.to].edges.Exists(e => !net.nodes[e.to].inTown))) continue;      // né fuori, né sul punto di uscirne
                 Vector3 dir = net.nodes[edge.to].pos - node.pos;
                 dir.y = 0;
                 if (dir.sqrMagnitude < 4f) continue;
@@ -94,6 +96,13 @@ namespace Salento.World
                 }
                 return;
             }
+        }
+
+        /// <summary>Via tutte le auto del traffico, subito.</summary>
+        public void Svuota()
+        {
+            foreach (var car in m_cars) if (car != null) car.DestroyCar();
+            m_cars.Clear();
         }
 
         void OnDestroy() => Network = null;   // statica: non deve sopravvivere al mondo che l'ha costruita

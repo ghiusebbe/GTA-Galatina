@@ -53,6 +53,7 @@ namespace Salento.Core
             {
                 m_mat.SetVector("_LowRes", new Vector4(m_low.width, m_low.height, 0f, 0f));
                 m_mat.SetFloat("_Levels", levels);
+                m_mat.SetFloat("_Sbornia", Sbornia.Vista);
                 Graphics.Blit(m_low, finita, m_mat);
             }
             else Graphics.Blit(m_low, finita);

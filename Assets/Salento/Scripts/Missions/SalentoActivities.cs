@@ -197,6 +197,8 @@ namespace Salento.Missions
             if (world == null || !world.IsBuilt) return;
             m_built = true;
 
+            if (Gym.Attiva) { TotemGym(); RollVirtualBoard(); return; }
+
             // Sale Slot & Virtualini, bar/pasticceria, ferramenta, officine
             AddSpot("act_bet_galatina", "galatina_scommesse", "Sala Slot SalentoBet — Virtualini", "Galatina", new Vector2(-4f, -0.7f), ActivityType.Betting);
             AddSpot("act_bet_lecce", "lecce_scommesse", "Sala Slot SalentoBet Lecce", "Lecce", new Vector2(-4f, 0.7f), ActivityType.Betting);
@@ -247,6 +249,19 @@ namespace Salento.Missions
                 "Faro di Leuca: dove lo Ionio incontra l'Adriatico.", new Vector2(-12f, -18f));
 
             RollVirtualBoard();
+        }
+
+        /// <summary>Nella Gym ogni attività sta davanti al suo totem, nella stanza dei menu. Il treno ha bisogno di due stazioni: l'altra è nell'atrio.</summary>
+        void TotemGym()
+        {
+            const string Qui = "Stanza dei menu";
+            AddSpot("act_bet_gym", "gym_betting", "Sala Slot SalentoBet", Qui, Vector2.zero, ActivityType.Betting);
+            AddSpot("act_food_gym", "gym_food", "Bar della Gym", Qui, Vector2.zero, ActivityType.Food);
+            AddSpot("act_wpn_gym", "gym_weapons", "Ferramenta della Gym", Qui, Vector2.zero, ActivityType.Weapons);
+            AddSpot("act_gar_gym", "gym_garage", "Officina della Gym", Qui, Vector2.zero, ActivityType.Garage);
+            AddSpot("act_bounty_gym", "gym_bounty", "Bacheca Taglie", Qui, Vector2.zero, ActivityType.Bounty);
+            AddSpot("act_treno_gym", "gym_train", "Stazione dei menu", Qui, Vector2.zero, ActivityType.Train);
+            AddSpot("act_treno_atrio", Gym.Id, "Stazione dell'atrio", "Atrio", new Vector2(14f, 0f), ActivityType.Train);
         }
 
         /// <param name="alto">Per i posti su un pontile: altezza dal piano della terra (lì sotto c'è il mare e la ricerca del posto libero porterebbe a riva).</param>
@@ -364,7 +379,7 @@ namespace Salento.Missions
                     cand = null;
                 else if (cand != null && (ped.IsInBoat || ped.IsInPlane))
                     cand = null;
-                if (TavoloBriscola.Vicino) cand = null;       // accanto al tavolo di briscola il tasto serve a sedersi
+                if (TavoloBriscola.Vicino || TavoloPatrunu.Vicino) cand = null;       // accanto a un tavolo da gioco il tasto serve a sedersi
 
                 NearbySpot = cand;
                 if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage
@@ -436,10 +451,12 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ treno
 
         string m_viaggio, m_partenza;      // le due scritte sullo schermo nero (dove si va, da dove); null = non c'è
+        string m_battuta;                  // e una riga sotto, per chi si risveglia
         float m_nero;
 
         static float Km(ActivitySpot a, ActivitySpot b)
         {
+            if (Gym.Attiva) return 10f;
             var w = SalentoWorld.Instance;
             var ta = w.Data.GetTown(a.id.Substring("act_treno_".Length));
             var tb = w.Data.GetTown(b.id.Substring("act_treno_".Length));
@@ -460,16 +477,21 @@ namespace Salento.Missions
 
         /// <summary>Lo schermo diventa nero, il tempo passa, e si torna a giocare: il treno, il taxi, un'auto riparata per strada.</summary>
         /// <param name="carica">Il paese da costruire mentre non si vede niente.</param>
-        System.Collections.IEnumerator Nero(string sopra, string titolo, int minuti, Action nelBuio, Vector3? carica = null)
+        /// <param name="battuta">Una riga in più, sotto: lo schermo è già nero e ci resta il tempo di leggerla.</param>
+        System.Collections.IEnumerator Nero(string sopra, string titolo, int minuti, Action nelBuio, Vector3? carica = null, string battuta = null)
         {
             m_partenza = sopra;
             m_viaggio = titolo;
-            SalentoAudio.PlayUi("ui_ok");
-            for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 2f) yield return null;
+            m_battuta = battuta;
+            if (battuta == null)
+            {
+                SalentoAudio.PlayUi("ui_ok");
+                for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 2f) yield return null;
+            }
             m_nero = 1f;
             yield return null;      // lo schermo nero si vede prima che il gioco si fermi a costruire il paese
             if (carica.HasValue) SalentoWorld.Instance.LoadTownsAround(carica.Value, 50f);
-            yield return new WaitForSecondsRealtime(1.2f);
+            yield return new WaitForSecondsRealtime(battuta == null ? 1.2f : 3.5f);
             if (Ped.Instance != null && !Ped.Instance.IsDead)
             {
                 nelBuio();
@@ -481,6 +503,17 @@ namespace Salento.Missions
             }
             for (; m_nero > 0f; m_nero -= Time.unscaledDeltaTime * 2f) yield return null;
             m_viaggio = null;
+        }
+
+        /// <summary>Dopo una sbornia ci si sveglia da un'altra parte, per terra, sei ore più tardi. Lo schermo dev'essere già nero.</summary>
+        public void Risveglia(string luogo, string titolo, string battuta)
+        {
+            if (!SalentoWorld.Instance.TryGetPoi(luogo, out var dove, out var verso)) return;
+            StartCoroutine(Nero("Sei ore dopo", titolo, 360, () =>
+            {
+                Sposta(SalentoWorld.Instance.FindFreeSpot(dove, 0.8f, 60f), verso);
+                Ped.Instance.Abbatti();
+            }, dove, battuta));
         }
 
         static void Sposta(Vector3 p, Quaternion verso)
@@ -750,11 +783,11 @@ namespace Salento.Missions
             var ped = Ped.Instance;
             if (world == null || ped == null) return;
             var b = s_bounties[idx];
-            if (!world.TryGetPoi(b.poi, out var basePos, out _)) return;
+            if (!world.TryGetPoi(Gym.Attiva ? "gym_arena" : b.poi, out var basePos, out _)) return;      // nella Gym le bande aspettano tutte nell'arena
 
             m_activeBounty = idx;
             m_bountyAlerted = false;
-            Vector3 center = basePos + new Vector3(b.offset.x, 0f, b.offset.y);
+            Vector3 center = Gym.Attiva ? basePos : basePos + new Vector3(b.offset.x, 0f, b.offset.y);
             for (int i = 0; i < b.count; i++)
             {
                 Vector3 p = center + Quaternion.Euler(0, i * 360f / b.count, 0) * Vector3.forward * 3.2f;

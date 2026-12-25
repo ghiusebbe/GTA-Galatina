@@ -1,6 +1,6 @@
 # Comandi
 
-Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [jet](#jet) · [gamepad](#gamepad)
+Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [Gym](#gym) · [jet](#jet) · [gamepad](#gamepad)
 
 ## Tastiera e mouse
 
@@ -26,6 +26,16 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **Tab** | Mappa grande (rotellina = zoom dove punti, trascina o frecce = sposta, **clic** = metti il segnaposto, clic sul segnaposto = toglilo, clic su una voce dell'elenco = vai alla più vicina, **C** = torna da Uccio) | |
 | **Esc** | Pausa: il gioco si ferma, coi suoni. Da lì mappa, diario, [opzioni](#opzioni), abbandona la missione, esci dal gioco | Pausa |
 | **F3** | Fotogrammi al secondo in alto a sinistra | Fotogrammi al secondo |
+
+## Gym
+
+Solo nelle [stanze di prova](GYM.md), che si aprono dalla pausa.
+
+| Tastiera | Pad | |
+|---|---|---|
+| **G** o **Tab** | **Back** | Elenco delle stanze |
+| **N** | prima voce dell'elenco | Rimette a posto la stanza |
+| **E** | **Croce su** | Bottoni per terra, ascensori e totem |
 
 ## Jet
 
@@ -94,6 +104,18 @@ Il gioco non si ferma: con **WASD** o la levetta si continua a camminare e a gui
 | Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra** |
 | Buttare la carta scelta, puntare | **E**, **Invio** o **clic sinistro** | **A** |
 | Alzarsi (a partita cominciata si preme due volte e si perde la puntata) | **Esc** | **B** |
+
+### Al tavolo del patrunu
+
+| | Tastiera e mouse | Pad |
+|---|---|---|
+| Sedersi | **E** | **Y** |
+| Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Puntare, calare la primiera, bere | **E**, **Invio** o **clic sinistro** | **A** |
+| Scegliere a chi tocca il bicchiere | **mouse** sulla persona (in basso ci sei tu), **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Dirlo | **E**, **Invio** o **clic sinistro** | **A** |
+| Passare alla battuta dopo | **E** o **Invio** | **A** |
+| Alzarsi, in ogni momento (a serata cominciata si preme due volte e si perde la puntata) | **Esc** | **B** |
 
 ### Alla slot
 

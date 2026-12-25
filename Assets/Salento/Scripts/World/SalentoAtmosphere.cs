@@ -17,6 +17,7 @@ namespace Salento.World
 
         [Tooltip("Minuti di gioco per secondo reale (0.75 = 24h in ~32 min).")]
         public float minutesPerRealSecond = 0.75f;
+        /// <summary>Ora e tempo restano come sono (nella Gym).</summary>
         public bool pauseCycle;
 
         public float Hours { get; private set; } = 10f; // 0..24
@@ -103,7 +104,7 @@ namespace Salento.World
                 Hours = Mathf.Repeat(Hours + (minutesPerRealSecond / 60f) * Time.deltaTime, 24f);
 
             // Cambio meteo naturale (raro e graduale: in Salento prevale il sereno/scirocco!)
-            if (Time.time >= m_nextWeatherChange)
+            if (!pauseCycle && Time.time >= m_nextWeatherChange)
             {
                 m_nextWeatherChange = Time.time + Random.Range(340f, 620f);
                 float r = Random.value;
