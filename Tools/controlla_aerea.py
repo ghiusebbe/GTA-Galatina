@@ -190,7 +190,7 @@ def paese(mondo, t, cartella, anno):
 def modelli(mondo, ids, cartella, anno):
     """Un riquadro per ogni luogo col modello: contorno del modello sopra la foto aerea."""
     nome = lambda p: p.get("modello") or p["id"]
-    luoghi = [p for p in mondo["pois"] if p.get("town") and (p.get("lat") or p.get("offset")) and nome(p) != "stazione" and (not ids or p["id"] in ids)
+    luoghi = [p for p in mondo["pois"] if (p.get("town") or p["id"] in ids) and (p.get("lat") or p.get("offset")) and nome(p) != "stazione" and (not ids or p["id"] in ids)
               and any(os.path.exists(os.path.join(RES, "Landmarks", nome(p) + e)) for e in (".prefab", ".fbx"))]
     if not luoghi:
         sys.exit("nessun luogo con un modello fra quelli chiesti")
@@ -207,7 +207,9 @@ def modelli(mondo, ids, cartella, anno):
         if not piante.get(nome(p)):
             print(f"{p['id']:28s}senza pianta (FBX mancante o segnaposto LFS)")
             continue
-        d = json.load(open(os.path.join(RES, "towns", p["town"] + ".json"), encoding="utf-8"))
+        d = {"centerLat": p.get("lat"), "centerLon": p.get("lon"), "buildings": [], "ways": []}       # fuori dai paesi (solo se chiesto per id)
+        if p.get("town"):
+            d = json.load(open(os.path.join(RES, "towns", p["town"] + ".json"), encoding="utf-8"))
         o = p.get("offset") or {}
         vero = (p["lat"], p["lon"]) if p.get("lat") else (d["centerLat"], d["centerLon"])      # senza lat/lon: metri dal centro del paese
         q = ((vero[1] - d["centerLon"]) * cos0 + o.get("x", 0), (vero[0] - d["centerLat"]) * 110574 + o.get("y", 0))
