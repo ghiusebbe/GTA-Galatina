@@ -149,6 +149,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   simboli_slot.py       i sei simboli della slot, modellati e fotografati (Blender), in Tools/sorgenti/slot
   genera_slot.py        tutte le figure della slot in un foglio: rulli, arco di luminarie, premi, cifre (legge slot.json)
   corsa_cavalli.py      la corsa dei cavalli: fotografa cavalli, fantini e ippodromo (Blender) e li monta in un foglio (Python)
+  da_parte/             cose finite ma non usate dal gioco, con le istruzioni per rimetterle (la corsa delle Apette)
   posa_carte.py         la posa di chi gioca a carte, presa dalla clip seduta (Resources/Salento/posa_carte.json)
   genera_targhe.py      disegna le targhe italiane (tutte in un foglio) con i numeri del gioco
   posa_targhe.py        misura dove attaccarle su ogni veicolo, da rilanciare quando se ne rifà uno (Blender; "anteprima" fa le foto)

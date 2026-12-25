@@ -1,0 +1,70 @@
+I pezzi della corsa delle Apette che stavano dentro ad altri file. Il resto e' nei file accanto.
+
+======== Core/SalentoAudio.cs: nell'elenco dei suoni ========
+
+            Register("motori",   () => SynthMotoriLoop(2.0f));
+            Register("semaforo", () => SynthTone(0.18f, 620f, 620f, 0.4f));
+            Register("via",      () => SynthTone(0.55f, 1240f, 1240f, 0.4f));
+
+======== Core/SalentoAudio.cs: il suono dei motori ========
+
+        /// <summary>I motori della corsa delle Apette: l'Ape e la Vespa che ronzano, l'utilitaria e il trattore sotto. Cicli interi, così gira senza scatti.</summary>
+        static AudioClip SynthMotoriLoop(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(600);
+            (int cicli, int scoppi, float forte)[] motori = { (118, 0, 0.24f), (141, 0, 0.18f), (76, 38, 0.24f), (37, 18, 0.30f) };     // giri al secondo; ogni quanto un colpo più forte
+            foreach (var (cicli, scoppi, forte) in motori)
+                for (int i = 0; i < n; i++)
+                {
+                    float t = (float)i / SampleRate, f = Mathf.Repeat(cicli * t, 1f);
+                    float colpo = Mathf.Exp(-5f * f) * Mathf.Sin(2f * Mathf.PI * f * 3f) + 0.5f * Mathf.Sin(2f * Mathf.PI * f);
+                    data[i] += colpo * forte * (scoppi > 0 ? 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * scoppi * t) : 1f);
+                }
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                lp = lp * 0.85f + (float)(rng.NextDouble() * 2.0 - 1.0) * 0.15f;
+                data[i] = Mathf.Clamp(data[i] * 0.8f + lp * 0.2f, -1f, 1f);
+            }
+            CrossfadeLoop(data, SampleRate / 20);
+            return MakeClip("motori", data);
+        }
+
+======== Missions/SalentoActivities.Menu.cs: la scheda nel pannello delle missioni ========
+(m_corsa e' una CorsaApette, m_diretta una DirettaApette, m_selectedRacer il pilota scelto; StartApetteBet era come StartCavalliBet di oggi)
+
+        /// <summary>La corsa delle Apette nel pannello: la stessa diretta del televisore della sala (ApetteTv), coi piloti accanto.</summary>
+        void Apette(Rect r, bool ferma)
+        {
+            float u = Hud.U, spazio = 12f * u, alta = r.height - (AltoGioca + 16f) * u, larga = Mathf.Min(alta * 16f / 9f, r.width - 250f * u);
+            var regole = ApetteRegole.Leggi();
+            m_diretta ??= new DirettaApette(regole);
+            var tv = new Rect(r.x, r.y, larga, larga * 9f / 16f);
+            int puntata = m_simRunning || m_simResolved ? m_simStake : m_stake;
+            if (Hud.Adesso && m_diretta.Pronta)
+            {
+                m_diretta.Disegna(m_corsa, new DirettaApette.Quadro
+                {
+                    mio = m_selectedRacer, tempo = Time.time, passo = Time.deltaTime, sinistra = "Punti " + Hud.Euro(puntata), destra = "Se vince prendi " + Hud.Euro(regole.Paga(puntata, m_selectedRacer)),
+                    esito = !m_simResolved ? null : m_simWon ? "Hai vinto " + Hud.Euro(m_simPayout) : "Hai perso " + Hud.Euro(m_simStake), festa = m_simResolved && m_simWon
+                });
+                m_diretta.InPannello(tv);
+            }
+            else if (!m_diretta.Pronta) Esito(tv, "Scegli un pilota e la puntata.");
+
+            float x = tv.xMax + 16f * u, passo = (tv.height + spazio) / regole.piloti.Count;
+            for (int i = 0; i < regole.piloti.Count; i++)
+            {
+                var p = regole.piloti[i];
+                var b = new Rect(x, r.y + i * passo, r.xMax - x - 3f * u, passo - spazio);
+                if (Menu.Bottone(b, "x" + p.quota.ToString("0.0"), ferma, p.corto, i == m_selectedRacer))
+                {
+                    if (m_simResolved) ResetBetSim();       // si torna alla partenza
+                    m_selectedRacer = i;
+                }
+                if (Hud.Adesso) Hud.Arrotondato(new Rect(b.x + 12f * u, b.y + 14f * u, 8f * u, b.height - 28f * u), p.Tinta, 4f * u);
+            }
+            if (Gioca(new Rect(r.x, r.yMax - AltoGioca * u, r.width, AltoGioca * u), $"Punta {Hud.Euro(m_stake)} per vincerne {Hud.Euro(regole.Paga(m_stake, m_selectedRacer))}", ferma, false)) StartApetteBet();
+        }
