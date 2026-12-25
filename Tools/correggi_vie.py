@@ -2,7 +2,7 @@
 """
 Sposta i punti delle vie che OpenStreetMap disegna storti (Tools/sorgenti/vie.json): sotto un arco stretto bastano due metri per
 mandare le auto contro il pilone. Dove serve toglie anche le righe dipinte a terra e sposta i cartelli finiti sotto l'arco. Un punto comune a più vie si sposta in tutte, così la strada resta unita.
-Corregge anche i marciapiedi stimati troppo larghi ('marciapiede') e apre nei muri di cinta il passaggio di un cancello fatto dal modello ('varco').
+Corregge anche le vie disegnate troppo larghe ('larghezza'), i marciapiedi stimati troppo larghi ('marciapiede') e apre nei muri di cinta il passaggio di un cancello fatto dal modello ('varco').
 
 Si può rilanciare quante volte si vuole; va rilanciato dopo aver reimportato il paese (dopo viabilita.py).
 
@@ -72,6 +72,12 @@ def main():
                 for via in vie:
                     via["marciapiede"] = v["a"]
                 print(f"{paese} {v['marciapiede']}: marciapiede di {v['a']} m in {len(vie)} vie" + ("" if vie else "  ATTENZIONE: via non trovata"))
+                continue
+            if "larghezza" in v:                           # la via che passa per quel punto
+                vie = [via for via in dati["ways"] if any(via["points"][i:i + 2] == v["larghezza"] for i in range(0, len(via["points"]), 2))]
+                for via in vie:
+                    via["width"] = v["a"]
+                print(f"{paese} {v['larghezza']}: larga {v['a']} m" + ("" if len(vie) == 1 else f"  ATTENZIONE: {len(vie)} vie passano di lì"))
                 continue
             if "varco" in v:
                 print(f"{paese} varco {v['varco']}: {varco(dati['muri'], v['varco'][:2], v['varco'][2:]) or 'ATTENZIONE: muro non trovato'}")
