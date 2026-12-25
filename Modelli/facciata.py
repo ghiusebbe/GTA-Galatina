@@ -5,6 +5,7 @@ grata, scalinate, ringhiere, intonaci e la chiusura del modello. Le ricette: cas
 Unità come in monumenti-da-foto.md: x lungo la facciata (0 = asse, positivo a destra di chi guarda), d verso chi guarda (0 = muro), z = 0 al selciato davanti
 alla porta. prepara() legge il terreno del gioco e sposta tutto alla quota giusta.
 """
+import contextlib
 import json
 import math
 import os
@@ -76,6 +77,17 @@ def _punto(x, z, d):
 def fini(mat):
     """il doppio di mat che da lontano sparisce."""
     return mat + "_fini"
+
+
+@contextlib.contextmanager
+def spostato(dx):
+    """tutto quello che si costruisce qui dentro sta dx metri più a destra: portali e finestre fuori asse di qualche centimetro."""
+    f = kit.frame
+    kit.frame = (f[0] + f[2] * dx, f[1] + f[3] * dx, *f[2:])
+    try:
+        yield
+    finally:
+        kit.frame = f
 
 
 # ---- contorni --------------------------------------------------------------------------------------------------------------------------------
@@ -167,6 +179,41 @@ def macchia(mat, x0, x1, z0, z1, seme, d=0.012, denti=0.35, su=True):
     prisma(mat, [(x0, z0), (x1, z0)] + orlo[::-1] if su else orlo + [(x1, z1), (x0, z1)], -0.01, d)
 
 
+def tetto(mat, x0, x1, d0, d1, z, colmo=0.0, asse="d"):
+    """tetto a terrazzo o a due falde bassissime: colmo lungo d oppure lungo x."""
+    v = [(x0, z, d0), (x1, z, d0), (x1, z, d1), (x0, z, d1)]
+    v += [((x0 + x1) / 2, z + colmo, d0), ((x0 + x1) / 2, z + colmo, d1)] if asse == "d" else [(x0, z + colmo, (d0 + d1) / 2), (x1, z + colmo, (d0 + d1) / 2)]
+    f = [[0, 1, 4], [1, 2, 5, 4], [2, 3, 5], [3, 0, 4, 5]] if asse == "d" else [[0, 1, 5, 4], [1, 2, 5], [2, 3, 4, 5], [3, 0, 4]]
+    kit.add(mat, [kit.P(*p) for p in v], f)
+
+
+def gronda(mat, pl, z, sporge, passo=0.17, r=0.062, lungo=0.34, scende=0.05, sfasa=0.0, angoli=True):
+    """fila di coppi sull'orlo di una cornice: mezzi tubi che sporgono verso fuori, uno ogni passo, e uno di sbieco su ogni spigolo. pl come in corsa().
+    Più file una sull'altra (sfasa=0.5 a giri alterni) fanno la gronda alla romana."""
+    def coppo(x, d, nx, nd, e):
+        g = []
+        for s, h in ((e, 0.0), (e - lungo, scende)):
+            g += [(x + nd * r * math.cos(a) + nx * s, z + h + r * math.sin(a), d - nx * r * math.cos(a) + nd * s) for a in (math.pi * j / 6 for j in range(7))]
+        f = [[j, j + 1, 7 + j + 1, 7 + j] for j in range(6)] + [list(range(7))[::-1], list(range(7, 14)), [6, 0, 7, 13]]
+        kit.add(mat, [kit.P(*p) for p in g], f)
+
+    nn = []
+    for (xa, da), (xb, db) in zip(pl, pl[1:]):
+        L = math.dist((xa, da), (xb, db))
+        ux, ud = (xb - xa) / L, (db - da) / L
+        nx, nd = -ud, ux                                    # verso fuori (pl corre da sinistra a destra di chi guarda)
+        nn.append((nx, nd, ux, ud))
+        n = max(1, round(L / passo))
+        for i in range(n):
+            t = (i + 0.5 + sfasa) * L / n
+            if t < L:
+                coppo(xa + ux * t, da + ud * t, nx, nd, sporge)
+    for (x, d), a, b in zip(pl[1:-1], nn, nn[1:]) if angoli else ():
+        if a[0] * b[2] + a[1] * b[3] < -0.3:                # spigolo che sporge
+            q = math.hypot(a[0] + b[0], a[1] + b[1])
+            coppo(x, d, (a[0] + b[0]) / q, (a[1] + b[1]) / q, sporge * q * 0.98)
+
+
 # ---- texture ---------------------------------------------------------------------------------------------------------------------------------
 def soffio(rng, n, a, b):
     return ldn.soffio(rng, n, a, b)
@@ -225,6 +272,28 @@ def legno(nome, seme, n=128, vena=0.10):
     rng = np.random.default_rng(seme)
     t = 1 + vena * soffio(rng, n, 0.8, 22) + 0.07 * soffio(rng, n, 10, 14) + rng.uniform(-0.03, 0.03, (n, n))
     return salva(nome, np.clip(np.array(kit.COLORS[nome]) * t[..., None], 0, 1), FILE)
+
+
+def dipinto(nome, seme, cx, cz, w, h, fondo, figure, n=128):
+    """pannello dipinto consumato: il centro del pannello (cx, cz) e i suoi lati servono a mettere il disegno al posto giusto nella texture, che ha
+    il lato kit.TILE[nome]. figure = [(colore, u, v, raggio u, raggio v, forza)] macchie sfumate, u e v da 0 a 1 dall'angolo basso a sinistra."""
+    rng = np.random.default_rng(seme)
+    T = kit.TILE[nome]
+    y, x = np.mgrid[0:n, 0:n]
+    u = (((x + 0.5) / n * T - (cx - w / 2) + 0.05) % T - 0.05) / w
+    v = (((y + 0.5) / n * T - (cz + ZB - h / 2) + 0.05) % T - 0.05) / h
+    f = lambda a, b: soffio(rng, n, a, b)                   # noqa: E731
+    norma = lambda s: (s - s.mean()) / s.std()              # noqa: E731
+    du, dv = 0.035 * norma(f(5, 5)), 0.035 * norma(f(5, 5))
+    basso, alto = fondo
+    k = np.clip(v, 0, 1)[..., None]
+    t = np.array(basso) * (1 - k) + np.array(alto) * k
+    for colore, a, b, ra, rb, forza in figure:
+        q = np.clip(2.2 - 2.0 * np.sqrt(((u + du - a) / ra) ** 2 + ((v + dv - b) / rb) ** 2), 0, 1)[..., None] * forza
+        t = t * (1 - q) + np.array(colore) * q
+    s = np.clip((norma(f(9, 7) + 0.6 * f(2, 2)) - 0.55) / 1.2, 0, 1)[..., None] * 0.55       # scrostature
+    t = t * (1 - s) + np.array((0.66, 0.60, 0.52)) * s
+    return salva(nome, np.clip(t * (1 + rng.uniform(-0.03, 0.03, (n, n)))[..., None], 0, 1), FILE)
 
 
 # ---- chiusura --------------------------------------------------------------------------------------------------------------------------------
