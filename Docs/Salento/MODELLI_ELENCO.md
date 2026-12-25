@@ -77,6 +77,11 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Castello · Cattedrale · San Pietro · Torre dell'Orologio · Faro di Punta Palascia · Cava di bauxite · Monumento agli Eroi e ai Martiri
 - ❌ Palazzo Lopez · Chiese: Santa Maria dei Martiri, Madonna dell'Altomare, Santa Maria del Passo, Sant'Antonio
 
+**Porto Cesareo**
+- ✅ Torre Cesarea
+- ❌ Cappelle: Madonna del Perpetuo Soccorso, Santa Cesarea · Municipio
+- ❌ Torri sulla costa, fuori dal paese (manca anche il luogo sulla mappa): Torre Chianca, Torre Lapillo, Torre Castiglione (in rovina)
+
 **Salice Salentino**
 - ✅ Chiesa Madre
 - ❌ Chiesa dell'Immacolata · Monumento ai Caduti (servono foto)
@@ -100,7 +105,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" (servono foto)
 
 **Mare e campagna**
-- ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta · Galatina: Cementificio
+- ✅ San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta · Galatina: Cementificio
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Uguali in tutti i paesi**
@@ -450,6 +455,15 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica; cercate foto il 24/12/2026 senza trovarne: ne serve una dell'utente |
+
+### Porto Cesareo, chiesti dall'utente il 25/12/2026
+
+| Luogo proposto | Note |
+|---|---|
+| Cappelle della Madonna del Perpetuo Soccorso e di Santa Cesarea | 50 m a nord della Torre Cesarea; oggi edifici generici, a dicembre non si erano trovate foto: riprovare, o chiederle all'utente |
+| Municipio | oggi edificio generico, al posto giusto |
+| Torre Chianca, Torre Lapillo | intere, sulla costa a nord del paese; prima va aggiunto il luogo in `world.json` e controllato lo spazio sulla mappa accorciata (la strada `st_leverano` passa già dalla zona di Torre Lapillo) |
+| Torre Castiglione | restano solo ruderi: si fanno quelli, non la torre intera; anche qui prima il luogo in `world.json` |
 
 ### Scelti in più il 23/12/2026
 
