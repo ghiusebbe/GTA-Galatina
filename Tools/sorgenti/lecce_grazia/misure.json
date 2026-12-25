@@ -1,0 +1,70 @@
+{
+ "_note": "x lungo la facciata (0 = asse, positivo a destra di chi guarda), z dalla piazza, d verso chi guarda; 0 = filo del muro. Una foto sola, di fronte (LEGGIMI.md: diritti riservati, non e' nel progetto): la macchina viene dai gradini e dalla larghezza della facciata nell'ortofoto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "fronte": {
+   "file": "g001.jpg",
+   "lato": [
+    2560,
+    3836
+   ],
+   "focale": 1.0,
+   "camera": [
+    1.0,
+    0,
+    0,
+    0,
+    0.13,
+    1.65,
+    21.8,
+    0.2945,
+    0
+   ]
+  }
+ },
+ "quote": {
+  "soglia": 1.65,
+  "basamento": 2.4,
+  "fusti sotto": [
+   2.7,
+   7.44
+  ],
+  "trabeazione sotto": [
+   8.07,
+   9.47
+  ],
+  "cima timpano curvo": 10.78,
+  "fusti sopra": [
+   11.22,
+   14.72
+  ],
+  "trabeazione sopra": [
+   15.28,
+   16.36
+  ],
+  "cima timpano": 17.73,
+  "cima statua": 19.52
+ },
+ "assi": {
+  "colonne sotto": 2.425,
+  "colonne sopra": 2.395,
+  "nicchie": 3.6,
+  "mezza facciata": 4.83
+ },
+ "gradini": {
+  "quanti": 9,
+  "alzata": 0.183,
+  "pedata": 0.405,
+  "mezza larghezza in cima": 2.156
+ }
+}

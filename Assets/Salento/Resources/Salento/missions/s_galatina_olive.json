@@ -121,10 +121,10 @@
       "type": "deliver",
       "text": "Porta le olive al frantoio di Sogliano",
       "poi": "sogliano_frantoio",
-      "radius": 12,
+      "radius": 6,
       "offset": {
-        "x": 0,
-        "y": 0
+        "x": 3.3,
+        "y": -6.7
       },
       "vehicleTag": "apetta"
     },

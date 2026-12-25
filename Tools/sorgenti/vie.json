@@ -23,5 +23,8 @@
   "casarano": [
     {"da": [107.0, 20.1], "a": [109.9, 17.9], "perche": "Annunziata: via Bonifacio IX passava sugli ultimi gradini della scalinata, si passa in mezzo fra i gradini e la casa di fronte"},
     {"da": [118.6, 10.4], "a": [115.9, 10.7], "perche": "come sopra, spigolo di mezzogiorno della facciata"}
+  ],
+  "nardo": [
+    {"da": [241.3, 293.0], "a": [241.9, 292.6], "perche": "Sant'Antonio da Padova: Via San Giovanni sfiorava le transenne del sagrato, si passa in mezzo fra la chiesa e le case di fronte"}
   ]
 }

@@ -499,8 +499,8 @@ def main():
     for poi in mondo["pois"]:
         if poi.get("scavo") and poi.get("town"):         # fuori dai paesi (Grotta della Poesia) il buco lo fa solo il gioco
             p, o = per_id[poi["town"]], poi.get("offset") or {}
-            x = p["cx"] + (poi["lon"] - p["lon"]) * M_LON * cos0 + o.get("x", 0)
-            z = p["cz"] + (poi["lat"] - p["lat"]) * M_LAT + o.get("y", 0)
+            x = p["cx"] + (poi.get("lon", p["lon"]) - p["lon"]) * M_LON * cos0 + o.get("x", 0)      # luogo inventato: solo offset
+            z = p["cz"] + (poi.get("lat", p["lat"]) - p["lat"]) * M_LAT + o.get("y", 0)
             scavi[poi["id"]] = [(x + float(a), z + float(b)) for a, b in (v.split(",") for v in poi["scavo"].split(";"))]
     for p in paesi:
         if p["id"] in MISURATI:

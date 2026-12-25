@@ -24,6 +24,13 @@ Per non rifarlo due volte:
 - **Muri fra due livelli e scalinate**: il modello fa da muro al terreno tagliato (vedi "Piazza su più livelli" in `salento-mondo`). Gradini con
   collisione entro 17-18 cm, porte finte chiuse anche nel `_collider`, e `ob["lod1_fermi"]` per i materiali dei piani grandi, che dimezzati si storcono.
 
+## Sale sotto terra (frantoi, cripte, cantine)
+
+Esempio: `Modelli/sogliano_frantoio.py`. `scavo` in `world.json` va fatto **solo** sopra la scala (e il lucernario): le sale possono stare sotto il terreno intero.
+Il gioco toglie il terreno a pezzi fino a 3 m oltre lo scavo: lì il pavimento, con le collisioni, lo deve fare il modello. Auto e persone delle missioni nascono solo sul
+terreno vero, quindi i loro punti vanno fuori da quella fascia. Una lastra nascosta sotto il cortile ripara le sale dal sole; di notte la luce la danno le `lanterna_muro`
+negli `arredi`, con la quota (quinto numero) negativa. Prova sempre con raggi dall'alto su tutta la fascia: nessun punto deve cadere nel vuoto.
+
 ## Senza Blender (sessione cloud): modello della libreria
 
 Se Blender manca, un edificio si può scrivere con uno script `python3` (numpy e pillow) che produce `Resources/Salento/Props/<nome>.json`

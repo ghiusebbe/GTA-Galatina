@@ -1,0 +1,111 @@
+{
+ "_note": "x lungo la facciata (0 = asse del portale, positivo a destra di chi guarda), z sopra il punto del luogo (la via davanti al portale sta a -0,18), d verso chi guarda; 0 = filo del muro. Nello script le quote sono quelle delle foto, 0,38 più alte (GIU). Due foto dalla via (LEGGIMI.md: diritti riservati, non sono nel progetto). 'misure' = risultato del calcolo, con le z delle foto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "v1": {
+   "file": "v1.jpg",
+   "lato": [
+    1920,
+    2877
+   ],
+   "focale": 1.00811,
+   "camera": [
+    1.00811,
+    -0.00071,
+    1.47343,
+    0.00371,
+    8.27413,
+    1.1565500000000002,
+    4.04733,
+    0.19864,
+    0.0
+   ]
+  },
+  "v2": {
+   "file": "v2.jpg",
+   "lato": [
+    1920,
+    2877
+   ],
+   "focale": 1.00811,
+   "camera": [
+    1.00811,
+    0.00083,
+    0.70613,
+    0.00414,
+    4.75783,
+    1.20133,
+    4.48384,
+    0.22888,
+    0.0
+   ]
+  }
+ },
+ "misure": {
+  "muro": 0.0,
+  "cw": 1.777,
+  "cz": 4.698,
+  "cd": 0.442,
+  "nd": -0.008,
+  "lon": -0.167,
+  "c2": 4.83,
+  "cb": 1.84,
+  "cbd": 0.097,
+  "c3": 4.789,
+  "tx": 0.6,
+  "tz": 5.45,
+  "td": 0.463,
+  "kw": 1.684,
+  "kz": 3.85,
+  "kd": 0.234,
+  "wl": -0.564,
+  "wr": 0.802,
+  "wz": 6.933,
+  "wd": 0.211,
+  "nl": -5.045,
+  "nr": -3.856,
+  "nzt": 7.306,
+  "nzb": 5.066,
+  "dl": -0.793,
+  "dz": 3.683,
+  "dd": -0.118,
+  "dzb": 0.645,
+  "tl": 1.736,
+  "tr": 2.342,
+  "tzt": 3.128,
+  "tzb": 2.722,
+  "ttd": 0.37,
+  "gx": -1.493,
+  "gz": 0.377,
+  "gd": 0.539,
+  "ax": -14.862,
+  "az": 13.229,
+  "sx": -16.138,
+  "sz": 8.477,
+  "pw": 1.525,
+  "pd": 0.101,
+  "q1": 3.512,
+  "q2": 3.481,
+  "q3": 1.483,
+  "q4": 1.516,
+  "wil": -0.469,
+  "wizt": 6.82,
+  "wizb": 5.205,
+  "wid": -0.098,
+  "gfx": -6.965,
+  "gfz": 13.409,
+  "ff": -4.422,
+  "fz": 11.768
+ },
+ "punti": {}
+}
