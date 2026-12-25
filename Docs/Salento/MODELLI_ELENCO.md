@@ -41,6 +41,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
+- 🔨 Chiesa della Madonna Addolorata (Via Pietro Cavoti)
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
 **Galatone**
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Chiesa della Madonna Addolorata, Galatina (Via Pietro Cavoti) | `galatina_addolorata` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
