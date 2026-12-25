@@ -41,7 +41,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 - [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
-  - Chiesta dall'utente il 25/12/2026. Per ora c'è solo il piano, con la pianta e le misure: [GYM.md](GYM.md). L'utente non ha ancora Unity.
+  - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
+  - Prima tappa: stanze costruite nei dati e guardate in 3D con Blender. Manca il codice che le monta nel gioco (`World/Gym.cs`): nessuno ci ha ancora giocato.
 
 ## 2. Cose da fare
 

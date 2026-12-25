@@ -1,6 +1,7 @@
 # La Gym: le stanze di prova
 
-Piano del 25/12/2026. **Non c'è ancora niente di costruito.**
+Piano del 25/12/2026. **A che punto siamo**: le sei stanze della prima tappa e l'atrio sono costruiti e si guardano in 3D (qui sotto).
+Nel gioco **non ci sono ancora**: manca il codice che le monta in Unity, quindi nessuno ci ha ancora giocato.
 
 Una mappa piccola, separata dal Salento, con una stanza per ogni meccanica. Si entra, si prova una cosa sola, si vede subito se funziona.
 
@@ -39,6 +40,23 @@ I jet restano fuori: hanno già la loro prova automatica nella base vera ([PROVE
 Ecco com'è fatta una stanza da vicino:
 
 ![La stanza Corpo, con le misure](gym/corpo.png)
+
+## Le stanze pronte, in 3D
+
+Sono foto fatte con Blender, non del gioco. **Arancio** = ci devi riuscire, **blu** = non ci devi riuscire. L'omino è alto 1,75 m, come nel gioco.
+
+| | |
+|---|---|
+| ![Tutta la Gym](gym/3d_insieme.jpg) | ![Corpo](gym/3d_corpo.jpg) |
+| ![Poligono](gym/3d_poligono.jpg) | ![Arena](gym/3d_arena.jpg) |
+| ![Guida](gym/3d_guida.jpg) | ![Menu e schermo](gym/3d_menu.jpg) |
+| ![Atrio e stanza vuota](gym/3d_atrio.jpg) | |
+
+Rispetto al piano sono cambiate tre cose:
+
+- **Guida**: in più due dossi, un cordolo da 15 cm e un pezzo di fondo a onde, per provare le sospensioni.
+- **Arena**: in più tre blocchi alti 2,6 m, per vedere se i nemici ti perdono di vista.
+- **Rettilineo lungo**: è il lato di levante dell'anello. Ha partenza, cartelli ogni 50 m, riga di frenata coi metri per terra e il muro in fondo.
 
 ## In che ordine
 
@@ -79,8 +97,11 @@ La prima candidata è **muoversi di nascosto** (vista, udito e giri di guardia d
 - **File del Salento da non leggere nella Gym**: `rilievo`, `suolo`, `negozi`, `segnali_strade`, `cartelli`, `strade`. Oggi si caricano sempre.
   Senza `rilievo` la mappa viene in piano da sola (`Rilievo.Quota` dà 0).
 - **Strade**: quelle che non stanno in `strade.json` passano da `Curvify`, che le fa serpeggiare. Il rettilineo deve portarsi i suoi punti.
-- **Stanze**: `Resources/Salento/gym.json` (stanza, ostacolo, posizione, misure, esito atteso), scritto da `Tools/genera_gym.py`, che disegna anche
-  la pianta e l'anteprima in Blender. Lo monta `World/Gym.cs` con `MeshBatcher` (`solid`), `Car.Create`, `PedAI.Spawn`. Controlli in `validate_salento.py`.
+- **Stanze** (fatto): `Resources/Salento/gym.json` lo scrive `Tools/genera_gym.py`, che in cima spiega ogni campo. Si cambia lo script, mai il JSON.
+  `validate_salento.py` dà errore se il JSON è rimasto indietro e avvisa se in `Ped.cs` o `Weapons.cs` cambiano i numeri su cui sono misurate le stanze.
+- **Foto** (fatto): `Tools/anteprima_gym.py` costruisce le stanze in Blender dallo stesso JSON. I comandi sono in cima al file.
+- **Montarle in Unity** (da fare): `World/Gym.cs` con `MeshBatcher` (collider accesi), `Car.Create`, `PedAI.Spawn`. I pezzi con `g` (sagome, coni, luci,
+  ascensori, totem) sono oggetti a sé: cadono, si accendono o si toccano, quindi non vanno uniti agli altri. `mezzi`, `nemici` e `prove` sono già nel JSON.
 - **Paesino**: un file `towns/` come gli altri, così semafori, traffico e pedoni sono quelli veri.
 - **Avvio**: `SalentoBootstrap.OnSceneLoaded` guarda il nome della scena: aggiungere `Gym`. `BuildWindows` mette nell'eseguibile solo la scena
   Salento: ci va anche la Gym, con un modo per aprirla.

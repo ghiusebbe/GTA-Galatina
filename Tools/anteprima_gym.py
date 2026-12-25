@@ -1,0 +1,406 @@
+"""
+La Gym in 3D, prima di averla nel gioco: la costruisce da Resources/Salento/gym.json, lo stesso file che leggerà Unity.
+
+    blender -b --python Tools/anteprima_gym.py -- scena <gym.blend>                       # costruisce e salva la scena (una volta)
+    blender -b <gym.blend> --python Tools/anteprima_gym.py -- scatta <cartella> [viste]   # fa le foto: le viste sono in VISTE
+    blender -b <gym.blend> --python Tools/anteprima_gym.py -- scatta <cartella> nome=x,y,z:x,y,z[:campo]   # una vista a mano
+
+Viste e misure sono in coordinate del gioco: x est, y alto, z nord. I veicoli sono in Git LFS: quelli che mancano vengono saltati
+e detti (git lfs pull --include="Assets/Salento/Resources/Salento/Veicoli/<id>.fbx").
+Più viste insieme: si lanciano due o tre Blender sullo stesso .blend, ognuno con le sue.
+"""
+import json
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Matrix, Vector
+
+RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RIS = os.path.join(RADICE, "Assets", "Salento", "Resources", "Salento")
+
+# texture -> metri coperti da una ripetizione; colore pieno -> tinta (come in gioco)
+TESSUTI = {"gym_griglia": 4, "gym_si": 4, "gym_no": 4, "tufo": 4, "cordolo": 2, "basolato": 5, "asfalto_nuovo": 10, "asfalto": 10,
+           "sterrato": 5, "sabbia": 5, "terra_rossa": 8}
+TINTE = {"ferro": (0.36, 0.37, 0.38), "bianco": (0.93, 0.91, 0.86), "legno": (0.62, 0.46, 0.30), "rosso": (0.72, 0.16, 0.12),
+         "scuro": (0.13, 0.12, 0.12), "vernice": (0.92, 0.90, 0.84), "viola": (0.52, 0.26, 0.62), "spenta": (0.45, 0.45, 0.43),
+         "testo_scuro": (0.15, 0.12, 0.10), "testo_chiaro": (0.96, 0.94, 0.88), "testo_verde": (0.16, 0.45, 0.20),
+         "testo_rosso": (0.70, 0.13, 0.10), "testo_ambra": (0.78, 0.44, 0.05)}
+
+# nome: (occhio, mira, campo visivo in verticale). In gioco il campo è 60 gradi
+VISTE = {
+    "insieme": ((0, 640, -530), (0, 0, 22), 42),
+    "atrio": ((0, 2.6, -16.5), (0, 3.2, 17), 60),
+    "atrio_alto": ((-42, 26, -34), (0, 0, 4), 50),
+    "corpo": ((-30, 36, 190), (-44, 0, 265), 50),
+    "corpo_muretti": ((-73.5, 2.5, 269.5), (-54, 1.0, 282), 60),
+    "corpo_torri": ((-46, 2.6, 266), (-42, 10.5, 303), 60),
+    "corpo_scale": ((-44, 7.5, 272), (-44, 0.2, 252), 60),
+    "corpo_fossi": ((-20, 5.2, 219.5), (-44, 0.8, 229), 55),
+    "poligono": ((-109, 2.7, 224.2), (-106.6, 1.7, 262), 60),
+    "poligono_alto": ((-140, 34, 200), (-100, 0, 282), 45),
+    "arena": ((-2, 32, 312), (-46, 0, 358), 50),
+    "arena_dentro": ((-17, 2.6, 358.5), (-50, 1.0, 354), 60),
+    "guida": ((172, 78, 0), (62, 0, 122), 45),
+    "guida_mezzi": ((33, 3.4, 50), (62, 0.2, 38), 48),
+    "guida_salti": ((44, 2.6, 60), (47, 1.2, 92), 60),
+    "guida_muro": ((137, 2.6, 428), (141, 1.2, 449), 55),
+    "menu": ((2, 24, 22), (-52, 0, 48), 45),
+    "menu_dentro": ((-14, 2.6, 46), (-42, 1.8, 50), 60),
+    "vuota": ((0, 3.2, -30), (-6, 1.5, -80), 60),
+}
+
+# chi c'è nelle foto, per capire le misure: posa (azione del modello), fotogramma, posto, angolo
+GENTE = (("parado", 0.1, (0, 0, -11), 0), ("correr", 0.3, (-70, 0.06, 278.2), 0), ("parado", 0.1, (-39.6, 0.06, 276.2), 0), ("parado", 0.1, (-20.8, 26.12, 301.2), 180),
+         ("andar", 0.3, (-70, 0.06, 256.8), 180), ("parado", 0.1, (-34, 0.06, 245.4), 180), ("parado", 0.1, (-59.6, 0.06, 294.4), 0),
+         ("pular", 0.45, (-31.5, 2.5, 227), 270), ("apontar", 0.5, (-107.6, 0.06, 228.2), 0), ("parado", 0.1, (-18, 0.06, 356), 270),
+         ("parado", 0.1, (47, 0.06, 46), 180), ("parado", 0.1, (-18, 0.06, 48.5), 270), ("parado", 0.1, (0, 0.06, -44), 180))
+
+
+def bl(p):
+    """dal gioco (y in alto) a Blender (z in alto)"""
+    return Vector((p[0], p[2], p[1]))
+
+
+def lin(c):
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
+
+
+def materiale(nome, colore=(1, 1, 1), tex=None, ritaglio=False):
+    m = bpy.data.materials.get(nome)
+    if m:
+        return m
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    b = m.node_tree.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = 0.95
+    b.inputs["Specular IOR Level"].default_value = 0.1
+    b.inputs["Base Color"].default_value = (*lin(colore), 1)
+    if tex:
+        n = m.node_tree.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(tex, check_existing=True)
+        m.node_tree.links.new(n.outputs["Color"], b.inputs["Base Color"])
+        if ritaglio:
+            s = m.node_tree.nodes.new("ShaderNodeMath")
+            s.operation, s.inputs[1].default_value = "GREATER_THAN", 0.4
+            m.node_tree.links.new(n.outputs["Alpha"], s.inputs[0])
+            m.node_tree.links.new(s.outputs[0], b.inputs["Alpha"])
+    return m
+
+
+def del_gioco(nome):
+    if nome in TINTE:
+        return materiale(nome, TINTE[nome])
+    if nome not in TESSUTI:
+        sys.exit(f"materiale «{nome}» sconosciuto: aggiungilo a TESSUTI o a TINTE")
+    return materiale(nome, tex=os.path.join(RIS, "Textures", nome + ".png"))
+
+
+class Mucchio:
+    """Le facce di un materiale, tutte in una mesh sola."""
+
+    def __init__(self):
+        self.v, self.f, self.uv = [], [], []
+
+    def faccia(self, punti, uv):
+        o = len(self.v)
+        self.v += punti
+        self.f.append(list(range(o, o + len(punti))))
+        self.uv += uv
+
+    def posa(self, nome, mat):
+        me = bpy.data.meshes.new(nome)
+        me.from_pydata(self.v, [], self.f)
+        me.uv_layers.new(name="UVMap").data.foreach_set("uv", [k for c in self.uv for k in c])
+        me.materials.append(mat)
+        me.update()
+        o = bpy.data.objects.new(nome, me)
+        bpy.context.scene.collection.objects.link(o)
+        return o
+
+
+def costruisci_pezzi(pezzi):
+    mucchi = {}
+    for e in pezzi:
+        m = mucchi.setdefault(e["m"], Mucchio())
+        metri = TESSUTI.get(e["m"], 1)
+        r = Matrix.Rotation(-math.radians(e.get("r", 0)), 3, "Z")
+        c = bl(e["p"])
+
+        def P(x, y, z):                      # x a destra, y in avanti (l'angolo r), z in alto
+            return c + r @ Vector((x, y, z))
+
+        def a_terra(punti):                  # i piani seguono il mondo: i quadretti di due pezzi vicini combaciano
+            return [(p.x / metri, p.y / metri) for p in punti]
+
+        def lato(a, b, ha, hb):              # parete da a a b (viste da fuori, da sinistra a destra), alta ha e hb
+            l = math.hypot(b[0] - a[0], b[1] - a[1]) / metri
+            m.faccia([P(*a, 0), P(*b, 0), P(*b, hb), P(*a, ha)], [(0, 0), (l, 0), (l, hb / metri), (0, ha / metri)])
+        if e["f"] == "cilindro":
+            r0, h, r1 = e["d"]
+            n = 16
+            for i in range(n):
+                a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+                q = [P(r0 * math.cos(a), r0 * math.sin(a), 0), P(r0 * math.cos(b), r0 * math.sin(b), 0),
+                     P(r1 * math.cos(b), r1 * math.sin(b), h), P(r1 * math.cos(a), r1 * math.sin(a), h)]
+                m.faccia(q, [(a * r0 / metri, 0), (b * r0 / metri, 0), (b * r0 / metri, h / metri), (a * r0 / metri, h / metri)])
+            giro = [P(r1 * math.cos(2 * math.pi * i / n), r1 * math.sin(2 * math.pi * i / n), h) for i in range(n)]
+            m.faccia(giro, a_terra(giro))
+            continue
+        lx, h, lz = e["d"]
+        x, y = lx / 2, lz / 2
+        if e["f"] == "scatola":
+            for a, b in (((-x, -y), (x, -y)), ((x, -y), (x, y)), ((x, y), (-x, y)), ((-x, y), (-x, -y))):
+                lato(a, b, h, h)
+            q = [P(-x, -y, h), P(x, -y, h), P(x, y, h), P(-x, y, h)]
+            m.faccia(q, a_terra(q))
+            q = [P(-x, y, 0), P(x, y, 0), P(x, -y, 0), P(-x, -y, 0)]
+            m.faccia(q, a_terra(q))
+        elif e["f"] == "rampa":
+            lato((x, y), (-x, y), h, h)                            # il dietro, alto
+            for s in (-1, 1):                                      # i fianchi a triangolo
+                q = [(s * x, -y, 0), (s * x, y, 0), (s * x, y, h)]
+                uv = [(0, 0), (lz / metri, 0), (lz / metri, h / metri)]
+                if s < 0:
+                    q, uv = q[::-1], uv[::-1]
+                m.faccia([P(*k) for k in q], uv)
+            lung = math.hypot(lz, h) / metri
+            m.faccia([P(-x, -y, 0), P(x, -y, 0), P(x, y, h), P(-x, y, h)], [(0, 0), (lx / metri, 0), (lx / metri, lung), (0, lung)])
+        else:
+            sys.exit(f"forma «{e['f']}» sconosciuta")
+    for nome, m in mucchi.items():
+        m.posa("gym_" + nome, del_gioco(nome))
+
+
+def costruisci_strade(strade):
+    for k, s in enumerate(strade):
+        m, metri = Mucchio(), TESSUTI[s["tipo"]]
+        p = [Vector((s["punti"][i], s["punti"][i + 1])) for i in range(0, len(s["punti"]), 2)]
+        chiusa, mezzo, alto = (p[0] - p[-1]).length < 0.01, s["larghezza"] / 2, 0.02 + k * 0.003
+        bordi = []
+        for i, q in enumerate(p):
+            prima = p[i - 1] if i else (p[-2] if chiusa else None)
+            dopo = p[i + 1] if i + 1 < len(p) else (p[1] if chiusa else None)
+            d = ((q - prima).normalized() if prima is not None else Vector((0, 0))) + ((dopo - q).normalized() if dopo is not None else Vector((0, 0)))
+            d.normalize()
+            n = Vector((-d.y, d.x)) * mezzo
+            bordi.append((q + n, q - n))
+        for (a, b), (c, d) in zip(bordi, bordi[1:]):
+            q = [Vector((*v, alto)) for v in (b, d, c, a)]
+            m.faccia(q, [(v.x / metri, v.y / metri) for v in q])
+        m.posa("strada_" + s["id"], del_gioco(s["tipo"]))
+
+
+def costruisci_scritte(scritte):
+    font = bpy.data.fonts.load(os.path.join(RIS, "Hud", "SalentoTufo.ttf"))
+    for e in scritte:
+        scritta(font, e["t"], bl(e["p"]), e["r"], e["h"], "testo_" + e["c"], e.get("terra", False))
+
+
+def scritta(font, testo, p, r, h, mat, terra=False):
+    c = bpy.data.curves.new("scritta", "FONT")
+    c.font, c.body, c.align_x, c.align_y, c.resolution_u = font, testo, "CENTER", "CENTER", 3
+    c.size = h / 0.72                         # h è l'altezza delle maiuscole
+    c.materials.append(del_gioco(mat))
+    o = bpy.data.objects.new("scritta", c)
+    o.location = p
+    o.rotation_euler = (0 if terra else math.pi / 2, 0, math.pi - math.radians(r))
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def costruisci_arredi(arredi):
+    fatti = {}
+
+    def forma(nome):
+        with open(os.path.join(RIS, "Props", nome + ".json"), encoding="utf-8") as f:
+            d = json.load(f)
+        v, t, uv, chi = [], [], [], []
+        for p in d["parts"]:
+            o = len(v)
+            v += [(p["v"][i], p["v"][i + 2], p["v"][i + 1]) for i in range(0, len(p["v"]), 3)]
+            u = p.get("uv") or [k * 0.5 for i in range(0, len(p["v"]), 3) for k in (p["v"][i] + p["v"][i + 2], p["v"][i + 1])]
+            uv += [(u[i], u[i + 1]) for i in range(0, len(u), 2)]
+            t += [(p["t"][i] + o, p["t"][i + 2] + o, p["t"][i + 1] + o) for i in range(0, len(p["t"]), 3)]
+            chi += [p["m"]] * (len(p["t"]) // 3)
+        me = bpy.data.meshes.new("arredo_" + nome)
+        me.from_pydata(v, [], t)
+        strato = me.uv_layers.new(name="UVMap").data
+        for l in me.loops:
+            strato[l.index].uv = uv[l.vertex_index]
+        for m in d["materials"]:
+            file = os.path.join(RIS, "Textures", *m["tex"].split("/")) + ".png" if m.get("tex") else ""
+            me.materials.append(materiale("arredo_" + m["name"], m["color"][:3], file if os.path.isfile(file) else None, m.get("cutout", False)))
+        me.polygons.foreach_set("material_index", chi)
+        return me
+    for a in arredi:
+        if a["n"] not in fatti:
+            fatti[a["n"]] = forma(a["n"])
+        o = bpy.data.objects.new("arredo_" + a["n"], fatti[a["n"]])
+        o.location, o.rotation_euler = bl(a["p"]), (0, 0, -math.radians(a["r"]))
+        bpy.context.scene.collection.objects.link(o)
+
+
+def costruisci_mezzi(mezzi):
+    vernici = [(0.70, 0.12, 0.10), (0.36, 0.55, 0.42), (0.35, 0.55, 0.75), (0.85, 0.75, 0.45), (0.16, 0.25, 0.50), (0.88, 0.88, 0.86), (0.25, 0.42, 0.62)]
+    for i, e in enumerate(mezzi):
+        file = os.path.join(RIS, "Veicoli", f"{e['model']}.fbx")
+        if os.path.getsize(file) < 1000:
+            print(f"SALTO il mezzo {e['model']}: è un segnaposto, git lfs pull --include={os.path.relpath(file, RADICE)}")
+            continue
+        prima = set(bpy.data.objects)
+        bpy.ops.import_scene.fbx(filepath=file)
+        nuovi = [o for o in bpy.data.objects if o not in prima]
+        ob = {o.name.split(".")[0]: o for o in nuovi}
+        ruote = [ob[k].matrix_world.translation.copy() for k in ("Ruota0", "Ruota1", "Ruota2", "Ruota3") if k in ob]
+        meta = len(ruote) // 2                # davanti le prime, dietro le ultime (le moto ne hanno due)
+        av = sum(ruote[:meta], Vector()) / meta - sum(ruote[meta:], Vector()) / (len(ruote) - meta)
+        av.z = 0
+        av.normalize()
+        centro = sum(ruote, Vector()) / len(ruote)
+        pezzi = [o for o in nuovi if o.type == "MESH" and not o.name.startswith("Mod_Opt_")]
+        for o in nuovi:
+            if o.name.startswith("Mod_Opt_"):
+                o.hide_render = True
+            for s in getattr(o.data, "materials", None) or []:
+                if s and s.name.startswith("vernice"):
+                    b = next((n for n in s.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                    if b and not b.inputs["Base Color"].links:
+                        b.inputs["Base Color"].default_value = (*lin(vernici[i % len(vernici)]), 1)
+        terra = min((o.matrix_world @ Vector(c)).z for o in pezzi for c in o.bound_box)
+        assi = Matrix((av.cross(Vector((0, 0, 1))), av, Vector((0, 0, 1)))).to_4x4() @ Matrix.Translation(Vector((-centro.x, -centro.y, -terra)))
+        posto = Matrix.Translation(bl(e["p"]) + Vector((0, 0, 0.06))) @ Matrix.Rotation(-math.radians(e["r"]), 4, "Z")
+        for o in [o for o in nuovi if o.parent is None]:
+            o.matrix_world = posto @ assi @ o.matrix_world
+
+
+def costruisci_gente():
+    prima = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(RIS, "Persone", "giocatore.glb"))
+    nuovi = [o for o in bpy.data.objects if o not in prima]
+    arm = next(o for o in nuovi if o.type == "ARMATURE")
+    corpo = next(o for o in nuovi if o.type == "MESH" and o.parent == arm)
+    fatti, scala = {}, None
+    for posa, quando, dove, angolo in GENTE:
+        if posa not in fatti:
+            azione = bpy.data.actions[posa]
+            arm.animation_data_create()
+            for t in arm.animation_data.nla_tracks:
+                t.mute = True
+            arm.animation_data.action = azione
+            if getattr(azione, "slots", None):
+                arm.animation_data.action_slot = azione.slots[0]
+            a, b = azione.frame_range
+            bpy.context.scene.frame_set(int(a + (b - a) * quando))
+            dg = bpy.context.evaluated_depsgraph_get()
+            ev = corpo.evaluated_get(dg)
+            me = bpy.data.meshes.new_from_object(ev, depsgraph=dg)
+            me.transform(ev.matrix_world)
+            z = [v.co.z for v in me.vertices]
+            if posa == "parado" or scala is None:
+                scala = 1.75 / (max(z) - min(z)) if posa == "parado" else scala
+            me.transform(Matrix.Scale(scala, 4) @ Matrix.Translation((0, 0, -min(z))))
+            fatti[posa] = me
+        o = bpy.data.objects.new("persona_" + posa, fatti[posa])
+        o.location, o.rotation_euler = bl(dove), (0, 0, math.pi - math.radians(angolo))     # il modello guarda verso -y
+        bpy.context.scene.collection.objects.link(o)
+    for o in nuovi:
+        o.hide_render = True
+
+
+def scena(file):
+    with open(os.path.join(RIS, "gym.json"), encoding="utf-8") as f:
+        g = json.load(f)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_EEVEE_NEXT" if bpy.app.version < (5, 0, 0) else "BLENDER_EEVEE"
+    sc.eevee.taa_render_samples = 8           # con 16 una foto dura il doppio e si vede uguale
+    sc.eevee.shadow_resolution_scale = 0.5
+    sc.view_settings.view_transform = "Standard"
+    sc.world = bpy.data.worlds.new("cielo")
+    sc.world.use_nodes = True
+    fondo = sc.world.node_tree.nodes["Background"]
+    fondo.inputs[0].default_value, fondo.inputs[1].default_value = (0.50, 0.68, 0.90, 1), 0.75
+    sole = bpy.data.objects.new("sole", bpy.data.lights.new("sole", "SUN"))
+    sole.data.energy, sole.data.color, sole.rotation_euler = 3.2, (1.0, 0.95, 0.86), (math.radians(50), 0, math.radians(-35))
+    sc.collection.objects.link(sole)
+    cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    cam.data.sensor_fit, cam.data.clip_end = "VERTICAL", 4000
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    terra, l = Mucchio(), 1500
+    terra.faccia([Vector((-l, -l, 0)), Vector((l, -l, 0)), Vector((l, l, 0)), Vector((-l, l, 0))], [(-l / 8, -l / 8), (l / 8, -l / 8), (l / 8, l / 8), (-l / 8, l / 8)])
+    terra.posa("terra", del_gioco("terra_rossa"))
+    costruisci_pezzi(g["pezzi"])
+    costruisci_strade(g["strade"])
+    costruisci_scritte(g["scritte"])
+    costruisci_arredi(g["arredi"])
+    costruisci_gente()                        # prima dei mezzi: l'importazione degli FBX cambia i fotogrammi al secondo
+    costruisci_mezzi(g["mezzi"])
+    sc["gym"] = json.dumps(g["stanze"], ensure_ascii=False)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(file))
+    print(f"SCENA {len(g['pezzi'])} pezzi, {len(g['scritte'])} scritte, {len(g['mezzi'])} mezzi, {len(bpy.data.objects)} oggetti")
+
+
+def etichette(cam):
+    """Per la vista d'insieme: il nome di ogni stanza, girato verso la camera. Quelle che non ci sono ancora in piccolo."""
+    fatti = []
+    font = next(f for f in bpy.data.fonts if "Tufo" in f.filepath)
+    for s in json.loads(bpy.context.scene["gym"]):
+        x0, z0, x1, z1 = s["riquadro"]
+        pronta, stretta = s["tappa"] == 1, x1 - x0 < 40
+        h = 12 if pronta else 7.5
+        z = (z0 + z1) / 2 if stretta or not pronta else z0 + min(10, (z1 - z0) / 2)          # sul bordo davanti: dentro si deve vedere
+        o = scritta(font, f"{s['numero']} {s['nome']}" if s["numero"] else "Atrio", Vector(((x0 + x1) / 2, z, 8)), 0, h, "testo_chiaro")
+        o.rotation_euler = cam.rotation_euler
+        fatti.append(o)
+        bpy.context.view_layer.update()
+        if pronta:
+            q = Mucchio()
+            a, b = o.dimensions.x / 2 + 4, h * 0.85
+            q.faccia([Vector((-a, -b, -2)), Vector((a, -b, -2)), Vector((a, b, -2)), Vector((-a, b, -2))], [(0, 0)] * 4)
+            t = q.posa("targa", del_gioco("scuro"))
+            t.matrix_world = o.matrix_world
+            fatti.append(t)
+    for o in fatti:
+        o.visible_shadow = False
+    return fatti
+
+
+def scatta(cartella, chieste):
+    sc, cam = bpy.context.scene, bpy.context.scene.camera
+    os.makedirs(cartella, exist_ok=True)
+    for nome in chieste or list(VISTE):
+        if "=" in nome:
+            nome, dove = nome.split("=")
+            k = dove.split(":")
+            vista = ([float(q) for q in k[0].split(",")], [float(q) for q in k[1].split(",")], float(k[2]) if len(k) > 2 else 60)
+        elif nome in VISTE:
+            vista = VISTE[nome]
+        else:
+            sys.exit(f"vista «{nome}» sconosciuta; ci sono: {' '.join(VISTE)}")
+        sc.render.resolution_x, sc.render.resolution_y = (1080, 1620) if nome == "insieme" else (1280, 720)     # l'insieme in piedi, per il telefono
+        occhio, mira = bl(vista[0]), bl(vista[1])
+        cam.location, cam.data.angle = occhio, math.radians(vista[2])
+        cam.data.clip_start = max(0.1, occhio.z / 10)            # dall'alto: se no i piani sottili (strade, pavimenti) sfarfallano
+        cam.rotation_euler = (mira - occhio).to_track_quat("-Z", "Y").to_euler()
+        nomi = etichette(cam) if nome == "insieme" else []
+        sc.render.filepath = os.path.abspath(os.path.join(cartella, nome + ".png"))
+        bpy.ops.render.render(write_still=True)
+        for o in nomi:
+            bpy.data.objects.remove(o)
+        print("FOTO", sc.render.filepath)
+
+
+def main():
+    arg = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if len(arg) >= 2 and arg[0] == "scena":
+        scena(arg[1])
+    elif len(arg) >= 2 and arg[0] == "scatta":
+        scatta(arg[1], arg[2:])
+    else:
+        sys.exit(__doc__)
+
+
+main()

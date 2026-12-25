@@ -18,6 +18,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import genera_gym  # noqa: E402
 import veicoli_lontani  # noqa: E402
 import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
@@ -665,6 +666,11 @@ def main():
                         facce[nome] = "detto"
     except (OSError, KeyError, json.JSONDecodeError) as e:
         errors.append(f"telefono.json non si legge ({e!r})")
+
+    # --- gym.json: le stanze di prova. Avvisa anche se nel codice sono cambiati i numeri su cui sono misurate (salto, muretti, portate)
+    guai, avvisi = genera_gym.verifica()
+    errors.extend(f"Gym: {g}" for g in guai)
+    warnings.extend(f"Gym: {a}" for a in avvisi)
 
     for w in warnings:
         print("ATTENZIONE:", w)
