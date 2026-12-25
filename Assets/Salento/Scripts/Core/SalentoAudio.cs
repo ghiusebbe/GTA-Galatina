@@ -174,6 +174,13 @@ namespace Salento.Core
             Register("cala",     () => SynthCarta(0.16f, 0.26f, 0.55f));
             Register("sfiora",   () => SynthCarta(0.045f, 0.12f, 0f));
             Register("mazzo",    () => SynthMazzo());
+            Register("versa",    () => SynthVersa(0.8f));
+            Register("sorsi",    () => SynthSorsi(4));
+            Register("tocco",    () => SynthTocco(0.32f));
+            Register("posa",     () => SynthTocco(0.55f));
+            Register("tonfo",    () => SynthThud(0.24f, 105f, 40f, 0.9f));
+            Register("gesso",    () => SynthGesso(0.8f));
+            Register("russa",    () => SynthRussa(2));
             Register("leva",     () => SynthLeva());
             Register("rullo",    () => SynthThud(0.09f, 240f, 90f, 0.55f));
             Register("monete",   () => SynthMonete(0.7f, 7));
@@ -741,6 +748,112 @@ namespace Salento.Core
             }
             for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
             return MakeClip("mazzo", data);
+        }
+
+        /// <summary>Il vino che scende nel bicchiere: gorgoglio che sale di tono mentre si riempie.</summary>
+        static AudioClip SynthVersa(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(311);
+            float lp = 0f, y1 = 0f, y2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / n, r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (r - lp) * 0.35f;
+                // il bicchiere che risuona: la colonna d'aria si accorcia
+                float w = 2f * Mathf.PI * Mathf.Lerp(620f, 1500f, u * u) / SampleRate, q = 0.985f;
+                float y = lp * 0.05f + 2f * q * Mathf.Cos(w) * y1 - q * q * y2;
+                y2 = y1; y1 = y;
+                float bolle = 0.65f + 0.35f * Mathf.Sin(i * 2f * Mathf.PI * (17f + 6f * Mathf.Sin(u * 9f)) / SampleRate);
+                data[i] = Mathf.Clamp((y * 0.4f + (r - lp) * 0.03f) * bolle * Mathf.Min(1f, u * 18f) * Mathf.Min(1f, (1f - u) * 9f), -1f, 1f);
+            }
+            return MakeClip("versa", data);
+        }
+
+        /// <summary>Qualche sorso e un sospiro.</summary>
+        static AudioClip SynthSorsi(int quanti)
+        {
+            int n = Mathf.RoundToInt((quanti * 0.27f + 0.45f) * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(97);
+            for (int k = 0; k < quanti; k++)
+            {
+                int da = Mathf.RoundToInt((0.03f + k * 0.27f) * SampleRate), lungo = Mathf.RoundToInt(0.12f * SampleRate);
+                float fase = 0f;
+                for (int i = 0; i < lungo; i++)
+                {
+                    float u = (float)i / lungo;
+                    fase += 2f * Mathf.PI * (150f + 210f * u * u + k * 12f) / SampleRate;
+                    data[da + i] += Mathf.Sin(fase) * Mathf.Sin(u * Mathf.PI) * (1f - u * 0.5f) * 0.42f;
+                }
+            }
+            float lp = 0f, lp2 = 0f;
+            for (int i = Mathf.RoundToInt(quanti * 0.27f * SampleRate); i < n; i++)
+            {
+                float u = (i - quanti * 0.27f * SampleRate) / (0.45f * SampleRate), r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (r - lp) * 0.22f; lp2 += (lp - lp2) * 0.05f;
+                data[i] += (lp - lp2) * Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI) * 0.28f;
+            }
+            return MakeClip("sorsi", data);
+        }
+
+        /// <summary>Il bicchiere appoggiato sul legno: un colpo sordo e un filo di vetro.</summary>
+        static AudioClip SynthTocco(float gain)
+        {
+            int n = Mathf.RoundToInt(0.16f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(51);
+            float fase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, u = (float)i / n;
+                fase += 2f * Mathf.PI * Mathf.Lerp(260f, 150f, u) / SampleRate;
+                data[i] = Mathf.Clamp((Mathf.Sin(fase) * Mathf.Exp(-t * 60f) + (float)(rng.NextDouble() * 2.0 - 1.0) * 0.35f * Mathf.Exp(-t * 240f)
+                    + (Mathf.Sin(t * 2f * Mathf.PI * 2850f) * 0.10f + Mathf.Sin(t * 2f * Mathf.PI * 4310f) * 0.06f) * Mathf.Exp(-t * 34f)) * gain, -1f, 1f);
+            }
+            return MakeClip("tocco", data);
+        }
+
+        /// <summary>Il gesso sulla lavagna: qualche tratto svelto.</summary>
+        static AudioClip SynthGesso(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(23);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate, tratto = t * 6.5f % 1f, r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (r - lp) * 0.45f;
+                float forza = tratto < 0.62f ? Mathf.Sin(tratto / 0.62f * Mathf.PI) : 0f;
+                data[i] = (r - lp) * forza * 0.16f * (1f + 0.5f * Mathf.Sin(t * 2f * Mathf.PI * 95f)) + (tratto < 0.03f ? r * 0.18f : 0f);
+            }
+            return MakeClip("gesso", data);
+        }
+
+        /// <summary>Chi dorme sul tavolo: il respiro che gratta entrando e soffia uscendo.</summary>
+        static AudioClip SynthRussa(int volte)
+        {
+            const float Giro = 2.4f;
+            int n = Mathf.RoundToInt(volte * Giro * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(140);
+            float lp = 0f, fase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate % Giro, r = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (r - lp) * 0.12f;
+                if (t < 1.1f)
+                {
+                    float u = t / 1.1f;
+                    fase += (34f + 16f * u) / SampleRate;
+                    float palato = Mathf.Pow(1f - fase % 1f, 3f);      // il palato che sbatte
+                    data[i] = (palato * 0.55f - 0.14f + lp * palato * 1.4f) * Mathf.Sin(u * Mathf.PI) * 0.5f;
+                }
+                else if (t > 1.3f && t < 2.2f) data[i] = lp * Mathf.Sin((t - 1.3f) / 0.9f * Mathf.PI) * 0.34f;
+            }
+            return MakeClip("russa", data);
         }
 
         static AudioClip SynthThud(float dur, float fStart, float fEnd, float gain)

@@ -266,14 +266,14 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ bar e ristorante
 
-        struct Piatto { public string nome, sotto; public int prezzo; public float vita; public bool caffe, pasticciotto; }
+        struct Piatto { public string nome, sotto; public int prezzo; public float vita, alcol; public bool caffe, pasticciotto; }
 
         static readonly Piatto[] s_bancone =
         {
             new Piatto { nome = "Pasticciotto caldo De Paolis", sotto = "Crema calda e pasta frolla: +35 vita", prezzo = 5, vita = 35f, pasticciotto = true },
-            new Piatto { nome = "Caffè Quinta in ghiaccio", sotto = "Con latte di mandorla: +25 vita, e per 30 secondi corri più forte", prezzo = 4, vita = 25f, caffe = true },
+            new Piatto { nome = "Caffè Quinta in ghiaccio", sotto = "Con latte di mandorla: +25 vita, corri più forte e passa la sbornia", prezzo = 4, vita = 25f, caffe = true },
             new Piatto { nome = "Rustico leccese", sotto = "Sfoglia, besciamella e pomodoro: +50 vita", prezzo = 6, vita = 50f },
-            new Piatto { nome = "Birra Ruffo ghiacciata", sotto = "Na Ruffo e passa la calura: +20 vita", prezzo = 5, vita = 20f },
+            new Piatto { nome = "Birra Ruffo ghiacciata", sotto = "Na Ruffo e passa la calura: +20 vita, ma dà alla testa", prezzo = 5, vita = 20f, alcol = 0.17f },
             new Piatto { nome = "Pranzo completo salentino", sotto = "Orecchiette, ciceri e tria, dolce: vita al massimo", prezzo = 15, vita = 200f },
         }, s_pesce =
         {
@@ -281,7 +281,7 @@ namespace Salento.Missions
             new Piatto { nome = "Crudo di gambero viola", sotto = "Di Gallipoli, olio e limone: +40 vita", prezzo = 14, vita = 40f },
             new Piatto { nome = "Linguine allo scoglio", sotto = "Cozze, vongole e gamberi: +60 vita", prezzo = 14, vita = 60f },
             new Piatto { nome = "Pranzo di pesce completo", sotto = "Antipasti, primo, frittura e dolce: vita al massimo", prezzo = 30, vita = 200f },
-            new Piatto { nome = "Caffè in ghiaccio", sotto = "Con latte di mandorla: +25 vita, e per 30 secondi corri più forte", prezzo = 5, vita = 25f, caffe = true },
+            new Piatto { nome = "Caffè in ghiaccio", sotto = "Con latte di mandorla: +25 vita, corri più forte e passa la sbornia", prezzo = 5, vita = 25f, caffe = true },
         };
 
         void PaginaCibo(SalentoSave save, Rect r, Piatto[] menu)
@@ -294,7 +294,7 @@ namespace Salento.Missions
             for (int i = 0; i < menu.Length; i++)
             {
                 var p = menu[i];
-                bool ferma = piena && !p.caffe && !p.pasticciotto;
+                bool ferma = piena && !p.caffe && !p.pasticciotto && p.alcol <= 0f;
                 if (Menu.Voce(i, p.nome, p.sotto, ferma ? "Vita piena" : Hud.Euro(p.prezzo), Hud.Tufo, !ferma)) Mangia(save, ped, p);
             }
             if (ped != null && Hud.Adesso)
@@ -319,7 +319,11 @@ namespace Salento.Missions
                 if (pc != null) pc.speedBoostUntil = Time.time + 30f;
             }
             if (p.pasticciotto) { save.pasticciottiEaten++; save.Store(); }
-            SetStatus(p.caffe ? "Che bello fresco: per 30 secondi corri più forte!" : "Buono!");
+            bool girava = Sbornia.Livello > 0.35f;
+            // al bancone non si crolla: quello succede al tavolo del patrunu
+            Sbornia.Livello = p.caffe ? Mathf.Max(0f, Sbornia.Livello - 0.5f) : p.alcol > 0f ? Mathf.Max(Sbornia.Livello, Mathf.Min(0.9f, Sbornia.Livello + p.alcol)) : Sbornia.Livello;
+            SetStatus(p.caffe ? girava ? "Ti si schiariscono le idee, e corri più forte!" : "Che bello fresco: per 30 secondi corri più forte!"
+                : p.alcol > 0f && Sbornia.Livello > 0.35f ? "Buona! Ma il bancone si sta muovendo..." : "Buono!");
         }
 
         // ------------------------------------------------------------------ ferramenta
@@ -533,6 +537,7 @@ namespace Salento.Missions
             cap = Mathf.Min(cap, cap * W * 0.85f / Mathf.Max(1f, Hud.LargaScritta(m_viaggio, cap)));
             Hud.Riga(m_partenza, W * 0.5f, H * 0.5f - cap * 0.75f, 46f * u, rosso, 0.5f, Hud.Mano.Penna);
             Hud.Scritta(m_viaggio, W * 0.5f, H * 0.5f + cap * 0.65f, cap, tufo, 0.5f);
+            if (m_battuta != null) Hud.Paragrafo(m_battuta, W * 0.5f, H * 0.5f + cap * 1.05f, Mathf.Min(W * 0.8f, 1100f * u), 40f * u, new Color(1f, 1f, 1f, m_nero), true);
         }
     }
 }

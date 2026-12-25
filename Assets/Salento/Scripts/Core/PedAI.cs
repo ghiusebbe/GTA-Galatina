@@ -120,8 +120,8 @@ namespace Salento.Core
             Vector3 aimAt = victim.IsInVehicle ? victim.CurrentVehicle.transform.position + Vector3.up
                           : victim.IsInBoat ? victim.CurrentBoat.transform.position + Vector3.up
                           : victim.IsInPlane ? victim.CurrentPlane.transform.position + Vector3.up * 1.7f
-                          : victim.transform.position + Vector3.up * 1.2f;
-            Vector3 eye = transform.position + Vector3.up * 1.4f;
+                          : victim.transform.position + Vector3.up * victim.AltezzaMira;
+            Vector3 eye = transform.position + Vector3.up * (me.Basso ? me.AltezzaArma : 1.4f);
             bool canSee = !Physics.Linecast(eye, aimAt, out var hit, ~0, QueryTriggerInteraction.Ignore)
                           || hit.collider.transform.root == victim.transform.root;
 
@@ -129,6 +129,7 @@ namespace Salento.Core
             if (d > engageRange || !canSee)
             {
                 m_sawTarget = false;
+                m_crouchUntil = 0f;     // se è un muretto a coprirgli la vista, si rialza e ci guarda sopra
                 me.Movement = me.PathDirection(victim.transform.position);
                 me.IsRunOn = true;
                 return;

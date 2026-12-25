@@ -30,7 +30,7 @@ namespace Salento.Missions
             var w = Weapons.Get(m_weapon);
             Vector3 from = m_car.transform.position + Vector3.up * 1.3f + m_car.transform.right * 0.9f;
             Vector3 aim = m_target.IsInVehicle ? m_target.CurrentVehicle.transform.position + Vector3.up * 0.9f
-                                               : m_target.transform.position + Vector3.up * 1.2f;
+                                               : m_target.transform.position + Vector3.up * m_target.AltezzaMira;
             Vector3 dir = aim - from;
             float dist = dir.magnitude;
             float range = Mathf.Max(30f, w.range * 0.8f);

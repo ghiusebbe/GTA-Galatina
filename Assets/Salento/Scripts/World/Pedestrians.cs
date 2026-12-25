@@ -33,6 +33,13 @@ namespace Salento.World
             else if (s_instance == null && w != null) Destroy(w.gameObject, 30f);
         }
 
+        /// <summary>Via tutti i passanti, subito.</summary>
+        public void Svuota()
+        {
+            foreach (var w in m_peds) if (w != null) Destroy(w.gameObject);
+            m_peds.Clear();
+        }
+
         /// <summary>Indici dei marciapiedi entro 160 m dal giocatore: pescare in tutta la provincia lasciava i paesi vuoti.</summary>
         public static readonly List<int> LocalSidewalks = new List<int>();
         static Vector3 s_localCenter = new Vector3(1e9f, 0f, 0f);

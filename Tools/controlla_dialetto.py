@@ -16,6 +16,7 @@ from genera_copione import VOCE  # noqa: E402
 MDIR = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "missions")
 FRASI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "frasi_salento.json")
 BRISCOLA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "briscola.json")
+PATRUNU = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "patrunu.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 
 # (regex, messaggio): valgono per tutto il dialetto
@@ -161,6 +162,13 @@ def main():
         for f in d["frasi"]:        # chi gioca al tavolo del bar: tutti di Galatina
             if f["it"] != f["text"]:
                 stampa("briscola:" + f["quando"], f["chi"], f["text"], controlla(f["text"], "galatina", avvisi))
+
+    if os.path.exists(PATRUNU):
+        d = json.load(open(PATRUNU, encoding="utf-8"))
+        for f in d["frasi"]:        # la compagnia delle puteche: Galatina e dintorni; fra graffe ci vanno nomi e punti
+            if f["it"] != f["text"]:
+                testo = re.sub(r"\{\w+\}", "", f["text"])
+                stampa("patrunu:" + f["quando"], f["chi"] or "tutti", f["text"], controlla(testo, "galatina", avvisi))
 
     print(f"\ndialetto: {n_err} errori, {n_avv} avvisi" + ("" if avvisi else " (con -a anche gli avvisi)"))
     sys.exit(1 if n_err else 0)

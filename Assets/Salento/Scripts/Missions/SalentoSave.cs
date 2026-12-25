@@ -9,7 +9,8 @@ namespace Salento.Missions
     [Serializable]
     public class SalentoSave
     {
-        const string Key = "salento_save_v1";
+        /// <summary>La Gym ha un salvataggio suo: quello che si fa lì non tocca la partita vera.</summary>
+        static string Key => Salento.World.Gym.Attiva ? "salento_gym_v1" : "salento_save_v1";
 
         public List<string> completed = new List<string>();
         public int money = 50;
@@ -23,6 +24,8 @@ namespace Salento.Missions
         public int maxHealthBonus;
         public int briscolaPlayed;
         public int briscolaWon;
+        // patrunu: serate, soldi, bicchieri di mieru e volte che si è finiti a dormire sul tavolo
+        public int patrunuPlayed, patrunuWon, totalPatrunuProfit, bicchieriMieru, sbornie;
         public int carTurboLevel;
         public int carArmorLevel;
         public int carHandlingLevel;
@@ -87,6 +90,17 @@ namespace Salento.Missions
             briscolaPlayed++;
             if (won) briscolaWon++;
             totalBriscolaProfit += payout - stake;
+            if (payout > 0) money += payout;
+            Store();
+        }
+
+        public void RecordPatrunu(int stake, int payout, bool won, int bicchieri, bool crollato)
+        {
+            patrunuPlayed++;
+            if (won) patrunuWon++;
+            if (crollato) sbornie++;
+            bicchieriMieru += bicchieri;
+            totalPatrunuProfit += payout - stake;
             if (payout > 0) money += payout;
             Store();
         }
@@ -159,6 +173,17 @@ namespace Salento.Missions
         }
 
         public static SalentoSave Load()
+        {
+            var s = Leggi();
+            if (!Salento.World.Gym.Attiva) return s;
+            // nella Gym le missioni finte si rifanno da capo a ogni avvio, e ci sono sempre soldi e tutte le armi
+            s.completed.Clear();
+            s.money = Mathf.Max(s.money, 100000);
+            foreach (int arma in Salento.Core.Weapons.Order) if (arma != 0 && !s.ownedWeapons.Contains(arma)) s.ownedWeapons.Add(arma);
+            return s;
+        }
+
+        static SalentoSave Leggi()
         {
             var json = PlayerPrefs.GetString(Key, "");
             if (string.IsNullOrEmpty(json)) return new SalentoSave();
