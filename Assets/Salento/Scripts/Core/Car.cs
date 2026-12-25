@@ -38,6 +38,8 @@ namespace Salento.Core
         public bool IsWrecked => Health <= 0;
         public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
+        /// <summary>Quante ruote toccano terra (0 = è in volo).</summary>
+        public int RuoteATerra { get; private set; }
         /// <summary>Le gomme strisciano: freno a mano in corsa o frenata a fondo. Da qui lo stridio (SalentoAudio) e il fumo.</summary>
         public bool Stride => Mathf.Abs(Speed) > 6f && (IsDrifting || handBrake || (accelerator < -0.5f && Speed > 8f));
         /// <summary>Chiusa a chiave da una missione ("locked"): il giocatore non ci sale finché non arriva il suo "enterVehicle".</summary>
@@ -424,6 +426,7 @@ namespace Salento.Core
 
             // 4) Aiuti di guida arcade-sim quando almeno 2 ruote toccano terra:
             //    - spunto morbido in salita/partenza, frenata ABS netta, stabilità laterale (ESC) e deportanza
+            RuoteATerra = groundedCount;
             if (groundedCount >= 2 && !dead)
             {
                 // Spunto pulito ai bassi regimi (evita impuntamenti su cordoli/salite)

@@ -29,6 +29,7 @@ namespace Salento
 
             var go = new GameObject("Salento Systems");
             SceneManager.MoveGameObjectToScene(go, scene);
+            if (Gym.Attiva) { AvviaGym(go); return; }
             go.AddComponent<SalentoWorld>();
             go.AddComponent<SalentoNavMesh>();
             go.AddComponent<MissionManager>();
@@ -51,6 +52,25 @@ namespace Salento
             go.AddComponent<PedestrianManager>();
             go.AddComponent<SalentoMinimap>();
             go.AddComponent<SalentoGame>();
+        }
+
+        /// <summary>Le stanze di prova (World/Gym.cs): gli stessi sistemi del Salento, senza quello che riempie i paesi, e il sole fermo.</summary>
+        static void AvviaGym(GameObject go)
+        {
+            go.AddComponent<SalentoWorld>();
+            go.AddComponent<SalentoNavMesh>();
+            go.AddComponent<MissionManager>();
+            go.AddComponent<MissionHUD>();
+            go.AddComponent<SalentoActivities>();
+            go.AddComponent<SalentoRadio>();
+            go.AddComponent<SalentoAudio>();
+            go.AddComponent<SalentoChatter>();
+            go.AddComponent<WantedSystem>();
+            go.AddComponent<SalentoAtmosphere>().pauseCycle = true;
+            go.AddComponent<TrafficManager>().maxCars = 0;      // la rete di strade serve al navigatore e alle Gazzelle, le auto no
+            go.AddComponent<SalentoMinimap>();
+            go.AddComponent<SalentoGame>();
+            go.AddComponent<GymStanze>();
         }
     }
 
@@ -244,6 +264,7 @@ namespace Salento
             string town = world != null ? TownName(world) : null;
             string sub = InArresto ? "Ti portano in caserma..."
                 : arresto ? (town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? " · multa: " + Hud.Euro(-m_paid) : "")
+                : dead && Gym.Attiva ? "Si ricomincia dalla porta della stanza"
                 : dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
                 : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? " · cure: " + Hud.Euro(-m_paid) : "");
             Hud.Titolo(Hud.Posto.Cartello, arresto ? "Arrestato" : "Ricoverato", null, sub, arresto ? Hud.Azzurro : Hud.Rosso, 1f);

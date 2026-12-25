@@ -42,7 +42,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
 - [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
-  - Prima tappa: stanze costruite nei dati e guardate in 3D con Blender. Manca il codice che le monta nel gioco (`World/Gym.cs`): nessuno ci ha ancora giocato.
+  - Prima tappa scritta il 25/12/2026, stanze e codice: compila, **non provata in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
+  - Mancano la seconda tappa (vicoli, autorimessa, paesino) e la terza (porto, camerino, missione finta): solo dopo aver giocato la prima.
+  - Trovato preparandola: **accovacciati non si diventa più bassi** (`Ped.cs`, la capsula resta di 1,75 m), quindi sotto una cosa alta 1,3 m non si passa. Da decidere se correggerlo.
 
 ## 2. Cose da fare
 

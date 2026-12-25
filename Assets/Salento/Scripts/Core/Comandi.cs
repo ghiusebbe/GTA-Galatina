@@ -99,7 +99,7 @@ namespace Salento.Core
         static bool s_usaPad;
         static int s_framePad = -1;
         static readonly KeyCode[] s_tastiComuni = { KeyCode.W, KeyCode.A, KeyCode.S, KeyCode.D, KeyCode.UpArrow, KeyCode.DownArrow,
-            KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Space, KeyCode.LeftShift, KeyCode.F, KeyCode.E, KeyCode.Y, KeyCode.Tab, KeyCode.Q, KeyCode.C,
+            KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Space, KeyCode.LeftShift, KeyCode.F, KeyCode.E, KeyCode.Y, KeyCode.G, KeyCode.N, KeyCode.Tab, KeyCode.Q, KeyCode.C,
             KeyCode.Escape, KeyCode.Return };
 
         /// <summary>L'ultimo comando è arrivato dal pad (resta vero finché non si tocca tastiera o mouse): decide che tasti scrivere a schermo.</summary>

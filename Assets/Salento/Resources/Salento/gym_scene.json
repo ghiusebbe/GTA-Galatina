@@ -1,0 +1,60 @@
+{
+  "scene": [
+    {
+      "id": "gym_telefonata",
+      "title": "La telefonata",
+      "summary": "Fai squillare il telefono",
+      "repeatable": true,
+      "steps": [
+        {
+          "type": "dialogue",
+          "lines": [
+            { "speaker": "Don Mimmo (al telefono)", "text": "Uccio, mi senti? È una prova." },
+            { "speaker": "Uccio", "text": "Ti sento, Don Mimmo. E tu?" },
+            { "speaker": "Don Mimmo (al telefono)", "text": "Pure troppo. Metti giù." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gym_dialogo",
+      "title": "Il dialogo",
+      "summary": "Parla con Don Mimmo",
+      "repeatable": true,
+      "cast": [ { "name": "Don Mimmo", "tag": "mimmo" } ],
+      "steps": [
+        { "type": "spawnPeds", "poi": "gym_dialogo", "offset": { "x": 2.5, "y": 2.5 }, "tag": "mimmo", "model": 50, "count": 1, "behaviour": "idle", "heading": 270 },
+        {
+          "type": "dialogue",
+          "lines": [
+            { "speaker": "Don Mimmo", "text": "Allora, Uccio, si legge bene quello che dico?", "shot": "campo" },
+            { "speaker": "Uccio", "text": "Io sì. Tu parla più forte, che qui rimbomba.", "shot": "spalle" },
+            { "speaker": "Don Mimmo", "text": "Questa è una battuta lunga apposta, così si vede se i sottotitoli vanno a capo come si deve e non finiscono sopra al radar.", "shot": "primo", "mood": "sorpreso" },
+            { "speaker": "Uccio", "text": "Va bene, ho visto.", "shot": "primo" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gym_fallita",
+      "title": "Missione fallita",
+      "summary": "Fai fallire una missione",
+      "repeatable": true,
+      "steps": [
+        { "type": "timer", "seconds": 4, "text": "Aspetta che scada il tempo" },
+        { "type": "wait", "seconds": 60, "text": "Aspetta che scada il tempo" }
+      ]
+    },
+    {
+      "id": "gym_compiuta",
+      "title": "Missione compiuta",
+      "summary": "Porta a termine una missione",
+      "repeatable": true,
+      "reward": 500,
+      "outro": "Era facile, questa.",
+      "steps": [
+        { "type": "wait", "seconds": 2, "text": "Aspetta due secondi" }
+      ]
+    }
+  ]
+}

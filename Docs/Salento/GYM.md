@@ -1,7 +1,7 @@
 # La Gym: le stanze di prova
 
-Piano del 25/12/2026. **A che punto siamo**: le sei stanze della prima tappa e l'atrio sono costruiti e si guardano in 3D (qui sotto).
-Nel gioco **non ci sono ancora**: manca il codice che le monta in Unity, quindi nessuno ci ha ancora giocato.
+Piano del 25/12/2026. **A che punto siamo**: la prima tappa (atrio e stanze 1, 2, 3, 4, 5 e 12) è nel gioco, stanze e codice.
+Il codice compila con le librerie di Unity 6000.6.3, ma **nessuno ci ha ancora giocato**: vedi [che cosa è stato provato](#che-cosa-è-stato-provato).
 
 Una mappa piccola, separata dal Salento, con una stanza per ogni meccanica. Si entra, si prova una cosa sola, si vede subito se funziona.
 
@@ -13,10 +13,20 @@ Gli altri sono quasi tutti luoghi (Gallipoli, Leuca, Otranto, i monumenti): quel
 
 ## Come si usa
 
-- Si nasce nell'atrio. Un pannello elenca le stanze: ne scegli una e sei lì, senza camminare.
-- Un tasto rimette a posto la stanza: auto, nemici, vita, munizioni.
-- Ogni ostacolo ha scritta la misura e una luce: **verde** se è andata come deve, **rossa** se no.
-- Ci sono già soldi e tutte le armi. Quello che fai qui non tocca la partita vera.
+**Per entrarci**: nel gioco, *Pausa* → **Gym: le stanze di prova**. Il gioco si chiude e si riapre lì; per uscire, *Pausa* → **Torna al Salento**.
+In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
+
+| | Tastiera | Pad |
+|---|---|---|
+| Elenco delle stanze: ne scegli una e sei lì | **G** o **Tab** | **Back** |
+| Rimetti a posto la stanza (mezzi, sagome, nemici, lampade, stelle, vita) | **N** | prima voce dell'elenco |
+| Bottoni per terra, ascensori, totem | **E** | **Croce su** |
+
+- Ogni ostacolo ha scritta la misura e, nella stanza Corpo, una lampada: **verde** se è andata come deve, **rossa** se no. Come deve può voler dire che *non* si passa.
+- Il risultato esce anche in alto, coi numeri: vita persa cadendo, metri della sagoma colpita, tempo da 0 a 100, metri di frenata, coni toccati.
+- Nell'Arena scegli quanti nemici e che cosa hanno in mano.
+- Se muori, dopo due secondi e mezzo sei di nuovo alla porta della stanza.
+- Ci sono già soldi e tutte le armi. Quello che fai qui ha un salvataggio suo e non tocca la partita vera. È sempre mattina e c'è sempre il sole.
 
 ## Le stanze
 
@@ -71,7 +81,7 @@ Ogni tappa si gioca prima di cominciare quella dopo.
 | | Senza Unity | Con Unity |
 |---|---|---|
 | Stanze, misure, ostacoli | Tutto. Si guardano in 3D con Blender | |
-| Codice | Si scrive e si compila con le librerie di Unity, come è già stato fatto per altre parti | |
+| Codice | Si scrive e si compila con le librerie di Unity | |
 | Sapere se funziona davvero | No | Sì |
 
 Per **giocarci** le strade sono due:
@@ -82,6 +92,18 @@ Per **giocarci** le strade sono due:
   mai usato**: la prima volta può volerci qualche tentativo.
 - **Unity sul PC**, versione 6000.6.3f1. Più comodo quando si ritocca una stanza tante volte, perché non si aspetta ogni volta la costruzione.
 
+## Che cosa è stato provato
+
+Tutto **fuori da Unity**, il 25/12/2026:
+
+- Il codice compila, sia per il gioco sia per l'editor (tranne `ProveAutomatiche.cs`, che lì non si può compilare e non è stato toccato).
+- I 647 pezzi delle stanze, costruiti dal codice del gioco, hanno le misure e le facce giuste.
+- Un omino e un'auto simulati hanno fatto le 22 prove della stanza Corpo e sei di quelle di Guida: 21 lampade verdi su 22.
+- **La rossa è un difetto del gioco**: quando Uccio si accovaccia non diventa più basso (`Ped.cs` lascia la capsula a 1,75 m), quindi sotto il cunicolo da 1,3 m non ci passa.
+
+Da guardare giocando: che la Gym si apra e si chiuda dalla pausa, che i totem aprano i pannelli, che le scritte si leggano dal verso giusto, che i nemici girino
+attorno ai muretti, e che le lampade dicano le stesse cose con la fisica vera.
+
 ## La regola da qui in poi
 
 Una meccanica nuova nasce nella stanza vuota. Quando funziona diventa una stanza sua, e solo allora va nel Salento.
@@ -90,26 +112,28 @@ La prima candidata è **muoversi di nascosto** (vista, udito e giri di guardia d
 ## Note per chi la costruisce
 
 **Una seconda mappa, non una scena vuota.** Senza `SalentoWorld` costruito si fermano `WantedSystem`, `SalentoNavMesh`, fumo e polvere
-(`Car.UpdateRuote`), minimappa e mappa grande. Con una mappa piccola gira il codice vero, e la Gym prova il gioco e non una sua copia.
+(`Car.UpdateRuote`) e minimappa. Con una mappa piccola gira il codice vero, e la Gym prova il gioco e non una sua copia.
 
-- **Mappa**: `SalentoWorldData.LoadFromResources(path)` accetta già il nome del file; `SalentoWorld.Build` lo chiama senza. Basta un campo
-  `mappa` che per la Gym vale `Salento/gym_world`: costa di pochi punti (il mare serve alla stanza 9), un paese, nessun ulivo (`oliveGroves = 0`).
-- **File del Salento da non leggere nella Gym**: `rilievo`, `suolo`, `negozi`, `segnali_strade`, `cartelli`, `strade`. Oggi si caricano sempre.
-  Senza `rilievo` la mappa viene in piano da sola (`Rilievo.Quota` dà 0).
-- **Strade**: quelle che non stanno in `strade.json` passano da `Curvify`, che le fa serpeggiare. Il rettilineo deve portarsi i suoi punti.
-- **Stanze** (fatto): `Resources/Salento/gym.json` lo scrive `Tools/genera_gym.py`, che in cima spiega ogni campo. Si cambia lo script, mai il JSON.
-  `validate_salento.py` dà errore se il JSON è rimasto indietro e avvisa se in `Ped.cs` o `Weapons.cs` cambiano i numeri su cui sono misurate le stanze.
-- **Foto** (fatto): `Tools/anteprima_gym.py` costruisce le stanze in Blender dallo stesso JSON. I comandi sono in cima al file.
-- **Montarle in Unity** (da fare): `World/Gym.cs` con `MeshBatcher` (collider accesi), `Car.Create`, `PedAI.Spawn`. I pezzi con `g` (sagome, coni, luci,
-  ascensori, totem) sono oggetti a sé: cadono, si accendono o si toccano, quindi non vanno uniti agli altri. `mezzi`, `nemici` e `prove` sono già nel JSON.
-- **Paesino**: un file `towns/` come gli altri, così semafori, traffico e pedoni sono quelli veri.
-- **Avvio**: `SalentoBootstrap.OnSceneLoaded` guarda il nome della scena: aggiungere `Gym`. `BuildWindows` mette nell'eseguibile solo la scena
-  Salento: ci va anche la Gym, con un modo per aprirla.
-- **Salvataggio**: `SalentoSave` usa una chiave sola in `PlayerPrefs`. La Gym ne usa un'altra, se no cancella la partita vera.
-- **Missioni**: `MissionManager` carica tutta la cartella `missions/`. La missione finta sta in una cartella sua e non deve comparire nel gioco.
-- **Pannelli**: `Missions/Menu.cs` per l'elenco delle stanze; le scritte a schermo passano da `Hud.Posto`.
-- **Prova automatica**: dallo stesso `gym.json`, una prova in `ProveAutomatiche.cs` fa girare gli ostacoli con un esito misurabile (scavalca o no,
-  tempo 0-100, metri di frenata). Così le stesse luci verdi e rosse arrivano dal cloud senza giocare.
+| Dove | Che cosa c'è |
+|---|---|
+| `Tools/genera_gym.py` | Le stanze: pezzi, scritte, mezzi, nemici, prove. Scrive `gym.json`, le texture a quadretti e la pianta del radar. Si cambia questo, mai il JSON |
+| `Resources/Salento/gym_scene.json` | Le missioncine dei totem (telefonata, dialogo, fallita, compiuta), nel formato di [MISSIONI.md](MISSIONI.md) |
+| `World/Gym.cs`, `Gym.Costruzione.cs` | Se si è nella Gym (`Gym.Attiva`), come si riavvia, lettura dei dati, forme, lampade, coni, scritte |
+| `World/SalentoWorld.Gym.cs` | Il mondo: terra, strade, posti dei totem. Rilievo, negozi e cartelli del Salento non si caricano |
+| `Missions/GymStanze.cs` | Pannello, spostamenti, "rimetti a posto", nemici, bottoni |
+| `Missions/GymStanze.Prove.cs` | Le misure e le lampade |
+| `Editor/GymEditor.cs` | La voce di menu, e il Play che riparte dalla parte giusta |
+
+- **Avvio**: la scena è sempre `Salento`; `Gym.Attiva` si decide all'inizio (argomento `-gym`, o il menu nell'editor) e `SalentoBootstrap.AvviaGym` accende
+  gli stessi sistemi senza quello che riempie i paesi. Per passare da una mappa all'altra il gioco si chiude e si riapre: così niente resta a metà.
+- **Un pezzo nuovo di gioco che cerca paesi, luoghi o sistemi** deve reggere anche quando non ci sono: nella Gym mancano lavori, lampioni, semafori, barche, jet,
+  base militare, auto parcheggiate, pedoni e briscola.
+- **Una stanza nuova**: si scrive in `genera_gym.py`, si alza `Gym.TappaFatta` e, se ha una misura di tipo nuovo, si aggiunge il suo caso in `GymStanze.Prove.cs`.
+- **Log**: ogni esito finisce anche nel log con `[Gym]` davanti.
+- **Paesino** (seconda tappa): un file `towns/` come gli altri, così semafori, traffico e pedoni sono quelli veri. Oggi `TrafficManager.maxCars` è 0.
+- **Porto** (terza tappa): serve una costa vera; oggi la Gym è tutta terra.
+- **Prova automatica** (da fare): dalle stesse `prove`, una in `ProveAutomatiche.cs` che guidi omino e auto, così le luci arrivano dal cloud senza giocare.
 - **Numeri di oggi**: `Core/Ped.cs` (corsa 5,5 m/s, salto 5,2 m/s, `TryVault` da 0,4 a 1,4 m, caduta: gesto oltre 8,5 m/s, danno oltre 13),
   `Core/Weapons.cs` (portate). Gradini (30 cm) e pendenza (45°) sono i valori di partenza del `CharacterController`: nel codice non sono impostati.
-- **Da misurare**: quanto ci mette a caricarsi. Deve essere questione di secondi, se no non serve.
+  Se cambiano, `validate_salento.py` avvisa.
+- **Da misurare**: quanto ci mette a caricarsi (lo scrive nel log). Deve essere questione di secondi, se no non serve.

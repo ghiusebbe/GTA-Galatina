@@ -9,7 +9,8 @@ namespace Salento.Missions
     [Serializable]
     public class SalentoSave
     {
-        const string Key = "salento_save_v1";
+        /// <summary>La Gym ha un salvataggio suo: quello che si fa lì non tocca la partita vera.</summary>
+        static string Key => Salento.World.Gym.Attiva ? "salento_gym_v1" : "salento_save_v1";
 
         public List<string> completed = new List<string>();
         public int money = 50;
@@ -159,6 +160,16 @@ namespace Salento.Missions
         }
 
         public static SalentoSave Load()
+        {
+            var s = Leggi();
+            if (!Salento.World.Gym.Attiva) return s;
+            // nella Gym ci sono sempre soldi e tutte le armi
+            s.money = Mathf.Max(s.money, 100000);
+            foreach (int arma in Salento.Core.Weapons.Order) if (arma != 0 && !s.ownedWeapons.Contains(arma)) s.ownedWeapons.Add(arma);
+            return s;
+        }
+
+        static SalentoSave Leggi()
         {
             var json = PlayerPrefs.GetString(Key, "");
             if (string.IsNullOrEmpty(json)) return new SalentoSave();

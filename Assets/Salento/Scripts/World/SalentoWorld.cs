@@ -10,7 +10,7 @@ namespace Salento.World
     /// sono generati qui. Personaggi, veicoli e armi sono in Core/ (nessun file di gioco esterno).
     /// </summary>
     [DefaultExecutionOrder(-500)]
-    public class SalentoWorld : MonoBehaviour
+    public partial class SalentoWorld : MonoBehaviour
     {
         public static SalentoWorld Instance { get; private set; }
 
@@ -206,6 +206,7 @@ namespace Salento.World
         /// vicina; dentro un paese è tutto duro, anche i giardini. In acqua dice Duro: niente polvere.</summary>
         public Fondo FondoSotto(Vector3 p)
         {
+            if (Gym.Attiva) return FondoGym(p);
             var q = new Vector2(p.x, p.z);
             if (InPiazza(q)) return Fondo.Duro;
             if (DistanceToNearestRoad(q, out var road) <= 0.3f && road != null) return road.kind == "sterrata" ? Fondo.Terra : Fondo.Duro;
@@ -354,6 +355,7 @@ namespace Salento.World
             Projection = new GeoProjection(Data.origin.lat, Data.origin.lon, scale, Data.mapPush, Data.mapPushRadius);
             Materials = new SalentoMaterials();
             m_rng = new System.Random(seed);
+            if (Gym.Attiva) { BuildGym(); return; }
             Rilievo.Load();
 
             m_root = new GameObject("Salento").transform;

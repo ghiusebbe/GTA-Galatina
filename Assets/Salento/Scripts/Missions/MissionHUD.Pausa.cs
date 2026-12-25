@@ -11,9 +11,9 @@ namespace Salento.Missions
     public partial class MissionHUD
     {
         static readonly string[] s_schedePausa = { "Partita", "Opzioni", "Comandi" };
-        enum Conferma { Niente, Abbandona, Esci }
+        enum Conferma { Niente, Abbandona, Gym, Esci }
 
-        bool m_pausa;
+        bool m_pausa, m_gymNo;
         int m_schedaPausa;
         Conferma m_sicuro;      // premuto una volta: aspetta la seconda
         float m_sicuroDa;
@@ -34,6 +34,7 @@ namespace Salento.Missions
             AudioListener.pause = si;
             m_schedaPausa = 0;
             m_sicuro = Conferma.Niente;
+            m_gymNo = false;
             if (si) GuardaDoveSiamo();
             else PlayerPrefs.Save();
         }
@@ -56,6 +57,7 @@ namespace Salento.Missions
                 m_quiDialetto = f != null ? f.dialectName : town.dialectName;
                 m_quiLogo = LoadLogo(f != null ? f.id : town.id);
             }
+            if (Gym.Attiva) (m_quiNome, m_qui, m_quiDialetto, m_quiLogo) = ("La Gym", GymStanze.Instance != null ? GymStanze.Instance.Stanza : null, null, null);
             if (m_qui == m_quiNome) m_qui = null;
             if (m_quiDialetto == m_quiNome) m_quiDialetto = null;
             m_quiOra = SalentoAtmosphere.Instance != null ? SalentoAtmosphere.Instance.TimeFormatted : null;
@@ -78,6 +80,7 @@ namespace Salento.Missions
                 : "È la prossima della storia" + (string.IsNullOrEmpty(missione.giver) ? "" : ": te la dà " + missione.giver);
             var acts = SalentoActivities.Instance;
             m_quiTamburelli = acts != null ? $"{mm.Save.collectibles.Count} di {acts.Collectibles.Count}" : null;
+            if (Gym.Attiva) m_quiStoria = m_quiSecondarie = m_quiTamburelli = null;
         }
 
         void Pausa(MissionManager mm)
@@ -93,6 +96,7 @@ namespace Salento.Missions
             if (scheda != m_schedaPausa) m_sicuro = Conferma.Niente;
             bool chiudi = Menu.Comando(KeyCode.Escape, "Riprendi");
             if (m_schedaPausa == 1) Menu.Messaggio(Spiega(Menu.Scelta));
+            else if (m_gymNo) Menu.Messaggio("Il gioco non riesce a riaprirsi da solo.");
             else if (m_sicuro != Conferma.Niente)
                 Menu.Messaggio(mm.ActiveMission != null ? "Quello che hai fatto in questa missione si perde." : "Soldi, armi e missioni finite sono già salvati.");
             Menu.Chiudi();
@@ -104,7 +108,7 @@ namespace Salento.Missions
 
         void PaginaPartita(MissionManager mm, Rect r, ref int scheda)
         {
-            float u = Hud.U, alta = Mathf.Min(86f * u, r.height / 6f), spazio = 10f * u;
+            float u = Hud.U, alta = Mathf.Min(86f * u, r.height / 7f), spazio = 10f * u;
             var voce = new Rect(r.x, r.y, Mathf.Min(520f * u, r.width * 0.46f), alta - spazio);
             bool scena = PlayerController.CutsceneActive;      // in mezzo a una scena si può solo riprendere, regolare e uscire
             int n = Menu.Prossima, scelta = Menu.Scelta;
@@ -117,7 +121,11 @@ namespace Salento.Missions
             }
 
             bool riprendi = Riga("Riprendi", "Si torna a giocare", Hud.Panna);
-            if (Riga("Mappa grande", scena ? "Dopo la scena" : "Strade, attività e segnaposto", Hud.Panna, !scena) && SalentoMinimap.Instance != null) SalentoMinimap.Instance.ApriMappa();
+            if (Gym.Attiva)
+            {
+                if (Riga("Le stanze", scena ? "Dopo la scena" : "Scegli dove andare o rimetti a posto", Hud.Panna, !scena)) { riprendi = true; GymStanze.Instance.ApriStanze(); }
+            }
+            else if (Riga("Mappa grande", scena ? "Dopo la scena" : "Strade, attività e segnaposto", Hud.Panna, !scena) && SalentoMinimap.Instance != null) SalentoMinimap.Instance.ApriMappa();
             if (Riga("Diario", scena ? "Dopo la scena" : "Storia, tamburelli, vestiti e numeri", Hud.Panna, !scena)) m_journal = true;
             if (Riga("Opzioni", "Volumi, visuale e schermo", Hud.Panna)) scheda = 1;
             int abbandona = -1;
@@ -131,10 +139,14 @@ namespace Salento.Missions
                     riprendi = true;
                 }
             }
+            // la Gym è un'altra mappa: per entrare e uscire il gioco si chiude e si riapre
+            int gym = Menu.Prossima - n;
+            if (Riga(m_sicuro == Conferma.Gym ? (Gym.Attiva ? "Sì, torna" : "Sì, vai") : Gym.Attiva ? "Torna al Salento" : "Gym: le stanze di prova", "Il gioco si chiude e si riapre", Hud.Panna)
+                && Sicuro(Conferma.Gym) && !Gym.Riavvia(!Gym.Attiva)) m_gymNo = true;
             int esci = Menu.Prossima - n;
             if (Riga(m_sicuro == Conferma.Esci ? "Sì, esci" : "Esci dal gioco", "La partita si salva da sola", Hud.Panna) && Sicuro(Conferma.Esci)) EsciDalGioco();
             // chi si sposta su un'altra voce ci ha ripensato
-            if (Hud.Adesso && (m_sicuro == Conferma.Esci && scelta != esci || m_sicuro == Conferma.Abbandona && scelta != abbandona)) m_sicuro = Conferma.Niente;
+            if (Hud.Adesso && (m_sicuro == Conferma.Esci && scelta != esci || m_sicuro == Conferma.Abbandona && scelta != abbandona || m_sicuro == Conferma.Gym && scelta != gym)) m_sicuro = Conferma.Niente;
 
             DoveSiamo(Rect.MinMaxRect(voce.xMax + 44f * u, r.y, r.xMax, r.yMax));
             Menu.ComandoScegli();

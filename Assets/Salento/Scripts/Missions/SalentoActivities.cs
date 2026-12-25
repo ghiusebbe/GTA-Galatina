@@ -197,6 +197,8 @@ namespace Salento.Missions
             if (world == null || !world.IsBuilt) return;
             m_built = true;
 
+            if (Gym.Attiva) { TotemGym(); RollVirtualBoard(); return; }
+
             // Sale Slot & Virtualini, bar/pasticceria, ferramenta, officine
             AddSpot("act_bet_galatina", "galatina_scommesse", "Sala Slot SalentoBet — Virtualini", "Galatina", new Vector2(-4f, -0.7f), ActivityType.Betting);
             AddSpot("act_bet_lecce", "lecce_scommesse", "Sala Slot SalentoBet Lecce", "Lecce", new Vector2(-4f, 0.7f), ActivityType.Betting);
@@ -247,6 +249,19 @@ namespace Salento.Missions
                 "Faro di Leuca: dove lo Ionio incontra l'Adriatico.", new Vector2(-12f, -18f));
 
             RollVirtualBoard();
+        }
+
+        /// <summary>Nella Gym ogni attività sta davanti al suo totem, nella stanza dei menu. Il treno ha bisogno di due stazioni: l'altra è nell'atrio.</summary>
+        void TotemGym()
+        {
+            const string Qui = "Stanza dei menu";
+            AddSpot("act_bet_gym", "gym_betting", "Sala Slot SalentoBet", Qui, Vector2.zero, ActivityType.Betting);
+            AddSpot("act_food_gym", "gym_food", "Bar della Gym", Qui, Vector2.zero, ActivityType.Food);
+            AddSpot("act_wpn_gym", "gym_weapons", "Ferramenta della Gym", Qui, Vector2.zero, ActivityType.Weapons);
+            AddSpot("act_gar_gym", "gym_garage", "Officina della Gym", Qui, Vector2.zero, ActivityType.Garage);
+            AddSpot("act_bounty_gym", "gym_bounty", "Bacheca Taglie", Qui, Vector2.zero, ActivityType.Bounty);
+            AddSpot("act_treno_gym", "gym_train", "Stazione dei menu", Qui, Vector2.zero, ActivityType.Train);
+            AddSpot("act_treno_atrio", Gym.Id, "Stazione dell'atrio", "Atrio", new Vector2(14f, 0f), ActivityType.Train);
         }
 
         /// <param name="alto">Per i posti su un pontile: altezza dal piano della terra (lì sotto c'è il mare e la ricerca del posto libero porterebbe a riva).</param>
@@ -440,6 +455,7 @@ namespace Salento.Missions
 
         static float Km(ActivitySpot a, ActivitySpot b)
         {
+            if (Gym.Attiva) return 10f;
             var w = SalentoWorld.Instance;
             var ta = w.Data.GetTown(a.id.Substring("act_treno_".Length));
             var tb = w.Data.GetTown(b.id.Substring("act_treno_".Length));
@@ -750,11 +766,11 @@ namespace Salento.Missions
             var ped = Ped.Instance;
             if (world == null || ped == null) return;
             var b = s_bounties[idx];
-            if (!world.TryGetPoi(b.poi, out var basePos, out _)) return;
+            if (!world.TryGetPoi(Gym.Attiva ? "gym_arena" : b.poi, out var basePos, out _)) return;      // nella Gym le bande aspettano tutte nell'arena
 
             m_activeBounty = idx;
             m_bountyAlerted = false;
-            Vector3 center = basePos + new Vector3(b.offset.x, 0f, b.offset.y);
+            Vector3 center = Gym.Attiva ? basePos : basePos + new Vector3(b.offset.x, 0f, b.offset.y);
             for (int i = 0; i < b.count; i++)
             {
                 Vector3 p = center + Quaternion.Euler(0, i * 360f / b.count, 0) * Vector3.forward * 3.2f;

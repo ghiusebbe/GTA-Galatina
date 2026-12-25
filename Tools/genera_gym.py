@@ -2,7 +2,7 @@
 """
 La Gym: le stanze di prova delle meccaniche (piano in Docs/Salento/GYM.md).
 
-    python3 Tools/genera_gym.py            # scrive Resources/Salento/gym.json e le tre texture a quadretti
+    python3 Tools/genera_gym.py            # scrive Resources/Salento/gym.json, le tre texture a quadretti e la pianta per il radar
     python3 Tools/genera_gym.py --prova    # controlla soltanto, non scrive niente
 
 Tutto quello che c'è nella Gym nasce qui: misure, posti, scritte ed esito che ci si aspetta da ogni ostacolo.
@@ -562,6 +562,50 @@ def texture():
         yield os.path.join(cart, nome + ".png"), im
 
 
+# il riquadro della pianta per il radar: angolo a sud-ovest e lato, in metri (attorno alle stanze c'è posto per la visuale in auto)
+PIANTA = {"minX": -700, "minZ": -612, "size": 1400, "tiles": 1}
+
+
+def pianta():
+    """La Gym vista dall'alto, coi colori della mappa del Salento (World/Carta.cs). Senza scritte: il radar gira."""
+    from PIL import Image, ImageDraw
+    lato, k = 4096, 4096 / PIANTA["size"]
+    im = Image.new("RGB", (lato, lato), (236, 231, 212))
+    d = ImageDraw.Draw(im)
+
+    def qui(x, z):
+        return (x - PIANTA["minX"]) * k, lato - (z - PIANTA["minZ"]) * k
+
+    for largo, colore in ((1.6, (128, 114, 96)), (0, (255, 255, 255))):
+        for s in gym["strade"]:
+            punti = [qui(x, z) for x, z in zip(s["punti"][::2], s["punti"][1::2])]
+            w = round((s["larghezza"] + largo) * k)
+            d.line(punti, fill=colore, width=w, joint="curve")
+            for x, y in punti:
+                d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=colore)
+    for s in gym["stanze"]:
+        x0, z0, x1, z1 = s["riquadro"]
+        pronta = s["tappa"] == 1
+        d.rectangle((*qui(x0, z1), *qui(x1, z0)), fill=(216, 212, 203) if pronta else (229, 223, 204), outline=(160, 138, 118), width=round((1.2 if pronta else 0.5) * k))
+    colori = {"gym_si": (214, 128, 84), "gym_no": (92, 132, 156), "gym_griglia": (201, 181, 160), "tufo": (160, 138, 118), "sterrato": (214, 188, 146),
+              "sabbia": (246, 233, 190), "asfalto_nuovo": (176, 176, 180), "asfalto": (190, 190, 192), "viola": (150, 96, 170), "cordolo": (184, 168, 148)}
+    for e in sorted(gym["pezzi"], key=lambda e: e["p"][1] + e["d"][1]):
+        fondo = e["m"] in ("sterrato", "sabbia", "asfalto", "asfalto_nuovo")
+        if e["m"] not in colori or e["p"][1] > 1.8 or (e["d"][1] < 0.1 and not fondo and e["m"] != "viola"):
+            continue
+        x, _, z = e["p"]
+        if e["f"] == "cilindro":
+            r = max(e["d"][0], 0.6)
+            d.ellipse((*qui(x - r, z + r), *qui(x + r, z - r)), fill=colori[e["m"]])
+            continue
+        a, c = math.radians(e.get("r", 0)), []
+        for u, v in ((-1, -1), (-1, 1), (1, 1), (1, -1)):
+            u, v = u * max(e["d"][0], 0.8) / 2, v * max(e["d"][2], 0.8) / 2
+            c.append(qui(x + u * math.cos(a) + v * math.sin(a), z - u * math.sin(a) + v * math.cos(a)))
+        d.polygon(c, fill=colori[e["m"]])
+    return im.resize((2048, 2048), Image.LANCZOS).quantize(128, method=Image.Quantize.MAXCOVERAGE, dither=Image.Dither.NONE)
+
+
 def meta(percorso, esempio):
     """.meta copiato da un file dello stesso tipo, con un guid suo (sempre lo stesso per lo stesso nome)."""
     import hashlib
@@ -599,6 +643,9 @@ def verifica():
         with open(file, encoding="utf-8") as f:
             if f.read() != testo():
                 guai.append("gym.json non è quello che scrive Tools/genera_gym.py: rilancialo (il file non si tocca a mano)")
+    for f in ("Minimappa/gym.json", "Minimappa/gym_pianta.png", "gym_scene.json"):
+        if not os.path.exists(os.path.join(RIS, f)):
+            guai.append(f"manca {f}: senza, nella Gym non c'è {'la prova delle missioni' if 'scene' in f else 'il radar'}")
     return guai, avvisi
 
 
@@ -618,8 +665,14 @@ def main():
             for png, im in texture():
                 im.save(png, optimize=True)
                 meta(png, os.path.join(RIS, "Textures", "cemento.png"))
+            mappa = os.path.join(RIS, "Minimappa")
+            pianta().save(os.path.join(mappa, "gym_pianta.png"), optimize=True)
+            meta(os.path.join(mappa, "gym_pianta.png"), os.path.join(mappa, "paese_aradeo.png"))
+            with open(os.path.join(mappa, "gym.json"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps(PIANTA) + "\n")
+            meta(os.path.join(mappa, "gym.json"), os.path.join(mappa, "minimappa.json"))
         except ImportError:
-            print("AVVISO: qui manca Pillow, le texture a quadretti restano quelle di prima")
+            print("AVVISO: qui manca Pillow, le texture a quadretti e la pianta del radar restano quelle di prima")
     print(f"Gym: {sum(1 for s in gym['stanze'] if s['tappa'] == 1)} stanze pronte su {len(gym['stanze'])}, {len(gym['pezzi'])} pezzi, "
           f"{len(gym['scritte'])} scritte, {len(gym['prove'])} prove: {len(guai)} errori, {len(avvisi)} avvisi")
     return 1 if guai else 0
