@@ -74,7 +74,7 @@ def disegno():
 VITALI = Scala("scalinata di Via Vitali", (.963, .269), 18, (26.127, -180.674), (42.5, -176.1))
 ANGOLO1 = Scala("scalinata d'angolo, prima rampa", (-.364, .931), 5, (62.262, -223.088), (60.82, -219.40))
 ANGOLO2 = Scala("scalinata d'angolo, seconda rampa", (.972, .235), 6, (56.991, -225.13), (61.87, -223.95))
-AMEDEO = Scala("scalinata di Via Principe Amedeo", (-.998, -.062), 6, (75.535, -265.138), (68.1, -265.6))
+AMEDEO = Scala("scalinata di Via Principe Amedeo", (-.998, -.062), 3, (75.535, -265.138), (68.1, -265.6))
 GIARDINO = Scala("scalinata del giardino", (-.570, .8215), 6, (90.543, -249.004), (81.45, -235.9))
 PASSEGGIO = Scala("scala del passeggio", (.944, .329), 11, (165.334, -356.436), (168.45, -355.35))
 SCALE = [VITALI, ANGOLO1, ANGOLO2, AMEDEO, GIARDINO, PASSEGGIO]

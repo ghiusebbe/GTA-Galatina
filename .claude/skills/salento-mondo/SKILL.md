@@ -89,7 +89,7 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
 - **Piazza su più livelli** nell'entroterra (Tuglie): stesso file, voce con `assi` (misure lungo la facciata: x a destra, d verso la piazza),
   `strati` a quota fissa (`quota`) o in salita (`piano`: tre punti con la quota) e `nodi` (quote della griglia attorno, che fanno combaciare
   il resto del terreno). Qui i muri **non** nascono da soli: li fa un modello (`Modelli/tuglie_terrazza.py`), scale comprese. `giunti` = linee dove si passa
-  a piedi o in auto: lo scalino stampato deve restare sotto i 15 cm. `muriVia`, `vieVia`, `vie` aggiustano muri e strade di OSM; `vernici` =
+  a piedi o in auto: lo scalino stampato deve restare sotto i 15 cm. Se è alto solo in mezzo, il terreno lì piega (lati e diagonali della griglia da 25 m): spezza il triangolo in quel punto. `muriVia`, `vieVia`, `vie` aggiustano muri e strade di OSM; `vernici` =
   colore vero delle case che si riconoscono; `posti` = parcheggi disegnati sulle chianche, senza asfalto. Un pendio liscio al posto di un
   muro si nota subito: **prima di dire che le quote sono giuste, guarda nelle foto se ci sono muri e scale**.
 - **Pendii senza vie né case** (Leuca): le quote di vie e case non dicono niente di quello che c'è in mezzo, e il terreno lì è inventato anche di 20 m. `python3

@@ -32,11 +32,13 @@ Nella prima versione (23/12/2026, mattina) la collina di Via Vitali stava cinque
 |---|---|---|---|---|
 | Via Vitali | 18 | 14,0 cm | 101,9 | 104,5 |
 | D'angolo, verso corte II Vitali (gira nel vicolo) | 5 + 6 | 8,3 cm | 102,2 | 103,1 |
-| Via Principe Amedeo (da Via Roma si scende) | 6 | 6,8 cm | 103,4 | 103,0 |
+| Via Principe Amedeo (da Via Roma si scende) | 3 | 7,2 cm | 103,3 | 103,1 |
 | Giardino dell'Immacolata | 6 | 6,7 cm | 102,5 | 102,9 |
 | Passeggio di Piazza Umberto I | 11 | 14,5 cm | 100,9 | 102,5 |
 
 Il dislivello di ogni scala è misurato, il numero dei gradini no (vedi sotto).
+Il piede di Via Principe Amedeo era a 103,0: troppo basso (il Database dà 103,15-103,26 e la via lì attorno sta a 103,1), e ai piedi della scala restava uno
+scalino di 18 cm. Dal 25/12/2026 i due capi stanno alla quota della via.
 
 ## Stimato, da correggere se arrivano foto da terra
 
