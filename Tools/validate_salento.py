@@ -534,6 +534,79 @@ def main():
             if not fdata.get(cat):
                 errors.append(f"frasi_salento.json: categoria '{cat}' vuota o mancante")
 
+    # --- briscola.json: tavoli, avversari e battute (Missions/TavoloBriscola.cs)
+    try:
+        bri = json.load(open(os.path.join(ROOT, "briscola.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"briscola.json: non si legge ({e})")
+        bri = {}
+    rivali = {r.get("id"): r for r in bri.get("rivali", [])}
+    modelli = {c.get("model") for c in json.load(open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8")).get("personaggi", [])}
+    for t in bri.get("tavoli", []):
+        for k in ("rivale", "riserva"):
+            if t.get(k) not in rivali:
+                errors.append(f"briscola.json: tavolo '{t.get('bar')}', {k} '{t.get(k)}' non è fra i rivali")
+        if t.get("rivale") == t.get("riserva"):
+            errors.append(f"briscola.json: tavolo '{t.get('bar')}', la riserva è lo stesso rivale")
+    for i, r in rivali.items():
+        if r.get("modello") not in modelli:
+            errors.append(f"briscola.json: rivale '{i}', modello {r.get('modello')} non in personaggi.json")
+        if not 0 <= r.get("bravura", 0.7) <= 1:
+            errors.append(f"briscola.json: rivale '{i}', bravura fuori da 0-1")
+        for q in ("saluta", "torna", "prende", "perde_carico", "vince", "perde", "pari", "aspetta", "lascia"):
+            if not any(f.get("chi") == i and f.get("quando") == q and f.get("text") and f.get("it") for f in bri.get("frasi", [])):
+                errors.append(f"briscola.json: '{i}' non ha una frase con traduzione per '{q}'")
+
+    # --- slot.json: premi e rulli della slot "La Taranta d'Oro" (Missions/SlotRegole.cs, Tools/genera_slot.py)
+    try:
+        slot = json.load(open(os.path.join(ROOT, "slot.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"slot.json: non si legge ({e})")
+        slot = {}
+    if slot:
+        sim, due = slot.get("simboli", []), slot.get("dueUguali", {})
+        if len(sim) != 6:
+            errors.append(f"slot.json: {len(sim)} simboli, la tabella dei premi ne disegna 6")
+        rulli = [r.get("giro", []) for r in slot.get("rulli", [])]
+        if len(rulli) != 3:
+            errors.append("slot.json: i rulli devono essere 3")
+        for i, g in enumerate(rulli):
+            if len(g) != 10 or set(g) != set(range(len(sim))):
+                errors.append(f"slot.json: rullo {i + 1}, servono 10 caselle con tutti i simboli almeno una volta")
+            elif any(g[k] == g[k - 1] for k in range(10)):
+                errors.append(f"slot.json: rullo {i + 1}, due caselle vicine con lo stesso simbolo")
+        p = [s.get("probabilita", 0) for s in sim] + [due.get("probabilita", 0)]
+        ritorno = sum(s.get("probabilita", 0) * s.get("paga", 0) for s in sim) + due.get("probabilita", 0) * due.get("paga", 0)
+        if min(p, default=0) <= 0 or sum(p) >= 1:
+            errors.append("slot.json: probabilità sbagliate (tutte sopra lo zero, e insieme meno di 1)")
+        if not 0.85 <= ritorno <= 0.97:
+            errors.append(f"slot.json: la macchina restituisce il {ritorno:.0%} delle puntate, deve stare fra 85% e 97%")
+        pu = slot.get("puntate", [])
+        if len(pu) < 3 or pu != sorted(set(pu)) or pu[0] <= 0:
+            errors.append("slot.json: le puntate vanno dalla più bassa alla più alta, almeno tre")
+
+    # --- cavalli.json: chi corre, quanto paga e quanto si punta alla corsa dei cavalli (Missions/CorsaCavalli.cs, Tools/corsa_cavalli.py)
+    try:
+        corsa = json.load(open(os.path.join(ROOT, "cavalli.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"cavalli.json: non si legge ({e})")
+    else:
+        cav, pu = corsa.get("cavalli", []), corsa.get("puntate", [])
+        if len(cav) != 6:
+            errors.append(f"cavalli.json: {len(cav)} cavalli, la pista e le figure sono per 6")
+        for c in cav:
+            if not c.get("nome") or c.get("quota", 0) <= 1 or len(c.get("colore", [])) != 3 or not all(0 <= k <= 255 for k in c["colore"]):
+                errors.append(f"cavalli.json: '{c.get('nome')}' vuole nome, quota sopra 1 e colore di tre numeri da 0 a 255")
+            elif len(c["nome"]) > 17:
+                errors.append(f"cavalli.json: '{c['nome']}' è troppo lungo per la classifica (17 lettere al massimo)")
+        ritorno = 1 / max(1e-9, sum(1 / c["quota"] for c in cav if c.get("quota", 0) > 0))
+        if cav and not 0.80 <= ritorno <= 0.97:
+            errors.append(f"cavalli.json: con queste quote torna il {ritorno:.0%} delle puntate, deve stare fra 80% e 97%")
+        if len(pu) < 3 or pu != sorted(set(pu)) or pu[0] <= 0:
+            errors.append("cavalli.json: le puntate vanno dalla più bassa alla più alta, almeno tre")
+        if corsa.get("dura", 0) < 6:
+            errors.append("cavalli.json: la corsa deve durare almeno 6 secondi")
+
     # --- radio.json: le stazioni della ruota
     radio_path = os.path.join(ROOT, "radio.json")
     try:

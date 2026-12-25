@@ -253,7 +253,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - A [missione compiuta](hud/compiuta.jpg), dopo il titolo, c'è il riepilogo: quanto hai guadagnato, quanto ci hai messo, in quanti tentativi, com'è andata a finire e che cosa hai sbloccato (armi e missioni nuove). *Segna la prossima* mette il segnaposto sulla missione che viene dopo, e la linea viola ti ci porta.
 - Nella scheda [Comandi](hud/pausa_comandi.jpg), della pausa e del diario, ogni azione ha il suo tasto sulla tastiera e sul pad, con le icone del pad collegato (PlayStation o Xbox).
 - Nelle [opzioni](hud/pausa_opzioni.jpg) si regolano volumi, velocità della visuale, scossa, schermo e nitidezza; ogni volume si sente mentre lo cambi.
-- Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va, il [tavolo di briscola](hud/briscola.jpg) le carte.
+- Bar, ferramenta, officina, bacheca, stazione e sala slot dicono di ogni cosa che effetto ha e quanto costa. La ferramenta mostra l'icona di ogni arma, la stazione il logo del paese dove si va.
+- La [briscola](hud/briscola.jpg) non ha un pannello: ci si siede al tavolo, fuori dal bar, e si gioca coi propri occhi. Le carte napoletane si tengono in mano e si calano sul panno, la puntata è una banconota, i punti li segna un quaderno; di fronte c'è Gino o Zi' Ntoni, che pensa, commenta e gioca con quello che ha visto passare. La carta da buttare si sceglie passandoci sopra col mouse (o coi tasti): si alza dal ventaglio, e in basso c'è scritto quale stai per calare. Per il resto sullo schermo ci sono solo le battute.
 - In [officina](hud/officina.jpg), dentro, il pannello sta di lato e lascia vedere l'auto.
 - Nella [mappa grande](hud/mappa_grande.jpg) i paesi sono scritti in lettere di tufo; a destra l'elenco di quello che c'è, in basso il nome del posto sotto il puntatore.
 - Tutto si usa con mouse, tastiera o pad. Il terminale delle scommesse di SalentoBet ha un aspetto suo, da macchina vera (vedi *Attività*).
@@ -301,6 +302,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Si aprono nei marcatori viola (**E**).
 - **Sala slot e "virtualini"**: nella sala si entra a piedi, come un centro scommesse.
+  - Le slot [La Taranta d'Oro](hud/slot.jpg) si giocano senza pannello: ci si siede sullo sgabello, si sceglie la puntata e si tira la leva. I rulli girano davvero (limone, campana, pasticciotto, tamburello, taranta e sette) e si fermano uno alla volta; soldi, puntata e vincita sono sui display della macchina, i premi scritti sul vetro. Alle altre macchine giocano i clienti.
+  - Sul televisore accanto c'è la [corsa dei cavalli](hud/cavalli.jpg): sei cavalli coi loro fantini, che escono dalle gabbie, si superano e arrivano sotto la tribuna, con gli ultimi metri al rallentatore. Va avanti da sola; davanti allo schermo si sceglie il cavallo e la puntata, e quote, classifica e vincita sono nella diretta.
   - Ai banconi, ai totem e alla cassa c'è il [terminale SalentoBet](hud/salentobet.jpg): una macchina da sala scommesse con lo schermo a tocco, il lettore di biglietti, l'ingresso delle banconote e la stampante.
   - Nel palinsesto ogni partita ha sette quote: 1, X, 2, Under e Over 2,5, Goal e No goal. Si toccano per comporre una singola o una multipla; mentre si gioca si accendono di verde quelle che stanno passando.
   - Quando si scommette [il biglietto esce dalla stampante](hud/salentobet_biglietto.jpg), col codice a barre. In *I miei biglietti* si rivede col segno accanto a ogni giocata e, [alla cassa o al totem](hud/salentobet_cassa.jpg), si riscuote.

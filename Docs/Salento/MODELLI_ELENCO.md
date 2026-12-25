@@ -163,7 +163,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
 | Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
 | Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | |
-| Tutti (sale slot) | Sala Slot SalentoBet, interno (fittizia) | `sala_slot_interno` | in gioco | dic 2026; oggetto JSON in `Props/`, ci si entra a piedi; slot, totem, banconi e cassa da Sketchfab (CC-BY), il resto Poly Haven (CC0); non ancora visto in gioco |
+| Tutti (sale slot) | Sala Slot SalentoBet, interno (fittizia) | `sala_slot_interno` | in gioco | dic 2026; oggetto JSON in `Props/`, ci si entra a piedi; le slot sono oggetti a sé (`slot_taranta`), totem, banconi e cassa da Sketchfab (CC-BY), il resto Poly Haven (CC0); non ancora visto in gioco |
 | Tutte (officine) | Officina, interno (fittizia) | `officina_interno` | in gioco | rifatto dic 2026: ponte, banchi, gru, portagomme, carrelli, fusti da Sketchfab (CC-BY), il resto Poly Haven (CC0); cemento macchiato, pareti vissute e calendario generati, insegna montata dal gioco con il nome dell'officina; non ancora visto in gioco |
 | Soleto | Guglia di Raimondello | `soleto_guglia` | in gioco | rifatta dic 2026 con le misure da cinque foto: quote giuste, bifore con strombo a cordoni, archetti su mensole con mascherine, grifi, balaustra traforata, lanterna aperta, cupola a zig-zag; 159.903 triangoli (24.992 da lontano); nuova versione non ancora vista in gioco |
 | Corigliano d'Otranto | Castello de' Monti | `corigliano_castello` | in gioco | |
@@ -348,6 +348,8 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Gradini davanti ai portoni | `gradini_1`, `gradini_2` | 2 | `chiese_piazze.py` |
 | Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
 | Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
+| Tavolo di briscola col panno verde, due sedie e i caffè in ghiaccio (25/12/2026) | `tavolo_briscola` | 1 | `tavolo_briscola.py` |
+| Slot "La Taranta d'Oro" con la leva che si tira; i rulli li fa il gioco (25/12/2026) | `slot_taranta`, `slot_taranta_leva` | 2 | `slot_taranta.py` (prima `Tools/genera_slot.py`) |
 | Vasi, tavolino del bar, lavagnetta | `vaso_*`, `tavolino_bar`, `lavagnetta` | 4 | `props_citta.py` |
 | Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 10 | `alberi_citta.py`, `palma_cc0.py`, `pini_aleppo.py` (pini d'Aleppo storti `pino_3` e `pino_4`, 25/12/2026: escono in tutte le pinete insieme a quelli a ombrello), `palme_ventaglio.py` (washingtonia alta `palma_3` e palma bassa a ventaglio `palma_4`, 25/12/2026: per ora solo sul sagrato del Carmine a Galatina) |
 | Ulivi sani (4) e secchi (2), pajare (2) | `ulivo_*`, `pajara_*` | 8 | `props_campagna.py` |

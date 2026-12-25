@@ -85,9 +85,38 @@ Il gioco non si ferma: con **WASD** o la levetta si continua a camminare e a gui
 | Scegliere, chiamare, passare alla battuta dopo | **Invio** o **clic sinistro** | **A** |
 | Indietro, riagganciare, mettere via | **Backspace** o **clic destro** (**T** ed **Esc** lo mettono via subito) | **B** |
 
+### Al tavolo di briscola
+
+| | Tastiera e mouse | Pad |
+|---|---|---|
+| Sedersi | **E** | **Y** |
+| Scegliere la carta | **mouse** sopra la carta, **1** **2** **3**, **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Buttare la carta scelta, puntare | **E**, **Invio** o **clic sinistro** | **A** |
+| Alzarsi (a partita cominciata si preme due volte e si perde la puntata) | **Esc** | **B** |
+
+### Alla slot
+
+| | Tastiera e mouse | Pad |
+|---|---|---|
+| Sedersi | **E** | **Y** |
+| Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Tirare la leva | **E**, **Invio** o **clic sinistro** | **A** |
+| Alzarsi | **Esc** | **B** |
+
+### Alla corsa dei cavalli
+
+| | Tastiera e mouse | Pad |
+|---|---|---|
+| Mettersi davanti al televisore | **E** | **Y** |
+| Scegliere il cavallo | **W** / **S** | **croce o levetta sinistra**, su e giù |
+| Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra**, di lato |
+| Puntare | **E**, **Invio** o **clic sinistro** | **A** |
+| Allontanarsi | **Esc** | **B** |
+
 ### Nei menu
 
-Vale per tutti (sala slot, bar e briscola, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita o compiuta): la voce scelta è color oro.
+Vale per tutti (sala slot, bar, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita o compiuta): la voce scelta è color oro.
 
 | | Tastiera | Pad |
 |---|---|---|
