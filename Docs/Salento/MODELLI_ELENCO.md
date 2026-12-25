@@ -85,7 +85,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Sogliano Cavour**
 - ✅ Annunziata e Municipio
-- ❌ Frantoio ipogeo, inventato (oggi una scatola)
+- 🔨 Frantoio ipogeo, inventato (oggi una scatola)
 
 **Soleto**
 - ✅ Guglia di Raimondello · Chiesa Madre dell'Assunta · Santo Stefano · Monumento ai Caduti
@@ -149,6 +149,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Sogliano Cavour, frantoio ipogeo | `sogliano_frantoio` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
