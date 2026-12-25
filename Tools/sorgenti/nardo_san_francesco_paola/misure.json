@@ -1,0 +1,246 @@
+{
+ "note": "x lungo la facciata (0 = asse della porta, positivo a destra di chi guarda), d verso la piazza (0 = muro del corpo di mezzo), z dal ripiano davanti alla porta. Una foto sola, frontale e raddrizzata: orizzonte dalle fughe del selciato e dai gradini, scala dai pinnacoli (6,84 m fra gli assi: ombra nella foto aerea 2016 e 2019), controprova con la larghezza della navata e con lo spigolo della casa accanto sulla carta tecnica; distanza di chi fotografa dall'apertura del muretto (3,14 m sulla foto aerea). Errore stimato 8 cm sulla facciata, 15-20 cm sulle sporgenze e sulla scalinata. Quote del modello = altezza sul selciato davanti alla porta +1.283 m.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "v1": {
+   "file": "sanfrancescodapaola_nardo.jpg",
+   "lato": [
+    800,
+    1075
+   ],
+   "focale": 0.74627,
+   "camera": [
+    0.74627,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.759,
+    14.4,
+    0.3875,
+    0.00687
+   ]
+  }
+ },
+ "punti": {
+  "lesena bassa sinistra, spigolo esterno": {
+   "xzd": [
+    -4.07,
+    4.283,
+    0.16
+   ],
+   "v1": [
+    234.9,
+    741.7
+   ]
+  },
+  "lesena bassa destra, spigolo esterno": {
+   "xzd": [
+    4.07,
+    4.283,
+    0.16
+   ],
+   "v1": [
+    576.1,
+    741.7
+   ]
+  },
+  "spigolo destro della facciata": {
+   "xzd": [
+    6.78,
+    4.283,
+    -0.27
+   ],
+   "v1": [
+    681.4,
+    744.8
+   ]
+  },
+  "muro alto, spigolo sinistro": {
+   "xzd": [
+    -4.35,
+    13.283,
+    0
+   ],
+   "v1": [
+    225.1,
+    369.7
+   ]
+  },
+  "muro alto, spigolo destro": {
+   "xzd": [
+    4.35,
+    13.283,
+    0
+   ],
+   "v1": [
+    585.8,
+    369.7
+   ]
+  },
+  "cornicione basso, spigolo in alto": {
+   "xzd": [
+    4.655,
+    10.341,
+    0.745
+   ],
+   "v1": [
+    609.0,
+    472.3
+   ]
+  },
+  "cornicione alto, spigolo in alto": {
+   "xzd": [
+    4.815,
+    17.393,
+    0.465
+   ],
+   "v1": [
+    611.8,
+    177.7
+   ]
+  },
+  "finestra, chiave del vetro": {
+   "xzd": [
+    0,
+    14.593,
+    -0.28
+   ],
+   "v1": [
+    405.5,
+    325.6
+   ]
+  },
+  "finestra, angolo in basso a destra": {
+   "xzd": [
+    0.885,
+    11.803,
+    -0.28
+   ],
+   "v1": [
+    441.5,
+    439.0
+   ]
+  },
+  "porta, angolo in alto a sinistra": {
+   "xzd": [
+    -1.19,
+    5.929,
+    -0.2
+   ],
+   "v1": [
+    356.8,
+    677.0
+   ]
+  },
+  "porta, angolo in alto a destra": {
+   "xzd": [
+    1.19,
+    5.929,
+    -0.2
+   ],
+   "v1": [
+    454.2,
+    677.0
+   ]
+  },
+  "voluta sinistra, centro": {
+   "xzd": [
+    -5.165,
+    12.153,
+    0
+   ],
+   "v1": [
+    191.4,
+    416.6
+   ]
+  },
+  "voluta destra, centro": {
+   "xzd": [
+    5.165,
+    12.153,
+    0
+   ],
+   "v1": [
+    619.6,
+    416.6
+   ]
+  },
+  "cornice del portale, capo destro": {
+   "xzd": [
+    2.215,
+    7.323,
+    0.42
+   ],
+   "v1": [
+    500.1,
+    609.9
+   ]
+  },
+  "muretto, capo sinistro": {
+   "xzd": [
+    -1.55,
+    1.513,
+    4.6
+   ],
+   "v1": [
+    311.1,
+    862.5
+   ]
+  },
+  "muretto, capo destro": {
+   "xzd": [
+    1.55,
+    1.513,
+    4.6
+   ],
+   "v1": [
+    499.9,
+    862.5
+   ]
+  },
+  "primo gradino, mezzo": {
+   "xzd": [
+    0.2,
+    0.195,
+    7.68
+   ],
+   "v1": [
+    423.3,
+    986.4
+   ]
+  },
+  "pinnacolo destro, cima": {
+   "xzd": [
+    3.43,
+    19.498,
+    -0.2
+   ],
+   "v1": [
+    545.8,
+    122.1
+   ]
+  },
+  "croce, cima": {
+   "xzd": [
+    0,
+    21.538,
+    -0.29
+   ],
+   "v1": [
+    405.5,
+    43.7
+   ]
+  }
+ }
+}
