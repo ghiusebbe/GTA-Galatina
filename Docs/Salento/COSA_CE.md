@@ -281,7 +281,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Si possono rubare le auto, anche con qualcuno dentro.
 - Fisica di guida rifatta, esplosioni con palla di fuoco e scintille, fumo dal motore danneggiato sempre più scuro, auto in fiamme e relitti che fumano (particellari in `Core/Effetti.cs`).
-- Le gomme fumano quando si derapa col freno a mano o si inchioda; fuori strada, sulle sterrate e sulla sabbia le ruote alzano la polvere. Sotto il temporale no: è bagnato.
+- Le gomme fumano quando si derapa col freno a mano o si inchioda; fuori strada, sulle sterrate e sulla sabbia le ruote alzano la polvere. Su piazze e parcheggi no, e nemmeno sotto il temporale: è bagnato.
 - Gli sportelli (auto, furgoni, camion, Ape) si aprono quando sali e scendi, i vetri si rompono con colpi e botte, paraurti e fari si rovinano.
 - Quando si accendono le luci, i fari a scomparsa della Ferruri Testadura e della Lancetta Stratosfera si alzano.
 - In moto si sta seduti sulla sella con le mani strette sulle manopole e i piedi sulle pedane (chinati in avanti sulle sportive) e in curva piegano insieme moto, ruote e pilota.

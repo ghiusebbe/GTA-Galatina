@@ -117,7 +117,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fuochi (`World/FuochiArtificio.cs`, `Core/Effetti.Fuochi.cs`, passo `fuochiArtificio`): da mezzanotte ne "La notte di San Paolo", dietro la masseria; tempi e numero di stelle provati in un banco fuori da Unity.
   - Da guardare: si vedono arrivando al cancello senza alzare la testa; le scie dei salici d'oro (moduli di Unity mai usati prima qui); i botti coprono gli spari ma non le voci; nel gran finale il gioco non rallenta.
   - Gomme (`Car.UpdateRuote`, `SalentoWorld.FondoSotto`): fumo derapando o inchiodando, polvere su campi, sterrate e spiagge.
-  - Da guardare: il fumo non copre la strada dalla telecamera dietro l'auto; di notte non brilla; niente polvere nelle piazze e nei parcheggi fuori dai paesi (lì oggi la fa: fuori paese è duro solo dov'è strada).
+  - Da guardare: il fumo non copre la strada dalla telecamera dietro l'auto; di notte non brilla; niente polvere su piazze e parcheggi, neanche fuori dai paesi (provato sui dati di tutti i paesi, non in gioco): per esempio al parcheggio grande di Santa Maria al Bagno e davanti al convento di Melpignano. Al parcheggio di Porto Selvaggio la polvere resta: è di ghiaia e terra.
 - [ ] **Suono**: motori diversi per veicolo, passi, campane, mare, cicale in campagna (non ci sono file in `Resources/Salento/Audio`: da verificare cosa c'è)
 - [ ] **Motivi per esplorare**: oggetti da trovare, punti panoramici, salti, sagre e mercati in giorni diversi
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).

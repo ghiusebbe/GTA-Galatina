@@ -237,6 +237,7 @@ namespace Salento.World
             // --- 1. pavimentazione urbana continua (copre cortili, marciapiedi, slarghi e vicoli: addio terra rossa in città)
             var natura = Natura.Carica(town.id, data, center2 + shift);
             var suolo = BuildUrbanGround(world, center, shift, radius, data, props, mats, natura);
+            world.Pavimenti[town.id] = suolo;
             yield return null;
             Fase = "strade e case";
 
@@ -593,6 +594,8 @@ namespace Salento.World
                 int gx = Mathf.FloorToInt((p.x - center.x) / cell) + half, gz = Mathf.FloorToInt((p.y - center.z) / cell) + half;
                 return gx >= 0 && gx < size && gz >= 0 && gz < size ? celle[gz * size + gx] : (byte)0;
             }
+            /// <summary>Qui il suolo è di pietra: né campagna, né cortile di terra, né verde.</summary>
+            public bool Lastricato(Vector2 p) => At(p) != 0 && At(p) != 3 && (natura == null || natura.Classe(p.x, p.y) == 0);
         }
 
         static Suolo BuildUrbanGround(SalentoWorld world, Vector3 center, Vector2 shift, float radius,
