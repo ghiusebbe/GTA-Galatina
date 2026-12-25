@@ -44,8 +44,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
   - Prima e seconda tappa (stanze da 1 a 8) scritte il 25/12/2026, stanze e codice: compila, **non provate in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
   - Manca la terza tappa (porto, camerino, missione finta).
-  - Trovato preparando i vicoli, **da correggere**: accanto a un muro, con la visuale girata di 6-12 gradi, un angolo dell'immagine ci entra e si vede attraverso. Basta far cominciare l'immagine
-    a 20 cm dalla telecamera invece di 30 (`nearClipPlane` in `SalentoBootstrap.cs`); vale per tutto il gioco, quindi poi si guarda che da lontano niente sfarfalli.
+  - Trovato preparando i vicoli e corretto il 25/12/2026 (`FollowCamera`, in `Player.cs`): accanto a un muro, con la visuale un po' girata, un angolo dell'immagine ci entrava e si vedeva attraverso.
+    Simulato, **non provato in gioco**: guardare che da lontano strisce, finestre e insegne non sfarfallino.
   - Trovato preparandola e corretto il 25/12/2026: accovacciati non si diventava più bassi. Da provare in gioco: passare sotto, ripararsi dietro un muretto, sparare da giù.
     Lo stesso giorno è stato tolto l'inceppo all'imbocco dei passaggi bassi (sotto i 2,1 m): da provare alle porte e sotto gli archi.
 

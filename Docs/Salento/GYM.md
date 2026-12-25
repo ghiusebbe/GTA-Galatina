@@ -117,14 +117,15 @@ Della seconda tappa, sempre fuori da Unity:
 
 - **Paesino**: il codice vero lo costruisce senza errori. Sulla sua rete 1.500 giri di auto a caso non sono mai usciti dalla stanza, ogni via ha traffico, il semaforo ferma chi arriva,
   il posto di blocco cade sul corso dopo l'incrocio, e ci sono circa 40 auto ferme.
-- **Vicoli**: la telecamera del gioco, rifatta uguale, ha attraversato i sette passaggi quasi 100 volte ciascuno.
-  **Ha trovato un difetto del gioco**: camminando accanto a un muro con la visuale girata di 6-12 gradi, un angolo dell'immagine entra di qualche centimetro nel muro e lì si vede attraverso.
-  Succede perché l'immagine comincia a 30 cm dalla telecamera, che dai muri si tiene a 25. Con 20 cm invece di 30 tutte le prove diventano verdi. **Non ancora corretto**: vale per tutto il gioco.
+- **Vicoli**: la telecamera del gioco, rifatta uguale, ha attraversato i sette passaggi 964 volte, a piedi e in auto.
+  **Ha trovato un difetto del gioco**: camminando accanto a un muro con la visuale girata di pochi gradi, un angolo dell'immagine entrava di qualche centimetro nel muro e lì si vedeva attraverso (94 volte su 964).
+  Succedeva perché l'immagine cominciava a 30 cm dalla telecamera, che dai muri si tiene a 25. **Corretto** in `Player.cs` (`FollowCamera`), per tutto il gioco: ora comincia più vicino, quanto basta per lo
+  schermo e il campo visivo del momento (22 cm su uno schermo normale). Rifatta la prova con schermi da 4:3 a 32:9, mirando e in velocità: 0 volte su 964.
 - **Autorimessa**: nessun mezzo tocca l'altro, con le misure vere. Lo controlla anche `validate_salento.py`.
 
 Da guardare giocando: che la Gym si apra e si chiuda dalla pausa, che i totem aprano i pannelli, che le scritte si leggano dal verso giusto, che i nemici girino
 attorno ai muretti, e che le lampade dicano le stesse cose con la fisica vera. Nel paesino: che auto e passanti compaiano senza scatti e che i Carabinieri si riescano a seminare
-nei vicoli. Nell'autorimessa: che i 75 mezzi non facciano rallentare il gioco.
+nei vicoli. Nel Salento, all'aperto: che da lontano strisce, finestre e insegne non sfarfallino più di prima (è il rischio della correzione alla visuale). Nell'autorimessa: che i 75 mezzi non facciano rallentare il gioco.
 
 ## La regola da qui in poi
 
