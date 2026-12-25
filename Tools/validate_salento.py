@@ -122,6 +122,40 @@ def solo_nell_editor():
                         errors.append(f"{nome}: accende {k}, che nel gioco costruito verrebbe scartata: va aggiunta a s_dalCodice in Editor/VariantiShader.cs")
 
 
+def confine(world):
+    """La linea dove finisce la mappa (World/Confine.cs): i capi in mare, paesi e luoghi dentro, e una strada la attraversa al massimo una volta."""
+    linea = [(p["lat"], p["lon"]) for p in world.get("confine", [])]
+    if not linea:
+        return
+    pro = Proiezione(world)
+    costa = [pro.gioco(c["lat"], c["lon"]) for c in world["coastline"]]
+    fitta = [pro.gioco(a[0] + (b[0] - a[0]) * k / 400, a[1] + (b[1] - a[1]) * k / 400) for a, b in zip(linea, linea[1:]) for k in range(400)]
+    fitta.append(pro.gioco(*linea[-1]))
+    for x, z in (fitta[0], fitta[-1]):
+        if point_in_poly(costa, x, z):
+            errors.append("world.json: 'confine' deve cominciare e finire in mare")
+    (x0, z0), (x1, z1) = fitta[0], fitta[-1]
+    dentro = [(x0 + 50000, z0)] + fitta + [(x1, z1 - 50000), (x0 + 50000, z1 - 50000)]      # la mappa resta a sinistra della linea
+
+    def margine(x, z):
+        """Metri dalla linea, negativi se si è già fuori."""
+        d = min(math.hypot(x - a, z - b) for a, b in fitta)
+        return d if point_in_poly(dentro, x, z) else -d
+
+    for t in world["towns"]:
+        m = margine(*pro.gioco(t["lat"], t["lon"])) - max([t["radius"]] + [math.hypot(x, y) + r for x, y, r in zip(*[iter(t.get("lobi", []))] * 3)])
+        if m < 100:
+            errors.append(f"world.json: {t['id']} è a {m:.0f} m dal confine della mappa, ne servono 100")
+    for p in world["pois"]:
+        if not p.get("town") and "lat" in p and margine(*pro.gioco(p["lat"], p["lon"])) < 60:
+            errors.append(f"world.json: il luogo {p['id']} è addosso al confine della mappa, o fuori")
+    for r in json.load(open(os.path.join(ROOT, "strade.json"), encoding="utf-8"))["roads"]:
+        lato = [point_in_poly(dentro, x, z) for x, z in zip(r["points"][::2], r["points"][1::2])]
+        passi = sum(a != b for a, b in zip(lato, lato[1:]))
+        if passi > 1 or not any(lato):
+            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo una: lì ci va il cantiere)")
+
+
 def main():
     world = json.load(open(os.path.join(ROOT, "world.json"), encoding="utf-8"))
     shops_path = os.path.join(ROOT, "negozi.json")
@@ -132,6 +166,7 @@ def main():
     coast = [(c["lon"], c["lat"]) for c in world["coastline"]]
 
     binari_contro_salite(world)
+    confine(world)
     solo_nell_editor()
     dup = set(towns) & set(pois)
     if dup:

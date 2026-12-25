@@ -22,6 +22,8 @@ namespace Salento.Core
         public Ped Driver;
         public Vector3 Seat { get; private set; }
         public float Speed { get; private set; }
+        /// <summary>In fondo alla mappa: la barca sta virando da sola verso casa.</summary>
+        public bool Rientra { get; private set; }
 
         [Range(-1f, 1f)] public float throttle;
         [Range(-1f, 1f)] public float steering;
@@ -163,6 +165,9 @@ namespace Salento.Core
             bool driven = Driver != null && !Driver.IsDead;
             float accIn = driven ? throttle : 0f;
             float steerIn = driven ? steering : 0f;
+            float casa = 0f;
+            Rientra = driven && world != null && VersoFuori(world, out casa);
+            if (Rientra) { steerIn = Mathf.Sign(casa); accIn = Mathf.Max(accIn, 0.6f); }
 
             // Accelerazione e resistenza idrodinamica
             if (Mathf.Abs(accIn) > 0.05f)
@@ -188,7 +193,7 @@ namespace Salento.Core
 
             // Impedisce di salire sulla terraferma (frena dolcemente a riva)
             Vector3 bowCheck = nextPos + fwd * (Speed >= 0f ? 2.6f : -2.6f);
-            if (world != null && (world.IsOnLand(bowCheck) || !world.PlayableBounds.Contains(new Vector3(bowCheck.x, 0f, bowCheck.z))))
+            if (world != null && (world.IsOnLand(bowCheck) || !world.PlayableBounds.Contains(new Vector3(bowCheck.x, 0f, bowCheck.z)) || (driven && Confine.Oltre(bowCheck) > 0f)))
             {
                 Speed *= 0.25f;
             }
@@ -210,6 +215,20 @@ namespace Salento.Core
             }
 
             AnimateWake(dt);
+        }
+
+        /// <summary>A meno di 70 m dal limite della mappa con la prua verso fuori? 'casa' = gradi da girare per rientrare.</summary>
+        bool VersoFuori(SalentoWorld world, out float casa)
+        {
+            const float Margine = 70f;
+            Vector3 p = m_rb.position, dentro = Vector3.zero, prua = m_rb.rotation * Vector3.forward;
+            var b = world.PlayableBounds;
+            float dx = p.x - b.center.x, dz = p.z - b.center.z;
+            if (Mathf.Abs(dx) > b.extents.x - Margine) dentro.x = -Mathf.Sign(dx);
+            if (Mathf.Abs(dz) > b.extents.z - Margine) dentro.z = -Mathf.Sign(dz);
+            if (Confine.Oltre(p) > -Margine) dentro += Confine.VersoDentro(p);
+            casa = dentro == Vector3.zero ? 0f : Vector3.SignedAngle(new Vector3(prua.x, 0f, prua.z), dentro, Vector3.up);
+            return Mathf.Abs(casa) > (Rientra ? 30f : 75f);      // una volta cominciata, la virata si finisce
         }
 
         /// <summary>Molo, scogli o un'altra barca lungo dir entro dist (la parte sotto il pelo dell'acqua è esclusa).</summary>

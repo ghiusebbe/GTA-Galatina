@@ -49,6 +49,7 @@ namespace Salento
             go.AddComponent<BoatManager>();
             go.AddComponent<HangarAerei>();
             go.AddComponent<ZonaMilitare>();
+            go.AddComponent<FuoriMappa>();
             go.AddComponent<ParkedVehicles>();
             go.AddComponent<TrafficManager>();
             go.AddComponent<PedestrianManager>();

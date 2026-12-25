@@ -57,7 +57,7 @@ namespace Salento.World
         }
 
         /// <summary>Verde smeraldo e quasi ferma: l'acqua del mare con altri colori e le onde piccole.</summary>
-        static Material Acqua(SalentoMaterials m)
+        internal static Material Acqua(SalentoMaterials m)
         {
             if (s_acqua != null) return s_acqua;
             s_acqua = new Material(m.Mare) { name = "acqua_lago" };

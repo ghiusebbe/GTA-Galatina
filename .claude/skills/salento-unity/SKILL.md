@@ -26,6 +26,7 @@ poi cerca `error CS` nel log.
 | `World/Campi.cs` | Forma dei campi (contrade, strisce, campi). Le stesse formule sono in `Resources/Salento/Terreno.shader`, funzione `campi`: vanno cambiate insieme |
 | `World/Colture.cs` | Che cosa c'è in ogni campo (vigne, orti, serre, casolari, fichi d'India, pali della luce): solo attorno alla camera, tutto dal caso fisso di `Campi.Campo.Caso`. Gli alberi di `CountrysideGenerator` ci girano attorno (`Punto`, `UsoDi`) |
 | `World/MurettiCampi.cs` | Muretti veri sui confini dei campi, creati solo attorno alla camera |
+| `World/Confine.cs`, `Core/FuoriMappa.cs` | Dove finisce la mappa sulla terra: reti, muri e canali lungo la linea `confine` di `world.json`, cantiere dove una strada la passa, ritorno di chi la supera. Chi posa cose nei campi chiede `Confine.Occupato`; niente montagne finte (deciso dall'utente) |
 | `World/Muretto.cs` | Muretto a secco a pezzi: nucleo con collisione + pietre in instancing entro 80 m |
 | `World/Viadotti.cs` | Ponti e terrapieni di strade e ferrovia (i punti da `strade.json`: `ponti`, `rialzi`); `Impalcato` = i viadotti alti dentro i paesi (strati `Rilievo.Terrapieno.Viadotto`, li chiama `Mura.cs`). Un materiale per geometria già alla quota vera si chiede con `SalentoMaterials.Posato` |
 | `World/Percorso.cs` | Strada dal giocatore all'obiettivo sulla rete del traffico (`RoadNetwork`); la disegna `Missions/LineaPercorso.cs` sulle due mappe |

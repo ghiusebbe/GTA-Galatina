@@ -263,6 +263,9 @@ namespace Salento.Geo
         public float mapPushRadius = 1f;
         public string startPoi;
         public List<LatLon> coastline = new List<LatLon>();
+        /// <summary>Fin dove si va sulla terra ferma, dal mare a nord-est verso ovest e poi verso sud (World/Confine.cs); oltre, la
+        /// campagna si vede soltanto. Vuoto = nessun confine.</summary>
+        public List<LatLon> confine = new List<LatLon>();
         public List<TownData> towns = new List<TownData>();
         public List<RoadData> roads = new List<RoadData>();
         public List<PoiData> pois = new List<PoiData>();

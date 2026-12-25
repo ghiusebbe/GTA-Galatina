@@ -356,6 +356,7 @@ namespace Salento.World
             Projection = new GeoProjection(Data.origin.lat, Data.origin.lon, scale, Data.mapPush, Data.mapPushRadius);
             Materials = new SalentoMaterials();
             m_rng = new System.Random(seed);
+            Confine.Traccia(Gym.Attiva ? null : Data, Projection);
             if (Gym.Attiva) { BuildGym(); return; }
             Rilievo.Load();
 
@@ -390,6 +391,7 @@ namespace Salento.World
             BuildTownLandPatches();
             BuildShore();
             BuildRoads();
+            Confine.Dividi(this);
             Lap("terra+strade");
 
             var buildings = new MeshBatcher(m_root, "Edifici", true);
@@ -427,6 +429,7 @@ namespace Salento.World
             MeshBatcher.BakePendingColliders();
             Lap("collider");
 
+            if (Application.isPlaying && Confine.Attivo) gameObject.AddComponent<Confine>().Init(this);      // reti e muri, attorno alla camera
             IsBuilt = true;
             Debug.Log($"[Salento] Mappa '{Data.name}' generata: {Data.towns.Count} paesi, {Data.roads.Count} strade, {Data.pois.Count} luoghi, scala {scale}; tempi:{tempi}");
         }
@@ -1213,15 +1216,18 @@ namespace Salento.World
 
             Bounds bounds = StendiMare();
 
-            // Confini sui 4 lati della mappa (nord al confine provinciale, est/ovest/sud oltre la fascia di mare navigabile)
+            // Muri sui 4 lati: a est e a sud oltre la fascia di mare navigabile; a nord e a ovest, dove la terra continua, in fondo
+            // alla terra. Lì il limite vero è più dentro, la linea di Confine.cs: questi muri fermano solo chi l'ha già passata
             float seaMargin = 1800f;
-            float minX = bounds.min.x - seaMargin;
+            float minX = Confine.Attivo ? bounds.min.x - 5f : bounds.min.x - seaMargin;
             float maxX = bounds.max.x + seaMargin;
             float minZ = bounds.min.z - seaMargin;
             float maxZ = bounds.max.z + 5f;
+            float ovest = minX, nord = maxZ;
+            Confine.Estremi(ref ovest, ref nord);
             PlayableBounds = new Bounds(
-                new Vector3((minX + maxX) * 0.5f, 0f, (minZ + maxZ) * 0.5f),
-                new Vector3(maxX - minX, 2000f, maxZ - minZ));
+                new Vector3((ovest + maxX) * 0.5f, 0f, (minZ + nord) * 0.5f),
+                new Vector3(maxX - ovest, 2000f, nord - minZ));
 
             var walls = new GameObject("Confini");
             walls.transform.SetParent(m_root, false);

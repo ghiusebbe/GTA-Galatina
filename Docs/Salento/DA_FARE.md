@@ -266,6 +266,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 6. Mondo: cose lasciate a metà
 
+- [ ] **Confine della mappa** (chiesto dall'utente il 25/12/2026: niente montagne finte)
+  - Scritto il 25/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; i 160 tratti sono stati costruiti fuori da Unity col codice vero, e qualcuno guardato). `World/Confine.cs`, `Core/FuoriMappa.cs`, linea `confine` in `world.json`.
+  - Da guardare, oggi, oltre Torre Colimena verso ovest o a nord di Squinzano: reti, muri e canali stanno a terra anche in salita, niente alberi in mezzo ai pannelli, nessuno scatto mentre compaiono; non si scavalcano e un'auto lanciata non li passa.
+  - Da provare: superare la linea (col paracadute, o a nuoto lungo la riva) a piedi e in auto: avviso, schermo nero, e ci si ritrova sulla strada; in barca verso il largo e verso nord la virata comincia prima del bordo.
+  - Il cantiere oggi non si vede, perché nessuna strada passa la linea: arriva con la litoranea per Casalabate.
+- [ ] **Mappa allungata a nord fino a Casalabate** (deciso dall'utente il 25/12/2026)
+  - Da fare quando il ramo `claude/magical-brown-vntone` (torri di Porto Cesareo) è finito, perché tocca costa, suolo e rilievo: costa fino al parallelo 40.55 e a ovest fino al meridiano 17.666 circa, `confine` a 40.52 e 17.70, un chilometro di campagna che si vede e basta (toglie anche il mare finto a ovest), litoranea Frigole–Torre Chianca–Torre Rinalda–Casalabate che finisce nel cantiere.
+
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: prima erano solo dipinti sul terreno, piatti da vicino
   - Scritti il 22/12/2026 in una sessione cloud, **non provati in gioco**. `MurettiCampi.cs` posa i pezzi di `Muretto.cs` sui confini lunghi dei campi e attorno alle contrade, a tratti di 25-65 m con i varchi; solo attorno alla camera (nuclei con collisione fino a 190 m, pietre fino a 80 m), più lontano resta la riga dipinta negli stessi punti. Niente muri entro 6 m da strade e binari, nei paesi ed entro 75 m dai luoghi fuori paese.

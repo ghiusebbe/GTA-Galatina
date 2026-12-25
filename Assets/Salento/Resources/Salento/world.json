@@ -6,6 +6,12 @@
   "mapPushRadius": 6000,
   "startPoi": "galatina_stazione",
 
+  "confine": [
+    { "lat": 40.4417, "lon": 18.7500 },
+    { "lat": 40.4417, "lon": 17.7108 },
+    { "lat": 39.6500, "lon": 17.7108 }
+  ],
+
   "coastline": [
     { "lat": 40.450000, "lon": 17.700000 },
     { "lat": 40.450000, "lon": 18.229871 },

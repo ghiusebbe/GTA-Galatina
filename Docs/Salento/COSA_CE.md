@@ -13,6 +13,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Generata a runtime da `world.json`.
 - **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
+- **Dove finisce la mappa** (a nord e a ovest, sulla terra) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. Se una strada va oltre, c'è un cantiere che non finisce mai. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
 - **29 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino... con le marine di San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
 - **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa, da San Cataldo a Otranto, Leuca, Gallipoli e Porto Cesareo.
