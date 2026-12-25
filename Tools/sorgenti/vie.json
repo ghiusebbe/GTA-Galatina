@@ -1,5 +1,5 @@
 {
-  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
+  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'larghezza' = un punto di una via (che non si sposta), con in 'a' quanto è larga davvero. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
   "tricase": [
     {"da": [495.1, 123.3], "a": [496.0, 125.3], "perche": "Porta Terra: l'arco sta accanto alla chiesa, la strada di OSM passava nel pilone verso Palazzo Gallone"},
     {"da": [498.8, 118.4], "a": [500.8, 118.3], "perche": "Porta Terra, uscita su piazza Pisanelli"},
@@ -21,6 +21,10 @@
     {"da": [-382.1, 21.1], "a": [-382.1, 21.9], "perche": "Santuario di San Giuseppe: le due vie sfioravano gli spigoli della facciata, si passa in mezzo fra la chiesa e le case"},
     {"da": [-368.2, 16.7], "a": [-368.2, 17.6], "perche": "come sopra, spigolo di levante"},
     {"da": [-397.3, 11.4], "a": [-397.6, 12.2], "perche": "come sopra, spigolo di ponente"}
+  ],
+  "gallipoli": [
+    {"larghezza": [-15.2, -17.2], "a": 4.6, "perche": "Cappella di Santa Cristina: fra il retro e il filo della banchina ci sono 4,6 m (foto aerea), la stradina disegnata larga 5,6 entrava nella cappella"},
+    {"da": [-16.2, -32.9], "a": [-16.5, -32.9], "perche": "come sopra: si passa in mezzo fra la cappella e l'acqua"}
   ],
   "casarano": [
     {"da": [107.0, 20.1], "a": [109.9, 17.9], "perche": "Annunziata: via Bonifacio IX passava sugli ultimi gradini della scalinata, si passa in mezzo fra i gradini e la casa di fronte"},

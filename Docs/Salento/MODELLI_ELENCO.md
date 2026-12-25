@@ -48,8 +48,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Porta San Sebastiano · Chiese: San Sebastiano, Annunziata (Santa Lucia), Madonna Odigitria
 
 **Gallipoli**
-- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
-- 🔨 Santa Cristina
+- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Santa Cristina · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
 - ❌ Chiese: Anime, Santi Medici, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 164 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 165 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Cappella di Santa Cristina, Gallipoli | `gallipoli_santa_cristina` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -221,6 +219,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Gallipoli | San Domenico al Rosario, sulla Riviera Nazario Sauro | `gallipoli_san_domenico` | in gioco | nuova, 25/12/2026, misurata su due foto risolte insieme (scarto medio 3,3 pixel), OpenStreetMap, Carta Tecnica e ortofoto: facciata di carparo a tre facce coi lati girati di 31 gradi, due ordini di lesene scanalate e colonne d'angolo, portale con cherubino fra le volute e tre cornicette a foglie, porta mezza aperta con la tenda rossa, quattro nicchie a conchiglia coi mascheroni, finestrone con candelabre e urne, quattro finestre coi cherubini; gradini, marciapiede col cordolo mezzo giallo; 183.126 triangoli, 24.999 da lontano, 484 di collisione; fianchi, retro e tetto stimati; non provata in gioco |
 | Gallipoli | Oratorio del Santissimo Crocifisso, sulla Riviera Nazario Sauro | `gallipoli_crocifisso` | in gioco | nuovo, 25/12/2026, misurato su una panoramica e una foto risolte insieme, OpenStreetMap, Carta Tecnica e ortofoto: facciata crema e arancio con due porte a mensole, pannello di maioliche ridipinto dallo script (Madonna col Bambino sulle nuvole, frati e suora), nicchia scolpita con urne, mascherone e frontone spezzato attorno alla croce di tronchi, scritta IN HOC SIGNO VINCES, fastigio a punta; gradini, marciapiede, cartello e lampione; 52.731 triangoli, 24.999 da lontano, 308 di collisione; fianco sul Vico Crocefisso, retro, tetto e parte sinistra dei gradini stimati; non provato in gioco |
 | Gallipoli | Oratorio dell'Immacolata Concezione, Via Raymondo Alessandro Pasca | `gallipoli_immacolata` | in gioco | nuovo, 25/12/2026, misurato su una panoramica, OpenStreetMap, Carta Tecnica e ortofoto: facciata ocra e azzurra con due porte a timpano, finestrone con la stella a sei punte, lesene coi capitelli a foglie (quello di destra ha perso la tinta), cornicione scrostato coi coppi, fastigio a volute con la croce di pietra; muretto del cortile, tre aiuole di piante grasse, panettoni e cartello; 34.775 triangoli, 24.983 da lontano, 416 di collisione; fianchi, retro, tetto e muro dietro il pannello del giubileo stimati; panettoni spostati sul bordo della strada; non provato in gioco |
+| Gallipoli | Cappella di Santa Cristina, sulla banchina del porto | `gallipoli_santa_cristina` | in gioco | nuova, 25/12/2026, misurata su una foto (scarto medio 1,3 pixel), OpenStreetMap, Carta Tecnica e ortofoto: scatola bianca col muro di facciata dritto più alto del tetto di coppi, cimasa di tufo, pilastrino con la corona di foglie sopra una base a volute, frontoncino consumato, porta di legno coi quadrifogli, due palle di pietra agli spigoli, leggio con la targa; 7.526 triangoli, 2.329 da lontano, 92 di collisione; fianco destro, retro e colmo del tetto stimati; i due gradini fra piazza e banchina non ci sono; stradina della banchina stretta a 4,6 m; non provata in gioco |
 | Gallipoli | Santuario di Santa Maria del Canneto | `gallipoli_canneto` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme (scarti di 3-4 pixel su 1.920), DBT e ortofoto: loggia color ocra con tre archi, capitelli e ghiere scolpite, cancelli di ferro, volte, portale di pietra scura col timpano spezzato, facciata alta col medaglione dipinto e la croce, campanile di carparo, case bianche attorno e gradinata; prima era una sagoma. 33.926 triangoli, 8.951 da lontano, collisioni 552. Stimati il retro, i lati delle case bianche e i tetti bassi; targhe e cartello senza parole; porte chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_canneto` |
 | Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte alla quota della strada); non ancora visto in gioco |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte e gradini alla quota della strada); non ancora visto in gioco |
