@@ -22,10 +22,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 4,
+        "x": -6,
         "y": 0
       },
-      "heading": 270,
+      "heading": 90,
       "model": 44
     },
     {

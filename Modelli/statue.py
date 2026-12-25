@@ -39,11 +39,11 @@ def curva(pt, passo=2.2):
 
 
 def filo(punti, r0, r1=None, lati=8):
-    """come catena(), ma un tubo solo già chiuso: per pieghe lunghe con tanti punti."""
+    """come catena(), ma un tubo solo già chiuso: per pieghe lunghe con tanti punti. r0 può essere la lista dei raggi, uno per punto (braccia e gambe)."""
     r1, P = r0 if r1 is None else r1, [np.array(q, float) for q in punti]
     T = [P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)] for i in range(len(P))]
     T = [t / max(1e-9, np.linalg.norm(t)) for t in T]
-    R = [r0 + (r1 - r0) * i / (len(P) - 1) for i in range(len(P))]
+    R = list(r0) if hasattr(r0, "__len__") else [r0 + (r1 - r0) * i / (len(P) - 1) for i in range(len(P))]
     giri = [(P[0] - T[0] * R[0] * 0.8, T[0], R[0] * 0.55)] + list(zip(P, T, R)) + [(P[-1] + T[-1] * R[-1] * 0.8, T[-1], R[-1] * 0.55)]
     v, u = [], np.cross(T[0], (0.0, 0.0, 1.0) if abs(T[0][2]) < 0.9 else (1.0, 0.0, 0.0))
     for p, t, r in giri:
