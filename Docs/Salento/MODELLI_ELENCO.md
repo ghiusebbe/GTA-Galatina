@@ -19,7 +19,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Casarano**
 - ✅ Chiesa madre dell'Annunziata · Castello Pio · Casaranello (Santa Maria della Croce) · Monumento ai Caduti · Scalinate di Via Roma e Piazza Umberto I
-- ❌ Torre dell'orologio · Chiese: San Domenico, Immacolata, Sacro Cuore, Cuore Immacolato, Madonna della Pietà · Cappelle: San Giuseppe, Santa Lucia, Santa Filomena, Madonna di Lourdes · Convento di Santa Maria degli Angeli · Palazzi: Nuccio, Stea, De Judicibus, De Marco, IECA, Vaglio · Villa Ferrari · Cine-teatro Manzoni
+- 🔨 Chiese: San Domenico, Immacolata
+- ❌ Torre dell'orologio · Chiese: Sacro Cuore, Cuore Immacolato, Madonna della Pietà · Cappelle: San Giuseppe, Santa Lucia, Santa Filomena, Madonna di Lourdes · Convento di Santa Maria degli Angeli · Palazzi: Nuccio, Stea, De Judicibus, De Marco, IECA, Vaglio · Villa Ferrari · Cine-teatro Manzoni
 
 **Castro**
 - ✅ Castello · Cattedrale · Torre Capanne e mura · Porto vecchio · Grotta Zinzulusa
@@ -68,7 +69,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Nardò**
 - ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello · Chiesa di Sant'Antonio da Padova · Chiesa del Carmine col portale del convento
-- ❌ Chiese: Immacolata, Purità, Santa Chiara, Santa Teresa, San Francesco da Paola, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
+- 🔨 Chiesa di San Francesco da Paola
+- ❌ Chiese: Immacolata, Purità, Santa Chiara, Santa Teresa, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
 
 **Noha**
 - ✅ Torre dell'orologio · Casiceddhre
@@ -146,6 +148,9 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Chiesa di San Domenico, Casarano | `casarano_san_domenico` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Chiesa dell'Immacolata, Casarano | `casarano_immacolata` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Chiesa di San Francesco da Paola, Nardò | `nardo_san_francesco_paola` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
