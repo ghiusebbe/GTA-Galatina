@@ -18,8 +18,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Porta San Nicola con la Torre dell'Orologio
 
 **Casarano**
-- ✅ Chiesa madre dell'Annunziata · Castello Pio · Casaranello (Santa Maria della Croce) · Monumento ai Caduti · Scalinate di Via Roma e Piazza Umberto I
-- 🔨 Chiese: San Domenico, Immacolata
+- ✅ Chiesa madre dell'Annunziata · Castello Pio · Casaranello (Santa Maria della Croce) · Chiesa di San Domenico · Monumento ai Caduti · Scalinate di Via Roma e Piazza Umberto I
+- 🔨 Chiesa dell'Immacolata
 - ❌ Torre dell'orologio · Chiese: Sacro Cuore, Cuore Immacolato, Madonna della Pietà · Cappelle: San Giuseppe, Santa Lucia, Santa Filomena, Madonna di Lourdes · Convento di Santa Maria degli Angeli · Palazzi: Nuccio, Stea, De Judicibus, De Marco, IECA, Vaglio · Villa Ferrari · Cine-teatro Manzoni
 
 **Castro**
@@ -126,7 +126,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 167 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 168 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -148,7 +148,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa di San Domenico, Casarano | `casarano_san_domenico` | `claude/magical-brown-vntone` | 25/12/2026 |
 | Chiesa dell'Immacolata, Casarano | `casarano_immacolata` | `claude/magical-brown-vntone` | 25/12/2026 |
 | Chiesa di San Francesco da Paola, Nardò | `nardo_san_francesco_paola` | `claude/magical-brown-vntone` | 25/12/2026 |
 
@@ -333,6 +332,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Casarano | Santa Maria della Croce (Casaranello) | `casarano_casaranello` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme (fronte, fianco e retro) e sulle ortofoto: facciata di tufo col rosoncino, il portale con la lunetta e l'arco di scarico a due ghiere, le due sante sugli spigoli, fianco nord intonacato col portalino, transetto e coro di pietrame, campaniletto a vela e casetta attaccata; prima era una sagoma alta 2,7 m. 15 mila triangoli, 2.700 da lontano. Stimati il campaniletto sotto i 10 m, il lato sud e la finestra a levante; interno coi mosaici non fatto; non ancora vista in gioco (vedi `Tools/sorgenti/casarano_casaranello/LEGGIMI.md`) |
 | Casarano | Chiesa di Maria Santissima Annunziata (chiesa madre) | `casarano_annunziata` | in gioco | nuova, 24/12/2026 (scelta dall'utente fra due versioni; l'altra sta nel commit `c79b87d0`), misurata su due foto risolte insieme, sul DBT e sulle ortofoto: facciata a due ordini con le mezze colonne corinzie, portale coi candelabri scolpiti e i due angeli, tre nicchie a conchiglia coi santi, finestra con la grata di pietra, balaustra con urne, firma dell'architetto e croce; scalinata a otto gradini coi paracarri; dietro la croce latina a terrazze e il campanile a vela con tre campane; 58.858 triangoli (24.005 da lontano). Fianco nord, retro e corpi bassi stimati. Non ancora vista in gioco; fonti in `Tools/sorgenti/casarano_annunziata` |
 | Casarano | Castello Pio | `casarano_castello_pio` | in gioco | nuovo, 24/12/2026 (scelto dall'utente fra due versioni; l'altra sta nel commit `ffc2d10b`), misurato su sette foto risolte insieme e sulle ortofoto: facciata neogotica con quattro bifore, loggia ocra, archetti e merli con la feritoia, torre con la loggia a quattro archi e il balcone traforato, scala doppia con la statua e i vasi, rampa, terrazze con le tettoie, retro coi tre balconi, torretta a coda di rondine, portico e passaggi coperti, piazzale, muro merlato sulla strada e cancello; 96.505 triangoli (24.791 da lontano). Fianco a levante stimato. Non ancora visto in gioco; fonti in `Tools/sorgenti/casarano_castello_pio` |
+| Casarano | Chiesa di San Domenico, Piazza San Domenico | `casarano_san_domenico` | in gioco | nuova, 25/12/2026, misurata su una foto frontale, OpenStreetMap, Carta Tecnica e ortofoto: facciata larga 21 m coi fianchi a gola fra due pilastri, trabeazione che si alza ad arco sul finestrone, attico col timpano spezzato e la croce, cinque nicchie gialle, finestre a grata, portale su sei gradini; dietro navata, transetto, cappelle, coro, sagrestia e campanile a vela; 14.112 triangoli (10.545 da lontano); non ancora vista in gioco; stimati fianchi, retro, tetti, campanile e sporgenze (vedi `Tools/sorgenti/casarano_san_domenico/LEGGIMI.md`) |
 | Tricase | Quercia Vallonea, detta dei Cento Cavalieri | `tricase_quercia` | scritto, da provare in gioco | 22/12/2026; al suo posto vero, sulla strada per il mare (prima era in mezzo alle case). Chioma di 32 m con la pianta delle ortofoto, tronco di 4,25 m di giro, rami veri sotto, recinto di muretti a secco, slargo per l'auto e tabella: 17.800 triangoli. Fatta su una foto sola da terra: lato ovest e disegno dei rami stimati (`Tools/sorgenti/tricase_quercia`). `Tools/modelli/tricase_quercia.py` scrive anche la riga del luogo in `world.json` |
 | Tuglie | Chiesa Madre di Maria SS. Annunziata, torre dell'orologio, canonica e campanile | `tuglie_chiesa_madre` | scritto, da provare in gioco | nuovo, 22/12/2026: facciata a due ordini con le volute, torre del 1884 coi due quadranti, sagrato rialzato con scale e balaustra, canonica ocra, campanile del 1831, vasche e dissuasori della piazza; 61.749 triangoli (15.741 da lontano). Il 24/12/2026 adattato alla pendenza vera della piazza: vasche, paracarri e catena posati a terra (prima erano sospesi fino a 40 cm), muri che scendono sotto il suolo, due gradini in più alla scaletta verso la torre. Misurata su due foto e controllata con la Carta Tecnica e l'ortofoto; stimati retro e fianco destro (vedi `Tools/sorgenti/tuglie_chiesa_madre/LEGGIMI.md`) |
 | Tuglie | Monumento ai Caduti di Piazza Garibaldi | `tuglie_monumento_caduti` | scritto, da provare in gioco | nuovo, 22/12/2026: stele con stella e fiamma, lapide senza nomi, figura di bronzo con la palma, aiuola fiorita; 15.058 triangoli (1.638 da lontano); stimati fianchi e retro |
