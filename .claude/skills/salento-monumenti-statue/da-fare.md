@@ -47,6 +47,7 @@ Panoramax, Pietre della Memoria, Catalogo dei beni culturali, siti dei Comuni e 
 | Gallipoli | `gallipoli_caduti` | 23/12/2026, non ancora visto in gioco; tre foto di visitatori: i due lati che non mostrano sono fatti uguali agli altri |
 | Otranto | `otranto_eroi` | 24/12/2026, non ancora visto in gioco; due foto intere e due primi piani: retro e lati della fascia di bronzo stimati |
 | Ugento | `ugento_caduti` | 25/12/2026, non ancora visto in gioco; una tavola di concorso sola, di fronte: retro, profondità e riquadro stimati |
+| Maglie | `maglie_capece` | 25/12/2026, non ancora visto in gioco; statua di una persona vera, fatta perché l'utente l'ha chiesto: volti generici e tunica al ragazzo; quattro foto libere, dietro e lato est stimati |
 | Tuglie | `tuglie_monumento_caduti` | 22/12/2026, fatto con la piazza da un'altra sessione |
 | Leuca | `leuca_papa` | 23/12/2026, senza Blender (`Tools/modelli/leuca_papa.py`: vesti con `scolpire.py`, testa e mani MakeHuman CC0), non ancora visto in gioco |
 | Leuca | `leuca_colonna`, `leuca_porticato`, `leuca_croce_1901`, `leuca_croce_pietrina`, `leuca_colonna_romana` | 23/12/2026, senza Blender (statua con `Tools/modelli/scolpire.py`), non ancora visti in gioco |
