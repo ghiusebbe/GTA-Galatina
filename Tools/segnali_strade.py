@@ -27,7 +27,7 @@ from segnali_minori import TERRA, alto_segno, pannelli  # noqa: E402
 
 RAMPA = {"ferrovia": 120.0, "strada": 100.0}                   # salite dei ponti: Ferrovia.Rampa e Superstrada.Rampa
 LUOGHI = {"masseria_li_ragni": "MASSERIA LI RAGNI", "portoselvaggio": "PORTO SELVAGGIO", "punta_palascia": "PUNTA PALASCIA",
-          "castro_zinzulusa": "GROTTA ZINZULUSA", "cava_tufo": "CAVA DI PIETRA"}
+          "castro_zinzulusa": "GROTTA ZINZULUSA", "cava_tufo": "CAVA DI PIETRA", "galatina_cementificio": "CEMENTIFICIO"}
 
 
 class Strada:
