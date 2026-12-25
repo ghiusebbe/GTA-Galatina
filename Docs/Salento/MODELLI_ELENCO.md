@@ -39,7 +39,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Cutrofiano**
 - ✅ Chiesa Madre della Neve
-- ❌ Fornace delle ceramiche (oggi una scatola col camino)
+- 🔨 Fornace delle ceramiche (oggi una scatola col camino)
 
 **Galatina**
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
@@ -148,6 +148,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Cutrofiano, fornace delle ceramiche | `cutrofiano_fornace` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
