@@ -13,7 +13,10 @@ tenute in Tools/suolo_cache/ (si scaricano una volta sola).
 Ogni nodo della griglia di gioco viene riportato al suo punto vero come in genera_rilievo.py:
 dentro un paese scala 1:1 dal centro del paese, fuori la scala della mappa.
 
+Attorno ai luoghi in PINETE il bosco è messo a mano: nella mappa accorciata la pineta vera finisce altrove o sparisce.
+
 Uso:  python3 Tools/genera_suolo.py      (rilanciarlo dopo aver cambiato costa o paesi in world.json)
+      python3 Tools/genera_suolo.py --solo-pinete      solo i boschi di PINETE, sul file che c'è già (non scarica niente)
 Richiede numpy e pillow.
 """
 import json
@@ -57,6 +60,45 @@ CLASSI = [
 ]
 
 
+# boschi messi a mano: luogo di world.json, metri attorno. Prendono terra, incolto e macchia; mai campi, spiagge, scogli e paesi
+PINETE = [("portoselvaggio", 330.0)]
+
+
+def pinete(mondo, pro, suolo, X, Z):
+    luoghi = {p["id"]: p for p in mondo["pois"]}
+    costa = np.array([pro.gioco(p["lat"], p["lon"])[:2] for p in mondo["coastline"]], float)
+    for id_, raggio in PINETE:
+        x, z = pro.gioco(luoghi[id_]["lat"], luoghi[id_]["lon"])[:2]
+        a = np.arctan2(Z - z, X - x)
+        qui = np.hypot(X - x, Z - z) < raggio * (1 + 0.10 * np.sin(3 * a + 1) + 0.07 * np.sin(7 * a))      # orlo irregolare
+        for t in mondo["towns"]:
+            cx, cz = pro.gioco(t["lat"], t["lon"])[:2]
+            if math.hypot(cx - x, cz - z) < raggio * 1.2 + t["radius"] + 1000:
+                qui &= zona.fuori({"radius": t["radius"], "lobi": t.get("lobi")}, X - cx, Z - cz) > 20
+        qui &= np.isin(suolo, (0, 2, 4))
+        px, pz, terra = X[qui], Z[qui], np.zeros(int(qui.sum()), bool)       # il mare ha la stessa classe della terra: va tolto a parte
+        for (ax, az), (bx, bz) in zip(costa, np.roll(costa, -1, 0)):
+            if az != bz:
+                terra ^= ((az > pz) != (bz > pz)) & (px < (bx - ax) * (pz - az) / (bz - az) + ax)
+        qui[qui] = terra
+        suolo[qui] = 3
+        print(f"pineta di {id_}: {int(qui.sum())} nodi")
+
+
+def solo_pinete():
+    file = os.path.join(RES, "suolo.bytes")
+    with open(file, "rb") as f:
+        b = f.read()
+    nx, nz, x0, z0, cella = struct.unpack("<iifff", b[4:24])
+    suolo = np.frombuffer(b[24:], np.uint8).reshape(nz, nx).copy()
+    with open(os.path.join(RES, "world.json"), encoding="utf-8") as f:
+        mondo = json.load(f)
+    pinete(mondo, Proiezione(mondo), suolo, *np.meshgrid(x0 + np.arange(nx) * cella, z0 + np.arange(nz) * cella))
+    with open(file, "wb") as f:
+        f.write(b[:24] + suolo.tobytes())
+    anteprima(suolo)
+
+
 def allarga(m, n):
     """Maschera allargata di n pixel in ogni direzione."""
     for _ in range(n):
@@ -89,6 +131,8 @@ def riquadro(strato, filtro, nome, lat, lon):
 
 
 def main():
+    if "--solo-pinete" in sys.argv:
+        return solo_pinete()
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
     lat0 = mondo["origin"]["lat"]
     cos0 = math.cos(math.radians(lat0))
@@ -141,12 +185,16 @@ def main():
         suolo[qui] = classe
         print(f"{nome}: {100.0 * qui.mean():.1f}% dei nodi")
 
+    pinete(mondo, pro, suolo, X, Z)
     with open(os.path.join(RES, "suolo.bytes"), "wb") as f:
         f.write(b"SUO1")
         f.write(struct.pack("<iifff", nx, nz, x0, z0, CELLA))
         f.write(suolo.tobytes())      # righe da sud a nord, colonne da ovest a est
     print("scritto suolo.bytes", os.path.getsize(os.path.join(RES, "suolo.bytes")) // 1024, "KB")
+    anteprima(suolo)
 
+
+def anteprima(suolo):
     colori = np.zeros((7, 3), np.uint8)
     colori[0] = (190, 96, 60)
     for classe, _, _, _, c, _ in CLASSI:

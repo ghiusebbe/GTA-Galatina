@@ -155,6 +155,9 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   e la sua base deve seguire la pendenza.
   Lo stesso per un modello grande su un terreno in discesa (Molo di Adriano a San Cataldo): `python3 Tools/terreno_modello.py <id>` salva le quote del gioco in
   `Tools/sorgenti/<id>/terreno.json`; la ricetta ci stende pavimenti e gradini, l'anteprima `--scatto` ci disegna il prato (dentro Otranto e Gallipoli vecchia legge le quote della città murata). Dopo `genera_rilievo.py`: `--controlla`.
+  Vale anche fuori dai paesi (`portoselvaggio`): `--largo 6` prende 150 metri per parte, e con `terrenoVero` il rilievo lì non cambia.
+- **Bosco attorno a un luogo fuori dai paesi**: `PINETE` in `Tools/genera_suolo.py`, poi `python3 Tools/genera_suolo.py --solo-pinete` (non scarica niente). In `suolo.bytes`
+  il mare ha la stessa classe della terra (0): chi cambia le classi a mano deve togliere l'acqua con la linea di costa.
 - `ingombro` in un luogo con modello: la pianta che i passanti evitano, al posto del rettangolo intero (serve quando nel mezzo si cammina).
 - **Verde dentro un paese** (colline, pinete, scogliere che sarebbero lastricate): `python3 Tools/natura_paesi.py <paese>
   [--anteprima file.png]` scrive in `towns/<paese>.json` `natura` (una classe ogni 3,5 m), `piante`, `sentieri` (e a Leuca la forma dei

@@ -6,8 +6,8 @@
   "giver": "Avv. Carrozzo",
   "startPoi": "lecce_studio_avvocato",
   "startOffset": {
-    "x": -4,
-    "y": -12
+    "x": -0.3,
+    "y": 5.7
   },
   "requires": [
     "c2_02_le_buste"
@@ -31,10 +31,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": -4,
-        "y": -8
+        "x": -0.3,
+        "y": 1.4
       },
-      "heading": 0,
+      "heading": 349,
       "mustSurvive": false,
       "model": 147
     },
@@ -233,8 +233,8 @@
       "poi": "lecce_studio_avvocato",
       "radius": 6,
       "offset": {
-        "x": 0,
-        "y": -4
+        "x": -0.3,
+        "y": 3.4
       }
     },
     {

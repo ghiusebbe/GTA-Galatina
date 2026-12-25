@@ -31,6 +31,7 @@ Piante mosse (nate col Duomo di Maglie): corsa() (modanatura che segue una piant
 vani di ogni forma: muro_forato(), anello() (mostra a gola attorno al vano), specchia() (contorno intero da mezzo).
 Facciate curve (nate con San Matteo a Lecce): Filo (linea curva misurata in metri), volto() (gira il piano di lavoro), muro_curvo(), onda() (cornice che
 sale e scende), sagoma() (cornice lungo archi e frontoni del prospetto), squame(), punte_curve(), fusto_strigilato(), mazzo() (vaso di fiori).
+Interni: volta_stella() (volta leccese a stella).
 """
 import math
 import os
@@ -1219,6 +1220,50 @@ def pietre_texture(prefisso, seme, spec):
         img.save()
         immagini[nome] = img
     return immagini
+
+
+def volta_stella(mat, x0, x1, d0, d1, zi, top, H=1.72, h=1.30, uc=0.90, vt=0.40, n=12):
+    """volta a stella leccese (nata con la bottega della cartapesta): quattro spicchi che dai muri si stringono a punta verso il centro, e in mezzo
+    la stella. zi = imposta, H = quanto sale il centro, h = quanto sale lo spicchio sul muro, top = piano di sopra. Un solido chiuso, piatto sopra."""
+    cx, cd, a, b = (x0 + x1) / 2, (d0 + d1) / 2, (x1 - x0) / 2, (d1 - d0) / 2
+    vela = lambda u, v: zi + H * (1 - (u * u + v * v) / 2)
+    s0 = vela(uc, 1.0) - zi
+    muro = lambda u: zi + s0 + (h - s0) * math.sqrt(max(0.0, 1 - (u / uc) ** 2))
+    us = [-uc * math.cos(math.pi * i / n) for i in range(n + 1)]
+    piega = lambda u: vt + (1 - vt) * abs(u) / uc
+    V, C, bordo, filo = [], [], [], []
+    q = lambda u, v, z: kit.P(cx + a * u, z, cd + b * v)
+    for k in range(4):
+        r = lambda u, v, k=k: ((u, -v), (v, u), (-u, v), (-v, -u))[k]  # i quattro lati, girando sempre nello stesso verso
+        w = [r(u, 1.0) + (muro(u),) for u in us]
+        c = [r(u, piega(u)) + (vela(u, piega(u)),) for u in us]
+        for i in range(n):
+            o = len(V)
+            V.extend(q(*p) for p in (w[i], w[i + 1], c[i + 1], c[i]))
+            C.append([o, o + 1, o + 2, o + 3])
+        ang = r(-1.0, 1.0)
+        bordo += [ang + (vela(*ang),)] + w
+        filo += [ang + (vela(*ang),)] + c
+    anelli = [filo] + [[(u * t, v * t, vela(u * t, v * t)) for u, v, _ in filo] for t in (0.72, 0.45, 0.20)]
+    m = len(filo)
+    for p, s in zip(anelli, anelli[1:]):
+        for i in range(m):
+            o = len(V)
+            V.extend(q(*e) for e in (p[i], p[(i + 1) % m], s[(i + 1) % m], s[i]))
+            C.append([o, o + 1, o + 2, o + 3])
+    o = len(V)
+    V.extend(q(*e) for e in anelli[-1])
+    C.append(list(range(o, o + m)))
+    m = len(bordo)
+    for i in range(m):
+        o = len(V)
+        g, e = bordo[i], bordo[(i + 1) % m]
+        V.extend(q(*p) for p in (g, e, e[:2] + (top,), g[:2] + (top,)))
+        C.append([o, o + 1, o + 2, o + 3])
+    o = len(V)
+    V.extend(q(*p[:2], top) for p in bordo)
+    C.append(list(range(o, o + m)))
+    kit.add(mat, *_salda(V, C))
 
 
 _COLL = {"on": False, "v": [], "f": [], "add": None}
