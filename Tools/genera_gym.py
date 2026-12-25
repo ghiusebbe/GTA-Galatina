@@ -526,10 +526,11 @@ def controlla():
 
     ped, armi, att = leggi("Core/Ped.cs"), leggi("Core/Weapons.cs"), leggi("Missions/SalentoActivities.cs")
     for cosa, testo in (("altezza dei muretti che si scavalcano", "h < 0.4f || h > 1.4f"), ("velocità di corsa", "runSpeed = 5.5f"), ("salto", "? 5.2f : -1f"),
-                        ("caduta che fa male", "m_vy < -13f"), ("caduta con capriola", "m_vy < -8.5f"), ("statura", "cc.height = 1.75f")):
+                        ("caduta che fa male", "m_vy < -13f"), ("caduta con capriola", "m_vy < -8.5f"), ("statura", "cc.height = 1.75f"), ("statura da accovacciati", "AltoAccovacciato = 1.1f / 1.75f")):
         if testo not in ped:
             avvisi.append(f"in Ped.cs è cambiato: {cosa} (cercavo «{testo}»). Rivedi le misure della stanza Corpo")
-    if re.search(r"(stepOffset|slopeLimit)\s*=", ped):
+    # da accovacciati il gradino cambia e poi torna com'era: quello che conta per le prove è il gradino in piedi
+    if re.search(r"slopeLimit\s*=|stepOffset\s*=(?!\s*(GradinoAccovacciato|m_gradino);)", ped):
         avvisi.append("in Ped.cs ora sono impostati gradini o pendenza: rivedi la stanza Corpo")
     portate = {float(q) for q in re.findall(r"range = ([\d.]+)f", armi)}
     for d in (24, 48, 65, 150):
