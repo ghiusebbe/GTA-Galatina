@@ -40,6 +40,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Scritto il 14/12/2026, da provare: i pannelli (sala slot, bar e briscola, armi, officina a piedi, bacheca, diario) si usano col pad (oggi `Missions/Menu.cs`): pulsante giallo, croce o levetta per spostarsi, A/croce per premere, B/cerchio per uscire.
   - Manca: scelta diretta dell'arma, vibrazione. Le scritte delle missioni ("premi {E}") si adattano al pad dal 14/12/2026 (`Comandi.Testo`); da guardare se ne restano nei dialoghi.
 - [ ] **Touch**: comandi a schermo per il cellulare (rimandato: deciso il 13/12/2026, per ora non si fa)
+- [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
+  - Chiesta dall'utente il 25/12/2026. Per ora c'è solo il piano, con la pianta e le misure: [GYM.md](GYM.md). L'utente non ha ancora Unity.
 
 ## 2. Cose da fare
 
