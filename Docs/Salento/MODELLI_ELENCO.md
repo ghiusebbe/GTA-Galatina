@@ -56,8 +56,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Sant'Antonio della Piazza, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sacro Cuore, San Pio X
 
 **Leuca**
-- ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana, Daniele, Colosso, Sangiovanni
-- 🔨 Villa Scipione Sangiovanni (Sorelle Maruccia, rossa a fasce, via Tommaso Fuortes)
+- ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana, Daniele, Colosso, Sangiovanni, Sorelle Maruccia (Scipione Sangiovanni)
 - ❌ Ville: Arditi, Pia, Sangiovanni Romano, Cezzi · Cristo Risorto e altre due statue (servono foto)
 
 **Maglie**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 160 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 161 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Villa Sorelle Maruccia (Scipione Sangiovanni), Leuca | `leuca_maruccia` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -257,6 +255,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Santa Maria di Leuca | Villa Daniele, lungomare Cristoforo Colombo | `leuca_daniele` | in gioco | nuova, 25/12/2026, misurata su quattro foto, OpenStreetMap, Carta Tecnica e ortofoto: villa moresca del 1880 albicocca con le fasce bianche, loggia a tre archi a ferro di cavallo, fronte curvo fra due ali, bifore, torretta a sei lati con trifore e merli, zoccolo di carparo; dietro la facciata concava col portale e il cortile con le aiuole; davanti terrazza sulla roccia, scala, giardino, cancello e recinto traforato lungo 77 m. 79 mila triangoli, 21 mila da lontano, collisioni 1.400. Stimati fianchi, giardino, scala e rampe |
 | Santa Maria di Leuca | Villa Colosso, lungomare Cristoforo Colombo | `leuca_colosso` | in gioco | nuova, 25/12/2026, misurata su tre foto (una d'epoca), OpenStreetMap, Carta Tecnica e ortofoto: villa bianca del 1881 con le persiane verdi, facciata a lesene e riquadri incisi, loggia a tre archi su mensoloni a voluta sotto il balcone, due corpi bassi con le terrazze sopra, davanti la terrazza coi tavolini e la scala larga di pietra. 32 mila triangoli, 11 mila da lontano, collisioni 500. Stimati fianchi, retro e cortile |
 | Santa Maria di Leuca | Villa Sangiovanni (Casina Fratelli Sangiovanni), lungomare Cristoforo Colombo 45 | `leuca_sangiovanni` | in gioco | nuova, 25/12/2026, misurata su tre foto (davanti, retro, una d'epoca), Carta Tecnica e ortofoto: villa bianca del 1877 a lesene e riquadri uguali sui quattro lati, loggia al centro col balcone tondo, la ringhiera a cerchi e la tenda blu, dietro la scala a farfalla coi vasi di gerani, corpo basso con la terrazza e la tettoia, giardino con siepi, palme e cancello aperto. 36 mila triangoli, 13 mila da lontano, collisioni 960. Stimati il retro del corpo basso, il cancello e le finestre basse coperte dal verde |
+| Santa Maria di Leuca | Villa Sorelle Maruccia (Villa Scipione Sangiovanni), via Tommaso Fuortes | `leuca_maruccia` | in gioco | nuova, 25/12/2026, misurata su tre foto (di fronte, ala sinistra, una del 1891), Carta Tecnica e ortofoto: villa del 1878 a fasce rosse e crema con la torretta a riquadri, due portici ad arco con la raggiera e la chiave azzurra, terrazze con le tende, gradinata fra le aiuole alte, palme, giardino e cancello aperto. 19 mila triangoli, 13 mila da lontano, collisioni 668. Stimati fianchi, retro e il muro sulla via |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Lecce | Teatro Politeama Greco | `lecce_politeama` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme, sulle ortofoto e sulla Carta Tecnica: facciata bassa rosa con cinque portoni verdi a borchie, arcone con la lunetta dipinta e la maschera della commedia, pilastri a bugne sullo zoccolo verde scalpellato, quattro lanterne, bacheche con locandine inventate, gradini e due fioriere; dietro foyer a capanna, sala a ferro di cavallo e palcoscenico. 69.397 triangoli, 13.727 da lontano, collisioni 968. Stimati fianchi, retro e altezze di sala e palcoscenico; interno non fatto; non ancora visto in gioco (vedi `Tools/sorgenti/lecce_politeama/LEGGIMI.md`) |
