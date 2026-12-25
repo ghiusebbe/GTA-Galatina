@@ -49,6 +49,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Gallipoli**
 - ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
+- 🔨 Immacolata
 - ❌ Chiese: Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Gallipoli, oratorio dell'Immacolata Concezione (Via Pasca Raimondo) | `gallipoli_immacolata` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
