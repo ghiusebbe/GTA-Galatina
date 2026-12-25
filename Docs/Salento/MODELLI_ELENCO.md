@@ -40,8 +40,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Cutrofiano**
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
-- ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
-- 🔨 Chiesa della Madonna Addolorata (Via Pietro Cavoti)
+- ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Chiesa di San Biagio · Chiesa dei Battenti · Santa Maria della Grazia · Chiesa dell'Addolorata · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
 **Galatone**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 153 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 154 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa della Madonna Addolorata, Galatina (Via Pietro Cavoti) | `galatina_addolorata` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -275,6 +273,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Chiesa di San Biagio (già Santa Caterina Novella) | `galatina_san_biagio` | in gioco | nuova, 25/12/2026, misurata su quattro foto risolte insieme, OpenStreetMap, Carta Tecnica e ortofoto: facciata di carparo rosato alta 18 m coi tre archi antichi murati in pietre chiare e scure, portale con colonne a tralci, putti e cavalli alati, finestrone del 1619 con leoni e angioletti, fianco a sei finestre, campanile alto 33 m; davanti il sagrato più basso della strada con vialetto, gradoni, ringhiere, aiuola e quattro palme; prima era una sagoma. 171.811 triangoli, 24.997 da lontano, collisioni 1.432. Stimati retro, lato nord e fondo dello spiazzo a destra; porta chiusa; non ancora vista in gioco; fonti in `Tools/sorgenti/galatina_san_biagio/LEGGIMI.md` |
 | Galatina | Chiesa dei Battenti (Santa Maria della Misericordia), Via Marcantonio Zimara | `galatina_battenti` | in gioco | nuova, 25/12/2026, misurata su una panoramica, OpenStreetMap, Carta Tecnica e ortofoto: muro crema con le colature nere e il cornicione a capanna, portale scolpito con due colonne (quella di destra consumata), girali, candelabre, il putto nel fregio, la Madonna che apre il manto sui confratelli, tre teste d'angelo, draghi e mascheroni sui parapetti dei gradini. Al posto della sagoma bassa di prima. 155 mila triangoli, 25 mila da lontano. Stimati fianchi, retro e tetto; le scritte latine consumate non si leggono |
 | Galatina | Chiesa di Santa Maria della Grazia (sulla mappa «Immacolata»), Corso Re d'Italia | `galatina_grazia` | in gioco | nuova, 25/12/2026, misurata su quattro foto, OpenStreetMap, Carta Tecnica e ortofoto: facciata a due ordini alta 24 m con due mezze colonne, portale con la Madonna col Bambino nell'ovale, ghirlande di campanule, due angeli coi cartigli e lo stemma, riquadri mistilinei, finestrone a vetri colorati, capitelli con frutta e conchiglie, raccordi a voluta e frontone spezzato con la croce; dietro le cappelle senza volta, il transetto scuro e il campaniletto; davanti il sagrato a gradini con la rampa e i lampioncini, a destra il cancello coi quattro pilastri. 134 mila triangoli, 25 mila da lontano, collisioni 1.912. Stimati fianco sinistro, retro, tetti e cortile |
+| Galatina | Chiesa della Madonna Addolorata, Via Pietro Siciliani | `galatina_addolorata` | in gioco | nuova, 25/12/2026, misurata su due foto e una panoramica, OpenStreetMap, Carta Tecnica e ortofoto: facciata del 1710 stretta e alta, due porte uguali con angioletti e mazzetti di foglie, l'Addolorata con la spada nella nicchia fra i girali, mensola e cartiglio con la dedica in latino, finestrone tondo a tessere colorate con la cornice di stucco, conci anneriti, capitelli a foglie, raccordi curvi coi vasi e croce in cima. 131 mila triangoli, 25 mila da lontano, collisioni 832. Stimati fianchi, retro, tetto e la parte bassa a destra |
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
 | Tutti (tranne Galatina e Lecce) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 14 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Lecce | Stazione di Lecce | `stazione_lecce` | scritto, da provare in gioco | dicembre 2026; fabbricato, atrio attraversabile e pensiline, 16.700 triangoli. Senza Blender: lo script `Tools/modelli/stazione_lecce.py` scrive un modello della libreria (`Props/stazione_lecce.json`); stimati atrio, testate delle ali e pensilina di ferro (vedi `Tools/sorgenti/lecce_stazione/LEGGIMI.md`) |
