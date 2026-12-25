@@ -107,6 +107,10 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta · Galatina: Cementificio
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
+**Torri costiere** (tabella con i punti in "Da fare")
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca
+- ❌ Le altre 39 della costa fra Torre Veneri e Torre delle Saline
+
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
 
@@ -128,7 +132,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 176 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 176 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (39), monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -475,6 +479,68 @@ Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 ### Edifici importanti ancora generici negli altri paesi
 
 Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
+
+### Torri costiere, tutte (chieste dall'utente il 25/12/2026)
+
+L'utente le vuole **tutte**. Nella mappa ce ne stanno 49 ancora esistenti (47 in provincia di Lecce, 2 di Manduria):
+
+- **10 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca.
+- **39 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle vicine a posti già fatti
+  (dell'Orso, dell'Alto, Uluzzo, del Serpe, dell'Orte, del Pizzo).
+
+Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
+[Wikipedia](https://en.wikipedia.org/wiki/Coastal_towers_in_Salento), punti e "Rudere" da OpenStreetMap, che può sbagliare: lo stato vero si guarda
+sulle foto, e dove restano ruderi si fanno i ruderi, non la torre intera. Nessuna ha ancora il luogo in `world.json`: va aggiunto prima del modello (skill `salento-mondo`).
+"Strada" è la distanza in gioco dalla strada fra i paesi più vicina: oltre i 400 m di solito serve una stradina o un sentiero.
+Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una punta che nella mappa accorciata diventa uno spuntone, la riva vera si mette con `Tools/punte.py`.
+
+| Torre | Comune | Punto (lat, lon) | Rudere | Strada | Note |
+|---|---|---|---|---|---|
+| Torre Veneri | Lecce | 40.418786, 18.269206 | no | 350 m |  |
+| Torre Specchia Ruggeri | Vernole | 40.327744, 18.375102 | sì | 170 m |  |
+| Torre dell'Orso | Melendugno | 40.274506, 18.430146 | sì | 160 m | pianta quadrata; vicino alle Due Sorelle, già fatte |
+| Torre Fiumicelli | Otranto | 40.224901, 18.464368 | sì | 200 m |  |
+| Torre Santo Stefano | Otranto | 40.183301, 18.473148 | sì | 170 m | pianta quadrata |
+| Torre del Serpe | Otranto | 40.141877, 18.505249 | sì | 830 m |  |
+| Torre dell'Orte | Otranto | 40.137721, 18.509492 | no | 680 m | vicino alla cava di bauxite, già fatta |
+| Torre Sant'Emiliano | Otranto | 40.090681, 18.496449 | sì | 560 m | pianta tonda |
+| Torre Minervino | Santa Cesarea Terme | 40.066087, 18.479829 | no | 980 m | pianta tonda |
+| Torre Specchia di Guardia | Santa Cesarea Terme | 40.044868, 18.470795 | sì | 930 m |  |
+| Torre Santa Cesarea | Santa Cesarea Terme | 40.037339, 18.457431 | sì | 640 m | pianta tonda |
+| Torre Miggiano | Santa Cesarea Terme | 40.030439, 18.450070 | sì | 520 m | pianta tonda |
+| Torre Diso | Castro | 39.997261, 18.417700 | sì | 80 m | appena fuori dal paese |
+| Torre Capo Lupo | Diso (Marittima) | 39.985664, 18.408314 | sì | 60 m | pianta tonda |
+| Torre di Andrano (Porto di Ripa) | Andrano | 39.964207, 18.404801 | sì | 140 m | pianta tonda |
+| Torre del Sasso | Tricase | 39.953337, 18.398092 | sì | 20 m | quasi sulla litoranea: controllare lo spazio |
+| Torre Palane | Tricase (Marina Serra) | 39.912750, 18.394212 | no | 90 m | pianta quadrata |
+| Torre Nasparo | Tiggiano | 39.901074, 18.391272 | no | 90 m |  |
+| Torre Specchia Grande | Corsano | 39.879577, 18.394869 | no | 370 m | pianta tonda |
+| Torre del Ricco | Corsano | 39.867460, 18.393826 | sì | 500 m |  |
+| Torre di Porto Novaglie | Gagliano del Capo | 39.859431, 18.391773 | sì | 500 m |  |
+| Torre Montelungo | Gagliano del Capo | 39.816174, 18.388025 | ? | 490 m | punto solo da Wikivoyage, OpenStreetMap non ce l'ha: cercarla sulla foto aerea |
+| Torre dell'Omomorto | Castrignano del Capo (Leuca) | 39.793894, 18.351202 | no | 350 m | appena fuori dal cerchio di Leuca |
+| Torre Marchiello | Castrignano del Capo | 39.795939, 18.334335 | sì | 150 m | Wikivoyage la mette 380 m più in là: controllare sulla foto aerea |
+| Torre Vado | Morciano di Leuca | 39.830419, 18.276798 | no | 170 m | pianta tonda |
+| Torre Pali | Salve | 39.837685, 18.209267 | sì | 180 m | pianta tonda, in acqua davanti alla spiaggia: controllare che il gioco non la sposti a terra |
+| Torre Mozza | Ugento | 39.858232, 18.164809 | sì | 130 m | pianta tonda |
+| Torre Sinfono | Alliste | 39.918319, 18.070741 | no | 100 m |  |
+| Torre Suda | Racale | 39.949811, 18.031845 | no | 170 m |  |
+| Torre del Pizzo | Gallipoli | 39.996707, 17.999139 | no | 40 m | ci arriva già la sterrata di Punta Pizzo |
+| Torre San Giovanni la Pedata | Gallipoli | 40.047708, 18.002927 | no | 190 m |  |
+| Torre Sabea | Gallipoli | 40.079857, 18.008454 | no | 220 m |  |
+| Torre dell'Alto Lido | Gallipoli | 40.115774, 18.006386 | no | 430 m |  |
+| Torre dell'Alto (Santa Maria dell'Alto) | Nardò | 40.142932, 17.976886 | no | 490 m | a Porto Selvaggio, già fatto |
+| Torre Uluzzo | Nardò | 40.158658, 17.956761 | sì | 190 m | a Porto Selvaggio, già fatto |
+| Torre Inserraglio | Nardò | 40.185255, 17.925839 | no | 170 m |  |
+| Torre Sant'Isidoro | Nardò | 40.217076, 17.922103 | no | 230 m | pianta quadrata |
+| Torre Squillace | Nardò | 40.235206, 17.909978 | no | 240 m | pianta quadrata |
+| Torre delle Saline | Manduria | 40.301208, 17.726823 | no | 650 m | serviva alle saline, non alla difesa; vicino al bordo ovest della mappa; Wikivoyage la mette 570 m più in là: controllare sulla foto aerea |
+
+Non si fanno, perché nella realtà non ci sono più: San Cataldo, Palascia e Leuca (al loro posto c'è il faro, già nel gioco), Sant'Andrea (al suo posto un faro,
+che nel gioco non c'è), Badisco, Tricase Porto, San Gregorio.
+**Da non fare ancora**: Torre Chianca di Lecce, Torre Rinalda e Torre Specchiolla. Oggi sono fuori dalla mappa, che a nord finisce al parallelo 40.45; l'utente ha
+deciso il 25/12/2026 di allungarla fino a Casalabate (ramo `claude/determined-pascal-1h7y9r`): si fanno dopo.
+Fuori anche tutte quelle del Tarantino da San Pietro in Bevagna in poi (la mappa a ovest finisce al meridiano 17.70) e quelle del Brindisino.
 
 ### Luoghi delle missioni fatti solo con forme semplici
 
