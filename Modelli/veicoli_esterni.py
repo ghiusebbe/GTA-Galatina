@@ -1287,6 +1287,7 @@ def anteprima(ids, out):
     sc.world = w
     cam = bpy.data.cameras.new("cam")
     cam.type = "ORTHO"
+    cam.sensor_fit = "HORIZONTAL"   # la scala e' la larghezza anche quando il foglio e' piu' alto che largo
     cam.ortho_scale = cols * passo
     co = bpy.data.objects.new("cam", cam)
     sc.collection.objects.link(co)
@@ -1298,6 +1299,7 @@ def anteprima(ids, out):
     sc.camera = co
     sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
     sc.eevee.taa_render_samples = 16
+    sc.render.image_settings.compression = 100
     sc.render.resolution_x = 280 * cols
     sc.render.resolution_y = int(280 * 4.6 / passo) * righe
     sc.view_settings.view_transform = "Standard"
