@@ -202,15 +202,63 @@ namespace Salento.World
         /// <summary>Su che cosa poggiano le ruote. Duro = asfalto, pietra, cemento.</summary>
         public enum Fondo { Duro, Terra, Sabbia }
 
-        /// <summary>Il fondo in un punto, per la polvere delle auto. Fuori dai paesi decide la strada più vicina; dentro un paese è tutto duro,
-        /// anche i giardini. In acqua dice Duro: niente polvere.</summary>
+        /// <summary>Il fondo in un punto, per la polvere delle auto. Piazze e parcheggi sono duri dovunque; fuori dai paesi decide la strada più
+        /// vicina; dentro un paese è tutto duro, anche i giardini. In acqua dice Duro: niente polvere.</summary>
         public Fondo FondoSotto(Vector3 p)
         {
             var q = new Vector2(p.x, p.z);
+            if (InPiazza(q)) return Fondo.Duro;
             if (DistanceToNearestRoad(q, out var road) <= 0.3f && road != null) return road.kind == "sterrata" ? Fondo.Terra : Fondo.Duro;
             if (SullAcqua(p, out _)) return Fondo.Duro;
-            if (SullaSabbia(p)) return Fondo.Sabbia;
-            return IsInsideAnyTown(q) || Aeroporto.Dentro(p) ? Fondo.Duro : Fondo.Terra;
+            if (SullaSabbia(p)) return IsOnTownRoad(q) ? Fondo.Duro : Fondo.Sabbia;      // un lungomare
+            if (IsInsideAnyTown(q) || Aeroporto.Dentro(p)) return Fondo.Duro;
+            // il lastricato del paese continua un po' oltre il suo cerchio
+            foreach (var suolo in Pavimenti.Values)
+                if (suolo.Lastricato(q)) return Fondo.Duro;
+            return Fondo.Terra;
+        }
+
+        /// <summary>Il suolo steso sotto ogni paese caricato (lo riempie OsmTownBuilder).</summary>
+        internal readonly Dictionary<string, OsmTownBuilder.Suolo> Pavimenti = new Dictionary<string, OsmTownBuilder.Suolo>();
+
+        // piazze e parcheggi di tutti i paesi, più i piazzali che stanno nel modello di un luogo (PoiData.lastricato)
+        List<(List<Vector2> poly, Vector2 min, Vector2 max)> m_piazze;
+
+        void CaricaPiazze()
+        {
+            m_piazze = new List<(List<Vector2>, Vector2, Vector2)>();
+            void Metti(List<Vector2> poly)
+            {
+                if (poly.Count < 3) return;
+                Vector2 min = poly[0], max = poly[0];
+                foreach (var q in poly) { min = Vector2.Min(min, q); max = Vector2.Max(max, q); }
+                m_piazze.Add((poly, min, max));
+            }
+            foreach (var t in Data.towns)
+            {
+                if (!m_osmTowns.TryGetValue(t.id, out var osm)) continue;
+                var c = m_townCenters[t.id];
+                Vector2 centro = new Vector2(c.x, c.z) + Projection.RealMetersBetween(t.lat, t.lon, osm.centerLat, osm.centerLon);
+                foreach (var area in osm.areas)
+                {
+                    if (area.kind != "piazza" && area.kind != "parcheggio") continue;
+                    var poly = new List<Vector2>(area.points.Count / 2);
+                    for (int i = 0; i + 1 < area.points.Count; i += 2) poly.Add(centro + new Vector2(area.points[i], area.points[i + 1]));
+                    Metti(poly);
+                }
+            }
+            foreach (var poi in Data.pois)
+                if (!string.IsNullOrEmpty(poi.lastricato) && m_poiPositions.TryGetValue(poi.id, out var p)) Metti(LeggiSagoma(poi.lastricato, p));
+        }
+
+        /// <summary>Il punto è in una piazza o in un parcheggio?</summary>
+        public bool InPiazza(Vector2 p)
+        {
+            if (m_piazze == null) CaricaPiazze();
+            foreach (var s in m_piazze)
+                if (p.x >= s.min.x && p.x <= s.max.x && p.y >= s.min.y && p.y <= s.max.y && PolygonUtil.Contains(s.poly, p))
+                    return true;
+            return false;
         }
 
         const float LandCell = 200f;
@@ -704,6 +752,7 @@ namespace Salento.World
             PropInstancer.RemoveOwner(Hash(t.id));
             Lampioni.Clear(t.id);
             TownRoadSegs.Remove(t.id);
+            Pavimenti.Remove(t.id);
             Semafori.Clear(t.id);
             Segnaletica.Clear(t.id);
             SalentoAtmosphere.Interni.RemoveAll(x => x.Item1 == null || x.Item1.IsChildOf(chunk.root));
