@@ -62,7 +62,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   preview_town.py       disegna la pianta di un paese importato
   anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione (porti agganciati alla riva come in gioco); avvisa se un punto cade dentro una casa o in mare
   tempi_strada.py       tempo in auto fra due punti per le strade del gioco, vie di paese comprese (lo usa anteprima_missione.py)
-  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`) e confronto in scala con gli altri
+  anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`; con `arredi` anche alberi e muretti) e confronto in scala con gli altri
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)
   negozi_overture.py    bar, locali e negozi veri che OpenStreetMap non ha, da Overture Maps
@@ -89,7 +89,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   quote_vie.py          quote vere di vie, case e muri di un paese dal DBT della Regione Puglia (Tools/dbt_cache/<paese>_quote.json, tutti i paesi; a Torre Colimena con --carta, solo le quote confermate dalla Carta Tecnica; con --riva anche scogli, spiagge e moli in <paese>_riva.json): se il file c'è, genera_rilievo.py lo usa
   monumenti.py          la forma vera di ogni monumento (statua, busto, croce, caduti...) da OpenStreetMap; lo usa dettagli_citta.py
   natura_paesi.py       verde vero dentro un paese, albero per albero, con spiagge, scoglio, sentieri e scalinate (Leuca, le sei marine e Melpignano): sempre per ultimo, dopo viabilita.py; dove i colori ingannano, zone a mano in Tools/sorgenti/natura_zone.json (--solo-zone)
-  genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia
+  genera_suolo.py       uso del suolo vero (suolo.bytes: colture, incolti, pinete, macchia, spiagge, roccia) dal DBT della Regione Puglia; --solo-pinete rifà solo i boschi messi a mano (Porto Selvaggio)
   modelli/spiaggia.py   ombrelloni, lettini, chioschi, cabine e tutto quello che c'è sulle spiagge, più la texture della sabbia (li posa World/Lidi.cs)
   modelli/cava.py       la texture della parete di cava (Melpignano), senza Blender
   modelli/scolpire.py   statue e rilievi senza Blender: forme fuse, lisciate e sfoltite, con le ombre delle pieghe

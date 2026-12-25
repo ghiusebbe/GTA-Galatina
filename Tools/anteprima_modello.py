@@ -14,6 +14,8 @@ Anteprime di un modello di luogo e foglio di confronto fra modelli, da lanciare 
       Uno scatto solo da dove vuoi: punto della camera, punto guardato (coordinate del modello: x dall'asse, z da terra, d verso chi
       guarda), lente in mm (50), pixel (900,1200), gradi del sole attorno al verticale (-40). Per i primi piani di statue e dettagli.
       Con "bozza" in fondo è quattro volte più svelto: per le prove; senza, per l'immagine da mostrare.
+      Con "arredi" ci sono anche gli alberi, gli arredi e i muretti a secco del luogo (campi `arredi` e `muretti` di world.json);
+      con "mare=<quota>" l'acqua a quella quota. Il suolo si cambia con "suolo=<texture>" (suolo_bosco, suolo_incolto...).
 
   blender -b --python Tools/anteprima_modello.py -- --confronto <immagine.png> <id> <id> [<id>...]
       Mette in fila i modelli Modelli/<id>.blend alla stessa scala, stessa luce e fondo grigio, e stampa
@@ -86,7 +88,30 @@ def pendio():
     return quota
 
 
-def suolo(x0, x1, y0, y1, colore):
+def dalla_riva(v):
+    """metri dalla linea di costa del gioco (positivi a terra) per un elenco di punti (x, y) del modello aperto."""
+    sys.path.insert(0, os.path.join(REPO, "Tools"))
+    import proiezione
+    with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "world.json"), encoding="utf-8") as f:
+        w = json.load(f)
+    id_, p = os.path.splitext(os.path.basename(bpy.data.filepath))[0], proiezione.Proiezione(w)
+    luogo = next(q for q in w["pois"] if q["id"] == id_)
+    t = next((t for t in w["towns"] if t["id"] == luogo.get("town")), luogo)
+    s, a = luogo.get("offset") or {}, math.radians(luogo.get("heading", 0))
+    qui = np.array(p.gioco(t["lat"], t["lon"])[:2], float) + ((luogo["lon"] - t["lon"]) * 111320 * math.cos(math.radians(w["origin"]["lat"])) + s.get("x", 0),
+                                                              (luogo["lat"] - t["lat"]) * 110574 + s.get("y", 0))
+    c = np.array([p.gioco(q["lat"], q["lon"])[:2] for q in w["coastline"]], float) - qui
+    c = np.stack([c[:, 0] * math.cos(a) - c[:, 1] * math.sin(a), c[:, 0] * math.sin(a) + c[:, 1] * math.cos(a)], 1)
+    v, d, dentro = np.array(v, float), np.full(len(v), 1e9), np.zeros(len(v), bool)
+    for a, b in zip(c, np.roll(c, -1, 0)):
+        if a[1] != b[1]:
+            dentro ^= ((a[1] > v[:, 1]) != (b[1] > v[:, 1])) & (v[:, 0] < (b[0] - a[0]) * (v[:, 1] - a[1]) / (b[1] - a[1]) + a[0])
+        k = np.clip(((v - a) @ (b - a)) / max(1e-9, (b - a) @ (b - a)), 0, 1)
+        d = np.minimum(d, np.hypot(*(v - a - k[:, None] * (b - a)).T))
+    return np.where(dentro, d, -d)
+
+
+def suolo(x0, x1, y0, y1, colore, mare=None):
     me = bpy.data.meshes.new("anteprima_suolo")
     v, f, buco, alto = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], [[0, 1, 2, 3]], fossato(), pendio()
     if alto:
@@ -98,15 +123,41 @@ def suolo(x0, x1, y0, y1, colore):
         v, _, f, _, _, _ = delaunay_2d_cdt([Vector(p) for p in v + buco], [(i, (i + 1) % 4) for i in range(4)] + [(4 + i, 4 + (i + 1) % n) for i in range(n)], [], 0, 1e-5)
         dentro = lambda x, y: sum((a[1] > y) != (b[1] > y) and x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0] for a, b in zip(buco, buco[1:] + buco[:1])) % 2
         f = [t for t in f if not dentro(sum(v[i].x for i in t) / 3, sum(v[i].y for i in t) / 3)]
-    me.from_pydata([(x, y, alto(x, y) if alto else -0.02) for x, y in v], [], f)
+    z = [alto(x, y) if alto else -0.02 for x, y in v]
+    if mare is not None:                                 # la terra finisce alla riva: di là scende sott'acqua, di qua venti metri di roccia
+        riva = dalla_riva(v)
+        z = [h if d > 0 else min(h, mare - 1.5 + 0.4 * max(d, -8)) for h, d in zip(z, riva)]
+    me.from_pydata([(x, y, h) for (x, y), h in zip(v, z)], [], f)
     me.update()
     o = bpy.data.objects.new("anteprima_suolo", me)
     bpy.context.scene.collection.objects.link(o)
     m = bpy.data.materials.new("anteprima_suolo")
     m.use_nodes = True
-    m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*colore, 1)
     me.materials.append(m)
+    _suolo(m, colore)
+    if mare is not None:
+        m = bpy.data.materials.new("anteprima_riva")
+        m.use_nodes = True
+        me.materials.append(m)
+        _suolo(m, "suolo_roccia")
+        for p in me.polygons:
+            p.material_index = int(sum(riva[i] for i in p.vertices) / len(p.vertices) < 20)
     return o
+
+
+def _suolo(m, colore):
+    """colore (r, g, b) o texture del suolo del gioco, un quadrato ogni 6 metri."""
+    b = m.node_tree.nodes["Principled BSDF"]
+    if isinstance(colore, str):
+        t, c, s = (m.node_tree.nodes.new(k) for k in ("ShaderNodeTexImage", "ShaderNodeTexCoord", "ShaderNodeVectorMath"))
+        t.image = bpy.data.images.load(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "Textures", colore + ".jpg"), check_existing=True)
+        s.operation, s.inputs[1].default_value = "MULTIPLY", (1 / 6,) * 3
+        m.node_tree.links.new(c.outputs["Object"], s.inputs[0])
+        m.node_tree.links.new(s.outputs[0], t.inputs[0])
+        m.node_tree.links.new(t.outputs[0], b.inputs["Base Color"])
+        b.inputs["Roughness"].default_value = 1.0
+    else:
+        b.inputs["Base Color"].default_value = (*colore, 1)
 
 
 def misure(oggetti):
@@ -160,7 +211,92 @@ def anteprime(cartella, viste):
     print(f"MISURE larghezza {larg:.1f} m, profondità {prof:.1f} m, altezza {alt:.1f} m")
 
 
+def arredi():
+    """alberi, arredi (Resources/Salento/Props) e muretti a secco del luogo, posati come li posa il gioco: sul terreno."""
+    base = os.path.join(REPO, "Assets", "Salento", "Resources", "Salento")
+    with open(os.path.join(base, "world.json"), encoding="utf-8") as f:
+        id_ = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
+        luogo = next((p for p in json.load(f)["pois"] if p["id"] == id_), {})
+    alto, mesh = pendio() or (lambda x, y: 0.0), {}
+
+    def materiale(m):
+        nome = "arredo_" + m["name"]
+        if nome in bpy.data.materials:
+            return bpy.data.materials[nome]
+        mat = bpy.data.materials.new(nome)
+        mat.use_nodes = True
+        b = mat.node_tree.nodes["Principled BSDF"]
+        b.inputs["Roughness"].default_value = 0.95
+        b.inputs["Base Color"].default_value = (*m["color"][:3], 1)
+        file = os.path.join(base, "Textures", *m.get("tex", "").split("/")) + ".png"
+        if m.get("tex") and os.path.isfile(file):
+            n = mat.node_tree.nodes.new("ShaderNodeTexImage")
+            n.image = bpy.data.images.load(file, check_existing=True)
+            mat.node_tree.links.new(n.outputs["Color"], b.inputs["Base Color"])
+            if m.get("cutout"):
+                s = mat.node_tree.nodes.new("ShaderNodeMath")
+                s.operation = "GREATER_THAN"
+                s.inputs[1].default_value = 0.4
+                mat.node_tree.links.new(n.outputs["Alpha"], s.inputs[0])
+                mat.node_tree.links.new(s.outputs[0], b.inputs["Alpha"])
+        return mat
+
+    def pezzo(nome):
+        if nome not in mesh:
+            with open(os.path.join(base, "Props", nome + ".json"), encoding="utf-8") as f:
+                d = json.load(f)
+            v, t, uv, chi = [], [], [], []
+            for p in d["parts"]:
+                o = len(v)
+                v += [(p["v"][i], p["v"][i + 2], p["v"][i + 1]) for i in range(0, len(p["v"]), 3)]
+                uv += [(p["uv"][i], p["uv"][i + 1]) for i in range(0, len(p["uv"]), 2)]
+                t += [(p["t"][i] + o, p["t"][i + 2] + o, p["t"][i + 1] + o) for i in range(0, len(p["t"]), 3)]
+                chi += [p["m"]] * (len(p["t"]) // 3)
+            me = bpy.data.meshes.new("arredo_" + nome)
+            me.from_pydata(v, [], t)
+            strato = me.uv_layers.new(name="UVMap").data
+            for li in me.loops:
+                strato[li.index].uv = uv[li.vertex_index]
+            for m in d["materials"]:
+                me.materials.append(materiale(m))
+            me.polygons.foreach_set("material_index", chi)
+            mesh[nome] = me
+        return mesh[nome]
+    for voce in filter(None, luogo.get("arredi", "").split(";")):
+        nome, n = voce.split(":")
+        n = [float(k) for k in n.split(",")]
+        n += [1.0, 0.0, 0.0][len(n) - 2:]
+        o = bpy.data.objects.new("arredo", pezzo(nome))
+        o.location = (n[0], n[1], alto(n[0], n[1]) + n[4])
+        o.rotation_euler = (0, 0, -math.radians(n[3]))
+        o.scale = (n[2],) * 3
+        bpy.context.scene.collection.objects.link(o)
+    v, f = [], []
+    for muro in filter(None, luogo.get("muretti", "").split("|")):            # sagoma semplice: le pietre le mette il gioco
+        punti = [Vector([float(k) for k in p.split(",")]) for p in muro.split(";")]
+        for p, q in zip(punti, punti[1:]):
+            passi, lato = max(1, round((q - p).length / 2)), (q - p).orthogonal().normalized()
+            for i in range(passi):
+                o = len(v)
+                for c in (p.lerp(q, i / passi), p.lerp(q, (i + 1) / passi)):
+                    v += [(c.x + lato.x * s, c.y + lato.y * s, alto(c.x, c.y) + h) for s, h in ((-0.32, -0.3), (-0.22, 0.85), (0.22, 0.85), (0.32, -0.3))]
+                f += [[o, o + 1, o + 5, o + 4], [o + 1, o + 2, o + 6, o + 5], [o + 2, o + 3, o + 7, o + 6], [o, o + 3, o + 2, o + 1], [o + 4, o + 5, o + 6, o + 7]]
+    if v:
+        me = bpy.data.meshes.new("arredo_muretti")
+        me.from_pydata(v, [], f)
+        me.materials.append(materiale({"name": "muretti", "color": (0.30, 0.25, 0.18), "tex": "muretto_secco"}))
+        strato = me.uv_layers.new(name="UVMap").data
+        for p in me.polygons:                            # un quadrato di pietre ogni metro e mezzo
+            n = p.normal
+            for li in p.loop_indices:
+                c = me.vertices[me.loops[li].vertex_index].co
+                strato[li].uv = ((c.y if abs(n.x) > abs(n.y) else c.x) / 1.5, (c.z if abs(n.z) < 0.7 else c.y) / 1.5)
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new("arredo_muretti", me))
+
+
 def scatto(arg):
+    extra = {a.split("=")[0]: a.split("=")[-1] for a in arg if a == "arredi" or a.startswith(("mare=", "suolo="))}
+    arg = [a for a in arg if a.split("=")[0] not in extra]
     file, (camera, punto) = os.path.abspath(arg[0]), ([float(n) for n in a.split(",")] for a in arg[1:3])
     lente = float(arg[3]) if len(arg) > 3 and arg[3] != "bozza" else 50.0
     ris = tuple(int(n) for n in arg[4].split(",")) if len(arg) > 4 and "," in arg[4] else (900, 1200)
@@ -170,7 +306,16 @@ def scatto(arg):
         sc.eevee.taa_render_samples = 12
     if len(arg) > 5:
         bpy.data.objects["anteprima_sole"].rotation_euler[2] = math.radians(float(arg[5]))
-    suolo(-160, 160, -160, 160, (0.6, 0.57, 0.5))        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
+    suolo(-160, 160, -160, 160, extra.get("suolo", (0.6, 0.57, 0.5)), float(extra["mare"]) if "mare" in extra else None)        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
+    if "arredi" in extra:
+        arredi()
+    if "mare" in extra:
+        bpy.ops.mesh.primitive_plane_add(size=1200, location=(0, 0, float(extra["mare"])))
+        m = bpy.data.materials.new("anteprima_mare")
+        m.use_nodes = True
+        m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.06, 0.30, 0.38, 1)
+        m.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.25
+        bpy.context.object.data.materials.append(m)
     rif = bpy.data.collections.get("Riferimento")
     if rif:
         rif.hide_render = True

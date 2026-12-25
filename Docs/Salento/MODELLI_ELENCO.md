@@ -103,8 +103,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" e Monumento ai Caduti (servono foto)
 
 **Mare e campagna**
-- ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni
-- 🔨 Porto Selvaggio: pineta
+- ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Uguali in tutti i paesi**
@@ -128,7 +127,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 135 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 136 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -150,7 +149,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Porto Selvaggio, pineta | `portoselvaggio` | `claude/magical-brown-vntone` | 24/12/2026 |
 
 ## Fatti
 
@@ -289,6 +287,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Litoranea di San Foca | Torre di Roca Vecchia (di Maradico), del 1568, sul suo isolotto | `roca_torre` | in gioco | nuova, 24/12/2026, insieme alla Grotta: torre mezza crollata con la stanza a volta aperta e la finestrella, vasche della cava, casamatta; ci si arriva a nuoto e si sale dalla lingua bassa a nord-est. 22 mila triangoli, 11 mila da lontano, 3.253 di collisioni; non ancora vista in gioco; stimati altezza e crolli |
 | Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | `due_sorelle` | in gioco | nuovi, 24/12/2026, scolpiti sulle sagome di tre foto con la fotocamera ricostruita e sui contorni della Carta Tecnica: i due scogli alti circa 11 m con la torretta, gli sbalzi e i cespugli in cima, il masso incastrato in mezzo e il terzo scoglio com'è rimasto dopo il crollo; al loro posto vero, in mare davanti alla scogliera. 22 mila triangoli, 11 mila da lontano, 2.416 di collisioni; prefab scritto senza Unity, non ancora visti in gioco; stimati il lato verso il largo e il terzo scoglio (vedi `Tools/sorgenti/due_sorelle/LEGGIMI.md`) |
 | Otranto, strada di Punta Palascia | Cava di bauxite col laghetto | `otranto_bauxite` | in gioco | nuova, 24/12/2026, da Carta Tecnica, ortofoto e foto: conca di 340 per 220 m a misura vera, terra rossa coi solchi della pioggia, parete a costoni, vene ocra e bianche, laghetto verde a quota sua dove si nuota, canneto, lecci e pini, due viottoli fino all'acqua; ci si arriva con una sterrata nuova. 51 mila triangoli, 25 mila da lontano, 9.000 di collisioni; prefab scritto senza Unity, non ancora vista in gioco; spostata più a sud del vero perché lì la mappa è accorciata; stimati il fondo del lago e i solchi (vedi `Tools/sorgenti/otranto_bauxite/LEGGIMI.md`) |
+| Porto Selvaggio (Nardò) | Pineta di Porto Selvaggio con la caletta | `portoselvaggio` | in gioco | nuova, 25/12/2026, il posto com'è fatto su un pendio accorciato: parcheggio, portale di legno, bacheca con la carta, sentiero largo sotto 232 pini d'Aleppo, radura coi tavoli, giro dei pini, belvedere, scalinata di 92 gradini di tronchi e caletta di ciottoli con la sorgente fredda; segue il terreno del gioco; portale, cartelli, belvedere e scalinata sono inventati; 31 mila triangoli più i pini; note in `Tools/sorgenti/portoselvaggio/LEGGIMI.md` |
 | Fra Cutrofiano e Melpignano | Cava di pietra (inventata), quella delle missioni | `cava_tufo` | in gioco | nuova, 24/12/2026, inventata sul modo vero di cavare il tufo: piazzale di 80 per 90 m, gradoni segati di 2,5 m, due rampe e una scala per salire fino in cima, tre gallerie unite in fondo, banco in lavorazione con la tagliatrice sui binari, gru, cataste di tufi, baracca, fusti arrugginiti, cancello col cartello e passaggio laterale verso la sterrata; argine di scarti attorno. Ingresso e punti delle cinque missioni restano dov'erano. 20 mila triangoli, 16 mila da lontano, 2.866 di collisioni; prefab scritto senza Unity, non ancora vista in gioco (vedi `Tools/sorgenti/cava_tufo/LEGGIMI.md`) |
 | Cutrofiano | Chiesa Madre di Santa Maria della Neve | `cutrofiano_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme alla carta della Regione: facciata neoclassica del 1894 a due ordini con volute e vasi, portale con lo stemma del vescovo, porte verdi, rosoni a stella anche sui fianchi bianchi, campanile di 31 m con la lanterna ottagona e la cupolina di maioliche a zig zag, sagrato coi gradini e la rampa; 67.015 triangoli (22.243 da lontano); non ancora vista in gioco; stimati il retro, l'abside e la sagrestia |
 | Sogliano Cavour | Chiesa di Maria Santissima Annunziata e Municipio | `sogliano_annunziata` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del 1660 a un ordine gigante, portale corinzio con la Vergine fra volute spezzate e guglie, finestrone datato con la grata, stemma dei Filomarino, due santi senza testa nelle nicchie a conchiglia; accanto la facciata bianca dell'ex convento con l'arco e le bandiere; 36.140 triangoli (5.113 da lontano); non ancora vista in gioco; stimati la torretta delle campane, il fianco e il retro |
@@ -325,7 +324,7 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
 | Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
 | Vasi, tavolino del bar, lavagnetta | `vaso_*`, `tavolino_bar`, `lavagnetta` | 4 | `props_citta.py` |
-| Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 6 | `alberi_citta.py`, `palma_cc0.py` |
+| Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 8 | `alberi_citta.py`, `palma_cc0.py`, `pini_aleppo.py` (pini d'Aleppo storti `pino_3` e `pino_4`, 25/12/2026: escono in tutte le pinete insieme a quelli a ombrello) |
 | Ulivi sani (4) e secchi (2), pajare (2) | `ulivo_*`, `pajara_*` | 8 | `props_campagna.py` |
 | Muretti a secco: 16 moduli e 2 testate | `muretto_*` | 18 | `muretto_secco.py` |
 
@@ -434,6 +433,5 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 | Paese | Luogo | Oggi in gioco |
 |---|---|---|
-| Porto Selvaggio | Pineta | alberi sparsi, nessun modello proprio |
 | Sogliano Cavour | Frantoio ipogeo (fittizio) | una scatola bianca con porta, insegna e una lastra di pietra davanti |
 | Cutrofiano | Fornace delle ceramiche | una scatola di tufo col camino |

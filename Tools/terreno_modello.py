@@ -1,7 +1,7 @@
 """
 Terreno del gioco attorno a un luogo che segue il pendio vero ("terrenoVero" in world.json), per il suo modello.
 
-    python3 Tools/terreno_modello.py <id luogo>               scrive Tools/sorgenti/<id>/terreno.json
+    python3 Tools/terreno_modello.py <id luogo> [--largo 6]   scrive Tools/sorgenti/<id>/terreno.json (largo = nodi per parte, uno ogni 25 m)
     python3 Tools/terreno_modello.py <id luogo> --controlla   dice di quanto il terreno di adesso è diverso da quello salvato
 
 Nel file: i nodi della griglia di rilievo.bytes attorno al luogo, in metri rispetto al terreno nel suo punto. Lo leggono la ricetta del
@@ -42,15 +42,15 @@ def strato(x, y):
     return None
 
 
-def nodi(id_):
+def nodi(id_, largo=LARGO):
     with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "world.json"), encoding="utf-8") as f:
         w = json.load(f)
     luogo = next((p for p in w["pois"] if p["id"] == id_), None)
-    if not luogo or not luogo.get("town"):
-        sys.exit(f"{id_}: non è un luogo di un paese in world.json")
-    t = next(t for t in w["towns"] if t["id"] == luogo["town"])
-    x, y = proiezione.Proiezione(w).gioco(t["lat"], t["lon"])[:2]
+    if not luogo:
+        sys.exit(f"{id_}: non c'è in world.json")
     sposta = luogo.get("offset") or {}
+    t = next((t for t in w["towns"] if t["id"] == luogo.get("town")), luogo)     # fuori dai paesi il punto sta sulla mappa accorciata
+    x, y = proiezione.Proiezione(w).gioco(t["lat"], t["lon"])[:2]
     x += (luogo["lon"] - t["lon"]) * 111320 * math.cos(math.radians(w["origin"]["lat"])) + sposta.get("x", 0)
     y += (luogo["lat"] - t["lat"]) * 110574 + sposta.get("y", 0)
     r = bordi_strade.Rilievo()
@@ -64,10 +64,10 @@ def nodi(id_):
     u, v = gx - i, gz - j
     a, b, c, d = h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1)
     zero = a + (b - a) * u + (d - b) * v if u >= v else a + (d - c) * u + (c - a) * v          # stessi triangoli di Rilievo.cs
-    i, j = i - LARGO + 1, j - LARGO + 1
+    i, j = i - largo + 1, j - largo + 1
     return {"cosa": "terreno del gioco attorno al luogo: nodi della griglia di rilievo.bytes, metri rispetto al punto del luogo", "passo": float(r.c),
             "punto": [round(float(gx - i), 5), round(float(gz - j), 5)], "verso": luogo.get("heading", 0),
-            "quote": [[round(float(h(i + k, j + n) - zero), 3) for k in range(2 * LARGO)] for n in range(2 * LARGO)]}
+            "quote": [[round(float(h(i + k, j + n) - zero), 3) for k in range(2 * largo)] for n in range(2 * largo)]}
 
 
 def main():
@@ -75,13 +75,15 @@ def main():
     id_ = next((a for a in argomenti if not a.startswith("--")), None)
     if not id_:
         raise SystemExit(__doc__)
-    nuovo, file = nodi(id_), os.path.join(REPO, "Tools", "sorgenti", id_, "terreno.json")
+    file = os.path.join(REPO, "Tools", "sorgenti", id_, "terreno.json")
     if "--controlla" in argomenti:
         with open(file, encoding="utf-8") as f:
             v = json.load(f)
+        nuovo = nodi(id_, len(v["quote"]) // 2)
         diverso = max([abs(a - b) for r, s in zip(v["quote"], nuovo["quote"]) for a, b in zip(r, s)] + [v["passo"] * abs(a - b) for a, b in zip(v["punto"], nuovo["punto"])])
         print(f"{id_}: scarto massimo {diverso:.3f} m" + ("" if diverso <= 0.03 and v["verso"] == nuovo["verso"] else "  ATTENZIONE: riscrivi il file e rifai il modello"))
         return
+    nuovo = nodi(id_, int(argomenti[argomenti.index("--largo") + 1]) if "--largo" in argomenti else LARGO)
     os.makedirs(os.path.dirname(file), exist_ok=True)
     righe = ",\n    ".join(json.dumps(r) for r in nuovo.pop("quote"))
     with open(file, "w", encoding="utf-8", newline="\n") as f:
