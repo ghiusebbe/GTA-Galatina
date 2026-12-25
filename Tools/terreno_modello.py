@@ -51,8 +51,10 @@ def nodi(id_, largo=LARGO):
     sposta = luogo.get("offset") or {}
     t = next((t for t in w["towns"] if t["id"] == luogo.get("town")), luogo)     # fuori dai paesi il punto sta sulla mappa accorciata
     x, y = proiezione.Proiezione(w).gioco(t["lat"], t["lon"])[:2]
-    x += (luogo["lon"] - t["lon"]) * 111320 * math.cos(math.radians(w["origin"]["lat"])) + sposta.get("x", 0)
-    y += (luogo["lat"] - t["lat"]) * 110574 + sposta.get("y", 0)
+    if luogo.get("lat"):                                    # se no "offset" parte dal centro del paese
+        x += (luogo["lon"] - t["lon"]) * 111320 * math.cos(math.radians(w["origin"]["lat"]))
+        y += (luogo["lat"] - t["lat"]) * 110574
+    x, y = x + sposta.get("x", 0), y + sposta.get("y", 0)
     r = bordi_strade.Rilievo()
     gx, gz = (x - r.x0) / r.c, (y - r.z0) / r.c
     i, j = int(gx), int(gz)

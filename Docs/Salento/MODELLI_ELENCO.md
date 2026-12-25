@@ -56,9 +56,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Sant'Antonio della Piazza, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sacro Cuore, San Pio X
 
 **Leuca**
-- ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana
+- ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana, Daniele
 - ❌ Ville: Colosso, Arditi, Pia, Sangiovanni Romano, Scipione Sangiovanni, Cezzi · Cristo Risorto e altre due statue (servono foto)
-- 🔨 Villa Daniele
 
 **Maglie**
 - ✅ Duomo e campanile
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 155 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 156 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Villa Daniele, Leuca | `leuca_daniele` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -252,6 +250,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Santa Maria di Leuca | Villa Mellacqua, via Fuortes | `leuca_mellacqua` | in gioco | nuova, 24/12/2026, misurata su quattro foto: palazzina neogotica rossa, quattro torri tonde con le lanterne a guglia, logge veneziane, parapetto a quadrifogli; 41.243 triangoli (19.740 da lontano); prefab scritto senza Unity, non ancora vista in gioco; stimati il lato sud e parte dei fianchi |
 | Santa Maria di Leuca | Villa Episcopo, "la Pagoda" | `leuca_episcopo` | in gioco | nuova, 24/12/2026, misurata su tre foto: torre a otto lati col doppio tetto cinese blu, draghi sugli spigoli, fregio ad anelli, terrazzo e due scale curve che si salgono, giardino rialzato; 40.364 triangoli (14.667 da lontano); prefab scritto senza Unity, non ancora vista in gioco; stimati fianchi e retro |
 | Santa Maria di Leuca | Villa La Meridiana, sul lungomare | `leuca_meridiana` | in gioco | nuova, 24/12/2026, misurata su cinque foto: righe crema e rosso, avancorpo tondo con la meridiana, terrazza su arcate, loggia a nord con la scala, belvedere a sei lati con la cupola a spicchi; 41.842 triangoli (11.525 da lontano); prefab scritto senza Unity, non ancora vista in gioco; il lato ovest è copiato da quello est |
+| Santa Maria di Leuca | Villa Daniele, lungomare Cristoforo Colombo | `leuca_daniele` | in gioco | nuova, 25/12/2026, misurata su quattro foto, OpenStreetMap, Carta Tecnica e ortofoto: villa moresca del 1880 albicocca con le fasce bianche, loggia a tre archi a ferro di cavallo, fronte curvo fra due ali, bifore, torretta a sei lati con trifore e merli, zoccolo di carparo; dietro la facciata concava col portale e il cortile con le aiuole; davanti terrazza sulla roccia, scala, giardino, cancello e recinto traforato lungo 77 m. 79 mila triangoli, 21 mila da lontano, collisioni 1.400. Stimati fianchi, giardino, scala e rampe |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Lecce | Teatro Politeama Greco | `lecce_politeama` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme, sulle ortofoto e sulla Carta Tecnica: facciata bassa rosa con cinque portoni verdi a borchie, arcone con la lunetta dipinta e la maschera della commedia, pilastri a bugne sullo zoccolo verde scalpellato, quattro lanterne, bacheche con locandine inventate, gradini e due fioriere; dietro foyer a capanna, sala a ferro di cavallo e palcoscenico. 69.397 triangoli, 13.727 da lontano, collisioni 968. Stimati fianchi, retro e altezze di sala e palcoscenico; interno non fatto; non ancora visto in gioco (vedi `Tools/sorgenti/lecce_politeama/LEGGIMI.md`) |
