@@ -98,6 +98,9 @@ COLORI = {   # colore di base dei materiali senza texture (sRGB come in Modelli/
 
 def regola(nome):
     n = nome.lower()
+    m = re.search(r"glass_side_(\d+)", n)           # corriere: ogni finestrino si rompe da solo
+    if m:
+        return "Vetro_Lato" + m.group(1), "vetro_auto"
     for pat, pezzo, mat in REGOLE:
         if re.search(pat, n):
             return pezzo, mat
@@ -451,21 +454,41 @@ def tetto_bianco(finali, mat_vernice, alt, mat_tetto):
                 p.material_index = k
 
 
+def _ritaglia(D, P, V, box):
+    """Triangolo ritagliato sul riquadro `box` (x0, y0, x1, y1 nelle coordinate `D` del disegno): lista di triangoli (D, P, V). Le fiancate
+    lisce sono poche facce lunghe metri: senza ritaglio il disegno, schiacciato nel riquadro, verrebbe storto."""
+    giro = list(zip(D, P, V or [None] * 3))
+    for k, lim, s in ((0, box[0], 1), (0, box[2], -1), (1, box[1], 1), (1, box[3], -1)):
+        out = []
+        for a, b in zip(giro, giro[1:] + giro[:1]):
+            da, db = (a[0][k] - lim) * s, (b[0][k] - lim) * s
+            if da >= 0:
+                out.append(a)
+            if da * db < 0:
+                t = da / (da - db)
+                out.append((tuple(p + (q - p) * t for p, q in zip(a[0], b[0])), a[1].lerp(b[1], t), a[2].lerp(b[2], t) if V else None))
+        giro = out
+        if len(giro) < 3:
+            return []
+    return [tuple(zip(giro[0], giro[i], giro[i + 1])) for i in range(1, len(giro) - 1)]
+
+
 def pellicola(finali, mat_vernice, liv, y0, nome_mat, base=None, fondo=(0.8, 0.8, 0.8), W=1024, H=512):
     """Pezzo 'Scritte' con fianco sinistro, fianco destro e cofano: ogni zona ha il suo riquadro nella texture,
     larga perché le scritte sono lunghe (fianchi: tutta la larghezza, un quarto dell'altezza ciascuno)."""
     zone = []                                   # (nome, disegno, riquadro UV u0,v0,u1,v1, prende(normale), a_metri(p))
+    ppm = liv.get("px", 100)                    # pixel per metro dei disegni
     if liv.get("fianco"):
         sx = _carica(os.path.join(HERE, liv["fianco"]))
         dx = _carica(os.path.join(HERE, liv["fianco"].replace("_fianco.png", "_fianco_dx.png")))
         zone.append(("sx", sx, (0.0, 0.0, 1.0, 0.25), lambda n: n.x > 0.45,
-                     lambda p, a=sx: ((p.y - y0) * 100, p.z * 100)))
+                     lambda p, a=sx: ((p.y - y0) * ppm, p.z * ppm)))
         zone.append(("dx", dx, (0.0, 0.25, 1.0, 0.5), lambda n: n.x < -0.45,
-                     lambda p, a=dx: (a.shape[1] - (p.y - y0) * 100, p.z * 100)))
+                     lambda p, a=dx: (a.shape[1] - (p.y - y0) * ppm, p.z * ppm)))
     if liv.get("cofano"):
         cf = _carica(os.path.join(HERE, liv["cofano"]))
         zone.append(("cofano", cf, (0.0, 0.5, 1.0, 1.0), lambda n: n.z > 0.45,
-                     lambda p: ((p.x + 1.0) * 100, (p.y - y0) * 100)))
+                     lambda p: ((p.x + 1.0) * ppm, (p.y - y0) * ppm)))
     if not zone:
         return None
     # riquadro in pixel del disegno che ha qualcosa (con 6 cm di margine), per prendere solo i triangoli utili
@@ -495,17 +518,16 @@ def pellicola(finali, mat_vernice, liv, y0, nome_mat, base=None, fondo=(0.8, 0.8
                 if max(d[0] for d in D) < box[0] or min(d[0] for d in D) > box[2] or \
                    max(d[1] for d in D) < box[1] or min(d[1] for d in D) > box[3]:
                     continue
-                vs = [bm.verts.new(p + n * 0.003) for p in P]
-                f = bm.faces.new(vs)
-                nuove = []
-                for l, d in zip(f.loops, D):
-                    u = (min(box[2], max(box[0], d[0])) - box[0]) / (box[2] - box[0])
-                    v = (min(box[3], max(box[1], d[1])) - box[1]) / (box[3] - box[1])
-                    uv = (uvr[0] + u * (uvr[2] - uvr[0]), uvr[1] + v * (uvr[3] - uvr[1]))
-                    l[uv_new].uv = uv
-                    nuove.append(uv)
                 vecchie = [uvl[l].uv.copy() for l in lt.loops] if uvl is not None else None
-                lavoro.append((nuove, vecchie, D, arr))
+                for D, P, vv in _ritaglia(D, P, vecchie, box):
+                    f = bm.faces.new([bm.verts.new(p + n * 0.003) for p in P])
+                    nuove = []
+                    for l, d in zip(f.loops, D):
+                        u, v = (d[0] - box[0]) / (box[2] - box[0]), (d[1] - box[1]) / (box[3] - box[1])
+                        uv = (uvr[0] + u * (uvr[2] - uvr[0]), uvr[1] + v * (uvr[3] - uvr[1]))
+                        l[uv_new].uv = uv
+                        nuove.append(uv)
+                    lavoro.append((nuove, vv if vecchie else None, D, arr))
                 break
     if not lavoro:
         bm.free()
@@ -1219,13 +1241,16 @@ def esporta(nome, objs):
 
 # ---- anteprima --------------------------------------------------------------------------------------
 def anteprima(ids, out):
-    """Tutti gli FBX in fila, sole e ombre (EEVEE), vista 3/4 dal davanti e dal dietro."""
+    """Tutti gli FBX in fila, sole e ombre (EEVEE), vista 3/4 dal davanti e dal dietro. I mezzi oltre i 7 metri (corriere) sono
+    rimpiccioliti: a grandezza vera coprirebbero i vicini."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     passo = 5.6
     per_riga = 8                    # 4 mezzi per riga (davanti e dietro); le righe dopo stanno più indietro
     dy = 9.2                        # 9,2 m in profondità = 4,6 m più in alto nell'immagine
     n = 0
+    with open(os.path.join(ROOT, "Modelli", "veicoli_esterni.json"), encoding="utf-8") as f:
+        voci_lunghezza = {v["id"]: v.get("lunghezza", 0) for v in json.load(f)["modelli"]}
     for mid in ids:
         for rot in (math.radians(-35), math.radians(180 + 35)):   # davanti e dietro, di tre quarti
             prima = set(bpy.data.objects)
@@ -1237,10 +1262,13 @@ def anteprima(ids, out):
                     o.parent = perno
             perno.location = ((n % per_riga) * passo, (n // per_riga) * dy, 0)
             perno.rotation_euler = (0, 0, rot)
+            lungo = voci_lunghezza.get(mid, 0)
+            if lungo > 7:
+                perno.scale = (5.6 / lungo,) * 3
             n += 1
     esponente_colori(2.2)
     cols, righe = min(n, per_riga), (n + per_riga - 1) // per_riga
-    bpy.ops.mesh.primitive_plane_add(size=400, location=((cols - 1) * passo / 2, 0, 0))
+    bpy.ops.mesh.primitive_plane_add(size=1200, location=((cols - 1) * passo / 2, 0, 0))
     terra = bpy.context.object
     tm = bpy.data.materials.new("asfalto")
     tm.diffuse_color = (0.35, 0.35, 0.36, 1)
@@ -1259,15 +1287,21 @@ def anteprima(ids, out):
     sc.world = w
     cam = bpy.data.cameras.new("cam")
     cam.type = "ORTHO"
+    cam.sensor_fit = "HORIZONTAL"   # la scala e' la larghezza anche quando il foglio e' piu' alto che largo
     cam.ortho_scale = cols * passo
     co = bpy.data.objects.new("cam", cam)
     sc.collection.objects.link(co)
-    co.location = ((cols - 1) * passo / 2, -20 + (righe - 1) * dy / 2, 12.3)
+    # indietro lungo lo sguardo quanto basta: con tante righe, vicina, la telecamera finiva sotto terra e il foglio veniva vuoto in basso
+    lontano = 25 + righe * dy
+    cam.clip_end = 4 * lontano
+    co.location = ((cols - 1) * passo / 2, -20 + (righe - 1) * dy / 2 - lontano * math.sin(math.radians(60)), 12.3 + lontano * 0.5)
     co.rotation_euler = (math.radians(60), 0, 0)
     sc.camera = co
     sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-    sc.render.resolution_x = 420 * cols
-    sc.render.resolution_y = int(420 * 4.6 / passo) * righe
+    sc.eevee.taa_render_samples = 16
+    sc.render.image_settings.compression = 100
+    sc.render.resolution_x = 280 * cols
+    sc.render.resolution_y = int(280 * 4.6 / passo) * righe
     sc.view_settings.view_transform = "Standard"
     sc.render.filepath = out
     bpy.ops.render.render(write_still=True)

@@ -3,6 +3,7 @@
   *_fianco_dx.png: il fianco destro visto da fuori, muso a destra (le scritte si leggono dritte su tutti e due).
   *_cofano.png: visto dall'alto, muso in basso; la colonna centrale = asse dell'auto.
 Uso (sessione cloud, serve Pillow): python3 Tools/genera_livree.py  ->  Modelli/veicoli_esterni/livrea_*.png"""
+import math
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
@@ -14,7 +15,7 @@ BIANCO, ROSSO, BLU = (236, 236, 230, 255), (184, 16, 14, 255), (28, 44, 96, 255)
 
 
 def tela(lung, alt):
-    img = Image.new("RGBA", (int(lung * PX), int(alt * PX)), (0, 0, 0, 0))
+    img = Image.new("RGBA", (round(lung * PX), round(alt * PX)), (0, 0, 0, 0))
     return img, ImageDraw.Draw(img)
 
 
@@ -55,6 +56,27 @@ class Fianco:
         for img, d, destra in ((self.sx, self.dsx, False), (self.dx, self.ddx, True)):
             a, b = sorted((self._x(x0, destra), self._x(x1, destra)))
             scritta(d, img, testo, a, b, z0, z1, col)
+
+    def emblema(self, percorso, x, z, largo):
+        """Un disegno PNG (stemma) centrato in x, z, dritto su tutti e due i fianchi."""
+        lato = round(largo * PX)
+        fig = Image.open(percorso).convert("RGBA").resize((lato, lato), Image.LANCZOS)
+        for img, destra in ((self.sx, False), (self.dx, True)):
+            img.alpha_composite(fig, (round(self._x(x, destra) * PX - lato / 2), round(y(img, z) - lato / 2)))
+
+    def onda(self, x0, z0, x1, z1, alta, gobba, col):
+        """Pennellata a onda da (x0, z0) a (x1, z1): si gonfia al centro fino a `alta` metri e finisce a punta; `gobba` = quanto ondeggia."""
+        k, n = 4, 60                                                          # disegnata quattro volte piu' grande: i bordi vengono morbidi
+        t = [i / n for i in range(n + 1)]
+        asse = [z0 + (z1 - z0) * u + gobba * math.sin(2 * math.pi * u) for u in t]
+        mezzo = [alta / 2 * math.sin(math.pi * u ** 0.8) for u in t]
+        giro = [(x0 + (x1 - x0) * u, a + m) for u, a, m in zip(t, asse, mezzo)] + [(x0 + (x1 - x0) * u, a - m) for u, a, m in zip(t, asse, mezzo)][::-1]
+        for img, destra in ((self.sx, False), (self.dx, True)):
+            maschera = Image.new("L", (img.width * k, img.height * k), 0)
+            ImageDraw.Draw(maschera).polygon([(self._x(x, destra) * PX * k, y(img, z) * k) for x, z in giro], fill=255)
+            velo = Image.new("RGBA", img.size, col)
+            velo.putalpha(maschera.resize(img.size, Image.LANCZOS))
+            img.alpha_composite(velo)
 
     def salva(self, nome):
         self.sx.save(os.path.join(OUT, nome + "_fianco.png"))
@@ -132,6 +154,25 @@ def taxi():
     img.save(os.path.join(OUT, "livrea_taxi_insegna.png"))
 
 
+def corriere():
+    """Autobus 431 e Pullman 437 delle Ferrovie del Sud Estremo (inventate): azzurri (il colore lo mette lo script), nome della compagnia
+    bianco e il suo emblema. 200 px = 1 m ("px": 200 nella voce): sui dodici metri l'emblema a 100 verrebbe impastato."""
+    global PX
+    PX = 200
+    emblema = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Marche", "ferrovie_del_sud_estremo.png")
+    f = Fianco(12.2, 3.2)
+    f.emblema(emblema, 2.78, 1.510, 0.50)
+    f.scritta("FERROVIE DEL SUD ESTREMO", 6.55, 9.35, 1.42, 1.66, BIANCO)
+    f.salva("livrea_autobus")
+    f = Fianco(12.2, 3.2)                                       # Pullman: emblema grande fra le ruote, due onde sotto i vetri, nome in coda
+    f.emblema(emblema, 4.17, 0.90, 0.78)
+    f.onda(2.60, 1.86, 5.10, 1.60, 0.15, 0.035, BIANCO)
+    f.onda(3.90, 1.90, 6.05, 1.68, 0.12, 0.030, (150, 205, 236, 255))
+    f.scritta("FERROVIE DEL SUD ESTREMO", 7.45, 10.75, 1.74, 2.02, BIANCO)
+    f.salva("livrea_pullman")
+    PX = 100
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     carabinieri()
@@ -139,4 +180,5 @@ if __name__ == "__main__":
     ambulanza()
     polizia()
     taxi()
+    corriere()
     print("livree in", OUT)

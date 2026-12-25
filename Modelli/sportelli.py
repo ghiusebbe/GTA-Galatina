@@ -1105,7 +1105,15 @@ def _abitacolo(finali, pezzi, porte, materiale):
             xq = larga if d > 0 else min(p.riga(z) for p in porte for z in (z_giu + 0.05, zc)) - 0.03
             pelle = [p0.pelle_x(p0.skin, y, z)[0] for z in np.linspace(z_pav - 0.03, zc, 7)]
             xq = min([xq] + [x - 0.02 for x in pelle if x is not None])      # il muso può essere più stretto
-            quadro([(-xq, y, z_pav - 0.03), (xq, y, z_pav - 0.03), (xq, y, zc), (-xq, y, zc)], (0, -d, 0))
+            alto = {}                                         # davanti il cofano può essere più basso della cintura: a strisce, sotto la pelle
+            xs = np.linspace(-xq, xq, 7) if d < 0 else (-xq, xq)
+            for x in xs:
+                h = tutto.ray_cast(Vector((x * 0.995, y, 5.0)), Vector((0, 0, -1)))[0] if d < 0 else None
+                alto[x] = zc if h is None or h.z < z_pav + 0.2 else min(zc, h.z - 0.008)
+            if max(alto.values()) - min(alto.values()) < 0.002:
+                xs = (-xq, xq)
+            for x0, x1 in zip(xs, xs[1:]):
+                quadro([(x0, y, z_pav - 0.03), (x1, y, z_pav - 0.03), (x1, y, alto[x1]), (x0, y, alto[x0])], (0, -d, 0))
     if not p0.dati.get("scoperta"):                           # l'auto aperta ha già il suo pavimento
         pz.facce += aggiunte
     pz.scrivi()

@@ -18,6 +18,7 @@ foto.json (esempio vero: Modelli/officina/omm_gattino_foto.json). Muso verso -Y,
   "fonte", "centro": [px, py] il mezzo delle foto (tutte della stessa misura), "focale": stima in pixel
   "foto":  {"012": {"da": [x, y, z], "verso": [x, y, z]}}         stima a occhio di dove stava chi fotografava e di cosa guardava
            con zoom diversi, in ogni foto "focale": mm * larghezza in pixel / 36 (sensore pieno); quella comune resta la stima di base
+           "libera": true se quella focale e' solo una stima (telefoni senza EXIF): la trova lui; "centro": se la foto ha altre misure
   "punti": {"faro": {"stima": [x, y, z], "foto": {"012": {"dx": [px, py], "sx": [px, py]}}}}
            "sx" e "dx" sono i lati del MEZZO; "mezzo" se sta sulla mezzeria, "libero" se non ha un gemello (la targa).
            "fissi": [null, -1.3, 0.43] le coordinate gia' sicure: i mozzi, a meta' passo e all'altezza del raggio. Danno la scala.
@@ -53,7 +54,9 @@ class Foto:
             self.dati = d = json.load(f)
         self.centro, self.foto, self.nomi = np.array(d["centro"], float), list(d["foto"]), list(d["punti"])
         self.R0 = [_guarda(np.array(v["da"], float), v["verso"]) for v in d["foto"].values()]
-        self.zoom = np.array([v.get("focale", d["focale"]) / d["focale"] for v in d["foto"].values()])
+        self.zoom0 = self.zoom = np.array([v.get("focale", d["focale"]) / d["focale"] for v in d["foto"].values()])
+        self.centri = np.array([v.get("centro", d["centro"]) for v in d["foto"].values()], float)
+        self.da_trovare = [i for i, v in enumerate(d["foto"].values()) if v.get("libera")]
         self.liberi = {}                                    # le coordinate da trovare di ogni punto
         for n, p in d["punti"].items():
             fissi = p.get("fissi", [None] * 3)
@@ -67,7 +70,9 @@ class Foto:
     def _spacca(self, v):
         n = len(self.foto)
         cam = [(_gira(v[6 * i:6 * i + 3]) @ self.R0[i], v[6 * i + 3:6 * i + 6]) for i in range(n)]
-        f, k1, i, P = v[6 * n] * 1000, v[6 * n + 1], 6 * n + 2, {}
+        f, k1, i, P = v[6 * n] * 1000, v[6 * n + 1], 6 * n + 2 + len(self.da_trovare), {}
+        self.zoom = self.zoom0.copy()
+        self.zoom[self.da_trovare] *= v[6 * n + 2:i]
         for nome in self.nomi:
             p = []
             for a in self.liberi[nome]:
@@ -84,19 +89,20 @@ class Foto:
         p = np.einsum("nij,nj->ni", R, X - C)
         u = p[:, :2] / p[:, 2:]
         f = f * self.zoom[[q[1] for q in self.letture]][:, None]
-        return u * (1 + k1 * (u ** 2).sum(1, keepdims=True)) * f + self.centro - np.array([q[4] for q in self.letture])
+        return u * (1 + k1 * (u ** 2).sum(1, keepdims=True)) * f + self.centri[[q[1] for q in self.letture]] - np.array([q[4] for q in self.letture])
 
     def _costo(self, v):
         r = self._errori(v).ravel()
         r = np.where(np.abs(r) > 4, np.sign(r) * np.sqrt(np.maximum(8 * np.abs(r) - 16, 0)), r)     # le letture sbagliate pesano meno
         n = 6 * len(self.foto)
-        return np.concatenate([r, [v[n + 1] * 30, (v[n] * 1000 / self.dati["focale"] - 1) * 20]])
+        return np.concatenate([r, [v[n + 1] * 30, (v[n] * 1000 / self.dati["focale"] - 1) * 20],
+                               (v[n + 2:n + 2 + len(self.da_trovare)] - 1) * 8])
 
     def _risolvi(self):
         v = []
         for q in self.dati["foto"].values():
             v += [0, 0, 0, *q["da"]]
-        v += [self.dati["focale"] / 1000, 0]
+        v += [self.dati["focale"] / 1000, 0] + [1.0] * len(self.da_trovare)
         for n in self.nomi:
             v += [s for s, a in zip(self.dati["punti"][n]["stima"], self.liberi[n]) if a is None]
         v, passo = np.array(v, float), 1e-2
@@ -122,7 +128,7 @@ class Foto:
         """Da dove parte e dove va lo sguardo che passa per un pixel."""
         gemello, nome = nome.startswith("-"), nome.lstrip("-")
         R, c = self.cam[self.foto.index(nome)]
-        u = (np.array(uv, float) - self.centro) / (self.f * self.zoom[self.foto.index(nome)])
+        u = (np.array(uv, float) - self.centri[self.foto.index(nome)]) / (self.f * self.zoom[self.foto.index(nome)])
         r = u.copy()
         for _ in range(5):
             r = u / (1 + self.k1 * (r ** 2).sum())
@@ -136,12 +142,12 @@ class Foto:
         R, c = self.cam[i]
         p = (np.atleast_2d(X) - c) @ R.T
         u = p[:, :2] / p[:, 2:]
-        return u * (1 + self.k1 * (u ** 2).sum(1, keepdims=True)) * self.f * self.zoom[i] + self.centro
+        return u * (1 + self.k1 * (u ** 2).sum(1, keepdims=True)) * self.f * self.zoom[i] + self.centri[i]
 
     def vista(self, nome, immagine, asse, val, box, scala, out):
         from PIL import Image, ImageDraw
         im = Image.open(immagine).convert("RGB")
-        k = im.size[0] / (2 * self.centro[0])
+        k = im.size[0] / (2 * self.centri[self.foto.index(nome)][0])
         a0, b0, a1, b1 = box
         W, H = round((a1 - a0) * scala), round((b1 - b0) * scala)
         rovescia = self.cam[self.foto.index(nome)][0][0][[1, 0, 0][asse]] < 0        # come si vede dalla foto, non allo specchio
@@ -188,7 +194,7 @@ def main():
     xy = lambda t: [float(q) for q in t.split(",")]
     if cmd == "camere":
         e = F._errori(F.v)
-        print(f"focale {F.f:.0f} pixel, lente {F.k1:+.4f}")
+        print(f"focale {F.f:.0f} pixel, lente {F.k1:+.4f}" + "".join(f", {k} {F.f * z:.0f}" for k, z in zip(F.foto, F.zoom) if z != 1))
         for i, k in enumerate(F.foto):
             q = np.array([x for x, l in zip(e, F.letture) if l[1] == i])
             print(f"foto {k}: errore medio {np.sqrt((q ** 2).sum(1).mean()):.2f} pixel su {len(q)} letture, scattata da {F.cam[i][1].round(2)}")
