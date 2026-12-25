@@ -63,7 +63,7 @@ $L controlla 402                          # raggi da fuori: a sportelli chiusi d
   {"x", "y", "z"}` (scatola che stacca lo specchietto fuso con la pelle); `"raccogli"` (metri fuori dalla linea entro
   cui un accessorio segue lo sportello, 0,03); `"cintura"` (quota della cintura, se il vetro non la dice bene);
   `"cerniera_y"`; `"schegge": "tieni"` (499: finestrino a meno di 6 cm dalla linea, il taglio scambiava il suo bordino per schegge); `"paratia": y` (499: la parete
-  scura davanti ai piedi sta 12 cm davanti alla porta; se lì c'è già il muso buca la lamiera, e si vede solo in EEVEE, mai in `prova`);
+  scura davanti ai piedi sta 12 cm davanti alla porta; se lì c'è già il muso buca la lamiera, e si vede solo in EEVEE, mai in `prova`. In alto dal dicembre 2026 segue da sola il cofano: con la 409 spuntava all'angolo del parabrezza);
   `"bordo": "lamiera"` (420: la linea corre sulla fessura fra due porte e il bordo dello sportello aperto
   ondeggia, perché legge il fondo del solco. Solo dove serve: su altre 13 auto, a porta chiusa, scopre un filo scuro).
 - Parabrezza che di fianco finisce sul filo della porta (585, montante sottile): il taglio si porta via schegge della sua cornice.

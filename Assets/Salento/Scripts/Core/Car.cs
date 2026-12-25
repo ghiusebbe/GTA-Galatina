@@ -948,7 +948,7 @@ namespace Salento.Core
             "trattore" => new VehicleSpec { kind = kind, size = new Vector3(1.8f, 2.4f, 3.4f), seat = new Vector3(0, 0.9f, -0.5f), mass = 2500, torque = 4200, maxSpeed = 14, steer = 30, wheelRadius = 0.60f, fwdGrip = 2.0f, sideGrip = 1.8f, showsDriver = true },
             "furgone" => new VehicleSpec { kind = kind, size = new Vector3(2.0f, 2.4f, 5.0f), seat = new Vector3(-0.45f, 0.5f, 1.4f), mass = 2100, torque = 3400, maxSpeed = 36, steer = 30, wheelRadius = 0.36f, fwdGrip = 1.55f, sideGrip = 1.75f },
             "camion" => new VehicleSpec { kind = kind, size = new Vector3(2.4f, 3.0f, 7.0f), seat = new Vector3(-0.55f, 1.0f, 2.4f), mass = 5600, torque = 7200, maxSpeed = 28, steer = 28, wheelRadius = 0.50f, fwdGrip = 1.6f, sideGrip = 1.7f },
-            "bus" => new VehicleSpec { kind = kind, size = new Vector3(2.5f, 3.1f, 11.0f), seat = new Vector3(-0.7f, 0.9f, 4.6f), mass = 8200, torque = 10200, maxSpeed = 28, steer = 26, wheelRadius = 0.50f, fwdGrip = 1.65f, sideGrip = 1.8f },
+            "bus" => new VehicleSpec { kind = kind, size = new Vector3(2.5f, 3.1f, 12.1f), seat = new Vector3(-0.62f, 0.9f, 5.0f), mass = 8200, torque = 10200, maxSpeed = 28, steer = 26, wheelRadius = 0.505f, fwdGrip = 1.65f, sideGrip = 1.8f },
             _ => new VehicleSpec { kind = "auto", size = new Vector3(1.75f, 1.45f, 4.1f), seat = new Vector3(-0.38f, 0.35f, 0f), mass = 1180, torque = 2500, maxSpeed = 43, steer = 33, wheelRadius = 0.32f, fwdGrip = 1.55f, sideGrip = 1.85f }
         };
     }

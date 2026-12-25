@@ -1,0 +1,194 @@
+{
+ "fonte": "drawingdatabase.com 'Mercedes-Benz S-Class W223 (2020)' (https://drawingdatabase.com/mercedes-benz-s-class-w223-2020/), 8320x4976 px al tratto e quotato, letto a meta' misura (4160x2488): 498,2 px/m dalle quote 5,179 di lunghezza, 1,503 di altezza e 2,109 di larghezza con gli specchietti. Comanda il fianco. Fronte e dietro sono disegnati l'1,5% piu' alti e 3 cm piu' in basso: scala verticale e origine corrette. Il passo disegnato e' 3,069 contro 3,106 di quota (-1,2%): ruote a meta' fra i due. Le carreggiate di quota (1,660 e 1,688) porterebbero le gomme fuori dai parafanghi disegnati: comanda il disegno (1,625).",
+ "soglia": 190,
+ "viste": {
+  "fianco": {
+   "box": [
+    130,
+    140,
+    2745,
+    925
+   ],
+   "origine": [
+    1357.2,
+    904.5
+   ],
+   "scala": 498.2,
+   "assi": [
+    1,
+    -1
+   ],
+   "ruote": [
+    [
+     592.6,
+     721,
+     184
+    ],
+    [
+     2121.8,
+     721.5,
+     184
+    ]
+   ],
+   "togli": [
+    [
+     250,
+     395,
+     300,
+     471
+    ]
+   ],
+   "chiudi": [
+    [
+     [
+      240,
+      485
+     ],
+     [
+      262,
+      477
+     ],
+     [
+      285,
+      467
+     ],
+     [
+      300,
+      461
+     ],
+     [
+      325,
+      453
+     ]
+    ]
+   ],
+   "semi": [
+    [
+     1357,
+     895
+    ],
+    [
+     250,
+     890
+    ],
+    [
+     2600,
+     890
+    ]
+   ]
+  },
+  "fronte": {
+   "box": [
+    2940,
+    150,
+    4030,
+    925
+   ],
+   "togli": [
+    [
+     4004,
+     425,
+     4030,
+     925
+    ],
+    [
+     2940,
+     150,
+     3250,
+     162
+    ],
+    [
+     3720,
+     150,
+     4030,
+     162
+    ],
+    [
+     2940,
+     425,
+     2966,
+     925
+    ]
+   ],
+   "origine": [
+    3485.5,
+    920.9
+   ],
+   "scala": [
+    498.2,
+    505.8
+   ],
+   "assi": [
+    1,
+    -1
+   ],
+   "ponti": [
+    [
+     325,
+     420
+    ]
+   ],
+   "semi": [
+    [
+     3485,
+     900
+    ]
+   ]
+  },
+  "dietro": {
+   "box": [
+    2940,
+    1378,
+    4030,
+    2150
+   ],
+   "origine": [
+    3485.5,
+    2147.7
+   ],
+   "scala": [
+    498.2,
+    505.8
+   ],
+   "assi": [
+    -1,
+    -1
+   ],
+   "ponti": [
+    [
+     1550,
+     1650
+    ]
+   ],
+   "semi": [
+    [
+     3485,
+     2125
+    ]
+   ]
+  },
+  "sopra": {
+   "box": [
+    130,
+    1280,
+    2745,
+    2360
+   ],
+   "origine": [
+    1357.2,
+    1822
+   ],
+   "scala": 498.2,
+   "assi": [
+    1,
+    1
+   ],
+   "ponti": [
+    [
+     1030,
+     1170
+    ]
+   ]
+  }
+ }
+}
