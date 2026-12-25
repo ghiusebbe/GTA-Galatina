@@ -67,8 +67,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Convento degli Agostiniani · San Giorgio con Torre dell'Orologio e Cappella dell'Assunta · Palazzo Marchesale
 
 **Nardò**
-- ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello
-- 🔨 Chiesa di Sant'Antonio da Padova
+- ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello · Chiesa di Sant'Antonio da Padova
 - ❌ Chiese: Carmine, Immacolata, Purità, Santa Chiara, Santa Teresa, San Francesco da Paola, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
 
 **Noha**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 139 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 140 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Nardò, chiesa di Sant'Antonio da Padova | `nardo_santantonio` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -231,6 +229,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Nardò | Teatro Comunale, in Largo Fioravante Nanni | `nardo_teatro` | in gioco | nuovo, 23/12/2026, sulle misure di tre foto, ortofoto e Carta Tecnica: piano terra a bugnato coi tre archi, scalinata, cinque finestre con le balaustre, colonne corinzie, cornicione a mensole, fianchi a sette campate, tetto della sala e del palco, due lampioni a tre luci; 72.698 triangoli, 25.000 da lontano, 436 di collisioni; senza interno; prefab scritto senza Unity, non ancora visto in gioco; stimati fianco sinistro, retro e altezze del tetto (vedi `Tools/sorgenti/nardo_teatro/LEGGIMI.md`) |
 | Nardò | Tempietto dell'Osanna, fuori Porta San Paolo | `nardo_osanna` | in gioco | nuovo, dic 2026, su quattro foto (una del 1930) e ortofoto; 69.846 triangoli, 21.458 da lontano, 692 di collisioni: otto colonne attorno a una centrale, archi a lobi con l'oculo, mensole a voluta, iscrizione del 1603, cupola a squame con otto guglie e lanterna, volta con 48 rose, cinque gradoni, isola con ringhiera e passerella; prefab scritto senza Unity, non ancora visto in gioco; ricostruite le parti illeggibili dell'iscrizione (vedi `Tools/sorgenti/nardo_osanna/LEGGIMI.md`) |
 | Nardò | Castello Acquaviva-Personè, in Piazza Cesare Battisti | `nardo_castello` | in gioco | nuovo, 24/12/2026, sulle misure di quattro foto, ortofoto e Carta Tecnica: facciata a bugne con le conchiglie, il balcone sulle arpie e i merli, torrione di levante col cordone, torrione e torretta a tramontana, mastio con la bandiera, fianco di carparo, torrione a mandorla, ala bassa e casa arancione su Via Roma; piazzale con gradinata, rampe e aiuole; si passa sotto il portone, si gira il cortile e si sale la scala fino al ballatoio. 32 mila triangoli, 7.900 da lontano, 1.133 di collisioni; prefab scritto senza Unity, non ancora visto in gioco; stimati il lato verso la villa e le finestre di dietro (vedi `Tools/sorgenti/nardo_castello/LEGGIMI.md`) |
+| Nardò | Chiesa di Sant'Antonio da Padova, in Piazza Sant'Antonio | `nardo_santantonio` | in gioco | nuova, 25/12/2026, misurata su tre foto risolte insieme, OpenStreetMap e ortofoto: facciata a due ordini di lesene coi capitelli a volute e foglie, riquadri rosati con le conchiglie, portale a colonnine col cartiglio e la scritta "VNA EX SEPTEM ECCLESIIS", tondo con la croce, finestrone, fastigio a volute con due obelischi e la croce di ferro (17,8 m); a destra il muro a volute col vaso e il fianco sul vicolo, a sinistra la prima campata del convento; navata col tetto di coppi, coro e campanile a vela; sagrato con transenne, palme e due lampioni a quattro luci; prima era una sagoma. 59.745 triangoli, 15.598 da lontano, collisioni 688. Stimati retro, coro e campanile; l'interno non c'è; spostata di 70 cm Via San Giovanni; non ancora vista in gioco; fonti in `Tools/sorgenti/nardo_santantonio/LEGGIMI.md` |
 | Santa Maria di Leuca | Basilica De Finibus Terrae | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati; il 23/12/2026 tolti colonna e muretto ad archi, ora luoghi a parte; il 24/12/2026 muri fino a terra dietro, dove il pendio scende (`.blend` rifatto) |
 | Santa Maria di Leuca | Colonna della Madonna, sul piazzale | `leuca_colonna` | in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_monumenti.py`): piedistallo con gli stemmi, fusto a rocchi, capitello a foglie e volute, Madonna di marmo; 19.178 triangoli; retro stimato (vedi `Tools/sorgenti/leuca_monumenti/LEGGIMI.md`); non ancora visto in gioco |
 | Santa Maria di Leuca | Portico del piazzale | `leuca_porticato` | in gioco | nuovo, 23/12/2026, stesso script: 14 archi dritti e 8 in curva, si passa sotto; 12.224 triangoli; il 23/12/2026 spostati di circa un metro gli archi in curva (ora i pilastri cadono dove li mostra la foto aerea) e rifatti gli stemmi, più piccoli e del colore del muro; uno è preso dalla foto, gli altri stimati; non ancora visto in gioco |
