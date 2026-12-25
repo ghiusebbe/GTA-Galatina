@@ -148,6 +148,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Porta San Sebastiano, Galatone | `galatone_porta_san_sebastiano` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Tavolo del patrunu (quattro sedie, rsulu, bicchieri, lavagna) | `tavolo_patrunu` | `claude/vigilant-brown-6ofn38` | 25/12/2026 |
 
 ## Fatti
 
