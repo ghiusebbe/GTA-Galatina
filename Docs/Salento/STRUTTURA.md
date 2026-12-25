@@ -20,8 +20,8 @@ Assets/Salento/
   Resources/Salento/palazzi.json      ← i condomini: da che altezza una casa lo diventa, stili, colori di muri, balconi e tende
   Resources/Salento/Palazzo.shader    ← facciate con le finestre che si accendono di notte (condomini e Palazzo di Vetro)
   Resources/Salento/audio.json, frasi_salento.json ← suoni, radio e frasi dei passanti
-  Resources/Salento/briscola.json     ← tavoli di briscola: dove stanno, chi ci gioca e quanto è bravo, che cosa dice; posa_carte.json è la posa di chi sta seduto (Tools/posa_carte.py)
-  Resources/Salento/patrunu.json      ← il gioco del patrunu: tavoli, compagni (quanto sono bravi, quanta sete hanno, quanto reggono), battute, dove ci si sveglia
+  Resources/Salento/briscola.json     ← tavoli di briscola: dove stanno, chi ci gioca e quanto è bravo, che cosa dice e con che faccia (umori); posa_carte.json è la posa di chi sta seduto (Tools/posa_carte.py)
+  Resources/Salento/patrunu.json      ← il gioco del patrunu: tavoli, compagni (quanto sono bravi, quanta sete hanno, quanto reggono), battute e facce (umori), dove ci si sveglia
   Resources/Salento/Carte/            ← il mazzo napoletano, le banconote e il quaderno in un foglio solo (Tools/genera_carte.py), carattere della penna
   Resources/Salento/slot.json         ← la slot: puntate, simboli, quanto pagano e quanto escono, ordine sui rulli (poi Tools/genera_slot.py rifà le figure)
   Resources/Salento/cavalli.json      ← la corsa dei cavalli: nomi, quote, colori delle casacche, puntate (le figure le fa Tools/corsa_cavalli.py)

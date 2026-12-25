@@ -14,7 +14,6 @@ namespace Salento.Missions
     {
         const float Sedile = 0.6f;
 
-        Transform m_mazzo;
         readonly Transform[] m_prese = new Transform[2], m_soldi = new Transform[2];
         readonly int[] m_quante = new int[2];     // carte in ogni mucchio delle prese
         TextMesh m_nomi, m_punteggio;
@@ -24,6 +23,7 @@ namespace Salento.Missions
         {
             for (int i = 0; i < 40; i++) m_carte[i] = Oggetto("carta", s_facce[i]);
             m_mazzo = Oggetto("mazzo", s_mazzo);
+            m_mezzo = Oggetto("mazzo", s_mazzo);
             for (int s = 0; s < 2; s++)
             {
                 m_prese[s] = Oggetto("prese", s_mazzo);
@@ -66,11 +66,22 @@ namespace Salento.Missions
 
         static Vector3 SuVentaglio(int chi) => Vector3.ProjectOnPlane(Vector3.up * 0.35f + Vector3.forward * (chi == 0 ? 1f : 0.2f), s_faccia[chi]).normalized;
 
+        protected override Vector3 Pugno => new Vector3(-0.045f, 0.858f, -0.30f);
+
+        protected override void TieneLeCarte(int chi)
+        {
+            Quaternion q = m_radice.rotation * Lato(chi);
+            var p = Mano(chi);
+            p.Ventaglio = m_radice.position + q * s_ventaglio[chi];
+            p.SuCarte = q * SuVentaglio(chi);
+            p.FacciaCarte = q * s_faccia[chi];
+        }
+
         /// <summary>La carta i di n nel ventaglio; 'alza' = quella che si sta scegliendo.</summary>
-        static Posto InMano(int chi, int i, int n, float alza)
+        protected override Posto InMano(int chi, int i, int n, float alza, float apre = 1f)
         {
             Vector3 f = s_faccia[chi], su = SuVentaglio(chi);
-            Quaternion giro = Quaternion.AngleAxis((i - (n - 1) * 0.5f) * GradiCarta, -f);
+            Quaternion giro = Quaternion.AngleAxis((i - (n - 1) * 0.5f) * GradiCarta * apre, -f);
             Vector3 verso = giro * su;
             return Di(chi, new Posto(s_ventaglio[chi] - su * Perno + verso * (Perno + Alto * 0.42f + alza * Alzata) + f * (i * 0.0012f + alza * 0.004f), Quaternion.LookRotation(f, verso)));
         }
@@ -98,10 +109,8 @@ namespace Salento.Missions
 
         void MostraMazzo(int quante)
         {
-            m_mazzo.gameObject.SetActive(quante > 0);
-            Metti(m_mazzo, NelMazzo(0));
-            m_mazzo.localRotation = Piatta(0f, 0f, 3f).q;
-            m_mazzo.localScale = new Vector3(1f, 1f, Mathf.Max(1, quante) * Spesso);
+            Mazzo(quante);
+            Metti(m_mazzo, new Posto(NelMazzo(0).p, Piatta(0f, 0f, 3f).q));
         }
 
         void MostraPrese(int chi)
@@ -119,15 +128,6 @@ namespace Salento.Missions
                 Metti(m_soldi[s], Soldi(s));
                 m_soldi[s].gameObject.SetActive(true);
             }
-        }
-
-        /// <summary>Il bordo destro della carta, dove la stringono pollice e indice di chi la muove.</summary>
-        Vector3 Bordo(int chi, Transform carta)
-        {
-            Vector3 destra = m_radice.right * (chi == 0 ? 1f : -1f);
-            Vector3 lato = carta.right * Largo * 0.42f;
-            if (Vector3.Dot(lato, destra) < 0f) lato = -lato;
-            return carta.position + lato - carta.up * (Alto * 0.05f);
         }
 
         // ------------------------------------------------------------------ inquadrature

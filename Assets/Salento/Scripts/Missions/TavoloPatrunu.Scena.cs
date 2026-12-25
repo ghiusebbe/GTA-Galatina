@@ -15,7 +15,7 @@ namespace Salento.Missions
         const float Sedile = 0.69f;
 
         readonly Transform[] m_vetri = new Transform[Bicchieri], m_vino = new Transform[Bicchieri], m_soldi = new Transform[Posti];
-        Transform m_rsulu, m_mazzo, m_filo;
+        Transform m_rsulu, m_filo;
         TextMesh m_titolo, m_sotto, m_piatto;
         readonly TextMesh[] m_nomi = new TextMesh[Posti], m_punti = new TextMesh[Posti], m_segni = new TextMesh[Posti];
         int m_banco;                               // da che parte stanno rsulu e soldi: chi comanda adesso
@@ -42,6 +42,7 @@ namespace Salento.Missions
         {
             for (int i = 0; i < 40; i++) m_carte[i] = Oggetto("carta", s_facce[i]);
             m_mazzo = Oggetto("mazzo", s_mazzo);
+            m_mezzo = Oggetto("mazzo", s_mazzo);
             for (int i = 0; i < Posti; i++) m_soldi[i] = Oggetto("soldi", s_banconote[0]);
             var mats = SalentoWorld.Instance.Materials;
             var lib = OsmTownBuilder.Lib(mats);
@@ -95,7 +96,13 @@ namespace Salento.Missions
             m_filo.gameObject.SetActive(false);
             m_banco = 2;
             Metti(m_rsulu, Brocca(m_banco));
-            MostraMazzo(40);
+            for (int k = 0; k < Posti; k++) m_sue[k].Clear();
+            Pila(m_mezzo, 0);
+            System.Array.Clear(m_dorme, 0, Posti);
+            m_mazzoDi = m_mazziere;
+            MazzoDavanti(m_mazzoDi);
+            m_siDanno = false;
+            m_fretta = 1f;
             m_storto = 0f;
             Lavagna(null);
         }
@@ -110,13 +117,16 @@ namespace Salento.Missions
         static Posto AlCentro(int b) => InPiano(b % 2 == 0 ? -0.041f : 0.041f, b < 2 ? -0.041f : 0.041f, b * 40f);
         /// <summary>Il bicchiere offerto a k, e quello che k deve bere: vicino alla sua destra, davanti alle carte.</summary>
         static Posto Offerto(int k) => Da(k, InPiano(0.012f, -0.108f));
-        static Posto Davanti(int k) => Da(k, InPiano(0.100f, -0.200f));
+        Posto Davanti(int k) => Da(k, InPiano(DormeADestra(k) ? 0.015f : 0.100f, -0.200f));
         static Posto Brocca(int k) => Da(k, InPiano(0.335f, -0.325f, 180f));      // col manico verso di lui
-        /// <summary>Dov'è il piatto quando comanda k, e il mucchio delle carte: dagli angoli liberi dal rsulu.</summary>
+        /// <summary>Dov'è il piatto quando comanda k: l'altro angolo dalla sua parte.</summary>
         static Posto Soldi(int k, int i) => Da(k, Piatta(-0.335f + i * 0.012f, -0.335f + i * 0.008f, -30f + i * 24f, 0.001f + i * 0.0008f));
-        Posto NelMazzo(int sotto) => Da(m_banco, Piatta(0.335f, 0.335f, 8f, sotto * Spesso, true));
         /// <summary>La primiera stesa: quattro carte che si coprono a metà, girate verso chi le ha calate.</summary>
-        static Posto InFila(int k, int i) => Da(k, Piatta(-0.106f + i * 0.041f, -0.185f, 0f, 0.001f + i * 0.0012f));
+        Posto InFila(int k, int i)
+        {
+            bool stretta = DormeASinistra(k) || DormeADestra(k);      // allora sta fra le sue mani, più vicina a lui
+            return Da(k, Piatta((stretta ? -0.0615f : -0.106f) + i * 0.041f, stretta ? -0.306f : -0.185f, 0f, 0.001f + i * 0.0012f));
+        }
 
         // chi gioca tiene le carte basse sotto gli occhi, gli altri dritte davanti al petto; il perno è lontano, se no dieci carte fanno una ruota
         static readonly Vector3[] s_ventaglio = { new Vector3(-0.045f, 0.94f, -0.405f), new Vector3(-0.035f, 0.965f, -0.405f) };
@@ -125,15 +135,17 @@ namespace Salento.Missions
 
         static Vector3 SuVentaglio(int chi) => Vector3.ProjectOnPlane(Vector3.up * 0.35f + Vector3.forward * (chi == 0 ? 1f : 0.2f), s_faccia[chi]).normalized;
 
-        static Posto InMano(int k, int i, int n, float alza)
+        protected override Posto InMano(int k, int i, int n, float alza, float apre = 1f)
         {
             int t = k == 0 ? 0 : 1;
             Vector3 f = s_faccia[t], su = SuVentaglio(t);
-            Vector3 verso = Quaternion.AngleAxis((i - (n - 1) * 0.5f) * GradiCarta, -f) * su;
+            Vector3 verso = Quaternion.AngleAxis((i - (n - 1) * 0.5f) * GradiCarta * apre, -f) * su;
             return Da(k, new Posto(s_ventaglio[t] - su * Perno + verso * (Perno + Alto * 0.42f + alza * Alzata) + f * (i * 0.0011f), Quaternion.LookRotation(f, verso)));
         }
 
-        void TieneLeCarte(int k)
+        protected override Vector3 Pugno => new Vector3(-0.045f, 0.858f, -0.385f);
+
+        protected override void TieneLeCarte(int k)
         {
             int t = k == 0 ? 0 : 1;
             Quaternion q = m_radice.rotation * Verso(k);
@@ -145,14 +157,6 @@ namespace Salento.Missions
 
         /// <summary>Più o meno la faccia di chi sta al posto k: dove si guarda per guardare lui.</summary>
         Vector3 Faccia(int k) => Mondo(Da(k, new Vector3(0f, 1.24f, -0.53f)));
-
-        /// <summary>Il bordo destro della carta, per chi sta al posto k.</summary>
-        Vector3 Bordo(int k, Transform carta)
-        {
-            Vector3 lato = carta.right * Largo * 0.42f;
-            if (Vector3.Dot(lato, m_radice.rotation * Verso(k) * Vector3.right) < 0f) lato = -lato;
-            return carta.position + lato - carta.up * (Alto * 0.05f);
-        }
 
         // ------------------------------------------------------------------ bicchieri e rsulu
 
@@ -199,15 +203,7 @@ namespace Salento.Missions
             Segue(p, Vetro(vetro));
         }
 
-        // ------------------------------------------------------------------ mazzo, soldi, lavagna
-
-        void MostraMazzo(int quante)
-        {
-            m_mazzo.gameObject.SetActive(quante > 0);
-            Posto a = NelMazzo(0);
-            Metti(m_mazzo, new Posto(a.p, Da(m_banco, Piatta(0f, 0f, 8f)).q));
-            m_mazzo.localScale = new Vector3(1f, 1f, Mathf.Max(1, quante) * Spesso);
-        }
+        // ------------------------------------------------------------------ soldi, lavagna
 
         void MostraSoldi(int taglio)
         {
@@ -220,26 +216,13 @@ namespace Salento.Missions
             m_piatto.text = $"piatto {s_tagli[taglio] * Posti} euro";
         }
 
-        /// <summary>Comanda k: il rsulu, il piatto e il mucchio delle carte passano dalla sua parte.</summary>
+        /// <summary>Comanda k: il rsulu e il piatto passano dalla sua parte.</summary>
         void Cede(int k)
         {
             if (k == m_banco) return;
             m_banco = k;
             Vola(m_rsulu, Brocca(k), 0.7f, 0.05f, () => SalentoAudio.PlayUi("tocco"));
             for (int i = 0; i < Posti; i++) Vola(m_soldi[i], Soldi(k, i), 0.55f + i * 0.05f, 0.03f);
-            Posto a = NelMazzo(0);
-            Vola(m_mazzo, new Posto(a.p, Da(k, Piatta(0f, 0f, 8f)).q), 0.6f, 0.03f);
-        }
-
-        /// <summary>Le carte della mano di prima tornano nel mazzo.</summary>
-        void Raccogli()
-        {
-            for (int i = 0; i < 40; i++)
-            {
-                var c = m_carte[i];
-                if (c.gameObject.activeSelf) Vola(c, NelMazzo(i), 0.35f, 0.03f, () => c.gameObject.SetActive(false));
-            }
-            MostraMazzo(40);
         }
 
         // la lavagna sta fra chi è a sinistra e chi è di fronte, girata verso chi gioca
@@ -284,7 +267,7 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ inquadrature
 
-        enum Vista { Fianco, Mano, Tavolo, Gente, Beve, Lavagna }
+        enum Vista { Fianco, Mano, Mazzo, Carte, Tavolo, Gente, Beve, Lavagna }
         Vista m_vista;
         int m_verso;                               // chi si guarda mentre si tratta
         float m_lato = 1f, m_campo, m_stacco, m_storto;
@@ -315,6 +298,12 @@ namespace Salento.Missions
                 switch (m_vista)
                 {
                     case Vista.Mano: giu = 52f; campo = 47f; break;
+                    case Vista.Mazzo: giu = 57f; campo = 48f; break;
+                    case Vista.Carte:
+                        // tutto il tavolo, e le mani di chi dà le carte
+                        giu = m_verso == 0 ? 45f : 38f; campo = 62f;
+                        lato = m_verso == 1 ? 9f : m_verso == 3 ? -9f : 0f;
+                        break;
                     case Vista.Gente:
                         // un passo indietro rispetto agli occhi: chi sta ai lati se no resta fuori
                         giu = 19f; campo = 60f;

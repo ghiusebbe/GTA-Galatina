@@ -21,10 +21,10 @@ namespace Salento.Missions
         [Serializable] class Tavolo { public string bar, rivale, riserva; public float x, z, gira; [NonSerialized] public Transform radice; }
         [Serializable] class Rivale { public string id, nome; public int modello; public float bravura = 0.7f, manica; }
         [Serializable] class Frase { public string chi, quando, text, it; }
-        [Serializable] class Dati { public List<Tavolo> tavoli = new List<Tavolo>(); public List<Rivale> rivali = new List<Rivale>(); public List<Frase> frasi = new List<Frase>(); }
+        [Serializable] class Dati { public List<Tavolo> tavoli = new List<Tavolo>(); public List<Rivale> rivali = new List<Rivale>(); public List<Frase> frasi = new List<Frase>(); public List<Umore> umori = new List<Umore>(); }
 
         const float Arriva = 70f, Lascia = 90f, Raggio = 1.9f;
-        const float Riposa = 0.32f, Porta = 0.42f;       // la mano che va o torna, la mano che porta la carta
+        const float Porta = 0.42f;                       // la mano che porta una carta
 
         Dati m_dati;
         Tavolo m_tavolo;                 // il più vicino: lì c'è l'avversario
@@ -145,7 +145,7 @@ namespace Salento.Missions
             m_vitaLui = m_lui.Health;
             m_suo = PosaCarte.Siedi(m_lui, sedile, giro);
             if (m_suo == null) Togli();
-            else { m_suo.Manica = chi.manica; Mani(m_suo); }
+            else { m_suo.Manica = chi.manica; m_volto[1] = Faccia.Of(m_lui); Mani(m_suo); }
         }
 
         void Togli()
@@ -202,16 +202,19 @@ namespace Salento.Missions
             for (int i = 0; i < 40; i++) m_carte[i].gameObject.SetActive(false);
             for (int s = 0; s < 2; s++) { m_prese[s].gameObject.SetActive(false); m_soldi[s].gameObject.SetActive(false); }
             m_mazzo.gameObject.SetActive(false);
+            Pila(m_mezzo, 0);
+            m_fretta = 1f;
+            m_siDanno = false;
             m_nomi.text = m_punteggio.text = "";
-            if (m_suo != null) { Mani(m_suo); m_suo.Parla = false; }
+            if (m_suo != null) { Mani(m_suo); Tace(1); }
+            m_volto[0] = null;
             TornaInPiedi(ped);
         }
 
         void Mani(PosaCarte p)
         {
             p.Piano = m_radice.position.y + Piano;
-            p.Regge = 0f;
-            p.Tende = 0f;
+            p.Regge = p.Tende = p.DalVentaglio = 0f;
         }
 
         /// <summary>Ogni fotogramma da seduti: chi disturba la partita, le carte che si muovono, le mani.</summary>
@@ -226,6 +229,7 @@ namespace Salento.Missions
                 return;
             }
             Sfuma();
+            if (m_siDanno && ConfermaTasto) m_fretta = 3f;      // chi ha fretta manda avanti il mazziere
             MuoviVoli(Time.deltaTime);
         }
 
@@ -238,7 +242,8 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ la serata
 
-        PosaCarte Mano(int chi) => chi == 0 ? m_io : m_suo;
+        protected override PosaCarte Mano(int chi) => chi == 0 ? m_io : m_suo;
+        protected override Quaternion Lato(int chi) => Quaternion.Euler(0f, 180f * chi, 0f);
 
         IEnumerator Serata(Ped ped)
         {
@@ -246,14 +251,8 @@ namespace Salento.Missions
             while (m_nero < 1f) yield return null;
             if (!AlPosto(ped, Mondo(new Vector3(0f, 0f, -Sedile)), m_radice.rotation)) { InPiedi(ped, true); yield break; }
             Mani(m_io);
-            foreach (int s in s_dueLati)
-            {
-                Vector3 v = s_ventaglio[s], su = SuVentaglio(s), f = s_faccia[s];
-                Quaternion q = m_radice.rotation * Quaternion.Euler(0f, 180f * s, 0f);
-                var m = Mano(s);
-                m.Ventaglio = m_radice.position + q * v; m.SuCarte = q * su; m.FacciaCarte = q * f;
-                m.Guarda = Occhi(1 - s);
-            }
+            m_volto[0] = Faccia.Of(ped);
+            for (int s = 0; s < 2; s++) { TieneLeCarte(s); Mano(s).Guarda = Occhi(1 - s); }
             ScegliLato();
             Inquadra(Vista.Fianco, true);
             m_neroMeta = 0f;
@@ -271,7 +270,6 @@ namespace Salento.Missions
             }
         }
 
-        static readonly int[] s_dueLati = { 0, 1 };
         Vector3 Occhi(int chi) => Mondo(new Vector3(0f, 1.26f, chi == 0 ? -0.46f : 0.46f));
 
         /// <summary>I soldi sul tavolo: si sceglie la banconota e si comincia, o ci si alza.</summary>
@@ -358,36 +356,58 @@ namespace Salento.Missions
             yield return Finale(g);
         }
 
+        bool m_siDanno;
+        protected override float Calma => m_siDanno ? 1.35f : 1f;      // mescolare e dare le carte vuole il suo tempo
+        int m_attese;                    // quanti devono ancora aprirsi le carte in mano
+
+        /// <summary>Dà le carte chi non comincia: mescola, tre a testa una per volta, poi scopre la briscola e ci posa sopra il mazzo.</summary>
         IEnumerator DaiLeCarte(Briscola g)
         {
+            int d = 1 - g.Primo;
+            m_siDanno = true;
             Inquadra(Vista.Fianco);
             Quaderno(0, 0);
-            MostraMazzo(40);
-            SalentoAudio.PlayUi("mazzo");
-            m_io.Guarda = m_suo.Guarda = Mondo(new Vector3(0.15f, Piano, 0f));
-            yield return Aspetta(0.9f);
-            int restano = 40;
-            // tre a testa, coperte davanti a ognuno; poi la briscola, scoperta sotto il mazzo
+            Mazzo(40);
+            Metti(m_mazzo, Mucchio(d, 0.02f, -0.2f));
+            m_io.Guarda = m_suo.Guarda = Mondo(Di(d, Piatta(0f, -0.2f, 0f)).p);
+            yield return Pausa(0.35f);
+            yield return PrendeEMescola(d);
+            Inquadra(Vista.Tavolo);
             for (int giro = 0; giro < 3; giro++)
                 for (int k = 0; k < 2; k++)
                 {
                     int chi = (g.Primo + k) % 2;
-                    var c = Esce(g.mano[chi][giro], restano);
-                    Vola(c, Di(chi, Piatta(-0.05f + giro * 0.05f, -0.2f, (giro - 1) * 12f, 0.001f + giro * 0.0006f, true)), 0.24f, 0.03f);
-                    MostraMazzo(--restano);
-                    SalentoAudio.PlayUi("carta");
-                    yield return Aspetta(0.15f);
+                    Posto arrivo = Di(chi, Piatta(-0.035f + giro * 0.035f + Caso(0.008f), -0.2f + Caso(0.01f), 180f + (giro - 1) * 10f + Caso(7f), 0.001f + giro * 0.0006f, true));
+                    Vector3 qui = Quaternion.Inverse(Lato(d)) * arrivo.p;
+                    Mano(d).Guarda = Mondo(arrivo.p);
+                    yield return Dai(d, g.mano[chi], giro, 1, chi == d ? qui : new Vector3(qui.x * 0.4f + 0.02f, 0f, -0.07f), arrivo);
                 }
-            var sotto = Esce(g.ScopertaBriscola, restano);
-            Vola(sotto, BriscolaScoperta, 0.45f, 0.09f);
-            SalentoAudio.PlayUi("carta");
-            yield return FineVoli();
-            MostraMazzo(g.mazzo.Count - 1);
-            // si prendono in mano
-            for (int s = 0; s < 2; s++) StartRegge(s, 1f);
-            for (int s = 0; s < 2; s++) for (int i = 0; i < 3; i++) Vola(m_carte[g.mano[s][i]], InMano(s, i, 3, 0f), 0.55f, 0.02f);
-            yield return Aspetta(0.6f);
-            yield return FineVoli();
+            // la briscola: sfilata da sopra, girata e messa di traverso
+            yield return Va(d, () => Bordo(d, m_mazzo), 0.25f, 0.2f);
+            Mazzo(m_nelMazzo - 1);
+            var sotto = m_carte[g.ScopertaBriscola];
+            Metti(sotto, Coperta(m_mazzo));
+            sotto.gameObject.SetActive(true);
+            Vola(sotto, BriscolaScoperta, 0.5f, 0.07f, () => SalentoAudio.PlayUi("cala"));
+            m_io.Guarda = m_suo.Guarda = Mondo(BriscolaScoperta.p);
+            yield return Accompagna(d, sotto, 0.5f, 0f);
+            yield return PosaIlMazzo(d, new Posto(NelMazzo(0).p, Piatta(0f, 0f, 3f).q));
+            m_attese = 2;
+            for (int s = 0; s < 2; s++) StartCoroutine(Raccoglie(s, g));
+            yield return Pausa(0.2f);
+            Inquadra(Vista.Mano);
+            while (m_attese > 0) yield return null;
+            m_siDanno = false;
+            m_fretta = 1f;
+        }
+
+        static float Caso(float quanto) => UnityEngine.Random.Range(-quanto, quanto);
+
+        IEnumerator Raccoglie(int chi, Briscola g)
+        {
+            yield return Pausa(UnityEngine.Random.value * 0.25f);
+            yield return Apre(chi, g.mano[chi]);
+            m_attese--;
         }
 
         Transform Esce(int carta, int mazzo)
@@ -396,12 +416,6 @@ namespace Salento.Missions
             Metti(c, NelMazzo(mazzo));
             c.gameObject.SetActive(true);
             return c;
-        }
-
-        void StartRegge(int chi, float meta) => StartCoroutine(Reggi(Mano(chi), meta));
-        IEnumerator Reggi(PosaCarte p, float meta)
-        {
-            while (p != null && m_seduto && p.Regge != meta) { p.Regge = Mathf.MoveTowards(p.Regge, meta, Time.deltaTime * 2.2f); yield return null; }
         }
 
         /// <summary>Le carte in mano si stringono o si aprono al loro posto.</summary>
@@ -481,46 +495,33 @@ namespace Salento.Missions
             fatto(quale);
         }
 
-        /// <summary>La destra va alla carta, la stringe, la porta sul panno e torna.</summary>
+        /// <summary>La carta scelta esce dal ventaglio e va in mezzo al tavolo.</summary>
         IEnumerator CalaCarta(Briscola g, int chi, int quale, int ordine)
         {
-            var p = Mano(chi);
             var carta = m_carte[g.Cala(chi, quale)];
-            p.DalVentaglio = 1f;
-            for (float t = 0f; t < 1f; t += Time.deltaTime / Riposa) { p.Destra = Bordo(chi, carta); p.Tende = t; yield return null; }
-            p.Tende = 1f;
-            if (chi == 0) { Array.Clear(m_alza, 0, 3); Inquadra(Vista.Tavolo); }
-            Vola(carta, InTerra(chi, ordine), Porta, 0.05f, () => SalentoAudio.PlayUi("cala"));
-            Ventagli(g, chi);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / Porta) { p.Destra = Bordo(chi, carta); p.DalVentaglio = 1f - Dolce(t); yield return null; }
-            yield return FineVoli();
-            p.DalVentaglio = 0f;
-            p.Destra = Bordo(chi, carta);
-            StartCoroutine(Ritira(p));
-            yield return Aspetta(0.12f);
-        }
-
-        IEnumerator Ritira(PosaCarte p)
-        {
-            for (float t = p.Tende; t > 0f && p != null && m_seduto; t -= Time.deltaTime / Riposa) { p.Tende = t; yield return null; }
-            if (p != null) p.Tende = 0f;
+            Posto a = InTerra(chi, ordine);
+            a.q = Quaternion.Euler(0f, Caso(6f), 0f) * a.q;
+            yield return Cala(chi, carta, a, () =>
+            {
+                if (chi == 0) Array.Clear(m_alza, 0, 3);
+                Inquadra(Vista.Tavolo);      // anche quando cala l'altro: la carta si segue fino al tavolo
+                Ventagli(g, chi);
+            });
+            StartCoroutine(Ritira(chi));
+            yield return Pausa(0.12f);
         }
 
         IEnumerator TiraASe(int chi, int a, int b)
         {
-            var p = Mano(chi);
             Transform prima = m_carte[a], seconda = m_carte[b];
             var sopra = m_carte[chi == 0 ? a : b];
-            p.DalVentaglio = 0f;
-            float da = p.Tende;
-            for (float t = da; t < 1f; t += Time.deltaTime / Riposa) { p.Destra = Bordo(chi, sopra); p.Tende = t; yield return null; }
-            p.Tende = 1f;
+            yield return Va(chi, () => Bordo(chi, sopra), 0f, Riposa);
             Vola(prima, Presa(chi, m_quante[chi]), 0.5f, 0.05f);
             Vola(seconda, Presa(chi, m_quante[chi] + 1), 0.5f, 0.055f);
             SalentoAudio.PlayUi("carta");
             // la mano accompagna le carte fin dove arriva comoda, poi torna mentre finiscono da sole
-            for (float t = 0f; t < 0.55f; t += Time.deltaTime / 0.5f) { p.Destra = Bordo(chi, sopra); yield return null; }
-            StartCoroutine(Ritira(p));
+            yield return Accompagna(chi, sopra, 0.28f, 0f);
+            StartCoroutine(Ritira(chi));
             yield return FineVoli();
             prima.gameObject.SetActive(false);
             seconda.gameObject.SetActive(false);
@@ -540,18 +541,15 @@ namespace Salento.Missions
         IEnumerator PescaUna(Briscola g, int k)
         {
             int chi = (g.Primo + k) % 2, n = g.mano[chi].Count, c = g.mano[chi][n - 1];
-            var p = Mano(chi);
             var carta = m_carte[c];
             if (c != g.ScopertaBriscola) Esce(c, g.mazzo.Count + 1 - k);
-            p.DalVentaglio = 0f;
-            for (float t = p.Tende; t < 1f; t += Time.deltaTime / Riposa) { p.Destra = Bordo(chi, carta); p.Tende = t; yield return null; }
-            p.Tende = 1f;
+            yield return Va(chi, () => Bordo(chi, carta), 0f, Riposa);
             MostraMazzo(g.mazzo.Count - k);
             SalentoAudio.PlayUi("carta");
             for (int i = 0; i < n - 1; i++) Vola(m_carte[g.mano[chi][i]], InMano(chi, i, n, 0f), 0.3f, 0f);
             Vola(carta, InMano(chi, n - 1, n, 0f), Porta, 0.03f);
-            for (float t = 0f; t < 1f; t += Time.deltaTime / Porta) { p.Destra = Bordo(chi, carta); p.DalVentaglio = Dolce(t); yield return null; }
-            StartCoroutine(Ritira(p));
+            yield return Accompagna(chi, carta, Porta, 1f);
+            StartCoroutine(Ritira(chi));
         }
 
         IEnumerator Finale(Briscola g)
@@ -560,7 +558,7 @@ namespace Salento.Missions
             int posta = m_ultimaPunta;
             MissionManager.Instance.Save.RecordBriscola(posta, pari ? posta : vinto ? posta * 2 : 0, vinto);
             m_inGioco = false;
-            for (int s = 0; s < 2; s++) StartRegge(s, 0f);
+            for (int s = 0; s < 2; s++) StartCoroutine(Reggi(s, 0f));
             Inquadra(Vista.Avversario);
             m_io.Guarda = Occhi(1);
             m_suo.Guarda = Occhi(0);
@@ -608,15 +606,7 @@ namespace Salento.Missions
             m_ultima = m_adatte[UnityEngine.Random.Range(0, m_adatte.Count)];
             var riga = new DialogueLine { speaker = m_rivale.nome, text = m_ultima.text, it = m_ultima.it };
             MissionManager.Instance.ShowSubtitle(riga);
-            StartCoroutine(Parla(riga.Durata * 0.8f));
-        }
-
-        IEnumerator Parla(float s)
-        {
-            var p = m_suo;
-            p.Parla = true;
-            yield return Aspetta(s);
-            if (p != null) p.Parla = false;
+            Parla(1, riga, m_dati.umori, quando);
         }
 
         void OnGUI()

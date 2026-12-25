@@ -351,7 +351,7 @@ namespace Salento.Core
             Quaternion manoS = Quaternion.Slerp(Verso(avanti * 0.9f + destra * 0.42f - su * 0.1f, -su), tiene, regge);
             Vector3 riposoS = transform.TransformPoint(new Vector3(-s_posata.x, 0f, s_posata.z));
             riposoS.y = alto + Polso + Manica;
-            Vector3 polsoS = Vector3.Lerp(riposoS, Ventaglio - (tiene * Vector3.forward) * 0.088f - FacciaCarte * 0.036f, regge) + su * respiro * 0.001f;
+            Vector3 polsoS = Vector3.Lerp(riposoS, Ventaglio - (tiene * Vector3.forward) * 0.088f - FacciaCarte * 0.036f, regge) + su * (respiro * 0.001f + Mathf.Sin(regge * Mathf.PI) * 0.055f);      // si gira per aria, non dentro al tavolo
             if (crolla > 0f) polsoS = Vector3.Lerp(polsoS, transform.TransformPoint(new Vector3(-0.2f, 0f, 0.14f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
             Arto(m_clavicolaS, m_sinistro, -1f, polsoS, manoS * sciolta, destra, su, avanti, crolla, alto + GomitoPosato);
             for (int i = Indice; i < Braccio; i++) m_sinistro[i].localRotation = Quaternion.Slerp(m_posateS[i], m_regge[i], regge);

@@ -9,8 +9,9 @@ namespace Salento.Missions
     /// Quello che hanno in comune i giochi di carte al tavolo (briscola, patrunu): le quaranta carte e le banconote, i posti sul
     /// piano e le cose che si spostano da un posto all'altro. Le misure sono in metri dal centro del tavolo, a terra; chi gioca sta
     /// dalla parte delle z negative. Le figure vengono tutte da Resources/Salento/Carte/carte.png (Tools/genera_carte.py): un materiale solo.
+    /// Le mani che muovono le carte sono in TavoloCarte.Mani.cs.
     /// </summary>
-    public abstract class TavoloCarte : GiocoSeduto
+    public abstract partial class TavoloCarte : GiocoSeduto
     {
         protected const float Piano = 0.756f, Largo = 0.064f, Alto = 0.1057f, Spesso = 0.00045f;
         const int Foglio = 2048;
@@ -18,7 +19,10 @@ namespace Salento.Missions
         /// <summary>Un posto sul tavolo: dove sta la carta, com'è girata (z = la faccia, y = il lato alto della figura).</summary>
         protected struct Posto { public Vector3 p; public Quaternion q; public Posto(Vector3 p, Quaternion q) { this.p = p; this.q = q; } }
 
-        class Volo { public Transform cosa; public Posto da, a; public float t, dura, arco; public System.Action arriva; }
+        class Volo { public Transform cosa; public Posto da, a; public float t, dura, arco; public System.Action arriva; public Moto moto; }
+
+        /// <summary>Come va una cosa che si sposta: parte e si ferma piano, prende velocità e basta, o rallenta strisciando.</summary>
+        protected enum Moto { Dolce, Parte, Frena }
 
         protected Transform m_radice;                       // il tavolo in cui si gioca, o il più vicino
         protected readonly Transform[] m_carte = new Transform[40];
@@ -172,13 +176,10 @@ namespace Salento.Missions
 
         protected static float Dolce(float t) => t * t * (3f - 2f * t);
 
-        /// <summary>Quanto si va piano a questo tavolo: 1,5 = ogni gesto dura una volta e mezza.</summary>
-        protected virtual float Calma => 1f;
-
-        protected void Vola(Transform cosa, Posto a, float dura, float arco, System.Action arriva = null)
+        protected void Vola(Transform cosa, Posto a, float dura, float arco, System.Action arriva = null, Moto moto = Moto.Dolce)
         {
             for (int i = m_voli.Count - 1; i >= 0; i--) if (m_voli[i].cosa == cosa) m_voli.RemoveAt(i);
-            m_voli.Add(new Volo { cosa = cosa, da = new Posto(cosa.localPosition, cosa.localRotation), a = a, dura = Mathf.Max(0.01f, dura * Calma), arco = arco, arriva = arriva });
+            m_voli.Add(new Volo { cosa = cosa, da = new Posto(cosa.localPosition, cosa.localRotation), a = a, dura = Mathf.Max(0.01f, dura * Calma), arco = arco, arriva = arriva, moto = moto });
         }
 
         protected void MuoviVoli(float dt)
@@ -186,8 +187,8 @@ namespace Salento.Missions
             for (int i = m_voli.Count - 1; i >= 0; i--)
             {
                 var v = m_voli[i];
-                v.t = Mathf.Min(1f, v.t + dt / v.dura);
-                float k = Dolce(v.t);
+                v.t = Mathf.Min(1f, v.t + dt * m_fretta / v.dura);
+                float k = v.moto == Moto.Parte ? v.t * v.t : v.moto == Moto.Frena ? 1f - (1f - v.t) * (1f - v.t) : Dolce(v.t);
                 v.cosa.localPosition = Vector3.Lerp(v.da.p, v.a.p, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * v.arco);
                 v.cosa.localRotation = Quaternion.Slerp(v.da.q, v.a.q, k);
                 if (v.t < 1f) continue;
