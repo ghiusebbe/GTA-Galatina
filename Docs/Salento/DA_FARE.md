@@ -45,6 +45,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Prima tappa scritta il 25/12/2026, stanze e codice: compila, **non provata in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
   - Mancano la seconda tappa (vicoli, autorimessa, paesino) e la terza (porto, camerino, missione finta): solo dopo aver giocato la prima.
   - Trovato preparandola e corretto il 25/12/2026: accovacciati non si diventava più bassi. Da provare in gioco: passare sotto, ripararsi dietro un muretto, sparare da giù.
+    Lo stesso giorno è stato tolto l'inceppo all'imbocco dei passaggi bassi (sotto i 2,1 m): da provare alle porte e sotto gli archi.
 
 ## 2. Cose da fare
 

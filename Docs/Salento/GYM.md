@@ -103,7 +103,8 @@ Tutto **fuori da Unity**, il 25/12/2026:
   Provato con PhysX, il motore fisico di Unity, da solo: in piedi si ferma all'imbocco, accovacciato entra, sotto il soffitto non si rialza, fuori sì.
 - **Da guardare: il gradino da 40 cm.** Deve fermarlo, ma con PhysX dipende da un'impostazione di Unity che da fuori non si vede: con una si ferma, con l'altra sale. Se giocando la lampada
   viene rossa, Uccio sale davvero 40 cm: o va bene così, e si cambia l'attesa in `genera_gym.py`, o gli si abbassa il passo in `Ped.cs`.
-- In piedi, all'imbocco del cunicolo da 1,9 m, PhysX lo fa inceppare quasi un secondo: il passo per salire i gradini lo alza di 30 cm. Se si nota nelle porte del gioco, si abbassa `stepOffset`.
+- In piedi, all'imbocco del cunicolo da 1,9 m, PhysX lo faceva inceppare quasi un secondo: per salire i gradini lo solleva di 30 cm a ogni passo. **Corretto** in `Ped.cs` (`Sblocca`):
+  chi si blocca prova col passo corto. Con PhysX da solo passa senza fermarsi sotto porte da 1,8 a 2 m, anche correndo e di sbieco; gradini, scale e salite sono come prima.
 
 Da guardare giocando: che la Gym si apra e si chiuda dalla pausa, che i totem aprano i pannelli, che le scritte si leggano dal verso giusto, che i nemici girino
 attorno ai muretti, e che le lampade dicano le stesse cose con la fisica vera.

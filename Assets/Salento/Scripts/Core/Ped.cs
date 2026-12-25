@@ -83,9 +83,8 @@ namespace Salento.Core
         bool m_entering;
 
         // Il corpo che urta le cose, da accovacciati: nell'animazione la testa arriva a 1,17 m, e qui 8 cm sono di margine sotto i piedi.
-        // Anche il gradino si abbassa: coi 30 cm di quando si sta in piedi ci si inceppa all'imbocco di un passaggio basso.
-        const float AltoAccovacciato = 1.1f / 1.75f, GradinoAccovacciato = 0.2f;
-        float m_alto, m_gradino;    // le misure in piedi, tenute da parte
+        const float AltoAccovacciato = 1.1f / 1.75f;
+        float m_alto;    // l'altezza in piedi, tenuta da parte
         static readonly Collider[] s_sopra = new Collider[16];
 
         /// <summary>Accovacciato davvero, col corpo più basso. IsCrouching è quello che vuole fare: sotto un soffitto basso non si rialza.</summary>
@@ -106,8 +105,6 @@ namespace Salento.Core
             }
             Basso = true;
             m_alto = m_cc.height;
-            m_gradino = m_cc.stepOffset;
-            m_cc.stepOffset = GradinoAccovacciato;
             m_cc.height = m_alto * AltoAccovacciato;
             m_cc.center = new Vector3(0f, m_cc.height * 0.5f, 0f);    // i piedi restano dove sono
         }
@@ -120,7 +117,6 @@ namespace Salento.Core
             Basso = false;
             m_cc.height = m_alto;
             m_cc.center = new Vector3(0f, m_alto * 0.5f, 0f);
-            m_cc.stepOffset = m_gradino;
         }
 
         bool CiStaInPiedi()
@@ -133,6 +129,28 @@ namespace Salento.Core
             return true;
         }
 
+        // Per salire i gradini Unity a ogni passo solleva il corpo di 30 cm: sotto un architrave basso la testa ci sbatte e si resta inceppati.
+        const float Gradino = 0.3f, GradinoCorto = 0.05f;
+        bool m_corto;
+        float m_cortoFino;
+
+        /// <summary>
+        /// Chi cammina e non va avanti prova col passo corto, che passa sotto gli architravi; se è fermo anche così (un gradino, un muro)
+        /// al fotogramma dopo torna quello normale. Così i gradini si salgono come prima e non serve cercare i soffitti a ogni passo.
+        /// </summary>
+        void Sblocca(bool aTerra, Vector3 voluto, Vector3 fatto)
+        {
+            bool corto = m_corto && Time.time < m_cortoFino;
+            if (aTerra && voluto.sqrMagnitude > 1e-7f && Vector3.Dot(fatto, voluto) < 0.8f * voluto.sqrMagnitude)
+            {
+                corto = !m_corto;
+                m_cortoFino = Time.time + 0.3f;
+            }
+            if (corto == m_corto) return;
+            m_corto = corto;
+            m_cc.stepOffset = corto ? GradinoCorto : Gradino;
+        }
+
         static int s_spawnCounter = 1;
 
         public static Ped Spawn(int model, Vector3 pos, Quaternion rot, int variantSeed = 0)
@@ -140,7 +158,7 @@ namespace Salento.Core
             var go = new GameObject("Persona " + model);
             go.transform.SetPositionAndRotation(pos, rot);
             var cc = go.AddComponent<CharacterController>();
-            cc.height = 1.75f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.875f, 0);
+            cc.height = 1.75f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.875f, 0); cc.stepOffset = Gradino;
             var ped = go.AddComponent<Ped>();
             ped.m_cc = cc;
             ped.Model = model;
@@ -357,7 +375,9 @@ namespace Salento.Core
             else m_vy = Mathf.Max(m_vy + Physics.gravity.y * Time.deltaTime, -40f);   // velocità terminale
             if (m_paracadute) Paracadute();
             JumpRequested = false;
-            m_cc.Move((move * speed + Vector3.up * m_vy + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime);
+            Vector3 prima = transform.position, passo = (move * speed + (Time.time < m_spintaFino ? m_spinta : Vector3.zero)) * Time.deltaTime;
+            m_cc.Move(passo + Vector3.up * (m_vy * Time.deltaTime));
+            Sblocca(aTerra, passo, transform.position - prima);
             // in aria: subito se ha saltato, dopo un attimo se cade (niente scatti scendendo un gradino)
             m_airTime = m_cc.isGrounded ? 0f : m_airTime + Time.deltaTime;
             SetAnimBool(P_Airborne, m_vy > 0.5f || m_airTime > 0.25f);
