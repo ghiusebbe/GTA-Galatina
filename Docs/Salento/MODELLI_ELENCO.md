@@ -148,6 +148,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Villa Sangiovanni, Leuca | `leuca_sangiovanni` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Masseria Li Ragni (inventata): interni | `masseria_li_ragni` | `claude/adoring-edison-beh3gj` | 25/12/2026 |
 
 ## Fatti
 
