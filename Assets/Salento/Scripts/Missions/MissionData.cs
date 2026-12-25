@@ -57,7 +57,7 @@ namespace Salento.Missions
     {
         /// <summary>
         /// dialogue, goto, spawnVehicle, enterVehicle, deliver, spawnPeds, killAll, protect, escape,
-        /// wait, timer, clearTimer, setHour, giveWeapon, despawn, message, bet, heal, incendio
+        /// wait, timer, clearTimer, setHour, giveWeapon, despawn, message, bet, heal, incendio, fuochiArtificio
         /// </summary>
         public string type;
         /// <summary>Obiettivo mostrato in alto sullo schermo.</summary>

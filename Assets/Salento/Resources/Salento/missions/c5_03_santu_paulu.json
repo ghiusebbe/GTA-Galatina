@@ -85,6 +85,15 @@
       "weapon": 352
     },
     {
+      "type": "fuochiArtificio",
+      "tag": "fuochi",
+      "poi": "masseria_li_ragni",
+      "offset": {
+        "x": -85,
+        "y": 205
+      }
+    },
+    {
       "type": "message",
       "text": "Mezzanotte: i fuochi di San Paolo",
       "seconds": 4
