@@ -76,7 +76,7 @@ namespace Salento.Core
         public Vector3 Occhi => m_collo.position + transform.up * 0.2f + transform.forward * 0.05f;
 
         static readonly Vector3 s_posata = new Vector3(0.2f, 0f, -0.055f);      // la destra a riposo (il polso), rispetto a chi è seduto; l'altezza è Polso sopra il piano
-        const float Polso = 0.037f, Spalla = 0.11f;
+        const float Polso = 0.037f, Spalla = 0.11f, GomitoPosato = 0.063f;
 
         /// <summary>Mette seduto un personaggio; 'sedile' è il centro della sedia, a terra. null se lo scheletro è un altro.</summary>
         public static PosaCarte Siedi(Ped ped, Vector3 sedile, Quaternion giro)
@@ -333,7 +333,7 @@ namespace Salento.Core
                 polso = Vector3.Lerp(polso, transform.TransformPoint(new Vector3(0.2f, 0f, 0.14f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
             }
 
-            Arto(m_clavicolaD, m_destro, 1f, polso, giro, destra, su, avanti, crolla);
+            Arto(m_clavicolaD, m_destro, 1f, polso, giro, destra, su, avanti, crolla, alto + GomitoPosato);
             float largo = Mathf.InverseLerp(GrossoManico, GrossoBicchiere, Grosso);
             for (int i = Indice; i < Braccio; i++)
             {
@@ -353,7 +353,7 @@ namespace Salento.Core
             riposoS.y = alto + Polso + Manica;
             Vector3 polsoS = Vector3.Lerp(riposoS, Ventaglio - (tiene * Vector3.forward) * 0.088f - FacciaCarte * 0.036f, regge) + su * respiro * 0.001f;
             if (crolla > 0f) polsoS = Vector3.Lerp(polsoS, transform.TransformPoint(new Vector3(-0.2f, 0f, 0.14f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
-            Arto(m_clavicolaS, m_sinistro, -1f, polsoS, manoS * sciolta, destra, su, avanti, crolla);
+            Arto(m_clavicolaS, m_sinistro, -1f, polsoS, manoS * sciolta, destra, su, avanti, crolla, alto + GomitoPosato);
             for (int i = Indice; i < Braccio; i++) m_sinistro[i].localRotation = Quaternion.Slerp(m_posateS[i], m_regge[i], regge);
             Appoggia(m_sinistro, 1f - regge);
 
@@ -392,8 +392,8 @@ namespace Salento.Core
             Gira(m_schiena2, Quaternion.AngleAxis(a * 0.4f, destra));
         }
 
-        /// <summary>Spalla e gomito portano il polso sul bersaglio, col gomito in basso e in fuori (solo in fuori a chi è sdraiato sul tavolo); poi si gira la mano.</summary>
-        static void Arto(Transform clavicola, Transform[] b, float lato, Vector3 polso, Quaternion giro, Vector3 destra, Vector3 su, Vector3 avanti, float sdraiato)
+        /// <summary>Spalla e gomito portano il polso sul bersaglio, col gomito in basso e in fuori (a chi è sdraiato sul tavolo ci si appoggia sopra); poi si gira la mano.</summary>
+        static void Arto(Transform clavicola, Transform[] b, float lato, Vector3 polso, Quaternion giro, Vector3 destra, Vector3 su, Vector3 avanti, float sdraiato, float appoggio)
         {
             // la spalla accompagna il braccio che si alza, se no resta uno spigolo
             Vector3 cade = destra * (lato * 0.25f) - su, sale = polso - b[0].position;
@@ -403,8 +403,17 @@ namespace Salento.Core
             float d = Mathf.Clamp(v.magnitude, Mathf.Abs(l1 - l2) + 0.02f, (l1 + l2) * 0.995f);
             v.Normalize();
             float x = (l1 * l1 - l2 * l2 + d * d) / (2f * d);
-            Vector3 polo = Vector3.ProjectOnPlane(destra * (lato * 0.6f) - su * (1f - sdraiato * 1.2f) - avanti * 0.35f, v).normalized;
-            Vector3 gomito = s + v * x + polo * Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f));
+            Vector3 polo = Vector3.ProjectOnPlane(destra * (lato * 0.6f) - su - avanti * 0.35f, v).normalized;
+            float raggio = Mathf.Sqrt(Mathf.Max(l1 * l1 - x * x, 0f));
+            if (sdraiato > 0f)
+            {
+                // il gomito gira attorno alla linea spalla-polso: dalla parte di fuori, fino all'altezza del tavolo
+                Vector3 sotto = Vector3.ProjectOnPlane(-su, v).normalized, fuori = Vector3.Cross(sotto, v);
+                if (Vector3.Dot(fuori, destra) * lato < 0f) fuori = -fuori;
+                float c = Mathf.Clamp((s.y + v.y * x - appoggio) / Mathf.Max(raggio * -sotto.y, 0.001f), -1f, 1f);
+                polo = Vector3.Slerp(polo, sotto * c + fuori * Mathf.Sqrt(1f - c * c), sdraiato).normalized;
+            }
+            Vector3 gomito = s + v * x + polo * raggio;
             // le ossa hanno la lunghezza su y e la punta del gomito su z: braccio e avambraccio si piegano come una cerniera, senza girarsi fra loro
             Vector3 omero = (gomito - s).normalized, ulna = (s + v * d - gomito).normalized;
             b[0].rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(polo, omero), omero);
