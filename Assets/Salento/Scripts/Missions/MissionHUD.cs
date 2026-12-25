@@ -275,7 +275,7 @@ namespace Salento.Missions
                 return;
             }
 
-            if (PlayerController.Seduto)       // al tavolo di briscola niente HUD: solo quello che si dice
+            if (PlayerController.Seduto)       // a un gioco da seduti niente HUD: solo quello che si dice
             {
                 if (m_line != null && Time.time < m_lineUntil) DrawSubtitle(W, H, 0f);
                 return;

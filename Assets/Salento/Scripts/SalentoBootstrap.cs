@@ -36,6 +36,8 @@ namespace Salento
             go.AddComponent<MissionHUD>();
             go.AddComponent<SalentoActivities>();
             go.AddComponent<TavoloBriscola>();
+            go.AddComponent<TavoloPatrunu>();
+            go.AddComponent<Sbornia>();
             go.AddComponent<SalentoJobs>();
             go.AddComponent<SalentoRadio>();
             go.AddComponent<SalentoAudio>();

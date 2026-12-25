@@ -24,6 +24,8 @@ namespace Salento.Missions
         public int maxHealthBonus;
         public int briscolaPlayed;
         public int briscolaWon;
+        // patrunu: serate, soldi, bicchieri di mieru e volte che si è finiti a dormire sul tavolo
+        public int patrunuPlayed, patrunuWon, totalPatrunuProfit, bicchieriMieru, sbornie;
         public int carTurboLevel;
         public int carArmorLevel;
         public int carHandlingLevel;
@@ -88,6 +90,17 @@ namespace Salento.Missions
             briscolaPlayed++;
             if (won) briscolaWon++;
             totalBriscolaProfit += payout - stake;
+            if (payout > 0) money += payout;
+            Store();
+        }
+
+        public void RecordPatrunu(int stake, int payout, bool won, int bicchieri, bool crollato)
+        {
+            patrunuPlayed++;
+            if (won) patrunuWon++;
+            if (crollato) sbornie++;
+            bicchieriMieru += bicchieri;
+            totalPatrunuProfit += payout - stake;
             if (payout > 0) money += payout;
             Store();
         }

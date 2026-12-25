@@ -76,7 +76,11 @@
     { "model": 1019, "id": "bagnante_donna_03_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_03", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_03_tex_2" },
     { "model": 1020, "id": "bagnante_donna_03_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_03", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_03_tex_3" },
     { "model": 1021, "id": "bagnante_donna_04_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_04", "altezza": 1.00, "randomizza": false },
-    { "model": 1022, "id": "bagnante_donna_04_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_04", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_04_tex_2" }
+    { "model": 1022, "id": "bagnante_donna_04_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_04", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_04_tex_2" },
+    { "model": 1030, "id": "cici", "nome": "Cici", "archetipo": "anziano", "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.98, "randomizza": false },
+    { "model": 1031, "id": "pippi", "nome": "Pippi", "archetipo": "paese", "risorsa": "Salento/Personaggi/folla_uomo_03", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.99, "randomizza": false },
+    { "model": 1032, "id": "vitu", "nome": "Vitu", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_07", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false },
+    { "model": 1033, "id": "gigi", "nome": "Gigi", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_02", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false }
   ],
   "archetipi": [
     {

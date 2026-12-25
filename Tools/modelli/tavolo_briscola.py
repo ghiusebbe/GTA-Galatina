@@ -139,7 +139,7 @@ def tavolo():
                       ([Vector((x, y, PIANO - .030)) for x, y in reversed(q)], [(0, 0)] * 4)], con_texture("panno"))
 
 
-def sedie():
+def sedie(lontane=SEDILE_Y, gradi=(0, 180)):
     prima = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=os.path.join(SEDIA, "model.gltf"))
     nuovi = [o for o in bpy.data.objects if o not in prima]
@@ -171,9 +171,9 @@ def sedie():
     seduta = max(piatte, key=lambda p: p.area).center.z
     k = SEDILE_Z / seduta
     print("seduta vera", seduta, "scala", k)
-    for s in (-1, 1):                                       # -1: chi gioca, le spalle a -Y
+    for g in gradi:                                         # 0: chi gioca, le spalle a -Y
         c = me.copy()
-        c.transform(Matrix.Translation((0, s * SEDILE_Y, 0)) @ Matrix.Rotation(0 if s < 0 else math.pi, 4, "Z")
+        c.transform(Matrix.Rotation(math.radians(g), 4, "Z") @ Matrix.Translation((0, -lontane, 0))
                     @ Matrix.Diagonal((k, k, k, 1)) @ Matrix.Translation((-cx, -cy, 0)))
         bpy.context.scene.collection.objects.link(bpy.data.objects.new("sedia", c))
 
@@ -210,13 +210,18 @@ def caffe(x, y):
         bpy.context.scene.collection.objects.link(o)
 
 
-nuova_scena()
-panno()
-legno()
-tavolo()
-sedie()
-caffe(-.315, .215)
-caffe(.315, -.255)
-esporta_prop("tavolo_briscola")
-if "--salva" in sys.argv:                                   # la scena per le prove
-    bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index("--salva") + 1])
+def finisci(nome):
+    esporta_prop(nome)
+    if "--salva" in sys.argv:                               # la scena per le prove
+        bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index("--salva") + 1])
+
+
+if __name__ == "__main__":
+    nuova_scena()
+    panno()
+    legno()
+    tavolo()
+    sedie()
+    caffe(-.315, .215)
+    caffe(.315, -.255)
+    finisci("tavolo_briscola")

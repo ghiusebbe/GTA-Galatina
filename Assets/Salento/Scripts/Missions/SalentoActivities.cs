@@ -379,7 +379,7 @@ namespace Salento.Missions
                     cand = null;
                 else if (cand != null && (ped.IsInBoat || ped.IsInPlane))
                     cand = null;
-                if (TavoloBriscola.Vicino) cand = null;       // accanto al tavolo di briscola il tasto serve a sedersi
+                if (TavoloBriscola.Vicino || TavoloPatrunu.Vicino) cand = null;       // accanto a un tavolo da gioco il tasto serve a sedersi
 
                 NearbySpot = cand;
                 if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage
@@ -451,6 +451,7 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ treno
 
         string m_viaggio, m_partenza;      // le due scritte sullo schermo nero (dove si va, da dove); null = non c'è
+        string m_battuta;                  // e una riga sotto, per chi si risveglia
         float m_nero;
 
         static float Km(ActivitySpot a, ActivitySpot b)
@@ -476,16 +477,21 @@ namespace Salento.Missions
 
         /// <summary>Lo schermo diventa nero, il tempo passa, e si torna a giocare: il treno, il taxi, un'auto riparata per strada.</summary>
         /// <param name="carica">Il paese da costruire mentre non si vede niente.</param>
-        System.Collections.IEnumerator Nero(string sopra, string titolo, int minuti, Action nelBuio, Vector3? carica = null)
+        /// <param name="battuta">Una riga in più, sotto: lo schermo è già nero e ci resta il tempo di leggerla.</param>
+        System.Collections.IEnumerator Nero(string sopra, string titolo, int minuti, Action nelBuio, Vector3? carica = null, string battuta = null)
         {
             m_partenza = sopra;
             m_viaggio = titolo;
-            SalentoAudio.PlayUi("ui_ok");
-            for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 2f) yield return null;
+            m_battuta = battuta;
+            if (battuta == null)
+            {
+                SalentoAudio.PlayUi("ui_ok");
+                for (m_nero = 0f; m_nero < 1f; m_nero += Time.unscaledDeltaTime * 2f) yield return null;
+            }
             m_nero = 1f;
             yield return null;      // lo schermo nero si vede prima che il gioco si fermi a costruire il paese
             if (carica.HasValue) SalentoWorld.Instance.LoadTownsAround(carica.Value, 50f);
-            yield return new WaitForSecondsRealtime(1.2f);
+            yield return new WaitForSecondsRealtime(battuta == null ? 1.2f : 3.5f);
             if (Ped.Instance != null && !Ped.Instance.IsDead)
             {
                 nelBuio();
@@ -497,6 +503,17 @@ namespace Salento.Missions
             }
             for (; m_nero > 0f; m_nero -= Time.unscaledDeltaTime * 2f) yield return null;
             m_viaggio = null;
+        }
+
+        /// <summary>Dopo una sbornia ci si sveglia da un'altra parte, per terra, sei ore più tardi. Lo schermo dev'essere già nero.</summary>
+        public void Risveglia(string luogo, string titolo, string battuta)
+        {
+            if (!SalentoWorld.Instance.TryGetPoi(luogo, out var dove, out var verso)) return;
+            StartCoroutine(Nero("Sei ore dopo", titolo, 360, () =>
+            {
+                Sposta(SalentoWorld.Instance.FindFreeSpot(dove, 0.8f, 60f), verso);
+                Ped.Instance.Abbatti();
+            }, dove, battuta));
         }
 
         static void Sposta(Vector3 p, Quaternion verso)

@@ -105,6 +105,18 @@ Il gioco non si ferma: con **WASD** o la levetta si continua a camminare e a gui
 | Buttare la carta scelta, puntare | **E**, **Invio** o **clic sinistro** | **A** |
 | Alzarsi (a partita cominciata si preme due volte e si perde la puntata) | **Esc** | **B** |
 
+### Al tavolo del patrunu
+
+| | Tastiera e mouse | Pad |
+|---|---|---|
+| Sedersi | **E** | **Y** |
+| Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Puntare, calare la primiera, bere | **E**, **Invio** o **clic sinistro** | **A** |
+| Scegliere a chi tocca il bicchiere | **mouse** sulla persona (in basso ci sei tu), **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Dirlo | **E**, **Invio** o **clic sinistro** | **A** |
+| Passare alla battuta dopo | **E** o **Invio** | **A** |
+| Alzarsi, in ogni momento (a serata cominciata si preme due volte e si perde la puntata) | **Esc** | **B** |
+
 ### Alla slot
 
 | | Tastiera e mouse | Pad |
