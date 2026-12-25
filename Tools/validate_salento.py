@@ -180,6 +180,13 @@ def main():
             errors.append(f"POI '{p['id']}': servono 'town' oppure lat/lon")
         if p.get("landmark") not in LANDMARKS:
             warnings.append(f"POI '{p['id']}': landmark '{p.get('landmark')}' non gestito da LandmarkBuilder")
+        if p.get("lastricato"):                    # piazzale del modello, dove le auto non alzano polvere (SalentoWorld.InPiazza)
+            try:
+                punti = [tuple(map(float, q.split(","))) for q in p["lastricato"].split(";")]
+            except ValueError:
+                punti = []
+            if len(punti) < 3 or any(len(q) != 2 for q in punti):
+                errors.append(f"POI '{p['id']}': \"lastricato\" vuole almeno tre punti \"x,z;x,z;x,z\"")
         if p.get("fontana"):                       # acqua viva nella vasca (World/Fontana.cs)
             f = p["fontana"]
             try:
