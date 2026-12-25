@@ -590,7 +590,119 @@ def gonna(x, y, giro, col, seme):
     bpy.context.collection.objects.link(bpy.data.objects.new("gonna", me))
 
 
-SCATTI = {"galatina_bar": (squadra, vecchia, partita, gol, sagra, santino), "galatina_casa_nonna": (nozze, uliveto, torino, mare, ritratto)}
+# ---- Pasticceria De Paolis --------------------------------------------------------------------------------------------------
+def grembiule(x, y, giro=0.0, c=(0.80, 0.79, 0.75)):
+    """pettorina e grembiule bianco davanti a un personaggio."""
+    veste(tinta("grembiule", c, ruvido=1.0), [(1.36, 0.125, 0.150, 0.0), (1.12, 0.165, 0.158, 0.0), (1.02, 0.185, 0.165, 0.0), (0.80, 0.215, 0.195, 0.01), (0.52, 0.225, 0.215, 0.02)], 7, 0.03, 0.4, math.radians(28), math.radians(152))
+    o = [q for q in bpy.context.scene.collection.all_objects if q.name.startswith("veste")][-1]
+    o.location, o.rotation_euler = (x, y, 0), (0, 0, math.radians(giro))
+
+
+def dolcetto(x, y, z, giro=0.0, s=1.0):
+    """un pasticciotto: ovale e dorato."""
+    o = palla(tinta("pasta", lin((206, 142, 66)), ruvido=0.7), x, y, z + 0.018 * s, 1, 18)
+    o.scale, o.rotation_euler = (0.056 * s, 0.040 * s, 0.024 * s), (0, 0, giro)
+    o = palla(tinta("orlo_pasta", lin((168, 104, 44)), ruvido=0.8), x, y, z + 0.010 * s, 1, 18)
+    o.scale, o.rotation_euler = (0.060 * s, 0.044 * s, 0.014 * s), (0, 0, giro)
+
+
+def fondazione():
+    """1961: il nonno apre la pasticceria. Da giovane ha la faccia di Uccio."""
+    scena(((0.80, 0.80, 0.80), (0.55, 0.55, 0.55)), 0.9, (2.6, (-0.7, 1.0, 1.1)))
+    cubo(terreno("chianche", (0.42, 0.38, 0.32), (0.32, 0.29, 0.24), 1.5), -30, 30, -20, 20, -0.1, 0)
+    cubo(terreno("muro", (0.66, 0.60, 0.48), (0.58, 0.52, 0.41), 1.2), -8, 8, -2.4, -1.6, 0, 6)
+    scuro, chiara = tinta("dentro", (0.030, 0.026, 0.022)), tinta("mostra", (0.70, 0.65, 0.54))
+    legno = tinta("legno_porta", (0.13, 0.075, 0.04))
+    for a, b, z0 in ((-0.62, 0.62, 0.12), (1.15, 2.75, 0.85), (-2.75, -1.15, 0.85)):
+        cubo(scuro, a, b, -1.62, -1.585, z0, 2.45)
+        for u0, u1, w0, w1 in ((a - 0.16, a, z0, 2.62), (b, b + 0.16, z0, 2.62), (a, b, 2.45, 2.62)):
+            cubo(chiara, u0, u1, -1.6, -1.52, w0, w1)
+        for u in (a + 0.03, (a + b) / 2, b - 0.03):
+            cubo(legno, u - 0.03, u + 0.03, -1.59, -1.55, z0, 2.45)
+    r = random.Random(4)
+    for s in (-1, 1):                                                  # dolci in vetrina
+        cubo(chiara, s * 1.95 - 0.8, s * 1.95 + 0.8, -1.6, -1.42, 0.72, 0.86)
+        for i in range(9):
+            for j in range(3):
+                palla(tinta("vassoio%d" % (r.randrange(3)), ((0.62, 0.45, 0.24), (0.74, 0.68, 0.56), (0.48, 0.30, 0.17))[r.randrange(3)]), s * 1.95 - 0.64 + 0.16 * i, -1.54, 0.90 + 0.34 * j, 0.040, 10)
+    cubo(tinta("insegna", (0.045, 0.085, 0.060)), -2.7, 2.7, -1.6, -1.50, 2.78, 3.30)
+    scritta("PASTICCERIA DE PAOLIS", 0, -1.48, 3.04, 0.32, tinta("oro", (0.75, 0.56, 0.22), 0.15))
+    persona("uccio_elegante", "Idle_FoldArms_Loop", 0.4, 0.36, 0.10, 4)
+    persona("folla_donna_08", "Idle_Loop", 0.7, -0.40, 0.12, -10, scala=0.97)
+    grembiule(0.36, 0.10, 4)
+    grembiule(-0.40, 0.12, -10)
+    scatta("fondazione", (-0.1, 6.2, 1.50), (0.0, 0, 1.66), 66, 112, 88)
+
+
+def fatia():
+    """il primo giorno di lavoro di Uccio: un vassoio intero per terra, e zio Cosimo che guarda."""
+    scena(((0.80, 0.82, 0.80), (0.62, 0.66, 0.66)), 0.9, (2.4, (0.5, 1.0, 1.2)))
+    cubo(terreno("cotto", lin((172, 128, 96)), lin((152, 108, 80)), 2.0), -8, 8, -6, 8, -0.1, 0)
+    cubo(tinta("muro", (0.72, 0.68, 0.56)), -8, 8, -1.8, -1.7, 1.75, 5)
+    for i in range(34):                                                # mattonelle bianche
+        for j in range(12):
+            cubo(tinta("mattonella%d" % ((i * 7 + j * 3) % 3), ((0.74, 0.75, 0.72), (0.69, 0.71, 0.68), (0.77, 0.77, 0.74))[(i * 7 + j * 3) % 3]), -2.55 + 0.15 * i + 0.004, -2.40 + 0.15 * i - 0.004, -1.75, -1.68, 0.15 * j + 0.004, 0.15 * j + 0.146)
+    acciaio = tinta("acciaio", (0.42, 0.44, 0.46), ruvido=0.35)
+    cubo(acciaio, 0.85, 2.3, -1.68, -0.95, 0, 1.75)                    # il forno
+    for z in (0.55, 1.05):
+        cubo(tinta("bocca", (0.90, 0.36, 0.06), 0.8), 1.02, 2.12, -0.96, -0.94, z, z + 0.24)
+        cubo(tinta("nero", (0.02, 0.02, 0.02)), 1.0, 2.14, -0.955, -0.93, z + 0.28, z + 0.33)
+    cubo(tinta("marmo", (0.74, 0.73, 0.70)), -2.4, -1.0, -1.68, -1.0, 0.82, 0.88)
+    cubo(tinta("banco", (0.30, 0.18, 0.09)), -2.35, -1.05, -1.66, -1.06, 0, 0.82)
+    for k in range(3):
+        o = palla(tinta("sacco", (0.72, 0.66, 0.54), ruvido=1.0), -2.0 + 0.36 * k, -1.35, 1.03, 1, 16)
+        o.scale = (0.17, 0.14, 0.18)
+    persona("uccio_tuta", "Disperato_Loop", 0.6, -0.42, 0.10, -14)
+    persona("zio_cosimo", "Arrabbiato_Loop", 0.7, 0.62, -0.10, 34, scala=0.97)
+    grembiule(-0.42, 0.10, -14)
+    r = random.Random(11)
+    for _ in range(30):
+        a, q = r.uniform(0, 2 * math.pi), math.sqrt(r.random()) * 0.72
+        dolcetto(0.05 + q * math.cos(a) * 1.25, 0.95 + q * math.sin(a) * 0.62, r.choice((0, 0, 0.03)), r.uniform(0, 3), 1.35)
+    o = cubo(acciaio, -0.34, 0.34, -0.23, 0.23, 0, 0.02)
+    o.location, o.rotation_euler = (0.22, 0.62, 0.10), (math.radians(28), math.radians(6), 0.5)
+    for _ in range(26):                                                # la farina, dappertutto
+        a, q = r.uniform(0, 2 * math.pi), math.sqrt(r.random()) * 0.55
+        o = palla(tinta("farina", (0.86, 0.85, 0.82), ruvido=1.0), -0.45 + q * math.cos(a), 0.55 + q * math.sin(a), 0.002, 1, 14)
+        o.scale = (r.uniform(0.04, 0.13), r.uniform(0.03, 0.09), 0.006)
+    scatta("fatia", (0.15, 5.2, 1.95), (0.08, 0.25, 0.86), 56, 112, 80)
+
+
+def premio():
+    """zio Cosimo col vassoio migliore della sua vita, la sera della festa."""
+    scena(((0.10, 0.11, 0.22), (0.035, 0.045, 0.13)), 1.0, (2.2, (0.3, 1.0, 0.8), (1.0, 0.92, 0.80)))
+    cubo(terreno("chianche", (0.42, 0.36, 0.28), (0.32, 0.27, 0.21), 1.5), -30, 30, -20, 20, -0.1, 0)
+    colori = [tinta("lume%d" % i, c, 0.9) for i, c in enumerate(((1.0, 0.72, 0.24), (0.95, 0.16, 0.10), (0.20, 0.75, 0.30), (0.22, 0.44, 1.0)))]
+    bianco = tinta("telaio", (0.62, 0.60, 0.54))
+    for k, d in enumerate((-3.2, -5.2)):                               # gli archi delle luminarie
+        for q, m in ((1.55, 0), (1.95, 1), (2.35, 2 + k)):
+            for i in range(33):
+                a = math.pi * i / 32
+                palla(colori[m], q * math.cos(a), d, 1.45 + q * math.sin(a), 0.040, 8)
+        for s in (-1, 1):
+            cubo(bianco, *sorted((s * 1.50, s * 2.42)), d - 0.10, d - 0.04, 0, 1.45)
+            for j in range(9):
+                for i in range(3):
+                    palla(colori[(i + j) % 4], s * (1.60 + 0.36 * i), d, 0.12 + 0.16 * j, 0.034, 8)
+    persona("zio_cosimo", "Idle_Loop", 0.4, 0, 0, 0, scala=0.97)
+    grembiule(0, 0)
+    legno = tinta("tavolo", (0.36, 0.21, 0.10))                        # il banco davanti, con la piramide di pasticciotti
+    cubo(tinta("tovaglia", (0.80, 0.78, 0.72)), -0.62, 0.62, 0.30, 0.78, 0.0, 0.94)
+    cubo(legno, -0.66, 0.66, 0.27, 0.81, 0.94, 0.965)
+    for j, n in enumerate((6, 5, 4, 3, 2, 1)):
+        for i in range(n):
+            for q in range(3 - (j > 1) - (j > 3)):
+                dolcetto((i - (n - 1) / 2) * 0.128, 0.68 - 0.09 * q, 0.965 + 0.040 * j, 0.1 * ((i + j) % 3 - 1), 1.1)
+    oro = tinta("coppa", (0.85, 0.55, 0.10), 0.12, 0.25)
+    for s in (-1, 1):
+        for z, a in ((0.97, 0.055), (1.03, 0.018), (1.10, 0.018), (1.17, 0.060), (1.25, 0.082)):
+            o = palla(oro, s * 0.50, 0.55, z, 1, 18)
+            o.scale = (a, a, 0.055)
+    scatta("premio", (0.0, 4.3, 1.55), (0, 0, 1.45), 86, 76, 88)
+
+
+SCATTI = {"galatina_bar": (squadra, vecchia, partita, gol, sagra, santino), "galatina_casa_nonna": (nozze, uliveto, torino, mare, ritratto),
+          "galatina_pasticceria": (fondazione, fatia, premio)}
 
 
 def main():

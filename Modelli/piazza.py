@@ -1,15 +1,14 @@
 """
-Piazza San Pietro, Piazza Alighieri e i luoghi intorno, con gli id di world.json:
-galatina_piazza, galatina_pasticceria (Pasticceria De Paolis),
+Piazza San Pietro e Piazza Alighieri, con gli id di world.json: galatina_piazza e
 galatina_pupa (la "Lampada senza luce" nella fontana di Piazza Alighieri).
 Lo script capisce cosa costruire dal nome del .blend aperto:
 
-    blender -b --python Tools/blender_landmark.py -- crea galatina_pasticceria          (una volta sola)
-    blender -b Modelli/galatina_pasticceria.blend --python Modelli/piazza.py
-    blender -b Modelli/galatina_pasticceria.blend --python Tools/blender_landmark.py -- esporta
+    blender -b --python Tools/blender_landmark.py -- crea galatina_piazza          (una volta sola)
+    blender -b Modelli/galatina_piazza.blend --python Modelli/piazza.py
+    blender -b Modelli/galatina_piazza.blend --python Tools/blender_landmark.py -- esporta
 
-La pasticceria è un luogo di fantasia: ha l'ingombro del segnaposto del gioco (12 x 9 m, facciata 0,5 m
-dietro il punto del luogo). La Cappella di San Paolo e il Bar Sport hanno il loro script: Modelli/galatina_cappella.py e Modelli/galatina_bar.py.
+La Cappella di San Paolo, il Bar Sport e la Pasticceria De Paolis hanno il loro script: Modelli/galatina_cappella.py, galatina_bar.py e
+galatina_pasticceria.py.
 """
 import json
 import random
@@ -23,7 +22,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit  # noqa: E402
 import scultura  # noqa: E402
-from kit import box, prism, wedge, tube, disc, half_disc, arch_band, lathe, ball  # noqa: E402
+from kit import box, lathe, tube  # noqa: E402
 
 RES = os.path.join(kit.HERE, "..", "Assets", "Salento", "Resources", "Salento")
 
@@ -98,75 +97,6 @@ def piazza():
             t += 6.5
         walked += ln
     print(f"piazza: {len(lamps)} lampioni, {len(benches)} panchine")
-
-
-# ---- bottega a due piani: bar e pasticceria ----------------------------------------
-def shop(wall, awning, sign, bar):
-    kit.set_origin(0, -0.5)                               # la facciata sta 0,5 m dietro il punto del luogo
-    W, D, G, H = 6.0, 9.0, 4.0, 7.2
-    box(wall, -W, W, 0, H, -D, 0)
-    box("zoccolo", -W - 0.04, W + 0.04, 0, 0.9, -D - 0.04, 0.06)
-    for s in (-1, 1):
-        box("pietra", s * (W - 0.55), s * (W + 0.05), 0.9, H - 0.65, 0.0, 0.1)          # cantonali
-        box(wall, s * (W - 0.25), s * W, H, H + 0.8, -D, -0.25)                         # parapetto del terrazzo
-    box("pietra", -W, W, G - 0.12, G + 0.12, 0.0, 0.14)                                 # marcapiano
-    kit.entablature(-W, W, H + 0.25, 0.9)
-    box(wall, -W, W, H + 0.25, H + 0.8, -0.25, 0.0)
-    box(wall, -W, W, H, H + 0.8, -D, -D + 0.25)
-    box("pietra", -W - 0.03, W + 0.03, H + 0.8, H + 0.9, -0.3, 0.05)
-
-    # piano terra: porta a vetri, due vetrine, insegna e tenda
-    box("pietra", -1.25, 1.25, 0, 3.05, 0.0, 0.16)
-    box("vetrina", -0.95, 0.95, 0.05, 2.75, 0.16, 0.18)
-    box("legno", -0.05, 0.05, 0.05, 2.75, 0.18, 0.21)
-    box("legno", -0.95, 0.95, 2.15, 2.25, 0.18, 0.21)
-    box("bronzo", 0.1, 0.14, 1.0, 1.35, 0.21, 0.25)                                     # maniglia
-    for s in (-1, 1):
-        x = s * 3.6
-        box("pietra", x - 1.55, x + 1.55, 0.75, 3.05, 0.0, 0.16)
-        box("vetrina", x - 1.3, x + 1.3, 1.0, 2.8, 0.16, 0.18)
-        box("pietra", x - 1.65, x + 1.65, 0.65, 0.78, 0.0, 0.26)
-    box("insegna", -3.4, 3.4, 3.2, 3.85, 0.0, 0.1)
-    for z in (3.2, 3.82):
-        box("lettere_oro", -3.4, 3.4, z, z + 0.03, 0.1, 0.115)                          # filetto dorato
-    kit.inscription(sign, -3.1, 3.1, 3.52, 0.36, 0.105, "lettere_oro")
-    wedge(awning, -5.2, 5.2, [(0.1, 3.15), (2.1, 2.55), (2.1, 2.3), (2.05, 2.3), (2.05, 2.5), (0.1, 3.09)])
-    for s in (-1, 1):
-        tube("ferro", (s * 5.1, 3.05, 0.1), (s * 5.1, 2.5, 2.05), 0.02)
-
-    # primo piano: balcone al centro, persiane
-    for x in (-3.6, 0.0, 3.6):
-        box("pietra", x - 0.8, x + 0.8, 4.4, 6.75, 0.0, 0.14)
-        box("pietra", x - 0.95, x + 0.95, 6.75, 6.9, 0.0, 0.3)
-        if x == 0.0:                                                                    # porta-finestra aperta
-            box("vetrina", -0.58, 0.58, 4.45, 6.6, 0.14, 0.16)
-            for s in (-1, 1):
-                box("persiana", s * 0.62, s * 1.18, 4.45, 6.6, 0.14, 0.19)
-        else:
-            for s in (-1, 1):
-                box("persiana", x + s * 0.02, x + s * 0.6, 4.55, 6.6, 0.14, 0.19)
-            box("pietra", x - 0.9, x + 0.9, 4.4, 4.52, 0.0, 0.26)
-    box("pietra", -1.7, 1.7, 4.25, 4.42, 0.0, 1.0)                                      # balcone
-    for s in (-1, 1):
-        wedge("pietra", s * 1.2 - 0.12, s * 1.2 + 0.12, [(0.1, 3.88), (0.1, 4.25), (0.85, 4.25)])
-        tube("ferro", (s * 1.65, 5.35, 0.0), (s * 1.65, 5.35, 0.95), 0.025)
-        tube("ferro", (s * 1.65, 4.5, 0.0), (s * 1.65, 4.5, 0.95), 0.015)
-        for i in range(1, 7):
-            box("ferro", s * 1.65 - 0.012, s * 1.65 + 0.012, 4.42, 5.35, i * 0.135 - 0.012, i * 0.135 + 0.012)
-    tube("ferro", (-1.65, 5.35, 0.95), (1.65, 5.35, 0.95), 0.025)
-    tube("ferro", (-1.65, 4.5, 0.95), (1.65, 4.5, 0.95), 0.015)
-    for i in range(25):
-        x = -1.65 + 3.3 * i / 24
-        box("ferro", x - 0.012, x + 0.012, 4.42, 5.35, 0.938, 0.962)
-    kit.build("bottega")
-
-    # arredi: lanterne a muro e due vasi
-    lantern = kit.prop("street_lamp_02", 250)
-    for s in (-1, 1):
-        kit.place(lantern, s * 4.95, -0.5 - 0.1 - 0.4, 4.6)
-    plant = kit.prop("potted_plant_02", 400)
-    for s in (-1, 1):
-        kit.place(plant, s * 1.75, -1.05, scale=1.6)
 
 
 # ---- Lampada senza luce, "la Pupa" (Gaetano Martinez, 1928; nella fontana di Piazza Alighieri dal 1936) -----------
@@ -566,7 +496,6 @@ def pupa():
 
 WHAT = {
     "galatina_piazza": piazza,
-    "galatina_pasticceria": lambda: shop("intonaco_panna", "tenda_verde", "PASTICCERIA DE PAOLIS", False),
     "galatina_pupa": pupa,
 }
 name = os.path.splitext(os.path.basename(bpy.data.filepath))[0]

@@ -5,7 +5,7 @@ inventato e disegnato qui, niente foto e niente marchi veri. Ogni foglio è un P
 Tools/sorgenti/<luogo>/figure.json dice in che riquadro sta ogni disegno: lo legge lo script del modello per metterlo al suo posto.
 
     blender -b --python Tools/foto_interni.py                          prima, solo se cambiano le "fotografie"
-    python3 Tools/figure_interni.py [bar nonna] [--mostra <cartella>]        (--mostra: anche una copia ingrandita da guardare)
+    python3 Tools/figure_interni.py [bar nonna pasticceria] [--mostra <cartella>]        (--mostra: anche una copia ingrandita da guardare)
 """
 import json
 import math
@@ -639,7 +639,199 @@ NONNA = {
     "nonna_figure": [("copriletto", 64, 64, copriletto), ("tovaglia", 64, 64, tovaglia), ("coperta", 64, 64, coperta), ("maiolica", 64, 48, maiolica), ("giugno", 56, 88, giugno), ("santino", 48, 68, santino),
                      ("capezzale", 76, 56, capezzale), ("tappeto", 76, 46, tappeto), ("tv", 56, 42, televisore), ("radio", 56, 32, radio), ("pendola", 40, 40, pendola), ("conti", 48, 34, conti), ("sciarpa", 128, 22, sciarpa)],
 }
-FOGLI = {"bar": ("galatina_bar", BAR), "nonna": ("galatina_casa_nonna", NONNA)}
+
+# ---- Pasticceria De Paolis ----------------------------------------------------------------------------------------------
+PASTI = "galatina_pasticceria/"
+VERDONE, ORO, AVORIO = (30, 62, 46), (206, 166, 84), (246, 238, 216)
+
+
+def cornice(g, c=ORO, m=2.5, sp=0.8):
+    """filetto con gli angoli rientrati, da etichetta di inizio secolo."""
+    w, h, q = g.w, g.h, 5
+    g.riga([(m + q, m), (w - m - q, m), (w - m - q, m + q), (w - m, m + q), (w - m, h - m - q), (w - m - q, h - m - q), (w - m - q, h - m), (m + q, h - m), (m + q, h - m - q), (m, h - m - q), (m, m + q), (m + q, m + q), (m + q, m)], c, sp)
+
+
+def fondazione(w, h):
+    g = Figura(w, h, (232, 216, 182))
+    scatto(g, PASTI + "fondazione", 3, 3, w - 3, h - 11, 1.0, 1.0, SEPPIA, 7)
+    g.testo("1961", w / 2, h - 5.6, 7.5, (78, 54, 36), "bastoni")
+    return g
+
+
+def fatia(w, h):
+    g = Figura(w, h, (246, 242, 230))
+    scatto(g, PASTI + "fatia", 3, 3, w - 3, h - 12, 1.02, 1.10)
+    g.testo("Uccio, primu giurnu de fatìa", w / 2, h - 6, 7, (58, 62, 110), "mano", largo=w * 0.90)
+    return g
+
+
+def premio(w, h):
+    g = Figura(w, h, (246, 242, 230))
+    scatto(g, PASTI + "premio", 3, 3, w - 3, h - 3, 1.25, 1.15)
+    return g
+
+
+def targa(w, h):
+    """la targa d'oro su fondo verde sopra lo scaffale."""
+    g = Figura(w, h, VERDONE)
+    cornice(g)
+    g.testo("Pasticceria De Paolis", w / 2, h * 0.42, h * 0.36, ORO, "bastoni", largo=w * 0.84)
+    g.testo("DAL 1961", w / 2, h * 0.74, h * 0.17, AVORIO, "bastoni")
+    return g
+
+
+def prezzi(w, h):
+    g = Figura(w, h, AVORIO)
+    cornice(g, VERDONE)
+    g.testo("LISTINO", w / 2, h * 0.11, h * 0.085, VERDONE, "bastoni")
+    g.riga([(w * 0.2, h * 0.175), (w * 0.8, h * 0.175)], ORO, 0.8)
+    voci = (("Pasticciotto", "1,20"), ("Fruttone", "1,50"), ("Bocca di dama", "1,50"), ("Cannolo", "1,80"), ("Pasta reale", "3 l'etto"), ("Torta", "20 al chilo"), ("Rustico", "1,80"), ("Caffè", "1,00"))
+    for i, (a, b) in enumerate(voci):
+        y = h * (0.245 + 0.084 * i)
+        g.testo(a, w * 0.09, y, h * 0.048, (60, 48, 40), centro=False, largo=w * 0.50)
+        lar = g.d.textlength(b, font=carattere("stretto", h * 0.048 * S)) / S
+        g.testo(b, w * 0.91 - lar, y, h * 0.048, (150, 40, 40), centro=False)
+    g.testo("A credito: no", w / 2, h * 0.925, h * 0.046, (150, 40, 40), "mano", largo=w * 0.7)
+    return g
+
+
+def diploma(w, h):
+    g = Figura(w, h, AVORIO)
+    cornice(g)
+    g.testo("PASTICCIOTTO", w / 2, h * 0.22, h * 0.16, VERDONE, "bastoni", largo=w * 0.76)
+    g.testo("D'ORO 1994", w / 2, h * 0.41, h * 0.16, (170, 120, 40), "bastoni", largo=w * 0.62)
+    g.testo("a Cosimo De Paolis", w / 2, h * 0.58, h * 0.10, (60, 48, 40), "mano", largo=w * 0.70)
+    for k in range(2):
+        g.riga([(w * 0.14, h * (0.72 + 0.09 * k)), (w * 0.46, h * (0.72 + 0.09 * k))], (120, 112, 100), 0.5)
+    g.tondo(w * 0.74, h * 0.77, h * 0.105, (184, 40, 40))
+    g.tondo(w * 0.74, h * 0.77, h * 0.065, (214, 84, 70))
+    return g
+
+
+def cuntu(w, h):
+    """il quaderno dei crediti: una pagina sola, tutta di Gino."""
+    g = Figura(w, h, (246, 242, 226))
+    for k in range(9):
+        g.riga([(0, h * (0.10 + 0.10 * k)), (w, h * (0.10 + 0.10 * k))], (170, 190, 214), 0.35)
+    g.testo("GINO", w * 0.25, h * 0.12, h * 0.14, (180, 30, 36), "mano")
+    g.riga([(w * 0.5, 0), (w * 0.5, h)], (150, 140, 124), 0.8)
+    for c in (0, 1):
+        for i in range(4 if c == 0 else 5):
+            x0, y = w * (0.05 + 0.5 * c), h * ((0.32 if c == 0 else 0.14) + 0.17 * i)
+            for k in range(4):
+                g.riga([(x0 + w * (0.03 + 0.045 * k), y - h * 0.055), (x0 + w * (0.02 + 0.045 * k), y + h * 0.055)], (40, 48, 110), 0.7)
+            g.riga([(x0, y + h * 0.04), (x0 + w * 0.19, y - h * 0.04)], (40, 48, 110), 0.7)
+            if (i + c) % 2 == 0:
+                for k in range(3):
+                    g.riga([(x0 + w * (0.26 + 0.045 * k), y - h * 0.055), (x0 + w * (0.25 + 0.045 * k), y + h * 0.055)], (40, 48, 110), 0.7)
+    return g
+
+
+def ricetta(w, h):
+    g = Figura(w, h, (240, 228, 196))
+    g.testo("PASTICCIOTTI", w / 2, h * 0.11, h * 0.085, (120, 40, 36), "mano", largo=w * 0.86)
+    for i, r in enumerate(("farina     1 kg", "strutto    500", "zucchero 500", "uova        6", "la crema:")):
+        g.testo(r, w * 0.09, h * (0.25 + 0.105 * i), h * 0.062, (56, 50, 80), "mano", centro=False, largo=w * 0.82)
+    g.testo("NU TE LA DICU", w / 2, h * 0.83, h * 0.085, (180, 30, 36), "mano", largo=w * 0.88)
+    g.tondo(w * 0.78, h * 0.30, h * 0.07, None, (190, 160, 110), 1.2)      # il segno del bicchiere
+    return g
+
+
+def cartellino(nome, prezzo):
+    def f(w, h):
+        g = Figura(w, h, AVORIO)
+        g.ret(1, 1, w - 1, h - 1, None, VERDONE, 0.8)
+        g.testo(nome, w / 2, h * 0.33, h * 0.36, VERDONE, "bastoni", largo=w * 0.86)
+        g.testo("€ " + prezzo, w / 2, h * 0.73, h * 0.32, (170, 36, 36))
+        return g
+    return f
+
+
+def sacco(nome, colore):
+    """stampa sul sacco di carta."""
+    def f(w, h):
+        g = Figura(w, h, (214, 190, 146))
+        g.ret(0, h * 0.10, w, h * 0.17, colore)
+        g.ret(0, h * 0.86, w, h * 0.93, colore)
+        g.testo(nome, w / 2, h * 0.31, h * 0.13, colore, "grassetto", largo=w * 0.86)
+        g.tondo(w / 2, h * 0.57, w * 0.20, None, colore, 1.2)
+        for k in range(5):                                             # la spiga
+            for s in (-1, 1):
+                g.tondo(w / 2 + s * w * 0.045, h * (0.49 + 0.035 * k), w * 0.030, colore, ry=w * 0.045)
+        g.testo("KG 25", w / 2, h * 0.79, h * 0.075, colore)
+        return g
+    return f
+
+
+def stecca(w, h):
+    """stecca di sigarette di contrabbando, marca inventata."""
+    g = Figura(w, h, (236, 232, 220))
+    g.ret(0, 0, w, h * 0.34, (176, 30, 36))
+    g.poli([(0, h * 0.34), (w, h * 0.34), (w / 2, h * 0.52)], (176, 30, 36))
+    g.testo("LEVANTE", w / 2, h * 0.68, h * 0.30, (30, 34, 70), "bastoni", largo=w * 0.78)
+    g.testo("200 SIGARETTE", w / 2, h * 0.90, h * 0.13, (90, 84, 76), largo=w * 0.6)
+    g.tondo(w / 2, h * 0.20, h * 0.10, ORO)
+    return g
+
+
+def scatolone(w, h):
+    """cartone con su scritto quello che non c'è dentro."""
+    g = Figura(w, h, (186, 142, 92))
+    for _ in range(26):
+        y = g.r.uniform(0, h)
+        g.riga([(0, y), (w, y)], (178, 134, 86), 0.6)
+    g.ret(w * 0.44, 0, w * 0.56, h, (206, 170, 120))
+    g.testo("MANDORLE", w / 2, h * 0.44, h * 0.24, (58, 40, 30), "grassetto", largo=w * 0.86)
+    g.testo("FRAGILE", w / 2, h * 0.76, h * 0.15, (170, 36, 36), "grassetto", largo=w * 0.5)
+    return g
+
+
+def rattoppo(w, h):
+    """il cartone sul vetro rotto, tenuto col nastro da pacchi."""
+    g = Figura(w, h, (184, 142, 94))
+    for k in range(int(w / 2)):
+        g.riga([(2 * k, 0), (2 * k, h)], (174, 131, 84), 0.7)
+    for pp in ([(0, 0), (w * 0.30, 0), (0, h * 0.24)], [(w, 0), (w, h * 0.24), (w * 0.70, 0)], [(0, h), (0, h * 0.76), (w * 0.30, h)], [(w, h), (w * 0.70, h), (w, h * 0.76)]):
+        g.poli(pp, (150, 98, 54))
+    g.ret(0, h * 0.47, w, h * 0.55, (156, 104, 58))
+    g.testo("VENTO", w / 2, h * 0.32, h * 0.13, (48, 36, 30), "mano", largo=w * 0.62)
+    g.testo("APERTO", w / 2, h * 0.70, h * 0.15, (150, 32, 34), "grassetto", largo=w * 0.72)
+    return g
+
+
+def confezione(w, h):
+    """carta da pacchi della pasticceria."""
+    g = Figura(w, h, AVORIO)
+    for i in range(5):
+        for j in range(5):
+            x, y = w * (0.1 + 0.2 * i), h * (0.1 + 0.2 * j)
+            if (i + j) % 2:
+                g.tondo(x, y, w * 0.055, (206, 142, 70), ry=w * 0.040)
+            else:
+                g.testo("DP", x, y, w * 0.075, VERDONE, "bastoni")
+    return g
+
+
+def orologio_verde(w, h):
+    g = Figura(w, h, VERDONE)
+    c = w / 2
+    g.tondo(c, c, c * 0.97, VERDONE, ORO, 0.9)
+    g.tondo(c, c, c * 0.80, AVORIO)
+    for k in range(12):
+        a = math.pi * k / 6
+        g.riga([(c + c * 0.60 * math.sin(a), c - c * 0.60 * math.cos(a)), (c + c * 0.73 * math.sin(a), c - c * 0.73 * math.cos(a))], (40, 36, 36), 1.4 if k % 3 == 0 else 0.7)
+    g.riga([(c, c), (c + c * 0.36 * math.sin(2.88), c - c * 0.36 * math.cos(2.88))], (24, 22, 22), 1.5)       # le cinque e mezza: l'ora delle consegne
+    g.riga([(c, c), (c, c + c * 0.60)], (24, 22, 22), 1.0)
+    return g
+
+
+PASTICCERIA = {
+    "past_foto": [("fatia", 128, 96, fatia), ("fondazione", 124, 100, fondazione), ("prezzi", 84, 112, prezzi), ("premio", 84, 98, premio), ("ricetta", 52, 72, ricetta), ("cuntu", 60, 42, cuntu), ("diploma", 84, 46, diploma), ("orologio", 40, 40, orologio_verde)],
+    "past_figure": [("targa", 160, 36, targa), ("farina", 44, 60, sacco("FARINA 00", (40, 70, 130))), ("zucchero", 44, 60, sacco("ZUCCHERO", (160, 40, 40))), ("rattoppo", 72, 72, rattoppo), ("scatolone", 72, 50, scatolone),
+                    ("confezione", 64, 64, confezione), ("stecca", 64, 30, stecca), ("c_pasticciotti", 60, 24, cartellino("PASTICCIOTTI", "1,20")), ("c_fruttoni", 60, 24, cartellino("FRUTTONI", "1,50")),
+                    ("c_dame", 60, 24, cartellino("BOCCHE DI DAMA", "1,50")), ("c_cannoli", 60, 24, cartellino("CANNOLI", "1,80")), ("c_reale", 60, 24, cartellino("PASTA REALE", "3 l'etto"))],
+}
+FOGLI = {"bar": ("galatina_bar", BAR), "nonna": ("galatina_casa_nonna", NONNA), "pasticceria": ("galatina_pasticceria", PASTICCERIA)}
 
 
 def riempi(nome, pezzi):
