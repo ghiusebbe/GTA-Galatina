@@ -15,7 +15,8 @@ Anteprime di un modello di luogo e foglio di confronto fra modelli, da lanciare 
       guarda), lente in mm (50), pixel (900,1200), gradi del sole attorno al verticale (-40). Per i primi piani di statue e dettagli.
       Con "bozza" in fondo è quattro volte più svelto: per le prove; senza, per l'immagine da mostrare.
       Con "arredi" ci sono anche gli alberi, gli arredi e i muretti a secco del luogo (campi `arredi` e `muretti` di world.json);
-      con "mare=<quota>" l'acqua a quella quota. Il suolo si cambia con "suolo=<texture>" (suolo_bosco, suolo_incolto...).
+      con "mare=<quota>" l'acqua a quella quota. Il suolo si cambia con "suolo=<texture>" (suolo_bosco, suolo_incolto...)
+      e con "largo=<metri>" arriva fin lì per parte invece che a 160 (modelli enormi: il cementificio, "largo=3000").
 
   blender -b --python Tools/anteprima_modello.py -- --confronto <immagine.png> <id> <id> [<id>...]
       Mette in fila i modelli Modelli/<id>.blend alla stessa scala, stessa luce e fondo grigio, e stampa
@@ -296,7 +297,7 @@ def arredi():
 
 
 def scatto(arg):
-    extra = {a.split("=")[0]: a.split("=")[-1] for a in arg if a == "arredi" or a.startswith(("mare=", "suolo="))}
+    extra = {a.split("=")[0]: a.split("=")[-1] for a in arg if a == "arredi" or a.startswith(("mare=", "suolo=", "largo="))}
     arg = [a for a in arg if a.split("=")[0] not in extra]
     file, (camera, punto) = os.path.abspath(arg[0]), ([float(n) for n in a.split(",")] for a in arg[1:3])
     lente = float(arg[3]) if len(arg) > 3 and arg[3] != "bozza" else 50.0
@@ -307,7 +308,8 @@ def scatto(arg):
         sc.eevee.taa_render_samples = 12
     if len(arg) > 5:
         bpy.data.objects["anteprima_sole"].rotation_euler[2] = math.radians(float(arg[5]))
-    suolo(-160, 160, -160, 160, extra.get("suolo", (0.6, 0.57, 0.5)), float(extra["mare"]) if "mare" in extra else None)        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
+    L = float(extra.get("largo", 160))
+    suolo(-L, L, -L, L, extra.get("suolo", (0.6, 0.57, 0.5)), float(extra["mare"]) if "mare" in extra else None)        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
     if "arredi" in extra:
         arredi()
     if "mare" in extra:
