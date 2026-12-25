@@ -1,0 +1,12 @@
+{
+  "_note": "Altezze misurate su foto, lette da Tools/altezze_foto.py. dentro = punti dentro la casa da correggere; zona = la parte che cambia; tutto in metri dal centro del paese (x = est, y = nord).",
+  "voci": [
+    {
+      "paese": "lecce",
+      "dentro": [[44.6, -35.2]],
+      "zona": [[36.1, -20.3], [34.9, -58.0], [80.9, -59.4], [82.6, -3.4], [56.2, -2.6], [55.7, -20.9]],
+      "altezza": 10.5,
+      "perche": "L'isolato attorno a Santa Maria della Grazia era tutto alto 19 m come il palazzo sul Vico Dietro La Bagliva. Nella foto frontale (Tools/sorgenti/lecce_grazia) le case ai due lati della facciata arrivano a circa 10,5 m; nella foto aerea 2016, dove i muri pendono di circa 65 cm al metro, anche il resto dell'isolato a sud e dietro la chiesa sta sui 10 m."
+    }
+  ]
+}

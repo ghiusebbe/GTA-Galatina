@@ -212,6 +212,9 @@ Errori già fatti, da cercare apposta:
 | Una sala sotto terra pesa anche da lontano | il LOD1 la tiene tutta | `ob["lod1_sotto"] = -0.5` (via tutto sotto quella quota) e un fondo scuro in `scultura.lontano()` nel buco della scala |
 | Stanze piene di vasi e attrezzi: da lontano mangiano tutti i triangoli | il LOD1 ne tiene metà e rovina il resto | `ob["lod1_dentro"] = "x0,x1,d0,d1,misura"`: lì dentro via i pezzi più piccoli di `misura`. Il rettangolo sta **dentro** i muri, se no spariscono anche gli archi |
 | Muro tondo che da un lato si vede attraverso | facce staccate: Blender le gira a caso, una sì e una no | vertici in comune (`tamburo()` in `cutrofiano_fornace.py`); il guscio di dentro in un foglio di `kit.FLAT_SHEETS`, girato a mano |
+| Spicchi di una conchiglia spariti a metà, solo in alto | pezzo sottile e curvo tutto intero: Blender ne ricalcola il verso guardando il punto più lontano, e su una curva sbaglia | tre tratti corti per spicchio, con la costola che esce verso il centro della nicchia (`conchiglia()` in `lecce_grazia.py`) |
+| Sbarra di traverso davanti a una nicchia | `anello()` richiude sempre il giro: su una mostra aperta in basso l'ultimo punto torna al primo | `aperto()` in `lecce_grazia.py` |
+| Statua giusta nelle misure ma generica come un manichino | pezzi messi a memoria | foto raddrizzata a 400 pixel al metro e `Figura` di `lecce_grazia.py`: sagoma riga per riga, pieghe in pixel, testa di `statue.testa()` con ricci e barba |
 | Ghiere ad arco bucate da lontano | `kit.arch_band` le fa a pezzetti, più piccoli di `lod1_min` | `fascia()` in `cutrofiano_fornace.py`: un pezzo solo |
 | Da lontano muri fatti di facce staccate sembrano gonfi | la saldatura del LOD1 arrotonda gli angoli | `ob["lod1_spigoli"] = True` |
 | Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
