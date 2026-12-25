@@ -3,7 +3,7 @@ Le "fotografie" appese negli interni: scatti fatti in Blender ai personaggi del 
 divisa bianca e nera con la stella (i colori veri del calcio a Galatina). Niente persone vere. Poi Tools/figure_interni.py ci mette scritte e cornici.
 
     git lfs pull --include="Assets/Salento/Resources/Salento/Personaggi/*.fbx"
-    blender -b --python Tools/foto_interni.py -- [squadra vecchia partita gol sagra santino] [--prova]
+    blender -b --python Tools/foto_interni.py -- [luogo o scatto ...]        (es. galatina_bar, oppure nozze uliveto)
 """
 import math
 import os
@@ -462,6 +462,114 @@ def santino():
     scatta("santino", (0.0, 4.6, 1.50), (0, 0, 1.33), 112, 43, 63, 5)
 
 
+# ---- casa di nonna Tetta --------------------------------------------------------------------------------------------------
+def ulivo(x, y, seme, alto=1.0):
+    """ulivo vecchio: tronco storto a due rami e chioma d'argento."""
+    r = random.Random(seme)
+    tronco = tinta("tronco_ulivo", (0.15, 0.115, 0.080), ruvido=1.0)
+    for a, giro in ((0.30, 0.0), (0.22, 2.1), (0.20, 4.0)):
+        filo(tronco, [(x + 0.18 * math.cos(giro), y + 0.18 * math.sin(giro), 0), (x + 0.10 * math.cos(giro + 1), y + 0.10 * math.sin(giro + 1), 0.7 * alto), (x + 0.42 * math.cos(giro + 1.8), y + 0.42 * math.sin(giro + 1.8), 1.6 * alto), (x + 0.95 * math.cos(giro + 2), y + 0.95 * math.sin(giro + 2), 2.4 * alto)], a)
+    for _ in range(46):
+        a, q = r.uniform(0, 2 * math.pi), math.sqrt(r.random()) * 1.75
+        c = r.randrange(3)
+        o = palla(tinta("foglie%d" % c, ((0.13, 0.17, 0.075), (0.18, 0.22, 0.115), (0.09, 0.125, 0.05))[c], ruvido=1.0), x + q * math.cos(a), y + q * math.sin(a), alto * (2.75 + r.uniform(-0.55, 0.75) - 0.18 * q), r.uniform(0.30, 0.52), 10)
+        o.scale = [v * w for v, w in zip(o.scale, (1.1, 1.1, 0.72))]
+
+
+def nozze():
+    """i nonni sposi, davanti a una chiesa di campagna. Il nonno da giovane è uguale a Uccio: lo dicono tutti."""
+    scena(((0.80, 0.80, 0.80), (0.55, 0.55, 0.55)), 0.9, (2.6, (-0.7, 1.0, 1.1)))
+    cubo(terreno("chianche", (0.42, 0.38, 0.32), (0.32, 0.29, 0.24), 1.5), -30, 30, -20, 20, -0.1, 0)
+    pietra = terreno("pietra", (0.56, 0.48, 0.36), (0.46, 0.38, 0.28), 1.6)
+    cubo(pietra, -6, 6, -2.6, -2.0, 0, 7)
+    cubo(tinta("portone", (0.10, 0.065, 0.04)), -1.0, 1.0, -2.02, -1.96, 0.3, 3.1)
+    cubo(tinta("battuta", (0.05, 0.03, 0.02)), -0.02, 0.02, -1.96, -1.94, 0.3, 3.1)
+    chiara = tinta("mostra", (0.66, 0.60, 0.48))
+    for a in ((-1.35, -1.0, 0.3, 3.1), (1.0, 1.35, 0.3, 3.1), (-1.55, 1.55, 3.1, 3.42), (-1.7, 1.7, 3.42, 3.56), (-2.2, -1.8, 0, 7), (1.8, 2.2, 0, 7)):
+        cubo(chiara, a[0], a[1], -2.0, -1.82, a[2], a[3])
+    for k in range(2):
+        cubo(chiara, -1.9 + 0.2 * k, 1.9 - 0.2 * k, -2.0, -0.95 - 0.35 * k, 0, 0.15 * (k + 1))
+    persona("uccio_elegante", "Idle_Loop", 0.4, 0.34, 0.10, 8)
+    persona("folla_donna_08", "Idle_Loop", 0.7, -0.36, 0.12, -9, (BIANCO, BIANCO, BIANCO, None), scala=0.97)      # lei: vestito bianco lungo, velo e fiori
+    veste(tinta("abito", (0.80, 0.79, 0.76), ruvido=0.9), [(1.22, 0.150, 0.130, 0.0), (1.14, 0.158, 0.140, 0.0), (1.02, 0.150, 0.140, 0.01), (0.86, 0.22, 0.20, 0.0), (0.45, 0.32, 0.30, -0.02), (0.02, 0.46, 0.44, -0.04)], 13, 0.07)
+    [x for x in bpy.context.scene.collection.all_objects if x.name.startswith("veste")][-1].location = (-0.36, 0.12, 0)
+    veste(tinta("velo", (0.86, 0.86, 0.85), ruvido=1.0), [(1.66, 0.085, 0.090, 0.0), (1.58, 0.120, 0.115, -0.01), (1.35, 0.20, 0.15, -0.05), (0.80, 0.32, 0.22, -0.09), (0.10, 0.48, 0.34, -0.16)], 9, 0.10, 0.5, math.radians(172), math.radians(368))
+    [x for x in bpy.context.scene.collection.all_objects if x.name.startswith("veste")][-1].location = (-0.36, 0.12, 0)
+    r = random.Random(3)
+    for i in range(26):
+        palla(tinta("fiore%d" % (i % 3), ((0.85, 0.84, 0.80), (0.60, 0.42, 0.40), (0.18, 0.26, 0.12))[i % 3]), -0.36 + r.gauss(0, 0.055), 0.36 + r.gauss(0, 0.03), 1.00 + r.gauss(0, 0.05), 0.030, 8)
+    scatta("nozze", (-0.05, 5.6, 1.45), (0, 0, 1.12), 78, 96, 120)
+
+
+def uliveto():
+    """nonna Tetta all'uliveto col nonno, qualche anno fa."""
+    scena(((0.80, 0.84, 0.86), (0.30, 0.50, 0.78)), 0.8, (3.4, (0.8, 0.8, 0.9)))
+    cubo(terreno("terra", lin((150, 84, 52)), lin((176, 112, 72)), 1.4), -40, 40, -40, 20, -0.1, 0)
+    ulivo(0.15, -1.75, 4, 1.05)
+    for i, (x, y) in enumerate(((-5.2, -7.0), (4.6, -6.4), (-1.2, -11.5), (8.6, -12.5), (-9.5, -13.0), (3.4, -16.0))):
+        ulivo(x, y, 20 + i)
+    r = random.Random(8)
+    for i in range(70):                                                # muretto a secco in fondo
+        palla(tinta("sasso%d" % (i % 3), ((0.46, 0.40, 0.31), (0.38, 0.33, 0.26), (0.52, 0.46, 0.37))[i % 3]), -14 + 0.41 * i + r.uniform(-0.1, 0.1), -19, 0.3 + 0.35 * (i % 2), 0.36, 7)
+    persona("nonna_tetta", "Idle_Loop", 0.5, -0.48, 0.15, -8, scala=0.92)
+    persona("folla_anziano_01", "Idle_FoldArms_Loop", 0.6, 0.52, 0.10, 9, scala=0.96)
+    scatta("uliveto", (0.2, 6.2, 1.55), (0.05, 0, 1.28), 72, 120, 84)
+
+
+def torino():
+    """la foto mandata da Torino: palazzi, montagne e una guglia, d'inverno."""
+    scena(((0.86, 0.87, 0.90), (0.48, 0.58, 0.72)), 0.9, (2.2, (-0.9, 0.8, 0.8)))
+    cubo(terreno("piazza", (0.30, 0.29, 0.28), (0.22, 0.215, 0.21), 2.0), -60, 60, -80, 20, -0.1, 0)
+    for i in range(9):
+        x, h = -26 + 6.4 * i, (9, 11, 10, 12, 9, 11, 10, 12, 9)[i]
+        cubo(tinta("palazzo%d" % (i % 3), ((0.50, 0.40, 0.26), (0.46, 0.36, 0.27), (0.54, 0.46, 0.33))[i % 3]), x - 3.1, x + 3.1, -34, -30, 0, h)
+        cubo(tinta("tetto", (0.16, 0.13, 0.12)), x - 3.2, x + 3.2, -34.2, -29.8, h, h + 0.7)
+        for a in range(4):
+            for b in range(3):
+                cubo(tinta("finestra", (0.09, 0.10, 0.12)), x - 2.3 + 1.4 * a, x - 1.6 + 1.4 * a, -30.02, -29.95, 1.6 + 2.8 * b, 3.2 + 2.8 * b)
+    m = tinta("guglia", (0.40, 0.41, 0.42))                            # una cupola con la guglia, di fantasia
+    cubo(m, 5.0, 11.0, -44, -38, 0, 14)
+    for k in range(8):
+        cubo(m, 5.4 + 0.33 * k, 10.6 - 0.33 * k, -43.6 + 0.33 * k, -38.4 - 0.33 * k, 14 + 0.8 * k, 14.8 + 0.8 * k)
+    filo(m, [(8, -41, 20), (8, -41, 31)], 0.28)
+    neve = tinta("neve", (0.78, 0.81, 0.86), ruvido=1.0)
+    for x, h, w in ((-46, 17, 26), (-20, 24, 30), (14, 20, 30), (44, 25, 30)):
+        me = bpy.data.meshes.new("monte")
+        me.from_pydata([(x - w, -110, 0), (x + w, -110, 0), (x, -110, h), (x - w * 0.4, -110, h * 0.72), (x + w * 0.45, -110, h * 0.62)], [], [(0, 1, 4, 2, 3)])
+        me.materials.append(neve)
+        bpy.context.collection.objects.link(bpy.data.objects.new("monte", me))
+    persona("uccio_jeans", "Idle_Loop", 0.5, -0.25, 0.0, 5)
+    scatta("torino", (0.55, 2.9, 1.25), (0.25, 0, 1.58), 34, 92, 68)
+
+
+def mare():
+    """Uccio e Gino a vent'anni, in spiaggia."""
+    scena(((0.70, 0.86, 0.94), (0.16, 0.42, 0.80)), 0.9, (3.8, (0.7, 1.0, 1.0)))
+    cubo(terreno("sabbia", lin((236, 212, 168)), lin((224, 196, 150)), 2.4), -30, 30, -5, 20, -0.1, 0)
+    cubo(terreno("acqua", lin((54, 176, 190)), lin((90, 200, 206)), 0.5), -80, 80, -26, -5, -0.13, -0.03)
+    cubo(tinta("largo", lin((24, 96, 160))), -160, 160, -160, -26, -0.13, -0.03)
+    for x, c in ((-2.6, ROSSO), (3.0, (0.02, 0.16, 0.42))):            # ombrelloni
+        filo(tinta("asta", (0.8, 0.8, 0.8)), [(x, -2.6, 0), (x, -2.6, 2.3)], 0.025)
+        for i in range(8):
+            a, b = math.pi * i / 4, math.pi * (i + 1) / 4
+            me = bpy.data.meshes.new("telo")
+            me.from_pydata([(x, -2.6, 2.4), (x + 1.25 * math.cos(a), -2.6 + 1.25 * math.sin(a), 1.95), (x + 1.25 * math.cos(b), -2.6 + 1.25 * math.sin(b), 1.95)], [], [(0, 1, 2)])
+            me.materials.append(tinta("telo%s%d" % (x, i % 2), c if i % 2 else (0.85, 0.84, 0.80)))
+            bpy.context.collection.objects.link(bpy.data.objects.new("telo", me))
+    persona("uccio_estate", "Idle_Loop", 0.4, 0.36, 0.0, 10)
+    persona("gino", "Idle_FoldArms_Loop", 0.5, -0.38, 0.05, -8)
+    palla(tinta("pallone", (0.86, 0.80, 0.30)), 0.02, 0.50, 0.12, 0.12)
+    scatta("mare", (0.1, 5.0, 1.45), (0, 0, 1.16), 66, 104, 78)
+
+
+def ritratto():
+    """il nonno, dallo studio del fotografo."""
+    scena(((0.34, 0.30, 0.26), (0.16, 0.14, 0.12)), 0.8, (3.0, (-0.8, 1.0, 0.7)))
+    cubo(tinta("fondale", (0.17, 0.15, 0.125), ruvido=1.0), -3, 3, -1.2, -1.1, 0, 4)
+    persona("folla_anziano_01", "Idle_Loop", 0.2, 0, 0, 14)
+    scatta("ritratto", (0.15, 3.6, 1.60), (0, 0, 1.50), 120, 54, 72, 4)
+
+
 def gonna(x, y, giro, col, seme):
     """gonna larga che gira."""
     n, r = 40, random.Random(int(seme * 100))
@@ -482,12 +590,18 @@ def gonna(x, y, giro, col, seme):
     bpy.context.collection.objects.link(bpy.data.objects.new("gonna", me))
 
 
+SCATTI = {"galatina_bar": (squadra, vecchia, partita, gol, sagra, santino), "galatina_casa_nonna": (nozze, uliveto, torino, mare, ritratto)}
+
+
 def main():
+    global USCITA
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    for n, f in (("squadra", squadra), ("vecchia", vecchia), ("partita", partita), ("gol", gol), ("sagra", sagra), ("santino", santino)):
-        if n in args or not args:
-            f()
-            print("foto:", n)
+    for luogo, scatti in SCATTI.items():
+        USCITA = os.path.join(QUI, "sorgenti", luogo, "foto")
+        for f in scatti:
+            if f.__name__ in args or luogo in args or not args:
+                f()
+                print("foto:", f.__name__)
 
 
 if __name__ == "__main__":

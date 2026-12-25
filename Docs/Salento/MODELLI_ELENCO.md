@@ -147,7 +147,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Galatina, casa di nonna Tetta (inventata): interno | `galatina_casa_nonna` | `claude/adoring-edison-beh3gj` | 25/12/2026 |
 | Villa Sangiovanni, Leuca | `leuca_sangiovanni` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
@@ -164,7 +163,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
 | Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | rifatto il 25/12/2026 con l'interno: sala col bancone, saletta coi giochi e il tavolo della briscola; 26.840 triangoli; gente e lampade dal campo `interno` (`Scripts/World/Interno.cs`); versione nuova non ancora vista in gioco (vedi `Tools/sorgenti/galatina_bar/LEGGIMI.md`) |
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
-| Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
+| Galatina | Casa di nonna Tetta (inventata) | `galatina_casa_nonna` | in gioco | rifatta il 25/12/2026 con l'interno: cucina, dispensa, scala, camera della nonna e camera di Uccio col balcone; fuori è quella di prima; 37.000 triangoli; versione nuova non ancora vista in gioco (vedi `Tools/sorgenti/galatina_casa_nonna/LEGGIMI.md`) |
 | Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | |
 | Tutti (sale slot) | Sala Slot SalentoBet, interno (fittizia) | `sala_slot_interno` | in gioco | dic 2026; oggetto JSON in `Props/`, ci si entra a piedi; slot, totem, banconi e cassa da Sketchfab (CC-BY), il resto Poly Haven (CC0); non ancora visto in gioco |
 | Tutte (officine) | Officina, interno (fittizia) | `officina_interno` | in gioco | rifatto dic 2026: ponte, banchi, gru, portagomme, carrelli, fusti da Sketchfab (CC-BY), il resto Poly Haven (CC0); cemento macchiato, pareti vissute e calendario generati, insegna montata dal gioco con il nome dell'officina; non ancora visto in gioco |

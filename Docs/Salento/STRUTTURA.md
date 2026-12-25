@@ -63,7 +63,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   anteprima_missione.py distanze, tempi dei timer e mappa dei punti di una missione (porti agganciati alla riva come in gioco); avvisa se un punto cade dentro una casa o in mare
   tempi_strada.py       tempo in auto fra due punti per le strade del gioco, vie di paese comprese (lo usa anteprima_missione.py)
   anteprima_modello.py  (con Blender) viste di un modello (col fossato aperto, se il luogo ha `scavo`; con `arredi` anche alberi e muretti, con `interno` lampade e gente di un locale in cui si entra) e confronto in scala con gli altri
-  foto_interni.py       (con Blender) foto da appendere negli interni: i personaggi del gioco in posa (squadra, partita, sagra, santino)
+  foto_interni.py       (con Blender) foto da appendere negli interni: i personaggi del gioco in posa (squadra, partita, nozze, uliveto...)
   figure_interni.py     fogli dei disegni di un interno: foto, calendario, listino, insegne dei giochi (li usa Modelli/interni.py)
   linea_sportelli.py    (con Blender) legge sul modello la linea degli sportelli e controlla come si aprono
   negozi_auto.py        nomi storpiati automatici per le attività vere di un paese (negozi_<paese>.json)

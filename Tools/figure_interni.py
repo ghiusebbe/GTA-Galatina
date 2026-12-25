@@ -5,7 +5,7 @@ inventato e disegnato qui, niente foto e niente marchi veri. Ogni foglio è un P
 Tools/sorgenti/<luogo>/figure.json dice in che riquadro sta ogni disegno: lo legge lo script del modello per metterlo al suo posto.
 
     blender -b --python Tools/foto_interni.py                          prima, solo se cambiano le "fotografie"
-    python3 Tools/figure_interni.py [bar] [--mostra <cartella>]        (--mostra: anche una copia ingrandita da guardare)
+    python3 Tools/figure_interni.py [bar nonna] [--mostra <cartella>]        (--mostra: anche una copia ingrandita da guardare)
 """
 import json
 import math
@@ -80,7 +80,7 @@ NERO, BIANCO = (26, 26, 28), (242, 240, 234)                            # i colo
 
 def scatto(g, nome, x0, y0, x1, y1, luce=1.0, colore=1.0, vira=None, grana=5, taglia=(0, 0, 1, 1)):
     """una "fotografia" fatta in Blender ai personaggi del gioco (Tools/foto_interni.py), con la grana e i colori della stampa."""
-    p = nome if os.path.exists(nome) else os.path.join(RADICE, "Tools", "sorgenti", "galatina_bar", "foto", nome + ".png")
+    p = nome if os.path.exists(nome) else os.path.join(RADICE, "Tools", "sorgenti", *(["galatina_bar", "foto", nome] if "/" not in nome else [nome.split("/")[0], "foto", nome.split("/")[1]])) + ".png"
     im = Image.open(p).convert("RGB")
     w, h = im.size
     im = im.crop((int(w * taglia[0]), int(h * taglia[1]), int(w * taglia[2]), int(h * taglia[3])))
@@ -425,7 +425,221 @@ BAR = {
     "bar_giochi": [("listino", 88, 112, listino), ("gelati", 76, 112, gelati), ("jukebox", 66, 112, jukebox), ("vetro", 96, 72, vetro_flipper), ("piano", 60, 128, piano_flipper), ("segnapunti", 44, 62, segnapunti),
                    ("campetto", 80, 46, campetto), ("video", 52, 44, videogioco)],
 }
-FOGLI = {"bar": ("galatina_bar", BAR)}
+
+# ---- casa di nonna Tetta ------------------------------------------------------------------------------------------------
+CASA = "galatina_casa_nonna/"
+SEPPIA = ((238, 218, 182), (46, 32, 22))
+
+
+def stampa(nome, scritta=None, vira=None, luce=1.08, taglia=(0, 0, 1, 1), bordo=3, carta=(244, 238, 222)):
+    """una foto di famiglia stampata, col margine bianco e se serve due parole a penna."""
+    def f(w, h):
+        g = Figura(w, h, carta)
+        scatto(g, CASA + nome, bordo, bordo, w - bordo, h - (bordo if not scritta else 11), luce, 1.06, vira, 6, taglia)
+        if scritta:
+            g.testo(scritta, w / 2, h - 5.6, 6.6, (58, 62, 110), "mano", largo=w * 0.84)
+        return g
+    return f
+
+
+def poster(w, h):
+    g = Figura(w, h, NERO)
+    scatto(g, "gol", 0, 0, w, h * 0.72, 1.15, 1.1, taglia=(0.16, 0, 0.84, 1))
+    g.ret(0, h * 0.72, w, h * 0.735, BIANCO)
+    g.testo("GALATINA", w / 2, h * 0.815, h * 0.115, BIANCO, "grassetto", largo=w * 0.88)
+    for k in (-1, 0, 1):
+        stella(g, w * (0.5 + 0.17 * k), h * 0.925, h * 0.038, BIANCO)
+    return g
+
+
+def maiolica(w, h):
+    """rivestimento della cucina: mattonelle da 15 cm, bianche con un fiore blu e giallo."""
+    n = 4
+    k = w / n
+    g = Figura(w, h, (236, 233, 222))
+    for i in range(n):
+        for j in range(int(h / k + 0.5)):
+            x, y = (i + 0.5) * k, (j + 0.5) * k
+            for q in range(4):
+                a = math.pi / 4 + math.pi * q / 2
+                g.tondo(x + k * 0.21 * math.cos(a), y + k * 0.21 * math.sin(a), k * 0.115, (52, 88, 160))
+                b = math.pi * q / 2
+                g.riga([(x, y), (x + k * 0.36 * math.cos(b), y + k * 0.36 * math.sin(b))], (76, 128, 84), 0.7)
+            g.tondo(x, y, k * 0.10, (232, 176, 48))
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    g.tondo(x + sx * k / 2, y + sy * k / 2, k * 0.10, (52, 88, 160))
+            g.ret(x - k / 2, y - k / 2, x + k / 2, y + k / 2, None, (190, 184, 168), 0.5)
+    return g
+
+
+def tovaglia(w, h):
+    g = Figura(w, h, (242, 236, 222))
+    k = w / 8
+    for i in range(8):
+        for j in range(int(h / k + 0.5)):
+            c = ((242, 236, 222), (216, 108, 98), (216, 108, 98), (178, 34, 38))[(i % 2) + 2 * (j % 2)]
+            g.ret(i * k, j * k, (i + 1) * k, (j + 1) * k, c)
+    return g
+
+
+def coperta(w, h):
+    """la coperta di Uccio: righe blu di lana."""
+    g = Figura(w, h, (38, 58, 104))
+    for i, (y, a, c) in enumerate(((0.08, 0.05, (222, 216, 196)), (0.17, 0.02, (222, 216, 196)), (0.42, 0.09, (150, 44, 44)), (0.55, 0.02, (222, 216, 196)), (0.80, 0.05, (222, 216, 196)), (0.90, 0.02, (150, 44, 44)))):
+        g.ret(0, h * y, w, h * (y + a), c)
+    for j in range(0, h, 2):
+        g.riga([(0, j), (w, j)], (30, 46, 84), 0.25)
+    return g
+
+
+def copriletto(w, h):
+    """il copriletto all'uncinetto della nonna: rosoni bianchi su fondo crema."""
+    g = Figura(w, h, (216, 200, 170))
+    n = 4
+    k = w / n
+    for i in range(n):
+        for j in range(int(h / k + 0.5)):
+            x, y = (i + 0.5) * k, (j + 0.5) * k
+            g.tondo(x, y, k * 0.46, (244, 238, 222))
+            for q in range(8):
+                a = math.pi * q / 4
+                g.tondo(x + k * 0.29 * math.cos(a), y + k * 0.29 * math.sin(a), k * 0.075, (206, 188, 156))
+            g.tondo(x, y, k * 0.10, (206, 188, 156))
+    return g
+
+
+def tappeto(w, h):
+    g = Figura(w, h, (120, 34, 34))
+    g.ret(3, 3, w - 3, h - 3, None, (214, 178, 110), 1.2)
+    g.ret(6, 6, w - 6, h - 6, None, (40, 52, 84), 1.6)
+    for k in range(5):
+        x = w * (0.18 + 0.16 * k)
+        g.poli([(x, h * 0.28), (x + w * 0.065, h * 0.5), (x, h * 0.72), (x - w * 0.065, h * 0.5)], (214, 178, 110))
+        g.poli([(x, h * 0.38), (x + w * 0.035, h * 0.5), (x, h * 0.62), (x - w * 0.035, h * 0.5)], (40, 52, 84))
+    return g
+
+
+def giugno(w, h):
+    """il calendario della cucina: il ventinove, San Pietro e Paolo, è cerchiato."""
+    g = Figura(w, h, (248, 245, 236))
+    scatto(g, os.path.join(RADICE, "Docs", "Salento", "modelli", "galatina_san_biagio.png"), 0, 0, w, h * 0.42, 1.1, 1.25, grana=2, taglia=(0.05, 0.05, 0.60, 0.80))
+    g.testo("GIUGNO", w / 2, h * 0.485, h * 0.085, (190, 34, 38), "grassetto")
+    for r in range(5):
+        for c in range(7):
+            n = r * 7 + c + 1
+            if n < 31:
+                g.testo(str(n), w * (0.10 + 0.133 * c), h * (0.590 + 0.080 * r), h * 0.052, (190, 34, 38) if c == 6 or n == 29 else (50, 48, 46))
+    g.tondo(w * 0.10, h * (0.590 + 0.32), h * 0.050, None, (186, 28, 32), 1.1)
+    return g
+
+
+def pendola(w, h):
+    g = Figura(w, h, (92, 58, 34))
+    c = w / 2
+    g.tondo(c, c, c * 0.88, (240, 232, 208), (176, 138, 66), 1.4)
+    for k in range(12):
+        a = math.pi * k / 6
+        g.riga([(c + c * 0.62 * math.sin(a), c - c * 0.62 * math.cos(a)), (c + c * 0.76 * math.sin(a), c - c * 0.76 * math.cos(a))], (40, 34, 30), 1.4 if k % 3 == 0 else 0.7)
+    g.riga([(c, c), (c + c * 0.38 * math.sin(3.77), c - c * 0.38 * math.cos(3.77))], (24, 22, 22), 1.5)       # sette e dodici: l'ora in cui Uccio si fa rubare il borsone
+    g.riga([(c, c), (c + c * 0.62 * math.sin(1.26), c - c * 0.62 * math.cos(1.26))], (24, 22, 22), 1.0)
+    return g
+
+
+def televisore(w, h):
+    """il telegiornale della sera, coi colori di una volta."""
+    g = Figura(w, h, (20, 24, 40))
+    g.sfuma(0, h, (40, 96, 150), (16, 36, 84))
+    for k in range(4):
+        g.tondo(w * 0.78, h * 0.36, h * (0.27 - 0.05 * k), ((96, 160, 200), (60, 116, 170), (96, 160, 200), (46, 90, 150))[k])
+    g.tondo(w * 0.36, h * 0.40, h * 0.13, PELLE[1])
+    g.poli([(w * 0.17, h * 0.80), (w * 0.24, h * 0.58), (w * 0.48, h * 0.58), (w * 0.55, h * 0.80)], (40, 42, 58))
+    g.poli([(w * 0.32, h * 0.58), (w * 0.40, h * 0.58), (w * 0.36, h * 0.74)], (240, 240, 236))
+    g.tondo(w * 0.36, h * 0.32, h * 0.115, (40, 30, 26), ry=h * 0.07)
+    g.ret(0, h * 0.78, w, h * 0.93, (196, 40, 40))
+    g.testo("SCIROCCO: 41 GRADI", w / 2, h * 0.855, h * 0.11, (255, 250, 240), largo=w * 0.9)
+    return g
+
+
+def radio(w, h):
+    g = Figura(w, h, (122, 76, 42))
+    g.ret(2, 2, w - 2, h - 2, None, (74, 44, 24), 1)
+    for k in range(9):
+        g.riga([(w * 0.09 + w * 0.05 * k, h * 0.18), (w * 0.09 + w * 0.05 * k, h * 0.82)], (206, 178, 124), 1.1)
+    g.ret(w * 0.58, h * 0.18, w * 0.93, h * 0.48, (240, 226, 176))
+    for k in range(6):
+        g.riga([(w * (0.62 + 0.055 * k), h * 0.24), (w * (0.62 + 0.055 * k), h * 0.36)], (90, 60, 40), 0.5)
+    g.riga([(w * 0.76, h * 0.20), (w * 0.76, h * 0.46)], (196, 36, 36), 0.8)
+    for x in (0.66, 0.85):
+        g.tondo(w * x, h * 0.68, h * 0.12, (232, 220, 190), (74, 44, 24), 0.6)
+    return g
+
+
+def biglietto(w, h):
+    g = Figura(w, h, (250, 236, 150))
+    for i, r in enumerate(("Uccio,", "le purpette", "stannu intra.", "MANGIA!")):
+        g.testo(r, w / 2, h * (0.16 + 0.225 * i), h * 0.17, (40, 48, 110) if i < 3 else (180, 30, 36), "mano", largo=w * 0.84)
+    return g
+
+
+def conti(w, h):
+    """il quaderno dei conti della nonna."""
+    g = Figura(w, h, (246, 242, 226))
+    for k in range(9):
+        g.riga([(0, h * (0.10 + 0.10 * k)), (w, h * (0.10 + 0.10 * k))], (170, 190, 214), 0.35)
+    g.riga([(w * 0.5, 0), (w * 0.5, h)], (150, 140, 124), 0.8)
+    for i, (a, b) in enumerate((("fave", "12"), ("oju", "85"), ("Gino", "-20"), ("Uccio", "500.000"))):
+        g.testo(a, w * 0.05, h * (0.18 + 0.18 * i), h * 0.105, (40, 48, 110), "mano", centro=False, largo=w * 0.4)
+        g.testo(b, w * 0.74, h * (0.18 + 0.18 * i), h * 0.105, (180, 30, 36) if i > 1 else (40, 48, 110), "mano", largo=w * 0.4)
+    return g
+
+
+def capezzale(w, h):
+    """la Madonna col Bambino sopra il letto, da stampa popolare."""
+    g = Figura(w, h, (150, 118, 60))
+    g.sfuma(3, h - 3, (246, 214, 140), (150, 176, 206), 3, w - 3)
+    x, y = w * 0.47, h * 0.42
+    g.tondo(x, y, h * 0.27, (252, 232, 160))
+    g.poli([(x - h * 0.42, h - 3), (x - h * 0.23, y + h * 0.10), (x, y - h * 0.24), (x + h * 0.23, y + h * 0.10), (x + h * 0.46, h - 3)], (44, 84, 156))
+    g.poli([(x - h * 0.17, h - 3), (x - h * 0.12, y + h * 0.16), (x + h * 0.12, y + h * 0.16), (x + h * 0.20, h - 3)], (178, 54, 58))
+    g.tondo(x, y - h * 0.02, h * 0.105, PELLE[0], ry=h * 0.13)
+    bx, by = x + h * 0.23, y + h * 0.16
+    g.tondo(bx, by, h * 0.12, (252, 232, 160))
+    g.tondo(bx, by, h * 0.070, PELLE[0], ry=h * 0.080)
+    g.poli([(bx - h * 0.09, h * 0.90), (bx - h * 0.07, by + h * 0.07), (bx + h * 0.07, by + h * 0.07), (bx + h * 0.10, h * 0.90)], (244, 238, 222))
+    for k in (-1, 1):
+        for q in range(3):
+            g.tondo(w * 0.5 + k * w * (0.33 + 0.05 * q), h * (0.86 - 0.02 * q), h * 0.055, (230, 170, 178))
+    return g
+
+
+def motore(w, h):
+    """manifesto inventato di una moto."""
+    g = Figura(w, h, (228, 92, 40))
+    g.sfuma(0, h, (246, 176, 60), (206, 56, 40))
+    g.tondo(w * 0.5, h * 0.42, w * 0.36, (252, 226, 150))
+    n = (28, 26, 30)
+    for x in (0.25, 0.75):
+        g.tondo(w * x, h * 0.58, w * 0.155, None, n, 2.2)
+        g.tondo(w * x, h * 0.58, w * 0.04, n)
+    g.poli([(w * 0.34, h * 0.56), (w * 0.40, h * 0.46), (w * 0.62, h * 0.46), (w * 0.60, h * 0.57), (w * 0.46, h * 0.60)], n)
+    g.poli([(w * 0.40, h * 0.455), (w * 0.60, h * 0.405), (w * 0.66, h * 0.45), (w * 0.60, h * 0.48), (w * 0.42, h * 0.48)], (186, 28, 34))
+    g.poli([(w * 0.16, h * 0.435), (w * 0.40, h * 0.445), (w * 0.40, h * 0.47), (w * 0.22, h * 0.465)], n)
+    g.riga([(w * 0.75, h * 0.58), (w * 0.64, h * 0.38), (w * 0.57, h * 0.375)], n, 1.6)
+    g.riga([(w * 0.25, h * 0.58), (w * 0.45, h * 0.57)], n, 1.6)
+    g.testo("125", w / 2, h * 0.80, h * 0.16, (250, 240, 214), "grassetto", ombra=(90, 20, 20))
+    g.testo("SCIROCCO", w / 2, h * 0.93, h * 0.075, (250, 240, 214), largo=w * 0.82)
+    return g
+
+
+NONNA = {
+    "nonna_foto": [("nozze", 84, 108, stampa("nozze", vira=SEPPIA, taglia=(0.10, 0.17, 0.95, 1))), ("poster", 78, 108, poster), ("ritratto", 58, 76, stampa("ritratto", vira=SEPPIA, taglia=(0.12, 0.10, 0.88, 0.86))),
+                   ("uliveto", 104, 74, stampa("uliveto", "la raccolta de lu '98", taglia=(0.06, 0, 0.98, 0.9))), ("mare", 80, 62, stampa("mare", "iu e Gino", taglia=(0.08, 0.05, 1, 0.95))),
+                   ("torino", 70, 72, stampa("torino", "Turinu, primu viernu", taglia=(0.12, 0.0, 0.92, 1))), ("motore", 44, 66, motore), ("biglietto", 44, 40, biglietto)],
+    "nonna_figure": [("copriletto", 64, 64, copriletto), ("tovaglia", 64, 64, tovaglia), ("coperta", 64, 64, coperta), ("maiolica", 64, 48, maiolica), ("giugno", 56, 88, giugno), ("santino", 48, 68, santino),
+                     ("capezzale", 76, 56, capezzale), ("tappeto", 76, 46, tappeto), ("tv", 56, 42, televisore), ("radio", 56, 32, radio), ("pendola", 40, 40, pendola), ("conti", 48, 34, conti), ("sciarpa", 128, 22, sciarpa)],
+}
+FOGLI = {"bar": ("galatina_bar", BAR), "nonna": ("galatina_casa_nonna", NONNA)}
 
 
 def riempi(nome, pezzi):

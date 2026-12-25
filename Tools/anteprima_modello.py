@@ -14,7 +14,7 @@ Anteprime di un modello di luogo e foglio di confronto fra modelli, da lanciare 
       Uno scatto solo da dove vuoi: punto della camera, punto guardato (coordinate del modello: x dall'asse, z da terra, d verso chi
       guarda), lente in mm (50), pixel (900,1200), gradi del sole attorno al verticale (-40). Per i primi piani di statue e dettagli.
       Con "bozza" in fondo è quattro volte più svelto: per le prove; senza, per l'immagine da mostrare.
-      Con "interno" si accendono le lampade del campo `interno` di world.json (Bar Sport).
+      Con "interno" si accendono le lampade del campo `interno` di world.json (Bar Sport, casa di nonna Tetta).
       Con "arredi" ci sono anche gli alberi, gli arredi e i muretti a secco del luogo (campi `arredi` e `muretti` di world.json);
       con "mare=<quota>" l'acqua a quella quota. Il suolo si cambia con "suolo=<texture>" (suolo_bosco, suolo_incolto...).
 
@@ -296,13 +296,16 @@ def arredi():
         bpy.context.scene.collection.objects.link(bpy.data.objects.new("arredo_muretti", me))
 
 
-def interno(sc):
-    """le lampade di un interno (campo `interno.luci` di world.json), e il cielo abbassato come fa il gioco quando la camera è dentro."""
+def interno(sc, quota=None):
+    """le lampade di un interno (campo `interno.luci` di world.json), e il cielo abbassato come fa il gioco quando la camera è dentro.
+    quota = altezza della camera: le lampade degli altri piani, che da lì non si vedono, non si calcolano."""
     with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "world.json"), encoding="utf-8") as f:
         id_ = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
         luogo = next((p for p in json.load(f)["pois"] if p["id"] == id_), {})
     for voce in filter(None, luogo.get("interno", {}).get("luci", "").split(";")):
         x, y, z = (float(n) for n in voce.split(","))
+        if quota is not None and abs(y - quota) > 2.6:
+            continue
         l = bpy.data.lights.new("lampada", "POINT")
         l.energy, l.color, l.shadow_soft_size = 95, (1.0, 0.80, 0.56), 0.35
         o = bpy.data.objects.new("lampada", l)
@@ -341,7 +344,7 @@ def scatto(arg):
     if "arredi" in extra:
         arredi()
     if "interno" in extra:
-        interno(sc)
+        interno(sc, camera[1])
     if "mare" in extra:
         bpy.ops.mesh.primitive_plane_add(size=1200, location=(0, 0, float(extra["mare"])))
         m = bpy.data.materials.new("anteprima_mare")

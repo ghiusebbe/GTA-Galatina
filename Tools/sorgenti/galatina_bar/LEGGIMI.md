@@ -14,7 +14,7 @@ Luogo inventato: nessun bar vero è stato copiato. Fuori è quello di prima (ste
 Per rifarlo da capo:
 
 ```bash
-blender -b --python Tools/foto_interni.py            # solo se cambiano le foto (servono gli FBX dei personaggi: git lfs pull)
+blender -b --python Tools/foto_interni.py -- galatina_bar            # solo se cambiano le foto (servono gli FBX dei personaggi: git lfs pull)
 python3 Tools/figure_interni.py bar
 blender -b Modelli/galatina_bar.blend --python Modelli/galatina_bar.py      # "-- bozza" = svelto, senza togliere le facce nascoste
 blender -b Modelli/galatina_bar.blend --python Tools/blender_landmark.py -- esporta
