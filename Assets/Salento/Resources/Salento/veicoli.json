@@ -13,7 +13,7 @@
     { "id": "furgone",     "tipo": "furgone",  "size": [2.00, 2.40, 5.00], "seat": [-0.45, 0.50, 1.40], "mass": 2100, "torque": 3400,  "maxSpeed": 36, "steer": 30, "wheelRadius": 0.36, "fwdGrip": 1.55, "sideGrip": 1.75, "showsDriver": false },
     { "id": "camion",      "tipo": "camion",   "size": [2.40, 3.00, 7.00], "seat": [-0.55, 1.00, 2.40], "mass": 5600, "torque": 7200,  "maxSpeed": 28, "steer": 28, "wheelRadius": 0.50, "fwdGrip": 1.60, "sideGrip": 1.70, "showsDriver": false },
     { "id": "camioncino",  "tipo": "camion",   "size": [2.00, 2.10, 4.90], "seat": [-0.40, 0.95, 1.20], "mass": 3200, "torque": 4100,  "maxSpeed": 22, "steer": 30, "wheelRadius": 0.40, "fwdGrip": 1.50, "sideGrip": 1.70, "showsDriver": false },
-    { "id": "bus",         "tipo": "bus",      "size": [2.50, 3.10, 11.0], "seat": [-0.70, 0.90, 4.60], "mass": 8200, "torque": 10200, "maxSpeed": 28, "steer": 26, "wheelRadius": 0.50, "fwdGrip": 1.65, "sideGrip": 1.80, "showsDriver": false }
+    { "id": "bus",         "tipo": "bus",      "size": [2.50, 3.10, 12.1], "seat": [-0.62, 0.90, 5.00], "mass": 8200, "torque": 10200, "maxSpeed": 28, "steer": 26, "wheelRadius": 0.505, "fwdGrip": 1.65, "sideGrip": 1.80, "showsDriver": false }
   ],
   "veicoli": [
     { "model": 410, "marca": "Fiet",        "modello": "Pandora",          "ispirato_a": "Fiat Panda",               "peso": 10, "classe": "utilitaria", "maxSpeed": 34.7, "targa": "bianca" },

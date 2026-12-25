@@ -681,6 +681,10 @@ def taglia_vista(bm, poli, vista, segno=1, scelta=None, locale=False, soglia=0.2
     return [f for f in bm.faces if guarda(f) and _dentro((f.calc_center_median()[a], f.calc_center_median()[b]), poli)]
 
 
+SCARTO_TAGLIO = 0.0             # vertici piu' vicini di cosi' al taglio contano come gia' sul taglio. Con molti finestrini in fila (stessa
+                                # quota) mettilo a 1e-4: se no ogni finestrino ritaglia lo stesso bordo e lascia schegge di area zero
+
+
 def _taglia_convesso(bm, poli, a, b, vista, d, guarda, eps=1e-5):
     """Il taglio di `taglia_vista` per un poligono convesso: a ogni lato restano in gioco solo le facce che hanno
     qualcosa dentro. Prima i lati lunghi: così quelli corti (i capi di una fessura) tagliano solo la striscia."""
@@ -701,7 +705,7 @@ def _taglia_convesso(bm, poli, a, b, vista, d, guarda, eps=1e-5):
         p0, p1 = _da_vista(vista, u0, v0, 0), _da_vista(vista, u1, v1, 0)
         geom = list(dict.fromkeys(v for f in facce for v in f.verts)) + \
             list(dict.fromkeys(e for f in facce for e in f.edges)) + facce
-        r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p0, plane_no=(p1 - p0).cross(d).normalized())
+        r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=p0, plane_no=(p1 - p0).cross(d).normalized(), dist=SCARTO_TAGLIO)
         nuove = [g for g in r["geom"] if isinstance(g, bmesh.types.BMFace)]
         facce = [f for f in dict.fromkeys(facce + nuove) if f.is_valid]
     bm.normal_update()
@@ -893,15 +897,15 @@ def decalco(bm_src, poli, vista, segno=1, scostamento=0.004, anelli=3):
         giro = []
         for u, v in poli:
             uu, vv = cu + (u - cu) * f, cv + (v - cv) * f
-            origine = _da_vista(vista, uu, vv, 0) + d * 5.0
-            hit, no, _, _ = albero.ray_cast(origine, -d, 10.0)
+            origine = _da_vista(vista, uu, vv, 0) + d * 12.0
+            hit, no, _, _ = albero.ray_cast(origine, -d, 24.0)
             if hit is None or no.dot(d) <= 0 or hit.dot(d) <= 0:
                 out.free()
                 return None
             giro.append(out.verts.new(hit + no * scostamento))
         giri.append(giro)
-    origine = _da_vista(vista, cu, cv, 0) + d * 5.0
-    hit, no, _, _ = albero.ray_cast(origine, -d, 10.0)
+    origine = _da_vista(vista, cu, cv, 0) + d * 12.0
+    hit, no, _, _ = albero.ray_cast(origine, -d, 24.0)
     if hit is None:
         out.free()
         return None

@@ -122,7 +122,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Moto: Piaggo Vespetta 125 (Piaggio Vespa) · Piaggo Vespetta Pizza (Piaggio Vespa) · Piaggo Ciaone 50 (Piaggio Ciao) · Ducatti 601 (Ducati 600) · Ducatti Monstro (Ducati Monster) · Gilerra Saturnu 500 (Gilera Saturno) · Moto Guzzo California (Moto Guzzi California) · Moto Guzzo Nevada (Moto Guzzi Nevada) · Aprilla Enduro 125 (Aprilia Tuareg) · Aprilla RS 501 (Aprilia RS 250) · Cagivo Mito 401 (Cagiva Mito) · Quaddo 4x4
 - ✅ Servizio: Carabinieri Gazzella · Polizia Pantera · Ambulanza 118 · Taxi Lecce · Soccorso Stradale · Vigili del Fuoco Capo Squadra
 - ✅ Aereo: Maccarruni M-33
-- 🔨 In rifacimento, oggi hanno il modello semplice: Autobus e Pullman delle Ferrovie del Sud Estremo
+- ✅ Corriere: Autobus delle Ferrovie del Sud Estremo (Ferrovie del Sud Est)
+- 🔨 In rifacimento, oggi ha il modello semplice: Pullman delle Ferrovie del Sud Estremo
 
 ## In breve (controllato sui file il 24/12/2026)
 
@@ -131,7 +132,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 | Luoghi | 134 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
-| Veicoli | 75 su 75 hanno un modello: 24 nostri, 49 da Sketchfab | 2 sono ancora il modello semplice, da rifare |
+| Veicoli | 75 su 75 hanno un modello: 25 nostri, 49 da Sketchfab | 1 è ancora il modello semplice, da rifare |
 
 Quasi tutto quello fatto a dicembre 2026 **non è ancora stato visto in gioco**: lo dice la nota di ogni riga.
 
@@ -151,7 +152,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Lecce, Studio dell'avv. Carrozzo (inventato) | `lecce_studio_avvocato` | `claude/magical-brown-vntone` | 24/12/2026 |
-| Veicolo: Autobus delle Ferrovie del Sud Estremo | `431` | `claude/lucid-goodall-pomghx` | 24/12/2026 |
 | Veicolo: Pullman delle Ferrovie del Sud Estremo | `437` | `claude/lucid-goodall-pomghx` | 24/12/2026 |
 
 ## Fatti
@@ -359,14 +359,13 @@ Età, capelli, vestiti e cappello li dipinge `Tools/personaggi_trucco.py` (`--gi
 
 75 veicoli in `veicoli.json`, tutti con un modello. Fonti e licenze sono in `Modelli/veicoli_esterni/LEGGIMI.md` e `Modelli/veicoli_esterni.json`.
 
-- **Nostri, dall'officina (24)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 436, 467, 481, 482, 499, 507, 523, 531, 540, 541, 580, 585, 600.
+- **Nostri, dall'officina (25)**: 401, 402, 404, 405, 408, 409, 412, 426, 427, 428, 429, 431, 436, 467, 481, 482, 499, 507, 523, 531, 540, 541, 580, 585, 600.
 - **Da Sketchfab, ritoccati (49)**: 400, 403, 406, 407, 410, 411, 413, 414, 415, 416, 418, 419, 420, 421, 422, 423, 424, 425, 440, 445, 448, 451,
   455, 461, 462, 463, 466, 468, 471, 478, 479, 492, 498, 516, 521, 522, 525, 529, 543, 544, 546, 547, 549, 550, 551, 566, 581, 586, 588.
-- **Ancora il modello semplice (2), da rifare** nello stile della serie:
+- **Ancora il modello semplice (1), da rifare** nello stile della serie:
 
 | Voce | Veicolo | Ispirato a |
 |---|---|---|
-| 431 | Autobus delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
 | 437 | Pullman delle Ferrovie del Sud Estremo | Ferrovie del Sud Est |
 
 Gli ultimi fatti o rifatti:
@@ -387,6 +386,7 @@ Gli ultimi fatti o rifatti:
 | 405 | Alfa Remo 165 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_165.py`), la prima serie di fine anni '80, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.400 triangoli. Stimati interni, sotto, tergicristalli e antenna; colori della fascia, dello scudetto e dei fanali guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
 | 585 | Lancetta Flavio | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/lancetta_flavio.py`), l'ultima serie del 1971 con lo scudo grande, dal disegno a quattro viste e dalla scheda tecnica; prima era il modello semplice. 28.800 triangoli. Targa nera. Stimati interni, sotto e tergicristalli; cromature, colori dei fanali e listelli guardati sulle foto; cerchi della raccolta, i più vicini ai veri |
 | 467 | Fiet 1101 | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/fiet_1101.py`), la 1100 D del 1962-66, da due disegni, la scheda tecnica e le foto; prima era il modello semplice. 33.900 triangoli. Il tetto dei disegni era 4-5 cm basso ed è stato alzato a 1,45 m. Stimati interni e sotto; cerchi della raccolta comune |
+| 431 | Autobus delle Ferrovie del Sud Estremo | da provare in Unity | dicembre 2026, nostro (`Modelli/officina/autobus_sud_estremo.py`), la corriera azzurra di linea di fine anni '80, 12 metri, misurata su sei foto (`Tools/foto_simmetria.py`); prima era il modello semplice. 21.000 triangoli. Ogni finestrino si rompe da solo; le porte non si aprono. Azzurro fisso, si rivernicia in officina. Stimati interni, sotto e tetto; l'emblema e il nome della compagnia sono inventati |
 | 409 | Mercedez Classe Z Limousine | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/mercedez_classe_z.py`), l'ammiraglia del 2020 a passo corto, da un disegno quotato a quattro viste; prima era il modello semplice. 32.100 triangoli. Carreggiate strette di 3-6 cm rispetto alle quote (con quelle le gomme uscivano dai parafanghi disegnati). Stimati interni, sotto, dentro dei fari, profondità di griglia e prese d'aria; cerchi della raccolta comune |
 | 580 | Maserotti Cinqueporte | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/maserotti_cinqueporte.py`), la serie tonda del 2008-2012, da un disegno a quattro viste e la scheda tecnica; prima era il modello semplice. 33.900 triangoli. Stimati interni, sotto, dentro dei fari, profondità di griglia e prese d'aria; cerchi della raccolta comune |
 | 540 | Alfa Remo Giulietto | da provare in Unity | dicembre 2026, nostra (`Modelli/officina/alfaremo_giulietto.py`), la cinque porte del 2010, da un disegno a tre viste, due foto e la scheda tecnica; prima era il modello semplice con la targa nera: ora ha la targa di oggi, di lato allo scudetto. 28.400 triangoli. Stimati interni, sotto e rete delle prese d'aria; cerchi della raccolta |

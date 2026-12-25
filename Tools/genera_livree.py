@@ -14,7 +14,7 @@ BIANCO, ROSSO, BLU = (236, 236, 230, 255), (184, 16, 14, 255), (28, 44, 96, 255)
 
 
 def tela(lung, alt):
-    img = Image.new("RGBA", (int(lung * PX), int(alt * PX)), (0, 0, 0, 0))
+    img = Image.new("RGBA", (round(lung * PX), round(alt * PX)), (0, 0, 0, 0))
     return img, ImageDraw.Draw(img)
 
 
@@ -55,6 +55,13 @@ class Fianco:
         for img, d, destra in ((self.sx, self.dsx, False), (self.dx, self.ddx, True)):
             a, b = sorted((self._x(x0, destra), self._x(x1, destra)))
             scritta(d, img, testo, a, b, z0, z1, col)
+
+    def emblema(self, percorso, x, z, largo):
+        """Un disegno PNG (stemma) centrato in x, z, dritto su tutti e due i fianchi."""
+        lato = round(largo * PX)
+        fig = Image.open(percorso).convert("RGBA").resize((lato, lato), Image.LANCZOS)
+        for img, destra in ((self.sx, False), (self.dx, True)):
+            img.alpha_composite(fig, (round(self._x(x, destra) * PX - lato / 2), round(y(img, z) - lato / 2)))
 
     def salva(self, nome):
         self.sx.save(os.path.join(OUT, nome + "_fianco.png"))
@@ -132,6 +139,19 @@ def taxi():
     img.save(os.path.join(OUT, "livrea_taxi_insegna.png"))
 
 
+def corriere():
+    """Autobus 431 e Pullman 437 delle Ferrovie del Sud Estremo (inventate): azzurri (il colore lo mette lo script), nome della compagnia
+    bianco e il suo emblema. 200 px = 1 m ("px": 200 nella voce): sui dodici metri l'emblema a 100 verrebbe impastato."""
+    global PX
+    PX = 200
+    emblema = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "Marche", "ferrovie_del_sud_estremo.png")
+    f = Fianco(12.2, 3.2)
+    f.emblema(emblema, 2.78, 1.510, 0.50)
+    f.scritta("FERROVIE DEL SUD ESTREMO", 6.55, 9.35, 1.42, 1.66, BIANCO)
+    f.salva("livrea_autobus")
+    PX = 100
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     carabinieri()
@@ -139,4 +159,5 @@ if __name__ == "__main__":
     ambulanza()
     polizia()
     taxi()
+    corriere()
     print("livree in", OUT)
