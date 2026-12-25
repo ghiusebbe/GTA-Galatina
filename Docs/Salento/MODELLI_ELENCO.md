@@ -80,7 +80,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Porto Cesareo**
 - ✅ Torre Cesarea
 - ❌ Cappelle: Madonna del Perpetuo Soccorso, Santa Cesarea · Municipio
-- ❌ Torri sulla costa, fuori dal paese (manca anche il luogo sulla mappa): Torre Chianca, Torre Lapillo, Torre Castiglione (in rovina)
+- 🔨 Torri sulla costa, fuori dal paese: Torre Lapillo, Torre Chianca, Torre Castiglione (in rovina)
 
 **Salice Salentino**
 - ✅ Chiesa Madre
@@ -151,6 +151,9 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Torre Lapillo (Porto Cesareo) | `torrelapillo_torre` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Torre Chianca (Porto Cesareo) | `torrechianca_torre` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Ruderi di Torre Castiglione (Porto Cesareo) | `torrecastiglione_torre` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
