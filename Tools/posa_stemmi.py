@@ -46,7 +46,8 @@ SCRITTA = 0.18                      # larghezza della scritta del modello
 # 428: lo stemma sul bordo del cofano appena sopra la griglia, la scritta sul portellone sotto il fanale, come nelle foto.
 # 531: lo stemma in cima alla barra in mezzo alla griglia, piccolo: sopra c'è la targhetta, sotto la barra si stringe.
 # 431: lo stemma in mezzo allo sportello sotto il parabrezza, dove quella vera ha il nome della casa.
-QUOTE = {"431": {"ant": 0.63}, "531": {"ant": 0.585, "lato": 0.085}, "499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76}, "428": {"ant": 0.448, "post": 0.557},
+# 437: lo stemma in mezzo al musetto, sopra la placca d'argento a freccia, dove il vero ha il suo.
+QUOTE = {"437": {"ant": 0.575}, "431": {"ant": 0.63}, "531": {"ant": 0.585, "lato": 0.085}, "499": {"ant": 0.982, "lato": 0.115}, "482": {"ant": 0.559, "post": 0.70}, "412": {"ant": 0.70}, "408": {"ant": 0.42, "post": 0.485}, "405": {"ant": 0.355, "post": 0.61}, "540": {"ant": 0.40, "post": 0.53}, "427": {"ant": 0.41, "post": 0.76}, "428": {"ant": 0.448, "post": 0.557},
          "409": {"ant": 0.462}, "507": {"ant": 0.415}, "585": {"ant": 0.45}, "580": {"ant": 0.184, "post": 0.625}, "467": {"ant": 0.361}}
 
 
