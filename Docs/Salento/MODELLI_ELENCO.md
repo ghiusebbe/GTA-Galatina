@@ -6,7 +6,7 @@ segna la data **e cambia il segno nella "Spunta veloce"** qui sotto. Come si fan
 
 ## Spunta veloce: che cosa c'è e che cosa no
 
-Da guardare **prima di chiedere o cominciare un modello**. Controllata sui file, sulla mappa e sui rami aperti il 24/12/2026.
+Da guardare **prima di chiedere o cominciare un modello**. Controllata sui file, sulla mappa e sui rami aperti il 25/12/2026.
 
 - ✅ **c'è**: non rifarlo (quasi tutto è ancora da vedere in gioco, vedi le note in "Fatti")
 - 🔨 **ci sta lavorando una sessione adesso**: non cominciarlo (la tabella è in "In lavorazione", più sotto)
@@ -99,8 +99,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Chiesa Madre con la torre · Monumento ai Caduti · Terrazza di Piazza Garibaldi
 
 **Ugento**
-- ✅ Cattedrale · Castello · Muri e scalinate
-- ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" e Monumento ai Caduti (servono foto)
+- ✅ Cattedrale · Castello · Muri e scalinate · Monumento ai Caduti
+- ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" (servono foto)
 
 **Mare e campagna**
 - ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta
@@ -123,11 +123,11 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Aereo: Maccarruni M-33
 - ✅ Corriere: Autobus delle Ferrovie del Sud Estremo (Ferrovie del Sud Est) · Pullman delle Ferrovie del Sud Estremo (Ferrovie del Sud Est)
 
-## In breve (controllato sui file il 24/12/2026)
+## In breve (controllato sui file il 25/12/2026)
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 136 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 137 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -150,7 +150,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Sogliano Cavour, frantoio ipogeo | `sogliano_frantoio` | `claude/magical-brown-vntone` | 25/12/2026 |
-| Ugento, Monumento ai Caduti della seconda guerra (Piazza Immacolata) | `ugento_caduti` | `claude/lucid-goodall-pomghx` | 25/12/2026 |
 
 ## Fatti
 
@@ -282,6 +281,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Ugento | Castello di Ugento | `ugento_castello` | in gioco | nuovo, 23/12/2026, misurato su otto foto con la fotocamera ricostruita, ortofoto e quote della Regione: torre angioina tonda, torre quadrata coi pinnacoli, bastione con le due logge, portone su Via Castello e cortile in cui si entra, con la balconata sulle arcate bugnate; 39.913 triangoli (13.767 da lontano); stimati l'ala sul fossato, il lato di ponente e i colmi dei tetti; fossato e giardino non fatti; non ancora visto in gioco; fonti in `Tools/sorgenti/ugento_castello` |
 | Aradeo | Porta San Nicola e Torre dell'Orologio | `aradeo_porta_san_nicola` | in gioco | nuova, 23/12/2026, misurata su tre foto risolte insieme alla pianta della Regione: arco a sesto acuto in cui si passa, due avancorpi coi riccioli, stemma, San Nicola nella nicchia, due statuette, orologio, balaustrata e campane nella gabbia di ferro; 30.722 triangoli (3.960 da lontano); non ancora vista in gioco; stimati il lato verso Piazzetta Indipendenza e il disegno dello stemma |
 | Salice Salentino | Chiesa Madre di Santa Maria Assunta | `salice_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su tre foto risolte insieme alla carta della Regione: facciata a tre ordini larga 20,6 m, portale in pietra leccese con l'Assunta, i putti e i vasi, quattro santi nelle nicchie (quello in alto a sinistra senza testa, come nella realtà), volute coi vasi fiammeggianti, gradinata a mezzo ottagono, campanile di 39 m con la cupolina di maioliche a zig zag, navate, transetto e corpi bassi; 62.567 triangoli (13.216 da lontano); non ancora vista in gioco; stimati il fianco sinistro e il retro |
+| Ugento | Monumento ai Caduti della seconda guerra, Piazza Immacolata | `ugento_caduti` | in gioco | nuovo, 25/12/2026, da una tavola di concorso che lo mostra di fronte, con la scala presa dall'ombra nella foto aerea (margine 10%): basamento di marmo fra due lapidi inclinate, cippo con un riquadro in rilievo, gambo e grande pannello di bronzo a pieghe, quattro proiettili, due cannoncini e un elmetto; 29.318 triangoli (14.700 da lontano); non ancora visto in gioco; stimati il retro, le profondità, le pieghe fini e i fanti del riquadro (vedi `Tools/sorgenti/ugento_caduti/LEGGIMI.md`): con quattro foto dell'utente si rifinisce |
 | Ugento | Muri e scalinate attorno a Via Castello, Via Monterotto e Via dei Cesari | `ugento_muri` | scritto, da provare in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/ugento_muri.py`): sette scalinate nei vicoli, muri di sostegno, parapetti e il marciapiede di Via Castello fra i livelli del terreno; 2.910 triangoli. Pianta e quote dal Database Topografico della Regione Puglia; pietra, parapetti e numero di alcuni gradini stimati (`Tools/sorgenti/ugento_muri/LEGGIMI.md`) |
 | Torre Colimena | Torre Colimena, la torre costiera del 1568 | `torrecolimena_torre` | in gioco | nuova, 23/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto della Regione: base a scarpa di 12,9 m, cordoni, mensole e caditoie in aggetto, merli rotti, stanze sul terrazzo fino a 20,4 m, camino a obelisco, scala su tre archi che si sale fino alla porta, rampicanti, fichi d'India e agavi attorno (`arredi`); 22.958 triangoli (5.340 da lontano); non ancora vista in gioco; stimati il lato verso il mare e quello di levante |
 | San Foca | Torre di San Foca, la torre costiera del 1568 | `sanfoca_torre` | in gioco | nuova, 23/12/2026, misurata su quattro foto risolte insieme, ortofoto e Carta Tecnica della Regione: corpo a scarpa di 9,9 m alla base, alto 10,4 m, dodici nicchie ad arco, finestre, porta con la targa, terrazzo con comignolo e antenna, intonaco macchiato come nelle foto, piazzola coi muretti, siepi e agavi attorno (`arredi`); 9.596 triangoli (3.212 da lontano); non ancora vista in gioco; stimati il terrazzo e gli infissi |
@@ -410,7 +410,7 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 
 | Paese | Luogo proposto | Note |
 |---|---|---|
-| Gallipoli (Caduti del Mare), Salice, Corsano, Castro e Ugento | Monumenti ai caduti | posto giusto ma modello generico: elenco, foto e ordine in `.claude/skills/salento-monumenti-statue/da-fare.md` |
+| Gallipoli (Caduti del Mare), Salice, Corsano e Castro | Monumenti ai caduti | posto giusto ma modello generico; cercate foto il 24 e 25/12/2026 senza trovarne, servono quelle dell'utente: elenco, foto e ordine in `.claude/skills/salento-monumenti-statue/da-fare.md` |
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
