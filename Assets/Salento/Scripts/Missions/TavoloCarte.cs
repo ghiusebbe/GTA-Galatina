@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Salento.Core;
 using Salento.World;
 using UnityEngine;
 
@@ -168,11 +169,29 @@ namespace Salento.Missions
 
         protected Vector3 Mondo(Vector3 p) => m_radice.TransformPoint(p);
 
+        // ------------------------------------------------------------------ la visuale
+
+        protected float m_campo;
+        float m_giu, m_volta, m_giuVa, m_voltaVa, m_campoVa;
+
+        /// <summary>
+        /// Dove guarda chi gioca: gradi in giù e di lato, dal suo posto, e il campo. Ci si gira come si gira una testa, che parte piano e
+        /// arriva piano. 'stacca' = subito.
+        /// </summary>
+        protected Quaternion Sguardo(float giu, float lato, float campo, float svelto, bool stacca, float dt)
+        {
+            if (stacca) { m_giu = giu; m_volta = lato; m_campo = campo; m_giuVa = m_voltaVa = m_campoVa = 0f; }
+            m_giu = PosaCarte.Insegue(m_giu, giu, ref m_giuVa, svelto, dt);
+            m_volta = PosaCarte.Insegue(m_volta, lato, ref m_voltaVa, svelto, dt);
+            m_campo = PosaCarte.Insegue(m_campo, campo, ref m_campoVa, svelto, dt);
+            return m_radice.rotation * Quaternion.Euler(m_giu, m_volta, 0f);
+        }
+
         // ------------------------------------------------------------------ movimenti
 
-        protected bool InVolo => m_voli.Count > 0;
-        protected void FermaVoli() => m_voli.Clear();
-        protected IEnumerator FineVoli() { while (m_voli.Count > 0) yield return null; }
+        protected bool InVolo => m_voli.Count > 0 || m_viaggi.Count > 0;
+        protected void FermaVoli() { m_voli.Clear(); m_viaggi.Clear(); }
+        protected IEnumerator FineVoli() { while (InVolo) yield return null; }
 
         protected static float Dolce(float t) => t * t * (3f - 2f * t);
 
@@ -184,6 +203,7 @@ namespace Salento.Missions
 
         protected void MuoviVoli(float dt)
         {
+            MuoviViaggi(dt);
             for (int i = m_voli.Count - 1; i >= 0; i--)
             {
                 var v = m_voli[i];

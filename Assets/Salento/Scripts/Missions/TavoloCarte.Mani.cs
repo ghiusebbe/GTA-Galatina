@@ -8,8 +8,9 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Le mani di chi gioca a carte, uguali per tutti i tavoli: nessuna carta si muove da sola. Chi fa il mazzo lo prende nella sinistra, lo
-    /// mescola e dà le carte con la destra, che le accompagna e poi le lascia scivolare finché il tavolo le frena; chi le riceve le
-    /// raccoglie e le apre a ventaglio; chi cala sfila una carta e la batte sul tavolo. Qui c'è anche la bocca di chi parla.
+    /// mescola e dà le carte con la destra, che le porta e poi le lascia scivolare finché il tavolo le frena; chi le riceve le
+    /// raccoglie per il bordo e le apre a ventaglio; chi cala sfila una carta, la gira e la lascia cadere al suo posto. La mano sta attaccata
+    /// alla carta che tiene (PosaCarte.Prese.cs): qui si muovono le carte, lungo linee senza spigoli. Qui c'è anche la bocca di chi parla.
     /// I posti a sedere sono numerati, 0 = chi gioca.
     /// </summary>
     public abstract partial class TavoloCarte
@@ -19,12 +20,12 @@ namespace Salento.Missions
         protected abstract Quaternion Lato(int k);
         /// <summary>La carta i di n nel ventaglio di k. 'alza' = quella che si sta scegliendo; 'apre' = da 0, tutte pari in un mazzetto, a 1.</summary>
         protected abstract Posto InMano(int k, int i, int n, float alza, float apre = 1f);
-        /// <summary>La sinistra di k si prepara a reggere il ventaglio.</summary>
-        protected abstract void TieneLeCarte(int k);
+        /// <summary>Il ventaglio di k, visto dal suo posto: il punto dove si stringono le carte, il loro verso in su e la faccia.</summary>
+        protected abstract void Ventaglio(int k, out Vector3 dove, out Vector3 su, out Vector3 faccia);
         /// <summary>Dove sta il mazzo nella sinistra di chi dà le carte, visto dal suo posto.</summary>
         protected abstract Vector3 Pugno { get; }
 
-        protected const float Riposa = 0.32f;                 // la mano che va o torna
+        protected const float Riposa = 0.36f;                 // la mano che va o torna
 
         /// <summary>Quanto si va piano a questo tavolo: 1,5 = ogni gesto dura una volta e mezza.</summary>
         protected virtual float Calma => 1f;
@@ -34,77 +35,184 @@ namespace Salento.Missions
         protected IEnumerator Pausa(float s) { for (float t = 0f; t < s; t += Dt) yield return null; }
 
         // ogni mano fa una cosa alla volta: chi comincia un movimento prende il numero, e quello di prima si ferma
-        protected readonly int[] m_destra = new int[4], m_sinistra = new int[4];
+        protected readonly int[] m_destra = new int[4];
 
-        /// <summary>Il bordo destro della carta (o del mazzo), per chi sta al posto k: lì la stringono pollice e indice.</summary>
-        protected Vector3 Bordo(int k, Transform carta)
+        Vector3 Verso(int k, float destra, float avanti) => m_radice.rotation * (Lato(k) * new Vector3(destra, 0f, avanti));
+        protected float Durata(float s) => s * Calma / m_fretta;
+
+        /// <summary>
+        /// La destra di k va a prendere una carta per il bordo che ha dalla sua parte: pollice sulla figura, dita sul dorso. 'lungo' = quanto
+        /// più in là del mezzo, dalla parte del pollice. 'bordo' = 1 o -1 per dire quale dei due lati lunghi, 0 = quello che le capita a destra.
+        /// </summary>
+        protected void Pinza(int k, Transform carta, float lungo, float dura, float bordo = 0f)
         {
-            Vector3 lato = carta.right * Largo * 0.42f;
-            if (Vector3.Dot(lato, m_radice.rotation * Lato(k) * Vector3.right) < 0f) lato = -lato;
-            return carta.position + lato - carta.up * (Alto * 0.05f);
+            m_destra[k]++;
+            float e = bordo != 0f ? bordo : Vector3.Dot(carta.right, Verso(k, 1f, -0.15f)) >= 0f ? 1f : -1f;
+            Mano(k).Prende(carta, PosaCarte.Presa.Foglio, new Vector3(e * Largo * 0.5f, -e * lungo, 0f), Vector3.right * -e, Vector3.forward, Durata(dura));
         }
 
-        /// <summary>La destra di k arriva su una cosa, che intanto può muoversi. 'ventaglio' = come la prende (vedi PosaCarte.DalVentaglio).</summary>
-        protected IEnumerator Va(int k, Func<Vector3> dove, float ventaglio, float dura)
+        /// <summary>La destra di k va a prendere dall'alto un mazzo o un mazzetto, per il lungo o per il corto secondo come sta. 'sotto' = quanto è più in basso il fondo.</summary>
+        protected void Artiglia(int k, Transform mazzo, float dura, float sotto = 0f)
+        {
+            m_destra[k]++;
+            Vector3 avanti = Verso(k, -0.45f, 0.9f), sopra = mazzo.forward.y > 0f ? Vector3.forward : Vector3.back;
+            float x = Vector3.Dot(mazzo.right, avanti), y = Vector3.Dot(mazzo.up, avanti);
+            bool lungo = Mathf.Abs(y) >= Mathf.Abs(x) * 0.8f;
+            Mano(k).Prende(mazzo, lungo ? PosaCarte.Presa.Lungo : PosaCarte.Presa.Corto, sopra * -sotto, lungo ? Vector3.up * Mathf.Sign(y) : Vector3.right * Mathf.Sign(x), sopra, Durata(dura));
+        }
+
+        /// <summary>Aspetta che la destra di k sia arrivata (quasi: il gesto dopo comincia mentre finisce questo).</summary>
+        protected IEnumerator Attende(int k, float quanto = 0.86f)
         {
             var p = Mano(k);
-            int mia = ++m_destra[k];
-            bool ferma = p.Tende < 0.05f;
-            if (ferma) { p.Impugna = 0f; p.DalVentaglio = ventaglio; }
-            Vector3 da = p.Destra;
-            float tende = p.Tende, verso = p.DalVentaglio, impugna = p.Impugna;
-            for (float t = 0f; t < 1f; t += Dt / dura)
+            while (p != null && p.Arrivo < quanto) yield return null;
+        }
+
+        /// <summary>La destra torna a posarsi: lascia la carta, o quello che impugna.</summary>
+        protected void Ritira(int k)
+        {
+            var p = Mano(k);
+            m_destra[k]++;
+            if (p.Tende > 0f) p.Passa(Durata(Riposa * 1.5f)); else p.Lascia(Durata(Riposa * 1.25f));
+            p.Tende = p.Impugna = 0f;
+        }
+
+        protected void Ventaglio(int k, float dura)
+        {
+            Ventaglio(k, out var dove, out var su, out var faccia);
+            Vector3 traverso = Vector3.Cross(faccia, su).normalized;      // la destra di chi guarda le carte
+            if (traverso.x < 0f) traverso = -traverso;
+            Quaternion q = m_radice.rotation * Lato(k);
+            Mano(k).Regge(PosaCarte.Presa.Ventaglio, m_radice.position + q * (dove - su * 0.0085f), q * (traverso * 0.66f + su * 0.75f).normalized, q * faccia, Durata(dura));
+        }
+
+        // ------------------------------------------------------------------ carte in mano che si spostano
+
+        /// <summary>
+        /// Un mazzetto (o una carta sola) in mano a qualcuno, che passa per certi posti senza mai fermarsi né fare spigoli. La carta 'guida' è quella
+        /// che la mano stringe; le altre le stanno attorno, e intanto si mettono pari. 'spinta' = con quanta velocità arriva in fondo, 0 = si ferma.
+        /// </summary>
+        class Viaggio
+        {
+            public Transform[] cose;
+            public int guida;
+            public Posto[] da, a, via;
+            public float[] quando;
+            public float t, dura, spinta;
+        }
+        readonly List<Viaggio> m_viaggi = new List<Viaggio>();
+
+        protected static Posto Qui(Transform t) => new Posto(t.localPosition, t.localRotation);
+
+        /// <summary>'passo' = quanto sta ogni carta davanti a quella prima, dalla parte della figura, quando sono pari.</summary>
+        protected object Sposta(Transform[] cose, int guida, float passo, float dura, float spinta, params Posto[] via)
+        {
+            Transform g = cose[guida];
+            Quaternion giro = Quaternion.Inverse(g.localRotation);
+            var v = new Viaggio { cose = cose, guida = guida, dura = Mathf.Max(0.02f, dura * Calma), spinta = spinta, da = new Posto[cose.Length], a = new Posto[cose.Length], via = new Posto[via.Length + 1], quando = new float[via.Length + 1] };
+            for (int i = 0; i < cose.Length; i++)
             {
-                float d = Dolce(t);
-                Vector3 a = dove();
-                p.Destra = ferma ? a : Vector3.Lerp(da, a, d) + Vector3.up * (Mathf.Sin(d * Mathf.PI) * Mathf.Min(0.03f, (a - da).magnitude * 0.12f));
-                p.Tende = Mathf.Lerp(tende, 1f, t);
-                p.DalVentaglio = Mathf.Lerp(verso, ventaglio, d);
-                p.Impugna = Mathf.Lerp(impugna, 0f, d);
-                yield return null;
-                if (m_destra[k] != mia) yield break;
+                v.da[i] = new Posto(giro * (cose[i].localPosition - g.localPosition), giro * cose[i].localRotation);
+                // quelle capovolte, o girate, restano com'erano: conta solo che siano pari
+                Vector3 su = v.da[i].q * Vector3.up, faccia = v.da[i].q * Vector3.forward;
+                v.a[i] = new Posto(new Vector3(0f, 0f, (i - guida) * passo), Quaternion.LookRotation(faccia.z < 0f ? Vector3.back : Vector3.forward, su.y < 0f ? Vector3.down : Vector3.up));
+                for (int j = m_voli.Count - 1; j >= 0; j--) if (m_voli[j].cosa == cose[i]) m_voli.RemoveAt(j);
+                for (int j = m_viaggi.Count - 1; j >= 0; j--) if (System.Array.IndexOf(m_viaggi[j].cose, cose[i]) >= 0) m_viaggi.RemoveAt(j);
             }
-            p.Destra = dove();
-            p.Tende = 1f;
-            p.DalVentaglio = ventaglio;
-            p.Impugna = 0f;
-        }
-
-        /// <summary>La destra di k resta attaccata al bordo di una carta che si sposta.</summary>
-        protected IEnumerator Accompagna(int k, Transform carta, float dura, float ventaglio)
-        {
-            var p = Mano(k);
-            float verso = p.DalVentaglio;
-            for (float t = 0f; t < 1f; t += Dt / dura)
+            v.via[0] = Qui(g);
+            for (int i = 0; i < via.Length; i++)
             {
-                p.Destra = Bordo(k, carta);
-                p.DalVentaglio = Mathf.Lerp(verso, ventaglio, Dolce(t));
-                yield return null;
+                Posto prima = v.via[i], poi = via[i];
+                float gira = Quaternion.Dot(prima.q, poi.q);
+                if (gira < 0f) poi.q = new Quaternion(-poi.q.x, -poi.q.y, -poi.q.z, -poi.q.w);
+                v.via[i + 1] = poi;
+                v.quando[i + 1] = v.quando[i] + Mathf.Max(0.004f, (poi.p - prima.p).magnitude + 0.11f * 2f * Mathf.Acos(Mathf.Clamp(Mathf.Abs(gira), 0f, 1f)));
             }
-            p.Destra = Bordo(k, carta);
-            p.DalVentaglio = ventaglio;
+            for (int i = 1; i <= via.Length; i++) v.quando[i] /= v.quando[via.Length];
+            m_viaggi.Add(v);
+            return v;
         }
 
-        /// <summary>La destra torna a posarsi.</summary>
-        protected IEnumerator Ritira(int k)
+        bool Volano(Transform[] cose)
         {
-            var p = Mano(k);
-            int mia = ++m_destra[k];
-            for (float t = p.Tende; t > 0f; t -= Dt / Riposa)
+            foreach (var v in m_voli) if (System.Array.IndexOf(cose, v.cosa) >= 0) return true;
+            return false;
+        }
+
+        /// <summary>A che punto è un viaggio: 1 = arrivato (o interrotto da un altro).</summary>
+        protected float Strada(object viaggio) => m_viaggi.Contains((Viaggio)viaggio) ? ((Viaggio)viaggio).t : 1f;
+        protected IEnumerator Fino(object viaggio, float quanto = 1f) { while (Strada(viaggio) < quanto) yield return null; }
+
+        void MuoviViaggi(float dt)
+        {
+            for (int i = m_viaggi.Count - 1; i >= 0; i--)
             {
-                p.Tende = t;
-                yield return null;
-                if (p == null || !m_seduto || m_destra[k] != mia) yield break;
+                var v = m_viaggi[i];
+                v.t = Mathf.Min(1f, v.t + dt * m_fretta / v.dura);
+                float t = v.t, k = v.spinta > 0f ? t * t * (3f - v.spinta + (v.spinta - 2f) * t) : t * t * t * (10f + t * (6f * t - 15f));
+                Posto g = Curva(v.via, v.quando, k);
+                float pari = Dolce(Mathf.Clamp01(t * 2.2f));
+                for (int c = 0; c < v.cose.Length; c++)
+                {
+                    Posto r = new Posto(Vector3.Lerp(v.da[c].p, v.a[c].p, pari), Quaternion.Slerp(v.da[c].q, v.a[c].q, pari));
+                    Metti(v.cose[c], new Posto(g.p + g.q * r.p, g.q * r.q));
+                }
+                if (v.t >= 1f) m_viaggi.RemoveAt(i);
             }
-            p.Tende = p.DalVentaglio = p.Impugna = 0f;
         }
 
-        /// <summary>La sinistra va a reggere (1) o torna a posarsi (0).</summary>
-        protected IEnumerator Reggi(int k, float meta)
+        /// <summary>Un punto della linea che passa per tutti i posti, liscia anche dove li tocca.</summary>
+        static Posto Curva(Posto[] via, float[] quando, float k)
         {
-            var p = Mano(k);
-            int mia = ++m_sinistra[k];
-            while (p != null && m_seduto && m_sinistra[k] == mia && p.Regge != meta) { p.Regge = Mathf.MoveTowards(p.Regge, meta, Dt * 2.6f); yield return null; }
+            int n = via.Length - 1, i = 0;
+            while (i < n - 1 && k > quando[i + 1]) i++;
+            float h = quando[i + 1] - quando[i], s = (k - quando[i]) / h, s2 = s * s, s3 = s2 * s;
+            float a = 2f * s3 - 3f * s2 + 1f, b = (s3 - 2f * s2 + s) * h, c = 1f - a, d = (s3 - s2) * h;
+            Vector3 p = via[i].p * a + Pende(via, quando, i, out Vector4 q0) * b + via[i + 1].p * c + Pende(via, quando, i + 1, out Vector4 q1) * d;
+            Vector4 q = Quattro(via[i].q) * a + q0 * b + Quattro(via[i + 1].q) * c + q1 * d;
+            return new Posto(p, new Quaternion(q.x, q.y, q.z, q.w).normalized);
+        }
+
+        static Vector4 Quattro(Quaternion q) => new Vector4(q.x, q.y, q.z, q.w);
+
+        static Vector3 Pende(Posto[] via, float[] quando, int i, out Vector4 q)
+        {
+            int n = via.Length - 1, da = Mathf.Max(0, i - 1), a = Mathf.Min(n, i + 1);
+            if (i == 0 || i == n) { q = (Quattro(via[a].q) - Quattro(via[da].q)) * (1f / (quando[a] - quando[da])); return (via[a].p - via[da].p) / (quando[a] - quando[da]); }
+            float h0 = quando[i] - quando[da], h1 = quando[a] - quando[i], w0 = h1 / (h0 + h1), w1 = h0 / (h0 + h1);
+            q = (Quattro(via[i].q) - Quattro(via[da].q)) * (w0 / h0) + (Quattro(via[a].q) - Quattro(via[i].q)) * (w1 / h1);
+            return (via[i].p - via[da].p) * (w0 / h0) + (via[a].p - via[i].p) * (w1 / h1);
+        }
+
+        /// <summary>
+        /// La carta che finisce in 'a', un attimo prima di toccare il tavolo: alzata dalla parte della mano, che ha le dita (o il pollice)
+        /// lì sotto. Vale anche per quando la si raccoglie. 'bordo' = il lato lungo che la mano stringe.
+        /// </summary>
+        protected static Posto Sollevata(Posto a, float bordo)
+        {
+            bool scoperta = (a.q * Vector3.forward).y > 0f;
+            Vector3 u = a.q * Vector3.right * -bordo, perno = a.p + u * (Largo * 0.5f);
+            Quaternion alza = Quaternion.AngleAxis(scoperta ? 20f : 22f, Vector3.Cross(-u, Vector3.up));
+            return new Posto(perno + alza * (a.p - perno) + Vector3.up * (scoperta ? 0.017f : 0.004f), alza * a.q);
+        }
+
+        /// <summary>Quale lato lungo della carta sta più a destra di k (o più vicino a lui).</summary>
+        protected float Bordo(int k, Quaternion q, float vicino = 0.15f) => Vector3.Dot(q * Vector3.right, Lato(k) * new Vector3(1f, 0f, -vicino)) >= 0f ? 1f : -1f;
+
+        /// <summary>Lo stesso posto con la figura capovolta: da dietro le carte sono uguali.</summary>
+        protected static Posto Capovolta(Posto a) => new Posto(a.p, a.q * new Quaternion(0f, 0f, 1f, 0f));
+
+        /// <summary>A metà strada fra due posti, in aria. Una carta che si gira mostra la figura a chi la gira, non agli altri.</summary>
+        protected Posto InAria(int k, Posto da, Posto a, float alto, float dove = 0.5f)
+        {
+            Quaternion d = a.q * Quaternion.Inverse(da.q);
+            if (d.w < 0f) d = new Quaternion(-d.x, -d.y, -d.z, -d.w);
+            Quaternion mezza = new Quaternion(d.x, d.y, d.z, d.w + 1f).normalized * da.q;
+            if (d.w < 0.6f && Vector3.Dot(mezza * Vector3.forward, Lato(k) * new Vector3(0f, 0.3f, -1f)) < 0f) mezza = new Quaternion(-d.x, -d.y, -d.z, 1f - d.w).normalized * da.q;
+            else if (d.w >= 0.6f) mezza = Quaternion.Slerp(da.q, a.q, dove);
+            Vector3 p = Vector3.Lerp(da.p, a.p, dove);
+            p.y = Mathf.Max(da.p.y, a.p.y) + alto;
+            return new Posto(p, mezza);
         }
 
         // ------------------------------------------------------------------ il mazzo
@@ -126,9 +234,9 @@ namespace Salento.Missions
         Posto Gira(int k, Posto a) => new Posto(Lato(k) * a.p, Lato(k) * a.q);
 
         static readonly Vector3 s_sopra = new Vector3(0.10f, 0.92f, -0.30f).normalized;      // da che parte guarda il mazzo in mano: in su, un po' verso di lui
-        static readonly Vector3 s_lungo = Vector3.ProjectOnPlane(new Vector3(0.22f, 0f, 1f), s_sopra).normalized;
 
-        Posto InPugno(int k) => Gira(k, new Posto(Pugno, Quaternion.LookRotation(s_sopra, s_lungo)));
+        /// <summary>Il mazzo in mano a k. Per mescolare sta di traverso, che la destra ci arriva dritta; per dare le carte si raddrizza.</summary>
+        Posto InPugno(int k, bool mescola) => Gira(k, new Posto(Pugno, Quaternion.LookRotation(s_sopra, Vector3.ProjectOnPlane(new Vector3(mescola ? -0.55f : 0.2f, 0f, 1f), s_sopra).normalized)));
 
         /// <summary>La cima di una pila: lì si prende, e lì si posa.</summary>
         static Posto Cima(Transform pila) => new Posto(pila.localPosition + pila.localRotation * Vector3.forward * pila.localScale.z, pila.localRotation);
@@ -140,44 +248,43 @@ namespace Salento.Missions
             return new Posto(a.p, Quaternion.LookRotation(a.q * Vector3.back, a.q * Vector3.up));
         }
 
-        void TieneIlMazzo(int k)
+        /// <summary>La sinistra di k col mazzo sul palmo.</summary>
+        void TieneIlMazzo(int k, Posto a, float dura)
         {
-            var p = Mano(k);
-            Quaternion q = m_radice.rotation * Lato(k);
-            p.Ventaglio = m_radice.position + q * (Pugno - s_lungo * 0.012f);
-            p.SuCarte = q * s_lungo;
-            p.FacciaCarte = q * s_sopra;
+            Quaternion q = m_radice.rotation * a.q;
+            Vector3 fianco = q * Vector3.right;
+            if (Vector3.Dot(fianco, Verso(k, 1f, 0f)) < 0f) fianco = -fianco;
+            Mano(k).Regge(PosaCarte.Presa.Mazzo, Mondo(a.p), fianco, q * Vector3.forward, Durata(dura));
         }
-
-        Vector3 BordoMazzo(int k) => Bordo(k, m_mazzo) + m_mazzo.forward * (m_mazzo.localScale.z * 0.8f);
 
         /// <summary>Chi dà le carte prende il mazzo dal tavolo e lo mescola come si fa qui: la destra lo tiene e ne lascia cadere un po' alla volta nella sinistra.</summary>
         protected IEnumerator PrendeEMescola(int k)
         {
-            TieneIlMazzo(k);
-            yield return Va(k, () => BordoMazzo(k), 0f, Riposa);
-            StartCoroutine(Reggi(k, 1f));
-            Vola(m_mazzo, InPugno(k), 0.42f, 0.05f);
+            Artiglia(k, m_mazzo, Mano(k).Tiene ? 0.15f : Riposa);
+            yield return Attende(k);
+            Posto pugno = InPugno(k, true);
+            TieneIlMazzo(k, pugno, 0.6f);
             SalentoAudio.PlayUi("sfiora");
-            yield return Accompagna(k, m_mazzo, 0.42f, 0.25f);
+            yield return Fino(Sposta(new[] { m_mazzo }, 0, 0f, 0.7f, 0f, InAria(k, Qui(m_mazzo), pugno, 0.035f, 0.6f), pugno));
             int tutte = m_nelMazzo, colpi = 5;
-            var p = Mano(k);
             for (int giro = 0; giro < 2; giro++)
             {
                 // la destra se lo riprende tutto, lasciandone qualcuna sotto
                 int sotto = Mathf.Min(tutte - 1, 4 + giro * 2), alto = tutte - sotto;
                 Mazzo(sotto);
                 Pila(m_mezzo, alto);
+                Metti(m_mezzo, Cima(m_mazzo));
                 SalentoAudio.PlayUi("mazzo");
                 for (int c = 0; c < colpi; c++)
                 {
+                    Artiglia(k, m_mezzo, 0.2f);      // ogni volta ne ha meno: si risistema
                     // su, e giù di nuovo: la cima della sinistra cresce, quello che resta nella destra cala
-                    for (float t = 0f; t < 1f; t += Dt / 0.17f)
+                    float largo = 0.036f + 0.010f * Mathf.Sin(c * 2.1f + giro);
+                    for (float t = 0f; t < 1f; t += Dt / 0.27f)
                     {
                         Posto cima = Cima(m_mazzo);
-                        float su = Mathf.Sin(t * Mathf.PI);
-                        Metti(m_mezzo, new Posto(cima.p + cima.q * new Vector3(0f, -0.006f * su, 0.002f + 0.042f * su), cima.q * Quaternion.Euler(-9f * su, 0f, 0f)));
-                        p.Destra = Bordo(k, m_mezzo) + m_mezzo.forward * (m_mezzo.localScale.z * 0.5f);
+                        float su = (1f - Mathf.Cos(t * Mathf.PI * 2f)) * 0.5f;
+                        Metti(m_mezzo, new Posto(cima.p + cima.q * new Vector3(0f, -0.006f * su, 0.0012f + largo * su), cima.q * Quaternion.Euler(-7f * su, 0f, 0f)));
                         yield return null;
                     }
                     int cade = c == colpi - 1 ? alto : Mathf.Min(alto - 1, tutte / (colpi + 1) + UnityEngine.Random.Range(-2, 3));
@@ -188,124 +295,151 @@ namespace Salento.Missions
             }
             Pila(m_mezzo, 0);
             Mazzo(tutte);
+            Artiglia(k, m_mazzo, 0.2f);
+            pugno = InPugno(k, false);
+            TieneIlMazzo(k, pugno, 0.45f);
+            yield return Fino(Sposta(new[] { m_mazzo }, 0, 0f, 0.45f, 0f, pugno), 0.9f);
         }
 
         /// <summary>Il mazzo passa dalla sinistra al tavolo, portato dalla destra.</summary>
         protected IEnumerator PosaIlMazzo(int k, Posto dove)
         {
-            yield return Va(k, () => BordoMazzo(k), 0.2f, 0.2f);
-            Vola(m_mazzo, dove, 0.4f, 0.03f, () => SalentoAudio.PlayUi("cala"));
-            StartCoroutine(Reggi(k, 0f));
-            yield return Accompagna(k, m_mazzo, 0.4f, 0f);
+            Artiglia(k, m_mazzo, 0.32f);
+            yield return Attende(k);
+            Mano(k).LasciaSinistra(Durata(0.6f));
+            yield return Fino(Sposta(new[] { m_mazzo }, 0, 0f, 0.62f, 0f, InAria(k, Qui(m_mazzo), dove, 0.03f), dove));
+            SalentoAudio.PlayUi("cala");
         }
 
         // ------------------------------------------------------------------ dare, raccogliere, calare
 
         /// <summary>
-        /// Chi dà le carte ne sfila un mazzetto da sopra e lo manda ad 'arrivo'. 'lascia' è dove la mano lo lascia andare, dal suo posto: se
+        /// Chi dà le carte ne prende un mazzetto da sopra e lo manda ad 'arrivo'. 'lascia' è dove la mano lo lascia andare, dal suo posto: se
         /// l'arrivo è più in là il mazzetto ci scivola da solo.
         /// </summary>
         protected IEnumerator Dai(int k, List<int> carte, int prima, int quante, Vector3 lascia, Posto arrivo)
         {
-            yield return Va(k, () => BordoMazzo(k), 0.25f, 0.2f);
             Mazzo(m_nelMazzo - quante);
-            Posto cima = Cima(m_mazzo);
+            Posto cima = Coperta(m_mazzo);
             // il rovescio è uguale da tutte e due le parti: la carta esce girata come le conviene per arrivare
-            Vector3 su = cima.q * Vector3.up, sotto = cima.q * Vector3.back;
-            Quaternion giro = Quaternion.LookRotation(sotto, Vector3.Dot(arrivo.q * Vector3.up, su) < 0f ? -su : su);
+            if (Vector3.Dot(arrivo.q * Vector3.up, cima.q * Vector3.up) < 0f) cima = Capovolta(cima);
             var cose = new Transform[quante];
             for (int i = 0; i < quante; i++)
             {
                 cose[i] = m_carte[carte[prima + i]];
-                Metti(cose[i], new Posto(cima.p - sotto * (i * Spesso), giro));
+                Metti(cose[i], new Posto(cima.p + cima.q * Vector3.back * (i * Spesso), cima.q));
                 cose[i].gameObject.SetActive(true);
             }
-            yield return Lancia(k, cose, quante, lascia, arrivo, 0.0035f);
-        }
-
-        /// <summary>La destra porta un mazzetto coperto fino a 'lascia' e gli dà la spinta: da lì scivola fino ad 'arrivo', frenato dal tavolo.</summary>
-        protected IEnumerator Lancia(int k, Transform[] cose, int quante, Vector3 lascia, Posto arrivo, float sparge)
-        {
-            const float Spinta = 0.24f, Curva = 0.11f;
-            var p = Mano(k);
-            Posto da = new Posto(cose[0].localPosition, cose[0].localRotation);
+            Pinza(k, cose[0], -0.012f, 0.34f);
+            float bordo = Bordo(k, cima.q);
+            yield return Attende(k);
+            SalentoAudio.PlayUi("sfiora");
+            // esce di lato dalla mano sinistra, che ha le dita sul bordo
+            Posto esce = new Posto(cima.p + Lato(k) * new Vector3(0.035f, 0.032f, 0.02f), Quaternion.Slerp(cima.q, arrivo.q, 0.15f));
             Vector3 via = Lato(k) * lascia;
             via.y = arrivo.p.y;
             Vector3 corsa = arrivo.p - via;
             float resta = corsa.magnitude;
-            bool scivola = resta > 0.03f;
-            if (!scivola) { via = arrivo.p; corsa = arrivo.q * Vector3.up; }
-            Vector3 verso = corsa.normalized, prima = scivola ? via - verso * Curva : (da.p + via) * 0.5f + Vector3.up * 0.045f;
-            Vector3 punta = Vector3.ProjectOnPlane(da.q * Vector3.up, Vector3.up).normalized;
-            Quaternion giro = scivola ? Quaternion.Slerp(Quaternion.LookRotation(Vector3.down, punta), arrivo.q, 0.4f) : arrivo.q;
-            for (float t = 0f; t < 1f; t += Dt / Spinta)
+            if (resta < 0.03f)
             {
-                float d = scivola ? t * t : Dolce(t);
-                Vector3 dove = Vector3.Lerp(Vector3.Lerp(da.p, prima, d), Vector3.Lerp(prima, via, d), d);
-                Pari(cose, quante, new Posto(dove, Quaternion.Slerp(da.q, giro, Dolce(t))));
-                p.Destra = Bordo(k, cose[0]);
-                p.DalVentaglio = Mathf.Lerp(0.25f, 0f, t);
-                yield return null;
+                yield return Cade(k, cose, 0, -Spesso, 0.5f, arrivo, bordo, false, esce);
+                yield break;
             }
-            p.DalVentaglio = 0f;
-            Pari(cose, quante, new Posto(via, giro));
-            SalentoAudio.PlayUi("carta");
-            if (!scivola) yield break;
-            // chi sta sopra scappa un po' più avanti, e il mazzetto si apre
-            float dura = Mathf.Max(0.12f, resta * Spinta / (2f * Curva)), storta = UnityEngine.Random.Range(-1.4f, 1.4f);
-            for (int i = 0; i < quante; i++)
-                Vola(cose[i], new Posto(arrivo.p + verso * (i * sparge) + Vector3.up * (i * Spesso), Quaternion.AngleAxis(i * storta, Vector3.up) * arrivo.q), dura, 0f, null, Moto.Frena);
-            for (float t = 0f; t < 1f; t += Dt / 0.07f) { p.Destra += (m_radice.rotation * verso * 0.55f + Vector3.up * 0.3f) * (Dt * (1f - t)); yield return null; }
+            Quaternion piatta = Quaternion.LookRotation(Vector3.down, Vector3.ProjectOnPlane(cima.q * Vector3.up, Vector3.up));
+            Posto parte = Sollevata(new Posto(via, Quaternion.Slerp(piatta, arrivo.q, 0.5f)), bordo);
+            yield return Fino(Sposta(cose, 0, -Spesso, 0.5f, 1.5f, esce, new Posto(Vector3.Lerp(esce.p, parte.p, 0.55f) + Vector3.up * 0.02f, Quaternion.Slerp(esce.q, parte.q, 0.6f)), parte));
+            Scivola(k, cose, arrivo, 0.0035f, Vector3.Distance(esce.p, parte.p) * 1.5f / 0.5f);
         }
 
-        /// <summary>Un mazzetto coperto e pari: la prima sotto, le altre sopra.</summary>
-        static void Pari(Transform[] cose, int quante, Posto a)
+        /// <summary>La destra apre le dita e il mazzetto va avanti da solo, sempre più piano: chi sta sopra scappa un po' di più.</summary>
+        protected void Scivola(int k, Transform[] cose, Posto arrivo, float sparge, float corre)
         {
-            Vector3 su = a.q * Vector3.back * Spesso;
-            for (int i = 0; i < quante; i++) Metti(cose[i], new Posto(a.p + su * i, a.q));
+            Vector3 corsa = arrivo.p - cose[0].localPosition;
+            corsa.y = 0f;
+            float dura = Mathf.Clamp(2f * corsa.magnitude / Mathf.Max(0.2f, corre), 0.22f, 0.6f), storta = UnityEngine.Random.Range(-1.4f, 1.4f);
+            Vector3 verso = corsa.normalized;
+            for (int i = 0; i < cose.Length; i++)
+                Vola(cose[i], new Posto(arrivo.p + verso * (i * sparge) + Vector3.up * (i * Spesso), Quaternion.AngleAxis(i * storta, Vector3.up) * arrivo.q), dura, 0f, null, Moto.Frena);
+            SalentoAudio.PlayUi("carta");
+            Ritira(k);
         }
 
-        /// <summary>Chi ha ricevuto le carte le raccoglie con la destra, le passa nella sinistra e le apre a ventaglio.</summary>
+        /// <summary>Tira su il bordo di quello che sta sul tavolo mentre la mano ci arriva: le dita ci vanno sotto, non attraverso.</summary>
+        protected IEnumerator Solleva(int k, Transform[] cose, int guida, float passo, float bordo)
+        {
+            yield return Attende(k, 0.45f);
+            SalentoAudio.PlayUi("sfiora");
+            yield return Fino(Sposta(cose, guida, passo, 0.26f, 0f, Sollevata(Qui(cose[guida]), bordo)), 0.95f);
+        }
+
+        /// <summary>La mano porta un mazzetto sopra al suo posto, alzato dalla sua parte; poi lo lascia, e quello cade piatto.</summary>
+        protected IEnumerator Cade(int k, Transform[] cose, int guida, float passo, float dura, Posto arrivo, float bordo, bool resta, params Posto[] via)
+        {
+            var tutti = new Posto[via.Length + 1];
+            via.CopyTo(tutti, 0);
+            tutti[via.Length] = Sollevata(arrivo, bordo);
+            yield return Fino(Sposta(cose, guida, passo, dura, 0f, tutti), 0.97f);
+            Vector3 su = arrivo.q * Vector3.forward * passo;
+            for (int i = 0; i < cose.Length; i++)
+            {
+                Quaternion q = Quaternion.Inverse(cose[guida].localRotation) * cose[i].localRotation;
+                Vola(cose[i], new Posto(arrivo.p + su * (i - guida), arrivo.q * q), 0.1f, 0f, i > 0 ? (System.Action)null : () => SalentoAudio.PlayUi("cala"), Moto.Parte);
+            }
+            if (!resta) Ritira(k);
+        }
+
+        readonly List<Posto> m_pila = new List<Posto>(10);
+
+        /// <summary>Chi ha ricevuto le carte ne alza il bordo, le gira verso di sé, le passa nella sinistra e le apre a ventaglio.</summary>
         protected IEnumerator Apre(int k, List<int> mano)
         {
             int n = mano.Count;
-            Transform sopra = m_carte[mano[0]], ultima = m_carte[mano[n - 1]];
-            foreach (int c in mano) if (m_carte[c].localPosition.y > sopra.localPosition.y) sopra = m_carte[c];
+            var cose = new Transform[n];
+            for (int i = 0; i < n; i++) cose[i] = m_carte[mano[i]];
+            while (Volano(cose)) yield return null;      // si aspetta che si fermino
+            m_pila.Clear();
+            for (int i = 0; i < n; i++) m_pila.Add(Qui(cose[i]));
+            // sul tavolo sono coperte e tutte uguali: chi le raccoglie le trova già nell'ordine giusto
+            m_pila.Sort((a, b) => b.p.y.CompareTo(a.p.y));
+            for (int i = 0; i < n; i++) Metti(cose[i], m_pila[i]);
+            Transform ultima = cose[n - 1];
             Mano(k).Guarda = Mondo(InMano(k, n / 2, n, 0f).p);
-            yield return Va(k, () => Bordo(k, sopra), 0f, Riposa);
-            // prima le mette pari sul tavolo, poi le alza
-            Posto qui = new Posto(sopra.localPosition, sopra.localRotation);
-            for (int i = 0; i < n; i++) Vola(m_carte[mano[i]], new Posto(new Vector3(qui.p.x, Piano + 0.001f + (n - 1 - i) * Spesso, qui.p.z), qui.q), 0.13f, 0f);
+            Pinza(k, ultima, 0.016f, Riposa * 1.1f);
+            float bordo = Bordo(k, ultima.localRotation);
+            yield return Attende(k, 0.45f);
             SalentoAudio.PlayUi("sfiora");
-            yield return Accompagna(k, sopra, 0.14f, 0f);
-            while (Mano(k).Regge > 0f) yield return null;      // chi le ha date sta ancora posando la sinistra
-            TieneLeCarte(k);
-            StartCoroutine(Reggi(k, 1f));
-            for (int i = 0; i < n; i++) Vola(m_carte[mano[i]], InMano(k, i, n, 0f, 0f), 0.46f, 0.02f);
-            yield return Accompagna(k, ultima, 0.46f, 1f);
+            Posto su = Qui(ultima);
+            yield return Fino(Sposta(cose, n - 1, Spesso, 0.22f, 0f, Sollevata(new Posto(su.p, Quaternion.LookRotation(Vector3.down, Vector3.ProjectOnPlane(su.q * Vector3.up, Vector3.up))), bordo)), 0.95f);
+            Ventaglio(k, 0.62f);
+            Posto chiuse = InMano(k, n - 1, n, 0f, 0f);
+            yield return Fino(Sposta(cose, n - 1, (InMano(k, 1, 2, 0f, 0f).p - InMano(k, 0, 2, 0f, 0f).p).magnitude, 0.72f, 0f, InAria(k, Qui(ultima), chiuse, 0.012f, 0.55f), chiuse));
             SalentoAudio.PlayUi("carta");
-            for (float t = 0f; t < 1f; t += Dt / 0.34f)
+            Pinza(k, cose[0], 0.022f, 0.22f);      // la destra tira la prima, e le altre si aprono dietro
+            for (float t = 0f; t < 1f; t += Dt / 0.62f)
             {
-                for (int i = 0; i < n; i++) Metti(m_carte[mano[i]], InMano(k, i, n, 0f, Dolce(t)));
-                Mano(k).Destra = Bordo(k, ultima);
+                for (int i = 0; i < n; i++) Metti(cose[i], InMano(k, i, n, 0f, Dolce(t)));
                 yield return null;
             }
-            for (int i = 0; i < n; i++) Metti(m_carte[mano[i]], InMano(k, i, n, 0f));
-            StartCoroutine(Ritira(k));
+            for (int i = 0; i < n; i++) Metti(cose[i], InMano(k, i, n, 0f));
+            Ritira(k);
         }
 
-        /// <summary>Una carta dal ventaglio al tavolo: la destra la sfila verso l'alto, la porta sopra al suo posto e ce la batte. 'sfilata' = è uscita, il ventaglio si stringe.</summary>
-        protected IEnumerator Cala(int k, Transform carta, Posto a, Action sfilata)
+        /// <summary>
+        /// Una carta dal ventaglio al tavolo, tutto in un gesto: la destra la sfila verso l'alto, la gira e la lascia cadere al suo posto.
+        /// 'sfilata' = è uscita, il ventaglio si stringe. 'resta' = la mano non torna a posarsi, ne prende subito un'altra.
+        /// </summary>
+        protected IEnumerator Cala(int k, Transform carta, Posto a, Action sfilata, bool resta = false)
         {
-            yield return Va(k, () => Bordo(k, carta), 1f, Mano(k).Tende < 0.5f ? Riposa : 0.2f);
-            Vola(carta, new Posto(carta.localPosition + carta.localRotation * Vector3.up * 0.06f, carta.localRotation), 0.12f, 0f, null, Moto.Parte);
-            yield return Accompagna(k, carta, 0.12f, 1f);
+            Pinza(k, carta, 0.026f, Riposa);
+            float bordo = Bordo(k, carta.localRotation);
+            yield return Attende(k);
+            Posto qui = Qui(carta), fuori = new Posto(qui.p + qui.q * new Vector3(0f, 0.075f, 0.012f), qui.q), sopra = InAria(k, fuori, Sollevata(a, bordo), 0.012f, 0.55f);
+            var cose = new[] { carta };
+            var cade = Cade(k, cose, 0, 0f, 0.62f, a, bordo, resta, fuori, sopra);
+            StartCoroutine(cade);
+            yield return Pausa(0.62f * 0.36f);
             sfilata();
-            Vector3 destra = Lato(k) * Vector3.right;
-            Vola(carta, new Posto(a.p + Vector3.up * 0.045f, Quaternion.AngleAxis(-22f, destra) * a.q), 0.27f, 0.02f);
-            yield return Accompagna(k, carta, 0.27f, 0f);
-            Vola(carta, a, 0.075f, 0f, () => SalentoAudio.PlayUi("cala"), Moto.Parte);
-            yield return Accompagna(k, carta, 0.09f, 0f);
+            yield return Pausa(0.62f * 0.64f);
         }
 
         // ------------------------------------------------------------------ la bocca

@@ -255,7 +255,8 @@ namespace Salento.Missions
         void Mani(PosaCarte p)
         {
             p.Piano = m_radice.position.y + Piano;
-            p.Regge = p.Tende = p.Impugna = p.Beve = p.Sbronzo = p.DalVentaglio = 0f;
+            p.Tende = p.Impugna = p.Beve = p.Sbronzo = 0f;
+            p.Libera();
         }
 
         void AlTavolo(Ped ped, MissionManager mm)
@@ -308,7 +309,6 @@ namespace Salento.Missions
             m_posa[0] = m_io;
             m_volto[0] = Core.Faccia.Of(ped);
             Mani(m_io);
-            for (int k = 0; k < Posti; k++) TieneLeCarte(k);
             Guardano(Mondo(new Vector3(0f, Piano, 0f)));
             for (int k = 1; k < Posti; k++) m_posa[k].Guarda = Faccia(0);
             ScegliLato();
@@ -334,7 +334,6 @@ namespace Salento.Missions
                 // chi dorme lo portano a casa, e si siede un altro
                 yield return FaiBuio();
                 Cambi();
-                for (int k = 1; k < Posti; k++) TieneLeCarte(k);
                 m_neroMeta = 0f;
             }
         }
@@ -446,6 +445,7 @@ namespace Salento.Missions
         }
 
         readonly List<int>[] m_sue = { new List<int>(10), new List<int>(10), new List<int>(10), new List<int>(10) };      // le carte sul tavolo davanti a ognuno
+        readonly int[] m_stese = new int[Posti];   // quante di quelle, le ultime, sono scoperte: di solito quattro, meno se manca un seme
         int m_mazzoDi;                             // davanti a chi sta il mazzo
         int m_attese;                              // quanti devono ancora finire quello che stanno facendo con le carte
         bool m_siDanno;
@@ -489,7 +489,7 @@ namespace Salento.Missions
                 // qualcuno dorme e avanzano carte: il mazzo resta accanto a chi l'ha dato
                 yield return PosaIlMazzo(d, Da(d, Piatta(Scarti(d).x, Scarti(d).y, 0f, 0.0005f)));
             }
-            else StartCoroutine(Reggi(d, 0f));
+            else { Ritira(d); m_posa[d].LasciaSinistra(Durata(0.5f)); }
             m_attese++;
             StartCoroutine(Raccoglie(d, g));
             while (m_attese > 0) yield return null;
@@ -532,11 +532,13 @@ namespace Salento.Missions
             }
             while (m_attese > 0) yield return null;
             yield return FineVoli();
-            // chi dà le mette pari
-            Posto pila = InMucchio(d, 0);
-            yield return Va(d, () => Mondo(pila.p + Vector3.up * 0.018f) + m_radice.rotation * Verso(d) * Vector3.right * (Largo * 0.42f), 0f, 0.2f);
+            // chi dà le mette pari, e la mano resta sul mazzo
+            MazzoDavanti(d);
+            Mazzo(0);
+            Artiglia(d, m_mazzo, 0.5f);
+            yield return Attende(d, 0.4f);
             int n = 0;
-            for (int k = 0; k < Posti; k++) { foreach (int c in m_sue[k]) Vola(m_carte[c], InMucchio(d, n++), 0.16f, 0f); m_sue[k].Clear(); }
+            for (int k = 0; k < Posti; k++) { foreach (int c in m_sue[k]) Vola(m_carte[c], InMucchio(d, n++), 0.34f, 0f); m_sue[k].Clear(); m_stese[k] = 0; }
             SalentoAudio.PlayUi("sfiora");
             yield return FineVoli();
             for (int i = 0; i < 40; i++) m_carte[i].gameObject.SetActive(false);
@@ -561,7 +563,7 @@ namespace Salento.Missions
         /// <summary>Quante carte di k deve spingere 'chi': tutte se sono le sue; a chi dorme un vicino toglie gli scarti, l'altro la fila.</summary>
         int Tocca(int chi, int k, bool scarti)
         {
-            int fila = Mathf.Min(4, m_sue[k].Count), quante = scarti ? m_sue[k].Count - fila : fila;
+            int fila = Mathf.Min(m_stese[k], m_sue[k].Count), quante = scarti ? m_sue[k].Count - fila : fila;
             if (!m_dorme[k]) return chi != k ? 0 : quante;
             int a = (k + (scarti ? Posti - 1 : 1)) % Posti, b = (k + (scarti ? 1 : Posti - 1)) % Posti;
             return chi == (m_dorme[a] ? b : a) ? quante : 0;
@@ -585,32 +587,51 @@ namespace Salento.Missions
                 }
                 sotto += scarti + fila;
             }
-            StartCoroutine(Ritira(chi));
+            Ritira(chi);
             m_attese--;
         }
 
         /// <summary>'chi' chiude in un mazzetto coperto le carte di k, da 'prima' in poi, e le manda a chi deve darle, girando al largo dai bicchieri.</summary>
         IEnumerator Spinge(int chi, int k, int prima, int quante, int d, int sotto)
         {
-            var cose = new Transform[quante];
-            for (int i = 0; i < quante; i++) cose[i] = m_carte[m_sue[k][prima + i]];
-            Transform ultima = cose[quante - 1];
-            yield return Va(chi, () => Bordo(chi, ultima), 0f, Riposa);
-            bool stesa = prima + quante == m_sue[k].Count, sua = k == chi;      // c'è anche la fila, scoperta: si chiude e si gira
+            bool stesa = prima + quante == m_sue[k].Count && m_stese[k] > 0, sua = k == chi;      // c'è anche la fila, scoperta: si chiude, si gira e va sopra
+            int fila = stesa ? Mathf.Min(m_stese[k], quante) : 0, chiuse = quante - fila;
+            var cose = new Transform[quante];                                     // dalla più bassa alla più alta, com'è il mazzetto chiuso
+            for (int i = 0; i < quante; i++) cose[i] = m_carte[m_sue[k][prima + (i < chiuse ? i : chiuse + quante - 1 - i)]];
+            var sopra = cose[quante - 1];
             if (stesa)
             {
-                for (int i = 0; i < quante; i++)
-                    Vola(cose[i], sua ? InScarti(k, i) : Da(chi, Piatta(k == (chi + 1) % Posti ? 0.205f : -0.205f, -0.07f, 180f, 0.001f + i * Spesso, true)), 0.3f, i < quante - 4 ? 0f : 0.062f);
-                SalentoAudio.PlayUi("sfiora");
-                yield return Accompagna(chi, ultima, 0.3f, 0f);
+                var gira = new Transform[fila];
+                for (int i = 0; i < fila; i++) gira[i] = cose[quante - 1 - i];
+                Transform ultima = gira[fila - 1];
+                Pinza(chi, ultima, 0f, Riposa);
+                float bordo = Bordo(chi, ultima.localRotation);
+                Posto qui = Qui(ultima);
+                yield return Solleva(chi, gira, fila - 1, Spesso, bordo);
+                Posto mucchio = sua ? InScarti(k, chiuse) : Da(chi, Piatta(k == (chi + 1) % Posti ? 0.205f : -0.205f, -0.07f, 180f, 0.001f, true));
+                Posto alta = Sollevata(new Posto(qui.p + Verso(chi) * new Vector3(-0.045f, 0.004f, -0.006f), qui.q), bordo);
+                if (Vector3.Dot(qui.q * Vector3.right, mucchio.q * Vector3.right) < 0f) mucchio = Capovolta(mucchio);
+                yield return Cade(chi, gira, fila - 1, Spesso, 0.75f, mucchio, bordo, true, alta, InAria(chi, alta, Sollevata(mucchio, bordo), 0.045f));
+                yield return Pausa(0.08f);
             }
+            // la mano ci si appoggia sopra e le spinge
+            Artiglia(chi, sopra, Riposa * 1.1f, (quante - 1) * Spesso);
+            yield return Attende(chi);
+            Posto parte = Qui(sopra), arrivo = InMucchio(d, sotto + quante - 1);
             int dove = (d - chi + Posti) % Posti;
             Vector3 lascia = dove == 1 ? new Vector3(0.17f, 0f, -0.14f) : dove != 2 ? Vector3.zero : DormeADestra(d) || (stesa && !sua) ? new Vector3(-0.24f, 0f, -0.045f) : new Vector3(-0.195f, 0f, -0.13f);
-            Posto arrivo = InMucchio(d, sotto);
             arrivo.p += new Vector3(Caso(0.012f), 0f, Caso(0.012f));
-            arrivo.q = Quaternion.Euler(0f, Caso(16f), 0f) * arrivo.q;
-            if (dove == 0 || dove == 3) lascia = Quaternion.Inverse(Verso(chi)) * arrivo.p;
-            yield return Lancia(chi, cose, quante, lascia, arrivo, 0.0012f);
+            bool porta = dove == 0 || dove == 3;
+            Vector3 meta = porta ? arrivo.p : Verso(chi) * lascia;
+            meta.y = porta ? arrivo.p.y : parte.p.y;
+            // il mazzetto gira quanto gira il braccio; a metterle dritte ci pensa chi le riceve
+            Vector3 spalla = Verso(chi) * new Vector3(0.18f, 0f, -0.52f), prende = parte.p - spalla, porge = meta - spalla;
+            prende.y = porge.y = 0f;
+            arrivo.q = Quaternion.AngleAxis(Vector3.SignedAngle(prende, porge, Vector3.up) + Caso(8f), Vector3.up) * parte.q;
+            float lungo = (meta - parte.p).magnitude, dura = 0.3f + lungo * 1.1f;
+            SalentoAudio.PlayUi("carta");
+            yield return Fino(Sposta(cose, quante - 1, -Spesso, dura, porta ? 0f : 1.4f, new Posto(meta, arrivo.q)));
+            if (!porta) Scivola(chi, cose, new Posto(arrivo.p - Vector3.up * ((quante - 1) * Spesso), arrivo.q), 0.0012f, lungo * 1.4f / dura);
         }
 
         /// <summary>Ognuno stende le quattro carte migliori, una per seme; le altre vanno nel mucchio. Poi la lavagna dice chi comanda.</summary>
@@ -663,19 +684,22 @@ namespace Salento.Missions
                 a.q = Quaternion.Euler(0f, Caso(4f), 0f) * a.q;
                 resta.Remove(c);
                 sue.Add(c);
-                yield return Cala(k, m_carte[c], a, () => { for (int i = 0; i < resta.Count; i++) Vola(m_carte[resta[i]], InMano(k, i, resta.Count, 0f), 0.22f, 0f); });
+                m_stese[k] = n;
+                yield return Cala(k, m_carte[c], a, () => { for (int i = 0; i < resta.Count; i++) Vola(m_carte[resta[i]], InMano(k, i, resta.Count, 0f), 0.3f, 0f); }, true);
             }
             int m = resta.Count, sotto = k == g.Mazziere ? m_nelMazzo : 0;
-            Transform ultima = m_carte[resta[m - 1]];
-            yield return Va(k, () => Bordo(k, ultima), 1f, 0.22f);
-            for (int i = 0; i < m; i++) Vola(m_carte[resta[i]], InMano(k, i, m, 0f, 0f), 0.2f, 0f);
-            yield return Accompagna(k, ultima, 0.2f, 1f);
-            StartCoroutine(Reggi(k, 0f));
-            for (int i = 0; i < m; i++) Vola(m_carte[resta[i]], InScarti(k, sotto + i), 0.4f, 0.04f);
-            yield return Accompagna(k, ultima, 0.4f, 0f);
-            SalentoAudio.PlayUi("carta");
+            var cose = new Transform[m];
+            for (int i = 0; i < m; i++) { cose[i] = m_carte[resta[i]]; Vola(cose[i], InMano(k, i, m, 0f, 0f), Riposa, 0f); }
+            Transform ultima = cose[m - 1];
+            Pinza(k, ultima, 0.012f, Riposa);
+            float bordo = Bordo(k, ultima.localRotation);
+            yield return Attende(k, 0.97f);
+            p.LasciaSinistra(Durata(0.55f));
+            Posto scarti = InScarti(k, sotto), su = Qui(ultima);
+            su.p += su.q * new Vector3(0f, 0.035f, 0.02f);
+            yield return Cade(k, cose, m - 1, Spesso, 0.8f, scarti, bordo, false, su, InAria(k, su, Sollevata(scarti, bordo), 0.01f, 0.55f));
+            resta.Reverse();      // capovolte: l'ultima è quella che tocca il tavolo
             sue.InsertRange(0, resta);
-            StartCoroutine(Ritira(k));
             yield return Pausa(0.2f);
             p.Guarda = Mondo(new Vector3(0f, Piano, 0f));
             m_attese--;
@@ -686,17 +710,16 @@ namespace Salento.Missions
         {
             var p = m_posa[k];
             int mia = ++m_destra[k];
-            p.Impugna = 1f;
+            p.Passa(Durata(Riposa * 1.4f));
+            p.Impugna = p.Tende = 1f;
             p.Grosso = grosso;
-            p.DalVentaglio = 0f;
-            for (float t = p.Tende; t < 1f; t += Dt / Riposa)
+            do
             {
                 Segue(p, presa());
-                p.Tende = t;
                 yield return null;
                 if (p == null || !m_seduto || m_destra[k] != mia) yield break;
             }
-            p.Tende = 1f;
+            while (p.Arrivo < 1f);
             Segue(p, presa());
         }
 
@@ -710,29 +733,28 @@ namespace Salento.Missions
             Inquadra(k == 0 ? Vista.Tavolo : Vista.Gente);
             Guardano(Mondo(new Vector3(0f, Piano, 0f)));
             yield return Afferra(k, Manico, PosaCarte.GrossoManico);
+            System.Array.Clear(m_preso, 0, Bicchieri);
             for (int b = 0; b < Bicchieri; b++)
             {
                 Vector3 dove = AlCentro(b).p;
-                yield return Porta(m_rsulu, Versando(k, dove, 25f), 0.26f, 0.02f, p);
-                yield return Porta(m_rsulu, Versando(k, dove, 72f), 0.14f, 0f, p);
+                yield return Porta(m_rsulu, p, b == 0 ? 0.66f : 0.52f, Versando(k, dove, 25f), Versando(k, dove, 72f));
                 SalentoAudio.PlayUi("versa");
                 for (float t = 0f; t < 1f; t += Dt / 0.5f) { Riempi(b, t); Filo(dove, Becco); Segue(p, Manico()); yield return null; }
                 Riempi(b, 1f);
                 m_filo.gameObject.SetActive(false);
-                yield return Porta(m_rsulu, Versando(k, dove, 25f), 0.12f, 0f, p);
             }
-            yield return Porta(m_rsulu, Brocca(k), 0.42f, 0.03f, p);
+            Posto posata = Brocca(k), dritta = Versando(k, AlCentro(Bicchieri - 1).p, 25f);
+            yield return Porta(m_rsulu, p, 0.72f, dritta, InAria(k, dritta, posata, 0.02f, 0.6f), posata);
             SalentoAudio.PlayUi("tocco");
-            StartCoroutine(Ritira(k));
+            Ritira(k);
             yield return Pausa(0.15f);
         }
 
-        /// <summary>Un oggetto da un posto all'altro con la mano che lo tiene.</summary>
-        IEnumerator Porta(Transform cosa, Posto a, float dura, float arco, PosaCarte p)
+        /// <summary>Un oggetto che passa per certi posti con la mano che lo tiene.</summary>
+        IEnumerator Porta(Transform cosa, PosaCarte p, float dura, params Posto[] via)
         {
-            Vola(cosa, a, dura, arco);
-            for (float t = 0f; t < dura; t += Dt) { Segue(p, cosa == m_rsulu ? Manico() : Vetro(cosa)); yield return null; }
-            yield return FineVoli();
+            object viaggio = Sposta(new[] { cosa }, 0, 0f, dura, 0f, via);
+            while (Strada(viaggio) < 1f) { Segue(p, cosa == m_rsulu ? Manico() : Vetro(cosa)); yield return null; }
             Segue(p, cosa == m_rsulu ? Manico() : Vetro(cosa));
         }
 
@@ -740,7 +762,8 @@ namespace Salento.Missions
 
         IEnumerator UnBicchiere(Patrunu g)
         {
-            int b = g.Assegnati, beve;
+            int b = Comodo(g.Tocca), beve;
+            m_preso[b] = true;
             var vetro = m_vetri[b];
             while (true)
             {
@@ -756,8 +779,9 @@ namespace Salento.Missions
                     Inquadra(Vista.Gente);
                     m_verso = tocca;
                     m_io.Guarda = Faccia(tocca);
-                    m_posa[tocca].Guarda = detto == tocca ? Mondo(vetro.localPosition) : Faccia(detto);
-                    yield return Afferra(tocca, () => Vetro(vetro), PosaCarte.GrossoBicchiere);
+                    m_posa[tocca].Guarda = detto == tocca || offerto >= 0 ? Mondo(vetro.localPosition) : Faccia(detto);
+                    if (offerto < 0) yield return Afferra(tocca, () => Vetro(vetro), PosaCarte.GrossoBicchiere);
+                    else yield return Pausa(0.3f);
                     // le risposte che contano gli prendono più tempo
                     yield return Pausa(0.35f + UnityEngine.Random.value * (offerto >= 0 && detto != offerto ? 0.8f : 0.4f));
                 }
@@ -767,11 +791,27 @@ namespace Salento.Missions
                 beve = g.Dici(detto);
                 float dura = Dice(tocca, quando, detto);
                 m_verso = detto;
-                if (tocca != 0) yield return Porta(vetro, Offerto(detto), 0.34f, 0f, m_posa[tocca]);
-                SalentoAudio.PlayUi("tocco");
-                StartCoroutine(Ritira(tocca));
+                float da = Time.time;
+                if (offerto < 0)
+                {
+                    if (tocca != 0) yield return Porta(vetro, m_posa[tocca], 0.62f, Scavalca(Qui(vetro), Offerto(tocca, detto)));
+                    SalentoAudio.PlayUi("tocco");
+                    Ritira(tocca);
+                }
+                else if (detto != offerto)
+                {
+                    // gliel'hanno negato: il bicchiere ce l'ha davanti lui, e tocca a lui passarlo
+                    m_posa[tocca].Guarda = Faccia(detto);
+                    m_posa[offerto].Guarda = Mondo(vetro.localPosition);
+                    yield return Pausa(0.45f);
+                    yield return Afferra(offerto, () => Vetro(vetro), PosaCarte.GrossoBicchiere);
+                    m_posa[offerto].Guarda = Faccia(detto);
+                    yield return Porta(vetro, m_posa[offerto], 0.62f, Scavalca(Qui(vetro), Offerto(offerto, detto)));
+                    SalentoAudio.PlayUi("tocco");
+                    Ritira(offerto);
+                }
                 // il tempo di leggere chi l'ha detto e a chi tocca; con il tasto si va avanti
-                yield return Attesa(tocca == 0 ? Mathf.Min(1.6f, dura) : Mathf.Max(2.2f, dura));
+                yield return Attesa(Mathf.Max(0.7f, (tocca == 0 ? Mathf.Min(1.6f, dura) : Mathf.Max(2.7f, dura)) - (Time.time - da)));
                 if (beve >= 0) break;
             }
             yield return Bevi(g, b, beve);
@@ -786,10 +826,11 @@ namespace Salento.Missions
             Vector3 freccia = Input.mousePosition;
             if (g.Offerto >= 0) m_scelta = g.Offerto;
             else if (m_scelta < 1 || !g.Puo(m_scelta)) for (int i = Posti - 1; i > 0; i--) if (g.Puo(i)) m_scelta = i;
-            StartCoroutine(Afferra(0, () => Vetro(vetro), PosaCarte.GrossoBicchiere));
+            bool inMano = g.Offerto < 0;      // se risponde, il bicchiere sta già davanti a un altro: basta dirlo
+            if (inMano) StartCoroutine(Afferra(0, () => Vetro(vetro), PosaCarte.GrossoBicchiere));
             float da = Time.time;
             bool detto = false;
-            int mostrata = -1;
+            int mostrata = -1, portata = -1;
             while (true)
             {
                 int passo = Passo(), sotto = Comandi.UsaPad ? -1 : SottoLaFreccia(g);
@@ -803,15 +844,20 @@ namespace Salento.Missions
                     m_verso = m_scelta;
                     m_sicuroFino = 0f;
                     m_io.Guarda = m_scelta == 0 ? Mondo(new Vector3(0f, Piano, 0f)) : Faccia(m_scelta);
-                    Vola(vetro, Offerto(m_scelta), 0.22f, 0f);
                     Invito(Domanda(g, m_scelta), TastoConferma, Comandi.UsaPad ? "Scegli chi beve" : "Scegli chi beve, anche col mouse");
                 }
-                Segue(m_io, Vetro(vetro));
-                if ((ConfermaTasto || clic) && !InVolo && m_io.Tende >= 1f) break;
+                if (inMano && m_scelta != portata && m_io.Arrivo >= 1f)      // prima lo prende, poi lo porta
+                {
+                    portata = m_scelta;
+                    Sposta(new[] { vetro }, 0, 0f, 0.42f, 0f, Scavalca(Qui(vetro), Porto(portata)));
+                }
+                if (inMano) Segue(m_io, Vetro(vetro));
+                if ((ConfermaTasto || clic) && !InVolo && (!inMano || m_io.Arrivo >= 1f)) break;
                 if (!detto && Time.time - da > 14f) { detto = true; Dice(Sveglio(g), "aspetta"); }
                 yield return null;
             }
             Zitto();
+            if (inMano) yield return Porta(vetro, m_io, 0.26f, Offerto(0, m_scelta));
         }
 
         // da sinistra a destra come si vedono, e per ultimo chi gioca
@@ -837,7 +883,7 @@ namespace Salento.Missions
             return n == 0 ? " (a secco)" : $" ({n} {(n == 1 ? "bicchiere" : "bicchieri")}{(g.ebbrezza[k] > 0.65f ? ", barcolla" : "")})";
         }
 
-        /// <summary>Il bicchiere va davanti a chi deve berlo, lui lo prende, lo manda giù e lo rimette in mezzo, vuoto.</summary>
+        /// <summary>Chi deve berlo prende il bicchiere che ha davanti, lo manda giù e lo rimette in mezzo, vuoto.</summary>
         IEnumerator Bevi(Patrunu g, int b, int k)
         {
             var vetro = m_vetri[b];
@@ -845,8 +891,6 @@ namespace Salento.Missions
             m_verso = k;
             for (int i = 0; i < Posti; i++) if (i != k) m_posa[i].Guarda = Faccia(k);
             Inquadra(k == 0 ? Vista.Tavolo : Vista.Gente);
-            Vola(vetro, Davanti(k), 0.28f, 0f, () => SalentoAudio.PlayUi("tocco"));
-            yield return FineVoli();
             if (k == 0)
             {
                 Invito("Bevi", TastoConferma);
@@ -868,19 +912,19 @@ namespace Salento.Missions
                 yield return null;
             }
             Riempi(b, 0f);
+            Posto mezzo = AlCentro(b);
+            da = new Posto(Mondo(mezzo.p), m_radice.rotation * mezzo.q);
             for (float t = 1f; t > 0f; t -= Dt / 0.5f) { p.Beve = Dolce(t); AllaBocca(vetro, p, da, Dolce(t), 60f * t * t); yield return null; }
             p.Beve = 0f;
-            Metti(vetro, Davanti(k));
+            Metti(vetro, mezzo);
             SalentoAudio.PlayUi("posa");
-            StartCoroutine(Ritira(k));
+            Ritira(k);
             bool crollato = g.Beve(k);
             Lavagna(g);
             if (k == 0) Inquadra(Vista.Gente);
             if (crollato && k != 0) yield return Crolla(g, k);
             else if (k != 0) Commenta(g, k);
-            Vola(vetro, AlCentro(b), 0.35f, 0f);
             yield return Attesa(crollato ? 0.3f : 1.4f);
-            yield return FineVoli();
             yield return Protesta(g);
         }
 

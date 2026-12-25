@@ -96,7 +96,7 @@ namespace Salento.Missions
             m_filo.gameObject.SetActive(false);
             m_banco = 2;
             Metti(m_rsulu, Brocca(m_banco));
-            for (int k = 0; k < Posti; k++) m_sue[k].Clear();
+            for (int k = 0; k < Posti; k++) { m_sue[k].Clear(); m_stese[k] = 0; }
             Pila(m_mezzo, 0);
             System.Array.Clear(m_dorme, 0, Posti);
             m_mazzoDi = m_mazziere;
@@ -114,10 +114,34 @@ namespace Salento.Missions
         static Posto Da(int k, Posto a) => new Posto(Verso(k) * a.p, Verso(k) * a.q);
         static Posto InPiano(float x, float z, float gradi = 0f) => new Posto(new Vector3(x, Piano, z), Quaternion.Euler(0f, gradi, 0f));
 
-        static Posto AlCentro(int b) => InPiano(b % 2 == 0 ? -0.041f : 0.041f, b < 2 ? -0.041f : 0.041f, b * 40f);
-        /// <summary>Il bicchiere offerto a k, e quello che k deve bere: vicino alla sua destra, davanti alle carte.</summary>
-        static Posto Offerto(int k) => Da(k, InPiano(0.012f, -0.108f));
-        Posto Davanti(int k) => Da(k, InPiano(DormeADestra(k) ? 0.015f : 0.100f, -0.200f));
+        static Posto AlCentro(int b) => InPiano(b % 2 == 0 ? -0.05f : 0.05f, b < 2 ? -0.05f : 0.05f, b * 40f);
+        // visti da chi porge, il posto per sé, per chi ha a destra, di fronte e a sinistra: la mano ci arriva senza passare fra gli altri bicchieri
+        static readonly Vector2[] s_offerti = { new Vector2(0.086f, -0.115f), new Vector2(0.112f, -0.020f), new Vector2(0.098f, 0.110f), new Vector2(-0.112f, -0.095f) };
+        /// <summary>Il bicchiere che k offre ad a: davanti alle sue carte, dove lo prende se tocca a lui berlo.</summary>
+        static Posto Offerto(int k, int a) { Vector2 p = s_offerti[(a - k + Posti) % Posti]; return Da(k, InPiano(p.x, p.y)); }
+        /// <summary>Lo stesso, tenuto alzato verso di lui mentre il giocatore decide.</summary>
+        static Posto Porto(int a) { Posto p = Offerto(0, a); p.p += Vector3.up * 0.1f; return p; }
+
+        readonly bool[] m_preso = new bool[Bicchieri];
+        /// <summary>Il bicchiere ancora pieno più a portata della destra di k: gli altri non gli stanno fra le dita.</summary>
+        int Comodo(int k)
+        {
+            int meglio = 0;
+            float punti = float.NegativeInfinity;
+            for (int b = 0; b < Bicchieri; b++)
+            {
+                float p = Vector3.Dot(AlCentro(b).p, Verso(k) * new Vector3(1f, 0f, -0.9f));
+                if (!m_preso[b] && p > punti) { punti = p; meglio = b; }
+            }
+            return meglio;
+        }
+
+        static Posto InAlto(Vector3 p, Quaternion q) { p.y = Mathf.Max(p.y, Piano + 0.1f); return new Posto(p, q); }
+        /// <summary>La strada di un bicchiere che passa sopra agli altri.</summary>
+        static Posto[] Scavalca(Posto da, Posto a) => new[]
+        {
+            InAlto(Vector3.Lerp(da.p, a.p, 0.1f), Quaternion.Slerp(da.q, a.q, 0.1f)), InAlto(Vector3.Lerp(da.p, a.p, 0.75f), Quaternion.Slerp(da.q, a.q, 0.75f)), a
+        };
         static Posto Brocca(int k) => Da(k, InPiano(0.335f, -0.325f, 180f));      // col manico verso di lui
         /// <summary>Dov'è il piatto quando comanda k: l'altro angolo dalla sua parte.</summary>
         static Posto Soldi(int k, int i) => Da(k, Piatta(-0.335f + i * 0.012f, -0.335f + i * 0.008f, -30f + i * 24f, 0.001f + i * 0.0008f));
@@ -125,7 +149,7 @@ namespace Salento.Missions
         Posto InFila(int k, int i)
         {
             bool stretta = DormeASinistra(k) || DormeADestra(k);      // allora sta fra le sue mani, più vicina a lui
-            return Da(k, Piatta((stretta ? -0.0615f : -0.106f) + i * 0.041f, stretta ? -0.306f : -0.185f, 0f, 0.001f + i * 0.0012f));
+            return Da(k, Piatta((stretta ? -0.0615f : -0.106f) + i * 0.041f, stretta ? -0.306f : -0.198f, 0f, 0.001f + i * 0.0012f));
         }
 
         // chi gioca tiene le carte basse sotto gli occhi, gli altri dritte davanti al petto; il perno è lontano, se no dieci carte fanno una ruota
@@ -145,14 +169,12 @@ namespace Salento.Missions
 
         protected override Vector3 Pugno => new Vector3(-0.045f, 0.858f, -0.385f);
 
-        protected override void TieneLeCarte(int k)
+        protected override void Ventaglio(int k, out Vector3 dove, out Vector3 su, out Vector3 faccia)
         {
             int t = k == 0 ? 0 : 1;
-            Quaternion q = m_radice.rotation * Verso(k);
-            var p = m_posa[k];
-            p.Ventaglio = m_radice.position + q * s_ventaglio[t];
-            p.SuCarte = q * SuVentaglio(t);
-            p.FacciaCarte = q * s_faccia[t];
+            dove = s_ventaglio[t];
+            su = SuVentaglio(t);
+            faccia = s_faccia[t];
         }
 
         /// <summary>Più o meno la faccia di chi sta al posto k: dove si guarda per guardare lui.</summary>
@@ -177,10 +199,10 @@ namespace Salento.Missions
         static readonly Vector3 s_becco = new Vector3(0f, 0.240f, -0.080f);
         Vector3 Becco => m_radice.InverseTransformPoint(m_rsulu.TransformPoint(s_becco));
 
-        /// <summary>Il rsulu in mano a k, col becco sopra al bicchiere che sta in 'dove' e piegato di 'gradi'.</summary>
+        /// <summary>Il rsulu in mano a k, col becco sopra al bicchiere che sta in 'dove' e piegato di 'gradi' verso la sua sinistra: per versare basta voltare il polso.</summary>
         static Posto Versando(int k, Vector3 dove, float gradi)
         {
-            Quaternion q = Verso(k) * Quaternion.AngleAxis(gradi, Vector3.right) * Quaternion.Euler(0f, 180f, 0f);
+            Quaternion q = Verso(k) * Quaternion.Euler(0f, -70f, 0f) * Quaternion.AngleAxis(gradi, Vector3.right) * Quaternion.Euler(0f, 180f, 0f);
             return new Posto(dove + Vector3.up * 0.135f - q * s_becco, q);
         }
 
@@ -270,31 +292,30 @@ namespace Salento.Missions
         enum Vista { Fianco, Mano, Mazzo, Carte, Tavolo, Gente, Beve, Lavagna }
         Vista m_vista;
         int m_verso;                               // chi si guarda mentre si tratta
-        float m_lato = 1f, m_campo, m_stacco, m_storto;
-        Vector3 m_camera, m_punto;
+        float m_lato = 1f, m_storto, m_indietro, m_indietroVa;
+        bool m_stacco;
 
         void Inquadra(Vista v, bool subito = false)
         {
-            if (subito || (v == Vista.Fianco) != (m_vista == Vista.Fianco)) m_stacco = 1f;      // da fuori agli occhi si stacca, non si vola
+            if (subito || (v == Vista.Fianco) != (m_vista == Vista.Fianco)) m_stacco = true;      // da fuori agli occhi si stacca, non si vola
             m_vista = v;
             if (m_io != null) m_io.Testa(v == Vista.Fianco);
         }
 
         void MuoviCamera(float dt)
         {
-            Vector3 dove, punto;
-            float campo;
+            Vector3 dove;
+            Quaternion giro;
             if (m_vista == Vista.Fianco)
             {
                 dove = m_radice.TransformPoint(new Vector3(1.32f * m_lato, 1.95f, -1.62f));
-                punto = m_radice.TransformPoint(new Vector3(-0.05f * m_lato, 0.86f, 0.06f));
-                campo = 44f;
+                giro = Quaternion.LookRotation(m_radice.TransformPoint(new Vector3(-0.05f * m_lato, 0.86f, 0.06f)) - dove, Vector3.up);
+                m_campo = 44f;
             }
             else
             {
                 dove = m_io.Occhi;
-                float giu = 47f, lato = 0f;
-                campo = 50f;
+                float giu = 47f, lato = 0f, campo = 50f;
                 switch (m_vista)
                 {
                     case Vista.Mano: giu = 52f; campo = 47f; break;
@@ -308,7 +329,6 @@ namespace Salento.Missions
                         // un passo indietro rispetto agli occhi: chi sta ai lati se no resta fuori
                         giu = 19f; campo = 60f;
                         lato = m_daMouse && m_puntatore ? 0f : m_verso == 1 ? 15f : m_verso == 3 ? -15f : 0f;
-                        dove -= m_radice.forward * 0.1f;
                         break;
                     case Vista.Beve: giu = 14f - 34f * m_io.Beve; campo = 58f; break;
                     case Vista.Lavagna:
@@ -318,16 +338,14 @@ namespace Salento.Missions
                         campo = 34f;
                         break;
                 }
-                punto = dove + m_radice.rotation * Quaternion.Euler(giu, lato, 0f) * Vector3.forward;
+                float indietro = m_vista == Vista.Gente ? 0.1f : 0f;
+                if (m_stacco) { m_indietro = indietro; m_indietroVa = 0f; }
+                m_indietro = PosaCarte.Insegue(m_indietro, indietro, ref m_indietroVa, 5f, dt);
+                dove -= m_radice.forward * m_indietro;
+                giro = Sguardo(giu, lato, campo, 5f, m_stacco, dt) * Sbornia.Dondola * Quaternion.Euler(0f, 0f, m_storto * 55f);
             }
-            float k = m_stacco > 0f ? 1f : 1f - Mathf.Exp(-3.2f * dt);
-            m_stacco = 0f;
-            m_camera = k >= 1f ? dove : Vector3.Lerp(m_camera, dove, m_vista == Vista.Fianco ? k : 1f - Mathf.Exp(-14f * dt));
-            m_punto = k >= 1f ? punto : m_camera + Vector3.Slerp((m_punto - m_camera).normalized, (punto - dove).normalized, k);
-            m_campo = Mathf.Lerp(m_campo, campo, k);
-            Quaternion giro = Quaternion.LookRotation(m_punto - m_camera, Vector3.up);
-            if (m_vista != Vista.Fianco) giro *= Sbornia.Dondola * Quaternion.Euler(0f, 0f, m_storto * 55f);
-            m_cam.transform.SetPositionAndRotation(m_camera, giro);
+            m_stacco = false;
+            m_cam.transform.SetPositionAndRotation(dove, giro);
             m_cam.fieldOfView = m_campo;
         }
 
