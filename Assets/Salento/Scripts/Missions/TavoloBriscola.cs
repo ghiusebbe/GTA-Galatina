@@ -196,6 +196,7 @@ namespace Salento.Missions
         {
             if (rendi && m_inGioco && MissionManager.Instance != null) MissionManager.Instance.Save.AddMoney(s_tagli[m_taglio]);
             m_inGioco = false;
+            StopAllCoroutines();      // anche le mani e le carte rimaste a metà
             m_partita = null;
             FermaVoli();
             for (int i = 0; i < 40; i++) m_carte[i].gameObject.SetActive(false);

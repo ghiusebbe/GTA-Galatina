@@ -58,7 +58,6 @@ namespace Salento.Missions
         bool m_inGioco;                            // coi soldi puntati e la serata in corso
         int m_taglio = 1, m_ultimaPunta, m_scelta = -1, m_mazziere;
         bool m_daMouse;                            // l'ultima scelta è col mouse: la visuale non si gira sotto la freccia
-        float m_escFino;
 
         /// <summary>Si può sedere adesso: chi vende lì accanto lascia a lui il tasto.</summary>
         public static bool Vicino { get; private set; }
@@ -234,6 +233,8 @@ namespace Salento.Missions
         {
             if (rendi && m_inGioco && MissionManager.Instance != null) MissionManager.Instance.Save.AddMoney(s_tagli[m_taglio]);
             m_inGioco = false;
+            m_sicuroFino = 0f;
+            StopAllCoroutines();      // anche le mani e le carte rimaste a metà
             m_gioco = null;
             m_posa[0] = null;
             for (int k = 1; k < Posti; k++) if (m_posa[k] != null) { Mani(m_posa[k]); m_posa[k].Parla = false; }
@@ -255,6 +256,16 @@ namespace Salento.Missions
                 InPiedi(ped, true);
                 if (loro) Scappano(ped);
                 return;
+            }
+            if (m_inGioco)      // ci si alza in ogni momento: Esc due volte, e la puntata resta sul tavolo
+            {
+                if (ConfermaTasto) m_sicuroFino = 0f;
+                if (Comandi.Giu(KeyCode.Escape))
+                {
+                    if (Time.time < m_sicuroFino) { Rinuncia(ped); return; }
+                    m_sicuro = $"Ti alzi e lasci {m_ultimaPunta} euro";
+                    m_sicuroFino = Time.time + 4f;
+                }
             }
             Sfuma();
             MuoviVoli(Time.deltaTime);
@@ -370,6 +381,16 @@ namespace Salento.Missions
             return Math.Sign(Comandi.PassoMenu().x + Rotella());
         }
 
+        void Rinuncia(Ped ped)
+        {
+            m_inGioco = false;
+            m_sicuroFino = 0f;
+            StopAllCoroutines();
+            Dice(m_gioco != null ? Sveglio(m_gioco) : 2, "lascia");
+            MissionManager.Instance.Save.RecordPatrunu(m_ultimaPunta, 0, false, m_gioco != null ? m_gioco.bevuti[0] : 0, false);
+            m_corso = StartCoroutine(Esci(ped));
+        }
+
         IEnumerator Esci(Ped ped)
         {
             Zitto();
@@ -400,8 +421,7 @@ namespace Salento.Missions
                 yield return Versa(g);
                 while (!g.ManoFinita)
                 {
-                    yield return UnBicchiere(ped, g);
-                    if (!m_inGioco) yield break;
+                    yield return UnBicchiere(g);
                     if (g.Crollato(0)) { yield return CrolloIo(ped); yield break; }
                 }
                 yield return Aspetta(0.3f);
@@ -601,7 +621,7 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ un bicchiere
 
-        IEnumerator UnBicchiere(Ped ped, Patrunu g)
+        IEnumerator UnBicchiere(Patrunu g)
         {
             int b = g.Assegnati, beve;
             var vetro = m_vetri[b];
@@ -610,8 +630,7 @@ namespace Salento.Missions
                 int tocca = g.Tocca, offerto = g.Offerto, altro = tocca == g.Capo ? g.Sutta : g.Capo, detto;
                 if (tocca == 0)
                 {
-                    yield return Scegli(ped, g, vetro);
-                    if (!m_inGioco) yield break;
+                    yield return Scegli(g, vetro);
                     detto = m_scelta;
                 }
                 else
@@ -642,12 +661,11 @@ namespace Salento.Missions
         }
 
         /// <summary>Tocca a chi gioca: la mano è già sul bicchiere, e lo spinge verso quello che si sta scegliendo.</summary>
-        IEnumerator Scegli(Ped ped, Patrunu g, Transform vetro)
+        IEnumerator Scegli(Patrunu g, Transform vetro)
         {
             Inquadra(Vista.Gente);
             Guardano(Faccia(0));
             m_puntatore = true;
-            m_escFino = 0f;
             Vector3 freccia = Input.mousePosition;
             if (g.Offerto >= 0) m_scelta = g.Offerto;
             else if (m_scelta < 1 || !g.Puo(m_scelta)) for (int i = Posti - 1; i > 0; i--) if (g.Puo(i)) m_scelta = i;
@@ -666,29 +684,13 @@ namespace Salento.Missions
                     if (mostrata >= 0) SalentoAudio.PlayUi("sfiora");
                     mostrata = m_scelta;
                     m_verso = m_scelta;
-                    m_escFino = 0f;
+                    m_sicuroFino = 0f;
                     m_io.Guarda = m_scelta == 0 ? Mondo(new Vector3(0f, Piano, 0f)) : Faccia(m_scelta);
                     Vola(vetro, Offerto(m_scelta), 0.22f, 0f);
                     Invito(Domanda(g, m_scelta), TastoConferma, Comandi.UsaPad ? "Scegli chi beve" : "Scegli chi beve, anche col mouse");
                 }
                 Segue(m_io, Vetro(vetro));
                 if ((ConfermaTasto || clic) && !InVolo && m_io.Tende >= 1f) break;
-                if (Comandi.Giu(KeyCode.Escape))
-                {
-                    if (Time.time < m_escFino)
-                    {
-                        Zitto();
-                        Dice(1 + UnityEngine.Random.Range(0, 3), "lascia");
-                        MissionManager.Instance.Save.RecordPatrunu(m_ultimaPunta, 0, false, 0, false);
-                        m_inGioco = false;
-                        yield return Aspetta(1.4f);
-                        yield return Esci(ped);
-                        yield break;
-                    }
-                    m_escFino = Time.time + 4f;
-                    Invito($"Ti alzi e lasci {m_ultimaPunta} euro", KeyCode.Escape);
-                }
-                else if (m_escFino > 0f && Time.time > m_escFino) { m_escFino = 0f; mostrata = -1; }
                 if (!detto && Time.time - da > 14f) { detto = true; Dice(Sveglio(g), "aspetta"); }
                 yield return null;
             }
