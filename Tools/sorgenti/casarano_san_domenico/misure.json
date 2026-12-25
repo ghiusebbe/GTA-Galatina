@@ -1,0 +1,224 @@
+{
+ "note": "x lungo la facciata (0 = asse della porta, positivo a destra di chi guarda), d verso la piazza (0 = filo del muro). Una foto sola, frontale e raddrizzata: il punto di fuga e l'altezza dell'occhio si leggono dal fianco del palazzo vicino e dal piede dei pilastri; la scala viene dalla larghezza della facciata sulla carta (21,24 m), la distanza di chi fotografa dalle pedate della scalinata. Errore stimato 5 cm sulla facciata, 10-15 cm sulle sporgenze. Quote del modello = altezza sul selciato davanti alla porta +0.009 m.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "v1": {
+   "file": "sandomenico_casarano.jpg",
+   "lato": [
+    800,
+    821
+   ],
+   "focale": 0.67159,
+   "camera": [
+    0.67159,
+    0.0,
+    0.0,
+    0.0,
+    -0.05,
+    1.599,
+    16.0,
+    0.30562,
+    0.0
+   ]
+  }
+ },
+ "punti": {
+  "pilastro sinistro, spigolo esterno": {
+   "xzd": [
+    -10.62,
+    0.009,
+    0.15
+   ],
+   "v1": [
+    41.7,
+    708.9
+   ]
+  },
+  "pilastro destro, spigolo esterno": {
+   "xzd": [
+    10.62,
+    0.009,
+    0.15
+   ],
+   "v1": [
+    761.7,
+    708.9
+   ]
+  },
+  "cornicione, spigolo sinistro": {
+   "xzd": [
+    -5.8,
+    14.729,
+    0.4
+   ],
+   "v1": [
+    202.0,
+    202.8
+   ]
+  },
+  "cornicione, spigolo destro": {
+   "xzd": [
+    5.8,
+    14.729,
+    0.4
+   ],
+   "v1": [
+    601.5,
+    202.8
+   ]
+  },
+  "attico, spigolo sinistro": {
+   "xzd": [
+    -4.35,
+    15.999,
+    0.25
+   ],
+   "v1": [
+    253.3,
+    163.8
+   ]
+  },
+  "finestrone, chiave": {
+   "xzd": [
+    0,
+    14.229,
+    0
+   ],
+   "v1": [
+    401.7,
+    230.9
+   ]
+  },
+  "nicchia alta sinistra, piede": {
+   "xzd": [
+    -2.99,
+    11.369,
+    0
+   ],
+   "v1": [
+    301.3,
+    326.9
+   ]
+  },
+  "nicchia alta destra, piede": {
+   "xzd": [
+    2.99,
+    11.369,
+    0
+   ],
+   "v1": [
+    502.1,
+    326.9
+   ]
+  },
+  "nicchia di mezzo, piede": {
+   "xzd": [
+    0,
+    7.169,
+    0
+   ],
+   "v1": [
+    401.7,
+    468.0
+   ]
+  },
+  "finestrella sinistra, angolo in alto": {
+   "xzd": [
+    -8.0,
+    8.069,
+    0
+   ],
+   "v1": [
+    133.0,
+    437.7
+   ]
+  },
+  "finestrella destra, angolo in alto": {
+   "xzd": [
+    8.0,
+    8.069,
+    0
+   ],
+   "v1": [
+    670.3,
+    437.7
+   ]
+  },
+  "porta, angolo in alto a sinistra": {
+   "xzd": [
+    -1.065,
+    5.259,
+    -0.2
+   ],
+   "v1": [
+    366.3,
+    533.6
+   ]
+  },
+  "porta, angolo in alto a destra": {
+   "xzd": [
+    1.065,
+    5.259,
+    -0.2
+   ],
+   "v1": [
+    437.0,
+    533.6
+   ]
+  },
+  "cornice della porta, capo sinistro": {
+   "xzd": [
+    -1.71,
+    6.199,
+    0.28
+   ],
+   "v1": [
+    343.3,
+    497.8
+   ]
+  },
+  "scalinata, spigolo sinistro in basso": {
+   "xzd": [
+    -3.14,
+    0.009,
+    2.2
+   ],
+   "v1": [
+    279.7,
+    716.9
+   ]
+  },
+  "scalinata, spigolo destro in basso": {
+   "xzd": [
+    3.14,
+    0.009,
+    2.2
+   ],
+   "v1": [
+    524.2,
+    716.9
+   ]
+  },
+  "croce, cima": {
+   "xzd": [
+    0,
+    17.629,
+    -0.2
+   ],
+   "v1": [
+    401.7,
+    123.4
+   ]
+  }
+ }
+}
