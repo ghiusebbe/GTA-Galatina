@@ -26,7 +26,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", 
 RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources")
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
-              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs", "incendio", "scoppio"}
+              "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs", "incendio", "fuochiArtificio", "scoppio"}
 LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione", "aeroporto",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
@@ -318,7 +318,7 @@ def main():
                 errors.append(f"{at}: il punto cade nel fossato o scavo di '{dentro_scavo(pois[s['poi']], s.get('offset'))}', spostalo sulla strada")
             if t in ("goto", "deliver", "spawnVehicle", "spawnPeds") and not s.get("poi"):
                 warnings.append(f"{at}: nessun 'poi' (verrà usata la posizione del giocatore)")
-            if t in ("spawnVehicle", "spawnPeds", "chase", "incendio") and s.get("tag"):
+            if t in ("spawnVehicle", "spawnPeds", "chase", "incendio", "fuochiArtificio") and s.get("tag"):
                 tags.add(s["tag"])
                 gone.discard(s["tag"])
             if t == "incendio" and not any(c.get("missione") == m.get("id") and c.get("fuochi")

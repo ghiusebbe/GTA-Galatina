@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Salento.Missions;
+using Salento.World;
 using UnityEngine;
 
 namespace Salento.Core
@@ -37,6 +38,8 @@ namespace Salento.Core
         public bool IsWrecked => Health <= 0;
         public bool IsBurning => m_explodeAt > 0f && !IsWrecked;   // pochi secondi per scendere prima del botto
         public bool IsDrifting { get; private set; }
+        /// <summary>Le gomme strisciano: freno a mano in corsa o frenata a fondo. Da qui lo stridio (SalentoAudio) e il fumo.</summary>
+        public bool Stride => Mathf.Abs(Speed) > 6f && (IsDrifting || handBrake || (accelerator < -0.5f && Speed > 8f));
         /// <summary>Chiusa a chiave da una missione ("locked"): il giocatore non ci sale finché non arriva il suo "enterVehicle".</summary>
         [System.NonSerialized] public bool chiusaAChiave;
         float m_explodeAt = -1f, m_nextCrashDamage;
@@ -257,6 +260,7 @@ namespace Salento.Core
         {
             if (m_parts != null && m_parts.Busy) m_parts.Tick(Time.deltaTime);
             UpdateEffetti();
+            UpdateRuote();
         }
 
         /// <summary>Il modello ha gli sportelli che si aprono (le auto; non furgoni, camion e moto).</summary>
@@ -592,6 +596,48 @@ namespace Salento.Core
             {
                 Effetti.FumoMotore(cofano, vel, 1f - Health / (MaxHealth * 0.40f), ref m_accFumo);
             }
+        }
+
+        static readonly Color FumoGomme = new Color(0.96f, 0.96f, 0.98f), PolvereTerra = new Color(0.90f, 0.70f, 0.52f), PolvereSabbia = new Color(1f, 0.92f, 0.76f);
+        float m_accRuote, m_prossimoFondo;
+        SalentoWorld.Fondo m_fondo;
+
+        /// <summary>
+        /// Fumo delle gomme sull'asfalto quando strisciano, polvere dietro le ruote fuori strada, sulle sterrate e sulla sabbia.
+        /// Il traffico che frena al semaforo non fuma: solo il giocatore, e chiunque derapi. Sotto il temporale è tutto bagnato: niente.
+        /// </summary>
+        void UpdateRuote()
+        {
+            if (m_dorme || Driver == null || IsWrecked || RigidBody == null || m_wheels[2] == null) return;
+            Vector3 vel = RigidBody.linearVelocity;
+            float v = vel.magnitude;
+            if (v < 5f || !Effetti.Vicino(transform.position, 120f)) return;
+
+            var world = SalentoWorld.Instance;
+            if (world == null) return;
+            if (Time.time >= m_prossimoFondo)       // cercare la strada sotto le ruote costa: cinque volte al secondo bastano
+            {
+                m_prossimoFondo = Time.time + 0.2f;
+                m_fondo = world.FondoSotto(transform.position);
+            }
+            bool stride = Stride && (IsDrifting || Driver == Ped.Instance);
+            bool polvere = m_fondo != SalentoWorld.Fondo.Duro;
+            if (!polvere && !stride) return;
+            var cielo = SalentoAtmosphere.Instance;
+            if (cielo != null && cielo.CurrentWeather == SalentoAtmosphere.Weather.TemporaleEstivo) return;
+
+            // frenando strisciano anche quelle davanti
+            int da = polvere || IsDrifting || handBrake || Random.value < 0.5f ? 2 : 0;
+            bool a = m_wheels[da].GetGroundHit(out var ha), b = m_wheels[da + 1].GetGroundHit(out var hb);
+            if (!a && !b) return;                   // per aria
+            Vector3 pa = a ? ha.point : hb.point, pb = b ? hb.point : ha.point;
+            if (m_kind == "moto" && !m_quad) pa = pb = (pa + pb) * 0.5f;     // la carreggiata larga è solo della fisica
+
+            float forza = Mathf.InverseLerp(5f, 25f, v);
+            if (polvere)
+                Effetti.Ruote(pa, pb, vel, stride ? forza + 0.35f : forza, true, m_fondo == SalentoWorld.Fondo.Sabbia ? PolvereSabbia : PolvereTerra, ref m_accRuote);
+            else
+                Effetti.Ruote(pa, pb, vel, IsDrifting ? 0.45f + forza * 0.55f : forza * 0.6f, false, FumoGomme, ref m_accRuote);
         }
 
         void OnCollisionEnter(Collision c)

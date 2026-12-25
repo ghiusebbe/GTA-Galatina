@@ -64,6 +64,7 @@ namespace Salento.Core
         float m_hornCooldown;
         float m_lastCrashAt = -10f;
         float m_lastScoppiettoAt = -10f;
+        float m_lastBottoAt = -10f;
         float m_nextAmbientCheck;
         bool m_nearSea;
         AudioClip m_desiredAmbient;
@@ -180,6 +181,8 @@ namespace Salento.Core
             Register("rain",     () => SynthRainLoop(2.8f));
             Register("fontana",  () => SynthFontanaLoop(3.2f));
             Register("thunder",  () => SynthThunder(1.8f));
+            Register("botto",    () => SynthBotto(1.7f));
+            Register("crepitio", () => SynthCrepitio(0.9f));
             Register("siren",    () => SynthItalianSirenLoop(1.2f));
             Register("jet",      () => SynthJetLoop(1.6f));
             Register("allarme",  () => SynthAllarmeLoop(4f));
@@ -311,7 +314,7 @@ namespace Salento.Core
             float targetVol = MotoriVolume * Mathf.Lerp(0.26f, 0.70f, rpm) * uiDuck;
             m_engineSource.volume = Mathf.Lerp(m_engineSource.volume, targetVol, Time.deltaTime * 8f);
 
-            bool skidding = !PlayerController.UiOpen && absSpeed > 6f && (car.IsDrifting || car.handBrake || (car.accelerator < -0.5f && car.Speed > 8f));
+            bool skidding = !PlayerController.UiOpen && car.Stride;
             if (skidding)
             {
                 if (!m_skidSource.isPlaying) m_skidSource.Play();
@@ -480,6 +483,20 @@ namespace Salento.Core
             if ((pos - Ped.Instance.transform.position).sqrMagnitude > 95f * 95f) return;
             Instance.m_lastScoppiettoAt = Time.time;
             Instance.Play3D("shotgun", pos, 0.8f, UnityEngine.Random.Range(0.55f, 0.66f));
+        }
+
+        /// <summary>Un fuoco d'artificio che scoppia lontano. Le voci in 3D tacciono a 95 m: il botto si mette a 30 m da chi gioca, dalla parte
+        /// giusta. Più piano al chiuso e mentre qualcuno parla in una scena.</summary>
+        public static void PlayFuoco(Vector3 pos, float volume, bool crepita)
+        {
+            if (Instance == null || Ped.Instance == null) return;
+            if (!crepita && Time.time - Instance.m_lastBottoAt < 0.09f) return;      // nel gran finale non occupano tutte le voci
+            if (!crepita) Instance.m_lastBottoAt = Time.time;
+            var cielo = SalentoAtmosphere.Instance;
+            if (cielo != null && cielo.IsIndoors) volume *= 0.35f;
+            if (PlayerController.CutsceneActive) volume *= 0.45f;
+            Vector3 o = Ped.Instance.transform.position;
+            Instance.Play3D(crepita ? "crepitio" : "botto", o + (pos - o).normalized * 30f, volume, UnityEngine.Random.Range(0.86f, 1.12f));
         }
 
         public static void PlayUi(string id = "ui_ok")
@@ -928,6 +945,48 @@ namespace Salento.Core
                 data[i] = Mathf.Clamp((lp * 3.8f + Mathf.Sin(phase) * 0.22f) * attack * rumble, -1f, 1f);
             }
             return MakeClip("thunder", data);
+        }
+
+        /// <summary>Botto di un fuoco d'artificio sentito da lontano: un colpo sordo e la coda che torna indietro dalle case.</summary>
+        static AudioClip SynthBotto(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate), eco = Mathf.RoundToInt(0.23f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(2906);
+            float lp = 0f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.90f + noise * 0.10f;
+                phase += 2f * Mathf.PI * Mathf.Lerp(38f, 92f, Mathf.Exp(-t * 9f)) / SampleRate;
+                float s = Mathf.Sin(phase) * 0.75f * Mathf.Exp(-t * 6.5f)
+                        + lp * 1.9f * Mathf.Exp(-t * 7f)
+                        + noise * 0.22f * Mathf.Exp(-t * 60f)
+                        + lp * 0.35f * Mathf.Exp(-t * 2.2f);
+                if (i >= eco) s += data[i - eco] * 0.24f;
+                data[i] = Mathf.Clamp(s * Mathf.Clamp01(t * 400f) * Mathf.Clamp01((dur - t) * 8f), -1f, 1f);
+            }
+            return MakeClip("botto", data);
+        }
+
+        /// <summary>Le stelle che finiscono crepitando: schiocchi secchi a caso, prima fitti e poi radi.</summary>
+        static AudioClip SynthCrepitio(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(1707);
+            float schiocco = 0f, lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / n;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                if (rng.NextDouble() < 0.0032 * (1f - u * 0.7f)) schiocco = 0.4f + (float)rng.NextDouble() * 0.6f;
+                schiocco *= 0.986f;
+                lp = lp * 0.35f + noise * 0.65f;
+                data[i] = Mathf.Clamp(lp * schiocco * Mathf.Clamp01((1f - u) * 6f), -1f, 1f);
+            }
+            return MakeClip("crepitio", data);
         }
 
         static AudioClip SynthItalianSirenLoop(float dur)
