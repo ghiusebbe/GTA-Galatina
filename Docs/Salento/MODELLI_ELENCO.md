@@ -57,7 +57,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Leuca**
 - ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana, Daniele, Colosso, Sangiovanni, Sorelle Maruccia (Scipione Sangiovanni), Pia (Villino Ruggieri)
-- ❌ Ville: Arditi, Sangiovanni Romano, Cezzi · Cristo Risorto e altre due statue (servono foto)
+- 🔨 Ville: Casina Giacomo Arditi, Villino Luigi Arditi
+- ❌ Ville: Sangiovanni Romano, Cezzi · Cristo Risorto e altre due statue (servono foto)
 
 **Maglie**
 - ✅ Duomo e campanile · Piazza Aldo Moro: Municipio e monumento a Francesca Capece
@@ -146,6 +147,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Casina Giacomo Arditi, Leuca | `leuca_arditi` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Villino Luigi Arditi, Leuca | `leuca_villino_arditi` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
