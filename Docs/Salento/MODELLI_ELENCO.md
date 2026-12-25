@@ -56,8 +56,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Sant'Antonio della Piazza, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sacro Cuore, San Pio X
 
 **Leuca**
-- ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana, Daniele, Colosso, Sangiovanni, Sorelle Maruccia (Scipione Sangiovanni), Pia (Villino Ruggieri), Casina Giacomo Arditi
-- 🔨 Ville: Villino Luigi Arditi
+- ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana, Daniele, Colosso, Sangiovanni, Sorelle Maruccia (Scipione Sangiovanni), Pia (Villino Ruggieri), Casina Giacomo Arditi, Villino Luigi Arditi
 - ❌ Ville: Sangiovanni Romano, Cezzi · Cristo Risorto e altre due statue (servono foto)
 
 **Maglie**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 163 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 164 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Villino Luigi Arditi, Leuca | `leuca_villino_arditi` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -260,6 +258,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Santa Maria di Leuca | Villa Sorelle Maruccia (Villa Scipione Sangiovanni), via Tommaso Fuortes | `leuca_maruccia` | in gioco | nuova, 25/12/2026, misurata su tre foto (di fronte, ala sinistra, una del 1891), Carta Tecnica e ortofoto: villa del 1878 a fasce rosse e crema con la torretta a riquadri, due portici ad arco con la raggiera e la chiave azzurra, terrazze con le tende, gradinata fra le aiuole alte, palme, giardino e cancello aperto. 19 mila triangoli, 13 mila da lontano, collisioni 668. Stimati fianchi, retro e il muro sulla via |
 | Santa Maria di Leuca | Villa Pia (Villino Ruggieri), via Quinto Ennio | `leuca_pia` | in gioco | nuova, 25/12/2026, misurata su tre foto (facciata, torre, una del 1891 col retro), Carta Tecnica e ortofoto: castelletto del 1891 con la torre a T, merli a coda di rondine, quadrifogli, balcone di pietra, righe di carparo e pietra leccese, cipressi, cinta di ferro e cancello aperto coi pilastri a torretta. 80 mila triangoli, 23 mila da lontano, collisioni 636. Stimati fianco nord, finestre delle ali davanti e lati della cinta |
 | Santa Maria di Leuca | Casina Cav. Giacomo Arditi, lungomare Cristoforo Colombo | `leuca_arditi` | in gioco | nuova, 25/12/2026, misurata su due foto (una di oggi, una d'epoca), Carta Tecnica e ortofoto: una delle prime case di villeggiatura (1857), corpo alto col cornicione sopra il lungo basamento con la terrazza, parapetto di carparo a blocchi, persiane verdi, muro sulla strada con le fessure, cortile con l'aiuola curva e scala dal giardino alla terrazza. 16 mila triangoli, 5 mila da lontano, collisioni 744. Stimati retro, scala, portone della scuderia e cortile |
+| Santa Maria di Leuca | Villino Luigi Arditi, lungomare Cristoforo Colombo | `leuca_villino_arditi` | in gioco | nuovo, 25/12/2026, misurato su una foto, Carta Tecnica e ortofoto (1889-1899, arch. Carlo Luigi Arditi): casa bianca a un piano con spigoli e cornici di carparo, veranda a mezza ellisse sotto l'arco ribassato, terrazza con la balaustra e due rampe, giardino fitto con la pergola, cinta di conci coi pilastrini, corpo beige con la lunetta accanto. 21 mila triangoli, 9 mila da lontano, collisioni 1.054. Stimati terrazza, rampe, retro, fianco su via Novara, corpo basso e metà destra della cinta |
 | Lecce | Palazzo dei Celestini | `lecce_celestini` | in gioco | dicembre 2026 |
 | Lecce | Piazza Duomo | `lecce_duomo` | in gioco | dicembre 2026 |
 | Lecce | Teatro Politeama Greco | `lecce_politeama` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme, sulle ortofoto e sulla Carta Tecnica: facciata bassa rosa con cinque portoni verdi a borchie, arcone con la lunetta dipinta e la maschera della commedia, pilastri a bugne sullo zoccolo verde scalpellato, quattro lanterne, bacheche con locandine inventate, gradini e due fioriere; dietro foyer a capanna, sala a ferro di cavallo e palcoscenico. 69.397 triangoli, 13.727 da lontano, collisioni 968. Stimati fianchi, retro e altezze di sala e palcoscenico; interno non fatto; non ancora visto in gioco (vedi `Tools/sorgenti/lecce_politeama/LEGGIMI.md`) |
