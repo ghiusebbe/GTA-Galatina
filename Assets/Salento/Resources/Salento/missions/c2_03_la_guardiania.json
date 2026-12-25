@@ -6,8 +6,8 @@
   "giver": "Lu Scarpone",
   "startPoi": "cutrofiano_fornace",
   "startOffset": {
-    "x": 0,
-    "y": -8
+    "x": -6.4,
+    "y": -1.2
   },
   "requires": [
     "c2_02_le_buste"
@@ -31,10 +31,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 0,
-        "y": -6
+        "x": -9.7,
+        "y": -0.4
       },
-      "heading": 0,
+      "heading": 104,
       "mustSurvive": false,
       "model": 126
     },

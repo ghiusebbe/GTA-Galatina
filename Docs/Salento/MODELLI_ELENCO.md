@@ -38,9 +38,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Cappella di San Giuseppe · Monumento ai Caduti (servono foto)
 
 **Cutrofiano**
-- ✅ Chiesa Madre della Neve
-- 🔨 Fornace delle ceramiche (oggi una scatola col camino)
-
+- ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, Battenti, San Rocco, Immacolata, Carmine, Anime, San Biagio · Teatro Tartaro
@@ -126,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 137 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 138 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello: 23 nostri, 49 da Sketchfab | 3 sono ancora il modello semplice, da rifare |
@@ -148,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Cutrofiano, fornace delle ceramiche | `cutrofiano_fornace` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -292,6 +289,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Cutrofiano | Chiesa Madre di Santa Maria della Neve | `cutrofiano_chiesa_madre` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme alla carta della Regione: facciata neoclassica del 1894 a due ordini con volute e vasi, portale con lo stemma del vescovo, porte verdi, rosoni a stella anche sui fianchi bianchi, campanile di 31 m con la lanterna ottagona e la cupolina di maioliche a zig zag, sagrato coi gradini e la rampa; 67.015 triangoli (22.243 da lontano); non ancora vista in gioco; stimati il retro, l'abside e la sagrestia |
 | Sogliano Cavour | Chiesa di Maria Santissima Annunziata e Municipio | `sogliano_annunziata` | in gioco | nuova, 23/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del 1660 a un ordine gigante, portale corinzio con la Vergine fra volute spezzate e guglie, finestrone datato con la grata, stemma dei Filomarino, due santi senza testa nelle nicchie a conchiglia; accanto la facciata bianca dell'ex convento con l'arco e le bandiere; 36.140 triangoli (5.113 da lontano); non ancora vista in gioco; stimati la torretta delle campane, il fianco e il retro |
 | Sogliano Cavour | Frantoio ipogeo (inventato), quello delle missioni | `sogliano_frantoio` | in gioco | nuovo, 25/12/2026, inventato sul modo dei frantoi sotterranei salentini: portale di pietra sulla via, cortile lastricato in cui si entra in auto, scala che scende a 4,85 m sotto terra, sala della macina col lucernario, torchi di legno, giare e pile dell'olio, stalla col focolare; casotto bianco con la scala per il terrazzo. Spostato di 5 metri nel varco fra due case; di giorno le sale hanno solo luce diffusa, di notte le lanterne; 32 mila triangoli; note in `Tools/sorgenti/sogliano_frantoio/LEGGIMI.md`; da vedere in gioco |
+| Cutrofiano | Fornace delle ceramiche (inventata), quella da cui partono cinque missioni | `cutrofiano_fornace` | in gioco | nuova, 25/12/2026, inventata sul modo delle vecchie fornaci a legna: cancello coi pumi e la tabella di maiolica, bottega coi vasi smaltati e le volte a stella, laboratorio coi torni sotto le capriate, portico ad archi, forno tondo col fuoco sotto e la camera dei vasi sopra (ci si sale e ci si entra), ciminiera di 15 m, legnaia, vasche della creta. Spostata dal centro a un campo vuoto vero all'ingresso del paese, perché cancellava un palazzo di Piazza Cavallotti; 67 mila triangoli; note in `Tools/sorgenti/cutrofiano_fornace/LEGGIMI.md`; da vedere in gioco |
 | Corsano | Chiesa dell'Immacolata | `corsano_immacolata` | in gioco | nuova, 24/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata del Settecento a due ordini con le campate laterali che piegano indietro, lesene rosate coi triglifi e coi capitelli a volute, portale con la Madonna nell'ovale e i riccioli, finestrone a campana, San Francesco di Paola e Sant'Antonio col Bambino nelle nicchie, fastigio a volute col campanile a vela e la campana, guglie, contrafforti coi doccioni, sagrato di basole col muretto. In gioco la facciata era sul fianco nord: ora sta a est, sul sagrato, come nelle foto. 23 mila triangoli, 4 mila da lontano. Stimati il retro, il fianco sud e le finestre della navata. Non ancora vista in gioco |
 | Corsano | Chiesa di Santa Sofia | `corsano_santa_sofia` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme, ortofoto e Carta Tecnica: facciata romanica di pietra dorata coi due torrini, frontone con gli archetti e la loggetta a gradoni, rosone a dodici petali, portale strombato, navatelle coi contrafforti rampanti, transetto. 61 mila triangoli, 8,5 mila da lontano. Stimati il retro e il fianco ovest. Non ancora vista in gioco |
 | Corsano | Chiesa di San Biagio | `corsano_san_biagio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme e sulle ortofoto: chiesa del 1967 a pianta esagonale, rosa col tetto rossiccio, portico di cemento con la statua del santo sopra, blocco con la scritta davanti alla porta, campanile di mattoni a tre punte alto 36 m con la croce. Prima in gioco c'era una chiesa generica. 14 mila triangoli, 7,4 mila da lontano. Stimato tutto il retro. Non ancora vista in gioco |
@@ -434,4 +432,3 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 | Paese | Luogo | Oggi in gioco |
 |---|---|---|
-| Cutrofiano | Fornace delle ceramiche | una scatola di tufo col camino |

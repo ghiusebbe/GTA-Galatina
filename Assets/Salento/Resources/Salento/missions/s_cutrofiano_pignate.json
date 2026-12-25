@@ -6,8 +6,8 @@
   "giver": "Mesciu Pasquale",
   "startPoi": "cutrofiano_fornace",
   "startOffset": {
-    "x": 0,
-    "y": -8
+    "x": -6.4,
+    "y": -1.2
   },
   "requires": [
     "c1_01_lu_ritornu"
@@ -22,10 +22,10 @@
       "behaviour": "idle",
       "weapon": -1,
       "offset": {
-        "x": 2,
-        "y": -6
+        "x": -9.7,
+        "y": -0.4
       },
-      "heading": 0,
+      "heading": 104,
       "model": 32
     },
     {
@@ -65,10 +65,10 @@
       "poi": "cutrofiano_fornace",
       "model": 482,
       "offset": {
-        "x": 8,
-        "y": -12
+        "x": -11.7,
+        "y": -7.9
       },
-      "heading": 90,
+      "heading": 54,
       "mustSurvive": true
     },
     {
@@ -78,7 +78,7 @@
     },
     {
       "type": "timer",
-      "seconds": 330
+      "seconds": 390
     },
     {
       "type": "deliver",
