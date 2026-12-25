@@ -525,8 +525,8 @@ sulle foto, e dove restano ruderi si fanno i ruderi, non la torre intera. Nessun
 
 Non si fanno, perché nella realtà non ci sono più: San Cataldo, Palascia e Leuca (al loro posto c'è il faro, già nel gioco), Sant'Andrea (al suo posto un faro,
 che nel gioco non c'è), Badisco, Tricase Porto, San Gregorio.
-Fuori dalla mappa, che a nord finisce al parallelo 40.45: Torre Chianca di Lecce, Torre Rinalda, Torre Specchiolla. Per averle va allungata la costa verso nord
-(`NORD` in `Tools/costa_osm.py`, poi suolo, rilievo e minimappa): si fa solo se l'utente lo chiede.
+**Da non fare ancora**: Torre Chianca di Lecce, Torre Rinalda e Torre Specchiolla. Oggi sono fuori dalla mappa, che a nord finisce al parallelo 40.45; l'utente ha
+deciso il 25/12/2026 di allungarla fino a Casalabate (ramo `claude/determined-pascal-1h7y9r`): si fanno dopo.
 Fuori anche tutte quelle del Tarantino da San Pietro in Bevagna in poi (la mappa a ovest finisce al meridiano 17.70) e quelle del Brindisino.
 
 ### Luoghi delle missioni fatti solo con forme semplici
