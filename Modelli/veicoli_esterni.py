@@ -1241,13 +1241,16 @@ def esporta(nome, objs):
 
 # ---- anteprima --------------------------------------------------------------------------------------
 def anteprima(ids, out):
-    """Tutti gli FBX in fila, sole e ombre (EEVEE), vista 3/4 dal davanti e dal dietro."""
+    """Tutti gli FBX in fila, sole e ombre (EEVEE), vista 3/4 dal davanti e dal dietro. I mezzi oltre i 7 metri (corriere) sono
+    rimpiccioliti: a grandezza vera coprirebbero i vicini."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     passo = 5.6
     per_riga = 8                    # 4 mezzi per riga (davanti e dietro); le righe dopo stanno più indietro
     dy = 9.2                        # 9,2 m in profondità = 4,6 m più in alto nell'immagine
     n = 0
+    with open(os.path.join(ROOT, "Modelli", "veicoli_esterni.json"), encoding="utf-8") as f:
+        voci_lunghezza = {v["id"]: v.get("lunghezza", 0) for v in json.load(f)["modelli"]}
     for mid in ids:
         for rot in (math.radians(-35), math.radians(180 + 35)):   # davanti e dietro, di tre quarti
             prima = set(bpy.data.objects)
@@ -1259,10 +1262,13 @@ def anteprima(ids, out):
                     o.parent = perno
             perno.location = ((n % per_riga) * passo, (n // per_riga) * dy, 0)
             perno.rotation_euler = (0, 0, rot)
+            lungo = voci_lunghezza.get(mid, 0)
+            if lungo > 7:
+                perno.scale = (5.6 / lungo,) * 3
             n += 1
     esponente_colori(2.2)
     cols, righe = min(n, per_riga), (n + per_riga - 1) // per_riga
-    bpy.ops.mesh.primitive_plane_add(size=400, location=((cols - 1) * passo / 2, 0, 0))
+    bpy.ops.mesh.primitive_plane_add(size=1200, location=((cols - 1) * passo / 2, 0, 0))
     terra = bpy.context.object
     tm = bpy.data.materials.new("asfalto")
     tm.diffuse_color = (0.35, 0.35, 0.36, 1)
@@ -1284,12 +1290,16 @@ def anteprima(ids, out):
     cam.ortho_scale = cols * passo
     co = bpy.data.objects.new("cam", cam)
     sc.collection.objects.link(co)
-    co.location = ((cols - 1) * passo / 2, -20 + (righe - 1) * dy / 2, 12.3)
+    # indietro lungo lo sguardo quanto basta: con tante righe, vicina, la telecamera finiva sotto terra e il foglio veniva vuoto in basso
+    lontano = 25 + righe * dy
+    cam.clip_end = 4 * lontano
+    co.location = ((cols - 1) * passo / 2, -20 + (righe - 1) * dy / 2 - lontano * math.sin(math.radians(60)), 12.3 + lontano * 0.5)
     co.rotation_euler = (math.radians(60), 0, 0)
     sc.camera = co
     sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
-    sc.render.resolution_x = 420 * cols
-    sc.render.resolution_y = int(420 * 4.6 / passo) * righe
+    sc.eevee.taa_render_samples = 16
+    sc.render.resolution_x = 280 * cols
+    sc.render.resolution_y = int(280 * 4.6 / passo) * righe
     sc.view_settings.view_transform = "Standard"
     sc.render.filepath = out
     bpy.ops.render.render(write_still=True)
