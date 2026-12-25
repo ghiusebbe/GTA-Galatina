@@ -1,0 +1,367 @@
+{
+ "note": "x lungo la facciata (0 = asse della porta, positivo a destra di chi guarda), d verso lo slargo (0 = filo del muro), z nelle quote del modello (altezza sul selciato davanti alla porta -0.151 m). Tre foto: una dallo slargo, una dal basso dell'ordine alto, una piccola del portale; le macchine sono state trovate insieme, con le stesse misure (scarto medio 1,4 pixel). La scala viene dalla larghezza della facciata sulla mappa e sulla foto aerea (13,0 m); quella verticale anche dalla gronda sulla Carta Tecnica (16 m) e dall'occhio di chi fotografa. I punti qui sotto sono le misure riportate sulle foto: servono a controllare dove cadono, non sono segni indipendenti.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "v1": {
+   "file": "v1.jpg",
+   "lato": [
+    744,
+    600
+   ],
+   "focale": 0.87691,
+   "camera": [
+    0.87691,
+    -0.36265,
+    -0.2938,
+    0.00261,
+    -6.69421,
+    0.51519,
+    26.48997,
+    -0.02462,
+    -0.09657
+   ]
+  },
+  "v2": {
+   "file": "v2.jpg",
+   "lato": [
+    900,
+    420
+   ],
+   "focale": 0.99909,
+   "camera": [
+    0.99909,
+    -0.75874,
+    0.04761,
+    0.00171,
+    -0.07905,
+    1.31616,
+    12.61718,
+    0.09501,
+    -0.00411
+   ]
+  },
+  "v3": {
+   "file": "v3.jpg",
+   "lato": [
+    200,
+    200
+   ],
+   "focale": 2.55621,
+   "camera": [
+    2.55621,
+    -0.22566,
+    0.07587,
+    0.01325,
+    0.23822,
+    1.52456,
+    15.7528,
+    -0.01419,
+    -0.12731
+   ]
+  }
+ },
+ "punti": {
+  "porta, angolo in alto a sinistra": {
+   "xzd": [
+    -1.03,
+    4.539,
+    -0.23
+   ],
+   "v1": [
+    243.5,
+    424.6
+   ],
+   "v3": [
+    72.6,
+    117.5
+   ]
+  },
+  "porta, angolo in alto a destra": {
+   "xzd": [
+    1.03,
+    4.539,
+    -0.23
+   ],
+   "v1": [
+    291.6,
+    426.8
+   ],
+   "v3": [
+    137.6,
+    117.5
+   ]
+  },
+  "finestrone, chiave": {
+   "xzd": [
+    0,
+    14.949,
+    -0.05
+   ],
+   "v1": [
+    273.2,
+    200.9
+   ],
+   "v2": [
+    479.4,
+    237.9
+   ]
+  },
+  "finestrone, angolo in basso a sinistra": {
+   "xzd": [
+    -0.91,
+    11.949,
+    -0.05
+   ],
+   "v1": [
+    252.5,
+    257.5
+   ],
+   "v2": [
+    433.8,
+    350.8
+   ]
+  },
+  "finestrone, angolo in basso a destra": {
+   "xzd": [
+    0.91,
+    11.949,
+    -0.05
+   ],
+   "v1": [
+    291.3,
+    262.1
+   ],
+   "v2": [
+    533.1,
+    347.9
+   ]
+  },
+  "cornicione in mezzo, spigolo sinistro": {
+   "xzd": [
+    -7.25,
+    10.389,
+    0.87
+   ],
+   "v1": [
+    102.8,
+    266.5
+   ],
+   "v2": [
+    50.4,
+    398.1
+   ]
+  },
+  "cornicione in alto, spigolo sinistro": {
+   "xzd": [
+    -7.06,
+    18.879,
+    0.73
+   ],
+   "v1": [
+    127.7,
+    93.9
+   ],
+   "v2": [
+    171.5,
+    108.4
+   ]
+  },
+  "cornicione in alto, spigolo destro": {
+   "xzd": [
+    7.06,
+    18.879,
+    0.73
+   ],
+   "v1": [
+    412.3,
+    144.6
+   ],
+   "v2": [
+    785.0,
+    84.6
+   ]
+  },
+  "nicchia alta sinistra, piede": {
+   "xzd": [
+    -4.53,
+    13.469,
+    0
+   ],
+   "v1": [
+    173.9,
+    216.0
+   ],
+   "v2": [
+    250.5,
+    295.0
+   ]
+  },
+  "nicchia alta destra, piede": {
+   "xzd": [
+    4.53,
+    13.469,
+    0
+   ],
+   "v1": [
+    364.2,
+    241.0
+   ],
+   "v2": [
+    716.1,
+    280.5
+   ]
+  },
+  "nicchia bassa sinistra, piede": {
+   "xzd": [
+    -4.37,
+    3.549,
+    0
+   ],
+   "v1": [
+    159.9,
+    445.6
+   ]
+  },
+  "nicchia bassa destra, piede": {
+   "xzd": [
+    4.37,
+    3.549,
+    0
+   ],
+   "v1": [
+    368.3,
+    453.2
+   ]
+  },
+  "ovale, cima": {
+   "xzd": [
+    0,
+    21.679,
+    0
+   ],
+   "v1": [
+    275.7,
+    82.0
+   ],
+   "v2": [
+    473.1,
+    58.3
+   ]
+  },
+  "ovale, piede": {
+   "xzd": [
+    0,
+    19.959,
+    0
+   ],
+   "v1": [
+    275.2,
+    110.6
+   ],
+   "v2": [
+    474.4,
+    96.6
+   ]
+  },
+  "lapide, angolo in basso a sinistra": {
+   "xzd": [
+    -0.63,
+    6.509,
+    0.12
+   ],
+   "v1": [
+    256.2,
+    376.3
+   ],
+   "v3": [
+    85.1,
+    55.0
+   ]
+  },
+  "lapide, angolo in alto a destra": {
+   "xzd": [
+    0.63,
+    7.409,
+    0.12
+   ],
+   "v1": [
+    285.4,
+    357.6
+   ],
+   "v3": [
+    124.3,
+    27.9
+   ]
+  },
+  "cornice del portale, capo sinistro": {
+   "xzd": [
+    -2.05,
+    6.149,
+    0.25
+   ],
+   "v1": [
+    222.9,
+    382.0
+   ],
+   "v3": [
+    40.2,
+    65.0
+   ]
+  },
+  "cornice del portale, capo destro": {
+   "xzd": [
+    2.05,
+    6.149,
+    0.25
+   ],
+   "v1": [
+    317.9,
+    388.1
+   ],
+   "v3": [
+    170.5,
+    63.9
+   ]
+  },
+  "collarino alto, spigolo sinistro": {
+   "xzd": [
+    -6.45,
+    16.699,
+    0.12
+   ],
+   "v1": [
+    136.3,
+    144.8
+   ],
+   "v2": [
+    185.3,
+    187.9
+   ]
+  },
+  "zoccolo alto, spigolo sinistro": {
+   "xzd": [
+    -6.45,
+    11.409,
+    0.17
+   ],
+   "v1": [
+    124.8,
+    252.2
+   ],
+   "v2": [
+    125.6,
+    374.9
+   ]
+  }
+ }
+}

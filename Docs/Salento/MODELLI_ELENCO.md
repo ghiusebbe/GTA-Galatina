@@ -44,8 +44,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Madonna della Luce, San Rocco, Anime · Teatro Tartaro
 
 **Galatone**
-- ✅ Chiesa Madre · Castello · Crocifisso della Pietà · Porta San Sebastiano · Monumento ai Caduti
-- 🔨 Chiesa di San Sebastiano
+- ✅ Chiesa Madre · Castello · Crocifisso della Pietà · Porta San Sebastiano · Chiesa di San Sebastiano · Monumento ai Caduti
 - ❌ Chiese: Annunziata (Santa Lucia), Madonna Odigitria
 
 **Gallipoli**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 166 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 167 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa di San Sebastiano, Galatone | `galatone_san_sebastiano` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -211,6 +209,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatone | Castello (Palazzo marchesale Belmonte Pignatelli) | `galatone_castello` | in gioco | nuovo, 23/12/2026, sulle piante del rilievo, cinque foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: torre a scarpa di 17 m con la torretta della scala, portale del 1698 a colonne bugnate, palazzo di tre piani con l'angolo smussato e lo stemma, cortile con gli archetti in cui si entra a piedi, scuderia e frantoio; 35.493 triangoli (11.247 da lontano); stimati via Castello, via Garibaldi e il retro; stanze chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/galatone_castello` |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 137.917 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Galatone | Porta San Sebastiano (1748), Largo San Sebastiano | `galatone_porta_san_sebastiano` | in gioco | nuova, 25/12/2026, misurata su due foto con le fotocamere ricostruite, ortofoto e Carta Tecnica: muro di conci lungo 17 m con quattro mezze colonne, cornicione che al centro si piega ad arco sopra tre stemmi, pinnacoli, statua di San Sebastiano, passaggio voltato che si allarga verso il centro e in cui passano auto e pedoni; 29.792 triangoli (20.660 da lontano); non ancora vista in gioco; stimati fronte verso via Milano, terrazza, schiena della statua e figure degli stemmi |
+| Galatone | Chiesa di San Sebastiano (e San Rocco, 1500-1712), Via Convento | `galatone_san_sebastiano` | in gioco | nuova, 25/12/2026, misurata su tre foto con le fotocamere ricostruite insieme, ortofoto e Carta Tecnica: facciata di carparo a due ordini, ionico e composito, quattro nicchie, finestrone con la transenna a fori veri, frontone mosso con vasi e pinnacoli, portale del Cinquecento coi leoni, la lapide e la statuetta del santo, muro bianco dell'ex convento con l'arco cieco e il balconcino, cortile dietro; 104.150 triangoli (25.000 da lontano); non ancora vista in gioco; stimati fianchi, retro, tetto, corpo dietro il muro bianco e profondità dei rilievi |
 | Maglie | Duomo di San Nicola (Collegiata) e campanile | `maglie_duomo` | in gioco | nuovo, dic 2026, misurato su dieci foto e sull'ortofoto: facciata ondulata di 21 m a due ordini, portale coi putti, drappi scolpiti alle campate d'angolo, campanile del 1686-1690 alto 47 m con la cupola di maiolica; 139.375 triangoli (25.000 da lontano); stimati fianco destro, parti basse del retro e tetti (vedi `Tools/sorgenti/maglie_duomo/LEGGIMI.md`); non ancora visto in gioco |
 | Maglie | Municipio, Piazza Aldo Moro | `maglie_municipio` | in gioco | nuovo, 25/12/2026, misurato su tre foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: portico a cinque archi in cui si cammina, bugnato, sei draghi di ferro coi globi, balcone lungo quanto la facciata, lesene ioniche, attico con l'orologio fra il Tempo alato e un putto e due campane; 53.661 triangoli (15.342 da lontano); stimati fianchi, retro e tetti; portoni chiusi; non ancora visto in gioco (vedi `Tools/sorgenti/maglie_municipio/LEGGIMI.md`) |
 | Maglie | Monumento a Francesca Capece, Piazza Aldo Moro | `maglie_capece` | in gioco | nuovo, 25/12/2026, misurato su quattro foto: piedistallo di marmo venato con foglie d'acanto, festoni e scudi, cancellata bassa coi ricci e in cima il gruppo di marmo, la signora con la cuffia in poltrona e il ragazzo col libro, la croce e lo scudo; per scelta dell'utente è come quello vero ma coi volti generici e una tunica corta addosso al ragazzo; statua rifinita lo stesso giorno (teste, colli, cuffia col pizzo, capelli, pieghe, panni e teste di satiro); 86.219 triangoli (25.000 da lontano); stimati il dietro e il lato est; non ancora visto in gioco (vedi `Tools/sorgenti/maglie_capece/LEGGIMI.md`) |
