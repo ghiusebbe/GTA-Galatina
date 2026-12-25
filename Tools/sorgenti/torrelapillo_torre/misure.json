@@ -1,0 +1,52 @@
+{
+ "_note": "x lungo la facciata nord, con lo scalone (positivo verso ovest), z da terra, d verso nord; 0 = centro della torre. Le due foto e la torre (pianta quadrata, scalone sull'asse) sono risolte insieme; la scala viene dalla larghezza alla base (15,8 m: ortofoto, OpenStreetMap) e dalle luci degli archi del rilievo. Scarti medi 1,8 pixel su 827 e 0,6 su 410. Le foto sono elencate in LEGGIMI.md e non stanno nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "nord_ovest": {
+   "file": "pal-067-002.png",
+   "lato": [
+    827,
+    827
+   ],
+   "camera": [
+    1.3407,
+    -0.2237,
+    0.7345,
+    0.0166,
+    21.8965,
+    0.8346,
+    31.1591,
+    0,
+    0
+   ]
+  },
+  "nord_ovest_larga": {
+   "file": "gia-096-004.png",
+   "lato": [
+    410,
+    274
+   ],
+   "camera": [
+    0.7958,
+    0.0089,
+    0.5664,
+    -0.0141,
+    25.4009,
+    1.7476,
+    40.5074,
+    0,
+    0
+   ]
+  }
+ }
+}

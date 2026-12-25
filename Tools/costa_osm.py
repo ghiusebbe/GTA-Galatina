@@ -10,6 +10,7 @@ perché combaci con la costa vera del paese: i punti salvati NON sono più coord
 Uso:   blender -b --python Tools/costa_osm.py          (oppure python3 Tools/costa_osm.py)
        python3 Tools/costa_osm.py --paese castro          (rifà solo la costa attorno a un paese, da osm_cache/<paese>.osm: il resto
                                                            non si muove di un millimetro. Si usa quando cambiano i suoi "lobi")
+Dopo va rilanciato Tools/punte.py, che rimette le punte a misura vera (torri di Porto Cesareo).
 Il download resta in Tools/osm_cache/costa_salento.json: per riscaricarlo cancella il file.
 Dati © OpenStreetMap contributors (ODbL).
 """

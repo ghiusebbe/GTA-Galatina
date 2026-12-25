@@ -143,7 +143,7 @@ def tufo(nome, corsi, lungo, var, buchi, giunto, seme, n=256, prefisso="casarano
     return salva(nome, c, prefisso)
 
 
-def pietrame(nome, celle, seme, n=256):
+def pietrame(nome, celle, seme, n=256, prefisso="casarano_ca_"):
     """pietre basse e larghe messe quasi in fila, con la malta fra l'una e l'altra."""
     rng = np.random.default_rng(seme)
     righe = int(celle * 2.7)
@@ -164,7 +164,7 @@ def pietrame(nome, celle, seme, n=256):
     giunto = d2 - d1
     t[giunto < 3.0] = t[giunto < 3.0] * 0.5 + np.array(kit.COLORS[nome]) * 0.50
     t[giunto < 1.6] *= 0.84
-    return salva(nome, t)
+    return salva(nome, t, prefisso)
 
 
 # ---- facciata -----------------------------------------------------------------------------------------------------------------

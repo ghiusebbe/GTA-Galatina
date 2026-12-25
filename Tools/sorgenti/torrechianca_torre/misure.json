@@ -1,0 +1,52 @@
+{
+ "_note": "x lungo la facciata con la porta, a ovest (positivo verso sud), z da terra, d verso ovest; 0 = centro della torre. Le due foto e la torre (pianta quadrata) sono risolte insieme; la scala viene dalla larghezza alla base (16,1 m: ortofoto, OpenStreetMap). Scarti medi 1-2 pixel. Le foto sono elencate in LEGGIMI.md e non stanno nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "nord_ovest": {
+   "file": "pal-065-000.png",
+   "lato": [
+    827,
+    827
+   ],
+   "camera": [
+    1.3425,
+    -0.2639,
+    -0.735,
+    0.0222,
+    -23.1355,
+    0.8887,
+    31.035,
+    0,
+    0
+   ]
+  },
+  "nord_larga": {
+   "file": "gia-095-002.png",
+   "lato": [
+    378,
+    253
+   ],
+   "camera": [
+    2.2573,
+    -0.1279,
+    -1.0257,
+    0.0049,
+    -62.2871,
+    0.4237,
+    37.0592,
+    0,
+    0
+   ]
+  }
+ }
+}
