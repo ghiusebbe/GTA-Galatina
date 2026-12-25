@@ -605,8 +605,8 @@ def main():
                 print(f"{poi['id']}: in piano a {q:.1f} m, la quota attorno al fossato")
                 continue
             # i modelli 3D sono rigidi e larghi (una chiesa è lunga 60 m): spiazzo più grande
-            if poi.get("modello", poi["id"]) in modelli:
-                r = max(float(poi.get("clearRadius") or 0), 35.0) + 15.0
+            if poi.get("modello", poi["id"]) in modelli and not (poi.get("terrenoVero") and not poi.get("town")):      # (la pineta di
+                r = max(float(poi.get("clearRadius") or 0), 35.0) + 15.0                    # Porto Selvaggio segue il pendio che c'è)
             else:
                 r = max(float(poi.get("clearRadius") or 0), 20.0) + 12.0
             if poi.get("terrenoVero") and poi.get("town") in MISURATI:      # e qui il modello segue il pendio: niente spianata

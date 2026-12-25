@@ -133,8 +133,8 @@
       "vehicleTag": "maserotti",
       "radius": 8,
       "offset": {
-        "x": -4,
-        "y": -14
+        "x": 0,
+        "y": 2.8
       }
     },
     {
@@ -145,10 +145,10 @@
       "behaviour": "idle",
       "weapon": 346,
       "offset": {
-        "x": 16,
-        "y": -22
+        "x": 3.6,
+        "y": 18.5
       },
-      "heading": 0,
+      "heading": 193,
       "mustSurvive": false,
       "model": 905
     },

@@ -28,6 +28,8 @@ Leggilo quando scrivi o correggi uno script `bpy`, o quando uno script funziona 
   La camera si regola sulle misure del modello e nei primi piani nasconde la collezione `Riferimento`. Stampa anche
   misure, triangoli e lato delle texture. Una vista dura 20-40 s: con un tempo limite di due minuti chiedine due o tre
   per comando.
+  Con `--scatto`: `arredi` aggiunge alberi e muretti del luogo, `mare=<quota>` l'acqua fino alla riva vera, `suolo=suolo_bosco` il terreno del gioco. Con 200 pini uno
+  scatto dura minuti: per le prove le ombre degli alberi vanno tenute semplici (`use_transparent_shadow` spento, `shadow_maximum_resolution` 0,04).
 - Nel confronto i modelli vecchi presi da Git LFS hanno le texture con i percorsi del PC: lo script li mostra senza
   texture e lo dice. Per loro il confronto vale per scala e dettaglio, non per i colori. Non rilanciare il loro
   script solo per questo.
