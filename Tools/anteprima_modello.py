@@ -249,7 +249,8 @@ def arredi():
             for p in d["parts"]:
                 o = len(v)
                 v += [(p["v"][i], p["v"][i + 2], p["v"][i + 1]) for i in range(0, len(p["v"]), 3)]
-                uv += [(p["uv"][i], p["uv"][i + 1]) for i in range(0, len(p["uv"]), 2)]
+                u = p.get("uv") or [0.0] * (len(p["v"]) // 3 * 2)                # pezzi a tinta unita: senza texture
+                uv += [(u[i], u[i + 1]) for i in range(0, len(u), 2)]
                 t += [(p["t"][i] + o, p["t"][i + 2] + o, p["t"][i + 1] + o) for i in range(0, len(p["t"]), 3)]
                 chi += [p["m"]] * (len(p["t"]) // 3)
             me = bpy.data.meshes.new("arredo_" + nome)

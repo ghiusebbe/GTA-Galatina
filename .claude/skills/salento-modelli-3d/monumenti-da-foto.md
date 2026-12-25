@@ -209,6 +209,7 @@ Errori già fatti, da cercare apposta:
 | Pareti curve delle nicchie sparite | facce fatte a mano col verso sbagliato: `togli_nascoste()` le crede coperte | usa `conca()` di `galatone_crocifisso.py` (guscio chiuso). Mai quadretti sciolti: `kit.build()` ne sceglie il verso a caso. Dal dicembre 2026 `togli_nascoste()` gira da solo le facce rovesce, scrive quante sono e tiene tutto ciò che si vede da fuori; controlla lo stesso con `use_backface_culling` |
 | Da lontano cornici, spigoli e quadranti si sfaldano | troppi pezzi piccoli tenuti, il taglio a 25.000 rovina i muri | `lod1_min` più alto (0,85) e in `lod1_fermi` tutti i materiali di muri e cornici: si alleggeriscono solo figure e statue |
 | Terreno, pareti o pavimenti aperti trasparenti o senza collisione | `kit.build()` e l'esportatore ricalcolano il verso, che sulle superfici aperte viene a caso | `segna()` e `rimetti_versi()` di `cava_tufo.py`, e `ob["versi_giusti"] = True` sulla mesh delle collisioni |
+| Una sala sotto terra pesa anche da lontano | il LOD1 la tiene tutta | `ob["lod1_sotto"] = -0.5` (via tutto sotto quella quota) e un fondo scuro in `scultura.lontano()` nel buco della scala |
 | Da lontano muri fatti di facce staccate sembrano gonfi | la saldatura del LOD1 arrotonda gli angoli | `ob["lod1_spigoli"] = True` |
 | Ghirlande e festoni a palline | sfere in fila | tralcio di foglie (`tralcio()` in `gallipoli_cattedrale.py`) |
 | Tutto piatto | poche tinte, aperture non incassate | punti 3 e 5 qui sopra |

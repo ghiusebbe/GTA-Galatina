@@ -27,6 +27,7 @@ LOD1_MIN_SIZE, LOD1_RATIO = 1.0, 0.5   # da lontano: via i pezzi sotto 1 m, met�
 #                                        (bugnati e ringhiere: ob["lod1_min"] = 0.45 nello script del modello li tiene)
 #                                        ob["lod1_fermi"] = "mat1,mat2": materiali che da lontano restano com'erano (maioliche, muri a fasce)
 #                                        ob["lod1_via"] = "mat1": materiali che da lontano spariscono (telai e croci delle finestre: resta il vetro)
+#                                        ob["lod1_sotto"] = -0.5: da lontano via tutto quello che sta sotto questa quota (sale sotto terra)
 #                                        una collezione "Lontano" (scultura.lontano) = pezzi semplici aggiunti solo al LOD1 al posto di quelli
 LOD1_LEGGERO = 1500                    # se ne restano già meno di così non si dimezza: si mangerebbe il bordo delle piazze
 LOD1_MASSIMO = 25000                    # e mai più di così: alle qualità basse (telefono) si vede quasi sempre questa versione
@@ -178,11 +179,14 @@ def _raddrizza(bm):
         print(f"  {girati} pezzi avevano le facce girate verso l'interno: raddrizzati")
 
 
-def _variant(bm, name, materials, min_size, ratio, coll, massimo=None, fermi=(), via=(), spigoli=False):
+def _variant(bm, name, materials, min_size, ratio, coll, massimo=None, fermi=(), via=(), spigoli=False, sotto=None):
     """copia della mesh senza i pezzi più piccoli di min_size (m) e alleggerita a ratio (e comunque sotto `massimo` triangoli).
     fermi: materiali che non si alleggeriscono (disegni a colori come le maioliche: accorpando i triangoli si mescolano).
-    spigoli: dopo la saldatura gli angoli oltre 50 gradi restano vivi (muri fatti di facce staccate, che da lontano sembrerebbero gonfi)."""
+    spigoli: dopo la saldatura gli angoli oltre 50 gradi restano vivi (muri fatti di facce staccate, che da lontano sembrerebbero gonfi).
+    sotto: quota sotto cui da lontano non serve niente (una sala sotto terra)."""
     b = bm.copy()
+    if sotto is not None:
+        bmesh.ops.delete(b, geom=[f for f in b.faces if max(v.co.z for v in f.verts) < sotto], context="FACES")
     if via:
         via = {i for i, m in enumerate(materials) if m and m.name in via}
         bmesh.ops.delete(b, geom=[f for f in b.faces if f.material_index in via], context="FACES")
@@ -304,6 +308,7 @@ def esporta():
     bpy.context.scene.collection.children.link(out_coll)
     copies = []
     spigoli = any(o.get("lod1_spigoli") for o in coll.all_objects)
+    sotto = max([o["lod1_sotto"] for o in coll.all_objects if o is not None and "lod1_sotto" in o], default=None)
     lod1_min = min([o["lod1_min"] for o in coll.all_objects if o is not None and "lod1_min" in o] or [LOD1_MIN_SIZE])
     fermi = {n for o in coll.all_objects if o is not None and "lod1_fermi" in o for n in o["lod1_fermi"].split(",")}
     via = {n for o in coll.all_objects if o is not None and "lod1_via" in o for n in o["lod1_via"].split(",")}
@@ -328,7 +333,7 @@ def esporta():
     bm.normal_update()
     _raddrizza(bm)
     lods = [_variant(bm, name + "_LOD0", materials, 0.0, 1.0, out_coll),
-            _variant(bm, name + "_LOD1", materials, lod1_min, LOD1_RATIO, out_coll, LOD1_MASSIMO, fermi, via, spigoli),
+            _variant(bm, name + "_LOD1", materials, lod1_min, LOD1_RATIO, out_coll, LOD1_MASSIMO, fermi, via, spigoli, sotto),
             _collider_a_mano(name + "_collider", materials, out_coll)
             or _variant(bm, name + "_collider", materials, COLLIDER_MIN_SIZE, COLLIDER_RATIO, out_coll)]
     bm.free()

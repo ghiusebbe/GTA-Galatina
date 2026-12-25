@@ -101,10 +101,10 @@
       "type": "deliver",
       "text": "Porta il trattore al frantoio di Sogliano Cavour",
       "poi": "sogliano_frantoio",
-      "radius": 18,
+      "radius": 7,
       "offset": {
-        "x": 0,
-        "y": -8
+        "x": 3.3,
+        "y": -6.7
       },
       "vehicleTag": "trattore"
     }
