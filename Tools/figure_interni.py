@@ -1046,11 +1046,169 @@ def monitor(nome, taglia=(0, 0, 1, 1)):
     return f
 
 
+# ---- la sala della masseria: ceramiche, tamburelli, cartellini ---------------------------------------------------------------------
+SMALTO, COBALTO, RAMINA, FERRACCIA, MANGANESE = (244, 238, 220), (34, 70, 140), (52, 120, 74), (222, 158, 48), (96, 52, 44)
+
+
+def olivo(g, x, y, h, foglia=(92, 128, 78)):
+    """un olivo di maiolica: tronco storto e chioma a pennellate."""
+    g.riga([(x - h * 0.05, y), (x + h * 0.04, y - h * 0.22), (x - h * 0.03, y - h * 0.45)], MANGANESE, h * 0.13)
+    g.riga([(x + h * 0.02, y - h * 0.25), (x + h * 0.20, y - h * 0.55)], MANGANESE, h * 0.07)
+    g.riga([(x, y - h * 0.32), (x - h * 0.22, y - h * 0.58)], MANGANESE, h * 0.07)
+    for i in range(26):
+        a, r = 2.4 * i, h * 0.085 * math.sqrt(i)
+        g.tondo(x + r * math.cos(a), y - h * 0.74 + r * 0.62 * math.sin(a), h * 0.105, tuple(int(c * (0.82 + 0.12 * (i % 4))) for c in foglia), ry=h * 0.075)
+    for i in range(12):
+        a = 1.7 * i
+        g.tondo(x + h * 0.28 * math.cos(a), y - h * 0.74 + h * 0.18 * math.sin(a * 1.3), h * 0.016, (44, 52, 60))
+
+
+def maioliche(w, h):
+    """pannello di mattonelle dipinte: la masseria, il sole, gli olivi e il mare in fondo."""
+    g = Figura(w, h, SMALTO)
+    g.sfuma(0, h * 0.52, (176, 206, 224), (240, 226, 188))
+    x, y = w * 0.76, h * 0.30
+    for i in range(16):
+        a = math.pi * i / 8
+        g.poli([(x + h * 0.13 * math.cos(a - 0.12), y + h * 0.13 * math.sin(a - 0.12)), (x + h * (0.26 if i % 2 else 0.21) * math.cos(a), y + h * (0.26 if i % 2 else 0.21) * math.sin(a)),
+                (x + h * 0.13 * math.cos(a + 0.12), y + h * 0.13 * math.sin(a + 0.12))], FERRACCIA)
+    g.tondo(x, y, h * 0.125, (240, 186, 66), (200, 124, 34), 0.7)
+    g.ret(0, h * 0.50, w, h * 0.57, COBALTO)
+    for i in range(9):
+        g.riga([(w * (0.03 + 0.115 * i), h * 0.535), (w * (0.08 + 0.115 * i), h * 0.525)], (150, 182, 214), 0.6)
+    g.poli([(0, h * 0.60), (w * 0.4, h * 0.55), (w, h * 0.58), (w, h), (0, h)], (206, 170, 92))
+    for i in range(7):
+        g.riga([(w * 0.5, h * 0.58), (w * (-0.25 + 0.25 * i), h)], (168, 112, 62), 0.7)
+    a, b = w * 0.33, w * 0.60                                          # la masseria, con la torre
+    g.ret(a, h * 0.40, b, h * 0.66, (250, 244, 228), MANGANESE, 0.6)
+    g.ret(a - w * 0.055, h * 0.20, a + w * 0.055, h * 0.66, (232, 208, 150), MANGANESE, 0.6)
+    for i in range(4):
+        g.ret(a - w * 0.060 + w * 0.032 * i, h * 0.165, a - w * 0.040 + w * 0.032 * i, h * 0.21, (232, 208, 150), MANGANESE, 0.5)
+    for i in range(3):
+        q = a + w * (0.095 + 0.062 * i)
+        g.tondo(q, h * 0.55, w * 0.019, MANGANESE)
+        g.ret(q - w * 0.019, h * 0.55, q + w * 0.019, h * 0.66, MANGANESE)
+    g.ret(a - w * 0.014, h * 0.30, a + w * 0.014, h * 0.37, MANGANESE)
+    olivo(g, w * 0.13, h * 0.90, h * 0.56)
+    olivo(g, w * 0.86, h * 0.94, h * 0.44, (112, 138, 84))
+    for i in range(4):                                                 # muretto a secco
+        g.tondo(w * (0.36 + 0.10 * i), h * 0.86, w * 0.05, (226, 214, 186), MANGANESE, 0.4, ry=h * 0.040)
+    for x in range(1, 6):                                              # le fughe
+        g.riga([(w * x / 6, 0), (w * x / 6, h)], (206, 196, 172), 0.55)
+    for y in range(1, 4):
+        g.riga([(0, h * y / 4), (w, h * y / 4)], (206, 196, 172), 0.55)
+    g.ret(0, 0, w, h, None, COBALTO, 2.2)
+    g.ret(2.6, 2.6, w - 2.6, h - 2.6, None, FERRACCIA, 0.9)
+    return g
+
+
+def piatto(motivo, orlo):
+    def f(w, h):
+        g = Figura(w, h, SMALTO)
+        c = w / 2
+        g.tondo(c, c, c, orlo)
+        g.tondo(c, c, c * 0.93, SMALTO)
+        for i in range(18):
+            a = math.pi * i / 9
+            g.tondo(c + c * 0.80 * math.cos(a), c + c * 0.80 * math.sin(a), c * 0.060, (COBALTO, RAMINA, FERRACCIA)[i % 3])
+        g.arco(c, c, c * 0.69, 0, 360, orlo, c * 0.05)
+        motivo(g, c)
+        return g
+    return f
+
+
+def galletto(g, c):
+    """il galletto dei piatti di Grottaglie."""
+    p = lambda x, y: (c + c * x, c + c * y)
+    for i, k in enumerate((COBALTO, RAMINA, COBALTO)):                 # la coda
+        g.arco(*p(0.27, 0.02 - 0.06 * i), c * (0.20 + 0.07 * i), 180, 350, k, c * 0.075)
+    g.poli([p(-0.26, -0.05), p(-0.04, 0.10), p(0.22, -0.02), p(0.16, 0.22), p(-0.04, 0.30), p(-0.24, 0.16)], COBALTO)
+    g.poli([p(-0.30, -0.30), p(-0.16, -0.32), p(-0.08, 0.06), p(-0.28, 0.08)], COBALTO)
+    g.tondo(*p(-0.24, -0.33), c * 0.095, COBALTO)
+    g.poli([p(-0.32, -0.36), p(-0.45, -0.30), p(-0.32, -0.28)], FERRACCIA)
+    for i in range(3):
+        g.tondo(*p(-0.31 + 0.07 * i, -0.44 + 0.01 * i), c * 0.050, (196, 48, 40))
+    g.tondo(*p(-0.30, -0.22), c * 0.042, (196, 48, 40))
+    g.tondo(*p(-0.26, -0.35), c * 0.022, SMALTO)
+    for x in (-0.08, 0.06):
+        g.riga([p(x, 0.28), p(x - 0.03, 0.46), p(x - 0.12, 0.48)], FERRACCIA, c * 0.040)
+    g.poli([p(-0.10, 0.08), p(0.14, 0.04), p(0.02, 0.20)], FERRACCIA)
+
+
+def rosa_dipinta(g, c):
+    for i in range(8):
+        a = math.pi * i / 4
+        g.tondo(c + c * 0.30 * math.cos(a), c + c * 0.30 * math.sin(a), c * 0.155, FERRACCIA if i % 2 else (196, 70, 48))
+        g.riga([(c + c * 0.36 * math.cos(a + 0.39), c + c * 0.36 * math.sin(a + 0.39)), (c + c * 0.60 * math.cos(a + 0.39), c + c * 0.60 * math.sin(a + 0.39))], RAMINA, c * 0.075)
+    g.tondo(c, c, c * 0.17, MANGANESE)
+    g.tondo(c, c, c * 0.10, FERRACCIA)
+
+
+def pesce(g, c):
+    g.tondo(c * 0.92, c, c * 0.36, COBALTO, ry=c * 0.19)
+    g.poli([(c * 1.20, c), (c * 1.52, c * 0.78), (c * 1.44, c), (c * 1.52, c * 1.22)], COBALTO)
+    g.tondo(c * 0.72, c * 0.94, c * 0.045, SMALTO)
+    for i in range(3):
+        g.arco(c * (0.86 + 0.13 * i), c, c * 0.13, -60, 60, (150, 182, 214), c * 0.035)
+    for s in (-1, 1):
+        g.riga([(c * (0.55 + 0.11 * i), c + s * c * (0.40 + 0.05 * (i % 2))) for i in range(9)], RAMINA, c * 0.05)
+
+
+def tamburello(w, h, sole=True):
+    """la pelle di un tamburello, dipinta."""
+    g = Figura(w, h, (96, 62, 38))
+    c = w / 2
+    g.tondo(c, c, c * 0.98, (232, 212, 172))
+    g.tondo(c, c, c * 0.62, (238, 222, 188))
+    if sole:
+        for i in range(12):
+            a = math.pi * i / 6
+            g.poli([(c + c * 0.36 * math.cos(a - 0.2), c + c * 0.36 * math.sin(a - 0.2)), (c + c * 0.72 * math.cos(a), c + c * 0.72 * math.sin(a)), (c + c * 0.36 * math.cos(a + 0.2), c + c * 0.36 * math.sin(a + 0.2))],
+                   (200, 74, 40) if i % 2 else FERRACCIA)
+        g.tondo(c, c, c * 0.36, FERRACCIA, (170, 70, 36), 0.7)
+        for s in (-1, 1):
+            g.tondo(c + s * c * 0.12, c * 0.95, c * 0.035, MANGANESE)
+        g.arco(c, c * 1.02, c * 0.15, 20, 160, MANGANESE, c * 0.04)
+    else:
+        lato_ragno(g, c, c, c * 0.42, (120, 26, 30))
+        g.arco(c, c, c * 0.84, 0, 360, (150, 34, 36), c * 0.06)
+    return g
+
+
+def tavolo_nome(nome):
+    def f(w, h):
+        g = Figura(w, h, AVORIO)
+        g.ret(0.8, 0.8, w - 0.8, h - 0.8, None, (150, 156, 112), 0.5)
+        g.testo(nome, w / 2, h * 0.52, h * 0.50, VINO, "bastoni", largo=w * 0.84)
+        return g
+    return f
+
+
+def iniziali(w, h):
+    """G & M, gli sposi del cartello."""
+    g = Figura(w, h, AVORIO)
+    g.tondo(w / 2, h / 2, w * 0.46, None, FERRACCIA, 0.8)
+    for i in range(10):
+        a = math.pi * (0.15 + 0.7 * i / 9)
+        for s in (-1, 1):
+            g.tondo(w / 2 + w * 0.39 * math.cos(a), h / 2 + s * h * 0.39 * math.sin(a), w * 0.035, (120, 146, 96), ry=w * 0.022)
+    g.testo("G & M", w / 2, h * 0.50, h * 0.22, VINO, "mano", largo=w * 0.60)
+    return g
+
+
+def tamburello_ragno(w, h):
+    return tamburello(w, h, False)
+
+
 MASSERIA = {
     "mass_foto": [("mappa", 116, 148, mappa), ("festa", 124, 88, foto_mass("festa")), ("sposi", 66, 88, foto_mass("sposi", luce=1.0)), ("tableau", 74, 104, tableau), ("erede", 92, 74, foto_mass("erede", (0.12, 0.10, 0.88, 1))),
                   ("registro", 62, 42, registro), ("menu", 28, 40, menu_nozze), ("etichetta", 28, 34, etichetta)],
     "mass_figure": [("slot", 62, 124, slot), ("pannello", 96, 96, pannello), ("evviva", 180, 30, evviva), ("stemma", 72, 72, stemma), ("fuochi", 78, 46, fuochi), ("grancassa", 56, 56, grancassa),
                     ("cam_cortile", 58, 44, monitor("cortile")), ("cam_cancello", 58, 44, monitor("cancello")), ("cam_salone", 58, 44, monitor("salone")), ("cam_cantina", 58, 44, monitor("cantina"))],
+    "mass_sala": [("maioliche", 150, 100, maioliche), ("gallo", 60, 60, piatto(galletto, COBALTO)), ("fiore", 46, 46, piatto(rosa_dipinta, RAMINA)), ("pesce", 46, 46, piatto(pesce, FERRACCIA)),
+                  ("tamburo_sole", 56, 56, tamburello), ("tamburo_ragno", 56, 56, tamburello_ragno), ("iniziali", 40, 40, iniziali)]
+                 + [("tavolo_" + n.lower(), 40, 16, tavolo_nome(n)) for n in ("SULE", "MARE", "IENTU", "PIZZICA")]
+                 + [("cibo_" + n.lower(), 34, 12, tavolo_nome(n)) for n in ("PITTULE", "RUSTICI", "FRISE", "TARALLI")],
 }
 FOGLI = {"masseria": ("masseria_li_ragni", MASSERIA), "bar": ("galatina_bar", BAR), "nonna": ("galatina_casa_nonna", NONNA), "pasticceria": ("galatina_pasticceria", PASTICCERIA)}
 

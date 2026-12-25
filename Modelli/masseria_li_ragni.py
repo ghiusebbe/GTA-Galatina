@@ -17,10 +17,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import interni  # noqa: E402
 import kit  # noqa: E402
+import nozze  # noqa: E402
 import scultura  # noqa: E402
 from corsano_immacolata import solo_urto  # noqa: E402
 from interni import L, T, distesa, figura, linea, quadro, qui, rett  # noqa: E402
 from kit import arc_pts, arch_band, box, half_disc, lathe, prism, tube, wedge  # noqa: E402
+from nozze import calice, cupolina, lampadina  # noqa: E402
 
 ID = "masseria_li_ragni"
 W, DF, DB, FA = 12.6, 2.0, -19.5, -11.5                # mezza larghezza, filo del cancello, retro, facciata sulla corte
@@ -276,45 +278,71 @@ def volte():
             box("pietra", x - 0.24, x + 0.24, 0.0, ZI, d0, d1)
             box("pietra", x - 0.30, x + 0.30, ZI - 0.06, ZI + 0.08, d0 - (0 if d0 == BI else 0.05), d1 + (0.05 if d0 == BI else 0))
             box("pietra", x - 0.29, x + 0.29, 0.0, 0.26, d0 - (0 if d0 == BI else 0.04), d1 + (0.04 if d0 == BI else 0))
+            box("pietra", x - 0.27, x + 0.27, ZI - 0.13, ZI - 0.09, d0 - (0 if d0 == BI else 0.02), d1 + (0.02 if d0 == BI else 0))
+            f0, f1 = (d1, d1 + 0.022) if d0 == BI else (d0 - 0.022, d0)     # lo specchio incorniciato sulla faccia del pilastro
+            for a, c, e, g in ((-0.17, 0.17, 0.40, 0.43), (-0.17, 0.17, 1.95, 1.98), (-0.17, -0.14, 0.43, 1.95), (0.14, 0.17, 0.43, 1.95)):
+                box("pietra", x + a, x + c, e, g, f0, f1)
+    muro = lambda u: ZI + s0 + (1.50 - s0) * math.sqrt(max(0.0, 1 - (u / 0.90) ** 2))
+    vela = lambda u, v: ZI + 1.65 * (1 - (u * u + v * v) / 2)
+    us = [-0.90 * math.cos(math.pi * i / 12) for i in range(13)]
+    for x0, x1 in zip(CAMPATE, CAMPATE[1:]):
+        c, a = (x0 + x1) / 2, (x1 - x0) / 2
+        for g in range(4):                                             # le costole che disegnano la stella
+            p = []
+            for u in us:
+                v = 0.40 + 0.60 * abs(u) / 0.90
+                q, w = ((u, -v), (v, u), (-u, v), (-v, -u))[g]
+                p.append((c + a * q, vela(u, v) - 0.006, m + b * w))
+            linea("pietra", p, 0.028, 4)
+        for d in (BI + 0.012, FI - 0.012):                             # l'arco sul muro sotto ogni spicchio
+            linea("pietra", [(c + a * u, muro(u) - 0.02, d) for u in us], 0.040, 4)
+        z = 3.85                                                       # il rosone in chiave
+        lathe("statua", c, m, z - 0.17, [(0.0, 0.050), (0.025, 0.085), (0.050, 0.090), (0.060, 0.070), (0.100, 0.11)], seg=16)
+        lathe("pietra", c, m, z - 0.055, [(0.0, 0.40), (0.018, 0.43), (0.036, 0.43), (0.06, 0.46)], seg=24)
+        for i in range(8):
+            t = math.pi * i / 4
+            nozze.foglia((c + 0.07 * math.cos(t), z - 0.085, m + 0.07 * math.sin(t)), (math.cos(t), 0.04, math.sin(t)), 0.29, 0.19, "statua")
+    for x, s in ((SX0 + 0.012, 1), (SX1 - 0.012, -1)):
+        linea("pietra", [(x, muro(u) - 0.02, m + b * u) for u in us], 0.040, 4)
 
 
-def sedia(x, d, az, fiocco="rosso"):
-    """sedia da cerimonia con la fodera bianca fino a terra e il fiocco."""
-    with qui(x, d, az):
-        b = T("bianco")
-        v = [kit.P(*p) for p in ((-0.23, PAV, -0.23), (0.23, PAV, -0.23), (0.23, PAV, 0.23), (-0.23, PAV, 0.23), (-0.205, PAV + 0.47, -0.21), (0.205, PAV + 0.47, -0.21), (0.205, PAV + 0.47, 0.21), (-0.205, PAV + 0.47, 0.21))]
-        kit.add(b, v, [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]])
-        wedge(b, -0.20, 0.20, [(-0.215, PAV + 0.46), (-0.155, PAV + 0.46), (-0.20, PAV + 0.98), (-0.255, PAV + 0.98)])
-        box(T(fiocco), -0.212, 0.212, PAV + 0.66, PAV + 0.73, -0.250, -0.165)
-        prism(T(fiocco), [(-0.10, PAV + 0.78), (0.0, PAV + 0.70), (0.10, PAV + 0.78), (0.10, PAV + 0.60), (0.0, PAV + 0.68), (-0.10, PAV + 0.60)], -0.275, -0.245)
+def zoccolatura():
+    """mezzo muro di pietra col suo cordone, e il battiscopa: il muro bianco comincia sopra."""
+    def tratto(x0, x1, d0, d1, nx, nd):
+        for z0, z1, s in ((0.0, 0.88, 0.020), (0.0, 0.16, 0.040), (0.88, 0.93, 0.045), (0.93, 0.955, 0.028)):
+            box("pietra", x0 - (s if nx < 0 else 0), x1 + (s if nx > 0 else 0), z0, z1, d0 - (s if nd < 0 else 0), d1 + (s if nd > 0 else 0))
+    for x0, x1 in ((-7.8, -2.84), (2.84, 7.56), (8.04, 12.0)):
+        tratto(x0, x1, BI, BI, 0, 1)
+    for x0, x1 in ((-7.8, -6.58), (-3.82, -2.84), (-2.36, -1.38), (1.38, 2.36), (2.84, 3.82), (6.58, 7.56), (8.04, QX - QW - 0.03), (QX + QW + 0.03, 12.0)):
+        tratto(x0, x1, FI, FI, 0, -1)
+    for x, d0, d1, s in ((SX0, BI, -14.64, 1), (SX0, -13.36, FI, 1), (SX1, BI, FI, -1)):
+        tratto(x, x, d0, d1, s, 0)
+    for a, b, c, e in ((SX0 + 0.42, SX1 - 0.42, BI + 0.42, BI + 0.50), (SX0 + 0.42, SX1 - 0.42, FI - 0.78, FI - 0.70), (SX0 + 0.42, SX0 + 0.50, BI + 0.50, FI - 0.78), (SX1 - 0.50, SX1 - 0.42, BI + 0.50, FI - 0.78)):
+        box(T("terracotta"), a, b, PAV, PAV + 0.005, c, e)             # la fascia rossa nel pavimento
 
 
-def calice(x, d, z, vino=None):
-    lathe(L("vetro"), x, d, z, [(0.0, 0.030), (0.006, 0.006), (0.075, 0.006), (0.115, 0.034), (0.165, 0.028)], seg=6)
-    if vino:
-        lathe(L(vino), x, d, z + 0.085, [(0.0, 0.014), (0.045, 0.032)], seg=6)
-
-
-def tavola(x, d, posti=6, gira=0.0):
-    """tavolo tondo apparecchiato: tovaglia fino a terra, piatti, bicchieri, olivo e candela in mezzo."""
+def tavola(x, d, nome, colori, seme, posti=6, gira=0.0):
+    """tavolo tondo apparecchiato per sei, col nome in salentino come sul cartello all'ingresso."""
     z = PAV + 0.76
-    lathe(T("bianco"), x, d, PAV + 0.01, [(0.0, 0.82), (0.40, 0.77), (0.735, 0.755), (0.75, 0.74)], seg=24, folds=(8, 0.05, 0.74))
+    nozze.tovaglia_tonda(x, d, PAV + 0.008, z - 0.006, 0.735, T("bianco"), seme=seme)
+    nozze.coprimacchia(x, d, z - 0.004, 0.735, 0.80, T("panna"), T("granata"), gira)
+    z += 0.002
     for i in range(posti):
         a = gira + 2 * math.pi * i / posti
-        c, s = math.cos(a), math.sin(a)
-        sedia(x + 1.06 * c, d + 1.06 * s, 90 + math.degrees(a))
-        lathe(T("panna"), x + 0.54 * c, d + 0.54 * s, z + 0.002, [(0.0, 0.10), (0.014, 0.135)], seg=9)
-        lathe(T("rosso"), x + 0.54 * c, d + 0.54 * s, z + 0.012, [(0.0, 0.045), (0.05, 0.012)], seg=5)
-        calice(x + 0.40 * math.cos(a + 0.42), d + 0.40 * math.sin(a + 0.42), z)
-    lathe(T("terracotta"), x, d, z, [(0.0, 0.06), (0.10, 0.085), (0.13, 0.07)], seg=9)
-    for i in range(7):                                                 # rami d'olivo
-        a, h = 0.9 * i, 0.26 + 0.05 * (i % 3)
-        p = (x + 0.17 * math.cos(a), z + h, d + 0.17 * math.sin(a))
-        tube(T("legno"), (x, z + 0.10, d), p, 0.005, seg=3)
-        for k in (0.55, 0.8, 1.0):
-            lume(T("foglia"), x + 0.17 * k * math.cos(a), z + 0.10 + (h - 0.10) * k, d + 0.17 * k * math.sin(a), 0.036)
-    lathe(T("bianco"), x + 0.20, d, z, [(0.0, 0.03), (0.15, 0.028)], seg=7)
-    lume(T("lampada"), x + 0.20, z + 0.175, d, 0.014)
+        with qui(x + 1.06 * math.cos(a), d + 1.06 * math.sin(a), -90 - math.degrees(a)):
+            nozze.sedia(0.0, 0.0, 0, PAV)
+            with qui(0.0, 0.52, 0):
+                nozze.posto(z, "rosa" if (i + seme) % 3 else None)
+    lathe(L("rame"), x, d, z, [(0.0, 0.075), (0.012, 0.070), (0.030, 0.030), (0.050, 0.085), (0.095, 0.120), (0.105, 0.125)], seg=16)
+    nozze.mazzo(x, z + 0.09, d, 0.165, colori, seme)
+    for i in range(3):
+        a = gira + 0.25 + 2 * math.pi * i / 3
+        nozze.candela(x + 0.245 * math.cos(a), d + 0.245 * math.sin(a), z, 0.07 + 0.03 * i)
+    for i, (v, h) in enumerate((("verde_vetro", 0.31), ("azzurro", 0.28))):
+        a = gira + 3.35 + 2.1 * i
+        interni.bottiglia(x + 0.285 * math.cos(a), d + 0.285 * math.sin(a), z, v, h)
+    a = math.pi / 2 - 0.35 * (1 if x > 0 else -1)
+    nozze.segnatavolo("mass_sala", nome, x + 0.300 * math.cos(a), d + 0.300 * math.sin(a), z, 18 if x > 0 else -18)
 
 
 LUCI = ("giallo", "rosso", "verde", "blu")
@@ -328,7 +356,7 @@ def luminaria(x, d, raggi, zi, passo=0.24, seme=0):
         q = int(math.pi * r / passo)
         for i in range(q + 1):
             t = math.pi * i / q
-            lume(T(("lampada", "rosso", "verde", "blu")[(k + seme) % 4] if i % 2 else "lampada"), x + r * math.cos(t), zi + r * math.sin(t), d + 0.05, 0.046)
+            cupolina(T(("lampada", "rosso", "verde", "blu")[(k + seme) % 4] if i % 2 else "lampada"), x + r * math.cos(t), zi + r * math.sin(t), d + 0.024, 0.036)
     a, b = raggi[0], raggi[-1]
     for t in range(1, 12):
         c, s = math.cos(math.pi * t / 12), math.sin(math.pi * t / 12)
@@ -340,7 +368,7 @@ def luminaria(x, d, raggi, zi, passo=0.24, seme=0):
             z = PAV + 0.12 + (zi - PAV - 0.15) * j / 4
             box(T("bianco"), *sorted((x + s * a, x + s * b)), z - 0.018, z + 0.018, d + 0.002, d + 0.023)
             for r in raggi:
-                lume(T(LUCI[(j + int(r * 10)) % 4]), x + s * r, z, d + 0.05, 0.046)
+                cupolina(T(LUCI[(j + int(r * 10)) % 4]), x + s * r, z, d + 0.024, 0.036)
 
 
 def ruota(x, z, d, alto, r=0.62):
@@ -348,11 +376,13 @@ def ruota(x, z, d, alto, r=0.62):
     f = T("legno_scuro")
     punti = [(x + r * math.cos(2 * math.pi * i / 12), z, d + r * math.sin(2 * math.pi * i / 12)) for i in range(13)]
     linea(f, punti, 0.032, 5)
+    linea(T("ferro"), [(x + (p[0] - x) * 1.055, z, d + (p[2] - d) * 1.055) for p in punti], 0.012, 4)      # il cerchione
     for i in range(6):
         p = punti[2 * i]
         tube(f, (x, z, d), p, 0.018, seg=4)
-        lathe(T("ferro"), p[0], p[2], z + 0.02, [(0.0, 0.030), (0.05, 0.034)], seg=6)
-        lume(T("lampada"), p[0], z + 0.12, p[2], 0.045)
+        lathe(T("ferro"), p[0], p[2], z + 0.02, [(0.0, 0.034), (0.012, 0.062), (0.018, 0.060), (0.020, 0.030)], seg=8)      # piattello, finta candela, fiamma
+        lathe(T("panna"), p[0], p[2], z + 0.036, [(0.0, 0.022), (0.075, 0.021)], seg=7)
+        lathe(T("lampada"), p[0], p[2], z + 0.111, [(0.0, 0.012), (0.022, 0.024), (0.050, 0.018), (0.082, 0.004)], seg=7)
         if i % 2 == 0:
             tube(T("ferro"), p, (x, z + 0.55, d), 0.006, seg=3)
     lathe(f, x, d, z - 0.07, [(0.0, 0.05), (0.07, 0.09), (0.15, 0.05)], seg=8)
@@ -372,103 +402,228 @@ def filo_di_luci(a, b, calo, n=9):
     punti = [(x, z - calo * math.sin(math.pi * i / n), d) for i, (x, z, d) in enumerate(punti)]
     linea(T("ferro"), punti, 0.006, 3)
     for i, (x, z, d) in enumerate(punti[1:-1]):
-        lume(T(("lampada", "rosso", "lampada", "verde", "lampada", "blu", "lampada", "giallo")[i % 8]), x, z - 0.052, d, 0.046)
+        lampadina(x, z, d, 0.030, T(("lampada", "rosso", "lampada", "verde", "lampada", "blu", "lampada", "giallo")[i % 8]))
+
+
+def piatto(nome, x, z, r):
+    """piatto di ceramica dipinto, appeso al muro."""
+    tornio(L("panna"), x, z, [(0.0, r * 0.55), (0.012, r * 0.62), (0.030, r), (0.036, r * 0.985)], 20)
+    interni.sagoma("mass_sala", nome, arc_pts(x, z, r * 0.98, r * 0.98, 0, 2 * math.pi, 20)[:-1], x - r, x + r, z - r, z + r, 0.038)
+
+
+def tamburello(nome, x, z, r, nastri):
+    """tamburello col giro di sonagli e i nastri delle feste."""
+    tornio(T("legno"), x, z, [(0.0, r), (0.055, r)], 20)
+    for i in range(7):
+        a = 0.3 + 2 * math.pi * i / 7
+        for d in (0.018, 0.034):
+            kit.disc(L("ottone"), x + r * 1.02 * math.cos(a), z + r * 1.02 * math.sin(a), 0.024, d, d + 0.004, 8)
+    interni.sagoma("mass_sala", nome, arc_pts(x, z, r * 0.97, r * 0.97, 0, 2 * math.pi, 20)[:-1], x - r, x + r, z - r, z + r, 0.058)
+    for i, c in enumerate(nastri):
+        a, k = x - 0.05 + 0.045 * i, 0.34 + 0.07 * ((i * 2) % 3)
+        q = z - r * 0.96
+        prism(T(c), [(a, q + 0.03), (a + 0.030, q + 0.03), (a + 0.042, q - k * 0.5), (a + 0.026, q - k), (a + 0.010, q - k + 0.02), (a - 0.006, q - k), (a + 0.012, q - k * 0.5)][::-1], 0.030 + 0.010 * i, 0.036 + 0.010 * i)
+
+
+def lanterna(x, d, verso, z=1.80):
+    """lanterna di ferro battuto su un pilastro."""
+    f = T("ferro")
+    with qui(x, d, 0 if verso > 0 else 180):
+        box(f, -0.035, 0.035, z - 0.14, z + 0.20, 0.0, 0.012)
+        linea(f, [(0.0, z - 0.08, 0.01), (0.0, z - 0.02, 0.07), (0.0, z + 0.10, 0.10), (0.0, z + 0.22, 0.13), (0.0, z + 0.235, 0.19), (0.0, z + 0.20, 0.20)], 0.009, 5)
+        lathe(f, 0.0, 0.20, z - 0.12, [(0.0, 0.020), (0.020, 0.062), (0.030, 0.062)], seg=6)
+        lathe(T("lampada"), 0.0, 0.20, z - 0.09, [(0.0, 0.050), (0.18, 0.064)], seg=6)
+        lathe(f, 0.0, 0.20, z + 0.09, [(0.0, 0.088), (0.012, 0.086), (0.070, 0.036), (0.082, 0.040), (0.115, 0.008)], seg=6)
+        for i in range(6):
+            a = math.pi * i / 3
+            tube(f, (0.053 * math.cos(a), z - 0.09, 0.20 + 0.053 * math.sin(a)), (0.068 * math.cos(a), z + 0.09, 0.20 + 0.068 * math.sin(a)), 0.005, seg=4)
+
+
+def capasone(x, d, h, r, seme):
+    """il giarone di terracotta, coi rami d'olivo secchi."""
+    lathe(T("terracotta"), x, d, PAV, [(0.0, r * 0.52), (h * 0.10, r * 0.70), (h * 0.42, r), (h * 0.66, r * 0.92), (h * 0.84, r * 0.52), (h * 0.90, r * 0.46), (h * 0.96, r * 0.56), (h, r * 0.54), (h, r * 0.44), (h * 0.90, r * 0.36)], seg=18)
+    lathe(T("panna"), x, d, PAV + h * 0.60, [(0.0, r * 0.972), (h * 0.10, r * 0.888)], seg=18)
+    for s in (-1, 1):
+        linea(T("terracotta"), [(x + s * r * k, PAV + h * q, d) for k, q in ((0.50, 0.90), (0.80, 0.91), (0.98, 0.80), (0.92, 0.66))], 0.022, 6)
+    g = interni.caso(seme)
+    for i in range(7):
+        a = 0.9 * i
+        k, q = g.uniform(0.22, 0.42), g.uniform(0.55, 0.85)
+        p = [(x + k * t * t * math.cos(a), PAV + h * 0.9 + q * t, d + k * t * t * math.sin(a)) for t in (0.0, 0.35, 0.7, 1.0)]
+        linea(T("legno"), p, 0.006, 4)
+        for j in range(9):
+            t = 0.30 + 0.70 * j / 8
+            c = (x + k * t * t * math.cos(a), PAV + h * 0.9 + q * t, d + k * t * t * math.sin(a))
+            e = a + (1.2 if j % 2 else -1.2)
+            nozze.foglia(c, (math.cos(e), 0.6, math.sin(e)), 0.105, 0.030, T("foglia" if (i + j) % 3 else "verde"))
 
 
 def salone():
+    zoccolatura()
     for x in (-5.2, 0.0, 5.2):
         ruota(x, 2.72, -15.5, 3.80)
     for x0, x1 in ((-7.6, -2.6), (-2.6, 2.6), (2.6, 7.8)):
-        filo_di_luci((x0, 2.62, -13.6), (x1, 2.62, -13.6), 0.26, 13)
+        filo_di_luci((x0, 2.66, -13.6), (x1, 2.66, -13.6), 0.24, 13)
         if x0 != -2.6:
-            filo_di_luci((x0, 2.45, BI + 0.10), (x1, 2.45, BI + 0.10), 0.30, 13)
-    tavola(-2.75, -14.35, gira=0.25)
-    tavola(2.75, -14.35, gira=0.1)
-    tavola(-5.75, -16.75, gira=0.5)
-    tavola(5.45, -16.20, gira=0.3)
+            filo_di_luci((x0, 2.62, BI + 0.12), (x1, 2.62, BI + 0.12), 0.18, 13)
+    tavola(-2.75, -14.35, "tavolo_sule", ("bianco", "giallo", "crema", "arancio"), 1, gira=0.25)
+    tavola(2.75, -14.35, "tavolo_mare", ("bianco", "azzurro", "rosa", "bianco"), 2, gira=0.1)
+    tavola(-5.75, -16.75, "tavolo_ientu", ("bianco", "rosa", "crema"), 3, gira=0.5)
+    tavola(5.45, -16.20, "tavolo_pizzica", ("rosso", "bianco", "granata", "rosa"), 4, gira=0.3)
+    box(T("granata"), -0.58, 0.58, PAV, PAV + 0.010, -17.08, -12.12)   # la guida fino al tavolo degli sposi, coi petali
+    for s in (-1, 1):
+        box(oro, *sorted((s * 0.50, s * 0.53)), PAV + 0.010, PAV + 0.014, -17.06, -12.14)
+    g = interni.caso(29)
+    for i in range(70):
+        a = g.uniform(0, 6.28)
+        nozze.foglia((g.uniform(-0.75, 0.75), PAV + 0.014, g.uniform(-17.0, -12.3)), (math.cos(a), 0.12, math.sin(a)), 0.045, 0.036, T(("rosa", "bianco", "rosso")[i % 3]))
+    for x in CAMPATE[1:-1]:
+        lanterna(x, BI + 0.26, 1)
+        lanterna(x, FI - 0.26, -1)
+    capasone(-7.28, -12.52, 0.92, 0.32, 3)
+    capasone(7.12, -12.50, 0.80, 0.29, 8)
     with qui(SX0, -14.0, 90):                                          # la porta della cucina, con l'oblò
         interni.porta_chiusa(0.0, 0.96, PAV, 2.16, T("panna"), T("grigio"))
-        kit.disc(L("acciaio"), 0.0, 1.62, 0.17, 0.05, 0.075, 14)
-        kit.disc(T("neon"), 0.0, 1.62, 0.13, 0.05, 0.080, 14)
+        kit.disc(L("acciaio"), 0.0, 1.62, 0.17, 0.05, 0.075, 18)
+        kit.disc(T("neon"), 0.0, 1.62, 0.13, 0.05, 0.080, 18)
         box(L("acciaio"), -0.42, 0.42, PAV + 0.03, PAV + 0.30, 0.04, 0.066)
-        for i, (px, pz, r) in enumerate(((1.15, 1.95, 0.19), (1.62, 1.62, 0.15), (1.10, 1.42, 0.14), (1.60, 2.10, 0.12), (-1.20, 1.90, 0.17), (-1.02, 1.45, 0.13))):      # piatti di ceramica al muro
-            kit.disc(T(("bianco", "panna", "giallo")[i % 3]), px, pz, r, 0.0, 0.030, 14)
-            kit.disc(T(("blu", "verde", "terracotta")[i % 3]), px, pz, r * 0.72, 0.028, 0.036, 12)
-            kit.disc(T("panna"), px, pz, r * 0.50, 0.034, 0.041, 10)
-    with qui(-7.35, -18.55, 0):                                        # i pumi, sulla mensola nell'angolo
-        box(T("legno_scuro"), -0.45, 0.55, 1.28, 1.33, -0.45, -0.17)
+        for nome, x, z, r in (("gallo", 1.12, 1.86, 0.22), ("fiore", 1.56, 1.60, 0.155), ("pesce", 1.02, 1.38, 0.150), ("fiore", 1.52, 2.02, 0.135), ("pesce", -1.12, 1.84, 0.165), ("fiore", -1.10, 1.40, 0.145)):
+            piatto(nome, x, z, r)
+        for nome, x, z, r, c in (("tamburo_sole", 2.55, 1.74, 0.21, ("rosso", "giallo", "bianco")), ("tamburo_ragno", 3.10, 2.02, 0.18, ("granata", "bianco")), ("tamburo_ragno", 3.62, 1.62, 0.24, ("rosso", "verde", "giallo")), ("tamburo_sole", 4.16, 1.98, 0.16, ("blu", "bianco"))):
+            tamburello(nome, x, z, r, c)
+    with qui(-5.55, BI, 0):                                            # il pannello di maioliche, nella sua cornice di pietra
+        w, z0, z1 = 0.84, 1.17, 2.29
+        interni.figura("mass_sala", "maioliche", -w, w, z0, z1, 0.030)
+        for a, b, c, e in ((-w - 0.09, w + 0.09, z0 - 0.09, z0), (-w - 0.09, -w, z0, z1), (w, w + 0.09, z0, z1), (-w - 0.09, w + 0.09, z1, z1 + 0.07)):
+            box("pietra", a, b, c, e, 0.0, 0.055)
+        box("pietra", -w - 0.13, w + 0.13, z1 + 0.07, z1 + 0.11, 0.0, 0.095)
+        box("pietra", -w - 0.12, w + 0.12, z0 - 0.13, z0 - 0.09, 0.0, 0.085)
+    with qui(5.2, BI, 0):
+        for nome, x, z, r in (("fiore", -0.62, 1.86, 0.17), ("gallo", 0.0, 1.96, 0.25), ("pesce", 0.62, 1.86, 0.17)):
+            piatto(nome, x, z, r)
+    with qui(-7.30, -18.55, 0):                                        # i pumi, sulla mensola nell'angolo
+        box(T("legno_scuro"), -0.45, 0.42, 1.28, 1.32, -0.45, -0.17)
+        for s in (-0.34, 0.31):
+            wedge(T("legno_scuro"), s - 0.02, s + 0.02, [(-0.45, 1.06), (-0.45, 1.28), (-0.22, 1.28)])
         for i, c in enumerate(("verde", "giallo", "blu", "rosso")):
-            lathe(L(c), -0.27 + 0.22 * i, -0.31, 1.33, [(0.0, 0.05), (0.03, 0.02), (0.07, 0.065), (0.15, 0.055), (0.24, 0.008)], seg=8)
+            x, k = -0.33 + 0.21 * i, (1.0, 1.22, 0.92, 1.12)[i]
+            lathe(L(c), x, -0.31, 1.32, [(0.0, 0.052 * k), (0.014 * k, 0.050 * k), (0.030 * k, 0.020 * k), (0.050 * k, 0.026 * k), (0.090 * k, 0.062 * k), (0.135 * k, 0.064 * k), (0.185 * k, 0.040 * k), (0.225 * k, 0.018 * k), (0.255 * k, 0.004 * k)], seg=12)
+            for j in range(6):
+                a = math.pi * j / 3
+                nozze.foglia((x + 0.030 * k * math.cos(a), 1.32 + 0.055 * k, -0.31 + 0.030 * k * math.sin(a)), (math.cos(a) * 0.55, 1.0, math.sin(a) * 0.55), 0.105 * k, 0.050 * k, L(c))
+
+
+def candelabro(x, d, z):
+    lathe(L("ottone"), x, d, z, [(0.0, 0.080), (0.010, 0.078), (0.024, 0.026), (0.060, 0.014), (0.110, 0.026), (0.130, 0.013), (0.250, 0.012), (0.268, 0.026), (0.285, 0.010), (0.36, 0.010)], seg=12)
+    for k in (-2, -1, 0, 1, 2):
+        a = 0.105 * k
+        h = 0.36 - 0.035 * abs(k)
+        if k:
+            linea(L("ottone"), [(x + a * t, z + 0.27 - 0.045 * math.sin(math.pi * t) + (h - 0.27) * t ** 3, d) for t in (0.0, 0.25, 0.5, 0.75, 1.0)], 0.008, 5)
+        lathe(L("ottone"), x + a, d, z + h, [(0.0, 0.010), (0.012, 0.028), (0.016, 0.026), (0.030, 0.015)], seg=8)
+        lathe(T("bianco"), x + a, d, z + h + 0.016, [(0.0, 0.012), (0.17, 0.010), (0.174, 0.003)], seg=6)
+        lathe(T("lampada"), x + a, d, z + h + 0.188, [(0.0, 0.003), (0.012, 0.009), (0.038, 0.001)], seg=5)
 
 
 def sposi():
-    """il tavolo degli sposi sotto l'arco di luminarie, la torta e le buste."""
+    """il tavolo degli sposi sotto l'arco di luminarie, e la torta."""
     prism(T("blu"), arco(0.0, 2.17, PAV, 1.42, 2.17, 20), BI, BI + 0.02)      # un telo blu notte, se no il legno bianco non si vede
     for i in range(26):                                                # con le stelle
         a, r = 2.39996 * i, 0.27 * math.sqrt(i + 0.6)
         lume(T("crema"), r * math.cos(a), 1.50 + r * math.sin(a), BI + 0.024, 0.017 if i % 3 else 0.028)
     luminaria(0.0, BI + 0.03, (1.62, 1.86, 2.10), 1.42)
-    figura("mass_figure", "evviva", -1.45, 1.45, 2.02, 2.50, BI + 0.075)
-    box(T("carta"), -1.45, 1.45, 2.02, 2.50, BI + 0.055, BI + 0.072)
+    figura("mass_figure", "evviva", -1.45, 1.45, 2.02, 2.50, BI + 0.095)
+    box(T("carta"), -1.45, 1.45, 2.02, 2.50, BI + 0.078, BI + 0.092)
     z = PAV + 0.77
-    v = [kit.P(*p) for p in ((-1.62, PAV + 0.01, -18.02), (1.62, PAV + 0.01, -18.02), (1.62, PAV + 0.01, -17.22), (-1.62, PAV + 0.01, -17.22), (-1.52, z, -17.95), (1.52, z, -17.95), (1.52, z, -17.30), (-1.52, z, -17.30))]
-    kit.add(T("bianco"), v, [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]])
-    for i in range(6):                                                 # festoni verdi con le rose sul davanti
-        x0 = -1.5 + 0.5 * i
-        linea(T("foglia"), [(x0 + 0.5 * k / 4, z - 0.05 - 0.14 * math.sin(math.pi * k / 4), -17.265) for k in range(5)], 0.024, 4)
-        lume(T("rosso"), x0, z - 0.05, -17.24, 0.050)
-    lume(T("rosso"), 1.5, z - 0.05, -17.24, 0.050)
-    box(T("rosso"), -0.20, 0.20, z, z + 0.004, -17.96, -17.29)
+    nozze.tovaglia_lunga(-1.52, 1.52, -17.95, -17.30, PAV + 0.008, z, T("bianco"))
+    for i in range(4):
+        x0 = -1.50 + 0.75 * i
+        nozze.drappo(x0, x0 + 0.75, z - 0.012, -17.285, 0.25, T("panna"))
+        nozze.festone((x0, z - 0.035, -17.235), (x0 + 0.75, z - 0.035, -17.235), 0.13)
+    nozze.rosa((1.5, z - 0.035, -17.21), (0, 0, 1), 0.046, T("rosso"))
+    giro = arc_pts(0.0, 0.42, 0.155, 0.155, 0, 2 * math.pi, 20)[:-1]   # le iniziali
+    kit.disc(L("ottone"), 0.0, 0.42, 0.172, -17.262, -17.215, 20)
+    interni.sagoma("mass_sala", "iniziali", giro, -0.155, 0.155, 0.265, 0.575, -17.212)
+    box(T("granata"), -0.18, 0.18, z, z + 0.004, -17.95, -17.30)
+    nozze.mazzo(0.0, z + 0.015, -17.46, 0.155, ("rosso", "bianco", "rosa", "bianco"), 6, foglie=16)
     for s in (-1, 1):
-        sedia(s * 0.42, -18.42, 0, "ottone")
-        lathe(T("panna"), s * 0.42, -17.72, z, [(0.0, 0.10), (0.014, 0.14)], seg=10)
-        calice(s * 0.22, -17.55, z, "crema")
-        lathe(oro, s * 1.18, -17.62, z, [(0.0, 0.07), (0.02, 0.015), (0.26, 0.015), (0.28, 0.035)], seg=8)      # candelabri
-        for k in (-1, 0, 1):
-            tube(oro, (s * 1.18, z + 0.22, -17.62), (s * 1.18 + 0.12 * k, z + 0.28 + (0.05 if k == 0 else 0), -17.62), 0.009, seg=4)
-            lathe(T("bianco"), s * 1.18 + 0.12 * k, -17.62, z + 0.28 + (0.05 if k == 0 else 0), [(0.0, 0.014), (0.18, 0.012)], seg=5)
-            lume(T("lampada"), s * 1.18 + 0.12 * k, z + 0.49 + (0.05 if k == 0 else 0), -17.62, 0.014)
+        nozze.sedia(s * 0.42, -18.42, 0, PAV, "ottone", 1.16)
+        with qui(s * 0.44, -17.74, 0):
+            nozze.posto(z, "crema", nastro="ottone")
+        candelabro(s * 1.16, -17.62, z)
+        nozze.mazzo(s * 0.84, z + 0.01, -17.44, 0.085, ("bianco", "rosa"), 8 + s, rose=4, foglie=9, olivo=3)
     x, d = -3.35, -18.15                                               # la torta: si taglia alle undici
-    lathe(T("bianco"), x, d, PAV + 0.01, [(0.0, 0.56), (0.735, 0.50), (0.75, 0.49)], seg=20, folds=(7, 0.05, 0.74))
-    lathe(L("acciaio"), x, d, z, [(0.0, 0.40), (0.02, 0.41)], seg=18)
-    q = z + 0.02
-    for i, (r, h) in enumerate(((0.36, 0.15), (0.29, 0.14), (0.22, 0.14), (0.155, 0.13), (0.095, 0.11))):
-        lathe(T("bianco"), x, d, q, [(0.0, r), (h - 0.015, r), (h, r - 0.012)], seg=18)
-        lathe(T("rosa"), x, d, q, [(0.0, r + 0.008), (0.022, r + 0.008)], seg=18)
-        for k in range(9 - i):
-            a = 2 * math.pi * k / (9 - i) + i
-            lume(T("rosso" if k % 3 == 0 else "crema"), x + (r + 0.005) * math.cos(a), q + h * 0.62, d + (r + 0.005) * math.sin(a), 0.020)
-        q += h
-    for s, c in ((-1, "nero"), (1, "bianco")):                         # gli sposini in cima
-        lathe(T(c), x + s * 0.026, d, q, [(0.0, 0.024 if s < 0 else 0.036), (0.07, 0.018), (0.09, 0.008)], seg=6)
-        lume(T("pelle"), x + s * 0.026, q + 0.105, d, 0.015)
+    nozze.tovaglia_tonda(x, d, PAV + 0.008, PAV + 0.744, 0.485, T("bianco"), 10, 7)
+    nozze.coprimacchia(x, d, PAV + 0.746, 0.485, 0.54, T("panna"), T("ottone"), 0.4)
+    nozze.torta_nozze(x, d, PAV + 0.752)
 
 
 def rinfresco():
-    """il tavolo lungo del rosato, coi bicchieri a piramide e la cassetta delle buste."""
+    """il buffet: rosato in ghiaccio, coppe a piramide, pittule, rustici, frise, dolci, formaggio, uva e la cassetta delle buste."""
     z = PAV + 0.80
-    x0, x1, d0, d1 = 3.05, 7.35, -18.86, -18.20
-    v = [kit.P(*p) for p in ((x0 - 0.06, PAV + 0.01, d0), (x1 + 0.06, PAV + 0.01, d0), (x1 + 0.06, PAV + 0.01, d1 + 0.05), (x0 - 0.06, PAV + 0.01, d1 + 0.05), (x0, z, d0), (x1, z, d0), (x1, z, d1), (x0, z, d1))]
-    kit.add(T("bianco"), v, [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]])
-    for i in range(6):
-        prism(T("rosso"), [(x0 + 0.12 + 0.715 * i, z - 0.03), (x0 + 0.56 + 0.715 * i, z - 0.03), (x0 + 0.34 + 0.715 * i, z - 0.30)], d1 + 0.022, d1 + 0.036)
-    for i in range(7):
-        vino(x0 + 0.22 + 0.15 * (i % 4) + 0.07 * (i // 4), -18.66 + 0.16 * (i // 4), z)
-    for j, n in enumerate((4, 3, 2, 1)):                               # la piramide
-        for a in range(n):
-            for b in range(n if j < 2 else 1 + (n > 1)):
-                calice(4.72 + 0.085 * (a - (n - 1) / 2), -18.52 + 0.085 * (b - ((n if j < 2 else 1 + (n > 1)) - 1) / 2), z + 0.167 * j, "rosa" if j else None)
-    for k, (x, c) in enumerate(((5.45, "crosta"), (5.95, "terracotta"))):      # vassoi: rustici, pittule
-        lathe(L("acciaio"), x, -18.50, z, [(0.0, 0.18), (0.015, 0.21)], seg=12)
-        for i in range(12):
-            a, r = 2.4 * i, 0.045 * math.sqrt(i) * 1.02
-            lume(T(c), x + r * math.cos(a), z + 0.040, -18.50 + r * math.sin(a), 0.034)
-    box(T("bianco"), 6.52, 6.98, z, z + 0.30, -18.70, -18.36)          # le buste
-    box(T("rosso"), 6.51, 6.99, z + 0.12, z + 0.17, -18.71, -18.35)
-    box(T("nero"), 6.62, 6.88, z + 0.300, z + 0.303, -18.55, -18.51)
+    x0, x1, d0, d1 = 3.08, 7.32, -18.88, -18.16
+    nozze.tovaglia_lunga(x0, x1, d0, d1, PAV + 0.008, z, T("bianco"))
+    p = (x1 - x0) / 5
     for i in range(5):
-        with qui(6.64 + 0.055 * i, -18.53, 8 * (i - 2)):
-            box(T("carta"), -0.07, 0.07, z + 0.24 + 0.02 * (i % 2), z + 0.37 + 0.02 * (i % 2), -0.004, 0.004)
+        nozze.drappo(x0 + p * i, x0 + p * (i + 1), z - 0.012, d1 + 0.012, 0.27, T("granata"))
+    for i in range(6):
+        with qui(0.0, d1 + 0.045, 0):
+            nozze.rosa((x0 + p * i, z - 0.045, 0.0), (0, 0, 1), 0.048, T("bianco" if i % 2 else "rosa"))
+            for s in (-1, 1):
+                nozze.foglia((x0 + p * i, z - 0.05, -0.01), (s, -0.45, 0.3), 0.105, 0.042, T("foglia"), su=(0, 0, 1))
+    nozze.secchiello(3.36, -18.52, z)
+    for i in range(6):
+        vino(3.64 + 0.10 * i, -18.74 + 0.03 * (i % 2), z)
+    for i in range(10):
+        nozze.coppa(3.66 + 0.105 * (i % 5), -18.44 + 0.110 * (i // 5), z, "rosa" if i not in (2, 8) else None)
+    for j, n in enumerate((4, 3, 2, 1)):                               # la piramide di coppe
+        for a in range(n):
+            for b in range(n):
+                nozze.coppa(4.64 + 0.095 * (a - (n - 1) / 2), -18.50 + 0.095 * (b - (n - 1) / 2), z + 0.130 * j, "rosa")
+    nozze.pila_piatti(5.05, -18.70, z)
+    for i in range(9):                                                 # tovaglioli
+        with qui(5.03, -18.36, 4 * (i % 3 - 1)):
+            box(T(("granata", "panna")[i % 2]), -0.075, 0.075, z + 0.006 * i, z + 0.006 * (i + 1), -0.075, 0.075)
+    q = nozze.vassoio(5.42, -18.46, z, 0.19)
+    nozze.pittule(5.42, -18.46, q, 0.15, 13)
+    q = nozze.vassoio(5.88, -18.46, z, 0.19)
+    for a, b in nozze.spirale(8, 0.140):
+        nozze.rustico(5.88 + a, -18.46 + b, q)
+    q = nozze.vassoio(6.34, -18.46, z, 0.19, T("legno"))
+    for i, (a, b) in enumerate(nozze.spirale(5, 0.125)):
+        nozze.frisa(6.34 + a, -18.46 + b, q, i)
+    lathe(L("terracotta"), 6.78, -18.44, z, [(0.0, 0.075), (0.050, 0.140), (0.062, 0.148), (0.062, 0.138), (0.030, 0.10)], seg=16)      # la ciotola dei taralli
+    for k, (n, h, r) in enumerate(((12, 0.036, 0.115), (8, 0.056, 0.080), (3, 0.076, 0.035))):
+        for a, b in nozze.spirale(n, r):
+            nozze.anello(6.78 + a, z + h, -18.44 + b, 0.019, 0.008, T("crosta"), 8, 4)
+    for x, n in ((5.42, "pittule"), (5.88, "rustici"), (6.34, "frise"), (6.78, "taralli")):
+        nozze.cartellino("mass_sala", "cibo_" + n, x, d1 - 0.025, z)
+    piani = nozze.alzata(5.40, -18.72, z, ((0.135, 0.0), (0.105, 0.14), (0.070, 0.26)))
+    for (r, n), h in zip(((0.105, 9), (0.072, 6), (0.035, 3)), piani):
+        for i, (a, b) in enumerate(nozze.spirale(n, r)):
+            lathe(T(("crosta", "bianco", "cioccolato")[(i + n) % 3]), 5.40 + a, -18.72 + b, h, [(0.0, 0.021), (0.010, 0.024), (0.022, 0.018), (0.028, 0.007)], seg=8)
+    box(T("legno_chiaro"), 5.62, 6.06, z, z + 0.018, -18.875, -18.655)   # il tagliere
+    nozze.formaggio(5.76, -18.785, z + 0.018, 0.085, 0.075, 70)
+    for i in range(6):
+        a = 5.94 + 0.014 * i                                          # il salame a fette
+        tube(T("granata"), (a, z + 0.050, -18.76), (a + 0.008, z + 0.047, -18.755), 0.032, seg=10)
+    nozze.uva(6.34, -18.74, z)
+    nozze.uva(6.56, -18.70, z, "verde")
+    for i, (a, b, h) in enumerate(((6.22, -18.70, 0.0), (6.45, -18.68, 0.0), (6.45, -18.79, 0.0), (6.43, -18.74, 0.052))):      # arance
+        kit.ball(T("arancio"), a, z + 0.036 + h, b, 0.036, 9)
+    box(T("bianco"), 6.86, 7.24, z, z + 0.28, -18.82, -18.54)          # la cassetta delle buste, a casetta
+    prism(T("rosso"), [(6.83, z + 0.28), (7.27, z + 0.28), (7.05, z + 0.42)], -18.84, -18.52)
+    prism(T("bianco"), [(6.90, z + 0.285), (7.20, z + 0.285), (7.05, z + 0.382)], -18.52, -18.514)
+    for y in (0.07, 0.19):
+        for s in (-1, 1):
+            nozze.foglia((7.05, z + y, -18.536), (s, 0.25, 0), 0.09, 0.04, T("foglia"), su=(0, 0, 1))
+        nozze.rosa((7.05, z + y, -18.530), (0, 0, 1), 0.030, T("rosa"))
+    box(T("nero"), 6.96, 7.14, z + 0.322, z + 0.330, -18.513, -18.508)
+    with qui(7.06, -18.50, 6):
+        box(T("carta"), -0.07, 0.07, z + 0.285, z + 0.365, -0.006, -0.002)
+    for i in range(4):
+        with qui(7.10 + 0.012 * i, -18.36, 14 * i - 20):
+            box(T("carta"), -0.085, 0.085, z + 0.004 * i, z + 0.004 * (i + 1), -0.055, 0.055)
 
 
 def vino(x, d, z, tinta="rosa"):
@@ -511,6 +666,24 @@ def banda():
         kit.disc(T("ferro"), x, 1.77, 0.125, -16.20, -16.192, 12)
         kit.disc(T("grigio"), x, 1.77, 0.05, -16.195, -16.186, 8)
         kit.disc(T("ferro"), x, 2.03, 0.055, -16.20, -16.192, 8)
+    x, d = 10.45, -15.82                                               # il microfono
+    lathe(T("ferro"), x, d, PAV, [(0.0, 0.13), (0.014, 0.12), (0.022, 0.018)], seg=14)
+    tube(L("cromo"), (x, PAV + 0.02, d), (x, 1.46, d), 0.010, seg=6)
+    tube(T("nero"), (x, 1.45, d), (x, 1.53, d - 0.10), 0.015, 0.018, seg=8)
+    kit.ball(L("grigio"), x, 1.545, d - 0.118, 0.029, 9)
+    linea(T("nero"), [(x, 1.44, d + 0.012), (x + 0.02, 0.75, d + 0.03), (x + 0.10, PAV + 0.012, d + 0.10), (x + 0.65, PAV + 0.010, d - 0.10), (11.45, PAV + 0.016, -16.20)], 0.006, 4)
+    with qui(8.80, -18.28, 24):                                        # l'organetto sullo sgabello
+        for a in range(4):
+            tube(T("legno"), (0.15 * (1 if a < 2 else -1), PAV, 0.12 * (1 if a % 2 else -1)), (0.12 * (1 if a < 2 else -1), PAV + 0.46, 0.09 * (1 if a % 2 else -1)), 0.016, seg=6)
+        box(T("paglia"), -0.17, 0.17, PAV + 0.45, PAV + 0.48, -0.14, 0.14)
+        q = PAV + 0.48
+        for s in (-1, 1):
+            box(L("rosso"), *sorted((s * 0.105, s * 0.185)), q, q + 0.27, -0.085, 0.085)
+            box(L("ottone"), *sorted((s * 0.118, s * 0.172)), q + 0.03, q + 0.24, 0.085, 0.089)
+            for i in range(8):
+                kit.disc(L("panna"), s * (0.132 + 0.026 * (i % 2)), q + 0.052 + 0.022 * i, 0.008, 0.088, 0.096, 6)
+        for i in range(8):
+            box(T("nero" if i % 2 else "granata"), -0.105 + 0.02625 * i, -0.105 + 0.02625 * (i + 1), q + (0.012 if i % 2 else 0.004), q + (0.255 if i % 2 else 0.266), -0.078 + (0.012 if i % 2 else 0), 0.078 - (0.012 if i % 2 else 0))
     for x in (9.25, 10.05, 10.85):                                     # leggii, con le parti
         d = -16.28
         tube(T("ferro"), (x, PAV, d), (x, 1.05, d), 0.009, seg=4)
@@ -886,7 +1059,9 @@ def urti():
     b(2.25, 3.05, 0.0, 1.9, -11.30, -10.80)
     b(-1.62, 1.62, 0.0, 0.83, BI, -17.22)
     b(-3.88, -2.82, 0.0, 1.5, BI, -17.62)
-    b(3.0, 7.4, 0.0, 0.90, BI, -18.15)
+    b(3.0, 7.4, 0.0, 0.90, BI, -18.08)
+    for x, d, r in ((-7.28, -12.52, 0.34), (7.12, -12.50, 0.31)):      # i giaroni
+        b(x - r, x + r, 0.0, 1.0, d - r, d + r)
     b(8.45, 11.65, 0.0, 1.2, BI, -17.85)
     for x in (8.62, 11.48):
         b(x - 0.18, x + 0.18, 0.0, 2.1, -16.52, -16.18)
@@ -919,7 +1094,7 @@ def urti():
 
 def texture():
     im = {PA: interni.immagine(PA, interni.scacchi((0.83, 0.75, 0.61), (0.77, 0.68, 0.53), lato=4, seme=11)), CO: interni.immagine(CO, interni.scacchi((0.60, 0.38, 0.27), (0.55, 0.34, 0.24), seme=8))}
-    im.update(scultura.pietre_texture("mass_", 77, {CA: ("rumore", 256, 0.045, 0.0), VO: ("rumore", 256, 0.055, 0.02), TU: ("conci", 256, 8, 4, 0.10, 0.74, 0.10), ST: ("rumore", 256, 0.05, 0.0)}))
+    im.update(scultura.pietre_texture("mass_", 77, {CA: ("rumore", 256, 0.045, 0.0), VO: ("conci", 256, 8, 4, 0.045, 0.87, 0.05), TU: ("conci", 256, 8, 4, 0.10, 0.74, 0.10), ST: ("rumore", 256, 0.05, 0.0)}))
     return im
 
 
@@ -962,7 +1137,7 @@ def main():
     kit.start()
     kit.set_origin(0.0, 0.0)
     sol = scultura.collisioni_inizio()
-    interni.fogli(ID, "mass_foto", "mass_figure")
+    interni.fogli(ID, "mass_foto", "mass_figure", "mass_sala")
     for f in (aia, cancello, torre, corpo, ala, scala, facciata, volte, salone, sposi, rinfresco, banda, cantina, deposito, studio, studio_pareti, tableau):
         sol(f in (cancello, torre, corpo, ala, scala))
         prima = peso()
@@ -971,7 +1146,7 @@ def main():
     solo_urto(urti)
     ob = interni.costruisci(ID, texture())
     ob["lod1_min"] = 0.45
-    ob["lod1_dentro"] = f"-12.5,12.5,-19.4,-11.55,0.9|{AX0 - 0.1},12.4,{AD0 - 0.1},{AD1 + 0.1},0.9"
+    ob["lod1_dentro"] = f"-12.5,12.5,-19.4,-11.55,0.9|-2.75,12.1,-19.2,-12.2,6.0|{AX0 - 0.1},12.4,{AD0 - 0.1},{AD1 + 0.1},0.9"
     ob["lod1_fermi"] = ",".join((CA, VO, TU, PA, CO, ST, "intonaco_bianco", "basolato", "pietra", "persiana", "grata"))
     if "bozza" not in sys.argv:
         occhi = [(x, d, z) for x in (-7.0, -4.2, -1.4, 0.0, 1.4, 4.2, 7.2, 8.6, 10.2) for d in (-12.8, -15.5, -17.0) for z in (1.1, 1.8, 2.6)]

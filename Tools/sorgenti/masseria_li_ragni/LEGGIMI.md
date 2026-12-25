@@ -4,11 +4,11 @@ Luogo inventato: nessuna masseria vera è stata copiata, e nessuna persona o fam
 
 | Stanza | Cosa c'è |
 |---|---|
-| Salone delle feste | tre campate a volta coi lampadari a ruota di carro; tavola degli sposi sotto l'arco di luminarie, tavoli tondi apparecchiati, torta a sei piani, rinfresco coi bicchieri a piramide, angolo della banda (tre bandisti e il capobanda), pumi e piatti alle pareti. La porta della cucina è finta |
+| Salone delle feste | quattro campate con volte a stella (costole, rosone in chiave) e lampadari a ruota di carro; guida rossa coi petali fino al tavolo degli sposi, sotto l'arco di luminarie, con ghirlande, candelabri e le iniziali G e M; quattro tavoli tondi (SULE, MARE, IENTU, PIZZICA) apparecchiati per sei, con centrotavola di rose e olivo, bomboniere e sedie col fiocco; torta a cinque piani con la cascata di rose; buffet coi cartellini (pittule, rustici, frise, taralli), piramide di coppe, rosato in ghiaccio, cassetta delle buste; angolo della banda (tre bandisti e il capobanda) con microfono e organetto. Alle pareti maioliche con la masseria, piatti dipinti, tamburelli coi nastri, pumi; ai pilastri le lanterne. La porta della cucina è finta |
 | Cantina | volta a botte di tufo, macina, botti, scaffale di vino e rosato, tavolo d'assaggio; in fondo il deposito della ditta: slot TARANTA D'ORO «guaste», pannelli di luminarie, casse di fuochi, mortai |
 | Studio di Scrascia (di sopra) | scrivania col ragno, mappa delle feste coi fili che partono tutti da qui, registro, cassaforte, quattro telecamere, librerie di faldoni, foto con Lido Junior, tarantola nella teca. La porta interna è finta |
 
-- **Modello**: `Modelli/masseria_li_ragni.py` (prima stava in `Modelli/monumenti.py`); mobili e attrezzi vengono anche da `Modelli/interni.py`.
+- **Modello**: `Modelli/masseria_li_ragni.py` (prima stava in `Modelli/monumenti.py`); mobili e attrezzi vengono anche da `Modelli/interni.py`, tavole e fiori da `Modelli/nozze.py`.
 - **Dettagli legati alla storia**: la ditta delle feste fa da copertura al clan, quindi niente è nascosto: slot, fuochi, mappa e registro sono in vista. Gli sposi del cartello, Giulia e Marco, sono inventati, e i tavoli hanno nomi in dialetto.
 - **Foto alle pareti** (`foto/`): scattate da `Tools/foto_interni.py` ai personaggi del gioco. I quattro riquadri delle telecamere (`cam_*.png`) sono riprese del modello stesso.
 - **Gente e lampade**: campo `interno` del luogo in `world.json` (`Scripts/World/Interno.cs`). Le stanze sono tre, anche a quote diverse, e si accendono le quattro lampade più vicine. `vuoto` elenca le missioni in cui dentro non c'è nessuno (la notte dei fuochi, il finale, il furto dell'auto). La facciata è a `z` = −`d`.
