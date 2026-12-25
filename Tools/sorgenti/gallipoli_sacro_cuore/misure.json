@@ -1,0 +1,246 @@
+{
+ "note": "x lungo la facciata (0 = asse del portale grande, positivo a destra di chi guarda), d verso la piazza (0 = filo del muro bruno, dietro gli spigoli dei pilastri). Una foto sola, di fronte e con le verticali diritte: la macchina è stata ricostruita insieme alle misure (24 punti, scarto massimo mezzo pixel); la scala viene dalle larghezze sulla foto aerea e dalle quote della carta tecnica (navata 21,6 m, campanile 29,8 m). Errore stimato 5 cm sulla facciata, 10-15 cm su campanile, convento e cancellata. Quote del modello = altezza sul selciato davanti alla porta -0.001 m.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "v1": {
+   "file": "GALLIPOLI-sacrocuore-WEB.jpg",
+   "lato": [
+    800,
+    933
+   ],
+   "focale": 1.00305,
+   "camera": [
+    1.00305,
+    0.0,
+    0.0,
+    0.0,
+    -0.69221,
+    1.79417,
+    34.54239,
+    0.25991,
+    0.00036
+   ]
+  }
+ },
+ "punti": {
+  "pilastro alto sinistro, fuori": {
+   "xzd": [
+    -5.395,
+    -0.001,
+    0
+   ],
+   "v1": [
+    291.0,
+    716.1
+   ]
+  },
+  "pilastro alto destro, fuori": {
+   "xzd": [
+    5.395,
+    -0.001,
+    0
+   ],
+   "v1": [
+    541.7,
+    716.1
+   ]
+  },
+  "pilastro basso sinistro, fuori": {
+   "xzd": [
+    -10.107,
+    -0.001,
+    0
+   ],
+   "v1": [
+    181.6,
+    716.1
+   ]
+  },
+  "pilastro basso destro, fuori": {
+   "xzd": [
+    10.107,
+    -0.001,
+    0
+   ],
+   "v1": [
+    651.2,
+    716.1
+   ]
+  },
+  "cima dei pilastri alti": {
+   "xzd": [
+    4.26,
+    25.592,
+    0.62
+   ],
+   "v1": [
+    517.4,
+    111.5
+   ]
+  },
+  "cima del muro del rosone": {
+   "xzd": [
+    0,
+    20.825,
+    0
+   ],
+   "v1": [
+    416.4,
+    232.3
+   ]
+  },
+  "cima dei pilastri bassi": {
+   "xzd": [
+    9.05,
+    17.243,
+    0.62
+   ],
+   "v1": [
+    630.7,
+    309.0
+   ]
+  },
+  "centro del rosone": {
+   "xzd": [
+    0.156,
+    16.621,
+    0
+   ],
+   "v1": [
+    420,
+    330
+   ]
+  },
+  "portale grande, vertice alto": {
+   "xzd": [
+    0,
+    13.995,
+    0
+   ],
+   "v1": [
+    416.4,
+    391.0
+   ]
+  },
+  "portale grande, vertice della cresta": {
+   "xzd": [
+    0,
+    11.705,
+    0.62
+   ],
+   "v1": [
+    416.7,
+    440.0
+   ]
+  },
+  "mosaico, vertice": {
+   "xzd": [
+    0.07,
+    7.925,
+    0
+   ],
+   "v1": [
+    418,
+    532
+   ]
+  },
+  "porta, in alto a sinistra": {
+   "xzd": [
+    -1.63,
+    4.266,
+    0
+   ],
+   "v1": [
+    378.5,
+    617
+   ]
+  },
+  "convento, spigolo e cima": {
+   "xzd": [
+    -15.383,
+    17.034,
+    -0.692
+   ],
+   "v1": [
+    66,
+    327
+   ]
+  },
+  "convento, muro in fondo": {
+   "xzd": [
+    -15.383,
+    17.034,
+    -7.267
+   ],
+   "v1": [
+    118,
+    382
+   ]
+  },
+  "campanile, cella a sinistra": {
+   "xzd": [
+    -12.789,
+    28.151,
+    -7.12
+   ],
+   "v1": [
+    167.5,
+    167
+   ]
+  },
+  "campanile, cella a destra": {
+   "xzd": [
+    -9.177,
+    28.151,
+    -7.12
+   ],
+   "v1": [
+    236.7,
+    167
+   ]
+  },
+  "campanile, punta": {
+   "xzd": [
+    -10.983,
+    30.794,
+    -9.068
+   ],
+   "v1": [
+    210.9,
+    140.8
+   ]
+  },
+  "orologio, centro": {
+   "xzd": [
+    -10.987,
+    20.975,
+    -7.12
+   ],
+   "v1": [
+    202,
+    305
+   ]
+  },
+  "cancellata, piede": {
+   "xzd": [
+    0,
+    -0.001,
+    22.056
+   ],
+   "v1": [
+    444.8,
+    789.8
+   ]
+  }
+ }
+}
