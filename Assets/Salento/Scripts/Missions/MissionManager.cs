@@ -415,6 +415,10 @@ namespace Salento.Missions
                     return null;
                 }
 
+                case "fuochiArtificio":   // la festa: si spara dal punto dato fino a fine missione (o al "despawn" del tag), poi gran finale
+                    Tag(s.tag, FuochiArtificio.Accendi(StepPosition(s)).gameObject, false);
+                    return null;
+
                 case "scoppio":   // una carica che salta nel punto (bancomat, cassaforte): botto, fuoco e danni entro "radius" metri
                     Car.Scoppio(StepPosition(s) + Vector3.up * 0.8f, s.radius > 0f ? s.radius : 7f, m_playerPed, this);
                     return null;
@@ -708,7 +712,7 @@ namespace Salento.Missions
                 {
                     if (go == null) continue;
                     m_avanzi.Add(go);
-                    if (!Incendio.Spegni(go)) StartCoroutine(DespawnWhenUnoccupied(go, 8f));
+                    if (!Incendio.Spegni(go) && !FuochiArtificio.Spegni(go)) StartCoroutine(DespawnWhenUnoccupied(go, 8f));
                 }
             CambiLuogo.FineMissione();
             m_tagged.Clear();
@@ -814,7 +818,7 @@ namespace Salento.Missions
             if (tag == null || !m_tagged.TryGetValue(tag, out var list)) return;
             foreach (var go in list)
             {
-                if (go == null || Incendio.Spegni(go)) continue;   // un incendio si spegne da sé, piano
+                if (go == null || Incendio.Spegni(go) || FuochiArtificio.Spegni(go)) continue;   // finiscono da soli, piano
                 var p = Ped.Instance;
                 if (p != null && p.CurrentVehicle != null && p.CurrentVehicle.gameObject == go)
                     p.ExitVehicle();

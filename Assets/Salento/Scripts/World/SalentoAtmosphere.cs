@@ -129,8 +129,20 @@ namespace Salento.World
             UpdateRain();
         }
 
+        Color m_bagliore;
+
+        /// <summary>Il chiarore colorato di un fuoco d'artificio sul paesaggio: si somma alla luce d'ambiente e svanisce in mezzo secondo.
+        /// Una luce vera rifarebbe il disegno di tutto quello che si vede.</summary>
+        public static void Bagliore(Color colore, float forza)
+        {
+            if (Instance == null) return;
+            Color b = Instance.m_bagliore, c = colore * forza;
+            Instance.m_bagliore = new Color(Mathf.Max(b.r, c.r), Mathf.Max(b.g, c.g), Mathf.Max(b.b, c.b));     // in tanti insieme non abbagliano
+        }
+
         void UpdateLightning()
         {
+            m_bagliore *= Mathf.Exp(-5f * Time.deltaTime);
             float stormAmt = WeatherWeight(Weather.TemporaleEstivo);
             if (stormAmt > 0.4f)
             {
@@ -217,7 +229,7 @@ namespace Salento.World
             orizz = Color.Lerp(Color.Lerp(orizz, grigio, cloudy * 0.45f), tempesta, storm * 0.65f);
             terra = Color.Lerp(terra, tempesta * 0.6f, storm * 0.65f);
             float dentroK = Mathf.Lerp(1f, 0.7f, m_interno);
-            Color lampo = Color.white * (outdoorFlash * 0.30f);
+            Color lampo = Color.white * (outdoorFlash * 0.30f) + m_bagliore * (1f - m_interno);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             // niente ambientLight qui: per Unity è lo stesso valore di ambientSkyColor e cancellerebbe il colore del cielo
             RenderSettings.ambientSkyColor = (cielo + lampo) * dentroK;

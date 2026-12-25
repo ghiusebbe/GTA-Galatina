@@ -9,7 +9,7 @@ namespace Salento.Core
     /// queste funzioni con una posizione: niente oggetti per auto o per colpo, e un disegno per tipo di effetto.
     /// I particellari si creano al primo uso (e di nuovo se la scena li ha distrutti).
     /// </summary>
-    public static class Effetti
+    public static partial class Effetti
     {
         /// <summary>Oltre questa distanza dalla telecamera gli effetti continui (fumo del motore, incendi) non si emettono.</summary>
         public const float DistanzaMax = 180f;
@@ -21,7 +21,7 @@ namespace Salento.Core
         /// <summary>La colonna di fumo di un incendio grande si vede da lontano, finché la nebbia non la copre.</summary>
         public const float DistanzaColonna = 900f;
 
-        static ParticleSystem s_fumo, s_colonna, s_fuoco, s_esplosione, s_scintille, s_lampo, s_gocce, s_cerchi, s_traccianti;
+        static ParticleSystem s_fumo, s_colonna, s_fuoco, s_esplosione, s_scintille, s_lampo, s_gocce, s_cerchi, s_traccianti, s_gomme;
         static Transform s_cam;
 
         // ------------------------------------------------------------------ effetti continui (chiamati a ogni Update)
@@ -108,6 +108,34 @@ namespace Salento.Core
                     startColor = new Color(g, g * 0.96f, g * 0.9f, Mathf.Lerp(0.15f, 0.42f, forza)),
                     rotation = Random.Range(0f, 360f),
                     angularVelocity = Random.Range(-12f, 12f),
+                }, 1);
+            }
+        }
+
+        /// <summary>
+        /// Le ruote di un'auto in corsa: fumo bianco delle gomme che strisciano sull'asfalto, oppure la polvere che si alza da terra e
+        /// sabbia. a e b = dove toccano le due ruote; colore = quello del fondo, di giorno; forza da 0 a 1.
+        /// </summary>
+        public static void Ruote(Vector3 a, Vector3 b, Vector3 velocita, float forza, bool polvere, Color colore, ref float acc)
+        {
+            forza = Mathf.Clamp01(forza);
+            int n = Quanti(ref acc, polvere ? Mathf.Lerp(12f, 60f, forza) : Mathf.Lerp(20f, 75f, forza));
+            if (n == 0) return;
+            Prepara();
+            // il particellare non sente le luci della scena: di notte il fumo bianco brillerebbe
+            float luce = Mathf.Lerp(1f, 0.30f, Mathf.Clamp01(Shader.GetGlobalFloat("_SalentoLampade")));
+            for (int i = 0; i < n; i++)
+            {
+                float g = luce * Random.Range(0.92f, 1.05f);
+                s_gomme.Emit(new ParticleSystem.EmitParams
+                {
+                    position = (Random.value < 0.5f ? a : b) + Vector3.up * 0.12f + Random.insideUnitSphere * 0.12f,
+                    velocity = velocita * 0.12f + new Vector3(Random.Range(-0.6f, 0.6f), Random.Range(0.3f, 0.9f), Random.Range(-0.6f, 0.6f)),
+                    startSize = Random.Range(0.8f, 1.2f) * (polvere ? Mathf.Lerp(1.8f, 3.8f, forza) : Mathf.Lerp(1.6f, 3f, forza)),
+                    startLifetime = Random.Range(0.8f, 1.2f) * (polvere ? 1.9f : 1.4f),
+                    startColor = new Color(colore.r * g, colore.g * g, colore.b * g, Mathf.Lerp(0.25f, 0.62f, forza)),
+                    rotation = Random.Range(0f, 360f),
+                    angularVelocity = Random.Range(-30f, 30f),
                 }, 1);
             }
         }
@@ -302,7 +330,7 @@ namespace Salento.Core
             return Mathf.Min(n, 4);   // dopo uno scatto lungo non sparare una raffica
         }
 
-        static bool Vicino(Vector3 p, float max = DistanzaMax)
+        public static bool Vicino(Vector3 p, float max = DistanzaMax)
         {
             if (s_cam == null)
             {
@@ -323,6 +351,12 @@ namespace Salento.Core
             Dissolvenza(s_fumo, 0.12f, 0.6f);
             Frena(s_fumo, 0.9f);
             Spinta(s_fumo, Vento + Vector3.up * 0.35f);
+
+            s_gomme = Crea("Gomme", "fumo", false, 900, true);
+            Crescita(s_gomme, 0.42f, 1f);
+            Dissolvenza(s_gomme, 0.05f, 0.3f);
+            Frena(s_gomme, 0.9f);
+            Spinta(s_gomme, Vento * 0.8f + Vector3.up * 0.12f);
 
             s_colonna = Crea("Colonna", "fumo", false, 400, true);
             Crescita(s_colonna, 0.36f, 1f);
