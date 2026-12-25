@@ -1,44 +1,75 @@
-# Provare il gioco nel cloud di Unity (senza PC)
+# Il gioco nel cloud di Unity (senza installare Unity)
 
-Unity Build Automation scarica il progetto da GitHub, lo compila con l'Unity vero e fa girare le nostre prove automatiche.
-Si comanda dal sito, anche dal telefono. Le voci in inglese qui sotto vengono dalla guida ufficiale letta il 22/12/2026
+Unity Build Automation scarica il progetto da GitHub, lo costruisce con l'Unity vero e dà uno zip col gioco da aprire sul PC Windows.
+Si comanda dal sito, anche dal telefono. Le voci in inglese vengono dalla guida ufficiale letta il 25/12/2026
 ([docs.unity.com](https://docs.unity.com/en-us/build-automation)): sul sito qualcuna può essere cambiata.
+
+**Stato**: progetto preparato il 25/12/2026, **mai costruito**. La prima volta può fallire: vedi "Se va male".
 
 ## Quanto costa
 
-Il piano gratuito comprende 200 minuti su macchine Windows "Micro" ([prezzi](https://unity.com/products)). Se si superano, il
-servizio si blocca e non fa pagare ([piano gratuito](https://docs.unity.com/en-us/devops/pricing/free-plan)): non attivare piani
-a pagamento. Ogni scaricamento da zero prende circa 1,1 GB di file pesanti da GitHub, che ne regala 10 GB al mese, contando anche
-quelli scaricati dagli altri. Per questo **le prove si lanciano a mano**, non a ogni modifica.
+Niente, stando attenti a due limiti:
+
+- **Minuti**: il piano gratuito comprende 200 minuti al mese su macchine Windows "Micro" ([prezzi](https://unity.com/products)). Se si superano, il
+  servizio si blocca e non fa pagare ([piano gratuito](https://docs.unity.com/en-us/devops/pricing/free-plan)): non attivare piani a pagamento.
+- **File pesanti**: ogni scaricamento da zero prende circa 2,4 GB da GitHub, che ne regala 10 al mese
+  ([limiti](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)). Finiti quelli, modelli e immagini non si scaricano più per nessuno fino al mese dopo.
+  In pratica: **tre costruzioni da zero al mese** al massimo, sempre lanciate a mano.
 
 ## Preparazione (una volta sola)
 
-1. Entra in [cloud.unity.com](https://cloud.unity.com) con lo stesso account Unity del PC.
+1. Entra in [cloud.unity.com](https://cloud.unity.com). Se non hai un account Unity, crealo lì: è gratis.
 2. **Home > Projects > Create project**: nome `Salento Stories`. Alla domanda COPPA: il gioco non è rivolto ai bambini sotto i 13 anni.
 3. **Development > Build Automation > Configurations > Get started** (se Build Automation non si vede: **+** accanto a *Shortcuts*).
 4. Sorgente: **Manual setup > Git**, indirizzo `https://github.com/ghiusebbe/GTA-Galatina.git`. Il progetto è pubblico: niente chiavi.
-5. **Target setup** (non *Quick*, che non fa vedere le prove):
+5. Scegli **Target setup** (non *Quick*) e riempi così:
 
 | Voce | Valore |
 |---|---|
 | Piattaforma | Windows 64 bit |
-| Target name | `Prove` |
-| Branch | `main` |
+| Target name | `Gioco` |
+| Branch | `claude/bold-lamport-u2o3v6` finché la Gym non è in `main`, poi `main` |
 | Auto detect Unity version | acceso |
 | Builder operating system | Windows 11 |
 | Machine | **Micro** |
-| Caching | **Cache library directory** |
+| Caching | **Cache entire project / workspace** (dalla seconda volta dovrebbe scaricare solo le novità) |
 | Auto-build | **spento** |
 
-6. **Advanced settings > Tests**: accendi *Run my project's unit tests when building*, *Run EditMode tests* e *Mark build as failed
-   if any test fails*. Lascia spento *Run PlayMode tests*. Salva.
+Il resto si lascia com'è. Salva.
 
-## Lanciare una prova
+## Costruire e giocare
 
-**Configurations > Build** accanto a `Prove`. La prima volta è la più lunga, perché Unity importa tutto il progetto.
-Il risultato è in **Build history**: riepilogo delle prove e log da scaricare. Le righe che contano cominciano con `[Prova]`.
+1. **Configurations > Build** accanto a `Gioco`. La prima volta è la più lunga, perché Unity importa tutto il progetto: quanto, non lo sappiamo ancora.
+   Se dopo due ore e mezza non ha finito, fermala: i minuti del mese stanno per finire.
+2. Quando è verde: **Build history > tre puntini > Download .ZIP file**. Scaricalo dal PC, non dal telefono.
+3. Sul PC: tasto destro sullo zip, **Estrai tutto**, poi apri il file `.exe` (non `UnityCrashHandler64.exe`). Senza estrarre non parte.
+4. Se compare "PC protetto da Windows": **Ulteriori informazioni > Esegui comunque**. Succede perché il gioco non ha una firma a pagamento.
+5. Per la Gym: **Esc** (pausa), poi **Gym: le stanze di prova** e **Sì, vai**. Il gioco si chiude e si riapre lì.
 
-## Che cosa provano
+## Se va male
+
+- **La costruzione è rossa**: in *Build history* scarica il log e mandalo a Claude. Contano le righe con `error` e quelle che cominciano con `[Costruzione]`.
+- **Il gioco parte ma c'è qualcosa che non va**: una foto dello schermo e il file `Player.log`. Per trovarlo premi Windows+R e incolla
+  `%USERPROFILE%\AppData\LocalLow\SalentoStories\Salento Stories`.
+
+## Che cosa cambia fra l'editor e il gioco costruito
+
+Costruendo, Unity butta quello che crede inutile. Qui sbaglia, perché la scena salvata è vuota e il mondo nasce dal codice. Sistemato il 25/12/2026:
+
+| Sarebbe successo | Rimedio |
+|---|---|
+| Niente foschia | `GraphicsSettings`: nebbia lineare sempre tenuta |
+| Alberi, lampioni, muretti e auto lontane invisibili o sbagliati | `GraphicsSettings`: instancing sempre tenuto |
+| Facciate senza rilievo | `Mondo.shader` e `Palazzo.shader`: `multi_compile` al posto di `shader_feature` |
+| Costruzione lunghissima (decine di migliaia di versioni dello shader Standard, per tre fasce di schede e due motori grafici) | `Editor/VariantiShader.cs` tiene solo quelle usate; su Windows resta solo DirectX 11 |
+
+`Tools/validate_salento.py` controlla che nessuno rimetta questi difetti. Vale anche per **Salento > 4. Crea eseguibile Windows**.
+
+## Le prove automatiche
+
+Un secondo target, nello stesso progetto: come `Gioco`, ma con nome `Prove`, branch `main` e, in **Advanced settings > Tests**, accesi *Run my project's
+unit tests when building*, *Run EditMode tests* e *Mark build as failed if any test fails* (spento *Run PlayMode tests*).
+Si lancia allo stesso modo, e consuma gli stessi minuti. Nel log contano le righe che cominciano con `[Prova]`.
 
 `Assets/Salento/Scripts/Editor/ProveAutomatiche.cs`. In Unity sul PC sono in *Window > General > Test Runner*, scheda *EditMode*.
 
@@ -48,5 +79,5 @@ Il risultato è in **Build history**: riepilogo delle prove e log da scaricare. 
 
 Le macchine gratuite non hanno scheda grafica: queste prove non dicono niente su aspetto, fluidità, suono e comodità dei comandi.
 
-**Da confermare con la prima prova**: durata, se l'indirizzo pubblico basta senza chiave, se qualche errore viene solo dalla mancanza
-della scheda grafica.
+**Da confermare con la prima costruzione**: durata, spazio occupato, se l'indirizzo pubblico basta senza chiave, se qualche errore delle prove viene solo
+dalla mancanza della scheda grafica.

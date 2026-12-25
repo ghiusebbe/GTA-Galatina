@@ -20,7 +20,8 @@ Shader "Salento/Mondo"
 
         CGPROGRAM
         #pragma surface surf Lambert fullforwardshadows
-        #pragma shader_feature_local _NORMALMAP
+        // non shader_feature: i materiali nascono dal codice, e nel gioco costruito Unity scarterebbe il rilievo
+        #pragma multi_compile_local _ _NORMALMAP
         #pragma target 3.0
 
         sampler2D _MainTex;

@@ -164,7 +164,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 | Voce del menu **Salento** | Cosa fa |
 |---|---|
 | **2. Anteprima mappa nell'editor** / **3. Rimuovi anteprima** | Guarda la mappa senza giocare |
-| **4. Crea eseguibile Windows** | Build del gioco |
+| **4. Crea eseguibile Windows** | Build del gioco. Si può fare anche senza Unity, dal sito: [PROVE_CLOUD.md](PROVE_CLOUD.md) |
 | **Gym: prova le stanze** | Preme Play dentro le stanze di prova ([GYM.md](GYM.md)). Il Play normale parte sempre nel Salento |
 | **Controllo missioni (circa 4 min)** | Avvia una per una tutte le missioni e segnala quelle che non partono, falliscono da sole o danno errori |
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |

@@ -103,7 +103,7 @@ Per **giocarci** le strade sono due:
 
 - **Unity nel cloud** (consigliata per cominciare). Il sito di Unity costruisce il gioco e dà uno
   [zip da scaricare](https://docs.unity.com/en-us/build-automation/check-build-results/overview): sul PC Windows si apre e si gioca, senza
-  installare Unity. Serve un account. La preparazione è in [PROVE_CLOUD.md](PROVE_CLOUD.md), con i limiti del piano gratuito. **Non l'abbiamo
+  installare Unity. Serve un account. Il progetto è pronto e i passi sono in [PROVE_CLOUD.md](PROVE_CLOUD.md), con i limiti del piano gratuito. **Non l'abbiamo
   mai usato**: la prima volta può volerci qualche tentativo.
 - **Unity sul PC**, versione 6000.6.3f1. Più comodo quando si ritocca una stanza tante volte, perché non si aspetta ogni volta la costruzione.
 

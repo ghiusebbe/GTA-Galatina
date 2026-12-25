@@ -8,6 +8,7 @@ Controlla i dati del Salento senza aprire Unity:
   - il campo "modello" di un luogo: il modello deve esistere (Landmarks/ oppure Props/<modello>.json)
   - Docs/Salento/MODELLI_ELENCO.md: ogni modello di un luogo presente su disco deve esserci
   - VeicoliLontani: ogni veicolo ha la versione da lontano, fatta dal modello che c'è adesso
+  - impostazioni e shader: niente che si veda nell'editor e sparisca nel gioco costruito (foschia, oggetti ripetuti, rilievi)
 
 Uso:  python3 Tools/validate_salento.py
 """
@@ -93,6 +94,34 @@ def binari_contro_salite(world):
                     break
 
 
+def solo_nell_editor():
+    """I materiali nascono dal codice e la scena salvata è vuota: costruendo l'eseguibile Unity crede inutili nebbia, oggetti ripetuti e rilievi,
+    e li scarta. Nell'editor non si nota niente."""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    grafica = open(os.path.join(base, "ProjectSettings", "GraphicsSettings.asset"), encoding="utf-8").read()
+    for voce, cosa in (("m_FogStripping: 1", "la foschia"), ("m_FogKeepLinear: 1", "la foschia"), ("m_InstancingStripping: 2", "gli oggetti ripetuti (alberi, lampioni, muretti)")):
+        if not re.search(rf"^  {voce}$", grafica, re.M):
+            errors.append(f"GraphicsSettings.asset: serve '{voce}', se no il gioco costruito perde {cosa}")
+    dichiarate = set()
+    for nome in sorted(os.listdir(ROOT)):
+        if nome.endswith(".shader"):
+            for riga in open(os.path.join(ROOT, nome), encoding="utf-8"):
+                m = re.match(r"\s*#pragma (shader_feature|multi_compile)(?:_local)?\s+(.*)", riga)
+                if m and m[1] == "shader_feature":
+                    errors.append(f"{nome}: 'shader_feature {m[2].strip()}' sparisce nel gioco costruito, serve 'multi_compile_local _ {m[2].strip()}'")
+                elif m:
+                    dichiarate.update(m[2].split())
+    scripts = os.path.join(base, "Assets", "Salento", "Scripts")
+    m = re.search(r"s_dalCodice = \{([^}]*)\}", open(os.path.join(scripts, "Editor", "VariantiShader.cs"), encoding="utf-8").read())
+    dichiarate.update(re.findall(r'"(\w+)"', m[1]))
+    for cartella, _, file in os.walk(scripts):
+        for nome in file:
+            if nome.endswith(".cs"):
+                for k in re.findall(r'EnableKeyword\("(\w+)"\)', open(os.path.join(cartella, nome), encoding="utf-8-sig").read()):
+                    if k not in dichiarate:
+                        errors.append(f"{nome}: accende {k}, che nel gioco costruito verrebbe scartata: va aggiunta a s_dalCodice in Editor/VariantiShader.cs")
+
+
 def main():
     world = json.load(open(os.path.join(ROOT, "world.json"), encoding="utf-8"))
     shops_path = os.path.join(ROOT, "negozi.json")
@@ -103,6 +132,7 @@ def main():
     coast = [(c["lon"], c["lat"]) for c in world["coastline"]]
 
     binari_contro_salite(world)
+    solo_nell_editor()
     dup = set(towns) & set(pois)
     if dup:
         errors.append(f"id usati sia per città che per POI: {dup}")

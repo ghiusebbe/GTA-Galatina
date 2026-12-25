@@ -43,7 +43,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Gym**: stanze di prova per le meccaniche, in una mappa piccola separata dal Salento
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
   - Tutte e tre le tappe (dodici stanze) scritte il 25/12/2026, stanze e codice: compila, **non provate in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
-  - Manca la terza tappa (porto, camerino, missione finta).
+  - [ ] Farsi costruire il gioco dal sito di Unity e provarla sul PC: progetto preparato il 25/12/2026, mai costruito. Passi in [PROVE_CLOUD.md](PROVE_CLOUD.md).
   - Trovato preparando i vicoli e corretto il 25/12/2026 (`FollowCamera`, in `Player.cs`): accanto a un muro, con la visuale un po' girata, un angolo dell'immagine ci entrava e si vedeva attraverso.
     Simulato, **non provato in gioco**: guardare che da lontano strisce, finestre e insegne non sfarfallino.
   - Trovato preparandola e corretto il 25/12/2026: accovacciati non si diventava più bassi. Da provare in gioco: passare sotto, ripararsi dietro un muretto, sparare da giù.
