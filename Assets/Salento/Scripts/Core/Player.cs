@@ -161,7 +161,7 @@ namespace Salento.Core
             if (Comandi.Fuoco && maniLibere && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
             {
                 // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
-                Vector3 from = transform.position + Vector3.up * 1.38f;
+                Vector3 from = transform.position + Vector3.up * m_ped.AltezzaArma;
                 Vector3 aim = FindCrosshairTarget(cam);
                 if (Weapons.IsFirearm(m_ped.Weapon)) aim = AiutoMira(cam, aim, from, m_ped);
                 Vector3 dir = aim - from;
@@ -184,7 +184,7 @@ namespace Salento.Core
             {
                 var p = ai.MyPed;
                 if (ai.mode != PedAI.Mode.Hostile || p == null || p == io || p.IsDead) continue;
-                Vector3 petto = p.transform.position + Vector3.up * (p.IsCrouching ? 0.8f : 1.2f);
+                Vector3 petto = p.transform.position + Vector3.up * p.AltezzaMira;
                 if ((petto - from).sqrMagnitude > gittata * gittata) continue;
                 float ang = Vector3.Angle(f, petto - o);
                 if (ang >= migliore) continue;
@@ -204,7 +204,7 @@ namespace Salento.Core
             float bestD = float.MaxValue;
             Vector3 bestP = ray.origin + ray.direction * 200f;
             // conta solo ciò che sta davanti al giocatore: tra camera e Uccio c'è roba alle sue spalle
-            float minD = Vector3.Dot(transform.position + Vector3.up * 1.38f - ray.origin, ray.direction) + 0.3f;
+            float minD = Vector3.Dot(transform.position + Vector3.up * m_ped.AltezzaArma - ray.origin, ray.direction) + 0.3f;
             for (int i = 0; i < hits.Length; i++)
             {
                 if (hits[i].collider.transform.root == transform.root) continue;
@@ -303,6 +303,7 @@ namespace Salento.Core
         bool m_hasPivot;
         float m_reverseTimer;
         float m_dist = -1f;
+        float m_altoAPiedi = 1.58f;     // scende con lui quando si accovaccia: sotto un soffitto basso non ci finisce dentro
         bool m_nascosto;
         Camera m_cam;
         static readonly RaycastHit[] s_hits = new RaycastHit[16];
@@ -526,7 +527,8 @@ namespace Salento.Core
             Quaternion rot = Quaternion.Euler(m_pitch, activeYaw, 0);
 
             float carHeight = car != null ? Mathf.Clamp(car.BodySize.y * 0.85f + 0.55f, 1.45f, 3.1f) : 1.8f;
-            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : jet != null ? 2.6f : (car != null ? carHeight : 1.58f));
+            m_altoAPiedi = Mathf.MoveTowards(m_altoAPiedi, ped.Basso ? 0.9f : 1.58f, 3.4f * Time.deltaTime);
+            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : jet != null ? 2.6f : (car != null ? carHeight : m_altoAPiedi));
             if (aiming)
             {
                 // spalla destra, ma senza entrare nel muro accanto

@@ -262,6 +262,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 ### Combattimento
 
 - Pugni e armi da fuoco con mira, salto e accovacciamento, telecamera libera.
+- Accovacciati si è alti 1,10 m: si passa sotto le cose basse e, stando a ridosso di un muretto alto un metro, i nemici lontani non ti vedono. Sotto un soffitto basso non ci si rialza.
 - La mira si aggancia da sola al nemico vicino al mirino (poco col mouse, di più col pad).
 - Ogni colpo d'arma da fuoco dà un rinculo che alza un attimo la visuale e una piccola scossa, più forti con doppietta e fucile.
 - A mani nude Uccio scatta sul bersaglio, i colpi spingono indietro e interrompono chi li prende.

@@ -44,7 +44,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Chiesta dall'utente il 25/12/2026, che non ha ancora Unity. Piano, misure e foto in [GYM.md](GYM.md).
   - Prima tappa scritta il 25/12/2026, stanze e codice: compila, **non provata in gioco**. Si apre dalla pausa. Che cosa guardare: [GYM.md](GYM.md#che-cosa-è-stato-provato).
   - Mancano la seconda tappa (vicoli, autorimessa, paesino) e la terza (porto, camerino, missione finta): solo dopo aver giocato la prima.
-  - Trovato preparandola: **accovacciati non si diventa più bassi** (`Ped.cs`, la capsula resta di 1,75 m), quindi sotto una cosa alta 1,3 m non si passa. Da decidere se correggerlo.
+  - Trovato preparandola e corretto il 25/12/2026: accovacciati non si diventava più bassi. Da provare in gioco: passare sotto, ripararsi dietro un muretto, sparare da giù.
 
 ## 2. Cose da fare
 

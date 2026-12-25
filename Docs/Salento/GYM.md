@@ -98,8 +98,12 @@ Tutto **fuori da Unity**, il 25/12/2026:
 
 - Il codice compila, sia per il gioco sia per l'editor (tranne `ProveAutomatiche.cs`, che lì non si può compilare e non è stato toccato).
 - I 647 pezzi delle stanze, costruiti dal codice del gioco, hanno le misure e le facce giuste.
-- Un omino e un'auto simulati hanno fatto le 22 prove della stanza Corpo e sei di quelle di Guida: 21 lampade verdi su 22.
-- **La rossa è un difetto del gioco**: quando Uccio si accovaccia non diventa più basso (`Ped.cs` lascia la capsula a 1,75 m), quindi sotto il cunicolo da 1,3 m non ci passa.
+- Un omino e un'auto simulati hanno fatto le 22 prove della stanza Corpo e sei di quelle di Guida: 22 lampade verdi su 22.
+- Il cunicolo da 1,3 m era rosso per un difetto del gioco: accovacciandosi Uccio non diventava più basso. **Corretto** in `Ped.cs`: il corpo scende da 1,75 a 1,10 m.
+  Provato con PhysX, il motore fisico di Unity, da solo: in piedi si ferma all'imbocco, accovacciato entra, sotto il soffitto non si rialza, fuori sì.
+- **Da guardare: il gradino da 40 cm.** Deve fermarlo, ma con PhysX dipende da un'impostazione di Unity che da fuori non si vede: con una si ferma, con l'altra sale. Se giocando la lampada
+  viene rossa, Uccio sale davvero 40 cm: o va bene così, e si cambia l'attesa in `genera_gym.py`, o gli si abbassa il passo in `Ped.cs`.
+- In piedi, all'imbocco del cunicolo da 1,9 m, PhysX lo fa inceppare quasi un secondo: il passo per salire i gradini lo alza di 30 cm. Se si nota nelle porte del gioco, si abbassa `stepOffset`.
 
 Da guardare giocando: che la Gym si apra e si chiuda dalla pausa, che i totem aprano i pannelli, che le scritte si leggano dal verso giusto, che i nemici girino
 attorno ai muretti, e che le lampade dicano le stesse cose con la fisica vera.

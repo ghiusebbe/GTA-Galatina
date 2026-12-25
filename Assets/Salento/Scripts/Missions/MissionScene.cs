@@ -390,7 +390,7 @@ namespace Salento.Missions
                     break;
                 case "spara":
                     if (a.weapon > 0) p.Weapon = a.weapon;
-                    p.Fire(t != null ? t.transform.position + Vector3.up * 1.2f - (p.transform.position + Vector3.up * 1.38f) : p.transform.forward + Vector3.up * 0.8f);
+                    p.Fire(t != null ? t.transform.position + Vector3.up * t.AltezzaMira - (p.transform.position + Vector3.up * p.AltezzaArma) : p.transform.forward + Vector3.up * 0.8f);
                     break;
                 case "arma":
                     p.Weapon = a.weapon;
