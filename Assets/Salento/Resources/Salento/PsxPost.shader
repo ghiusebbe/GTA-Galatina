@@ -15,6 +15,7 @@ Shader "Hidden/Salento/PsxPost"
             sampler2D _MainTex;
             float4 _LowRes;   // larghezza, altezza dell'immagine piccola
             float _Levels;    // livelli per canale (63 = 16 bit della PS2, 127 = appena visibile)
+            float _Sbornia;   // quanto ha bevuto chi gioca, da 0 a 1 (Core/Sbornia.cs)
             // correzione colore impostata da SalentoAtmosphere: x contrasto, y saturazione, z spalla alte luci, w vignetta
             float4 _SalentoGrade;
             float4 _SalentoTint;
@@ -24,7 +25,18 @@ Shader "Hidden/Salento/PsxPost"
 
             fixed4 frag (v2f_img i) : SV_Target
             {
-                float3 c = tex2D(_MainTex, i.uv).rgb;
+                float3 c;
+                if (_Sbornia > 0.001)
+                {
+                    // il mondo ondeggia come visto dall'acqua e si sdoppia; ai bordi si stringe un poco, se no entrerebbe il fuori
+                    float t = _Time.y;
+                    float2 uv = (i.uv - 0.5) * (1 - 0.035 * _Sbornia) + 0.5;
+                    uv += float2(sin(uv.y * 6.0 + t * 1.3), cos(uv.x * 5.0 + t * 1.1)) * 0.005 * _Sbornia;
+                    float2 doppio = float2(cos(t * 0.45), 0.35 * sin(t * 0.61)) * 0.011 * _Sbornia;
+                    float3 a = tex2D(_MainTex, uv + doppio).rgb, b = tex2D(_MainTex, uv - doppio).rgb;
+                    c = lerp(a, b, 0.42);
+                }
+                else c = tex2D(_MainTex, i.uv).rgb;
                 if (_SalentoGrade.x > 0)
                 {
                     c = c * _SalentoTint.rgb + _SalentoLift.rgb * (1 - c);

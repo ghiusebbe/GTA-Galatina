@@ -14,7 +14,7 @@ namespace Salento.Missions
     /// carte, movimenti e inquadrature in TavoloBriscola.Scena.cs; la gente seduta in Core/PosaCarte.cs.
     /// </summary>
     [DefaultExecutionOrder(80)]
-    public partial class TavoloBriscola : GiocoSeduto
+    public partial class TavoloBriscola : TavoloCarte
     {
         public static TavoloBriscola Instance { get; private set; }
 
@@ -129,13 +129,6 @@ namespace Salento.Missions
             Ingombro(t.radice, new Vector3(0f, 0.45f, -Sedile - 0.05f), new Vector3(0.44f, 0.9f, 0.4f));
         }
 
-        static void Ingombro(Transform t, Vector3 centro, Vector3 misura)
-        {
-            var b = t.gameObject.AddComponent<BoxCollider>();
-            b.center = centro;
-            b.size = misura;
-        }
-
         Rivale Libero(string id, MissionManager mm)
         {
             foreach (var r in m_dati.rivali)
@@ -183,7 +176,7 @@ namespace Salento.Missions
         {
             Togli();
             m_rivale = null;
-            m_voli.Clear();
+            FermaVoli();
             for (int i = 0; i < 40; i++) if (m_carte[i] != null) Destroy(m_carte[i].gameObject);
             if (m_tavolo != null && m_tavolo.radice != null) Destroy(m_tavolo.radice.gameObject);      // si rifà quando ci si torna vicino
             m_tavolo = null;
@@ -204,7 +197,7 @@ namespace Salento.Missions
             if (rendi && m_inGioco && MissionManager.Instance != null) MissionManager.Instance.Save.AddMoney(s_tagli[m_taglio]);
             m_inGioco = false;
             m_partita = null;
-            m_voli.Clear();
+            FermaVoli();
             for (int i = 0; i < 40; i++) m_carte[i].gameObject.SetActive(false);
             for (int s = 0; s < 2; s++) { m_prese[s].gameObject.SetActive(false); m_soldi[s].gameObject.SetActive(false); }
             m_mazzo.gameObject.SetActive(false);
@@ -244,10 +237,7 @@ namespace Salento.Missions
 
         // ------------------------------------------------------------------ la serata
 
-        IEnumerator FineVoli() { while (m_voli.Count > 0) yield return null; }
-
         PosaCarte Mano(int chi) => chi == 0 ? m_io : m_suo;
-        Vector3 Mondo(Vector3 p) => m_radice.TransformPoint(p);
 
         IEnumerator Serata(Ped ped)
         {
@@ -451,9 +441,9 @@ namespace Salento.Missions
                 for (int i = 0; i < mano.Count; i++)
                 {
                     m_alza[i] = Mathf.MoveTowards(m_alza[i], i == m_scelta ? 1f : 0f, Time.deltaTime * 7f);
-                    if (m_voli.Count == 0) Metti(m_carte[mano[i]], InMano(0, i, mano.Count, Dolce(m_alza[i])));
+                    if (!InVolo) Metti(m_carte[mano[i]], InMano(0, i, mano.Count, Dolce(m_alza[i])));
                 }
-                if ((ConfermaTasto || clic) && m_voli.Count == 0) break;
+                if ((ConfermaTasto || clic) && !InVolo) break;
                 if (Comandi.Giu(KeyCode.Escape))
                 {
                     if (Time.time < m_escFino)

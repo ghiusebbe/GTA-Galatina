@@ -12,7 +12,7 @@ namespace Salento.Core
         public static bool UiOpen;
         /// <summary>Durante le scene delle missioni: niente comandi, la telecamera la muove la scena.</summary>
         public static bool CutsceneActive;
-        /// <summary>Seduto al tavolo di briscola: la visuale e i comandi li tiene TavoloBriscola, sullo schermo restano solo le battute.</summary>
+        /// <summary>Seduto a un gioco (briscola, patrunu, slot): la visuale e i comandi li tiene GiocoSeduto, sullo schermo restano solo le battute.</summary>
         public static bool Seduto;
         /// <summary>È aperta la ruota delle armi o della radio: si continua a camminare e a guidare, ma niente spari, salti o visuale.</summary>
         public static bool RuotaAperta;
@@ -123,7 +123,7 @@ namespace Salento.Core
                 // Input diretto (Car.cs applica già sterzo progressivo adattivo alla velocità senza doppio ritardo!)
                 var guida = Comandi.Cammina;
                 vehicle.accelerator = Mathf.Clamp(guida.y + Comandi.Gas - Comandi.Freno, -1f, 1f);   // W/S o grilletti
-                vehicle.steering = guida.x;
+                vehicle.steering = Sbornia.Sterzo(guida.x);
                 vehicle.handBrake = Comandi.Tasto(KeyCode.Space) || (Comandi.PulsanteA && !TelefonoAperto);   // Spazio, X o A
 
                 // sparo dal finestrino: tasto destro per mirare (la telecamera resta dove la giri), sinistro per sparare
@@ -143,7 +143,7 @@ namespace Salento.Core
             Vector3 f = cam.transform.forward; f.y = 0; f.Normalize();
             Vector3 r = cam.transform.right; r.y = 0; r.Normalize();
             // Raw: a piedi si parte e ci si ferma subito, senza l'inerzia molle di GetAxis
-            var passo = Comandi.Cammina;
+            var passo = Sbornia.Passi(Comandi.Cammina);
             m_ped.Movement = f * passo.y + r * passo.x;
             bool maniLibere = !RuotaAperta && !TelefonoAperto;
             if (Comandi.Giu(KeyCode.Space) && maniLibere) m_ped.JumpRequested = true;
@@ -579,8 +579,8 @@ namespace Salento.Core
             // nuotando o in barca la telecamera non va sott'acqua
             if (ped.IsSwimming || boat != null)
                 pos.y = Mathf.Max(pos.y, (boat == null && Salento.World.Laghi.Pelo(ped.transform.position, out float lago) ? lago : Boat.WaterY) + 0.4f);
-            // rinculo e scossa per ultimi: girano solo lo sguardo, la posizione (e il controllo dei muri) resta quella
-            transform.SetPositionAndRotation(pos, rot * scostamento);
+            // rinculo, scossa e sbornia per ultimi: girano solo lo sguardo, la posizione (e il controllo dei muri) resta quella
+            transform.SetPositionAndRotation(pos, rot * scostamento * Sbornia.Dondola);
         }
 
         void Nascondi(Ped ped, bool si)
