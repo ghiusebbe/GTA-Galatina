@@ -49,7 +49,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Gallipoli**
 - ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
-- ❌ Chiese: Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
+- 🔨 Santa Cristina
+- ❌ Chiese: Anime, Santi Medici, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
 - ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Teatro Politeama Greco · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene, Santa Chiara, Santa Maria della Grazia, Sant'Angelo, Sant'Antonio a Fulgenzio · Monumento ai Caduti · Stazione · Bottega della cartapesta · Studio dell'avvocato Carrozzo
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Cappella di Santa Cristina, Gallipoli | `gallipoli_santa_cristina` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
