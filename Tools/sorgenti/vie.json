@@ -1,5 +1,5 @@
 {
-  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. Lo applica Tools/correggi_vie.py.",
+  "_note": "Punti di vie da spostare: OSM li dà storti di un paio di metri e un'auto finirebbe contro un muro vero. 'da' = punto come sta nel file del paese (metri dal centro), 'a' = punto giusto. 'senzaVernice' = [x, y, raggio]: lì niente righe e frecce a terra. 'cartelli' = punto dei cartelli da portare in 'a'. 'marciapiede' = nome di una via, con in 'a' i metri giusti per lato. 'varco' = [xa, ya, xb, yb]: apre il muro di cinta fra quei due punti (senza, il gioco toglierebbe un lato intero del muro o ne lascerebbe uno davanti alla porta). Lo applica Tools/correggi_vie.py.",
   "tricase": [
     {"da": [495.1, 123.3], "a": [496.0, 125.3], "perche": "Porta Terra: l'arco sta accanto alla chiesa, la strada di OSM passava nel pilone verso Palazzo Gallone"},
     {"da": [498.8, 118.4], "a": [500.8, 118.3], "perche": "Porta Terra, uscita su piazza Pisanelli"},
@@ -13,7 +13,9 @@
     {"cartelli": [612.1, -618.0], "a": [597.3, -612.2], "perche": "le frecce per Otranto, Gallipoli, centro e ospedale stavano sotto l'arco: vanno prima"},
     {"da": [134.2, 47.9], "a": [131.5, 47.8], "perche": "il vialetto passava sul filo della facciata del Politeama Greco: va sul marciapiede davanti"},
     {"da": [133.9, 59.1], "a": [131.2, 59.0], "perche": "come sopra"},
-    {"da": [133.6, 70.0], "a": [130.9, 69.9], "perche": "come sopra"}
+    {"da": [133.6, 70.0], "a": [130.9, 69.9], "perche": "come sopra"},
+    {"marciapiede": "Via Imperatore Adriano", "a": 2.0, "perche": "stimato 4,7 m per lato dal totale: entrava nelle case e nel sagrato di Sant'Antonio a Fulgenzio"},
+    {"varco": [631.7, 308.5, 613.4, 306.8], "perche": "Sant'Antonio a Fulgenzio: davanti alla chiesa il muro del convento lascia il posto alla cancellata coi quattro pilastri, che è nel modello"}
   ],
   "copertino": [
     {"da": [-382.1, 21.1], "a": [-382.1, 21.9], "perche": "Santuario di San Giuseppe: le due vie sfioravano gli spigoli della facciata, si passa in mezzo fra la chiesa e le case"},
