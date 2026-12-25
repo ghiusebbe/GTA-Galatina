@@ -147,7 +147,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Maglie, Piazza Aldo Moro col monumento | `maglie_piazza` | `claude/lucid-goodall-pomghx` | 25/12/2026 |
+| Maglie, Piazza Aldo Moro: il Municipio | `maglie_municipio` | `claude/lucid-goodall-pomghx` | 25/12/2026 |
+| Maglie, Piazza Aldo Moro: monumento a Francesca Capece | `maglie_capece` | `claude/lucid-goodall-pomghx` | 25/12/2026 |
 | Chiesa di Sant'Antonio a Fulgenzio, Lecce | `lecce_fulgenzio` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
