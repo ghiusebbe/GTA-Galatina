@@ -106,6 +106,7 @@ namespace Salento.Missions
 
         void LoadMissions()
         {
+            if (Gym.Attiva) return;     // le stanze di prova hanno le loro scene (GymStanze)
             foreach (var ta in Resources.LoadAll<TextAsset>("Salento/missions"))
             {
                 try

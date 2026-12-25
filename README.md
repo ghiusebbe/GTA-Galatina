@@ -115,7 +115,7 @@ Mappa, missioni, veicoli, personaggi e negozi sono file JSON: si estende il gioc
 - **Aggiungere contenuti**: [scrivere una missione](Docs/Salento/MISSIONI.md) · [modding e licenze ammesse](Docs/Salento/MODDING.md)
 - **Grafica**: [regole di stile](Docs/Salento/STILE.md) · [come si fanno i modelli 3D](Docs/Salento/MODELLI.md) · [elenco dei modelli](Docs/Salento/MODELLI_ELENCO.md)
 - **Voci**: [copione per il doppiaggio](Docs/Salento/COPIONE_DOPPIAGGIO.md)
-- **Prove**: [provare il gioco senza PC](Docs/Salento/PROVE_CLOUD.md)
+- **Senza installare Unity**: [farsi costruire il gioco dal sito di Unity](Docs/Salento/PROVE_CLOUD.md)
 
 ## Licenze e crediti
 

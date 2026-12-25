@@ -29,6 +29,7 @@ namespace Salento
 
             var go = new GameObject("Salento Systems");
             SceneManager.MoveGameObjectToScene(go, scene);
+            if (Gym.Attiva) { AvviaGym(go); return; }
             go.AddComponent<SalentoWorld>();
             go.AddComponent<SalentoNavMesh>();
             go.AddComponent<MissionManager>();
@@ -51,6 +52,34 @@ namespace Salento
             go.AddComponent<PedestrianManager>();
             go.AddComponent<SalentoMinimap>();
             go.AddComponent<SalentoGame>();
+        }
+
+        /// <summary>Le stanze di prova (World/Gym.cs): gli stessi sistemi del Salento, senza lavori, barche e jet, e col sole fermo.</summary>
+        static void AvviaGym(GameObject go)
+        {
+            go.AddComponent<SalentoWorld>();
+            go.AddComponent<SalentoNavMesh>();
+            go.AddComponent<MissionManager>();
+            go.AddComponent<MissionHUD>();
+            go.AddComponent<SalentoActivities>();
+            go.AddComponent<SalentoRadio>();
+            go.AddComponent<SalentoAudio>();
+            go.AddComponent<SalentoChatter>();
+            go.AddComponent<WantedSystem>();
+            go.AddComponent<SalentoAtmosphere>().pauseCycle = true;
+            go.AddComponent<Lampioni>();
+            go.AddComponent<Semafori>();
+            go.AddComponent<ParkedVehicles>();
+            // traffico e passanti li accende GymStanze quando si va nel paesino: nelle altre stanze starebbero fra i piedi
+            var traffico = go.AddComponent<TrafficManager>();
+            traffico.maxCars = 0;
+            traffico.soloInPaese = true;
+            traffico.spawnMin = 25f;
+            traffico.spawnMax = 110f;
+            go.AddComponent<PedestrianManager>().maxPeds = 0;
+            go.AddComponent<SalentoMinimap>();
+            go.AddComponent<SalentoGame>();
+            go.AddComponent<GymStanze>();
         }
     }
 
@@ -244,6 +273,7 @@ namespace Salento
             string town = world != null ? TownName(world) : null;
             string sub = InArresto ? "Ti portano in caserma..."
                 : arresto ? (town != null ? "Rilasciato a " + town : "Rilasciato") + (m_paid > 0 ? " · multa: " + Hud.Euro(-m_paid) : "")
+                : dead && Gym.Attiva ? "Si ricomincia dalla porta della stanza"
                 : dead ? "Ti portano all'ospedale" + (town != null ? " di " + town : "") + "..."
                 : (town != null ? "Dimesso a " + town : "Dimesso") + (m_paid > 0 ? " · cure: " + Hud.Euro(-m_paid) : "");
             Hud.Titolo(Hud.Posto.Cartello, arresto ? "Arrestato" : "Ricoverato", null, sub, arresto ? Hud.Azzurro : Hud.Rosso, 1f);
@@ -360,6 +390,7 @@ namespace Salento
             int create = 0;
             foreach (var town in world.Data.towns)
             {
+                if (town.id == Gym.Id) continue;        // è tutta la mappa della Gym: le vie sono quelle del paesino
                 Vector3 c = world.GetTownCenter(town.id);
                 float fuori = world.FuoriPaese(town, io);
                 if (fuori > via + 100f)

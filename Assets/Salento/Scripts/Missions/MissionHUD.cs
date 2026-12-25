@@ -119,7 +119,7 @@ namespace Salento.Missions
         {
             TryHook();
             var ped = Ped.Instance;
-            bool actOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto || PlayerController.Seduto;
+            bool actOpen = (SalentoActivities.Instance != null && SalentoActivities.Instance.IsOpen) || SalaBet.Aperto || GymStanze.Aperto || PlayerController.Seduto;
             bool mapOpen = MappaAperta;
 
             // quello che era aperto prima dei tasti di adesso: il tasto che chiude un pannello non ne apre un altro e non arriva al gioco
@@ -546,7 +546,7 @@ namespace Salento.Missions
             }
             if (!me.IsInPlane && !me.IsSwimming) Tasto(phoneKey, "Telefono");
             if (!pad) Tasto(journalKey, "Diario");      // col pad ci si arriva dalla pausa
-            Tasto(KeyCode.Tab, "Mappa");
+            Tasto(KeyCode.Tab, Gym.Attiva ? "Stanze" : "Mappa");
             Tasto(KeyCode.Pause, "Pausa");
 
             // in righe centrate e lunghe più o meno uguali, fra il radar e il quadrante

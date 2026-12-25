@@ -378,15 +378,39 @@ namespace Salento.Core
             Vector3 v = player.CurrentVehicle.RigidBody.linearVelocity; v.y = 0f; v.Normalize();
             int id = net.RandomNodeAround(player.transform.position + v * 190f, 0f, 45f, m_rng);
             if (id < 0) return false;
+            // sta sempre davanti a chi guida: da lontano va bene, da vicino solo dietro una curva o una casa
+            Vector3 qui = Rilievo.A(net.nodes[id].pos);
+            if (Vector3.Distance(qui, player.transform.position) < 170f && TrafficManager.InVista(qui)) return false;
+            return MettiBlocco(net, id, v);
+        }
+
+        /// <summary>Tre stelle e un posto di blocco nel punto della rete più vicino a "dove", per chi va verso v (nella Gym). Falso se non ci sta.</summary>
+        public static bool Blocco(Vector3 dove, Vector3 v)
+        {
+            var net = TrafficManager.Network;
+            if (Instance == null || net == null || SalentoWorld.Instance == null) return false;
+            int id = -1;
+            float best = float.MaxValue;
+            foreach (int k in net.Near(dove, 30f))
+            {
+                float d = (net.nodes[k].pos - dove).sqrMagnitude;
+                if (d < best && net.nodes[k].edges.Count > 0) { best = d; id = k; }
+            }
+            if (id < 0 || Instance.m_patrols.Exists(u => u.blocco)) return false;
+            ReportCrime(3);         // prima: l'arma dell'agente dipende dalle stelle
+            return Instance.MettiBlocco(net, id, v);
+        }
+
+        /// <summary>La Gazzella di traverso sulla via, con l'agente dalla parte da cui arriva chi scappa.</summary>
+        bool MettiBlocco(RoadNetwork net, int id, Vector3 v)
+        {
             var node = net.nodes[id];
             Vector3 dir = net.nodes[node.edges[0].to].pos - node.pos; dir.y = 0f;
             if (dir.sqrMagnitude < 4f) return false;
             dir.Normalize();
             Vector3 pos = Rilievo.A(node.pos);
             var rot = Quaternion.LookRotation(Vector3.Cross(Vector3.up, dir));   // di traverso
-            if (!world.IsOnLand(pos) || !TrafficManager.FitsAt(PatrolCarModel, pos, rot)) return false;
-            // sta sempre davanti a chi guida: da lontano va bene, da vicino solo dietro una curva o una casa
-            if (Vector3.Distance(pos, player.transform.position) < 170f && TrafficManager.InVista(pos)) return false;
+            if (!SalentoWorld.Instance.IsOnLand(pos) || !TrafficManager.FitsAt(PatrolCarModel, pos, rot)) return false;
 
             var car = Car.Create(PatrolCarModel, pos, rot);
             Vector3 lato = Vector3.Dot(dir, v) > 0f ? -dir : dir;   // l'agente sta dal lato da cui arrivi

@@ -161,7 +161,7 @@ namespace Salento.Core
             if (Comandi.Fuoco && maniLibere && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick)
             {
                 // mira dove guarda il centro dello schermo (ignorando il giocatore stesso)
-                Vector3 from = transform.position + Vector3.up * 1.38f;
+                Vector3 from = transform.position + Vector3.up * m_ped.AltezzaArma;
                 Vector3 aim = FindCrosshairTarget(cam);
                 if (Weapons.IsFirearm(m_ped.Weapon)) aim = AiutoMira(cam, aim, from, m_ped);
                 Vector3 dir = aim - from;
@@ -184,7 +184,7 @@ namespace Salento.Core
             {
                 var p = ai.MyPed;
                 if (ai.mode != PedAI.Mode.Hostile || p == null || p == io || p.IsDead) continue;
-                Vector3 petto = p.transform.position + Vector3.up * (p.IsCrouching ? 0.8f : 1.2f);
+                Vector3 petto = p.transform.position + Vector3.up * p.AltezzaMira;
                 if ((petto - from).sqrMagnitude > gittata * gittata) continue;
                 float ang = Vector3.Angle(f, petto - o);
                 if (ang >= migliore) continue;
@@ -204,7 +204,7 @@ namespace Salento.Core
             float bestD = float.MaxValue;
             Vector3 bestP = ray.origin + ray.direction * 200f;
             // conta solo ciò che sta davanti al giocatore: tra camera e Uccio c'è roba alle sue spalle
-            float minD = Vector3.Dot(transform.position + Vector3.up * 1.38f - ray.origin, ray.direction) + 0.3f;
+            float minD = Vector3.Dot(transform.position + Vector3.up * m_ped.AltezzaArma - ray.origin, ray.direction) + 0.3f;
             for (int i = 0; i < hits.Length; i++)
             {
                 if (hits[i].collider.transform.root == transform.root) continue;
@@ -303,6 +303,8 @@ namespace Salento.Core
         bool m_hasPivot;
         float m_reverseTimer;
         float m_dist = -1f;
+        const float Libera = 0.25f;     // metri che la telecamera si tiene liberi attorno
+        float m_altoAPiedi = 1.58f;     // scende con lui quando si accovaccia: sotto un soffitto basso non ci finisce dentro
         bool m_nascosto;
         Camera m_cam;
         static readonly RaycastHit[] s_hits = new RaycastHit[16];
@@ -526,7 +528,8 @@ namespace Salento.Core
             Quaternion rot = Quaternion.Euler(m_pitch, activeYaw, 0);
 
             float carHeight = car != null ? Mathf.Clamp(car.BodySize.y * 0.85f + 0.55f, 1.45f, 3.1f) : 1.8f;
-            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : jet != null ? 2.6f : (car != null ? carHeight : 1.58f));
+            m_altoAPiedi = Mathf.MoveTowards(m_altoAPiedi, ped.Basso ? 0.9f : 1.58f, 3.4f * Time.deltaTime);
+            Vector3 desiredPivot = target.position + Vector3.up * (boat != null ? 2.1f : jet != null ? 2.6f : (car != null ? carHeight : m_altoAPiedi));
             if (aiming)
             {
                 // spalla destra, ma senza entrare nel muro accanto
@@ -565,13 +568,16 @@ namespace Salento.Core
                 float targetFov = car != null ? Mathf.Lerp(60f, 72f, Mathf.Clamp01((Mathf.Abs(craftSpeed) - 10f) / 38f))
                     : jet != null ? Mathf.Lerp(60f, 74f, Mathf.Clamp01(craftSpeed / 125f)) : (aiming ? 50f : 60f);
                 m_cam.fieldOfView = Mathf.Lerp(m_cam.fieldOfView, targetFov, Time.deltaTime * 5f);
+                // L'immagine comincia dove è ancora larga meno della sfera libera dai muri: se no accanto a un muro un angolo ci entra e si vede attraverso.
+                // Dipende da schermo e campo visivo (16:9 a 60 gradi: 22 cm); i 2 cm di margine sono per rinculo e scossa
+                m_cam.nearClipPlane = Mathf.Min(0.3f, (Libera - 0.02f) / (Mathf.Tan(m_cam.fieldOfView * 0.5f * Mathf.Deg2Rad) * m_cam.aspect));
             }
 
             Vector3 back = rot * Vector3.back;
             // si avvicina di colpo davanti a un muro (mai attraverso), si allontana con calma
             if (m_dist < 0f) m_dist = dist;
             else m_dist = Mathf.Lerp(m_dist, dist, 1f - Mathf.Exp(-5f * Time.deltaTime));
-            if (NearestHit(m_smoothPivot, 0.25f, back, m_dist, target.root, out float wall))
+            if (NearestHit(m_smoothPivot, Libera, back, m_dist, target.root, out float wall))
                 m_dist = Mathf.Max(0.1f, wall);   // prima il minimo era 0,8 m: con le spalle al muro la telecamera ci finiva dentro
             // troppo vicina per inquadrarlo: il personaggio sparisce invece di riempire lo schermo visto da dentro
             Nascondi(ped, !inCraft && m_dist < 0.45f);
