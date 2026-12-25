@@ -430,5 +430,4 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 ### Luoghi delle missioni fatti solo con forme semplici
 
-| Paese | Luogo | Oggi in gioco |
-|---|---|---|
+Finiti tutti il 25/12/2026: l'ultimo era la Fornace delle ceramiche di Cutrofiano.
