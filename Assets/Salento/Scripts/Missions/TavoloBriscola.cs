@@ -9,12 +9,12 @@ namespace Salento.Missions
 {
     /// <summary>
     /// La briscola al tavolo del bar, senza pannelli: ci si siede davvero, si vede coi propri occhi, le carte si tengono in mano e si
-    /// calano sul panno, i soldi stanno sul tavolo e i punti su un quaderno. Sullo schermo restano le battute di chi hai di fronte e un
-    /// suggerimento dei tasti che dopo un po' se ne va. Tavoli, avversari e battute sono in briscola.json; le regole in Briscola.cs;
+    /// calano sul panno, i soldi stanno sul tavolo e i punti su un quaderno. Sullo schermo restano le battute di chi hai di fronte e le
+    /// righe dei tasti (GiocoSeduto). Tavoli, avversari e battute sono in briscola.json; le regole in Briscola.cs;
     /// carte, movimenti e inquadrature in TavoloBriscola.Scena.cs; la gente seduta in Core/PosaCarte.cs.
     /// </summary>
     [DefaultExecutionOrder(80)]
-    public partial class TavoloBriscola : MonoBehaviour
+    public partial class TavoloBriscola : GiocoSeduto
     {
         public static TavoloBriscola Instance { get; private set; }
 
@@ -30,24 +30,14 @@ namespace Salento.Missions
         Tavolo m_tavolo;                 // il più vicino: lì c'è l'avversario
         Rivale m_rivale;
         Ped m_lui;
-        PosaCarte m_suo, m_io;           // l'avversario e il giocatore, da seduti
-        float m_vitaLui, m_vitaIo, m_guardaTra, m_fuggitoFino;
-        Vector3 m_prima;                 // dov'era il giocatore prima di sedersi
-        Quaternion m_primaGiro;
+        PosaCarte m_suo;                 // l'avversario da seduto (il giocatore è m_io)
+        float m_vitaLui, m_guardaTra, m_fuggitoFino;
 
         Briscola m_partita;
-        Coroutine m_corso;
-        bool m_seduto, m_inGioco;        // seduto al tavolo; coi soldi puntati e la partita in corso
+        bool m_inGioco;                  // coi soldi puntati e la partita in corso
         int m_taglio = 1, m_scelta, m_apre, m_ultimaPunta;
-        float m_nero, m_neroMeta;
         readonly float[] m_alza = new float[3];
-        string m_invito;                 // la frase accanto al tasto; null = niente
-        KeyCode m_invitoTasto;
-        string m_scegli;                 // la riga di sopra: come si cambia carta o puntata
-        bool m_alzarsi, m_puntatore;     // la riga per alzarsi; la freccia del mouse sulle carte
-        float m_invitoDa, m_escFino;
-
-        static bool Ricercato => WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0;
+        float m_escFino;
 
         /// <summary>Si può sedere adesso: il bar lì accanto lascia a lui il tasto.</summary>
         public static bool Vicino { get; private set; }
@@ -204,24 +194,13 @@ namespace Salento.Missions
 
         void Siediti(Ped ped)
         {
-            ped.TriggerInteract();
-            m_prima = ped.transform.position;
-            m_primaGiro = ped.transform.rotation;
-            m_vitaIo = ped.Health;
-            m_seduto = true;
             m_inGioco = false;
-            PlayerController.Seduto = true;
-            PlayerController.UiOpen = true;
-            ped.Movement = Vector3.zero;
-            Zitto();
-            m_corso = StartCoroutine(Serata(ped));
+            Comincia(ped, Serata(ped));
         }
 
         /// <summary>Fine: tutto com'era prima di sedersi. rendi = la partita non è finita per colpa di altri, la puntata torna in tasca.</summary>
         void InPiedi(Ped ped, bool rendi)
         {
-            if (m_corso != null) StopCoroutine(m_corso);
-            m_corso = null;
             if (rendi && m_inGioco && MissionManager.Instance != null) MissionManager.Instance.Save.AddMoney(s_tagli[m_taglio]);
             m_inGioco = false;
             m_partita = null;
@@ -231,22 +210,7 @@ namespace Salento.Missions
             m_mazzo.gameObject.SetActive(false);
             m_nomi.text = m_punteggio.text = "";
             if (m_suo != null) { Mani(m_suo); m_suo.Parla = false; }
-            if (m_io != null)
-            {
-                m_io.Alzati(true);
-                m_io = null;
-                ped.transform.SetPositionAndRotation(m_prima, m_primaGiro);
-                Physics.SyncTransforms();
-            }
-            if (m_cam != null) { m_cam.nearClipPlane = m_vicinoPrima; m_cam.fieldOfView = m_campoPrima; }
-            m_cam = null;
-            m_seduto = false;
-            Zitto();
-            m_nero = m_neroMeta = 0f;
-            PlayerController.Seduto = false;
-            Cursor.lockState = CursorLockMode.Locked;
-            Cursor.visible = false;
-            FollowCamera.SwallowClick = Input.GetMouseButton(0);     // il clic di adesso non deve sparare
+            TornaInPiedi(ped);
         }
 
         void Mani(PosaCarte p)
@@ -259,7 +223,7 @@ namespace Salento.Missions
         /// <summary>Ogni fotogramma da seduti: chi disturba la partita, le carte che si muovono, le mani.</summary>
         void AlTavolo(Ped ped, MissionManager mm)
         {
-            bool disturbo = ped.IsDead || ped.Health < m_vitaIo - 0.5f || SalentoGame.InArresto || Ricercato || mm.ActiveMission != null || PlayerController.CutsceneActive;
+            bool disturbo = Disturbato(ped) || mm.ActiveMission != null;
             bool lui = m_lui == null || m_lui.IsDead || m_lui.Health < m_vitaLui - 0.5f;
             if (disturbo || lui)
             {
@@ -267,25 +231,19 @@ namespace Salento.Missions
                 if (lui && m_lui != null) Scappa(ped);
                 return;
             }
-            m_nero = Mathf.MoveTowards(m_nero, m_neroMeta, Time.deltaTime * 4f);
+            Sfuma();
             MuoviVoli(Time.deltaTime);
         }
 
         void LateUpdate()
         {
             if (!m_seduto || m_cam == null || m_io == null) return;
-            Cursor.lockState = CursorLockMode.Confined;                 // la freccia si vede solo quando si sceglie la carta
-            Cursor.visible = m_puntatore && !Comandi.UsaPad;
+            TieniMouse();
             MuoviCamera(Time.deltaTime);
         }
 
         // ------------------------------------------------------------------ la serata
 
-        static bool ConfermaTasto => Comandi.Giu(KeyCode.Return) || (!Comandi.UsaPad && Comandi.Giu(KeyCode.E));
-        static bool Conferma => ConfermaTasto || (!Comandi.UsaPad && Input.GetMouseButtonDown(0));
-        static KeyCode TastoConferma => Comandi.UsaPad ? KeyCode.Return : KeyCode.E;
-
-        IEnumerator Aspetta(float s) { for (float t = 0f; t < s; t += Time.deltaTime) yield return null; }
         IEnumerator FineVoli() { while (m_voli.Count > 0) yield return null; }
 
         PosaCarte Mano(int chi) => chi == 0 ? m_io : m_suo;
@@ -295,13 +253,8 @@ namespace Salento.Missions
         {
             m_neroMeta = 1f;
             while (m_nero < 1f) yield return null;
-            m_io = PosaCarte.Siedi(ped, Mondo(new Vector3(0f, 0f, -Sedile)), m_radice.rotation);
-            m_cam = Camera.main;
-            if (m_io == null || m_cam == null) { m_io = null; InPiedi(ped, true); yield break; }
+            if (!AlPosto(ped, Mondo(new Vector3(0f, 0f, -Sedile)), m_radice.rotation)) { InPiedi(ped, true); yield break; }
             Mani(m_io);
-            m_vicinoPrima = m_cam.nearClipPlane;
-            m_campoPrima = m_cam.fieldOfView;
-            m_cam.nearClipPlane = 0.06f;
             foreach (int s in s_dueLati)
             {
                 Vector3 v = s_ventaglio[s], su = SuVentaglio(s), f = s_faccia[s];
@@ -366,12 +319,6 @@ namespace Salento.Missions
             m_ultimaPunta = s_tagli[m_taglio];
             m_inGioco = true;
             Zitto();
-        }
-
-        static int Rotella()
-        {
-            float r = Input.GetAxisRaw("Mouse ScrollWheel");
-            return r > 0.01f ? 1 : r < -0.01f ? -1 : 0;
         }
 
         IEnumerator Esci(Ped ped)
@@ -681,48 +628,6 @@ namespace Salento.Missions
             if (p != null) p.Parla = false;
         }
 
-        /// <summary>Che cosa si può fare adesso: come si sceglie, che cosa fa il tasto di conferma, e come ci si alza.</summary>
-        void Invito(string testo, KeyCode tasto, string scegli = null, bool alzarsi = false)
-        {
-            if (m_invito == null) m_invitoDa = Time.time;
-            m_invito = testo;
-            m_invitoTasto = tasto;
-            m_scegli = scegli;
-            m_alzarsi = alzarsi;
-        }
-
-        void Zitto() { m_invito = m_scegli = null; m_alzarsi = m_puntatore = false; }
-
-        /// <summary>In basso a destra, una riga per comando, finché tocca a chi gioca; se c'è una battuta lunga stanno sopra.</summary>
-        void Suggerimenti()
-        {
-            float u = Hud.U, a = Mathf.Clamp01((Time.time - m_invitoDa) / 0.15f), passo = 50f * u, x = Screen.width - 60f * u;
-            int righe = 1 + (m_scegli != null ? 1 : 0) + (m_alzarsi ? 1 : 0);
-            bool pad = Comandi.UsaPad;
-            string conferma = m_invitoTasto == KeyCode.None ? null : Comandi.Nome(m_invitoTasto);
-            float largo = LargoRiga(conferma, null, m_invito);
-            if (m_scegli != null) largo = Mathf.Max(largo, LargoRiga(pad ? "Croce" : "A", pad ? null : "D", m_scegli));
-            if (m_alzarsi) largo = Mathf.Max(largo, LargoRiga(Comandi.Nome(KeyCode.Escape), null, "Ti alzi"));
-            var r = new Rect(x - largo, Screen.height - 60f * u - righe * passo, largo, righe * passo);
-            if (!Hud.Posa(Hud.Posto.Comandi, ref r, -1, Screen.height * 0.4f)) return;
-            float yc = r.y + passo * 0.5f;
-            if (m_scegli != null) { RigaTasto(pad ? "Croce" : "A", pad ? null : "D", m_scegli, x, yc, a); yc += passo; }
-            RigaTasto(conferma, null, m_invito, x, yc, a);
-            if (m_alzarsi) RigaTasto(Comandi.Nome(KeyCode.Escape), null, "Ti alzi", x, yc + passo, a);
-        }
-
-        const float Corpo = 32f, AltoTasto = 36f;
-        static float LargoRiga(string t1, string t2, string testo) =>
-            Hud.LargaRiga(testo, Corpo * Hud.U) + (t1 != null ? Hud.LargaTasto(t1, AltoTasto * Hud.U) + 14f * Hud.U : 0f) + (t2 != null ? Hud.LargaTasto(t2, AltoTasto * Hud.U) + 6f * Hud.U : 0f);
-
-        static void RigaTasto(string t1, string t2, string testo, float destra, float yc, float a)
-        {
-            float u = Hud.U, x = destra - LargoRiga(t1, t2, testo);
-            if (t1 != null) x += Hud.Tasto(t1, x, yc, AltoTasto * u, a) + (t2 != null ? 6f : 14f) * u;
-            if (t2 != null) x += Hud.Tasto(t2, x, yc, AltoTasto * u, a) + 14f * u;
-            Hud.Riga(testo, x, yc + Corpo * 0.36f * u, Corpo * u, new Color(1f, 1f, 1f, a));
-        }
-
         void OnGUI()
         {
             if (!Hud.Adesso) return;
@@ -733,15 +638,8 @@ namespace Salento.Missions
                     Hud.InvitoLuogo("Tavolo di briscola", Hud.Tufo, $"C'è {m_rivale.nome}. Si gioca da {s_tagli[0]} a {s_tagli[s_tagli.Length - 1]} euro", SalentoActivities.Instance.interactKey, "Siediti");
                 return;
             }
-            if (m_invito != null && PlayerController.Seduto) Suggerimenti();
+            Suggerimenti();
             if (m_nero > 0f) Buio();
-        }
-
-        void Buio()
-        {
-            GUI.color = new Color(0f, 0f, 0f, Mathf.Clamp01(m_nero));
-            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
-            GUI.color = Color.white;
         }
     }
 }

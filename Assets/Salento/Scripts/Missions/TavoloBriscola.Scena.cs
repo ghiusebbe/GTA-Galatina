@@ -294,9 +294,8 @@ namespace Salento.Missions
 
         enum Vista { Fianco, Mano, Tavolo, Avversario }
         Vista m_vista;
-        float m_lato = 1f, m_vicinoPrima, m_campoPrima, m_campo, m_stacco;
+        float m_lato = 1f, m_campo, m_stacco;
         Vector3 m_camera, m_punto;
-        Camera m_cam;
 
         void Inquadra(Vista v, bool subito = false)
         {

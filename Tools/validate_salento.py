@@ -550,6 +550,34 @@ def main():
             if not any(f.get("chi") == i and f.get("quando") == q and f.get("text") and f.get("it") for f in bri.get("frasi", [])):
                 errors.append(f"briscola.json: '{i}' non ha una frase con traduzione per '{q}'")
 
+    # --- slot.json: premi e rulli della slot "La Taranta d'Oro" (Missions/SlotRegole.cs, Tools/genera_slot.py)
+    try:
+        slot = json.load(open(os.path.join(ROOT, "slot.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"slot.json: non si legge ({e})")
+        slot = {}
+    if slot:
+        sim, due = slot.get("simboli", []), slot.get("dueUguali", {})
+        if len(sim) != 6:
+            errors.append(f"slot.json: {len(sim)} simboli, la tabella dei premi ne disegna 6")
+        rulli = [r.get("giro", []) for r in slot.get("rulli", [])]
+        if len(rulli) != 3:
+            errors.append("slot.json: i rulli devono essere 3")
+        for i, g in enumerate(rulli):
+            if len(g) != 10 or set(g) != set(range(len(sim))):
+                errors.append(f"slot.json: rullo {i + 1}, servono 10 caselle con tutti i simboli almeno una volta")
+            elif any(g[k] == g[k - 1] for k in range(10)):
+                errors.append(f"slot.json: rullo {i + 1}, due caselle vicine con lo stesso simbolo")
+        p = [s.get("probabilita", 0) for s in sim] + [due.get("probabilita", 0)]
+        ritorno = sum(s.get("probabilita", 0) * s.get("paga", 0) for s in sim) + due.get("probabilita", 0) * due.get("paga", 0)
+        if min(p, default=0) <= 0 or sum(p) >= 1:
+            errors.append("slot.json: probabilità sbagliate (tutte sopra lo zero, e insieme meno di 1)")
+        if not 0.85 <= ritorno <= 0.97:
+            errors.append(f"slot.json: la macchina restituisce il {ritorno:.0%} delle puntate, deve stare fra 85% e 97%")
+        pu = slot.get("puntate", [])
+        if len(pu) < 3 or pu != sorted(set(pu)) or pu[0] <= 0:
+            errors.append("slot.json: le puntate vanno dalla più bassa alla più alta, almeno tre")
+
     # --- radio.json: le stazioni della ruota
     radio_path = os.path.join(ROOT, "radio.json")
     try:

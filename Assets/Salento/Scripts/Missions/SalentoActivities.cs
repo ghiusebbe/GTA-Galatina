@@ -123,10 +123,9 @@ namespace Salento.Missions
         int m_simStake;
 
         // Slot Machine a 3 rulli ("La Taranta d'Oro")
-        static readonly string[] s_slotSymbols = { "LIMONE", "CAMPANA", "PASTICCIOTTO", "TAMBURELLO", "TARANTA", "777" };
-        readonly int[] m_slotFinal = new int[3];
-        readonly int[] m_slotDisplay = { 2, 3, 4 };
-        float m_slotAnimTimer;
+        // (premi e rulli in SlotRegole, gli stessi della macchina vera: qui si gioca nelle missioni e dove manca il modello della sala)
+        readonly int[] m_slotUscita = new int[3];
+        SlotRulli m_slotRulli;
 
         // Virtualini Apette
         static readonly string[] s_racers = { "Apetta Turbo di Totò", "Vespetta Bianca", "Fiet Pandora '89", "Lamborghina Trattore" };
@@ -595,46 +594,12 @@ namespace Salento.Missions
             int stake = m_missionBetMode ? Mathf.Max(m_stake, m_missionMinStake) : m_stake;
             if (!save.TrySpend(stake)) { SetStatus("Non hai abbastanza soldi per girare la slot!"); return; }
 
-            // Estrazione bilanciata (~92% RTP: divertente ma senza diventare stampante infinita di soldi!)
-            float roll = UnityEngine.Random.value;
-            int payout = 0;
-            if (roll < 0.008f)
-            {
-                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = 5; // 777 JACKPOT!
-                payout = stake * 20;
-            }
-            else if (roll < 0.033f)
-            {
-                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = 4; // 3x TARANTA
-                payout = stake * 10;
-            }
-            else if (roll < 0.115f)
-            {
-                int sym = UnityEngine.Random.Range(0, 4);
-                m_slotFinal[0] = m_slotFinal[1] = m_slotFinal[2] = sym; // 3 uguali
-                payout = stake * (sym >= 2 ? 4 : 3);
-            }
-            else if (roll < 0.28f)
-            {
-                int sym = UnityEngine.Random.Range(0, 5);
-                int other = (sym + UnityEngine.Random.Range(1, 5)) % 5;
-                m_slotFinal[0] = sym; m_slotFinal[1] = sym; m_slotFinal[2] = other; // 2 uguali
-                payout = Mathf.RoundToInt(stake * 1.4f);
-            }
-            else
-            {
-                int a = UnityEngine.Random.Range(0, s_slotSymbols.Length);
-                int b = (a + UnityEngine.Random.Range(1, 3)) % s_slotSymbols.Length;
-                int c = (b + UnityEngine.Random.Range(1, 3)) % s_slotSymbols.Length;
-                m_slotFinal[0] = a; m_slotFinal[1] = b; m_slotFinal[2] = c;
-                payout = 0;
-            }
-
+            int payout = SlotRegole.Leggi().Estrai(stake, m_slotUscita);
+            m_slotRulli.Parte(m_slotUscita);
             m_simStake = stake;
             m_simPayout = payout;
             m_simWon = payout > 0;
             m_simProgress = 0f;
-            m_slotAnimTimer = 0f;
             m_simResolved = false;
             m_simRunning = true;
             m_simTicker = "I rulli girano... incrocia le dita!";
@@ -704,24 +669,10 @@ namespace Salento.Missions
             }
             else if (m_betTab == 1)
             {
-                m_simProgress += Time.deltaTime;
-                m_slotAnimTimer += Time.deltaTime;
-                if (m_slotAnimTimer >= 0.08f)
-                {
-                    m_slotAnimTimer = 0f;
-                    for (int i = 0; i < 3; i++)
-                    {
-                        float stopAt = 0.85f + i * 0.65f;
-                        m_slotDisplay[i] = m_simProgress >= stopAt
-                            ? m_slotFinal[i]
-                            : (m_slotDisplay[i] + 1) % s_slotSymbols.Length;
-                    }
-                }
-                if (m_simProgress >= 2.35f)
-                {
-                    for (int i = 0; i < 3; i++) m_slotDisplay[i] = m_slotFinal[i];
-                    FinishSim(m_slotFinal[0] == m_slotFinal[1] && m_slotFinal[1] == m_slotFinal[2] ? "Tre uguali" : m_simWon ? "Due uguali" : "Niente");
-                }
+                int fermi = m_slotRulli.Fermi;
+                bool gira = m_slotRulli.Avanza(Time.deltaTime);
+                if (m_slotRulli.Fermi > fermi) SalentoAudio.PlayUi("rullo");
+                if (!gira) FinishSim(SlotRegole.Leggi().Esito(m_slotUscita));
             }
             else if (m_betTab == 2)
             {

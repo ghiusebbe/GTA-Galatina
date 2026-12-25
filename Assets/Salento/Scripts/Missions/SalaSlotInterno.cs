@@ -11,8 +11,8 @@ namespace Salento.Missions
     /// arredata come un centro scommesse: parete di schermi, banconi delle schedine, cassa, totem, angolo slot.
     /// Dentro ci sono clienti e la cassiera. Ai banconi, ai totem e alla cassa premi E per il terminale SalentoBet
     /// (SalaBet: palinsesto dei virtualini, schedina, scontrino; alla cassa e al totem si riscuote), sotto il
-    /// televisore della partita per la diretta a tutto schermo; alle slot e sotto le Apette si apre il pannello di
-    /// SalentoActivities; alla porta si esce.
+    /// televisore della partita per la diretta a tutto schermo; alle slot ci si siede e si tira la leva (SlotTaranta);
+    /// sotto le Apette si apre il pannello di SalentoActivities; alla porta si esce.
     /// Tre schermi della parete fanno vedere i virtualini: la partita in diretta, il palinsesto con le quote (o i
     /// risultati) e la corsa delle Apette. Se stai puntando sulle Apette, sul televisore va la tua corsa.
     /// Una sola stanza per tutte le sale: si mette 45 m sotto la sala in cui entri (come l'officina, OfficinaGarage).
@@ -46,6 +46,7 @@ namespace Salento.Missions
         readonly List<Ped> m_gente = new List<Ped>();
         Tv m_tvCalcio, m_tvApette, m_tvQuote;
         SalaBet m_bet;
+        SlotTaranta m_slot;                      // null se manca il modello: allora si gioca dal pannello
 
         /// <summary>Dove guardare i risultati (il televisore del palinsesto) e dove ritirare (la cassa), con il giocatore
         /// nella sala; da fuori, la porta della sala da cui si è entrati. Per la freccia di SalaBet.</summary>
@@ -122,12 +123,18 @@ namespace Salento.Missions
             m_tvApette = new Tv(m_stanza, new Vector3(TvX[2], TvY, TvZ), Tv.Tipo.Apette);
             m_bet = gameObject.AddComponent<SalaBet>();
 
+            // le slot con le spalle alla parete sinistra: il filo del ripiano a 64 cm dal muro
+            var posti = new Vector3[SlotZ.Length];
+            for (int i = 0; i < posti.Length; i++) posti[i] = new Vector3(-3.86f, 0f, SlotZ[i]);
+            m_slot = gameObject.AddComponent<SlotTaranta>();
+            if (!m_slot.Costruisci(lib, m_stanza, posti, Quaternion.LookRotation(Vector3.left))) { Destroy(m_slot); m_slot = null; }
+
             SalentoAtmosphere.Interni.Add((m_stanza, new Bounds(new Vector3(0f, 1.7f, 0f), new Vector3(9f, 3.6f, 12f))));
             gameObject.SetActive(true);
         }
 
         /// <summary>Neon e schermi del modello: accesi (colore pieno, senza luce né ombra), come in una sala vera.</summary>
-        static void Accendi(Transform modello)
+        internal static void Accendi(Transform modello)
         {
             Shader colore = Shader.Find("Unlit/Color"), texture = Shader.Find("Unlit/Texture");
             var fatti = new Dictionary<Material, Material>();
@@ -199,7 +206,9 @@ namespace Salento.Missions
                     m_vicino = Punto.Niente;
                     if (acts == null || acts.IsOpen || SalaBet.Aperto || PlayerController.UiOpen || ped.IsInVehicle) break;
                     m_vicino = PuntoVicino(m_stanza.InverseTransformPoint(ped.transform.position));
+                    if (m_vicino == Punto.Slot && m_slot != null && !m_slot.CiSiSiede(ped.transform.position)) m_vicino = Punto.Niente;
                     if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) break;
+                    if (m_vicino == Punto.Slot && m_slot != null) { m_slot.Siediti(ped); break; }
                     ped.TriggerInteract();
                     switch (m_vicino)
                     {
@@ -269,15 +278,21 @@ namespace Salento.Missions
             Svuota();
             var rng = new System.Random(Time.frameCount);
             Persona(new Vector3(3.85f, 0.05f, -3.5f), Vector3.left, rng);   // cassiera
-            // uno o due alle slot (guardano la macchina, cioè il muro a sinistra)
+            // uno o due alle slot, seduti a giocare
             int a = rng.Next(SlotZ.Length), b = (a + 2 + rng.Next(3)) % SlotZ.Length;
-            Persona(new Vector3(-3.35f, 0.05f, SlotZ[a]), Vector3.left, rng);
-            if (rng.Next(3) > 0) Persona(new Vector3(-3.35f, 0.05f, SlotZ[b]), Vector3.left, rng);
+            AllaSlot(a, rng);
+            if (rng.Next(3) > 0) AllaSlot(b, rng);
             if (rng.Next(2) == 0) Persona(new Vector3(-3.5f, 0.05f, TotemZ[rng.Next(TotemZ.Length)]), Vector3.left, rng);
             // chi compila la schedina al bancone e chi guarda gli schermi
             Persona(new Vector3(rng.Next(2) == 0 ? -0.45f : 0.45f, 0.05f, BanconiZ[1] - 0.62f), Vector3.forward, rng);
             Persona(new Vector3(-1.9f + (float)rng.NextDouble() * 0.8f, 0.05f, 4.5f), Vector3.forward, rng);
             if (rng.Next(2) == 0) Persona(new Vector3(0.6f + (float)rng.NextDouble() * 0.8f, 0.05f, 3.4f), Vector3.forward, rng);
+        }
+
+        void AllaSlot(int quale, System.Random rng)
+        {
+            Persona(new Vector3(-3.35f, 0.05f, SlotZ[quale]), Vector3.left, rng);
+            if (m_slot != null) m_slot.Cliente(m_gente[m_gente.Count - 1], quale);
         }
 
         void Persona(Vector3 locale, Vector3 verso, System.Random rng)
@@ -289,6 +304,7 @@ namespace Salento.Missions
 
         void Svuota()
         {
+            if (m_slot != null) m_slot.Svuota();
             foreach (var p in m_gente) if (p != null) Destroy(p.gameObject);
             m_gente.Clear();
             m_vicino = Punto.Niente;
@@ -606,7 +622,7 @@ namespace Salento.Missions
             string cosa = m_vicino switch
             {
                 Punto.Porta => "Esci",
-                Punto.Slot => "Gioca alla slot «La Taranta d'Oro»",
+                Punto.Slot => "Siediti alla slot «La Taranta d'Oro»",
                 Punto.Cassa => "Gioca o riscuoti una schedina alla cassa",
                 Punto.Totem => "Gioca o riscuoti una schedina al totem",
                 Punto.Bancone => "Compila una schedina dei virtualini",

@@ -167,32 +167,44 @@ namespace Salento.Missions
             Esito(new Rect(r.x, tab.yMax, r.width, scritta), "Over 2,5: almeno tre gol in tutto. Gol: segnano tutte e due.");
         }
 
+        static Texture2D s_slotFoglio;
+
+        /// <summary>La slot nel pannello: gli stessi rulli e la stessa tabella dei premi della macchina nella sala (props/slot_taranta).</summary>
         void Slot(Rect r, bool ferma)
         {
-            float u = Hud.U, spazio = 14f * u, larga = (r.width - 2f * spazio) / 3f, resto = (124f + AltoGioca) * u + 56f * u, alta = Mathf.Min(240f * u, r.height - resto), y = r.y;
-            if (Hud.Adesso)
+            float u = Hud.U, y = r.y, premi = Mathf.Min(r.width, 760f * u) * 190f / 1264f, alta = Mathf.Min(330f * u, r.height - premi - (AltoGioca + 80f) * u);
+            if (s_slotFoglio == null) s_slotFoglio = Resources.Load<Texture2D>("Salento/Textures/props/slot_taranta");
+            if (m_slotRulli == null) m_slotRulli = new SlotRulli(SlotRegole.Leggi());
+            if (Hud.Adesso && s_slotFoglio != null)
+            {
+                const float Vede = 1.9f;                       // quante caselle si vedono: quella che conta in mezzo, e un po' delle altre
+                float spazio = 10f * u, larga = alta / Vede * 1.25f, tutto = larga * 3f + spazio * 2f, x = r.center.x - tutto * 0.5f;
+                Hud.Arrotondato(new Rect(x - 14f * u, y, tutto + 28f * u, alta), new Color32(14, 9, 6, 255), 14f * u);
                 for (int i = 0; i < 3; i++)
                 {
-                    var rullo = new Rect(r.x + i * (larga + spazio), y, larga, alta);
-                    Hud.Arrotondato(rullo, new Color32(14, 9, 6, 255), 14f * u);
-                    Hud.Arrotondato(new Rect(rullo.x + 5f * u, rullo.y + 5f * u, rullo.width - 10f * u, rullo.height - 10f * u), new Color32(250, 240, 218, 255), 10f * u);
-                    int s = m_slotDisplay[i];
-                    float cap = 46f * u, w = Hud.LargaScritta(s_slotSymbols[s], cap);
-                    cap *= Mathf.Min(s == 5 ? 1.8f : 1f, (rullo.width - 44f * u) / w);
-                    Hud.Scritta(s_slotSymbols[s], rullo.center.x, rullo.center.y + cap * 0.5f, cap, s_coloriRulli[s], 0.5f);
+                    var rullo = new Rect(x + i * (larga + spazio), y + 10f * u, larga, alta - 20f * u);
+                    float vede = Vede * rullo.height / alta, su = m_slotRulli.giro[i] + vede * 0.5f;
+                    GUI.DrawTextureWithTexCoords(rullo, s_slotFoglio, new Rect((i * 256f + 1f) / 2048f, 1f - su / SlotRulli.Celle, 254f / 2048f, vede / SlotRulli.Celle));
+                    // il rullo è tondo: sopra e sotto si scurisce
+                    for (int k = 0; k < 9; k++)
+                    {
+                        float h = rullo.height * 0.03f;
+                        var buio = new Color(0f, 0f, 0f, 0.62f * (1f - k / 9f) * (1f - k / 9f));
+                        Menu.Tinta(new Rect(rullo.x, rullo.y + k * h, rullo.width, h), buio);
+                        Menu.Tinta(new Rect(rullo.x, rullo.yMax - (k + 1) * h, rullo.width, h), buio);
+                    }
                 }
-            y += alta + 16f * u;
-            Hud.Testo("Tre uguali: 777 paga 20 volte, taranta 10, pasticciotto e tamburello 4, limone e campana 3.", new Rect(r.x, y, r.width, 32f * u), 24f * u, Menu.Tenue, TextAnchor.MiddleCenter);
-            Hud.Testo("Due uguali: 1,4 volte.", new Rect(r.x, y + 32f * u, r.width, 32f * u), 24f * u, Menu.Tenue, TextAnchor.MiddleCenter);
-            y += 80f * u;
+                // la riga che conta
+                float linea = y + alta * 0.5f, d = 16f * u;
+                Menu.Tinta(new Rect(x - 14f * u - d, linea - 3f * u, d, 6f * u), Hud.Tufo);
+                Menu.Tinta(new Rect(x + tutto + 14f * u, linea - 3f * u, d, 6f * u), Hud.Tufo);
+                float w = premi * 1264f / 190f;
+                GUI.DrawTextureWithTexCoords(new Rect(r.center.x - w * 0.5f, y + alta + 12f * u, w, premi), s_slotFoglio, new Rect(784f / 2048f, 1f - (876f + 190f) / 2048f, 1264f / 2048f, 190f / 2048f));
+            }
+            y += alta + premi + 26f * u;
             if (Gioca(new Rect(r.x, y, r.width, AltoGioca * u), "Gira per " + Hud.Euro(m_stake), ferma, false)) StartSlotSpin();
             Esito(new Rect(r.x, y + AltoGioca * u + 8f * u, r.width, 44f * u), null);
         }
-
-        static readonly Color[] s_coloriRulli =
-        {
-            new Color32(244, 214, 60, 255), new Color32(238, 160, 48, 255), new Color32(236, 190, 120, 255), new Color32(110, 190, 230, 255), new Color32(240, 92, 70, 255), new Color32(255, 70, 60, 255),
-        };
 
         void Apette(Rect r, bool ferma)
         {

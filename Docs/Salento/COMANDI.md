@@ -95,6 +95,15 @@ Il gioco non si ferma: con **WASD** o la levetta si continua a camminare e a gui
 | Buttare la carta scelta, puntare | **E**, **Invio** o **clic sinistro** | **A** |
 | Alzarsi (a partita cominciata si preme due volte e si perde la puntata) | **Esc** | **B** |
 
+### Alla slot
+
+| | Tastiera e mouse | Pad |
+|---|---|---|
+| Sedersi | **E** | **Y** |
+| Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra** |
+| Tirare la leva | **E**, **Invio** o **clic sinistro** | **A** |
+| Alzarsi | **Esc** | **B** |
+
 ### Nei menu
 
 Vale per tutti (sala slot, bar, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita o compiuta): la voce scelta è color oro.

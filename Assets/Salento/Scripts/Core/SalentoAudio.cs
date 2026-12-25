@@ -174,6 +174,10 @@ namespace Salento.Core
             Register("cala",     () => SynthCarta(0.16f, 0.26f, 0.55f));
             Register("sfiora",   () => SynthCarta(0.045f, 0.12f, 0f));
             Register("mazzo",    () => SynthMazzo());
+            Register("leva",     () => SynthLeva());
+            Register("rullo",    () => SynthThud(0.09f, 240f, 90f, 0.55f));
+            Register("monete",   () => SynthMonete(0.7f, 7));
+            Register("jackpot",  () => SynthMonete(3.0f, 60));
             Register("squillo",  () => SynthSquillo());
             Register("vibra",    () => SynthVibra());
             Register("linea",    () => SynthLinea());
@@ -670,6 +674,48 @@ namespace Salento.Core
         }
 
         /// <summary>Il mazzo mescolato: due volte le carte che si infilano una nell'altra, sempre più in fretta.</summary>
+        /// <summary>La leva della slot: la molla che si carica a scatti, poi il fermo.</summary>
+        static AudioClip SynthLeva()
+        {
+            int n = Mathf.RoundToInt(0.34f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(77);
+            for (int k = 0; k < 6; k++)
+            {
+                bool fermo = k == 5;
+                int da = Mathf.RoundToInt((fermo ? 0.25f : 0.02f + k * 0.042f) * SampleRate), lungo = Mathf.RoundToInt((fermo ? 0.08f : 0.016f) * SampleRate);
+                float fase = 0f;
+                for (int i = 0; i < lungo && da + i < n; i++)
+                {
+                    float env = Mathf.Exp(-6f * i / lungo);
+                    fase += 2f * Mathf.PI * (fermo ? 170f : 900f + k * 60f) / SampleRate;
+                    data[da + i] += (Mathf.Sin(fase) * 0.5f + (float)(rng.NextDouble() - 0.5)) * env * (fermo ? 0.7f : 0.25f);
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("leva", data);
+        }
+
+        /// <summary>Monete che cadono nella vaschetta: tanti tintinnii corti, ognuno con la sua nota.</summary>
+        static AudioClip SynthMonete(float dura, int quante)
+        {
+            int n = Mathf.RoundToInt(dura * SampleRate), lungo = Mathf.RoundToInt(0.16f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(quante);
+            for (int k = 0; k < quante; k++)
+            {
+                int da = Mathf.RoundToInt((k + (float)rng.NextDouble() * 0.7f) / quante * (n - lungo));
+                float nota = 2300f + (float)rng.NextDouble() * 1900f, forte = 0.10f + (float)rng.NextDouble() * 0.12f;
+                for (int i = 0; i < lungo && da + i < n; i++)
+                {
+                    float t = (float)i / SampleRate;
+                    data[da + i] += forte * (Mathf.Sin(2f * Mathf.PI * nota * t) * Mathf.Exp(-34f * t) + 0.6f * Mathf.Sin(2f * Mathf.PI * nota * 1.51f * t) * Mathf.Exp(-55f * t));
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("monete", data);
+        }
+
         static AudioClip SynthMazzo()
         {
             int n = Mathf.RoundToInt(0.95f * SampleRate);
