@@ -150,6 +150,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
 | Sogliano Cavour, frantoio ipogeo | `sogliano_frantoio` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Ugento, Monumento ai Caduti della seconda guerra (Piazza Immacolata) | `ugento_caduti` | `claude/lucid-goodall-pomghx` | 25/12/2026 |
 
 ## Fatti
 
