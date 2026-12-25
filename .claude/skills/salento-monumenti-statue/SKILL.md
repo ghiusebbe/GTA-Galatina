@@ -25,6 +25,7 @@ Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `sale
 |---|---|
 | `da-fare.md` | subito: quali mancano, dove sono, quali foto esistono, da quale partire. **Aggiornalo** quando ne finisci uno |
 | `Modelli/statue.py` | prima di scolpire: `Ricalco` (la figura presa dalla foto), teste, elmetto, foglie, patina, scatole di collisione già pronti |
+| `Modelli/strati.py` | statue in una nicchia o altorilievi, viste solo di fronte: contorni e pieghe letti in pixel su un ritaglio raddrizzato, una pelle sola in due secondi. Esempi in `Modelli/galatina_carmine_figure.py` |
 
 ## Regole che non si discutono
 

@@ -36,7 +36,7 @@ from galatone_crocifisso import prisma  # noqa: E402
 from kit import box, lathe, tube  # noqa: E402
 from lecce_carmine import balla, conchiglia, curvo, dente, fila, fogliolina, giro, lungo, scaglia, tra  # noqa: E402
 from lecce_grazia import aperto  # noqa: E402
-from nardo_teatro import lontana, rett  # noqa: E402
+from nardo_teatro import lontana as _lontana, rett  # noqa: E402
 from scultura import anello, arco, chiocciola, corsa, lastra, nastro, posa, scolpisci, solido, volto  # noqa: E402
 
 ID = "galatina_carmine"
@@ -45,17 +45,44 @@ GIU = -0.604                                               # dalla quota del sag
 kit.P = lambda x, z, d: _P(x, z - GIU, d)
 LAT = (-1, 1)
 
-MW, MU, MA, LE, CO, CF, SC, SF, SO, OC, SP, ZO, UM, PO, PI, LG, VT, FE, FI, IN, IC, PL, TG, BU, PB, CE, TE, BG, CR, LA, CI, GL, TR, VS, LT, PV = (N + n for n in (
+MW, MU, MA, LE, CO, CF, SC, SF, SO, OC, SP, ZO, UM, PO, PI, LG, VT, FE, FI, IN, IC, PL, TG, BU, PB, CE, TE, BG, CR, LA, CI, GL, TR, VS, LT, PV, SA, CA, AT = (N + n for n in (
     "muro_caldo", "muro", "muro_alto", "lesene", "cornici", "cornici_fini", "scolpito", "scolpito_fine", "solchi", "ocra", "muschio", "zoccolo", "umido", "porta", "porta_intagli", "infisso", "vetro", "ferro", "ferro_croce",
-    "intonaco", "intonaco_scuro", "pluviali", "tegole", "buio", "pavimento", "cemento", "terra", "bugnato", "cordolo", "lapide", "vaso_crema", "globo", "tronco", "foglie", "lettere", "palo_verde"))
+    "intonaco", "intonaco_scuro", "pluviali", "tegole", "buio", "pavimento", "cemento", "terra", "bugnato", "cordolo", "lapide", "vaso_crema", "globo", "tronco", "foglie", "lettere", "palo_verde", "scolpito_alto", "cornici_alte", "muro_attico"))
 kit.COLORS.update({
-    MW: (0.835, 0.745, 0.60), MU: (0.865, 0.81, 0.705), MA: (0.845, 0.81, 0.735), LE: (0.87, 0.82, 0.725), CO: (0.825, 0.765, 0.655), CF: (0.835, 0.775, 0.665), SC: (0.80, 0.735, 0.62), SF: (0.835, 0.77, 0.655), SO: (0.56, 0.49, 0.385),
-    OC: (0.80, 0.645, 0.42), SP: (0.50, 0.485, 0.385), ZO: (0.80, 0.72, 0.59), UM: (0.66, 0.635, 0.51), PO: (0.085, 0.072, 0.066), PI: (0.115, 0.098, 0.088), LG: (0.26, 0.16, 0.13), VT: (0.36, 0.42, 0.46), FE: (0.16, 0.165, 0.17), FI: (0.27, 0.215, 0.19),
+    MW: (0.82, 0.73, 0.60), MU: (0.835, 0.79, 0.72), MA: (0.775, 0.745, 0.685), LE: (0.82, 0.775, 0.705), CO: (0.775, 0.715, 0.615), CF: (0.78, 0.72, 0.62), SC: (0.755, 0.69, 0.585), SF: (0.785, 0.72, 0.61), SA: (0.685, 0.63, 0.545), CA: (0.695, 0.65, 0.57), AT: (0.665, 0.645, 0.595), SO: (0.56, 0.49, 0.385),
+    OC: (0.79, 0.655, 0.465), SP: (0.445, 0.425, 0.30), ZO: (0.80, 0.72, 0.59), UM: (0.60, 0.565, 0.41), PO: (0.085, 0.072, 0.066), PI: (0.115, 0.098, 0.088), LG: (0.26, 0.16, 0.13), VT: (0.36, 0.42, 0.46), FE: (0.16, 0.165, 0.17), FI: (0.27, 0.215, 0.19),
     IN: (0.76, 0.70, 0.605), IC: (0.655, 0.60, 0.525), PL: (0.23, 0.195, 0.175), TG: (0.69, 0.60, 0.50), BU: (0.05, 0.045, 0.04), PB: (0.86, 0.835, 0.78), CE: (0.62, 0.60, 0.555), TE: (0.40, 0.33, 0.215), BG: (0.60, 0.555, 0.475), CR: (0.70, 0.66, 0.58),
     LA: (0.88, 0.875, 0.85), CI: (0.83, 0.735, 0.565), GL: (0.89, 0.72, 0.42), TR: (0.32, 0.25, 0.18), VS: (0.20, 0.33, 0.13), LT: (0.17, 0.16, 0.16), PV: (0.17, 0.32, 0.26)})
-kit.TILE.update({MW: 4.0, MU: 4.0, MA: 4.0, LE: 4.0, CO: 2.0, CF: 2.0, SC: 1.4, SF: 1.4, SO: 1.4, OC: 2.0, SP: 2.0, ZO: 2.4, UM: 2.0, PO: 1.0, PI: 1.0, LG: 1.0, VT: 1.0, FE: 1.0, FI: 1.0, IN: 6.0, IC: 4.0, PL: 1.0, TG: 3.0, BU: 1.0,
+kit.TILE.update({SA: 1.4, CA: 2.0, AT: 4.0, MW: 4.0, MU: 4.0, MA: 4.0, LE: 4.0, CO: 2.0, CF: 2.0, SC: 1.4, SF: 1.4, SO: 1.4, OC: 2.0, SP: 2.0, ZO: 2.4, UM: 2.0, PO: 1.0, PI: 1.0, LG: 1.0, VT: 1.0, FE: 1.0, FI: 1.0, IN: 6.0, IC: 4.0, PL: 1.0, TG: 3.0, BU: 1.0,
                  PB: 1.6, CE: 4.0, TE: 3.0, BG: 2.0, CR: 2.0, LA: 1.0, CI: 1.0, GL: 1.0, TR: 1.0, VS: 1.0, LT: 1.0, PV: 1.0})
 A, B = (-16.0, -5.0), (16.0, -5.0)
+_add = kit.add
+IN_ALTO = ((18.90, {MA: AT, LE: AT, MU: AT, CO: CA, CF: CA, SC: SA, SF: SA}), (11.60, {LE: MA, CO: CA, CF: CA, SC: SA, SF: SA}), (11.02, {CO: CA, CF: CA}))
+
+
+def aggiungi(mat, verts, faces):
+    """la pietra in alto è più grigia e più scura: il materiale cambia secondo la quota del pezzo."""
+    if N in mat and verts:
+        z = min(v[2] for v in verts) + GIU
+        for quota, cambi in IN_ALTO:
+            if z > quota:
+                mat = cambi.get(mat, mat)
+                break
+    _add(mat, verts, faces)
+
+
+kit.add = aggiungi
+
+
+def lontana(mat, pts, d0, d1, fianchi=True):
+    """sagoma per la versione da lontano, con lo stesso cambio di colore in alto."""
+    z = min(p[1] for p in pts)
+    _lontana(next((cambi.get(mat, mat) for quota, cambi in IN_ALTO if z > quota), mat), pts, d0, d1, fianchi)
+
+
+def da_lontano(punti, x, z, d0, d1):
+    """sagoma di una figura vista da lontano: punti attorno alla sua origine."""
+    lontana(SC, [(x + a, z + b) for a, b in punti], d0, d1)
 for m_ in (lca, lgr, lsi, lan):                            # gli attrezzi delle altre chiese disegnano coi materiali di questa
     for k_, v_ in dict(MU=MU, LE=LE, LI=LE, SO=SO, CO=CO, CF=CF, SC=SC, SF=SF, OM=SO, ZO=ZO, NI=OC, SP=SP, PA=LE, FILE=FILE).items():
         setattr(m_, k_, v_)
@@ -129,14 +156,14 @@ def muri():
 
 
 def umido():
-    """verde d'umido: a destra in basso, sopra lo zoccolo del portale, e a chiazze sul parapetto."""
-    for x0, x1, z0, h0, h1, d in ((OP + 1.74, 5.42, 0.0, 0.25, 0.62, 0.068), (-5.42, OP - 1.74, 0.0, 0.05, 0.22, 0.068), (-5.5, 5.5, 11.05, 0.08, 0.42, W2 + 0.048)):
-        n = round((x1 - x0) / 0.16)
+    """verde d'umido: a destra in basso, sopra lo zoccolo del portale, e sul parapetto, dal piede in su e a colature dalla cima."""
+    for x0, x1, z0, h0, h1, d, v_ in ((OP + 1.74, 5.42, 0.0, 0.22, 0.58, 0.068, 1), (-5.42, OP - 1.74, 0.0, 0.05, 0.20, 0.068, 1), (-5.55, 5.55, 10.98, 0.06, 0.30, W2 + 0.048, 1), (-5.55, 5.55, 11.712, 0.04, 0.34, W2 + 0.049, -1)):
+        n = round((x1 - x0) / 0.11)
         xs = np.linspace(x0, x1, n + 1)
-        nodi = np.arange(x0 - 1, x1 + 2, 0.7)
-        z = z0 + np.interp(xs, nodi, RNG.uniform(h0, h1, len(nodi))) + RNG.uniform(-0.04, 0.04, n + 1)
-        v = [kit.P(x, z0, d) for x in xs] + [kit.P(x, max(q, z0 + 0.02), d) for x, q in zip(xs, z)]
-        kit.add(UM, v, [[i, i + 1, n + 2 + i, n + 1 + i] for i in range(n)])
+        nodi = np.arange(x0 - 1, x1 + 2, 0.45)
+        h = np.interp(xs, nodi, RNG.uniform(h0, h1, len(nodi))) + RNG.uniform(-0.05, 0.05, n + 1)
+        v = [kit.P(x, z0, d) for x in xs] + [kit.P(x, z0 + v_ * max(q, 0.02), d) for x, q in zip(xs, h)]
+        kit.add(UM, v, [[i, i + 1, n + 2 + i, n + 1 + i][::v_] for i in range(n)])
 
 
 def fascia(pl, pr, dentro, z0, z1, sp, passo, muschio, dietro):
@@ -233,7 +260,7 @@ def croce_cima(c, z, d):
 
 # ---- sculture -----------------------------------------------------------------------------------------------------------------------
 def catalogo():
-    D = {"foglia": lsi.foglia_acanto()}
+    D = {}
     q = [("u", (0.30 * math.cos(t), 0.30 * math.sin(t), 0.03), (0.17, 0.17, 0.09)) for t in (2 * math.pi * k / 5 for k in range(5))] + [("u", (0, 0, 0.10), (0.15, 0.15, 0.10))]
     D["rosa"] = scolpisci("gca_rosa", q, 0.045, 110, 1)
     # cespo d'acanto alto 0,24: cinque foglie lobate che si aprono, più due riccioli in basso
@@ -246,6 +273,14 @@ def catalogo():
     r = [([(0, 0.04), (0, 0.21)], 0.0075, -0.008)] + [([(l * 0.022, 0.06), (l * 0.072, 0.185)], 0.0075, -0.008) for l in LAT] + [([(l * 0.030, 0.04), (l * 0.105, 0.10)], 0.0075, -0.007) for l in LAT]
     r += [([(l * 0.040, 0.05), (l * 0.036, 0.13), (l * 0.030, 0.19)], 0.008, -0.010) for l in LAT] + [([(l * 0.045, 0.035), (l * 0.085, 0.09), (l * 0.105, 0.135)], 0.008, -0.010) for l in LAT]
     D["cespo"] = statue.alleggerisci(lan.incidi(scolpisci("gca_cespo", q, 0.0055, 10 ** 6, 1), r, 0.006), 460)
+    # foglia d'acanto dei capitelli (larga 1, alta 1, la cima si rovescia in fuori di 0,45)
+    q = [("u", (0, 0.22, 0.02), (0.26, 0.30, 0.075)), ("u", (0, 0.50, 0.07), (0.32, 0.28, 0.090)), ("u", (0, 0.74, 0.16), (0.34, 0.17, 0.12)), ("c", (-0.17, 0.87, 0.30), (0.17, 0.87, 0.30), 0.095, 0.095), ("c", (-0.12, 0.79, 0.40), (0.12, 0.79, 0.40), 0.070, 0.070)]
+    for l in LAT:
+        q += [("u", (l * 0.24, 0.24, 0.05), (0.115, 0.125, 0.075)), ("u", (l * 0.33, 0.48, 0.10), (0.125, 0.130, 0.085)), ("u", (l * 0.33, 0.73, 0.20), (0.125, 0.125, 0.095)), ("u", (l * 0.23, 0.88, 0.32), (0.105, 0.095, 0.085))]
+    r = [([(l * 0.045, 0.06), (l * 0.075, 0.40), (l * 0.10, 0.88)], 0.045, -0.040) for l in LAT] + [([(l * 0.10, a), (l * 0.24, a + 0.08), (l * 0.44, a + 0.11)], 0.045, -0.050) for l in LAT for a in (0.26, 0.50, 0.73)]
+    D["acanto"] = statue.alleggerisci(lan.incidi(scolpisci("gca_acanto", q, 0.030, 10 ** 6, 1), r, 0.04), 420)
+    D["acantino"] = statue.alleggerisci(D["acanto"], 200)
+    D["cespino"] = statue.alleggerisci(D["cespo"], 230)
     q = [("u", (0, -0.02, 0.05), (0.075, 0.05, 0.05))] + [("u", (0.075 * k_ * math.cos(a), -0.08 - 0.07 * j, 0.05 + 0.06 * k_ * math.sin(a)), (0.046, 0.05, 0.046)) for j, (n, k_) in enumerate(((5, 1.0), (6, 1.1), (5, 0.9), (4, 0.6), (1, 0.0))) for a in (2 * math.pi * i / n + j for i in range(n))]
     D["grappolo"] = scolpisci("gca_grappolo", q, 0.0135, 420, 1)
     q = [("u", (0, 0.12, 0.03), (0.075, 0.13, 0.055)), ("c", (0, 0.20, 0.03), (0.02, 0.32, 0.04), 0.055, 0.038), ("c", (0.02, 0.33, 0.045), (0.06, 0.315, 0.05), 0.026, 0.008), ("c", (-0.06, 0.18, 0.03), (-0.13, -0.04, 0.02), 0.045, 0.022), ("c", (0.03, 0.02, 0.03), (0.05, -0.06, 0.02), 0.026, 0.020)]
@@ -304,7 +339,7 @@ def porta(D):
 def candelabra(D, x, d, s):
     """fiori, uccelli e cespi d'acanto uno sull'altro."""
     for z, k, giu in ((3.42, 0.95, 0), (2.94, 1.05, 0), (2.70, 0.95, 0), (2.52, 0.78, 1), (1.98, 0.95, 1), (1.76, 0.80, 0), (1.60, 0.72, 0), (1.27, 0.60, 0), (1.52, 0.50, 1)):
-        posa(SF, D["cespo"], x, z + (0.20 * k if giu else 0), d, k, 1, giro=math.pi if giu else 0.0)
+        posa(SF, D["cespino"], x, z + (0.20 * k if giu else 0), d, k, 1, giro=math.pi if giu else 0.0)
     for q in LAT:
         posa(SF, D["rosa"], x + q * 0.055, 3.76, d, 0.13)
         posa(SF, D["uccello"], x + q * 0.075, 2.16, d - 0.010, 0.78, -q)
@@ -322,7 +357,7 @@ def stipite(D, s):
     X = lambda a: OP + s * a
     box(LE, *tra(1, X(VANO - 0.005), X(1.28)), 0.10, 4.50, -1.35, 0.035)
     for i in range(62):                                    # filo di perle lungo il vano
-        balla(SF, X(1.235), 0.62 + 0.0625 * i, 0.036, 0.019, 5)
+        lan.perlina(X(1.235), 0.62 + 0.0625 * i, 0.036, 0.019)
     box(LE, *tra(1, X(1.27), X(1.70)), 0.0, 4.50, -0.30, 0.095)
     a, b = tra(1, X(1.28), X(1.695))
     anello(LE, rett(a + 0.045, b - 0.045, 1.20, 3.84), rett(a, b, 1.10, 3.88), [(0, 0.09), (0, 0.118), (0.4, 0.140), (1, 0.140), (1, 0.05)])
@@ -334,7 +369,7 @@ def stipite(D, s):
     box(LE, a + 0.01, b - 0.01, 3.88, 4.50, -0.1, 0.130)
     corsa(CO, [(a, -0.1), (a, 0.130), (b, 0.130), (b, -0.1)], [(0.0, 3.86), (0.020, 3.875), (0.020, 3.905), (0.0, 3.92)], -0.1)
     for q in (-1, 0, 1):
-        posa(SF, D["foglia"], m + q * 0.10, 3.93, 0.128, 0.12, 1, kz=0.21)
+        posa(SF, D["acantino"], m + q * 0.10, 3.93, 0.128, 0.12, 1, kz=0.21)
     prima = volto(m, 0.165, 0.0)
     for q in LAT:
         profilo = [(0.0, 0.052), (0.035, 0.050), (0.055, 0.066), (0.14, 0.088), (0.185, 0.080), (0.21, 0.060), (0.225, 0.070), (0.255, 0.070)]
@@ -356,12 +391,12 @@ def stipite(D, s):
     nastro(SF, curvo([(X(1.72), 3.98), (X(1.95), 3.99), (X(1.99), 3.90)], 2), 0.030, -0.02, 0.05)
     nastro(LE, curvo([(X(1.76), 3.47), (X(1.90), 3.36), (X(1.99), 3.18), (X(1.95), 3.02), (X(1.80), 2.93), (X(1.74), 2.86)], 3), [0.05, 0.06, 0.07, 0.08, 0.085, 0.09, 0.095, 0.095, 0.09, 0.08, 0.075, 0.07, 0.06, 0.06, 0.05, 0.05], -0.03, 0.085)
     nastro(SF, curvo([(X(1.90), 3.33), (X(1.82), 3.16), (X(1.88), 3.02)], 2), 0.045, -0.03, 0.060)
-    posa(SF, D["foglia"], X(1.83), 3.38, 0.03, 0.11, s, kz=0.20)
+    posa(SF, D["acantino"], X(1.83), 3.38, 0.03, 0.11, s, kz=0.20)
     chiocciola(SF, X(1.80), 2.82, 0.075, -0.02, 0.095, s, 1.5, 0.30)
     corsa(CO, [(tra(1, X(1.70), X(1.93))[0], -0.05), (tra(1, X(1.70), X(1.93))[0], 0.070), (tra(1, X(1.70), X(1.93))[1], 0.070), (tra(1, X(1.70), X(1.93))[1], -0.05)], [(-0.045, 2.58), (-0.02, 2.60), (-0.01, 2.65), (0.0, 2.68), (0.0, 2.72)], -0.03)
     nastro(LE, curvo([(X(1.84), 2.60), (X(1.86), 2.44), (X(1.78), 2.28), (X(1.82), 2.18)], 3), [0.16, 0.16, 0.155, 0.15, 0.14, 0.13, 0.12, 0.11, 0.10, 0.09], -0.03, 0.075)
     chiocciola(SF, X(1.84), 2.27, 0.070, -0.02, 0.095, s, 1.3, 0.34)
-    posa(SF, D["foglia"], X(1.76), 2.24, 0.04, 0.11, s, kz=0.17, giro=math.pi)
+    posa(SF, D["acantino"], X(1.76), 2.24, 0.04, 0.11, s, kz=0.17, giro=math.pi)
     lontana(SC, [(X(1.72), 4.50), (X(1.98), 4.50), (X(1.98), 3.70), (X(1.84), 3.50), (X(1.99), 3.20), (X(1.75), 2.80), (X(1.93), 2.70), (X(1.75), 2.10)][::s], -0.02, 0.09)
 
 
@@ -386,7 +421,7 @@ def trabeazione_portale(D):
         c = OP + s * 1.47
         anello(CO, rett(c - 0.185, c + 0.185, 4.975, 5.335), rett(c - 0.215, c + 0.215, 4.945, 5.365), [(0, 0.17), (0, 0.202), (1, 0.210), (1, 0.17)])
         box(SO, c - 0.183, c + 0.183, 4.977, 5.333, 0.1, 0.1925)
-        posa(SF, D["cespo"], c, 5.03, 0.188, 1.22)
+        posa(SF, D["cespino"], c, 5.03, 0.188, 1.22)
         for q in LAT:
             chiocciola(SF, c + q * 0.105, 5.05, 0.050, 0.17, 0.225, q, 1.2, 0.36)
         x = OP + s * 1.85
@@ -412,7 +447,7 @@ def trabeazione_portale(D):
     conchiglia(OP, 4.66, 0.115, 0.098, 0.060, 7, SF)
     for q in LAT:
         chiocciola(SF, OP + q * 0.13, 4.61, 0.075, 0.08, 0.145, q, 1.4, 0.32)
-        posa(SF, D["foglia"], OP + q * 0.11, 4.55, 0.10, 0.12, q, kz=0.20, giro=-q * 0.9)
+        posa(SF, D["acantino"], OP + q * 0.11, 4.55, 0.10, 0.12, q, kz=0.20, giro=-q * 0.9)
     corsa(CO, [(OP - 1.22, 0.10), (OP + 1.22, 0.10)], [(0.0, 4.46), (0.020, 4.47), (0.020, 4.50), (0.0, 4.515)], -0.05)
     corsa(CO, [(OP - 1.22, 0.10), (OP + 1.22, 0.10)], [(0.0, 4.86), (0.028, 4.875), (0.028, 4.91), (0.0, 4.93)], -0.05)
     fascia(pl, [(0.0, 5.36), (0.020, 5.375), (0.020, 5.46), (0.055, 5.465), (0.065, 5.50), (0.110, 5.54), (0.120, 5.555), (0.225, 5.56), (0.225, 5.64), (0.240, 5.645), (0.270, 5.70), (0.280, 5.715), (0.280, 5.745)],
@@ -476,11 +511,11 @@ def cimasa(D):
     for a, b in zip(ott(0.148), ott(0.148)[1:] + ott(0.148)[:1]):
         n = round(math.dist(a, b) / 0.048)
         for k in range(n):
-            balla(SF, a[0] + (b[0] - a[0]) * (k + 0.5) / n, a[1] + (b[1] - a[1]) * (k + 0.5) / n, 0.040, 0.016, 5)
+            lan.perlina(a[0] + (b[0] - a[0]) * (k + 0.5) / n, a[1] + (b[1] - a[1]) * (k + 0.5) / n, 0.040, 0.016)
     # la Madonna sulle due file di testine alate
     posa(SC, D["madonna"], OP, 6.50, 0.02)
     corona(OP + 0.040, 8.255, 0.105, 0.098, 0.105)
-    lontana(SC, [(OP - 0.36, 7.10), (OP - 0.40, 6.95), (OP - 0.25, 6.45), (OP + 0.30, 6.45), (OP + 0.46, 6.95), (OP + 0.42, 7.28), (OP - 0.36, 7.28)], 0.0, 0.14)
+    da_lontano([(-0.30, 0), (0.42, 0), (0.48, 0.5), (0.42, 0.95), (0.42, 1.5), (0.30, 1.62), (0.15, 1.85), (-0.03, 1.85), (-0.08, 1.5), (-0.30, 1.45), (-0.33, 0.9), (-0.38, 0.5)], OP, 6.50, 0.0, 0.13)
 
 
 def corona(x, z, d, r, h):
@@ -491,6 +526,12 @@ def corona(x, z, d, r, h):
 
 
 # ---- nicchie, edicole, finestrone ---------------------------------------------------------------------------------------------------
+def valva(x, z, r, d, prof, n, mat):
+    """conchiglia col suo guscio dietro, che chiude i vuoti fra le punte."""
+    prisma(mat, [(x + 1.03 * r * math.cos(math.pi * k / 16), z + 1.03 * r * math.sin(math.pi * k / 16)) for k in range(17)], d - 0.03, d + 0.10 * prof)
+    conchiglia(x, z, r, d, prof, n, mat)
+
+
 def nicchia_bassa(D, j):
     c, s = NB[j], (-1, 1)[j]
     X = lambda q, a: c + q * a
@@ -499,7 +540,7 @@ def nicchia_bassa(D, j):
     for q in LAT:
         box(OC, *tra(1, X(q, 0.462), X(q, 0.50)), 2.205, 4.085, -0.40, -0.03)
     prisma(OC, arcata(c, 4.05, 4.10, 0.37), -0.44, -0.30)
-    conchiglia(c, 4.105, 0.345, -0.302, 0.115, 13, CO)
+    valva(c, 4.105, 0.345, -0.302, 0.115, 13, CO)
     lastra(CO, [(c - 0.40, -0.40), (c - 0.40, -0.06), (c - 0.25, -0.13), (c, -0.16), (c + 0.25, -0.13), (c + 0.40, -0.06), (c + 0.40, -0.40)], 4.04, 4.10)
     # riquadro: listelli a gradino, cordone attorcigliato che fa le spalle e l'arco
     anello(LE, rett(c - 0.63, c + 0.63, 2.075, 4.70), rett(c - 0.695, c + 0.695, 2.01, 4.765), [(0, -0.02), (0, 0.055), (0.30, 0.060), (0.35, 0.085), (0.9, 0.090), (1, 0.080), (1, -0.02)])
@@ -509,11 +550,11 @@ def nicchia_bassa(D, j):
     for q in LAT:                                          # foglie negli angoli
         posa(SF, D["rosa"], X(q, 0.500), 4.555, 0.045, 0.14)
         for a, k in ((0.0, 0.95), (-0.55, 0.72), (0.5, 0.62), (math.pi * 0.5, 0.88), (math.pi * 0.72, 0.62)):
-            posa(SF, D["cespo"], X(q, 0.490) - q * 0.02 * math.sin(a), 4.545, 0.040, 0.78 * k, 1, giro=q * (math.pi * 0.5 + a), kz=1.0 * k)
+            posa(SF, D["cespino"], X(q, 0.490) - q * 0.02 * math.sin(a), 4.545, 0.040, 0.78 * k, 1, giro=q * (math.pi * 0.5 + a), kz=1.0 * k)
         # mensola d'acanto coi suoi dadi, e la goccia sotto
         x = X(q, 0.815)
         kit.wedge(LE, x - 0.105, x + 0.105, [(-0.02, 4.72), (-0.02, 4.28), (0.10, 4.28), (0.13, 4.34), (0.09, 4.42), (0.11, 4.55), (0.17, 4.68), (0.17, 4.72)])
-        posa(SF, D["cespo"], x, 4.70, 0.135, 1.05, 1, giro=math.pi, kz=1.30)
+        posa(SF, D["cespino"], x, 4.70, 0.135, 1.05, 1, giro=math.pi, kz=1.30)
         for v in LAT:
             nastro(SF, [(x + v * 0.085, 4.68), (x + v * 0.080, 4.50), (x + v * 0.088, 4.34)], 0.028, 0.0, 0.14)
         lathe(SF, x, 0.11, 4.315, [(-0.045, 0.03), (0.0, 0.05), (0.045, 0.03)], seg=8, squash=1.0)
@@ -550,6 +591,7 @@ def nicchia_bassa(D, j):
             nastro(SF, curvo([(X(q, 0.27 - 0.028 * k), 2.06 + 0.006 * k), (X(q, 0.155 - 0.012 * k), 2.10 + 0.012 * k), (X(q, 0.115 - 0.022 * k), 2.31 - 0.012 * k)], 2), 0.018, 0.07, 0.112)
     lontana(SC, [(c - 0.40, 2.35), (c - 0.35, 2.05), (c + 0.35, 2.05), (c + 0.40, 2.35)], 0.0, 0.11)
     posa(SC, D["frate1" if j == 0 else "frate2"], c, 2.55, -0.20)
+    da_lontano([(-0.17, 0), (0.20, 0), (0.26, 0.5), (0.36, 0.9), (0.22, 1.18), (0.10, 1.27), (0.11, 1.46), (-0.07, 1.46), (-0.07, 1.27), (-0.26, 1.18), (-0.30, 0.5)], c, 2.55, -0.20, 0.02)
 
 
 def edicola_alta(D, j):
@@ -560,7 +602,7 @@ def edicola_alta(D, j):
     for q in LAT:
         box(OC, *tra(1, X(q, 0.492), X(q, 0.53)), 13.03, 14.75, w - 0.42, w - 0.03)
     prisma(OC, arcata(c, 14.70, 14.74, 0.49), w - 0.46, w - 0.30)
-    conchiglia(c, 14.72, 0.475, w - 0.31, 0.17, 9, CO)
+    valva(c, 14.72, 0.475, w - 0.31, 0.17, 9, CO)
     sagoma_ = lambda r, n=18: [(c + r * math.cos(math.pi * (1 - k / n)), 14.76 + r * math.sin(math.pi * (1 - k / n))) for k in range(n + 1)]
     aperto(LE, sagoma_(0.50), sagoma_(0.70), [(0, -0.12), (0, 0.045), (0.15, 0.065), (0.80, 0.065), (0.84, 0.095), (1, 0.095), (1, -0.12)])
     for q in LAT:
@@ -570,7 +612,7 @@ def edicola_alta(D, j):
         for z, k in ((14.40, 0.24), (14.00, 0.30), (13.92, 0.24), (13.45, 0.22)):
             posa(SF, D["rosa"], x, z, w + 0.09, k)
         for z, k, g in ((14.16, 0.70, 1), (13.62, 0.75, 1), (13.66, 0.55, 0), (13.34, 0.55, 1), (14.40, 0.55, 1)):
-            posa(SF, D["cespo"], x, z, w + 0.095, k, 1, giro=math.pi if g else 0.0)
+            posa(SF, D["cespino"], x, z, w + 0.095, k, 1, giro=math.pi if g else 0.0)
         a, b = x - 0.145, x + 0.145
         pt = [(a, w - 0.05), (a, w + 0.10), (b, w + 0.10), (b, w - 0.05)]
         corsa(CO, pt, [(0.0, 14.53), (0.020, 14.55), (0.020, 14.59), (0.045, 14.61), (0.045, 14.66), (0.0, 14.68), (0.0, 14.72), (0.030, 14.73), (0.030, 14.79), (0.095, 14.80), (0.095, 14.835), (0.115, 14.86), (0.115, 14.875)], -0.05)
@@ -579,11 +621,10 @@ def edicola_alta(D, j):
         corsa(CO, pt, [(0.0, 12.98), (0.040, 13.00), (0.055, 13.02), (0.055, 13.12), (0.075, 13.13), (0.075, 13.17)], -0.05)
         corsa(SP, pt, [(0.072, 13.165), (0.085, 13.175), (0.0, 13.21)], -0.05)
         # foglie arricciate in fuori, una sopra l'altra
-        for z, r, v in ((14.36, 0.105, 1), (14.10, 0.120, 1), (13.83, 0.120, -1), (13.58, 0.105, -1)):
-            nastro(SF, curvo([(X(q, 0.85), z - 0.20 * v), (X(q, 0.93), z - 0.10 * v), (X(q, 1.03), z - 0.02 * v), (X(q, 1.08), z + 0.06 * v), (X(q, 1.01), z + 0.10 * v)], 3), [0.03, 0.05, 0.07, 0.085, 0.095, 0.10, 0.10, 0.095, 0.085, 0.07, 0.055, 0.04, 0.03], w - 0.02, w + 0.075)
-            for k in range(3):
-                scaglia(SF, X(q, 0.92 + 0.045 * k), z - (0.05 - 0.035 * k) * v, q * 0.8, 0.5 * v, r * 0.5, r * 1.05, w + 0.04, 0.045)
-        nastro(SF, curvo([(X(q, 0.88), 14.50), (X(q, 0.90), 14.42), (X(q, 1.00), 14.30)], 2), 0.034, w - 0.02, w + 0.05)
+        for z, k, g in ((14.30, 0.26, 0.75), (14.08, 0.31, 0.95), (13.78, 0.31, 2.05), (13.56, 0.27, 2.30)):
+            posa(SF, D["acanto"], X(q, 0.80), z, w - 0.01, 0.80 * k, q, kz=1.12 * k, giro=-q * g)
+            posa(SF, D["acantino"], X(q, 0.84), z - 0.05, w - 0.01, 0.5 * k, q, kz=0.7 * k, giro=-q * (g + 0.55))
+        nastro(LE, curvo([(X(q, 0.86), 14.52), (X(q, 0.88), 14.20), (X(q, 0.86), 13.93), (X(q, 0.88), 13.62), (X(q, 0.92), 13.42)], 3), 0.040, w - 0.02, w + 0.05)
         chiocciola(SF, X(q, 0.98), 13.40, 0.055, w - 0.02, w + 0.06, q, 1.3, 0.36)
         # voluta grande sopra la trabeazione, con la foglia dentro, e il rosone sull'arco
         ramo = curvo([(X(q, 1.06), 14.90), (X(q, 1.13), 15.06), (X(q, 1.15), 15.30), (X(q, 1.09), 15.50), (X(q, 0.97), 15.61), (X(q, 0.86), 15.56)], 3)
@@ -593,21 +634,20 @@ def edicola_alta(D, j):
         nastro(LE, curvo([(X(q, 0.84), 15.44), (X(q, 0.80), 15.26), (X(q, 0.66), 15.22), (X(q, 0.58), 15.32)], 3), 0.060, w - 0.03, w + 0.11)
         for k in range(4):
             scaglia(SF, X(q, 0.93 + 0.030 * k), 15.30 - 0.085 * k, -q * 0.7, 0.8, 0.075, 0.15, w + 0.03, 0.065)
-        posa(SF, D["cespo"], X(q, 0.69), 14.91, w + 0.06, 0.95)
+        posa(SF, D["cespino"], X(q, 0.69), 14.91, w + 0.06, 0.95)
         posa(SF, D["rosa"], X(q, 0.500), 15.325, w + 0.10, 0.34)
         for k in range(5):
             a_ = 0.6 + 1.2 * k
             scaglia(SF, X(q, 0.500) + 0.125 * math.cos(a_), 15.325 + 0.125 * math.sin(a_), math.cos(a_), math.sin(a_), 0.085, 0.09, w + 0.08, 0.040)
         # le foglie a pennacchio ai lati della chiave
-        nastro(SF, curvo([(X(q, 0.38), 15.52), (X(q, 0.52), 15.66), (X(q, 0.58), 15.84), (X(q, 0.50), 15.96), (X(q, 0.40), 15.92)], 3), [0.05, 0.07, 0.09, 0.10, 0.11, 0.115, 0.12, 0.12, 0.11, 0.10, 0.085, 0.07, 0.05], w - 0.03, w + 0.15)
-        for k in range(4):
-            scaglia(SF, X(q, 0.55 - 0.010 * k * k), 15.70 + 0.075 * k, q * (0.8 - 0.35 * k), 0.8, 0.075, 0.13, w + 0.10, 0.060)
+        for x_, z_, k, g in ((0.40, 15.50, 0.34, 0.15), (0.50, 15.52, 0.28, 0.70), (0.30, 15.50, 0.26, -0.25)):
+            posa(SF, D["acanto"], X(q, x_), z_, w + 0.02, 0.62 * k, q, kz=1.25 * k, giro=-q * g)
         # base a volute con le palmette
         nastro(LE, curvo([(X(q, 0.98), 12.98), (X(q, 0.92), 12.82), (X(q, 0.78), 12.58), (X(q, 0.62), 12.48), (X(q, 0.52), 12.60), (X(q, 0.36), 12.70), (X(q, 0.22), 12.60), (X(q, 0.16), 12.46)], 3), 0.075, w - 0.03, w + 0.12)
         chiocciola(LE, X(q, 0.72), 12.83, 0.125, w - 0.03, w + 0.15, q, 1.6, 0.28)
         lungo(SF, curvo([(X(q, 0.56), 12.65), (X(q, 0.40), 12.755), (X(q, 0.24), 12.69)], 3), 0.055, 0.075, 0.065, w + 0.04, 0.055)
-        for k in range(5):
-            scaglia(SF, X(q, 0.90 + 0.055 * k), 12.70 + 0.050 * k, q * 0.85, 0.65, 0.085, 0.17, w + 0.03, 0.075)
+        for k in range(3):
+            posa(SF, D["acantino"], X(q, 0.84 + 0.075 * k), 12.66 + 0.090 * k, w + 0.01, 0.17, q, kz=0.24, giro=-q * (1.15 - 0.12 * k))
         prisma(LE, [(X(q, 0.98), 12.99), (X(q, 0.80), 12.60), (X(q, 0.55), 12.50), (X(q, 0.42), 12.68), (X(q, 0.20), 12.55), (X(q, 0.10), 12.99)][::q], w - 0.05, w + 0.030)
         lontana(CO, [(X(q, 0.98), 13.0), (X(q, 1.10), 12.90), (X(q, 0.70), 12.46), (X(q, 0.40), 12.70), (X(q, 0.15), 12.50), (X(q, 0.10), 13.0)][::q], w, w + 0.12)
         lontana(CO, [(X(q, 0.58), 14.90), (X(q, 1.12), 14.90), (X(q, 1.17), 15.40), (X(q, 0.95), 15.65), (X(q, 0.60), 15.95), (X(q, 0.40), 15.95), (X(q, 0.40), 15.45)][::q], w, w + 0.12)
@@ -620,7 +660,7 @@ def edicola_alta(D, j):
     kit.wedge(LE, c - 0.23, c + 0.23, [(w - 0.05, 15.64), (w - 0.05, 15.30), (w + 0.12, 15.32), (w + 0.17, 15.42), (w + 0.14, 15.52), (w + 0.21, 15.64)])
     for q in LAT:
         chiocciola(SF, X(q, 0.145), 15.44, 0.085, w, w + 0.215, q, 1.4, 0.34)
-    posa(SF, D["foglia"], c, 15.33, w + 0.16, 0.15, 1, kz=0.28)
+    posa(SF, D["acantino"], c, 15.33, w + 0.16, 0.15, 1, kz=0.28)
     pk = [(c - 0.25, w - 0.05), (c - 0.25, w + 0.18), (c + 0.25, w + 0.18), (c + 0.25, w - 0.05)]
     corsa(CO, pk, [(0.0, 15.62), (0.03, 15.64), (0.060, 15.68), (0.060, 15.715), (0.0, 15.74)], -0.15)
     for q in LAT:
@@ -634,9 +674,9 @@ def edicola_alta(D, j):
     pd = [(c - 0.22, w - 0.35), (c - 0.24, w + 0.08), (c - 0.10, w + 0.19), (c + 0.10, w + 0.19), (c + 0.24, w + 0.08), (c + 0.22, w - 0.35)]
     corsa(CO, pd, [(-0.03, 13.34), (0.0, 13.36), (0.045, 13.39), (0.045, 13.425), (0.0, 13.44)], -0.15)
     prisma(LE, [(c - 0.13, 12.45), (c + 0.13, 12.45), (c + 0.22, 13.37), (c - 0.22, 13.37)], w - 0.35, w + 0.055)
-    posa(SF, D["cespo"], c, 12.50, w + 0.050, 1.55, 1, kz=1.75)
+    posa(SF, D["cespino"], c, 12.50, w + 0.050, 1.55, 1, kz=1.75)
     for q in LAT:
-        posa(SF, D["foglia"], X(q, 0.10), 12.52, w + 0.045, 0.15, q, kz=0.46, giro=-q * 0.18)
+        posa(SF, D["acantino"], X(q, 0.10), 12.52, w + 0.045, 0.15, q, kz=0.46, giro=-q * 0.18)
     pm = [(c - 0.20, w - 0.05), (c - 0.20, w + 0.15), (c + 0.20, w + 0.15), (c + 0.20, w - 0.05)]
     corsa(CO, pm, [(-0.02, 12.35), (0.0, 12.36), (0.0, 12.41), (0.060, 12.42), (0.060, 12.455), (0.0, 12.47)], -0.05)
     fila(pm, 0.0, 0.052, dente(CF, 12.365, 12.408, 0.028, 0.55), 0.05)
@@ -645,6 +685,8 @@ def edicola_alta(D, j):
         nastro(SF, [(c + a * 0.75, 12.18), (c + a, 12.27), (c + a * 1.45, 12.35)], [0.045, 0.055, 0.060], w, w + 0.135)
     corsa(CO, [(c - 0.12, w - 0.05), (c - 0.12, w + 0.09), (c + 0.12, w + 0.09), (c + 0.12, w - 0.05)], [(0.0, 12.11), (0.030, 12.12), (0.040, 12.16), (0.0, 12.18)], -0.05)
     posa(SC, D["monaca1" if j == 0 else "monaca2"], c, 13.435 if j == 0 else 13.51, w - 0.19)
+    da_lontano([(-0.28, 0), (0.28, 0), (0.32, 0.9), (0.31, 1.13), (0.12, 1.22), (0.11, 1.53), (-0.06, 1.56), (-0.10, 1.22), (-0.33, 1.13), (-0.32, 0.5)], c, 13.47, w - 0.19, w + 0.02)
+    lontana(SC, rett(c - 0.27, c + 0.27, 13.10, 13.42), w - 0.05, w + 0.09)
 
 
 def finestrone(D):
@@ -666,7 +708,7 @@ def finestrone(D):
         corsa(CO, [(tra(1, X(q, 1.09), X(q, 1.235))[0], w), (tra(1, X(q, 1.09), X(q, 1.235))[0], w + 0.075), (tra(1, X(q, 1.09), X(q, 1.235))[1], w + 0.075), (tra(1, X(q, 1.09), X(q, 1.235))[1], w)], [(0.0, 15.98), (0.02, 16.0), (0.02, 16.03), (0.0, 16.04)], -0.05)
         for k in range(7):
             z = 13.12 + 0.395 * k
-            posa(SF, D["foglia"], X(q, 0.995), z + 0.10, w + 0.045, 0.19, q, kz=0.30, giro=-q * 0.10)
+            posa(SF, D["acantino"], X(q, 0.995), z + 0.10, w + 0.045, 0.19, q, kz=0.30, giro=-q * 0.10)
             for e in (0, 1, 2):
                 scaglia(SF, X(q, 0.935 + 0.012 * e), z + 0.045 + 0.080 * e, -q * 0.7, 0.55, 0.070, 0.105, w + 0.045, 0.055)
             balla(SF, X(q, 0.995), z + 0.035, w + 0.075, 0.040, 6)
@@ -700,7 +742,7 @@ def finestrone(D):
         for k in range(4):
             scaglia(SF, X(q, 0.18 + 0.050 * k), 16.84 + 0.070 * k, q * 0.7, 0.8, 0.085, 0.14, w + 0.10, 0.060)
         for a, k in ((0.62, 0.95), (0.86, 0.85)):
-            posa(SF, D["foglia"], X(q, a), 16.48 + 0.0 * k, w + 0.10, 0.16, q, kz=0.28, giro=-q * 0.4)
+            posa(SF, D["acantino"], X(q, a), 16.48 + 0.0 * k, w + 0.10, 0.16, q, kz=0.28, giro=-q * 0.4)
         lontana(CO, S([(0.98, 16.0), (1.30, 16.08), (1.28, 16.30), (1.16, 16.46), (0.85, 16.95), (0.5, 17.10), (0.2, 17.12), (0.12, 16.80), (0.55, 16.72), (0.85, 16.40)])[::q], w, w + 0.14)
         # peducci piccoli sotto
         x = X(q, 0.92)
@@ -709,7 +751,7 @@ def finestrone(D):
         for v_ in LAT:
             chiocciola(SF, x + v_ * 0.120, 12.60, 0.070, w - 0.02, w + 0.090, v_, 1.4, 0.32)
         posa(SF, D["rosa"], x, 12.61, w + 0.05, 0.12)
-        posa(SF, D["cespo"], x, 12.42, w + 0.045, 0.55)
+        posa(SF, D["cespino"], x, 12.42, w + 0.045, 0.55)
         prisma(CO, [(x - 0.06, 12.38), (x + 0.06, 12.38), (x + 0.03, 12.32), (x, 12.23), (x - 0.03, 12.32)], w - 0.02, w + 0.055)
         lontana(CO, [(x - 0.20, 12.72), (x + 0.20, 12.72), (x, 12.25)][::-1], w, w + 0.07)
     # arco: fascia liscia, foglie a mazzetti, listello
@@ -721,11 +763,11 @@ def finestrone(D):
             x, z = X(q, 0.945 * math.cos(a)), 15.63 + 0.945 * math.sin(a)
             for e in (-1, 0, 1):
                 b = a + e * 0.115
-                posa(SF, D["foglia"], X(q, 0.86 * math.cos(b)), 15.63 + 0.86 * math.sin(b), w + 0.035, 0.115, 1, kz=0.21, giro=(b - math.pi / 2) if q > 0 else (math.pi / 2 - b))
+                posa(SF, D["acantino"], X(q, 0.86 * math.cos(b)), 15.63 + 0.86 * math.sin(b), w + 0.035, 0.115, 1, kz=0.21, giro=(b - math.pi / 2) if q > 0 else (math.pi / 2 - b))
             balla(SF, X(q, 0.86 * math.cos(a)), 15.63 + 0.86 * math.sin(a), w + 0.080, 0.034, 6)
     # chiave, dado e vaso di fiori che taglia l'architrave
     prisma(LE, [(c - 0.13, 16.60), (c + 0.13, 16.60), (c + 0.17, 17.05), (c - 0.17, 17.05)], w - 0.05, w + 0.13)
-    posa(SF, D["cespo"], c, 16.68, w + 0.12, 1.25)
+    posa(SF, D["cespino"], c, 16.68, w + 0.12, 1.25)
     corsa(CO, [(c - 0.16, w - 0.02), (c - 0.16, w + 0.19), (c + 0.16, w + 0.19), (c + 0.16, w - 0.02)], [(0.0, 17.02), (0.0, 17.12), (0.030, 17.14), (0.030, 17.18), (0.0, 17.20)], -0.05)
     lathe(CO, c, w + 0.13, 17.18, [(0.0, 0.10), (0.05, 0.10), (0.08, 0.075), (0.12, 0.10), (0.20, 0.20), (0.30, 0.235), (0.40, 0.18), (0.46, 0.10), (0.52, 0.10), (0.56, 0.14), (0.59, 0.12)], seg=12)
     for k in range(9):
@@ -737,7 +779,7 @@ def finestrone(D):
         nastro(SF, curvo([(X(q, 0.20), 17.40), (X(q, 0.30), 17.50), (X(q, 0.27), 17.66), (X(q, 0.20), 17.70)], 3), 0.045, w + 0.08, w + 0.17)
     fiori = random.Random(4)
     for x, z, k, g in ((0.0, 17.76, 1.35, 0.0), (-0.09, 17.74, 1.10, 0.55), (0.09, 17.74, 1.10, -0.55), (0.0, 17.92, 0.95, 0.0), (-0.12, 17.72, 0.80, 1.15), (0.12, 17.72, 0.80, -1.15)):
-        posa(SF, D["cespo"], c + x, z, w + 0.10 + 0.03 * fiori.random(), k, 1, giro=g)
+        posa(SF, D["cespino"], c + x, z, w + 0.10 + 0.03 * fiori.random(), k, 1, giro=g)
     for x, z in ((-0.13, 17.92), (0.13, 17.92), (0.0, 17.86), (-0.07, 18.02), (0.07, 18.02)):
         posa(SF, D["rosa"], c + x, z, w + 0.15, 0.13)
     lontana(CO, [(c - 0.17, 16.75), (c + 0.17, 16.75), (c + 0.10, 17.25), (c + 0.24, 17.50), (c + 0.12, 17.72), (c + 0.22, 17.90), (c, 18.18), (c - 0.22, 17.90), (c - 0.12, 17.72), (c - 0.24, 17.50), (c - 0.10, 17.25)], w, w + 0.24)
@@ -753,7 +795,7 @@ def finestrone(D):
         nastro(SF, curvo([(X(q, 0.60), 12.80), (X(q, 0.57), 12.62), (X(q, 0.44), 12.45), (X(q, 0.28), 12.42), (X(q, 0.18), 12.30)], 3), 0.060, w - 0.02, w + 0.095)
         for k in range(4):
             scaglia(SF, X(q, 0.60 + 0.016 * k), 12.48 + 0.060 * k, q * 0.8, 0.6, 0.070, 0.13, w + 0.03, 0.060)
-    posa(SF, D["cespo"], c, 12.46, w + 0.045, 1.55, 1, kz=1.50)
+    posa(SF, D["cespino"], c, 12.46, w + 0.045, 1.55, 1, kz=1.50)
     posa(SF, D["rosa"], c, 12.60, w + 0.075, 0.17)
     corsa(CO, [(c - 0.17, w - 0.02), (c - 0.17, w + 0.13), (c + 0.17, w + 0.13), (c + 0.17, w - 0.02)], [(-0.02, 12.20), (0.0, 12.21), (0.035, 12.24), (0.035, 12.275), (0.0, 12.29)], -0.05)
     prisma(LE, [(c - 0.17, 12.21), (c + 0.17, 12.21), (c + 0.10, 12.08), (c, 11.99), (c - 0.10, 12.08)], w - 0.02, w + 0.085)
@@ -806,37 +848,72 @@ def stemma(D):
                 for f in LAT:
                     chiocciola(SF, x + e * 0.075, z + f * 0.085, 0.080, w - 0.02, w + 0.055, e * f, 1.4, 0.34)
             balla(SF, x, z, w + 0.045, 0.045, 6)
-            posa(SF, D["foglia"], x, z - v * 0.05, w + 0.02, 0.10, 1, kz=0.26, giro=0.0 if v < 0 else math.pi)
+            posa(SF, D["acantino"], x, z - v * 0.05, w + 0.02, 0.10, 1, kz=0.26, giro=0.0 if v < 0 else math.pi)
             lontana(CO, rett(x - 0.15, x + 0.15, z - 0.17, z + 0.17), w, w + 0.04, False)
 
 
 # ---- capitelli ----------------------------------------------------------------------------------------------------------------------
-def mezzo_capitello(D, a, b, d, z0, z1):
-    """capitello della striscia stretta accanto alla lesena: due fili di foglie e la voluta schiacciata."""
+def mezzo_capitello(D, a, b, d, z0, z1, alto=False):
+    """capitello della striscia stretta accanto alla lesena: foglie una sull'altra, in quello alto una foglia lunga con la voluta."""
     c, H = (a + b) / 2, z1 - z0
     kit.wedge(CO, a, b, [(d - 0.2, z0), (d + 0.008, z0), (d + 0.035, z0 + 0.6 * H), (d + 0.075, z1 - 0.09 * H), (d - 0.2, z1 - 0.09 * H)])
     box(CO, a - 0.02, b + 0.02, z1 - 0.09 * H, z1, d - 0.2, d + 0.115)
     box(CF, a - 0.01, b + 0.01, z0 - 0.02, z0 + 0.05, d - 0.2, d + 0.028)
-    for k, z in enumerate((0.04, 0.33, 0.60)):
-        posa(SF, D["foglia"], c + (0.03 if k % 2 else -0.03), z0 + z * H, d + 0.010 + 0.022 * k, 0.24, 1, kz=0.33 * H)
+    if alto:
+        posa(SF, D["acantino"], c, z0 + 0.04 * H, d + 0.01, 0.34, 1, kz=0.36 * H)
+        posa(SF, D["acantino"], c, z0 + 0.10 * H, d + 0.03, 0.32, 1, kz=0.56 * H)
+        for q in LAT:
+            chiocciola(SF, c + q * 0.10, z1 - 0.20 * H, 0.10 * H, d, d + 0.115, q, 1.3, 0.34)
+    else:
+        for k in range(4):
+            posa(SF, D["acantino"], c + (0.02 if k % 2 else -0.02), z0 + (0.03 + 0.225 * k) * H, d + 0.008 + 0.016 * k, 0.27, 1, kz=0.25 * H, giro=0.25 if k % 2 else -0.25)
+
+
+def capitello(D, c, w, d, z0, z1, alto):
+    """capitello della lesena, largo w alla base: in basso volute grandi, steli arricciati e mascherone; in alto corinzio con due file di foglie."""
+    H, m = z1 - z0, w / 2
+    kit.wedge(CO, c - m, c + m, [(d - 0.2, z0), (d + 0.01, z0), (d + 0.04, z0 + 0.55 * H), (d + 0.10, z1 - 0.10 * H), (d - 0.2, z1 - 0.10 * H)])
+    box(CF, c - m - 0.02, c + m + 0.02, z0 - 0.025, z0 + 0.05, d - 0.2, d + 0.035)
+    # abaco: tavola coi lati incavati, a due gradini
+    for k, (za, zb) in enumerate(((z1 - 0.115 * H, z1 - 0.045 * H), (z1 - 0.045 * H, z1))):
+        e = 0.025 * k
+        fronte = [(c + (m + 0.17 + e) * t, d + 0.12 + e + 0.13 * t * t) for t in (-1, -0.8, -0.55, -0.28, 0, 0.28, 0.55, 0.8, 1)]
+        lastra(CO if k else CF, [(c - m - 0.05 - e, d - 0.2)] + [(c - m - 0.17 - e, d + 0.16)] + fronte + [(c + m + 0.17 + e, d + 0.16), (c + m + 0.05 + e, d - 0.2)], za, zb)
     for q in LAT:
-        chiocciola(SF, c + q * 0.09, z1 - 0.21 * H, 0.10 * H, d, d + 0.105, q, 1.3, 0.34)
+        if alto:
+            posa(SF, D["acanto"], c + q * 0.17 * w / 0.8, z0 + 0.03 * H, d + 0.015, 0.30, 1, kz=0.36 * H)
+            posa(SF, D["acanto"], c + q * (m - 0.015), z0 + 0.03 * H, d + 0.030, 0.33, 1, kz=0.60 * H, giro=-q * 0.06)
+            chiocciola(SF, c + q * (m - 0.03), z1 - 0.235 * H, 0.112 * H, d + 0.03, d + 0.20, q, 1.6, 0.30)
+            nastro(SF, curvo([(c + q * 0.02, z0 + 0.48 * H), (c + q * 0.10, z0 + 0.64 * H), (c + q * (m - 0.13), z0 + 0.72 * H), (c + q * (m - 0.05), z0 + 0.86 * H)], 3), [0.03, 0.035, 0.04, 0.045, 0.05, 0.05, 0.05, 0.045, 0.04, 0.035], d + 0.02, d + 0.13)
+        else:
+            chiocciola(SF, c + q * (m - 0.02), z1 - 0.40 * H, 0.185, d + 0.02, d + 0.17, q, 1.7, 0.30)
+            posa(SF, D["acanto"], c + q * (m - 0.05), z0 + 0.03 * H, d + 0.030, 0.35, 1, kz=0.44 * H)
+            gambo = curvo([(c + q * 0.02, z0 + 0.05 * H), (c + q * 0.10, z0 + 0.24 * H), (c + q * 0.21, z0 + 0.40 * H), (c + q * 0.16, z0 + 0.52 * H)], 3)
+            nastro(SF, gambo, [0.035, 0.035, 0.04, 0.045, 0.045, 0.045, 0.045, 0.04, 0.035, 0.03], d + 0.01, d + 0.09)
+            nastro(SF, curvo([(c + q * 0.04, z0 + 0.10 * H), (c + q * 0.07, z0 + 0.22 * H), (c + q * 0.14, z0 + 0.25 * H), (c + q * 0.12, z0 + 0.17 * H)], 2), 0.032, d + 0.01, d + 0.08)
+            chiocciola(SF, c + q * 0.085, z1 - 0.10 * H, 0.075, d + 0.05, d + 0.20, -q, 1.4, 0.34)
+    if alto:
+        posa(SF, D["acanto"], c, z0 + 0.36 * H, d + 0.03, 0.22, 1, kz=0.26 * H)
+        posa(SF, D["cespo"], c, z1 - 0.17 * H, d + 0.12, 1.05)
+    else:
+        posa(SF, D["cespo"], c, z0 + 0.62 * H, d + 0.05, 1.15, 1, giro=math.pi)
+        posa(SF, D["rosa"], c, z0 + 0.72 * H, d + 0.08, 0.26)
 
 
 def capitelli(D):
     for m, z0, z1, alto in ((M1, 7.77, 8.87, False), (M2, 16.08, 17.13, True)):
         x0, x1, x2, x3 = m[0][0], m[2][0], m[4][0], m[6][0]
         for s in LAT:
-            lca.capitello(D, s * (x1 + x2) / 2, x2 - x1, m[2][1], z0, z1, alto)
+            capitello(D, s * (x1 + x2) / 2, x2 - x1, m[3][1], z0, z1, alto)
             for a, b in ((x0, x1 - 0.02), (x2 + 0.02, x3)):
-                mezzo_capitello(D, *tra(s, a, b), m[1][1], z0, z1)
+                mezzo_capitello(D, *tra(s, a, b), m[1][1], z0, z1, alto)
             # lo stesso capitello gira sul fianco
             prima = volto(s * x3, 0, s * math.pi / 2)
             dd = m[-1][1]
             a, b = (dd + 0.02, 0.0) if s < 0 else (0.0, -dd - 0.02)
             for k in range(2):
                 t = a + (b - a) * (k + 0.5) / 2
-                mezzo_capitello(D, t - (b - a) / 4 + 0.03, t + (b - a) / 4 - 0.03, 0.0, z0, z1)
+                mezzo_capitello(D, t - (b - a) / 4 + 0.03, t + (b - a) / 4 - 0.03, 0.0, z0, z1, alto)
             kit.frame[:] = prima
 
 
@@ -862,7 +939,7 @@ def fianco(D):
     s6 = -NX
     # muro alto della navata, con le due finestre strombate
     prima = volto(s6, 0, -math.pi / 2)
-    fin = [(arcata(c, 11.9, 15.4, 1.0, 12, 0.5), -0.75) for c in (-11.0, -17.4)]
+    fin = [(arcata(c, 11.9, 15.4, 1.0, 12, 0.5), None) for c in (-11.0, -17.4)]
     solido(IN, rett(-25.3, -1.05, 8.4, 19.6), fin, -1.0, 0.0)
     for c in (-11.0, -17.4):
         # strombo: il vetro è più stretto del vano di fuori
@@ -873,7 +950,6 @@ def fianco(D):
         for z in (12.9, 13.5, 14.1, 14.7):
             box(FE, c - 0.62, c + 0.62, z - 0.015, z + 0.015, -0.77, -0.735)
         box(CO, c - 1.06, c + 1.06, 11.82, 11.90, -0.6, 0.035)
-        striscia(IC, c - 0.98, c + 0.98, 8.75, 11.82, 0.006)
     for d in (-7.6, -14.2, -22.0):
         pluviale(d, 8.7, 18.9)
     kit.frame[:] = prima
@@ -953,8 +1029,9 @@ def corpi():
     kit.frame[:] = prima
     # tetti: navata a due falde basse, transetto e coro
     for z0, z1, d0, d1, w in ((19.96, 21.15, -25.4, -0.9, NX + 0.12), (20.56, 21.75, -27.5, -25.1, 7.55), (16.96, 18.3, FONDO - 0.1, -27.3, 7.52)):
-        prisma(TG, [(-w, z0 - 0.25), (w, z0 - 0.25), (w, z0), (0, z1), (-w, z0)], d0, d1)
+        prisma(TG, [(-w, z0 - 0.03), (w, z0 - 0.03), (w, z0), (0, z1), (-w, z0)], d0, d1)
     box(MA, -4.0, 4.0, 18.5, 21.0, -1.1, -0.9)
+    box(IN, -7.42, 7.42, 19.6, 20.52, -27.3, -25.12)
 
 
 # ---- sagrato ------------------------------------------------------------------------------------------------------------------------
@@ -1050,11 +1127,13 @@ def sagrato():
         corsa(CR, [(-1.15, -0.27), (-1.15, 0.27), (1.15, 0.27), (1.15, -0.27)], [(0.0, 0.34), (0.03, 0.37), (0.03, 0.45), (0.0, 0.47)], -0.3)
         box(CR, -1.15, 1.15, 0.36, 0.468, -0.27, 0.0)
         kit.frame[:] = prima
-    # palo verde coi due fari
-    tube(PV, (-0.75, -0.1, 14.2), (-0.75, 7.6, 14.2), 0.075, 0.05, 8)
-    box(PV, -1.05, -0.45, 7.55, 7.62, 14.12, 14.28)
-    for x in (-1.0, -0.5):
-        box(FE, x - 0.19, x + 0.19, 7.62, 7.95, 14.0, 14.22)
+    # palo verde coi due fari, sul marciapiede fuori dal muro
+    tube(PV, (-8.5, -1.3, 15.45), (-8.5, 11.0, 15.45), 0.075, 0.045, 8)
+    box(PV, -8.82, -8.18, 10.86, 10.92, 15.41, 15.49)
+    box(PV, -8.70, -8.30, 5.38, 5.43, 15.42, 15.48)
+    for q in LAT:
+        box(FE, *tra(1, -8.5 + q * 0.09, -8.5 + q * 0.50), 10.94, 11.32, 15.18, 15.40)
+        box(FE, *tra(1, -8.5 + q * 0.12, -8.5 + q * 0.26), 5.36, 5.52, 15.28, 15.44)
 
 
 def croce_missione(x=5.05, d=3.85):
@@ -1228,7 +1307,7 @@ def masse():
         kit.frame[:] = prima
         for x, d, k, *_ in VASI:
             box(CI, x - 0.38 * k, x + 0.38 * k, 0.0, 0.87 * k, d - 0.38 * k, d + 0.38 * k)
-        box(PV, -0.82, -0.68, -0.1, 7.6, 14.13, 14.27)
+        box(PV, -8.57, -8.43, -1.2, 11.0, 15.38, 15.52)
     solo_urto(f)
 
 
@@ -1276,9 +1355,9 @@ def intonaco():
                 m = sum(np.roll(m, k, asse_) for k in range(-n // c // 3, n // c // 3 + 1)) / (n // c // 3 - (-n // c // 3) + 1)
         return m / max(1e-6, np.abs(m).max())
     largo, medio, fino = morbida(4), morbida(8), nuvole(rng, n, 32)
-    fili = np.interp(np.arange(n), np.arange(0, n + 4, 4), np.r_[rng.uniform(0, 1, 64), 0.5]) ** 2.5
+    fili = np.interp(np.arange(n), np.arange(0, n + 8, 8), np.r_[rng.uniform(0, 1, 32), 0.5]) ** 2.0
     fuori = {}
-    for nome, forza in ((IN, 0.16), (IC, 0.10)):
+    for nome, forza in ((IN, 0.075), (IC, 0.06)):
         cola = fili[None] * np.clip(0.55 + 0.6 * largo, 0, 1)
         t = 1 + 0.045 * largo + 0.040 * medio + 0.030 * fino - forza * cola + rng.uniform(-0.022, 0.022, (n, n))
         c = np.array(kit.COLORS[nome]) * t[..., None]
@@ -1331,19 +1410,19 @@ def main():
     for i, m in enumerate((MW, MU, MA, LE, CO, CF, SC, SF, SO, FE)):   # materiali usati anche da lontano: un sassolino murato li fa esistere
         box(m, -0.02 + 0.1 * i, 0.02 + 0.1 * i, 12.0, 12.04, -0.8, -0.76)
     ob = kit.build(ID)
-    ob["lod1_min"] = 0.25
-    ob["lod1_fermi"] = ",".join((MW, MU, MA, LE, CO, IN, TG, PB, CE, TE, BG, CR, VT, PO, OC, LG, IC, UM))
-    ob["lod1_via"] = ",".join((SF, SC, CF, SO, PI, LT))
+    ob["lod1_min"] = 0.30
+    ob["lod1_fermi"] = ",".join((MW, MU, MA, AT, LE, CO, IN, TG, PB, CE, TE, BG, CR, VT, OC, LG, IC, UM, FI))
+    ob["lod1_via"] = ",".join((SF, SC, SA, CF, SO, PI, LT))
     if not bozza:
         piazza = [(x, -5 - d, z) for x, d, z in ((0, 8, 1.6), (-6, 8, 1.6), (5, 12, 1.6), (0, 20, 1.2), (-20, 14, 0.5), (12, 22, 1.4), (-24, 0, 0.0), (-20, -20, 0.0), (0, 3, 1.6), (2.4, 2, 1.6), (-3, 2, 1.6), (0, 12, 12), (-11, -12, 1.8), (9, 11, 1.6))]
         print("facce mai visibili tolte:", scultura.togli_nascoste(ob, occhi=piazza, suolo=-2.4))
     scultura.collisioni_fine(ID + "_collisioni")
     scultura.lontano_fine(ob, ID + "_lontano")
     r = lambda v, p=0.004: ("rumore", 128, v, p)
-    conci = lambda v, f=0.93, m=0.06: ("conci", 256, 11, 6, v, f, m)
+    conci = lambda v, f=0.93, m=0.04: ("conci", 256, 11, 6, v, f, m)
     img = scultura.pietre_texture(FILE, 1724, {
-        MW: conci(0.055), MU: conci(0.035), MA: conci(0.045, 0.94, 0.10), LE: ("conci", 256, 11, 6, 0.030, 0.96, 0.06), CO: r(0.06, 0.02), CF: r(0.05, 0.02), SC: r(0.06, 0.02), SF: r(0.06, 0.02), SO: r(0.08), OC: r(0.06), SP: r(0.16, 0.05), ZO: ("conci", 128, 6, 5, 0.07, 0.86, 0.10),
-        UM: r(0.14, 0.04), PO: r(0.10, 0.008), PI: r(0.10, 0.008), LG: r(0.06), VT: r(0.05, 0.0), FE: r(0.08, 0.004), FI: r(0.12, 0.01), PL: r(0.10, 0.006), TG: r(0.10, 0.02), BU: r(0.05, 0.0), TE: r(0.18, 0.04), CR: r(0.14, 0.05), LA: r(0.04, 0.0),
+        MW: conci(0.050), MU: conci(0.030), MA: conci(0.040, 0.94, 0.06), AT: conci(0.040, 0.94, 0.08), LE: ("conci", 256, 11, 6, 0.028, 0.96, 0.04), CO: r(0.06), CF: r(0.05), SC: r(0.06), SF: r(0.05), SA: r(0.09), CA: r(0.10), SO: r(0.08), OC: r(0.06, 0.001), SP: r(0.18, 0.012), ZO: ("conci", 128, 6, 5, 0.07, 0.86, 0.10),
+        UM: r(0.16, 0.01), PO: r(0.10, 0.008), PI: r(0.10, 0.008), LG: r(0.06), VT: r(0.05, 0.0), FE: r(0.08, 0.004), FI: r(0.12, 0.01), PL: r(0.10, 0.006), TG: r(0.10, 0.008), BU: r(0.05, 0.0), TE: r(0.18, 0.04), CR: r(0.12, 0.010), LA: r(0.04, 0.0),
         CI: r(0.05, 0.004), GL: r(0.05, 0.0), TR: r(0.20, 0.03), VS: r(0.14, 0.0), LT: r(0.02, 0.0), PV: r(0.05, 0.0)})
     img.update(intonaco())
     img[CE], img[PB], img[BG] = quadretti(CE), lisca(PB), bugne(BG)

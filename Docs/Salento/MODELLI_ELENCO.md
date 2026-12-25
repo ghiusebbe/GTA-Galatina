@@ -40,8 +40,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 **Cutrofiano**
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
-- ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
-- 🔨 Chiesa del Carmine
+- ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Chiesa del Carmine · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
 - ❌ Chiese: Madonna della Luce, Battenti, San Rocco, Immacolata, Anime, San Biagio · Teatro Tartaro
 
 **Galatone**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 144 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 145 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Galatina, chiesa del Carmine | `galatina_carmine` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -266,6 +264,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Melpignano | Palazzo Marchesale Castriota | `melpignano_palazzo_marchesale` | in gioco | nuovo, 24/12/2026, misurato su cinque foto con la fotocamera ricostruita, sulle ortofoto e sulla Carta Tecnica: facciata di 50 metri con le finestre a timpano, portale con le colonne e il balcone, cornicione con l'iscrizione, ala vecchia con la guardiola, muro e torre tonda; dietro arcone, logge e cortile con la balaustra. Si passa dal portone al giardino; stanze chiuse. 121.075 triangoli, 25.000 da lontano. Stimati la quota del cortile, il retro a ovest, la torre e gli estremi dell'iscrizione; non ancora visto in gioco; fonti in `Tools/sorgenti/melpignano_palazzo_marchesale` |
 | Soleto | Chiesa Madre di Maria Santissima Assunta | `soleto_assunta` | in gioco | nuova, 24/12/2026, attaccata alla Guglia, misurata su sette foto agganciate alla torre, sulle ortofoto e sulla Carta Tecnica: facciata a due ordini con fregio a triglifi, finestra a pera e portone a cassettoni, muro lasciato a denti, fianco nord col portale laterale, contrafforti e finestroni, transetto con la fascia di cocci, campanile con tre campane, sacrestia, coro e abside a cinque lati; prima era una sagoma. 25.592 triangoli, 11.552 da lontano. Stimato tutto il lato sud (nessuna foto); porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/soleto_assunta` |
 | Soleto | Chiesa di Santo Stefano | `soleto_santo_stefano` | in gioco | nuova, 24/12/2026, misurata su sette foto e sull'ortofoto: facciata trecentesca rosa con gli archetti a scala, rosone a otto raggi con le palmette, portale di pietra tarlata, campanile a vela, muro col portone ad arco accanto; 23.700 triangoli (12.000 da lontano). Fianchi e retro stimati. Non ancora vista in gioco |
+| Galatina | Chiesa del Carmine | `galatina_carmine` | in gioco | nuova, 25/12/2026, misurata su cinque foto risolte insieme, OpenStreetMap, Carta Tecnica e ortofoto: facciata del 1724 a due ordini, quasi 28 m con la croce, portale scolpito con la Madonna del Carmine sui cherubini, due frati nelle nicchie, due monache nelle edicole, finestrone, stemma, volute e guglie; fianco con navata, cappelle e transetto; sagrato rialzato con muro, ringhiera, panche, croce della Missione del 1935, palo coi fari e nove palme; prima era una sagoma. 194.717 triangoli, 23.535 da lontano, collisioni 840. Stimati retro, lato del convento e cancello; porta chiusa; non ancora vista in gioco; fonti in `Tools/sorgenti/galatina_carmine/LEGGIMI.md` |
 | Galatina | Torre dell'Orologio | `galatina_torre_orologio` | in gioco | rifatta dic 2026 con le misure da sei foto: 19,6 m al colmo, lesene a coppie, stemma con chiavi e civetta, scudi sabaudi, volute con ghirlanda, ore romane, due campane, pilastro d'angolo col trofeo d'armi (non un leone); 29.970 triangoli (14.840 da lontano); retro e fianco stimati; nuova versione non ancora vista in gioco |
 | Tutti (tranne Galatina e Lecce) | Stazione ferroviaria | `stazione` | in gioco | dicembre 2026; una sola per 14 paesi (campo `modello` del luogo), il nome sui cartelli lo scrive il gioco. Script `Modelli/stazione.py` |
 | Lecce | Stazione di Lecce | `stazione_lecce` | scritto, da provare in gioco | dicembre 2026; fabbricato, atrio attraversabile e pensiline, 16.700 triangoli. Senza Blender: lo script `Tools/modelli/stazione_lecce.py` scrive un modello della libreria (`Props/stazione_lecce.json`); stimati atrio, testate delle ali e pensilina di ferro (vedi `Tools/sorgenti/lecce_stazione/LEGGIMI.md`) |
@@ -331,7 +330,7 @@ lanterne, semaforo e aeroporto sono già nella tabella qui sopra; qui ci sono gl
 | Negozi e portoni: vetrine, serrande, portone | `vetrina_*`, `serranda_*`, `portone` | 5 | `vetrine.py`, `props_citta.py` |
 | Luci: lampione e lanterna a muro | `lampione`, `lanterna_muro` | 2 | `props_citta.py` |
 | Vasi, tavolino del bar, lavagnetta | `vaso_*`, `tavolino_bar`, `lavagnetta` | 4 | `props_citta.py` |
-| Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 8 | `alberi_citta.py`, `palma_cc0.py`, `pini_aleppo.py` (pini d'Aleppo storti `pino_3` e `pino_4`, 25/12/2026: escono in tutte le pinete insieme a quelli a ombrello) |
+| Alberi dei paesi: pini, lecci, palme | `pino_*`, `leccio_*`, `palma_*` | 10 | `alberi_citta.py`, `palma_cc0.py`, `pini_aleppo.py` (pini d'Aleppo storti `pino_3` e `pino_4`, 25/12/2026: escono in tutte le pinete insieme a quelli a ombrello), `palme_ventaglio.py` (washingtonia alta `palma_3` e palma bassa a ventaglio `palma_4`, 25/12/2026: per ora solo sul sagrato del Carmine a Galatina) |
 | Ulivi sani (4) e secchi (2), pajare (2) | `ulivo_*`, `pajara_*` | 8 | `props_campagna.py` |
 | Muretti a secco: 16 moduli e 2 testate | `muretto_*` | 18 | `muretto_secco.py` |
 

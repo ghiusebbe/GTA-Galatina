@@ -5,9 +5,11 @@ Le teste sono visi generici (statue.testa). Quale santo sia ogni figura non lo d
 """
 import math
 
+import numpy as np
+
 import statue
 from scultura import scolpisci
-from strati import Strati, unisci
+from strati import Strati, curva, unisci
 
 LAT = (-1, 1)
 
@@ -52,8 +54,8 @@ def frati(D):
     st.gonfia([(284, 1384), (310, 1366), (360, 1335), (400, 1312), (450, 1345), (400, 1362), (340, 1392), (296, 1396)], 0.09, 0.075, 0.03).gonfia([(552, 1388), (560, 1350), (600, 1344), (640, 1368), (644, 1390)], 0.13, 0.085, 0.03)
     corpo = st.pelle(6200)
     barba = scolpisci("gcf_barba", [("u", (0.0, -0.095, 0.070), (0.062, 0.040, 0.050)), ("u", (0, -0.120, 0.070), (0.040, 0.032, 0.036))] + [("c", (l * 0.012, -0.050, 0.108), (l * 0.048, -0.072, 0.088), 0.012, 0.008) for l in LAT] + [("u", (l * 0.078, -0.055, 0.030), (0.022, 0.050, 0.040)) for l in LAT], 0.0075, 300, 1)
-    capelli = scolpisci("gcf_chierica", [("u", (0.104 * math.cos(a), 0.030 + 0.020 * math.sin(3 * a), -0.005 + 0.088 * math.sin(a) * 0.9), (0.026, 0.036, 0.026)) for a in (2 * math.pi * k / 16 for k in range(16)) if math.sin(a) < 0.75], 0.0085, 320, 1)
-    D["frate1"] = unisci(corpo, (statue.testa("folla_uomo_05", 0.232, 6, -2, 0, 1300), 0.018, 1.335, 0.115), (barba, 0.022, 1.335, 0.115), (capelli, 0.018, 1.345, 0.105))
+    capelli = scolpisci("gcf_chierica", [("u", (0, 0.036, -0.022), (0.086, 0.082, 0.088)), ("u", (0, 0.070, 0.010), (0.070, 0.050, 0.070))] + [("u", (l * 0.079, 0.010 - 0.022 * k, -0.005 - 0.012 * k), (0.017, 0.030, 0.034)) for l in LAT for k in range(3)], 0.0080, 420, 1)
+    D["frate1"] = unisci(corpo, (statue.testa("folla_uomo_05", 0.232, 6, -2, 0, 1300), 0.018, 1.335, 0.115), (barba, 0.022, 1.335, 0.115), (capelli, 0.018, 1.335, 0.115))
 
     # ---- frate senza barba, con un pane (o una pietra) in mano
     st = Strati(3.15, 4.10, 900, 990, 1484, 0.0062, (3.72, 2.53))
@@ -72,8 +74,8 @@ def frati(D):
     st.tubo([(402, 318), (402, 340), (440, 354), (490, 366), (535, 380)], 0.185, 0.016).tubo([(600, 312), (608, 340), (580, 362), (538, 380)], 0.185, 0.016)
     st.gonfia([(430, 352), (468, 290), (565, 290), (595, 345), (535, 380)], 0.10, 0.08, 0.05)
     st.gonfia([(424, 1402), (458, 1376), (500, 1368), (512, 1402)], 0.13, 0.080, 0.03).gonfia([(628, 1392), (690, 1358), (750, 1378), (798, 1408), (640, 1410)], 0.12, 0.080, 0.03)
-    capelli = scolpisci("gcf_capelli", [("u", (0.100 * math.cos(a), 0.050 + 0.052 * max(0.0, math.sin(a)), 0.0), (0.030, 0.040, 0.060)) for a in (-0.35 + (math.pi + 0.7) * k / 12 for k in range(13))] + [("u", (0.030 * k, 0.092 - 0.010 * abs(k), 0.055), (0.024, 0.024, 0.030)) for k in (-2, -1, 0, 1, 2)], 0.0085, 340, 1)
-    D["frate2"] = unisci(st.pelle(6200), (statue.testa("folla_uomo_02", 0.222, 14, 0, 0, 1300), 0.020, 1.342, 0.115), (capelli, 0.022, 1.342, 0.105))
+    capelli = scolpisci("gcf_capelli", [("u", (0, 0.036, -0.022), (0.087, 0.084, 0.090)), ("u", (0, 0.074, 0.018), (0.072, 0.040, 0.068))] + [("u", (0.024 * k, 0.076 - 0.004 * k * k, 0.074 - 0.004 * k * k), (0.017, 0.022, 0.016)) for k in (-2, -1, 0, 1, 2)] + [("u", (l * 0.080, 0.012 - 0.020 * k, -0.004 - 0.012 * k), (0.017, 0.028, 0.034)) for l in LAT for k in range(3)], 0.0080, 440, 1)
+    D["frate2"] = unisci(st.pelle(6200), (statue.testa("folla_uomo_02", 0.222, 14, 0, 0, 1300), 0.020, 1.342, 0.115), (capelli, 0.021, 1.340, 0.113, 0.97))
 
 
 def velata(D, nome, st, viso_, sx, dx, cima, gola):
@@ -127,9 +129,18 @@ def monache(D):
     velata(D, "monaca2", st, (12, 0.038, 1.392, 0.200), [(398, 72), (378, 150), (366, 250), (335, 310), (300, 338)], [(500, 68), (520, 150), (532, 245), (552, 310), (572, 345)], [(398, 72), (420, 42), (448, 32), (478, 42), (500, 68)], [(384, 236), (450, 262), (522, 238)])
 
 
-def ala(st, contorno, penne, d0, alto=0.050, bordo=0.035):
-    """ala di cherubino: la massa e le penne incise lungo."""
-    st.gonfia(contorno, d0, alto, bordo).pieghe(penne, 0.013, 0.013)
+def ala(st, contorno, penne, d0, alto=0.012, bordo=0.030, quante=5):
+    """ala di cherubino: la massa sotto e le penne sopra, una accanto all'altra; penne = prima, (in mezzo) e ultima."""
+    st.gonfia(contorno, d0, alto, bordo)
+    L = [curva(p, 6) for p in penne]
+    L = [np.array([q[round(t * (len(q) - 1))] for t in np.linspace(0, 1, 9)]) for q in L]
+    for k in range(quante):
+        t = k / (quante - 1) * (len(L) - 1)
+        a = min(int(t), len(L) - 2)
+        q = L[a] * (1 - t + a) + L[a + 1] * (t - a)
+        q = q[0] + (q - q[0]) * (1.0 if k % 2 else 0.90)
+        st.tubo([tuple(p) for p in q], d0 + 0.016 + 0.008 * (k % 2), 0.0125, 0.0175)
+        st.tubo([tuple(p) for p in q[:5]], d0 + 0.030, 0.0130, 0.0100)
 
 
 def madonna(D):
