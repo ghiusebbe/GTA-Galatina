@@ -109,7 +109,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Torri costiere** (tabella con i punti in "Da fare")
 - ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca
-- ❌ Le altre 39 della costa fra Torre Veneri e Torre delle Saline
+- 🔨 Nardò: Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace
+- ❌ Le altre 34 della costa fra Torre Veneri e Torre delle Saline
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -154,6 +155,11 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Torre Uluzzo (Nardò) | `torreuluzzo_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
+| Torre dell'Alto (Santa Maria dell'Alto) (Nardò) | `torrealto_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
+| Torre Inserraglio (Nardò) | `torreinserraglio_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
+| Torre Sant'Isidoro (Nardò) | `torresantisidoro_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
+| Torre Squillace (Nardò) | `torresquillace_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 
 ## Fatti
 
