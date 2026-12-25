@@ -41,7 +41,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Chiesa Madre della Neve · Fornace delle ceramiche (inventata)
 **Galatina**
 - ✅ Santa Caterina · Chiesa Madre · Cappella di San Paolo · Piazza San Pietro · Torre dell'Orologio · la Pupa · Monumento ai Caduti · Villetta (Piazza Cesari) · Stazione · Aeroporto militare · Bar Sport · Pasticceria · Casa di nonna Tetta
-- ❌ Chiese: Madonna della Luce, Battenti, San Rocco, Immacolata, Carmine, Anime, San Biagio · Teatro Tartaro
+- 🔨 Chiesa del Carmine
+- ❌ Chiese: Madonna della Luce, Battenti, San Rocco, Immacolata, Anime, San Biagio · Teatro Tartaro
 
 **Galatone**
 - ✅ Chiesa Madre · Castello · Crocifisso della Pietà · Monumento ai Caduti
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Galatina, chiesa del Carmine | `galatina_carmine` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
