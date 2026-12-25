@@ -49,7 +49,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Gallipoli**
 - ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
-- ❌ Chiese: San Domenico al Rosario, Crocifisso, Santa Maria degli Angeli, San Giuseppe e Buona Morte, Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
+- 🔨 San Giuseppe e Buona Morte
+- ❌ Chiese: San Domenico al Rosario, Crocifisso, Santa Maria degli Angeli, Anime, Santi Medici, Santa Cristina, Sacro Cuore · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
 - ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Teatro Politeama Greco · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene, Santa Chiara, Santa Maria della Grazia, Sant'Angelo · Monumento ai Caduti · Stazione · Bottega della cartapesta · Studio dell'avvocato Carrozzo
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Gallipoli, chiesa di San Giuseppe e della Buona Morte | `gallipoli_buona_morte` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
