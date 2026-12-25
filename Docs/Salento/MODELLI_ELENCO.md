@@ -48,8 +48,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Annunziata (Santa Lucia), Madonna Odigitria
 
 **Gallipoli**
-- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Santa Cristina · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
-- 🔨 Chiesa del Sacro Cuore
+- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Santa Cristina · Sacro Cuore · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
 - ❌ Chiese: Anime, Santi Medici · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
@@ -125,7 +124,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 172 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 173 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,7 +146,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa del Sacro Cuore, Gallipoli | `gallipoli_sacro_cuore` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
@@ -226,6 +224,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Gallipoli | Oratorio dell'Immacolata Concezione, Via Raymondo Alessandro Pasca | `gallipoli_immacolata` | in gioco | nuovo, 25/12/2026, misurato su una panoramica, OpenStreetMap, Carta Tecnica e ortofoto: facciata ocra e azzurra con due porte a timpano, finestrone con la stella a sei punte, lesene coi capitelli a foglie (quello di destra ha perso la tinta), cornicione scrostato coi coppi, fastigio a volute con la croce di pietra; muretto del cortile, tre aiuole di piante grasse, panettoni e cartello; 34.775 triangoli, 24.983 da lontano, 416 di collisione; fianchi, retro, tetto e muro dietro il pannello del giubileo stimati; panettoni spostati sul bordo della strada; non provato in gioco |
 | Gallipoli | Cappella di Santa Cristina, sulla banchina del porto | `gallipoli_santa_cristina` | in gioco | nuova, 25/12/2026, misurata su una foto (scarto medio 1,3 pixel), OpenStreetMap, Carta Tecnica e ortofoto: scatola bianca col muro di facciata dritto più alto del tetto di coppi, cimasa di tufo, pilastrino con la corona di foglie sopra una base a volute, frontoncino consumato, porta di legno coi quadrifogli, due palle di pietra agli spigoli, leggio con la targa; 7.526 triangoli, 2.329 da lontano, 92 di collisione; fianco destro, retro e colmo del tetto stimati; i due gradini fra piazza e banchina non ci sono; stradina della banchina stretta a 4,6 m; non provata in gioco |
 | Gallipoli | Santuario di Santa Maria del Canneto | `gallipoli_canneto` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme (scarti di 3-4 pixel su 1.920), DBT e ortofoto: loggia color ocra con tre archi, capitelli e ghiere scolpite, cancelli di ferro, volte, portale di pietra scura col timpano spezzato, facciata alta col medaglione dipinto e la croce, campanile di carparo, case bianche attorno e gradinata; prima era una sagoma. 33.926 triangoli, 8.951 da lontano, collisioni 552. Stimati il retro, i lati delle case bianche e i tetti bassi; targhe e cartello senza parole; porte chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_canneto` |
+| Gallipoli | Chiesa del Sacro Cuore, su Piazza Tellini | `gallipoli_sacro_cuore` | in gioco | nuova, 25/12/2026, misurata su una foto di fronte, Carta Tecnica e ortofoto: quattro pilastri a coste alti fino a 25 metri, tre portali a triangolo coi gradoni, mosaico del Sacro Cuore, rosone traforato, campanile con l'orologio, ala del convento con le trifore e il portico; davanti il cortile con la cancellata, gli ulivi, la siepe e le panchine; 79.600 triangoli (24.800 da lontano); non ancora vista in gioco; stimati fianchi, retro e metà sinistra del convento (vedi `Tools/sorgenti/gallipoli_sacro_cuore/LEGGIMI.md`) |
 | Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte alla quota della strada); non ancora visto in gioco |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte e gradini alla quota della strada); non ancora visto in gioco |
 | Castro | Torre Capanne e mura | `castro_torrione` | in gioco | dicembre 2026; rivisto il 24/12/2026 (base e terrazzo sul terreno vero); non ancora visto in gioco; vasi con gazanie CC0 |
