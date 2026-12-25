@@ -35,6 +35,9 @@ namespace Salento.Missions
             public MissionMarker marker;
             public bool garage;   // officina con la serranda: al volante ci si entra da lì, non con E
             public bool pesce;    // ristorante sull'acqua: menu di mare al posto del bancone del bar
+            public bool dentro;   // il locale ha un interno: si ordina al banco vero e si gioca al tavolo vero, con chi ci sta seduto
+            public int scheda;    // pagina con cui si apre il menu del bar: 0 = bancone, 1 = briscola
+            public float raggio;  // da quanto vicino si usa; 0 = interactRadius
         }
 
         /// <summary>Il menu delle modifiche è aperto (lo guarda OfficinaGarage per sapere quando riportare l'auto in strada).</summary>
@@ -54,7 +57,8 @@ namespace Salento.Missions
             public MissionMarker marker;
         }
 
-        public IReadOnlyList<ActivitySpot> Spots => m_spots;
+        /// <summary>I locali, uno per luogo: per la mappa e il diario (il tavolo della briscola sta col suo bar).</summary>
+        public IReadOnlyList<ActivitySpot> Spots => m_elenco;
         public IReadOnlyList<CollectibleSpot> Collectibles => m_collectibles;
         public ActivitySpot NearbySpot { get; private set; }
         public bool IsOpen => m_openSpot != null || m_missionBetMode || m_shop.Active || m_viaggio != null;
@@ -83,7 +87,7 @@ namespace Salento.Missions
             return m_activeBountyPositions;
         }
 
-        readonly List<ActivitySpot> m_spots = new List<ActivitySpot>();
+        readonly List<ActivitySpot> m_spots = new List<ActivitySpot>(), m_elenco = new List<ActivitySpot>();
         readonly List<CollectibleSpot> m_collectibles = new List<CollectibleSpot>();
         bool m_built;
 
@@ -157,7 +161,7 @@ namespace Salento.Missions
         string m_briscolaLog = "";
         string m_ginoQuip = "";
         /// <summary>Contro chi si gioca a briscola: Gino, o Zi' Ntoni quando il giocatore è Gino.</summary>
-        static string Rivale => Looks.PlayerModel == 7 ? "Zi' Ntoni" : "Gino";
+        static string Rivale => Looks.PlayerModel == 7 || (Instance != null && Instance.m_openSpot != null && Instance.m_openSpot.dentro) ? "Zi' Ntoni" : "Gino";
         bool m_cpuLedCardReady;
         BriscolaCard m_cpuLedCard;
 
@@ -290,6 +294,23 @@ namespace Salento.Missions
                 marker = MissionMarker.Create(wp, 2.2f, MissionMarker.Kind.Activity, title)
             };
             m_spots.Add(spot);
+            m_elenco.Add(spot);
+            if (type != ActivityType.Food) return;
+
+            // locale in cui si entra: il cerchio sta davanti al banco, e un altro più piccolo al tavolo della briscola
+            var luogo = world.Data.pois.Find(x => x.id == poi);
+            if (!Interno.Punto(world, luogo, luogo?.interno?.banco, out var banco)) return;
+            Destroy(spot.marker.gameObject);
+            spot.worldPos = banco;
+            spot.dentro = true;
+            spot.raggio = 1.5f;
+            spot.marker = MissionMarker.Create(banco, 0.6f, MissionMarker.Kind.Activity, title);
+            if (!Interno.Punto(world, luogo, luogo.interno.briscola, out var tavolo)) return;
+            m_spots.Add(new ActivitySpot
+            {
+                id = id + "_briscola", poi = poi, title = title, town = town, offset = offset, type = type, worldPos = tavolo, dentro = true, scheda = 1, raggio = 1.3f,
+                marker = MissionMarker.Create(tavolo, 0.4f, MissionMarker.Kind.Activity, title, colonna: false)
+            });
         }
 
         void AddCollectible(string id, string poi, string title, string note, Vector2 offset)
@@ -410,13 +431,13 @@ namespace Salento.Missions
                     SalentoAudio.PlayUi("hit");
                     m_openSpot = NearbySpot;
                     m_statusMsg = null;
-                    m_foodTab = 0;
+                    m_foodTab = m_openSpot.scheda;
                     if (m_openSpot.type == ActivityType.Betting)
                     {
                         ResetBetSim();
                         RollVirtualBoard();
                     }
-                    else if (m_openSpot.type == ActivityType.Food && m_briscolaActive && m_briscolaSpotId != m_openSpot.id)
+                    else if (m_openSpot.type == ActivityType.Food && m_briscolaActive && m_briscolaSpotId != m_openSpot.poi)
                     {
                         // Se si entra in un bar diverso, azzera la partita lasciata a metà altrove
                         m_briscolaActive = false;
@@ -433,13 +454,13 @@ namespace Salento.Missions
 
         ActivitySpot FindNearbySpot(Vector3 pp)
         {
-            float r2 = interactRadius * interactRadius;
             for (int i = 0; i < m_spots.Count; i++)
             {
                 var s = m_spots[i];
                 float dx = pp.x - s.worldPos.x, dz = pp.z - s.worldPos.z;
                 // anche in altezza: dentro la sala slot (sotto terra) il marcatore della porta di sopra non conta
-                if (dx * dx + dz * dz <= r2 && Mathf.Abs(pp.y - s.worldPos.y) < 4f) return s;
+                float r = s.raggio > 0f ? s.raggio : interactRadius;
+                if (dx * dx + dz * dz <= r * r && Mathf.Abs(pp.y - s.worldPos.y) < 4f) return s;
             }
             return null;
         }
@@ -805,7 +826,8 @@ namespace Salento.Missions
                 string sub = NearbySpot.type switch
                 {
                     ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o alle Apette",
-                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
+                    ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : NearbySpot.scheda == 1 ? "Una mano a briscola con Zi' Ntoni"
+                        : NearbySpot.dentro ? "Al banco: caffè in ghiaccio, pasticciotti, rustici" : "Cibo salentino, caffè in ghiaccio e Tavolo di Briscola",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",
                     ActivityType.Train => "Prendi il treno per un altro paese",
@@ -814,7 +836,7 @@ namespace Salento.Missions
                         : NearbySpot.garage ? "Ripara o noleggia un mezzo — per le modifiche entra con l'auto dalla serranda"
                         : "Ripara o noleggia un mezzo — al volante: vernice, pezzi, motore"
                 };
-                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, "Entra");
+                Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, NearbySpot.scheda == 1 ? "Siediti" : NearbySpot.dentro ? "Ordina" : "Entra");
             }
 
             bool lavoro = SalentoJobs.Instance != null && SalentoJobs.Instance.Target.HasValue;       // l'obiettivo del lavoro prende il posto della taglia
@@ -866,7 +888,7 @@ namespace Salento.Missions
             m_cpuLedCardReady = false;
             m_briscolaActive = true;
             m_briscolaOver = false;
-            m_briscolaSpotId = m_openSpot != null ? m_openSpot.id : null;
+            m_briscolaSpotId = m_openSpot != null ? m_openSpot.poi : null;
             m_briscolaLog = "";
             m_ginoQuip = Looks.PlayerModel == 7
                 ? "Zi' Ntoni: «Ssèttate, Gino. Osce te mparu comu se perde.»"

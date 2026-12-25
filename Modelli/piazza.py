@@ -1,15 +1,15 @@
 """
 Piazza San Pietro, Piazza Alighieri e i luoghi intorno, con gli id di world.json:
-galatina_piazza, galatina_bar (Bar Sport), galatina_pasticceria (Pasticceria De Paolis),
+galatina_piazza, galatina_pasticceria (Pasticceria De Paolis),
 galatina_pupa (la "Lampada senza luce" nella fontana di Piazza Alighieri).
 Lo script capisce cosa costruire dal nome del .blend aperto:
 
-    blender -b --python Tools/blender_landmark.py -- crea galatina_bar          (una volta sola)
-    blender -b Modelli/galatina_bar.blend --python Modelli/piazza.py
-    blender -b Modelli/galatina_bar.blend --python Tools/blender_landmark.py -- esporta
+    blender -b --python Tools/blender_landmark.py -- crea galatina_pasticceria          (una volta sola)
+    blender -b Modelli/galatina_pasticceria.blend --python Modelli/piazza.py
+    blender -b Modelli/galatina_pasticceria.blend --python Tools/blender_landmark.py -- esporta
 
-Bar e pasticceria sono luoghi di fantasia: hanno l'ingombro del segnaposto del gioco (12 x 9 m, facciata 0,5 m
-dietro il punto del luogo). La Cappella di San Paolo ha il suo script: Modelli/galatina_cappella.py.
+La pasticceria è un luogo di fantasia: ha l'ingombro del segnaposto del gioco (12 x 9 m, facciata 0,5 m
+dietro il punto del luogo). La Cappella di San Paolo e il Bar Sport hanno il loro script: Modelli/galatina_cappella.py e Modelli/galatina_bar.py.
 """
 import json
 import random
@@ -160,24 +160,13 @@ def shop(wall, awning, sign, bar):
         box("ferro", x - 0.012, x + 0.012, 4.42, 5.35, 0.938, 0.962)
     kit.build("bottega")
 
-    # arredi: lanterne a muro; fuori dal bar tavolini, sedie di plastica e cestino; alla pasticceria due vasi
+    # arredi: lanterne a muro e due vasi
     lantern = kit.prop("street_lamp_02", 250)
     for s in (-1, 1):
         kit.place(lantern, s * 4.95, -0.5 - 0.1 - 0.4, 4.6)
-    if bar:
-        table = kit.prop("outdoor_table_chair_set_01", 500)
-        chair = kit.prop("plastic_monobloc_chair_01", 200)
-        bin_ = kit.prop("metal_trash_can", 150, key="cestino", keep=lambda n: n in (
-            "metal_trash_can", "metal_trash_can_handle_left", "metal_trash_can_handle_right"))
-        for x, y, r in ((-3.7, -2.3, 1.45), (3.3, -2.3, 1.7)):          # sotto la tenda, fuori dalla strada
-            kit.place(table, x, y, rot=r)
-        for x, r in ((-5.5, 0.2), (5.0, -0.15)):
-            kit.place(chair, x, -1.2, rot=r)
-        kit.place(bin_, 5.7, -1.0)
-    else:
-        plant = kit.prop("potted_plant_02", 400)
-        for s in (-1, 1):
-            kit.place(plant, s * 1.75, -1.05, scale=1.6)
+    plant = kit.prop("potted_plant_02", 400)
+    for s in (-1, 1):
+        kit.place(plant, s * 1.75, -1.05, scale=1.6)
 
 
 # ---- Lampada senza luce, "la Pupa" (Gaetano Martinez, 1928; nella fontana di Piazza Alighieri dal 1936) -----------
@@ -577,7 +566,6 @@ def pupa():
 
 WHAT = {
     "galatina_piazza": piazza,
-    "galatina_bar": lambda: shop("intonaco_giallo", "tenda_rossa", "BAR SPORT", True),
     "galatina_pasticceria": lambda: shop("intonaco_panna", "tenda_verde", "PASTICCERIA DE PAOLIS", False),
     "galatina_pupa": pupa,
 }

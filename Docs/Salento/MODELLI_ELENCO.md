@@ -147,7 +147,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Galatina, Bar Sport (inventato): interno | `galatina_bar` | `claude/adoring-edison-beh3gj` | 25/12/2026 |
 | Villa Sangiovanni, Leuca | `leuca_sangiovanni` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
@@ -162,7 +161,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatina | Monumento ai Caduti | `galatina_caduti` | in gioco | nuovo, 22/12/2026, sulle misure di quattro foto: fante, Patria con l'insegna e quadriga sul retro scolpiti; 65.264 triangoli; non ancora visto in gioco; stimati la base, i fianchi e il retro delle statue, i nomi sulle lastre non si leggono (vedi `Tools/sorgenti/galatina_caduti/LEGGIMI.md`) |
 | Galatina | Piazza Fortunato Cesari (villetta) | `galatina_villa` | in gioco | |
 | Galatina | Stazione | `galatina_stazione` | in gioco | |
-| Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | |
+| Galatina | Bar Sport (fittizio) | `galatina_bar` | in gioco | rifatto il 25/12/2026 con l'interno: sala col bancone, saletta coi giochi e il tavolo della briscola; 26.840 triangoli; gente e lampade dal campo `interno` (`Scripts/World/Interno.cs`); versione nuova non ancora vista in gioco (vedi `Tools/sorgenti/galatina_bar/LEGGIMI.md`) |
 | Galatina | Pasticceria De Paolis (fittizia) | `galatina_pasticceria` | in gioco | |
 | Galatina | Casa di nonna Tetta | `galatina_casa_nonna` | in gioco | |
 | Campagna | Masseria Li Ragni (fittizia) | `masseria_li_ragni` | in gioco | |

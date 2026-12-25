@@ -39,6 +39,7 @@ poi cerca `error CS` nel log.
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
 | `Core/Targhe.cs` | Targhe italiane al posto di quelle dei modelli: un foglio di disegni e un materiale per tutte (`Tools/genera_targhe.py`, `Tools/posa_targhe.py`) |
 | `World/Fontana.cs` | Acqua viva nella vasca di un modello (zampilli, gocce, suono, fari di notte), dal campo `fontana` del luogo in `world.json`; vasca tonda (`raggio`) o di altra forma (`specchio`) |
+| `World/Interno.cs` | Locali in cui si entra a piedi senza dissolvenza, dal campo `interno` del luogo: penombra, lampade, gente (anche seduta) che c'è solo quando il giocatore è vicino; se in giro c'è già la stessa persona per una missione, lì dentro non compare. Il cerchio al banco e quello al tavolo della briscola li mette `SalentoActivities.AddSpot` |
 | `World/Laghi.cs` | Laghetti a quota diversa dal mare, dal campo `lago` del luogo: acqua da disegnare e `Laghi.Pelo(p, out quota)`. Chi chiede "sono in acqua?" usa `SalentoWorld.SullAcqua`, non solo `Boat.WaterY` e `IsOnLand` |
 | `World/Aeroporto.cs` | La base aerea di Galatina da `aeroporto.json` (lo scrive `Tools/aeroporto.py`): suolo, pista, edifici, rete, sbarre. `Dentro(p)` dice se si è oltre la rete |
 | `Core/ZonaMilitare.cs`, `Core/Aereo.cs` | Avviso, stelle, avieri e sirena della base; i jet che si pilotano (`Ped.CurrentPlane`, `IsInCraft` = auto, barca o aereo) |

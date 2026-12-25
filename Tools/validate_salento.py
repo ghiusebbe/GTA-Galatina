@@ -32,6 +32,8 @@ LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "ca
              "cava", "pineta", "quercia", "giardino", "porta"}
 
 errors, warnings = [], []
+with open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8") as _f:
+    MODELLI_PERSONE = {c.get("model") for c in json.load(_f)["personaggi"]}
 
 
 # quelle che sanno disegnare World/Natura.cs e OsmTownBuilder.cs
@@ -200,6 +202,37 @@ def main():
                     errors.append(f"POI '{p['id']}': gli ugelli della fontana sono sott'acqua")
             except (KeyError, ValueError, AttributeError) as e:
                 errors.append(f"POI '{p['id']}': campo fontana scritto male ({e!r})")
+
+        if p.get("interno"):                       # locale in cui si entra (World/Interno.cs)
+            q = p["interno"]
+            try:
+                s = [float(n) for n in q["stanza"].split(",")]
+                if len(s) != 6 or s[0] >= s[1] or s[2] >= s[3] or not s[4] + 2 < s[5]:
+                    errors.append(f"POI '{p['id']}': la stanza dell'interno è \"x0,x1,z0,z1,pavimento,soffitto\", col soffitto almeno 2 m sopra il pavimento")
+                else:
+                    dentro = lambda x, z: s[0] < x < s[1] and s[2] < z < s[3]
+                    punti = [("banco", q["banco"].split(","))] if q.get("banco") else []
+                    punti += [("briscola", q["briscola"].split(","))] if q.get("briscola") else []
+                    for v in filter(None, q.get("persone", "").split(";")):
+                        chi, dove = v.split(":")
+                        dove = dove.split(",")
+                        if len(dove) not in (3, 4) or dove[3:] not in ([], ["seduto"]):
+                            errors.append(f"POI '{p['id']}': persona dell'interno scritta male: '{v}' (modello[/riserva]:x,z,giro[,seduto])")
+                        float(dove[2])
+                        for m in chi.split("/"):
+                            if int(m) not in MODELLI_PERSONE:
+                                errors.append(f"POI '{p['id']}': persona dell'interno con modello {m} che non è in personaggi.json")
+                        punti.append((f"persona {chi}", dove))
+                    for nome, xz in punti:
+                        if not dentro(float(xz[0]), float(xz[1])):
+                            errors.append(f"POI '{p['id']}': interno, '{nome}' cade fuori dalla stanza")
+                    luci = [[float(n) for n in v.split(",")] for v in q.get("luci", "").split(";") if v]
+                    if any(len(l) != 3 or not dentro(l[0], l[2]) or not s[4] < l[1] < s[5] for l in luci):
+                        errors.append(f"POI '{p['id']}': una lampada dell'interno non è \"x,altezza,z\" o cade fuori dalla stanza")
+                    if len(luci) > 4:
+                        warnings.append(f"POI '{p['id']}': {len(luci)} lampade nell'interno: ognuna ridisegna tutto il modello, meglio 2-4")
+            except (KeyError, ValueError, AttributeError, IndexError) as e:
+                errors.append(f"POI '{p['id']}': campo interno scritto male ({e!r})")
 
         if p.get("cascata"):                       # acqua che scorre a certe ore (World/Cascata.cs)
             k = p["cascata"]

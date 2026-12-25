@@ -43,7 +43,8 @@ namespace Salento.Missions
             return m;
         }
 
-        public static MissionMarker Create(Vector3 position, float radius, Kind kind, string label)
+        /// <param name="colonna">Falso = solo il cerchio a terra, per un posto dentro una stanza.</param>
+        public static MissionMarker Create(Vector3 position, float radius, Kind kind, string label, bool colonna = true)
         {
             var go = new GameObject("Marker " + kind);
             var mk = go.AddComponent<MissionMarker>();
@@ -71,6 +72,8 @@ namespace Salento.Missions
             ring.transform.localScale = new Vector3(radius * 2f, 0.04f, radius * 2f);
             ring.transform.localPosition = Vector3.up * 0.09f;
             ring.GetComponent<Renderer>().sharedMaterial = Faint(kind, 0.32f);
+
+            if (!colonna) return mk;
 
             // colonna di luce semitrasparente visibile da lontano senza accecare la strada
             var beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);

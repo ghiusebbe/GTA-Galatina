@@ -14,6 +14,7 @@ Anteprime di un modello di luogo e foglio di confronto fra modelli, da lanciare 
       Uno scatto solo da dove vuoi: punto della camera, punto guardato (coordinate del modello: x dall'asse, z da terra, d verso chi
       guarda), lente in mm (50), pixel (900,1200), gradi del sole attorno al verticale (-40). Per i primi piani di statue e dettagli.
       Con "bozza" in fondo è quattro volte più svelto: per le prove; senza, per l'immagine da mostrare.
+      Con "interno" si accendono le lampade del campo `interno` di world.json (Bar Sport).
       Con "arredi" ci sono anche gli alberi, gli arredi e i muretti a secco del luogo (campi `arredi` e `muretti` di world.json);
       con "mare=<quota>" l'acqua a quella quota. Il suolo si cambia con "suolo=<texture>" (suolo_bosco, suolo_incolto...).
 
@@ -295,8 +296,37 @@ def arredi():
         bpy.context.scene.collection.objects.link(bpy.data.objects.new("arredo_muretti", me))
 
 
+def interno(sc):
+    """le lampade di un interno (campo `interno.luci` di world.json), e il cielo abbassato come fa il gioco quando la camera è dentro."""
+    with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "world.json"), encoding="utf-8") as f:
+        id_ = os.path.splitext(os.path.basename(bpy.data.filepath))[0]
+        luogo = next((p for p in json.load(f)["pois"] if p["id"] == id_), {})
+    for voce in filter(None, luogo.get("interno", {}).get("luci", "").split(";")):
+        x, y, z = (float(n) for n in voce.split(","))
+        l = bpy.data.lights.new("lampada", "POINT")
+        l.energy, l.color, l.shadow_soft_size = 95, (1.0, 0.80, 0.56), 0.35
+        o = bpy.data.objects.new("lampada", l)
+        o.location = (x, z, y)
+        sc.collection.objects.link(o)
+    sys.path.insert(0, os.path.join(REPO, "Tools"))
+    import foto_interni                                   # chi ci sta, con le pose del gioco (servono gli FBX veri: git lfs pull)
+    with open(os.path.join(REPO, "Assets", "Salento", "Resources", "Salento", "personaggi.json"), encoding="utf-8") as f:
+        chi = {c["model"]: c for c in json.load(f)["personaggi"]}
+    piano = float((luogo.get("interno", {}).get("stanza", "") + ",,,,0").split(",")[4] or 0)
+    for voce in filter(None, luogo.get("interno", {}).get("persone", "").split(";")):
+        modello, dove = voce.split(":")
+        c, (x, z, giro, *posa) = chi[int(modello.split("/")[0])], dove.split(",")
+        file = os.path.join(foto_interni.PERSONAGGI, os.path.basename(c["risorsa"]) + ".fbx")
+        if os.path.getsize(file) > 1000:
+            foto_interni.persona(os.path.basename(c["risorsa"]), "Sitting_Idle_Loop" if posa else "Idle_Loop", 0.6, float(x), float(z), -float(giro), scala=c.get("altezza", 1.0), z=piano,
+                                 tex=os.path.basename(c.get("texture", "")))
+    for n in sc.world.node_tree.nodes:
+        if n.type == "BACKGROUND":
+            n.inputs[1].default_value *= 0.55
+
+
 def scatto(arg):
-    extra = {a.split("=")[0]: a.split("=")[-1] for a in arg if a == "arredi" or a.startswith(("mare=", "suolo="))}
+    extra = {a.split("=")[0]: a.split("=")[-1] for a in arg if a in ("arredi", "interno") or a.startswith(("mare=", "suolo="))}
     arg = [a for a in arg if a.split("=")[0] not in extra]
     file, (camera, punto) = os.path.abspath(arg[0]), ([float(n) for n in a.split(",")] for a in arg[1:3])
     lente = float(arg[3]) if len(arg) > 3 and arg[3] != "bozza" else 50.0
@@ -310,6 +340,8 @@ def scatto(arg):
     suolo(-160, 160, -160, 160, extra.get("suolo", (0.6, 0.57, 0.5)), float(extra["mare"]) if "mare" in extra else None)        # i fianchi lunghi (Teatro Apollo, 63 m) uscivano dal bordo
     if "arredi" in extra:
         arredi()
+    if "interno" in extra:
+        interno(sc)
     if "mare" in extra:
         bpy.ops.mesh.primitive_plane_add(size=1200, location=(0, 0, float(extra["mare"])))
         m = bpy.data.materials.new("anteprima_mare")

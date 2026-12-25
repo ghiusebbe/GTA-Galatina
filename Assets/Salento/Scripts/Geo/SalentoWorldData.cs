@@ -172,6 +172,8 @@ namespace Salento.Geo
         public FaroData faro;
         /// <summary>Acqua che si muove dentro la vasca di un modello (zampilli, spruzzi, suono, fari di notte): vedi World/Fontana.cs.</summary>
         public FontanaData fontana;
+        /// <summary>Locale in cui si entra a piedi: la stanza, le lampade, la gente, il banco (vedi World/Interno.cs).</summary>
+        public InternoData interno;
         /// <summary>Cascata che si apre a orari fissi, con l'acqua in un pezzo della libreria: vedi World/Cascata.cs.</summary>
         public CascataData cascata;
         /// <summary>Laghetto a quota sua, dove si nuota (World/Laghi.cs). Il fondo e le rive li porta il modello 3D.</summary>
@@ -223,6 +225,26 @@ namespace Salento.Geo
         public string fari;
         /// <summary>Dove l'acqua batte e schizza: "x,y,z,larghezza;...".</summary>
         public string tonfi;
+    }
+
+    /// <summary>L'interno di un locale. Coordinate di 'arredi': x = a destra guardando la facciata, z = verso il fondo, in metri dal punto del luogo;
+    /// altezze dal terreno. Muri e mobili li porta il modello 3D.</summary>
+    [Serializable]
+    public class InternoData
+    {
+        /// <summary>"x0,x1,z0,z1,pavimento,soffitto": con la telecamera qui dentro il sole si abbassa. Vuoto = il luogo non ha un interno.</summary>
+        public string stanza;
+        /// <summary>Lampade: "x,altezza,z" separate da ';'. Poche (2-4): ognuna ridisegna il modello una volta.</summary>
+        public string luci;
+        /// <summary>Quanto arriva la luce di ogni lampada, in metri.</summary>
+        public float raggio = 6.5f;
+        /// <summary>Chi ci sta: "modello[/riserva]:x,z,giro[,seduto]" separati da ';'. giro: 0 = guarda verso il fondo, 180 = verso la strada.
+        /// riserva = chi lo sostituisce se il giocatore è lui. Seduto: il punto è quello dei piedi, la sedia sta 33 cm più dietro.</summary>
+        public string persone;
+        /// <summary>Dove ci si mette per ordinare, "x,z": il cerchio del locale sta qui e non fuori dalla porta.</summary>
+        public string banco;
+        /// <summary>Dove ci si mette per sedersi a briscola, "x,z".</summary>
+        public string briscola;
     }
 
     /// <summary>Misure in metri nel modello del luogo: x = a destra guardando la facciata, d = verso chi guarda, altezze da terra.</summary>

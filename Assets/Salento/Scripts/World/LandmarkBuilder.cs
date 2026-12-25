@@ -168,6 +168,7 @@ namespace Salento.World
                 if (Application.isPlaying && poi.faro != null && poi.faro.periodo > 0f)
                     LuceFaro.Crea(go.transform, poi.faro);
                 Fontana.Crea(go.transform, poi.fontana, m);
+                Interno.Crea(go.transform, poi.interno);
                 Laghi.Crea(poi.id, poi.lago, Rilievo.A(p), r, world.BuildParent, m);
                 return;
             }

@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""
+Disegna le figure che stanno appese negli interni dei locali (foto della squadra, lavagne, cartelloni, flipper, juke-box...): tutto
+inventato e disegnato qui, niente foto e niente marchi veri. Ogni foglio è un PNG da 256 px in Modelli/textures, e accanto
+Tools/sorgenti/<luogo>/figure.json dice in che riquadro sta ogni disegno: lo legge lo script del modello per metterlo al suo posto.
+
+    blender -b --python Tools/foto_interni.py                          prima, solo se cambiano le "fotografie"
+    python3 Tools/figure_interni.py [bar] [--mostra <cartella>]        (--mostra: anche una copia ingrandita da guardare)
+"""
+import json
+import math
+import os
+import random
+import sys
+
+import numpy as np
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+
+RADICE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+S = 4                                                                  # si disegna quattro volte più grande
+FONT = {"grassetto": "DejaVuSans-Bold.ttf", "stretto": "DejaVuSans-Bold.ttf", "bastoni": "DejaVuSerif-Bold.ttf", "mano": "DejaVuSerif-Bold.ttf"}
+
+
+def carattere(quale, alto):
+    for c in ("/usr/share/fonts/truetype/dejavu/", "C:/Windows/Fonts/"):
+        p = os.path.join(c, FONT[quale])
+        if os.path.exists(p):
+            return ImageFont.truetype(p, int(alto))
+    return ImageFont.load_default(int(alto))
+
+
+class Figura:
+    """un disegno: coordinate in pixel finali, y in giù."""
+
+    def __init__(self, w, h, fondo):
+        self.w, self.h = w, h
+        self.im = Image.new("RGB", (w * S, h * S), fondo)
+        self.d = ImageDraw.Draw(self.im)
+        self.r, self.rng = random.Random(w * 1000 + h), np.random.default_rng(w * 1000 + h)
+
+    def ret(self, x0, y0, x1, y1, c, bordo=None, sp=1):
+        self.d.rectangle([x0 * S, y0 * S, x1 * S - 1, y1 * S - 1], fill=c, outline=bordo, width=int(sp * S))
+
+    def tondo(self, x, y, r, c, bordo=None, sp=1, ry=None):
+        ry = ry or r
+        self.d.ellipse([(x - r) * S, (y - ry) * S, (x + r) * S, (y + ry) * S], fill=c, outline=bordo, width=int(sp * S))
+
+    def poli(self, pp, c):
+        self.d.polygon([(x * S, y * S) for x, y in pp], fill=c)
+
+    def riga(self, pp, c, sp=1):
+        self.d.line([(x * S, y * S) for x, y in pp], fill=c, width=max(1, int(sp * S)), joint="curve")
+
+    def arco(self, x, y, r, a0, a1, c, sp=1):
+        self.d.arc([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], a0, a1, fill=c, width=max(1, int(sp * S)))
+
+    def testo(self, t, x, y, alto, c, font="stretto", centro=True, largo=None, ombra=None):
+        f = carattere(font, alto * S)
+        a = self.d.textbbox((0, 0), t, font=f)
+        if largo and a[2] - a[0] > largo * S:
+            f = carattere(font, alto * S * largo * S / (a[2] - a[0]))
+            a = self.d.textbbox((0, 0), t, font=f)
+        px = x * S - (a[0] + a[2]) / 2 if centro else x * S - a[0]
+        py = y * S - (a[1] + a[3]) / 2
+        if ombra:
+            self.d.text((px + 0.7 * S, py + 0.7 * S), t, font=f, fill=ombra)
+        self.d.text((px, py), t, font=f, fill=c)
+
+    def sfuma(self, y0, y1, c0, c1, x0=0, x1=None):
+        x1 = self.w if x1 is None else x1
+        for y in range(int(y0 * S), int(y1 * S)):
+            k = (y - y0 * S) / max(1, (y1 - y0) * S)
+            self.d.line([(x0 * S, y), (x1 * S - 1, y)], fill=tuple(int(a + (b - a) * k) for a, b in zip(c0, c1)))
+
+
+# ---- Bar Sport ----------------------------------------------------------------------------------------------------------
+PELLE = ((222, 172, 134), (205, 150, 112), (190, 134, 98))
+NERO, BIANCO = (26, 26, 28), (242, 240, 234)                            # i colori del Galatina: bianco e nero, con la stella
+
+
+def scatto(g, nome, x0, y0, x1, y1, luce=1.0, colore=1.0, vira=None, grana=5, taglia=(0, 0, 1, 1)):
+    """una "fotografia" fatta in Blender ai personaggi del gioco (Tools/foto_interni.py), con la grana e i colori della stampa."""
+    p = nome if os.path.exists(nome) else os.path.join(RADICE, "Tools", "sorgenti", "galatina_bar", "foto", nome + ".png")
+    im = Image.open(p).convert("RGB")
+    w, h = im.size
+    im = im.crop((int(w * taglia[0]), int(h * taglia[1]), int(w * taglia[2]), int(h * taglia[3])))
+    lw, lh = int((x1 - x0) * S), int((y1 - y0) * S)
+    k = max(lw / im.width, lh / im.height)
+    im = im.resize((max(lw, round(im.width * k)), max(lh, round(im.height * k))), Image.LANCZOS)
+    a, b = (im.width - lw) // 2, (im.height - lh) // 2
+    im = ImageEnhance.Color(ImageEnhance.Brightness(im.crop((a, b, a + lw, b + lh))).enhance(luce)).enhance(colore)
+    if vira:
+        q = ImageOps.autocontrast(im.convert("L"), cutoff=1)
+        im = Image.merge("RGB", [q.point(lambda v, m=m, n=n: int(n + v * (m - n) / 255)) for m, n in zip(*vira)])
+    if grana:
+        q = Image.fromarray(np.uint8(np.clip(g.rng.normal(128, grana, (lh // S, lw // S)), 0, 255))).resize((lw, lh), Image.BILINEAR)
+        im = ImageChops.add(im, Image.merge("RGB", (q, q, q)), 1, -128)
+    g.im.paste(im, (int(x0 * S), int(y0 * S)))
+    g.d = ImageDraw.Draw(g.im)
+
+
+def squadra(w, h):
+    g = Figura(w, h, (246, 242, 230))
+    scatto(g, "squadra", 3, 3, w - 3, h - 14, 1.10, 1.06)
+    g.testo("GALATINA F.C.  -  PROMOZIONE 1986", w / 2, h - 7, 8.5, (52, 44, 38), largo=w * 0.90)
+    return g
+
+
+def vecchia(w, h):
+    g = Figura(w, h, (226, 208, 172))
+    scatto(g, "vecchia", 3, 3, w - 3, h - 11, vira=((240, 218, 176), (44, 28, 18)), grana=8)
+    g.testo("GALATINA F.C. 1974", w / 2, h - 5.6, 7, (70, 48, 32), "bastoni", largo=w * 0.76)
+    return g
+
+
+def gol(w, h):
+    g = Figura(w, h, (246, 242, 230))
+    scatto(g, "gol", 3, 3, w - 3, h - 11, 1.10, 1.08)
+    g.testo("IL GOL DEL 1986", w / 2, h - 5.6, 7.5, (52, 44, 38), largo=w * 0.70)
+    return g
+
+
+def partita(w, h):
+    g = Figura(w, h, (0, 0, 0))
+    scatto(g, "partita", 0, 0, w, h, 1.12, 1.15)
+    g.ret(5, 5, 58, 15, (20, 28, 66))
+    g.ret(5, 5, 9, 15, BIANCO)
+    g.testo("GAL 1  LUP 1", 34, 10, 7.5, (255, 240, 130), largo=46)
+    g.ret(w - 23, 5, w - 5, 15, (186, 28, 32))
+    g.testo("89'", w - 14, 10, 7.5, (255, 255, 255))
+    g.ret(w - 34, h - 13, w - 5, h - 5, (230, 230, 230))
+    g.testo("TELE SALENTO", w - 19.5, h - 9, 5, (30, 40, 90), largo=26)
+    return g
+
+
+def sagra(w, h):
+    g = Figura(w, h, (246, 228, 184))
+    scatto(g, "sagra", 0, 0, w, h * 0.735, 1.25, 1.12, grana=3)
+    g.testo("SAGRA", w / 2, h * 0.795, h * 0.110, (184, 26, 32), "bastoni", largo=w * 0.80)
+    g.testo("DE LA PITTULA", w / 2, h * 0.880, h * 0.066, (34, 40, 86), largo=w * 0.88)
+    g.testo("musica · vino · pizzica", w / 2, h * 0.950, h * 0.046, (90, 66, 44), largo=w * 0.86)
+    return g
+
+
+def calendario(w, h):
+    g = Figura(w, h, (248, 245, 236))
+    scatto(g, os.path.join(RADICE, "Docs", "Salento", "modelli", "punta_palascia.png"), 0, 0, w, h * 0.44, 1.12, 1.35, grana=2, taglia=(0.12, 0.08, 0.80, 0.82))
+    g.ret(0, 0, w, 2.4, (120, 116, 110))
+    g.testo("AGOSTO", w / 2, h * 0.505, h * 0.085, (190, 34, 38), "grassetto")
+    for r in range(5):
+        for c in range(7):
+            n = r * 7 + c - 2
+            if 0 < n < 32:
+                g.testo(str(n), w * (0.10 + 0.133 * c), h * (0.605 + 0.080 * r), h * 0.054, (190, 34, 38) if c == 6 else (50, 48, 46))
+    g.tondo(w * (0.10 + 0.133 * 4), h * (0.605 + 0.08 * 2), h * 0.045, None, (30, 60, 170), 0.8)
+    return g
+
+
+def giornale(w, h):
+    g = Figura(w, h, (236, 206, 196))                                  # rosa, come i giornali di sport
+    g.testo("LU SPORTIVU", w / 2, h * 0.09, h * 0.13, (30, 26, 26), "bastoni", largo=w * 0.92)
+    g.riga([(2, h * 0.17), (w - 2, h * 0.17)], (40, 34, 34), 0.6)
+    g.testo("RIGORE", w / 2, h * 0.25, h * 0.10, (20, 20, 20), largo=w * 0.9)
+    g.testo("NEGATO!", w / 2, h * 0.35, h * 0.10, (190, 30, 34), largo=w * 0.9)
+    scatto(g, "partita", w * 0.08, h * 0.43, w * 0.60, h * 0.70, vira=((232, 206, 198), (40, 32, 34)), taglia=(0.34, 0.28, 0.68, 0.66))
+    for i in range(12):
+        y = h * (0.44 + 0.045 * i)
+        g.riga([(w * (0.65 if y < h * 0.72 else 0.08), y), (w * 0.92, y)], (120, 100, 96), 0.5)
+    return g
+
+
+def licenza(w, h):
+    g = Figura(w, h, (240, 234, 212))
+    g.ret(2, 2, w - 2, h - 2, None, (150, 120, 60), 0.8)
+    g.testo("LICENZA", w / 2, h * 0.20, h * 0.15, (50, 44, 40), "bastoni", largo=w * 0.76)
+    for i in range(6):
+        k = 0.36 - 0.03 * (i % 3)
+        g.riga([(w * (0.5 - k), h * (0.36 + 0.07 * i)), (w * (0.5 + k), h * (0.36 + 0.07 * i))], (110, 104, 98), 0.5)
+    g.tondo(w * 0.74, h * 0.82, h * 0.085, (184, 40, 40))
+    return g
+
+
+def orologio(w, h):
+    g = Figura(w, h, (150, 30, 34))
+    c = w / 2
+    g.tondo(c, c, c * 0.98, (176, 36, 38))
+    g.tondo(c, c, c * 0.80, (246, 242, 230))
+    for k in range(12):
+        a = math.pi * k / 6
+        g.riga([(c + c * 0.62 * math.sin(a), c - c * 0.62 * math.cos(a)), (c + c * 0.74 * math.sin(a), c - c * 0.74 * math.cos(a))], (40, 36, 36), 1.4 if k % 3 == 0 else 0.7)
+    g.testo("CAFFÈ", c, c * 0.62, c * 0.24, (176, 36, 38))
+    g.riga([(c, c), (c + c * 0.36 * math.sin(4.0), c - c * 0.36 * math.cos(4.0))], (24, 22, 22), 1.6)      # si è fermato alle otto e dieci
+    g.riga([(c, c), (c + c * 0.60 * math.sin(1.05), c - c * 0.60 * math.cos(1.05))], (24, 22, 22), 1.1)
+    g.tondo(c, c, c * 0.06, (24, 22, 22))
+    return g
+
+
+def stella(g, x, y, r, c):
+    g.poli([(x + (r if i % 2 == 0 else r * 0.40) * math.sin(math.pi * i / 5), y - (r if i % 2 == 0 else r * 0.40) * math.cos(math.pi * i / 5)) for i in range(10)], c)
+
+
+def sciarpa(w, h):
+    g = Figura(w, h, BIANCO)
+    for s in (0, 1):
+        for i in range(3):
+            x = w * (0.03 + 0.055 * i)
+            g.ret(x if s == 0 else w - x - w * 0.03, 0, x + w * 0.03 if s == 0 else w - x, h, NERO)
+    g.ret(w * 0.21, 0, w * 0.79, h, NERO)
+    g.testo("FORZA GALATINA", w / 2, h * 0.5, h * 0.52, BIANCO, "grassetto", largo=w * 0.42)
+    for s in (0.245, 0.755):
+        stella(g, w * s, h * 0.52, h * 0.34, BIANCO)
+    return g
+
+
+def santino(w, h):
+    g = Figura(w, h, (206, 166, 78))
+    scatto(g, "santino", 2.5, 2.5, w - 2.5, h - 2.5, 1.15, 1.1, grana=3)
+    return g
+
+
+def cartello(w, h, righe, fondo, colore, bordo=None):
+    g = Figura(w, h, fondo)
+    if bordo:
+        g.ret(1, 1, w - 1, h - 1, None, bordo, 0.9)
+    for i, t in enumerate(righe):
+        g.testo(t, w / 2, h * (i + 0.5 + 0.12 * (1 if i == 0 else -1 if i == len(righe) - 1 else 0)) / len(righe), h * 0.78 / len(righe), colore, "grassetto", largo=w * 0.88)
+    return g
+
+
+def listino(w, h):
+    g = Figura(w, h, (34, 40, 38))
+    for _ in range(60):
+        x, y = g.r.uniform(0, w), g.r.uniform(0, h)
+        g.riga([(x, y), (x + g.r.uniform(4, 16), y + g.r.uniform(-1, 1))], (42, 49, 47), 1.5)
+    g.testo("BAR SPORT", w / 2, h * 0.075, h * 0.095, (246, 226, 130), "bastoni", largo=w * 0.8)
+    g.riga([(6, h * 0.14), (w - 6, h * 0.14)], (226, 222, 210), 0.6)
+    voci = (("Caffè", "1,00"), ("Caffè in ghiaccio", "1,30"), ("  e mandorla", "1,80"), ("Cappuccino", "1,40"), ("Pasticciotto", "1,20"), ("Rustico", "1,80"), ("Cornetto", "1,00"),
+            ("Birra", "2,00"), ("Quartino", "1,50"), ("Amaro", "2,00"), ("Consiglio di Gino", "gratis"))
+    for i, (a, b) in enumerate(voci):
+        y = h * (0.195 + 0.072 * i)
+        c = (250, 196, 150) if i == len(voci) - 1 else (232, 230, 220)
+        g.testo(a, 5, y, h * 0.052, c, centro=False)
+        f = carattere("stretto", h * 0.052 * S)
+        lar = g.d.textlength(b, font=f) / S
+        g.testo(b, w - 5 - lar, y, h * 0.052, c, centro=False)
+    return g
+
+
+def segnapunti(w, h):
+    g = Figura(w, h, (34, 40, 38))
+    g.testo("NOI", w * 0.27, h * 0.11, h * 0.13, (236, 234, 224), "mano")
+    g.testo("LORO", w * 0.73, h * 0.11, h * 0.13, (236, 234, 224), "mano", largo=w * 0.40)
+    g.riga([(w * 0.5, h * 0.05), (w * 0.5, h * 0.93)], (222, 220, 210), 0.8)
+    g.riga([(w * 0.06, h * 0.20), (w * 0.94, h * 0.20)], (222, 220, 210), 0.8)
+    for lato, n in ((0.10, 11), (0.58, 8)):                            # le stanghette, a mazzi di cinque
+        for i in range(n):
+            m, j = divmod(i, 5)
+            x, y = w * lato + 2.4 * j, h * (0.27 + 0.17 * m)
+            if j == 4:
+                g.riga([(w * lato - 1, y + h * 0.10), (w * lato + 9, y + h * 0.01)], (236, 234, 224), 0.8)
+            else:
+                g.riga([(x, y), (x + 0.4, y + h * 0.115)], (236, 234, 224), 0.8)
+    g.testo("Ntoni paga!", w * 0.5, h * 0.86, h * 0.085, (250, 190, 150), "mano", largo=w * 0.8)
+    return g
+
+
+def gelati(w, h):
+    g = Figura(w, h, (28, 110, 176))
+    g.sfuma(0, h, (40, 150, 210), (20, 78, 150))
+    g.testo("GELATI", w / 2, h * 0.075, h * 0.115, (255, 240, 120), "grassetto", largo=w * 0.84, ombra=(190, 30, 60))
+    colori = ((246, 226, 176), (120, 72, 44), (244, 150, 170), (150, 210, 130), (250, 200, 90), (190, 60, 70), (240, 240, 236), (246, 160, 70), (110, 60, 120))
+    for i in range(9):
+        c, r = i % 3, i // 3
+        x, y = w * (0.19 + 0.31 * c), h * (0.29 + 0.255 * r)
+        g.tondo(x, y, w * 0.135, (232, 244, 250), ry=h * 0.115)
+        col = colori[i]
+        if i % 3 == 0:                                                 # cono
+            g.poli([(x - 4, y), (x + 4, y), (x, y + h * 0.085)], (206, 150, 80))
+            g.tondo(x, y - 2, 4.6, col)
+            g.tondo(x, y - 6, 3.2, tuple(min(255, k + 16) for k in col))
+        elif i % 3 == 1:                                               # stecco
+            g.ret(x - 1, y + 3, x + 1, y + h * 0.085, (222, 190, 130))
+            g.tondo(x, y - 5, 4.2, col)
+            g.ret(x - 4.2, y - 5, x + 4.2, y + 4, col)
+        else:                                                          # coppetta
+            g.poli([(x - 5.4, y), (x + 5.4, y), (x + 3.4, y + h * 0.07), (x - 3.4, y + h * 0.07)], (214, 50, 60))
+            g.tondo(x - 2, y - 1.5, 3.5, col)
+            g.tondo(x + 2.2, y - 1.8, 3.4, colori[(i + 4) % 9])
+        g.tondo(x + w * 0.09, y + h * 0.085, 4.6, (250, 214, 60))
+        g.testo(("1,5", "1,0", "2,0")[i % 3], x + w * 0.09, y + h * 0.085, 5.4, (180, 30, 40), largo=8)
+    return g
+
+
+def vetro_flipper(w, h):
+    g = Figura(w, h, (30, 16, 60))
+    g.sfuma(0, h, (60, 20, 96), (214, 70, 40))
+    for k in range(18):                                                # raggi
+        a = 2 * math.pi * k / 18
+        g.poli([(w / 2, h * 0.60), (w / 2 + w * math.cos(a), h * 0.60 + w * math.sin(a)), (w / 2 + w * math.cos(a + 0.17), h * 0.60 + w * math.sin(a + 0.17))], (232, 120, 50) if k % 2 else (120, 34, 110))
+    x, y = w * 0.5, h * 0.60                                           # la taranta
+    for s in (-1, 1):
+        for k in range(4):
+            q = 0.5 + 0.35 * k
+            g.riga([(x, y), (x + s * w * 0.20, y - h * 0.24 + h * 0.15 * k), (x + s * w * (0.36 - 0.02 * k), y - h * 0.08 + h * 0.16 * k * 0.9 * q)], (18, 12, 22), 1.8)
+    g.tondo(x, y + h * 0.09, w * 0.125, (26, 16, 30), ry=h * 0.16)
+    g.tondo(x, y - h * 0.09, w * 0.075, (26, 16, 30))
+    g.tondo(x, y + h * 0.09, w * 0.05, (222, 40, 40), ry=h * 0.075)
+    for s in (-1, 1):
+        g.tondo(x + s * 2, y - h * 0.11, 1.0, (255, 230, 90))
+    g.testo("TARANTA", w / 2, h * 0.13, h * 0.22, (255, 226, 80), "grassetto", largo=w * 0.90, ombra=(120, 16, 30))
+    g.ret(w * 0.06, h * 0.87, w * 0.94, h * 0.985, (16, 12, 16))
+    g.testo("PALLA 1     086 550", w / 2, h * 0.928, h * 0.085, (255, 120, 40), largo=w * 0.8)
+    return g
+
+
+def piano_flipper(w, h):
+    g = Figura(w, h, (22, 70, 120))
+    g.sfuma(0, h, (30, 100, 150), (70, 24, 96))
+    g.poli([(0, h * 0.60), (w * 0.34, h * 0.86), (w * 0.34, h), (0, h)], (196, 40, 50))
+    g.poli([(w * 0.90, h * 0.60), (w * 0.58, h * 0.86), (w * 0.58, h), (w * 0.90, h)], (196, 40, 50))
+    for x, y, c in ((0.30, 0.24, (240, 60, 60)), (0.60, 0.20, (250, 200, 60)), (0.46, 0.37, (70, 200, 120))):      # i funghi
+        g.tondo(w * x, h * y, w * 0.125, (250, 246, 236))
+        g.tondo(w * x, h * y, w * 0.095, c)
+        g.testo("100", w * x, h * y, w * 0.09, (255, 255, 255))
+    for k in range(5):
+        g.poli([(w * (0.16 + 0.14 * k), h * 0.54), (w * (0.21 + 0.14 * k), h * 0.50), (w * (0.26 + 0.14 * k), h * 0.54)], (255, 224, 90))
+    for k in range(7):
+        g.tondo(w * 0.46 + w * 0.20 * math.cos(math.pi * k / 6), h * 0.68 - h * 0.05 * math.sin(math.pi * k / 6), 1.3, (255, 240, 150))
+    for a, b in (((0.30, 0.885), (0.43, 0.925)), ((0.62, 0.885), (0.49, 0.925))):
+        g.riga([(w * a[0], h * a[1]), (w * b[0], h * b[1])], (250, 250, 244), 2.6)
+    g.ret(w * 0.90, h * 0.12, w, h, (150, 110, 70))
+    g.ret(w * 0.925, h * 0.86, w * 0.975, h * 0.97, (190, 190, 196))
+    g.tondo(w * 0.66, h * 0.60, 1.8, (232, 236, 240))
+    return g
+
+
+def jukebox(w, h):
+    g = Figura(w, h, (60, 30, 22))
+    for k, c in enumerate(((226, 60, 44), (246, 170, 50), (250, 226, 120), (90, 190, 120), (60, 130, 200))):       # l'arco di luci
+        q = 1.0 - 0.075 * k
+        g.tondo(w / 2, w / 2, w / 2 * q, c)
+        g.ret(w / 2 * (1 - q), w / 2, w / 2 * (1 + q), h, c)
+    q = 0.62
+    g.tondo(w / 2, w / 2, w / 2 * q, (34, 26, 30))
+    g.ret(w / 2 * (1 - q), w / 2, w / 2 * (1 + q), h, (44, 28, 24))
+    g.tondo(w / 2, w * 0.50, w * 0.21, (16, 14, 16))                   # il disco
+    for r in (0.17, 0.13):
+        g.tondo(w / 2, w * 0.50, w * r, None, (54, 50, 54), 0.5)
+    g.tondo(w / 2, w * 0.50, w * 0.075, (214, 50, 50))
+    g.tondo(w / 2, w * 0.50, w * 0.012, (240, 236, 226))
+    g.ret(w * 0.20, h * 0.52, w * 0.80, h * 0.66, (246, 240, 220))     # i titoli
+    for r in range(4):
+        for c in range(2):
+            y = h * (0.538 + 0.033 * r)
+            g.riga([(w * (0.24 + 0.30 * c), y), (w * (0.44 + 0.30 * c), y)], (190, 50, 50) if r % 2 else (70, 66, 70), 0.9)
+    for k in range(10):
+        g.ret(w * (0.21 + 0.059 * k), h * 0.675, w * (0.255 + 0.059 * k), h * 0.70, (246, 240, 226) if k % 3 else (214, 60, 50))
+    for k in range(9):                                                 # la griglia dell'altoparlante
+        g.riga([(w * 0.22 + w * 0.07 * k, h * 0.74), (w * 0.22 + w * 0.07 * k, h * 0.96)], (206, 160, 76), 1.4)
+    for k in range(3):
+        g.riga([(w * 0.21, h * (0.77 + 0.08 * k)), (w * 0.79, h * (0.77 + 0.08 * k))], (206, 160, 76), 1.0)
+    return g
+
+
+def carte(w, h):
+    """dieci carte da gioco, due righe da cinque: i quattro semi stilizzati e due dorsi."""
+    g = Figura(w, h, (30, 90, 60))
+    cw, ch = w / 5, h / 2
+    oro, rosso, blu, verde = (226, 170, 50), (206, 50, 46), (60, 110, 180), (70, 130, 60)
+    for i in range(10):
+        x, y = cw * (i % 5), ch * (i // 5)
+        g.ret(x, y, x + cw, y + ch, (246, 242, 228), (120, 108, 96), 0.4)
+        if i % 5 == 4:
+            g.ret(x + 1.6, y + 1.6, x + cw - 1.6, y + ch - 1.6, (40, 70, 140) if i == 4 else (170, 40, 40))
+            continue
+        n = (1, 2, 4, 3)[i % 4] if i < 5 else (4, 3, 1, 2)[i % 4]
+        for px, py in {1: ((0.5, 0.5),), 2: ((0.5, 0.28), (0.5, 0.72)), 3: ((0.3, 0.28), (0.5, 0.52), (0.7, 0.76)), 4: ((0.3, 0.28), (0.7, 0.28), (0.3, 0.74), (0.7, 0.74))}[n]:
+            px, py, k = x + cw * px, y + ch * py, 1.7 if n == 1 else 1.0
+            if i % 4 == 0:
+                g.tondo(px, py, 2.2 * k, oro, rosso, 0.6)
+            elif i % 4 == 1:
+                g.poli([(px - 2.1 * k, py - 2.4 * k), (px + 2.1 * k, py - 2.4 * k), (px, py + 0.8 * k)], rosso)
+                g.ret(px - 1.3 * k, py + 0.8 * k, px + 1.3 * k, py + 2.2 * k, oro)
+            elif i % 4 == 2:
+                g.riga([(px, py - 3 * k), (px, py + 2.6 * k)], blu, 1.1)
+                g.riga([(px - 1.6 * k, py + 1.0 * k), (px + 1.6 * k, py + 1.0 * k)], oro, 0.9)
+            else:
+                g.riga([(px, py - 2.8 * k), (px, py + 2.8 * k)], verde, 1.8)
+    return g
+
+
+def campetto(w, h):
+    g = Figura(w, h, (44, 128, 62))
+    c = (232, 240, 226)
+    g.ret(1.5, 1.5, w - 1.5, h - 1.5, None, c, 0.8)
+    g.riga([(w / 2, 1.5), (w / 2, h - 1.5)], c, 0.8)
+    g.tondo(w / 2, h / 2, h * 0.17, None, c, 0.8)
+    for s in (0, 1):
+        x = 1.5 if s == 0 else w - 1.5 - w * 0.12
+        g.ret(x, h * 0.26, x + w * 0.12, h * 0.74, None, c, 0.8)
+    return g
+
+
+def videogioco(w, h):
+    g = Figura(w, h, (10, 12, 28))
+    for i in range(3):
+        for c in range(6):
+            x, y, k = w * (0.16 + 0.135 * c), h * (0.18 + 0.15 * i), ((240, 90, 80), (250, 210, 80), (110, 220, 140))[i]
+            g.ret(x - 1.7, y - 1.5, x + 1.7, y + 1.3, k)
+            for s in (-1, 1):
+                g.ret(x + s * 2.0 - 0.5, y - 0.4, x + s * 2.0 + 0.5, y + 2.0, k)
+    g.poli([(w * 0.46, h * 0.88), (w * 0.54, h * 0.88), (w * 0.50, h * 0.78)], (236, 236, 240))
+    g.riga([(w * 0.5, h * 0.74), (w * 0.5, h * 0.62)], (255, 255, 255), 0.9)
+    g.testo("1UP 03480", w * 0.30, h * 0.065, h * 0.075, (120, 200, 250))
+    return g
+
+
+BAR = {
+    "bar_foto": [("sagra", 100, 152, sagra), ("squadra", 156, 104, squadra), ("partita", 112, 80, partita), ("calendario", 64, 96, calendario), ("vecchia", 96, 71, vecchia), ("giornale", 44, 60, giornale), ("gol", 94, 72, gol)],
+    "bar_figure": [("orologio", 56, 56, orologio), ("licenza", 40, 54, licenza), ("sciarpa", 128, 22, sciarpa), ("santino", 48, 68, santino), ("carte", 120, 60, carte),
+                   ("credito", 100, 54, lambda w, h: cartello(w, h, ("OGGI NON SI FA", "CREDITO.", "DOMANI SÌ"), (246, 236, 200), (176, 34, 38), (176, 34, 38))),
+                   ("bestemmie", 100, 46, lambda w, h: cartello(w, h, ("VIETATO", "BESTEMMIARE", "(anche a briscola)"), (240, 240, 236), (30, 50, 110), (30, 50, 110))),
+                   ("bagno", 48, 20, lambda w, h: cartello(w, h, ("BAGNO",), (240, 236, 224), (40, 40, 44), (90, 80, 60))),
+                   ("privato", 48, 20, lambda w, h: cartello(w, h, ("PRIVATO",), (240, 236, 224), (40, 40, 44), (90, 80, 60)))],
+    "bar_giochi": [("listino", 88, 112, listino), ("gelati", 76, 112, gelati), ("jukebox", 66, 112, jukebox), ("vetro", 96, 72, vetro_flipper), ("piano", 60, 128, piano_flipper), ("segnapunti", 44, 62, segnapunti),
+                   ("campetto", 80, 46, campetto), ("video", 52, 44, videogioco)],
+}
+FOGLI = {"bar": ("galatina_bar", BAR)}
+
+
+def riempi(nome, pezzi):
+    """mette i disegni nel foglio da 256: ognuno nel primo posto libero più in alto, nell'ordine dell'elenco (prima i grandi)."""
+    im, dove = Image.new("RGB", (256, 256), (120, 110, 96)), {}
+    for n, w, h, f in pezzi:
+        xs = {0} | {x + a for x, _, a, _ in dove.values()}
+        ys = {0} | {y + b for _, y, _, b in dove.values()}
+        posti = [(y, x) for y in ys for x in xs if x + w <= 256 and y + h <= 256
+                 and all(x >= p + a or p >= x + w or y >= q + b or q >= y + h for p, q, a, b in dove.values())]
+        if not posti:
+            sys.exit(f"{nome}: non ci sta {n} ({w}x{h})")
+        y, x = min(posti)
+        g = f(w, h)
+        im.paste(g.im.filter(ImageFilter.GaussianBlur(S * 0.18)).resize((w, h), Image.LANCZOS), (x, y))
+        dove[n] = [x, y, w, h]
+    print(f"{nome}: {len(dove)} disegni")
+    return im, dove
+
+
+def main():
+    args = sys.argv[1:]
+    mostra = args[args.index("--mostra") + 1] if "--mostra" in args else None
+    for k in [a for a in args if a in FOGLI] or FOGLI:
+        luogo, fogli = FOGLI[k]
+        tutti = {}
+        for nome, pezzi in fogli.items():
+            im, dove = riempi(nome, pezzi)
+            im.save(os.path.join(RADICE, "Modelli", "textures", nome + ".png"))
+            tutti[nome] = dove
+            if mostra:
+                im.resize((1024, 1024), Image.LANCZOS).save(os.path.join(mostra, nome + ".png"))
+        d = os.path.join(RADICE, "Tools", "sorgenti", luogo)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "figure.json"), "w", encoding="utf-8") as f:
+            json.dump(tutti, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+
+
+if __name__ == "__main__":
+    main()
