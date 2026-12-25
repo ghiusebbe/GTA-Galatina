@@ -17,7 +17,7 @@ Serve a rifare gli altri monumenti come gli otto già fatti (dicembre 2026). Par
 | `Modelli/copertino_caduti.py` | pilastro di blocchi incastrati col fante in cima, gruppo di pietra su una base accanto, siepe | `blocco()`, siepe con foglie `ciuffo()`, corpi avvinghiati fusi in **una pelle sola**, bandiera raccolta `drappo()`, fasce alle gambe |
 | `Modelli/otranto_eroi.py` | figura vestita con manto, croce e bandiera su piedistallo con fascia di rilievi | veste dai contorni della foto `giro_veste()`, `lembo()`, corona e capelli `capo()`, teschi di bue, greca |
 | `Modelli/gallipoli_caduti.py` | obelisco su piedistallo con frontoni, festoni e conchiglie, dentro una fontana a quattro lobi: nessuna figura | un lato solo ripetuto sui quattro con `lati()`, vasca `lobi()`, festone di foglie `festone()`, `conchiglia()`, bugnato grezzo, acqua viva |
-| `Modelli/maglie_capece.py` | gruppo di marmo vestito (signora seduta e ragazzo) su piedistallo con acanto, festoni e scudi, cancellata coi ricci | sporco sfumato `sfuma()`, vesti a sezioni `sezioni()`, cuffia col pizzo `pizzo()`, capelli corti `capelli()`, foglie dipinte su petali curvi `acanto()` |
+| `Modelli/maglie_capece.py` | gruppo di marmo vestito (signora seduta e ragazzo) su piedistallo con acanto, festoni e scudi, cancellata coi ricci | panni veri a pieghe `telo()`, braccia, gambe e colli che si stringono morbidi `arto()`, cuffie e maniche a crespe `uovo()`, sporco sfumato `sfuma()`, vesti a sezioni `sezioni()`, pizzo `pizzo()`, capelli corti `capelli()` |
 
 Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `salento-modelli-3d`: leggi `luoghi.md` e
 `monumenti-da-foto.md`. Qui c'è solo quello che cambia quando il pezzo forte è una **figura**. Se si contraddicono, vince `salento-modelli-3d`.
@@ -198,6 +198,9 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 | Bozzo dietro la nuca, o capelli che spariscono nel cranio | il viso `folla_donna_03` ha la coda di cavallo e il cranio largo | togli i vertici dietro la nuca e abbassa il cranio **prima** di `gira`; i capelli come superficie a solchi, non ciocche sottili fuse (`capo()` in `otranto_eroi.py`) |
 | Da lontano croce, corona e asta si sfaldano | sono pezzi sottili dentro il materiale della statua | un materiale gemello solo per loro in `lod1_fermi` (`otr_bronzo_intero`) |
 | Macchie scure a denti di sega dove due pezzi si toccano | due o tre tinte scelte triangolo per triangolo (`tinte()`) | una tinta sola: `sfuma()` in `maglie_capece.py` calcola quanto ogni vertice è incassato e lo mette nella u di una texture sfumata; tiene anche nel LOD1 |
+| Collo a tubo infilato nelle spalle, testa posata sopra | collo, spalle e nuca sono pezzi separati | nella stessa pelle del busto: un `arto()` dalla nuca al petto e due dal collo alle spalle (`ragazzo()` in `maglie_capece.py`); il bordo tagliato del viso rientra verso il collo invece di finire a denti (`viso()`) |
+| Righe orizzontali chiare e scure sul marmo | macchie dipinte in una texture dove la u dice lo sporco: si stirano | texture senza macchie, le chiazze le mette `sfuma()` punto per punto |
+| Panni che sembrano dita o artigli | fatti di rotoli `filo()` accostati | `telo()`: una griglia di pochi punti con `onde()` per le pieghe |
 | Bordi seghettati lungo le pieghe scolpite | cresta alta e stretta sulla pelle fitta | `liscia_()` prima di `alleggerisci()`, e pieghe più larghe che alte |
 | Una lastra curva (schienale) è scura e in gioco sparisce da un lato | guscio aperto: Blender gira le facce in dentro | chiudilo anche sopra e sotto; controlla che il volume venga positivo |
 | Testa che guarda dalla parte sbagliata | segno di `giro` | `giro` > 0 = verso la destra di chi osserva |
@@ -206,7 +209,7 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 
 1. `blender_landmark.py -- esporta`, poi `scrivi_prefab.py`. Guarda l'FBX con le facce posteriori nascoste, LOD0 e LOD1, davanti e dietro.
 2. `anteprima_modello.py -- --foto` su **tutte** le foto; `--confronto` con `galatina_caduti` e un vicino (in cloud prima `git lfs pull` del suo `.blend`).
-3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128), Galatone 59.107 (LOD1 24.999, collisioni 448), Copertino 74.157 (LOD1 25.000, collisioni 620), Gallipoli 65.135 (LOD1 25.000, collisioni 526). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
+3. Triangoli: Galatina ne ha 65.264 (LOD1 25.000, collisioni 302), Lecce 57.352 (LOD1 25.000, collisioni 904), Casarano 50.548 (LOD1 25.000, collisioni 1.536), Soleto 40.954 (LOD1 21.957, collisioni 1.128), Galatone 59.107 (LOD1 24.999, collisioni 448), Copertino 74.157 (LOD1 25.000, collisioni 620), Gallipoli 65.135 (LOD1 25.000, collisioni 526), Maglie 86.219 (LOD1 25.000, collisioni 132). Non c'è un tetto, ma per una statua sola su piedistallo di solito ne bastano 20-30.000.
 4. `Tools/sorgenti/<id>/LEGGIMI.md`: fonti con licenze, misure col margine, che cosa è stimato. Poi `MODELLI_ELENCO.md`, `COSA_CE.md`, `da-fare.md` qui accanto.
 5. `python3 Tools/validate_salento.py` e gli altri controlli di `CLAUDE.md`.
 6. All'utente **un'immagine sola**: foto e modello dallo stesso punto, intero, primo piano di ogni figura, retro. E in parole semplici: che cosa è stimato, che cosa

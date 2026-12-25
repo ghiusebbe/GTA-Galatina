@@ -40,5 +40,5 @@ misurate incrociando le foto (margine 3-6 cm) e il modello sovrapposto alle quat
 - **Tutto il dietro e il lato est**: nessuna foto li mostra. Schienale liscio con una cornice semplice, schiena della signora, retro dello scudo. Le scritte di quei due lati
   vengono dalla scheda; come sono disposte nello scudo è supposto, uguale al lato destro.
 - **La tunica** e le sue pieghe sono inventate (vedi sopra).
-- **Le erme della poltrona** (teste di satiro con le ali): semplificate.
+- **Le erme della poltrona** (teste di satiro con le ali): semplificate; anche il loro viso è quello di un passante, col pizzetto e la fascia sui capelli.
 Per migliorarlo bastano due foto dal telefono: da dietro e dal lato est.
