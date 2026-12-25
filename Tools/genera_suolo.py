@@ -15,7 +15,7 @@ dentro un paese scala 1:1 dal centro del paese, fuori la scala della mappa.
 
 Attorno ai luoghi in PINETE il bosco è messo a mano: nella mappa accorciata la pineta vera finisce altrove o sparisce.
 
-Uso:  python3 Tools/genera_suolo.py      (rilanciarlo dopo aver cambiato costa o paesi in world.json)
+Uso:  python3 Tools/genera_suolo.py      (rilanciarlo dopo aver cambiato costa o paesi in world.json; poi Tools/punte.py)
       python3 Tools/genera_suolo.py --solo-pinete      solo i boschi di PINETE, sul file che c'è già (non scarica niente)
 Richiede numpy e pillow.
 """
