@@ -53,7 +53,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Lecce**
 - ✅ Santa Croce · Celestini · Piazza Duomo · Piazza Sant'Oronzo · Mosaico della lupa · Sedile e San Marco · Anfiteatro · Teatro romano · Castello Carlo V · Torre del Parco · Teatro Apollo · Teatro Politeama Greco · Porte: Napoli, Rudiae, San Biagio · Chiese: Rosario, San Matteo, Gesù, Carmine, Sant'Irene · Monumento ai Caduti · Stazione · Bottega della cartapesta · Studio dell'avvocato Carrozzo
-- ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Chiara, Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Santa Maria della Grazia, Sant'Antonio della Piazza, Sant'Angelo, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sant'Antonio a Fulgenzio, Sacro Cuore, San Pio X
+- 🔨 Chiesa di Santa Chiara
+- ❌ Teatro Paisiello · Mercato di Porta Rudiae · Palazzo De Noha · Villa Reale · Villa Citti · Chiese: Santa Teresa, Sant'Anna, San Francesco della Scarpa, San Sebastiano, Santa Elisabetta, Santa Maria della Grazia, Sant'Antonio della Piazza, Sant'Angelo, Santa Maria degli Angeli, San Giovanni Evangelista, Alcantarine, Santa Maria della Porta, Santa Maria della Nova, Santa Maria di Ogni Bene, Santa Maria della Pace, Santa Maria dell'Idria, San Nicola dei Greci, San Lazzaro, Sant'Antonio a Fulgenzio, Sacro Cuore, San Pio X
 
 **Leuca**
 - ✅ Basilica · Faro · Colonna della Madonna · Portico · Statua del papa · Croce del Redentore · Croce Pietrina · Colonna romana · Cascata e scalinate · Ville: Mellacqua, Episcopo (la Pagoda), La Meridiana
@@ -146,6 +147,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Lecce, chiesa di Santa Chiara | `lecce_santa_chiara` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
 
