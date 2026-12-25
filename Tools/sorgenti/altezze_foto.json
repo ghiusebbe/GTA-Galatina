@@ -7,6 +7,13 @@
       "zona": [[36.1, -20.3], [34.9, -58.0], [80.9, -59.4], [82.6, -3.4], [56.2, -2.6], [55.7, -20.9]],
       "altezza": 10.5,
       "perche": "L'isolato attorno a Santa Maria della Grazia era tutto alto 19 m come il palazzo sul Vico Dietro La Bagliva. Nella foto frontale (Tools/sorgenti/lecce_grazia) le case ai due lati della facciata arrivano a circa 10,5 m; nella foto aerea 2016, dove i muri pendono di circa 65 cm al metro, anche il resto dell'isolato a sud e dietro la chiesa sta sui 10 m."
+    },
+    {
+      "paese": "maglie",
+      "dentro": [[52.0, 264.0]],
+      "zona": [[43.0, 264.9], [43.2, 266.3], [56.6, 269.0], [57.3, 266.2], [60.5, 267.0], [62.2, 259.2], [46.8, 259.7], [43.9, 262.7]],
+      "altezza": 9.5,
+      "perche": "La casa bassa attaccata al fianco sud del Municipio era alta 15,3 m come il palazzo. Nella foto di fronte (Tools/sorgenti/maglie_municipio), con la fotocamera ricostruita, il suo muro annerito finisce fra 9 e 10 m; a 15 m nella foto c'è già il cielo."
     }
   ]
 }

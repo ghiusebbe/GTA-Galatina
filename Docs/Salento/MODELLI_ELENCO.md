@@ -61,8 +61,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Ville: Colosso, Arditi, Daniele, Pia, Sangiovanni Romano, Scipione Sangiovanni, Cezzi · Cristo Risorto e altre due statue (servono foto)
 
 **Maglie**
-- ✅ Duomo e campanile
-- ❌ Piazza Aldo Moro col monumento · Villa Tamborino · Chiese: Madonna delle Grazie, Sant'Antonio Abate, Addolorata, Madonna di Costantinopoli, Immacolata, Santa Maria della Scala, Sacro Cuore · Cappella di Sant'Anna
+- ✅ Duomo e campanile · Piazza Aldo Moro: Municipio e monumento a Francesca Capece
+- ❌ Villa Tamborino · Chiese: Madonna delle Grazie, Sant'Antonio Abate, Addolorata, Madonna di Costantinopoli, Immacolata, Santa Maria della Scala, Sacro Cuore · Cappella di Sant'Anna
 
 **Melpignano**
 - ✅ Convento degli Agostiniani · San Giorgio con Torre dell'Orologio e Cappella dell'Assunta · Palazzo Marchesale
@@ -125,7 +125,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 154 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 156 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -147,8 +147,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Maglie, Piazza Aldo Moro: il Municipio | `maglie_municipio` | `claude/lucid-goodall-pomghx` | 25/12/2026 |
-| Maglie, Piazza Aldo Moro: monumento a Francesca Capece | `maglie_capece` | `claude/lucid-goodall-pomghx` | 25/12/2026 |
 | Chiesa di Sant'Antonio a Fulgenzio, Lecce | `lecce_fulgenzio` | `claude/magical-brown-vntone` | 25/12/2026 |
 
 ## Fatti
@@ -212,6 +210,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Galatone | Castello (Palazzo marchesale Belmonte Pignatelli) | `galatone_castello` | in gioco | nuovo, 23/12/2026, sulle piante del rilievo, cinque foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: torre a scarpa di 17 m con la torretta della scala, portale del 1698 a colonne bugnate, palazzo di tre piani con l'angolo smussato e lo stemma, cortile con gli archetti in cui si entra a piedi, scuderia e frantoio; 35.493 triangoli (11.247 da lontano); stimati via Castello, via Garibaldi e il retro; stanze chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/galatone_castello` |
 | Galatone | Santuario del Crocifisso della Pietà | `galatone_crocifisso` | in gioco | nuovo, dic 2026, misurato su quattro foto e sulle ortofoto: facciata di 19 m a tre ordini in carparo, con i quattro Evangelisti, il Cristo sul portale, i santi e gli angeli in cima; cupola ottagonale a coppi, campanile del 1702; 137.917 triangoli (25.000 da lontano); stimati retro, fianco sinistro e volti delle statue (vedi `Tools/sorgenti/galatone_crocifisso/LEGGIMI.md`); non ancora visto in gioco |
 | Maglie | Duomo di San Nicola (Collegiata) e campanile | `maglie_duomo` | in gioco | nuovo, dic 2026, misurato su dieci foto e sull'ortofoto: facciata ondulata di 21 m a due ordini, portale coi putti, drappi scolpiti alle campate d'angolo, campanile del 1686-1690 alto 47 m con la cupola di maiolica; 139.375 triangoli (25.000 da lontano); stimati fianco destro, parti basse del retro e tetti (vedi `Tools/sorgenti/maglie_duomo/LEGGIMI.md`); non ancora visto in gioco |
+| Maglie | Municipio, Piazza Aldo Moro | `maglie_municipio` | in gioco | nuovo, 25/12/2026, misurato su tre foto con la fotocamera ricostruita, ortofoto e Carta Tecnica: portico a cinque archi in cui si cammina, bugnato, sei draghi di ferro coi globi, balcone lungo quanto la facciata, lesene ioniche, attico con l'orologio fra il Tempo alato e un putto e due campane; 53.661 triangoli (15.342 da lontano); stimati fianchi, retro e tetti; portoni chiusi; non ancora visto in gioco (vedi `Tools/sorgenti/maglie_municipio/LEGGIMI.md`) |
+| Maglie | Monumento a Francesca Capece, Piazza Aldo Moro | `maglie_capece` | in gioco | nuovo, 25/12/2026, misurato su quattro foto: piedistallo di marmo venato con foglie d'acanto, festoni e scudi, cancellata bassa coi ricci e in cima il gruppo di marmo, la signora con la cuffia in poltrona e il ragazzo col libro, la croce e lo scudo; per scelta dell'utente è come quello vero ma coi volti generici e una tunica corta addosso al ragazzo; 74.160 triangoli (24.999 da lontano); stimati il dietro e il lato est; non ancora visto in gioco (vedi `Tools/sorgenti/maglie_capece/LEGGIMI.md`) |
 | Gallipoli | Cattedrale di Sant'Agata | `gallipoli_cattedrale` | in gioco | nuovo, dic 2026, misurato su quattro foto e sull'ortofoto: facciata di 25 m in carparo tutta scolpita, campanile con orologio e meridiana, navata bianca e tetti di coppi; 149.452 triangoli (25.000 da lontano); stimati fianco destro, retro e coro (vedi `Tools/sorgenti/gallipoli_cattedrale/LEGGIMI.md`); non ancora visto in gioco |
 | Gallipoli | San Francesco d'Assisi | `gallipoli_san_francesco` | in gioco | nuova, 23/12/2026, misurata su quattro foto con la fotocamera ricostruita e sulle ortofoto: facciata in carparo del 1736 col portico in cui si entra a piedi, loggia concava coi due archi aperti, balaustre, bassorilievi, attico con guglie e croce; cappella a otto lati con l'intonaco caduto; 30.811 triangoli (11.149 da lontano); stimati fianco nord, retro e altezza delle navatelle; porta chiusa; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_san_francesco` |
 | Gallipoli | Santa Maria della Purità | `gallipoli_purita` | in gioco | nuova, 24/12/2026, misurata su quattro foto risolte insieme e sulle ortofoto: facciata bianca col cornicione di carparo, attico con volute e pinnacoli, tre pannelli di maiolica ridisegnati (Madonna col Bambino, San Giuseppe, San Francesco), croce di ferro della Passione, portale del cortile, presbiterio rialzato e campanile a vela; prima era una sagoma alta 8 m. 11 mila triangoli, 4.200 da lontano. Stimati il retro e il nord del presbiterio, la base del campanile e il cortile; porte chiuse; non ancora vista in gioco; fonti in `Tools/sorgenti/gallipoli_purita` |
@@ -431,7 +431,6 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Gallipoli | Fontana Greca, lato nord del 1765 | serve una foto dritta di quel lato |
 | Otranto | Castello: rifare senza foto incollate | solo se l'utente lo chiede |
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
-| Maglie | Piazza Aldo Moro con il monumento | nessun modello |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica; cercate foto il 24/12/2026 senza trovarne: ne serve una dell'utente |
 
 ### Scelti in più il 23/12/2026

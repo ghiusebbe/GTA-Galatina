@@ -28,12 +28,12 @@ from scultura import posa  # noqa: E402
 from statue import Ricalco, alleggerisci, catena, curva, dipingi, filo, foglia, gira, ingombro, patina, testa, tronco  # noqa: E402
 
 ID = "maglie_capece"
-MA, MS, MG = "cap_marmo", "cap_marmo_ombra", "cap_marmo_grigio"                     # il gruppo: tre tinte dello stesso marmo
+MA = "cap_marmo"                                                       # il gruppo
 DA, BA, CO, FO, FS = "cap_dado", "cap_base", "cap_cornici", "cap_foglie", "cap_foglie_ombra"
 LE, FE, RI, AC = "cap_lettere", "cap_ferro", "cap_rilievi", "cap_acanto"
-kit.COLORS.update({MA: (0.800, 0.775, 0.720), MS: (0.655, 0.622, 0.562), MG: (0.735, 0.715, 0.670), DA: (0.720, 0.705, 0.680), BA: (0.725, 0.715, 0.695), CO: (0.770, 0.750, 0.705),
+kit.COLORS.update({MA: (0.800, 0.775, 0.720), DA: (0.720, 0.705, 0.680), BA: (0.725, 0.715, 0.695), CO: (0.770, 0.750, 0.705),
                    FO: (0.765, 0.745, 0.700), FS: (0.590, 0.565, 0.515), LE: (0.120, 0.115, 0.110), FE: (0.150, 0.150, 0.160), RI: (0.755, 0.735, 0.700), AC: (0.775, 0.755, 0.710)})
-kit.TILE.update({MA: 1.9, MS: 1.9, MG: 1.9, DA: 1.9, BA: 2.3, CO: 2.0, FO: 1.2, FS: 1.2, LE: 0.8, FE: 0.8, RI: 1.9, AC: 1.0})
+kit.TILE.update({MA: 1.9, DA: 1.9, BA: 2.3, CO: 2.0, FO: 1.2, FS: 1.2, LE: 0.8, FE: 0.8, RI: 1.9, AC: 1.0})
 S = scultura.scolpisci
 SX = (-1, 1)
 # quote e mezze misure (x, d) lette sulle foto
@@ -66,7 +66,6 @@ def rada(pt, gradi=24, largo=0.16):
 
 def tubo(mat, pt, r0, r1=None, lati=4, gradi=44):
     posa(mat, filo(rada(pt, gradi), r0, r1, lati)[0][1:], 0, 0, 0)
-
 
 
 # ---- piedistallo ---------------------------------------------------------------------------------------------------------
@@ -157,11 +156,7 @@ def foglie(k):
         k0 = len(v)
         v += [kit.P((-1 + 2 * (i + 0.5 + u) / n) * (a0 + SP(1.0)), PZ(1.0) - 0.004, s0 + SP(0.97)) for u in U]          # sotto l'orlo, fin sullo zoccolo
         f += [[c * (len(T) - 1) + j, c * (len(T) - 1) + j + 1, k0 + j + 1, k0 + j] for j in range(c - 1)]
-        ACANTO.append(len(v))
         kit.add(AC, v, [q[::-1] for q in f])
-
-
-ACANTO = []
 
 
 def acanto_uv(ob):
@@ -428,17 +423,31 @@ def sezioni(giri, n=40):
     return [("m", v, f + [tuple(range(n))[::-1], tuple(range(n * m - n, n * m))])]
 
 
+def liscia_(pezzo, giri):
+    """media coi vicini, a passi avanti e indietro: toglie i denti senza sgonfiare."""
+    v, f = np.array(pezzo[0], float), pezzo[1]
+    e = np.array([(q[i], q[(i + 1) % len(q)]) for q in f for i in range(len(q))])
+    e = np.unique(np.sort(e, 1), axis=0)
+    n = np.bincount(e.ravel(), minlength=len(v))[:, None]
+    for i in range(2 * giri):
+        s = np.zeros_like(v)
+        for j in range(3):
+            s[:, j] = np.bincount(e[:, 0], v[e[:, 1], j], len(v)) + np.bincount(e[:, 1], v[e[:, 0], j], len(v))
+        v = v + (0.55 if i % 2 == 0 else -0.50) * (s / np.maximum(n, 1) - v)
+    return [tuple(q) for q in v], f
+
+
 def gruppo():
     corpi = {}
 
-    def corpo(nome, q, voxel, tris, liscia=2, forza=0.25, passo=1.0, t=(), n=()):
+    def corpo(nome, q, voxel, tris, liscia=2, forza=0.25, passo=1.0, t=(), n=(), dopo=6):
         """t, n = pieghe lette sulla foto di tre quarti e su quella da nord: (larga in pixel, alta in centimetri, (px, py), ...)"""
         p = S("cap_" + nome, q, voxel, 10 ** 6 if t or n else tris, liscia)
         for foto, righe in ((_T, t), (_N, n)):
             if righe:
                 p = foto.scolpisci_pieghe(p, [(pt, w, h / 100) for w, h, *pt in righe], 6 if foto is _T else 2.2)
         if t or n:
-            p = alleggerisci(p, tris)
+            p = alleggerisci(liscia_(p, dopo), int(tris * 0.9))
         corpi[nome] = grezza(p, forza, passo)
         posa(MA, corpi[nome], 0, 0, 0)
 
@@ -460,8 +469,8 @@ def poltrona(corpo):
         kit.tube(MA, (x, 4.082, d - 0.50), (x, 4.082, d + 0.072), 0.056, seg=10)
         y = d + 0.020                                                  # testa di satiro barbuto col ciuffo, busto a vaso, un'ala per fianco
         q = [U((x, 3.940, y), (0.043, 0.056, 0.046)), U((x, 3.912, y + 0.020), (0.033, 0.032, 0.032)), U((x, 3.978, y + 0.012), (0.046, 0.020, 0.044))]
-        q += C([(x, 3.950, y + 0.044), (x, 3.922, y + 0.060)], 0.0075, 0.0120) + C([(x - 0.032, 3.957, y + 0.036), (x - 0.010, 3.951, y + 0.050), (x + 0.010, 3.951, y + 0.050), (x + 0.032, 3.957, y + 0.036)], 0.0085)
-        q += C([(x - 0.022, 3.906, y + 0.044), (x, 3.912, y + 0.052), (x + 0.022, 3.906, y + 0.044)], 0.0080) + C([(x, 3.893, y + 0.040), (x, 3.862, y + 0.046), (x, 3.838, y + 0.040)], 0.0230, 0.0090)
+        q += C([(x, 3.950, y + 0.042), (x, 3.928, y + 0.050)], 0.0070, 0.0095) + C([(x - 0.032, 3.957, y + 0.036), (x - 0.010, 3.951, y + 0.050), (x + 0.010, 3.951, y + 0.050), (x + 0.032, 3.957, y + 0.036)], 0.0085)
+        q += C([(x - 0.022, 3.906, y + 0.044), (x, 3.912, y + 0.052), (x + 0.022, 3.906, y + 0.044)], 0.0080) + [U((x, 3.884, y + 0.022), (0.037, 0.034, 0.030))] + C([(x, 3.872, y + 0.026), (x, 3.842, y + 0.034)], 0.0240, 0.0130)
         q += [U((x + g * 0.024, 3.927, y + 0.034), (0.013, 0.012, 0.012)) for g in SX] + [U((x, 3.800, d + 0.012), (0.049, 0.050, 0.042)), U((x, 3.848, d + 0.000), (0.052, 0.022, 0.036))]
         q += C([(x, 3.770, d + 0.010), (x, 3.728, d)], 0.030, 0.040)
         for g in SX:
@@ -493,7 +502,9 @@ def poltrona(corpo):
     for i in range(m - 1):
         for j, g in ((0, 1), (6, -1)):
             f.append([7 * i + j, 7 * i + 7 + j, m * 7 + 7 * i + 7 + j, m * 7 + 7 * i + j][::g])
-    kit.add(MA, v, f)
+    for i, g in ((0, 1), (m - 1, -1)):                                 # chiuso sopra e sotto, se no le facce si girano in dentro
+        f += [[7 * i + j, m * 7 + 7 * i + j, m * 7 + 7 * i + j + 1, 7 * i + j + 1][::g] for j in range(6)]
+    kit.add(MA, v, [q[::-1] for q in f])
     bordo = lambda u, z: (-0.115 + (u * np.interp(z, (3.6, 4.2, 4.86), (0.455, 0.480, 0.530)) if u > 0 else u * np.interp(z, (3.6, 4.2, 4.53, 4.71, 4.86), (0.470, 0.520, 0.590, 0.640, 0.715))), z, float(np.interp(z, [p[1] for p in prof], [p[0] for p in prof])) - 0.034 + 0.070 * u * u)
     for u in (-0.94, 0.94):                                            # il dietro non si vede in nessuna foto: solo una cornice
         tubo(MA, [bordo(u, z) for z in (3.66, 3.95, 4.20, 4.45, 4.66, 4.80)], 0.026)
@@ -510,7 +521,7 @@ def viso(file, alto, giro, giu, centro, tris, nuca=-0.070, piega=0.0):
     """viso dei passanti senza nuca (e senza la coda di cavallo), piu' la funzione che mette al suo posto quello che gli si scolpisce attorno."""
     k, ce = alto / 0.225, centro
     v, f = testa(file, alto, 0, 0, 0, tris)
-    via = {i for i, (x, z, d) in enumerate(v) if d < nuca * k or (z < -0.062 * k and d < 0.030 * k) or z < -0.118 * k}
+    via = {i for i, (x, z, d) in enumerate(v) if d < nuca * k or (z < -0.062 * k and d < (-0.020 + 0.055 * min(1.0, (-0.062 - z / k) / 0.035)) * k) or z < -0.118 * k}
     posa(MA, grezza(gira((v, [q for q in f if not via & set(q)]), giro, giu, piega), 0.04), *ce)
     return k, lambda pezzo: posa(MA, gira(pezzo, giro, giu, piega), *ce)
 
@@ -530,18 +541,20 @@ def signora(corpo):
     q += W([(-0.62, 3.225, 0.535), (-0.47, 3.220, 0.500), (-0.35, 3.225, 0.550), (-0.24, 3.235, 0.540), (-0.13, 3.255, 0.640), (0.045, 3.190, 0.752), (0.18, 3.262, 0.690), (0.300, 3.318, 0.655), (0.380, 3.345, 0.525)], 0.026)
     q += W([(-0.22, 3.62, 0.600), (-0.12, 3.42, 0.648), (0.035, 3.235, 0.715)], 0.030, 0.045)
     q += W([(-0.60, 3.23, 0.53), (-0.485, 3.55, 0.475), (-0.400, 3.82, 0.405), (-0.35, 4.02, 0.34)], 0.032, 0.026)
+    for a, b, c_, r in (((0.352, 3.900, 0.270), (0.375, 3.640, 0.300), (0.392, 3.375, 0.375), 0.034), ((0.362, 3.880, 0.195), (0.392, 3.620, 0.215), (0.420, 3.345, 0.265), 0.032), ((0.350, 3.860, 0.150), (0.380, 3.600, 0.150), (0.395, 3.320, 0.165), 0.028)):
+        q += W([a, b, c_], 0.018, r)
     # il panno raccolto in grembo
     for pt, r in (([(-0.36, 4.170, 0.20), (-0.22, 4.165, 0.36), (-0.04, 4.150, 0.36), (0.10, 4.185, 0.24)], 0.030), ([(-0.34, 4.205, 0.12), (-0.16, 4.200, 0.27), (0.02, 4.195, 0.27), (0.16, 4.200, 0.15)], 0.034),
                   ([(-0.28, 4.130, 0.42), (-0.12, 4.120, 0.42), (0.02, 4.120, 0.38)], 0.022), ([(0.08, 4.225, 0.200), (0.13, 4.200, 0.270), (0.10, 4.150, 0.330)], 0.026)):
         q += W(pt, r, r * 0.7)
-    corpo("gonna", q, 0.0125, 7200, 2, 0.22, t=[
-        (15, 2.6, (1003, 868), (992, 905), (972, 950), (945, 985), (905, 1015), (868, 1036)), (10, -2.2, (985, 880), (972, 920), (945, 962), (905, 995), (862, 1022)), (13, 2.2, (948, 850), (930, 905), (900, 955), (866, 1000)),
-        (9, 1.8, (790, 870), (795, 930), (806, 990), (815, 1050)), (8, -1.4, (782, 890), (784, 950), (792, 1010), (800, 1070)), (13, 1.2, (828, 866), (835, 930), (838, 1000)), (8, 1.6, (978, 965), (968, 1005), (952, 1045)), (7, -1.6, (986, 960), (979, 1010), (965, 1052)),
-        (8, 1.8, (1003, 905), (1008, 950), (1018, 1000)), (7, -1.4, (996, 920), (997, 970), (1003, 1015)), (8, 1.3, (930, 1010), (900, 1035), (880, 1060)), (10, -1.0, (905, 860), (890, 905), (868, 950)), (6, 0.9, (800, 853), (850, 860), (905, 853), (950, 838))], n=[
-        (3.4, 2.8, (572, 250), (580, 290), (589, 330), (603, 368)), (2.6, -2.0, (567, 262), (571, 305), (579, 345)), (3.0, 2.2, (557, 256), (561, 300), (567, 345)), (2.6, -2.0, (552, 262), (554, 305), (556, 345)), (3.0, 1.8, (545, 275), (541, 315), (533, 350)),
-        (2.6, -1.5, (538, 285), (533, 325), (524, 358)), (3.5, 1.6, (668, 320), (650, 345), (625, 368)), (3.0, -1.4, (672, 290), (662, 325), (642, 350))])
+    corpo("gonna", q, 0.0120, 7600, 3, 0.22, t=[
+        (15, 3.8, (1003, 868), (992, 905), (972, 950), (945, 985), (905, 1015), (868, 1036)), (10, -3.2, (985, 880), (972, 920), (945, 962), (905, 995), (862, 1022)), (13, 3.2, (948, 850), (930, 905), (900, 955), (866, 1000)),
+        (9, 2.6, (790, 870), (795, 930), (806, 990), (815, 1050)), (8, -2.0, (782, 890), (784, 950), (792, 1010), (800, 1070)), (13, 1.7, (828, 866), (835, 930), (838, 1000)), (8, 2.3, (978, 965), (968, 1005), (952, 1045)), (7, -2.3, (986, 960), (979, 1010), (965, 1052)),
+        (8, 2.6, (1003, 905), (1008, 950), (1018, 1000)), (7, -2.0, (996, 920), (997, 970), (1003, 1015)), (8, 1.9, (930, 1010), (900, 1035), (880, 1060)), (10, -1.4, (905, 860), (890, 905), (868, 950)), (6, 1.3, (800, 853), (850, 860), (905, 853), (950, 838))], n=[
+        (4.6, 2.9, (572, 250), (580, 290), (589, 330), (603, 368)), (3.5, -2.0, (567, 262), (571, 305), (579, 345)), (4.1, 2.2, (557, 256), (561, 300), (567, 345)), (3.5, -2.0, (552, 262), (554, 305), (556, 345)), (4.1, 1.8, (545, 275), (541, 315), (533, 350)),
+        (3.5, -1.5, (538, 285), (533, 325), (524, 358)), (4.7, 1.6, (668, 320), (650, 345), (625, 368)), (4.1, -1.4, (672, 290), (662, 325), (642, 350))], dopo=12)
     # sottogonna e scarpa che spuntano dall'orlo alzato
-    q = C([(0.285, 3.300, 0.62), (0.305, 3.292, 0.73), (0.325, 3.272, 0.835)], 0.072, 0.044) + [U((0.306, 3.240, 0.72), (0.054, 0.020, 0.165))]
+    q = C([(0.285, 3.300, 0.62), (0.305, 3.288, 0.73), (0.325, 3.262, 0.850)], 0.072, 0.031) + [U((0.309, 3.240, 0.735), (0.050, 0.018, 0.165))]
     corpo("scarpa", q, 0.0100, 560, 1, 0.1)
     # panno che scavalca il bracciolo dietro di lei e pende
     q = C([(-0.42, 4.24, -0.16), (-0.66, 4.17, -0.14), (-0.86, 4.035, -0.10)], 0.070, 0.032) + C([(-0.44, 4.14, -0.05), (-0.68, 4.08, -0.08), (-0.87, 4.015, -0.10)], 0.070, 0.030) + C([(-0.46, 4.05, 0.02), (-0.66, 4.00, -0.02), (-0.80, 3.960, -0.08)], 0.060, 0.028)
@@ -557,19 +570,19 @@ def signora(corpo):
     for s in SX:
         q += C([L(c, s * 0.050 - 0.02, 5.110, 0.070), L(c, s * 0.150, 5.040, 0.040), L(c, s * 0.250, 4.965, 0.010)], 0.085, 0.088)
     q += C([(-0.425, 4.955, -0.075), (-0.440, 4.880, -0.030), (-0.385, 4.670, 0.060), (-0.355, 4.480, 0.150)], 0.088, 0.104)
-    corpo("busto", q, 0.0105, 6200, 2, 0.15, t=[
+    for i, a in enumerate((-1.25, -0.98, -0.66, -0.40, -0.10, 0.16, 0.50, 0.78, 1.12)):      # grinze sotto la cintura
+        b = a + 0.04 * (-1) ** i
+        q += C([L(c, 0.226 * math.sin(a), 4.500, 0.150 * math.cos(a)), L(c, 0.238 * math.sin(b), 4.400, 0.166 * math.cos(b)), L(c, 0.250 * math.sin(b), 4.250, 0.192 * math.cos(b))], 0.011, 0.024 + 0.006 * (i % 3))
+    corpo("busto", q, 0.0105, 6600, 3, 0.15, t=[
         (9, 1.6, (858, 660), (870, 690), (892, 715)), (9, 1.5, (850, 690), (868, 712), (886, 738)), (8, -1.3, (862, 680), (880, 705), (890, 720)), (9, 1.3, (856, 735), (872, 745), (888, 752)), (9, 1.2, (850, 715), (850, 745), (856, 768)),
         (9, 1.5, (905, 625), (893, 655), (890, 690), (897, 725)), (7, -1.8, (898, 660), (893, 695), (895, 730)),
         (4, -1.0, (955, 686), (962, 725), (963, 770), (958, 806)), (9, 1.0, (893, 640), (897, 670), (908, 705)), (8, -0.8, (904, 640), (910, 675), (922, 710)), (9, 1.1, (1005, 660), (998, 700), (985, 738)), (10, 1.0, (885, 752), (915, 742), (950, 738), (985, 728)),
         (8, 1.0, (890, 725), (905, 748), (925, 768)), (8, -0.8, (1000, 705), (985, 740), (972, 762)), (9, 0.8, (925, 690), (930, 725), (938, 755))])
     # cintura con le grinze sotto, bottoni, colletto increspato col fiocco
     q = []
-    for z, da, r in ((4.535, 0.004, 0.017), (4.512, 0.006, 0.017), (4.488, 0.006, 0.017)):
+    for z, da, r in ((4.530, 0.000, 0.0125), (4.514, 0.001, 0.0125), (4.498, 0.001, 0.0125), (4.482, 0.000, 0.0125)):
         pt = [L(c, (0.229 + da) * math.sin(a), z + 0.030 * (1 - math.cos(a)) * 0.9, 0.004 + (0.166 + da) * math.cos(a)) for a in (2 * math.pi * i / 22 for i in range(23))]
         q += filo(pt, r, None, 6)
-    for i in range(9):
-        a = -1.15 + i * 0.29
-        q += C([L(c, 0.236 * math.sin(a), 4.490 + 0.03 * (1 - math.cos(a)), 0.162 * math.cos(a)), L(c, 0.236 * math.sin(a + 0.05), 4.36, 0.174 * math.cos(a + 0.05))], 0.012, 0.022)
     corpo("cintura", q, 0.0085, 1300, 1, 0.05)
     # colletto: due bande increspate dalla nuca al petto
     pelle = BVHTree.FromPolygons([Vector(p) for p in corpi_(corpo)["busto"][0]], corpi_(corpo)["busto"][1])
@@ -617,18 +630,27 @@ def signora(corpo):
     corpo("mano_sx", q, 0.0062, 1000, 1, 0.03)
     # ---- testa: viso generico, cuffia a pieghe col bordo di pizzo
     k, metti = viso("folla_anziana_01", 0.370, 129, 2, (-0.112, 5.352, -0.088), 2000, -0.045)
-    q = [U((0, 0.012 * k, -0.034 * k), (0.093 * k, 0.110 * k, 0.095 * k)), U((0, -0.022 * k, -0.070 * k), (0.078 * k, 0.076 * k, 0.062 * k)), U((0, -0.075 * k, -0.045 * k), (0.055 * k, 0.045 * k, 0.045 * k))]
+    q = [U((0, 0.012 * k, -0.034 * k), (0.093 * k, 0.110 * k, 0.095 * k)), U((0, -0.022 * k, -0.070 * k), (0.078 * k, 0.076 * k, 0.062 * k)), U((0, -0.075 * k, -0.045 * k), (0.055 * k, 0.045 * k, 0.045 * k)), U((0, -0.060 * k, -0.004 * k), (0.066 * k, 0.040 * k, 0.050 * k)), U((0, -0.086 * k, 0.028 * k), (0.036 * k, 0.018 * k, 0.040 * k))]
     for d, r in ((-0.004, 0.108), (-0.034, 0.112), (-0.062, 0.104), (-0.088, 0.086), (-0.110, 0.060)):   # le crespe girano dalla cima alla nuca
         q += filo([(0.90 * r * k * math.sin(a), 0.008 * k + r * k * math.cos(a) * (1.0 if math.cos(a) > 0 else 0.92), d * k - 0.012 * k * math.cos(a)) for a in (-2.5 + 5.0 * i / 20 for i in range(21))], 0.0125 * k, None, 6)
     metti(grezza(S("cap_cuffia", q, 0.0098, 2400, 1), 0.10))
-    q, rng = [], random.Random(5)
-    for giro_p, (d, r, n) in enumerate(((0.014, 0.102, 26), (0.028, 0.095, 24))):
-        for i in range(n):
-            a = -2.45 + 4.9 * (i + 0.5 * giro_p) / n
-            su = 1.0 + 0.10 * max(0.0, math.cos(a)) ** 4
-            o = lambda rr, dd: (0.90 * rr * k * math.sin(a), 0.002 * k + rr * k * math.cos(a) * su, (dd - 0.020 * (1 - math.cos(a)) * 0.6) * k)
-            q += C([o(r - 0.012, d - 0.014), o(r + 0.004 + rng.uniform(-0.003, 0.006), d + 0.006 * (-1) ** i), o(r + 0.016 + rng.uniform(-0.005, 0.005), d - 0.004 + 0.009 * (-1) ** i)], 0.0078 * k, 0.0060 * k)
-    metti(S("cap_pizzo", q, 0.0072, 2400, 0))
+    metti(pizzo(k))
+    metti(pizzo(k, 60, -0.030, 1.06))
+
+
+def pizzo(k, n=72, d0=0.0, largo=1.0):
+    """bordo della cuffia: un nastro arricciato attorno al viso, dalla cima fino alla mascella."""
+    rng, v = random.Random(5), []
+    for i in range(n + 1):
+        a = -2.42 + 4.84 * i / n
+        su, onda = 1.0 + 0.13 * max(0.0, math.cos(a)) ** 6, (-1) ** i * rng.uniform(0.5, 1.3)
+        a += rng.uniform(-0.016, 0.016)
+        for r, d in ((0.080, 0.000), (0.094, 0.034 + 0.004 * onda), (0.108 + 0.004 * onda, 0.030 + 0.007 * onda), (0.122 + rng.uniform(-0.003, 0.006), 0.014 + 0.009 * onda), (0.112, 0.000 + 0.007 * onda), (0.096, -0.014)):
+            r *= largo
+            v.append((0.90 * r * k * math.sin(a), 0.002 * k + r * k * math.cos(a) * su, (d + d0 - 0.014 * (1 - math.cos(a))) * k))
+    m = 6
+    f = [[m * i + j, m * i + (j + 1) % m, m * i + m + (j + 1) % m, m * i + m + j] for i in range(n) for j in range(m)]
+    return v, f + [list(range(m))[::-1], list(range(m * n, m * n + m))]
 
 
 def corpi_(corpo):
@@ -655,9 +677,9 @@ def ragazzo(corpo):
     q += C([(0.135, 4.925, -0.385), (0.300, 4.965, -0.468), (0.490, 4.940, -0.555)], 0.066, 0.066)
     q += C([(0.128, 4.925, -0.382), (0.095, 4.840, -0.360)], 0.072, 0.076) + C([(0.495, 4.935, -0.562), (0.535, 4.850, -0.622)], 0.072, 0.076)
     corpo("tunica", q, 0.0098, 5200, 1, 0.12, t=[
-        (8, 1.1, (1085, 655), (1090, 690), (1100, 725), (1112, 755)), (8, 1.0, (1135, 655), (1132, 690), (1130, 725), (1135, 755)), (9, -0.9, (1110, 665), (1112, 700), (1120, 735)), (8, 1.1, (1060, 690), (1072, 725), (1090, 755)), (8, 1.0, (1152, 690), (1150, 725), (1152, 750)),
-        (7, 1.0, (1060, 740), (1080, 758), (1105, 768)), (7, -0.8, (1062, 757), (1082, 772), (1105, 780)),
-        (8, 1.8, (1072, 815), (1066, 840), (1062, 868)), (8, 1.7, (1158, 795), (1168, 830), (1175, 868)), (7, -1.5, (1150, 800), (1156, 835), (1160, 868)), (8, 1.8, (1088, 825), (1086, 850), (1085, 872)), (7, -1.5, (1078, 825), (1075, 850), (1074, 872))])
+        (8, 1.9, (1085, 655), (1090, 690), (1100, 725), (1112, 755)), (8, 1.8, (1135, 655), (1132, 690), (1130, 725), (1135, 755)), (9, -1.6, (1110, 665), (1112, 700), (1120, 735)), (8, 1.9, (1060, 690), (1072, 725), (1090, 755)), (8, 1.8, (1152, 690), (1150, 725), (1152, 750)),
+        (7, 1.8, (1060, 740), (1080, 758), (1105, 768)), (7, -1.4, (1062, 757), (1082, 772), (1105, 780)),
+        (8, 3.1, (1072, 815), (1066, 840), (1062, 868)), (8, 3.0, (1158, 795), (1168, 830), (1175, 868)), (7, -2.6, (1150, 800), (1156, 835), (1160, 868)), (8, 3.1, (1088, 825), (1086, 850), (1085, 872)), (7, -2.6, (1078, 825), (1075, 850), (1074, 872))])
     pelle = _T.sopra(corpi_(corpo)["tunica"], 0.09, filo, 0.12)
     su = lambda pt, r0, r1=None: pelle([(x, y, d) for x, y, d in curva(pt, 7)], r0, r1)
     # fascia di traverso annodata sul fianco, col capo che pende davanti, e gli orli
@@ -668,19 +690,27 @@ def ragazzo(corpo):
         q += su([(x - 4, 805 - 0.3 * (x - 1113), -0.25), (x - 1, 835, -0.24), (x + 1, 868, -0.23)], r, r * 0.9)
     q += [U(_T.punto(1171, 768, -0.35), (0.034, 0.030, 0.034))] + C([_T.punto(1171, 768, -0.35), _T.punto(1182, 776, -0.37), _T.punto(1184, 792, -0.38)], 0.020, 0.012)
     corpo("fascia", q, 0.0078, 1500, 1, 0.08)
-    q = [L((0.306, -0.468), 0.098 * math.sin(a), 4.960 - 0.040 * max(0.0, math.cos(a)), 0.012 + 0.092 * math.cos(a)) for a in (2 * math.pi * i / 18 for i in range(19))]
-    corpo("scollo", filo(q, 0.0125, None, 6), 0.0066, 420, 1, 0.03)
+    sotto, q = BVHTree.FromPolygons([Vector(p) for p in corpi_(corpo)["tunica"][0]], corpi_(corpo)["tunica"][1]), []      # orlo dello scollo, appoggiato sulla stoffa
+    for i in range(25):
+        a = 2 * math.pi * i / 24
+        x, _, d = L((0.306, -0.468), 0.122 * math.sin(a), 0.0, 0.014 + 0.100 * math.cos(a))
+        w = sotto.ray_cast(Vector((x, 5.4, d)), Vector((0, -1, 0)))
+        q.append((x, (w[0].y if w[0] else 4.95) - 0.005, d))
+    for _ in range(3):
+        q = [(q[i][0], (q[i - 1 if i else 23][1] + 2 * q[i][1] + q[i + 1 if i < 24 else 1][1]) / 4, q[i][2]) for i in range(25)]
+    corpo("scollo", filo(q, 0.0135, None, 6), 0.0062, 520, 1, 0.03)
     # ---- collo e braccia
-    q = C([(0.302, 4.955, -0.472), (0.312, 5.02, -0.465), (0.326, 5.15, -0.450)], 0.084, 0.060)
+    q = C([(0.302, 4.945, -0.472), (0.312, 5.02, -0.465), (0.328, 5.17, -0.452)], 0.092, 0.069) + [U((0.306, 5.152, -0.428), (0.052, 0.034, 0.056))] + C([(0.232, 4.955, -0.436), (0.306, 5.010, -0.468), (0.385, 4.960, -0.512)], 0.040, 0.040)
     q += C([(0.120, 4.920, -0.385), (0.090, 4.76, -0.340), (0.100, 4.60, -0.285)], 0.062, 0.049) + C([(0.100, 4.60, -0.285), (0.210, 4.48, -0.110), (0.300, 4.40, 0.045)], 0.050, 0.031)
     q += C([(0.505, 4.930, -0.580), (0.550, 4.78, -0.680), (0.560, 4.63, -0.750)], 0.062, 0.048) + C([(0.560, 4.63, -0.750), (0.700, 4.48, -0.700), (0.850, 4.350, -0.610)], 0.048, 0.029)
     corpo("carne", q, 0.0088, 2600, 2, 0.06)
     q = [U((0.330, 4.388, 0.085), (0.038, 0.020, 0.040))]
     for i, (x, d) in enumerate(((0.300, 0.115), (0.322, 0.125), (0.345, 0.128), (0.368, 0.122))):
         q += C([(x - 0.003, 4.394, d - 0.030), (x + 0.006, 4.396, d + 0.012), (x + 0.010, 4.362, d + 0.040), (x + 0.010, 4.330, d + 0.042)], 0.0125, 0.0100)
-    q += [U((0.875, 4.335, -0.600), (0.042, 0.020, 0.032))]
+    q += [U((0.880, 4.338, -0.605), (0.046, 0.021, 0.036))]
     for i in range(4):
-        q += C([(0.880 + 0.004 * i, 4.338, -0.625 + 0.016 * i), (0.918 - 0.012 * i, 4.322, -0.600 + 0.018 * i), (0.926 - 0.018 * i, 4.275, -0.572 + 0.008 * i)], 0.0125, 0.0100)
+        q += C([(0.876 + 0.006 * i, 4.342, -0.634 + 0.019 * i), (0.930 - 0.006 * i, 4.330, -0.612 + 0.020 * i), (0.958 - 0.010 * i, 4.290, -0.594 + 0.020 * i), (0.960 - 0.012 * i, 4.243 + 0.006 * abs(i - 1), -0.588 + 0.019 * i)], 0.0130, 0.0100)
+    q += C([(0.850, 4.340, -0.578), (0.872, 4.318, -0.546), (0.900, 4.282, -0.540)], 0.0140, 0.0110)
     corpo("mani", q, 0.0060, 1500, 1, 0.03)
     # ---- panno che gli scende dietro le gambe e si posa oltre il bordo
     q = []
@@ -700,6 +730,7 @@ def ragazzo(corpo):
     # ---- testa coi capelli corti mossi
     k, metti = viso("folla_donna_03", 0.340, -40, -4, (0.345, 5.262, -0.440), 1800, -0.050)
     metti(capelli(k))
+    metti(S("cap_nuca", [U((0, -0.044 * k, -0.026 * k), (0.068 * k, 0.044 * k, 0.046 * k)), U((0, -0.062 * k, 0.010 * k), (0.052 * k, 0.026 * k, 0.048 * k))], 0.0090, 260, 1))
 
 
 def barra(p0, p1, a, b):
@@ -713,28 +744,29 @@ def barra(p0, p1, a, b):
 
 
 def capelli(k):
-    """calotta di capelli corti: parte dall'attaccatura e sale alla cima, coi solchi delle ciocche; sulla fronte un ciuffo mosso."""
-    orlo = [(0, 0.066, 0.090), (25, 0.068, 0.082), (45, 0.058, 0.064), (62, 0.036, 0.046), (80, 0.022, 0.026), (92, 0.026, 0.010), (108, 0.004, -0.018), (128, -0.034, -0.046), (150, -0.066, -0.070), (180, -0.074, -0.082)]
-    larg = [(0, 0.0), (25, 0.036), (45, 0.060), (62, 0.074), (80, 0.081), (92, 0.083), (108, 0.081), (128, 0.066), (150, 0.036), (180, 0.0)]
-    nt, ns, v, cima = 72, 13, [], np.array((0.0, 0.112, -0.012))
+    """capelli corti a ciocche: dall'attaccatura (frastagliata) salgono al vortice, coi solchi che girano a esse."""
+    orlo = [(0, 0.070, 0.0740), (22, 0.071, 0.0700), (42, 0.062, 0.0580), (60, 0.040, 0.0430), (78, 0.022, 0.0240), (92, 0.026, 0.0080), (108, 0.004, -0.018), (128, -0.034, -0.046), (150, -0.066, -0.070), (180, -0.074, -0.082)]
+    larg = [(0, 0.0), (22, 0.030), (42, 0.054), (60, 0.069), (78, 0.078), (92, 0.083), (108, 0.081), (128, 0.066), (150, 0.036), (180, 0.0)]
+    nt, ns, v, cima, c = 112, 12, [], np.array((0.006, 0.113, -0.028)), np.array((0, 0.020, -0.015))
+    leggi = lambda g, tab, j: np.interp(g, [q[0] for q in tab], [q[j] for q in tab])
     for i in range(nt):
         a = -180 + 360 * i / nt
-        g = abs(a)
-        x = np.interp(g, *zip(*larg)) * (1 if a > 0 else -1)
-        p = np.array((x, np.interp(g, [q[0] for q in orlo], [q[1] for q in orlo]), np.interp(g, [q[0] for q in orlo], [q[2] for q in orlo])))
+        g, t = abs(a), math.radians(a)
+        p = np.array((leggi(g, larg, 1) * (1 if a > 0 else -1), leggi(g, orlo, 1), leggi(g, orlo, 2)))
         for j in range(ns + 1):
-            u = j / ns
-            t = u * math.pi / 2
-            q = p * math.cos(t) + cima * math.sin(t)
-            c = np.array((0, 0.020, -0.015))
+            u = (j / ns) ** 1.25
+            fase = 8.0 * t + 2.6 * math.sin(5.0 * u + 2.0 * math.sin(2 * t + 0.6)) + 0.7 * math.sin(5 * t)
+            ciocca = abs(math.sin(fase)) ** 0.65
+            w = u * math.pi / 2
+            q = (p + np.array((0, -0.0085 * ciocca if g < 100 else 0.0, 0))) * math.cos(w) + cima * math.sin(w)
             e = q - c
             e = e / np.linalg.norm(e)
-            r = 1 / math.sqrt((e[0] / 0.085) ** 2 + (e[1] / 0.096) ** 2 + (e[2] / 0.094) ** 2)            # cranio pieno
-            q = c + e * max(r, 0.9 * np.linalg.norm(q - c)) if j else p
-            fase = math.radians(a) * 9 + 2.6 * math.sin(3.1 * u + 1.7 * math.sin(math.radians(a) * 2)) + 1.3 * u
-            h = 0.0105 * abs(math.sin(fase)) ** 0.7 + 0.0045 * math.sin(math.radians(a) * 5 + 9 * u) * math.sin(11 * u + 1) + (0.008 * math.exp(-((u - 0.22) / 0.2) ** 2) if g < 60 else 0.0)
-            q = q + e * (h * min(1, 4 * (1 - u) + 0.25) if j else -0.010)
-            v.append(tuple(k * q))
+            cranio = 1 / math.sqrt((e[0] / 0.083) ** 2 + (e[1] / 0.090) ** 2 + (e[2] / 0.091) ** 2)
+            r = max(cranio, np.linalg.norm(q - c) * (1.0 if j == 0 else 0.94))
+            n1 = noise.noise(Vector((3.1 * math.sin(t), 3.1 * math.cos(t), 4.0 * u + 3)))
+            h = -0.004 if j == 0 else 0.0015 + 0.0125 * ciocca * (0.40 + 0.60 * min(1.0, 3 * u)) * (1 - 0.35 * u) + 0.009 * n1
+            h = h * min(1.0, 5 * (1 - u)) + 0.004 * max(0.0, 1 - 5 * (1 - u))      # sulla cima si richiude in un punto
+            v.append(tuple(k * (c + e * (r + h))))
     n = ns + 1
     f = [[n * i + j, n * ((i + 1) % nt) + j, n * ((i + 1) % nt) + j + 1, n * i + j + 1] for i in range(nt) for j in range(ns)]
     return v, f
@@ -786,6 +818,31 @@ def tinte(ob, chiaro, scuro, grigio, soglia=0.34, raggio=0.22):
         p.material_index = m[scuro] if k < soglia else m[grigio] if grigio != chiaro and su > 0.80 and k > 0.80 else m[chiaro]
 
 
+def sfuma(ob, mat, raggio=0.30):
+    """marmo che si sporca piano nelle pieghe e ingrigisce dove ci piove: sulla texture di sfumato() la u dice quanto (0 incassato, 0,7 pulito, 1 lavato dalla pioggia), la v e' la quota."""
+    me, k = ob.data, ob.data.materials.find(mat)
+    mio = [p for p in me.polygons if p.material_index == k]
+    bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+    giro = [Vector((math.cos(a) * math.sin(b), math.sin(a) * math.sin(b), math.cos(b))) for b, n in ((0.40, 5), (0.95, 9), (1.45, 10), (1.95, 8), (2.5, 4)) for a in (2 * math.pi * (i + 0.5 * (n % 2)) / n for i in range(n))]
+    uv, fatti = me.uv_layers[0].data, {}
+    for p in mio:
+        for li, vi in zip(p.loop_indices, p.vertices):
+            v = me.vertices[vi]
+            n = v.normal if v.normal.dot(p.normal) > 0.75 else p.normal    # sugli spigoli vivi ogni faccia ha il suo
+            c = (vi, round(n.x, 1), round(n.y, 1), round(n.z, 1))
+            if c not in fatti:
+                somma, peso, o = 0.0, 0.0, v.co + n * 0.005
+                for g in giro:
+                    w = g.dot(n)
+                    if w > 0.05:
+                        h = bvh.ray_cast(o, g, raggio)[3]
+                        somma, peso = somma + w * (1.0 if h is None else (h / raggio) ** 0.8 * 0.9), peso + w
+                a = somma / max(peso, 1e-6)
+                su = max(0.0, min(1.0, (n.z - 0.55) / 0.4)) * max(0.0, min(1.0, (a - 0.75) / 0.2))
+                fatti[c] = 0.04 + 0.66 * max(0.0, min(1.0, (a - 0.22) / 0.62)) + 0.26 * su
+            uv[li].uv = (fatti[c], (v.co.z + 0.15 * v.co.x) / kit.TILE[mat])
+
+
 def texture():
     rng = np.random.default_rng(1899)
 
@@ -825,10 +882,18 @@ def texture():
         return f
 
     fai = lambda nome, f, n=256: dipingi(nome, n, f, ID + "_" + nome.split("_", 1)[1])
+    def sfumato(nome, n=256):
+        def f(u, v):
+            x = np.linspace(0, 1, n)
+            passi = (0.0, 0.22, 0.45, 0.70, 0.84, 1.0)
+            c = np.stack([np.interp(x, passi, [q[j] for q in ((0.415, 0.375, 0.315), (0.545, 0.505, 0.440), (0.690, 0.655, 0.592), kit.COLORS[nome], (0.765, 0.745, 0.700), (0.660, 0.645, 0.610))]) for j in range(3)], -1)
+            return c[None, :, :] * (1 + morbido(n, 3, 30) * 0.012 + morbido(n, 24, 48) * 0.024 + rng.uniform(-0.012, 0.012, (n, n)))[..., None]
+        return f
+
     piccola = lambda m, a=0.07: fai(m, lambda u, v: np.array(kit.COLORS[m]) * (1 + rng.uniform(-a, a, (32, 32)))[..., None], 32)
     return {DA: fai(DA, venato(DA, 512, 0.80, 0.75), 512), BA: fai(BA, venato(BA, 512, 0.50, 0.40), 512), CO: fai(CO, liscio(CO, 0.045, 0.10, 0.40)), RI: fai(RI, liscio(RI, 0.045, 0.06, 0.25)),
-            FO: fai(FO, liscio(FO, 0.050, 0.10, 0.30)), FS: fai(FS, liscio(FS, 0.06, 0.10, 0.30)), MA: fai(MA, liscio(MA, 0.045, 0.05, 0.40)), MS: fai(MS, liscio(MS, 0.06, 0.08, 0.40)),
-            MG: fai(MG, liscio(MG, 0.07, 0.14, 0.55)), LE: piccola(LE),
+            FO: fai(FO, liscio(FO, 0.050, 0.10, 0.30)), FS: fai(FS, liscio(FS, 0.06, 0.10, 0.30)), MA: fai(MA, sfumato(MA)),
+            LE: piccola(LE),
             AC: fai(AC, lambda u, v: np.array(kit.COLORS[AC]) * (acanto() * (1 + morbido(256, 9, 9) * 0.05 + rng.uniform(-0.03, 0.03, (256, 256))))[..., None]), FE: piccola(FE, 0.10)}
 
 
@@ -859,9 +924,8 @@ def main():
     acanto_uv(ob)
     tinte(ob, FO, FS, FO, 0.50, 0.05)
     if not solo_pietra:
-        gemelli(ob, MA, (MS, MG))
         patina(ob, MA)
-        tinte(ob, MA, MS, MG)
+        sfuma(ob, MA)
     scultura.vesti(ob, texture())
     ob["lod1_min"] = 0.03
     ob["lod1_fermi"] = ",".join((LE, DA, BA))

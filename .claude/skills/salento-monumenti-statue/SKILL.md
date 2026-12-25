@@ -17,6 +17,7 @@ Serve a rifare gli altri monumenti come gli otto già fatti (dicembre 2026). Par
 | `Modelli/copertino_caduti.py` | pilastro di blocchi incastrati col fante in cima, gruppo di pietra su una base accanto, siepe | `blocco()`, siepe con foglie `ciuffo()`, corpi avvinghiati fusi in **una pelle sola**, bandiera raccolta `drappo()`, fasce alle gambe |
 | `Modelli/otranto_eroi.py` | figura vestita con manto, croce e bandiera su piedistallo con fascia di rilievi | veste dai contorni della foto `giro_veste()`, `lembo()`, corona e capelli `capo()`, teschi di bue, greca |
 | `Modelli/gallipoli_caduti.py` | obelisco su piedistallo con frontoni, festoni e conchiglie, dentro una fontana a quattro lobi: nessuna figura | un lato solo ripetuto sui quattro con `lati()`, vasca `lobi()`, festone di foglie `festone()`, `conchiglia()`, bugnato grezzo, acqua viva |
+| `Modelli/maglie_capece.py` | gruppo di marmo vestito (signora seduta e ragazzo) su piedistallo con acanto, festoni e scudi, cancellata coi ricci | sporco sfumato `sfuma()`, vesti a sezioni `sezioni()`, cuffia col pizzo `pizzo()`, capelli corti `capelli()`, foglie dipinte su petali curvi `acanto()` |
 
 Il metodo generale (foto, camere, materiali, LOD, errori già fatti) è in `salento-modelli-3d`: leggi `luoghi.md` e
 `monumenti-da-foto.md`. Qui c'è solo quello che cambia quando il pezzo forte è una **figura**. Se si contraddicono, vince `salento-modelli-3d`.
@@ -196,6 +197,9 @@ Con `bozza` in fondo è quattro volte più svelto: usalo sempre mentre lavori, e
 | Dove due corpi si toccano il bordo è a denti di sega | pelli separate che si attraversano | corpi avvinghiati dello stesso materiale: una lista di pezzi sola e un `scolpisci()` solo |
 | Bozzo dietro la nuca, o capelli che spariscono nel cranio | il viso `folla_donna_03` ha la coda di cavallo e il cranio largo | togli i vertici dietro la nuca e abbassa il cranio **prima** di `gira`; i capelli come superficie a solchi, non ciocche sottili fuse (`capo()` in `otranto_eroi.py`) |
 | Da lontano croce, corona e asta si sfaldano | sono pezzi sottili dentro il materiale della statua | un materiale gemello solo per loro in `lod1_fermi` (`otr_bronzo_intero`) |
+| Macchie scure a denti di sega dove due pezzi si toccano | due o tre tinte scelte triangolo per triangolo (`tinte()`) | una tinta sola: `sfuma()` in `maglie_capece.py` calcola quanto ogni vertice è incassato e lo mette nella u di una texture sfumata; tiene anche nel LOD1 |
+| Bordi seghettati lungo le pieghe scolpite | cresta alta e stretta sulla pelle fitta | `liscia_()` prima di `alleggerisci()`, e pieghe più larghe che alte |
+| Una lastra curva (schienale) è scura e in gioco sparisce da un lato | guscio aperto: Blender gira le facce in dentro | chiudilo anche sopra e sotto; controlla che il volume venga positivo |
 | Testa che guarda dalla parte sbagliata | segno di `giro` | `giro` > 0 = verso la destra di chi osserva |
 
 ## Controlli e consegna
