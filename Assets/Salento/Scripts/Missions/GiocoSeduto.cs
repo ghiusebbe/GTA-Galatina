@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Salento.Missions
 {
     /// <summary>
-    /// Quello che hanno in comune i giochi che si fanno da seduti e senza pannello, coi propri occhi (briscola, slot): ci si siede al
-    /// buio, la visuale passa negli occhi del giocatore, sullo schermo restano le righe dei tasti, e alla fine tutto torna com'era.
+    /// Quello che hanno in comune i giochi che si fanno senza pannello, coi propri occhi (briscola, slot, corsa in TV): ci si mette al
+    /// proprio posto al buio, la visuale passa negli occhi del giocatore, sullo schermo restano le righe dei tasti, e alla fine tutto torna com'era.
     /// </summary>
     public abstract class GiocoSeduto : MonoBehaviour
     {
@@ -18,7 +18,7 @@ namespace Salento.Missions
         protected float m_invitoDa;
 
         KeyCode m_invitoTasto;
-        string m_scegli;                          // la riga di sopra: come si cambia carta o puntata
+        string m_scegli, m_scegliSu;              // le righe di sopra: come si cambia carta o puntata, e quello che si sceglie con su e giù
         bool m_alzarsi;                           // la riga per alzarsi
         Coroutine m_corso;
         float m_vitaIo, m_vicinoPrima, m_campoPrima;
@@ -68,6 +68,20 @@ namespace Salento.Missions
             return true;
         }
 
+        Renderer[] m_corpo;
+
+        /// <summary>A schermo nero, senza sedersi: chi gioca resta dov'è, ma non si vede, e la telecamera la muove il gioco. Falso se non si può.</summary>
+        protected bool DaInPiedi(Ped ped)
+        {
+            m_cam = Camera.main;
+            if (m_cam == null) return false;
+            m_vicinoPrima = m_cam.nearClipPlane;
+            m_campoPrima = m_cam.fieldOfView;
+            m_corpo = ped.GetComponentsInChildren<Renderer>();
+            foreach (var r in m_corpo) r.forceRenderingOff = true;
+            return true;
+        }
+
         /// <summary>Fine: tutto com'era prima di sedersi.</summary>
         protected void TornaInPiedi(Ped ped)
         {
@@ -80,6 +94,8 @@ namespace Salento.Missions
                 ped.transform.SetPositionAndRotation(m_prima, m_primaGiro);
                 Physics.SyncTransforms();
             }
+            if (m_corpo != null) foreach (var r in m_corpo) if (r != null) r.forceRenderingOff = false;
+            m_corpo = null;
             if (m_cam != null) { m_cam.nearClipPlane = m_vicinoPrima; m_cam.fieldOfView = m_campoPrima; }
             m_cam = null;
             m_seduto = false;
@@ -108,34 +124,41 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ le righe dei tasti
 
         /// <summary>Che cosa si può fare adesso: come si sceglie, che cosa fa il tasto di conferma, e come ci si alza.</summary>
-        protected void Invito(string testo, KeyCode tasto, string scegli = null, bool alzarsi = false)
+        protected void Invito(string testo, KeyCode tasto, string scegli = null, bool alzarsi = false, string scegliSu = null)
         {
             if (m_invito == null) m_invitoDa = Time.time;
             m_invito = testo;
             m_invitoTasto = tasto;
             m_scegli = scegli;
+            m_scegliSu = scegliSu;
             m_alzarsi = alzarsi;
         }
 
-        protected void Zitto() { m_invito = m_scegli = null; m_alzarsi = m_puntatore = false; }
+        /// <summary>Che cosa fa Esc.</summary>
+        protected virtual string Smetti => "Ti alzi";
+
+        protected void Zitto() { m_invito = m_scegli = m_scegliSu = null; m_alzarsi = m_puntatore = false; }
 
         /// <summary>In basso a destra, una riga per comando, finché tocca a chi gioca; se c'è una battuta lunga stanno sopra.</summary>
         protected void Suggerimenti()
         {
             if (m_invito == null || !PlayerController.Seduto) return;
             float u = Hud.U, a = Mathf.Clamp01((Time.time - m_invitoDa) / 0.15f), passo = 50f * u, x = Screen.width - 60f * u;
-            int righe = 1 + (m_scegli != null ? 1 : 0) + (m_alzarsi ? 1 : 0);
+            int righe = 1 + (m_scegliSu != null ? 1 : 0) + (m_scegli != null ? 1 : 0) + (m_alzarsi ? 1 : 0);
             bool pad = Comandi.UsaPad;
-            string conferma = m_invitoTasto == KeyCode.None ? null : Comandi.Nome(m_invitoTasto);
+            string t1 = pad ? "Croce" : "A", t2 = pad ? null : "D", su = pad ? "Croce" : "W", giu = pad ? null : "S";
+            string conferma = m_invitoTasto == KeyCode.None ? null : Comandi.Nome(m_invitoTasto), esc = Comandi.Nome(KeyCode.Escape);
             float largo = LargoRiga(conferma, null, m_invito);
-            if (m_scegli != null) largo = Mathf.Max(largo, LargoRiga(pad ? "Croce" : "A", pad ? null : "D", m_scegli));
-            if (m_alzarsi) largo = Mathf.Max(largo, LargoRiga(Comandi.Nome(KeyCode.Escape), null, "Ti alzi"));
+            if (m_scegliSu != null) largo = Mathf.Max(largo, LargoRiga(su, giu, m_scegliSu));
+            if (m_scegli != null) largo = Mathf.Max(largo, LargoRiga(t1, t2, m_scegli));
+            if (m_alzarsi) largo = Mathf.Max(largo, LargoRiga(esc, null, Smetti));
             var r = new Rect(x - largo, Screen.height - 60f * u - righe * passo, largo, righe * passo);
             if (!Hud.Posa(Hud.Posto.Comandi, ref r, -1, Screen.height * 0.4f)) return;
             float yc = r.y + passo * 0.5f;
-            if (m_scegli != null) { RigaTasto(pad ? "Croce" : "A", pad ? null : "D", m_scegli, x, yc, a); yc += passo; }
+            if (m_scegliSu != null) { RigaTasto(su, giu, m_scegliSu, x, yc, a); yc += passo; }
+            if (m_scegli != null) { RigaTasto(t1, t2, m_scegli, x, yc, a); yc += passo; }
             RigaTasto(conferma, null, m_invito, x, yc, a);
-            if (m_alzarsi) RigaTasto(Comandi.Nome(KeyCode.Escape), null, "Ti alzi", x, yc + passo, a);
+            if (m_alzarsi) RigaTasto(esc, null, Smetti, x, yc + passo, a);
         }
 
         const float Corpo = 32f, AltoTasto = 36f;

@@ -9,7 +9,7 @@ namespace Salento.Missions
     /// <summary>
     /// Attività libere nel Salento (tasto E nei marcatori viola):
     /// - Sale Slot &amp; Virtualini (Virtualini di calcio virtuale con 1/X/2/Over 2.5/Gol, Slot Machine animata a 3 rulli,
-    ///   Virtualini delle Apette) — usate anche dal passo missione "bet"
+    ///   corsa dei cavalli) — usate anche dal passo missione "bet"
     /// - Pasticceria e Bar (pasticciotti caldi, caffè leccese con boost corsa, rustici, Birra Ruffo)
     /// - Ferramenta / Armeria (armi salvate e giubbotto rinforzato)
     /// - Officina e Garage (riparazioni e noleggio mezzi salentini)
@@ -92,7 +92,7 @@ namespace Salento.Missions
         float m_statusUntil;
 
         // ---- stato Sala Slot & Virtualini ----
-        int m_betTab; // 0 = Virtualini (Calcio), 1 = Slot Machine, 2 = Virtualini Apette
+        int m_betTab; // 0 = Virtualini (Calcio), 1 = Slot Machine, 2 = corsa dei cavalli
         int m_stake = 25;
         static readonly int[] s_stakes = { 5, 10, 25, 50, 100, 250 };
 
@@ -115,6 +115,7 @@ namespace Salento.Missions
         float m_simProgress;
         int m_simHomeGoals, m_simAwayGoals;
         int m_simFinalHome, m_simFinalAway;
+        readonly float[] m_golCasa = new float[4], m_golFuori = new float[4];       // quando segnano, da 0 a 1 (in ordine)
         string m_simMatchHome = "", m_simMatchAway = "";
         string m_simTicker = "";
         bool m_simResolved;
@@ -127,13 +128,12 @@ namespace Salento.Missions
         readonly int[] m_slotUscita = new int[3];
         SlotRulli m_slotRulli;
 
-        // Virtualini Apette
-        static readonly string[] s_racers = { "Apetta Turbo di Totò", "Vespetta Bianca", "Fiet Pandora '89", "Lamborghina Trattore" };
-        static readonly float[] s_racerOdds = { 2.2f, 3.0f, 4.5f, 6.5f };
-        int m_selectedRacer;
-        readonly float[] m_racerPos = new float[4];
-        readonly float[] m_racerSpeed = new float[4];
-        int m_raceWinner = -1;
+        // Corsa dei cavalli
+        // (cavalli e quote in cavalli.json, la corsa e il disegno sono quelli del televisore della sala: qui si gioca nelle missioni)
+        int m_cavallo = 1;
+        readonly CorsaCavalli m_corsa = new CorsaCavalli();
+        DirettaCavalli m_diretta;
+        VoceCavalli m_voceCavalli;
 
         // ---- stato Officina / Tuning Don Mimmo ----
         readonly OfficinaModShop m_shop = new OfficinaModShop();   // al volante: officina alla GTA
@@ -317,7 +317,7 @@ namespace Salento.Missions
             if (ped.IsDead && m_openSpot != null) ClosePanel();
             if (m_shop.Active) m_shop.Tick();
 
-            if (m_simRunning)
+            if (m_simRunning || (m_betTab == 2 && m_corsa.Corre))       // i cavalli corrono ancora un po' dopo il traguardo
                 UpdateSimulation();
 
             if (m_activeBounty >= 0)
@@ -412,7 +412,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Dentro la sala slot (SalaSlotInterno): apre il pannello della sala su una scheda
-        /// (0 = virtualini di calcio, 1 = slot, 2 = Apette).</summary>
+        /// (0 = virtualini di calcio, 1 = slot, 2 = cavalli).</summary>
         public void ApriSala(ActivitySpot sala, int scheda)
         {
             if (sala == null || IsOpen) return;
@@ -425,16 +425,6 @@ namespace Salento.Missions
 
         // ---- per gli schermi della sala slot (SalaSlotInterno)
         public static IReadOnlyList<string> SquadreVirtuali => s_teams;
-        public static IReadOnlyList<string> PilotiApette => s_racers;
-
-        /// <summary>La corsa delle Apette su cui il giocatore ha puntato, se c'è: copia le posizioni (0..1).</summary>
-        public bool ApetteInTv(float[] posizioni)
-        {
-            if (!(m_simRunning && m_betTab == 2)) return false;
-            for (int i = 0; i < posizioni.Length && i < m_racerPos.Length; i++) posizioni[i] = m_racerPos[i];
-            return true;
-        }
-
 
         void ClosePanel()
         {
@@ -512,8 +502,8 @@ namespace Salento.Missions
             m_simProgress = 0f;
             m_simHomeGoals = m_simAwayGoals = 0;
             m_simTicker = "";
-            for (int i = 0; i < 4; i++) m_racerPos[i] = 0f;
-            m_raceWinner = -1;
+            m_corsa.Schiera();
+            m_voceCavalli?.Ferma();
         }
 
         void RollVirtualBoard()
@@ -564,6 +554,8 @@ namespace Salento.Missions
             if (outcome == 0) { m_simFinalHome = UnityEngine.Random.Range(1, 5); m_simFinalAway = UnityEngine.Random.Range(0, m_simFinalHome); }
             else if (outcome == 1) { m_simFinalHome = m_simFinalAway = UnityEngine.Random.Range(0, 3); }
             else { m_simFinalAway = UnityEngine.Random.Range(1, 5); m_simFinalHome = UnityEngine.Random.Range(0, m_simFinalAway); }
+            Minuti(m_golCasa, m_simFinalHome);
+            Minuti(m_golFuori, m_simFinalAway);
 
             bool won;
             float odd;
@@ -605,29 +597,18 @@ namespace Salento.Missions
             m_simTicker = "I rulli girano... incrocia le dita!";
         }
 
-        void StartApetteBet()
+        void StartCavalliBet()
         {
             var save = MissionManager.Instance.Save;
             int stake = m_missionBetMode ? Mathf.Max(m_stake, m_missionMinStake) : m_stake;
             if (!save.TrySpend(stake)) { SetStatus("Non hai abbastanza soldi per questa puntata!"); return; }
 
-            float sum = 0f;
-            for (int i = 0; i < 4; i++) sum += 1f / s_racerOdds[i];
-            float r = UnityEngine.Random.value * sum;
-            m_raceWinner = 3;
-            for (int i = 0; i < 4; i++)
-            {
-                float p = 1f / s_racerOdds[i];
-                if (r < p) { m_raceWinner = i; break; }
-                r -= p;
-            }
-            for (int i = 0; i < 4; i++)
-            {
-                m_racerPos[i] = 0f;
-                m_racerSpeed[i] = i == m_raceWinner ? 0.295f : UnityEngine.Random.Range(0.20f, 0.245f);
-            }
-            m_simWon = m_raceWinner == m_selectedRacer;
-            m_simPayout = m_simWon ? Mathf.RoundToInt(stake * s_racerOdds[m_selectedRacer]) : 0;
+            var regole = CavalliRegole.Leggi();
+            m_voceCavalli ??= new VoceCavalli(gameObject, 0f);
+            m_voceCavalli.Ferma();
+            m_corsa.Parte(regole.Estrai(), regole.dura);
+            m_simWon = m_corsa.Vince == m_cavallo;
+            m_simPayout = m_simWon ? regole.Paga(stake, m_cavallo) : 0;
             m_simStake = stake;
             m_simProgress = 0f;
             m_simResolved = false;
@@ -635,14 +616,32 @@ namespace Salento.Missions
             m_simTicker = "Motori accesi... via!";
         }
 
+        static void Minuti(float[] quando, int gol)
+        {
+            for (int i = 0; i < gol; i++)
+            {
+                float a = UnityEngine.Random.Range(0.05f, 0.97f);
+                int k = i;
+                for (; k > 0 && quando[k - 1] > a; k--) quando[k] = quando[k - 1];
+                quando[k] = a;
+            }
+        }
+
+        int Segnati(float[] quando, int gol)
+        {
+            int n = 0;
+            while (n < gol && quando[n] <= m_simProgress) n++;
+            return n;
+        }
+
         void UpdateSimulation()
         {
             if (m_betTab == 0)
             {
-                m_simProgress += Time.deltaTime / 3.4f;
+                m_simProgress = Mathf.Min(1f, m_simProgress + Time.deltaTime / 5.5f);
                 int minute = Mathf.Clamp(Mathf.FloorToInt(m_simProgress * 90f), 1, 90);
-                int hNow = Mathf.Min(m_simFinalHome, Mathf.FloorToInt(m_simProgress * (m_simFinalHome + 0.65f)));
-                int aNow = Mathf.Min(m_simFinalAway, Mathf.FloorToInt(m_simProgress * (m_simFinalAway + 0.45f)));
+                int hNow = Segnati(m_golCasa, m_simFinalHome);
+                int aNow = Segnati(m_golFuori, m_simFinalAway);
                 var m = m_matches[m_selectedMatch];
                 if (hNow > m_simHomeGoals)
                 {
@@ -654,7 +653,7 @@ namespace Salento.Missions
                     m_simAwayGoals = aNow;
                     m_simTicker = $"{minute}': gol {m.away}!";
                 }
-                else if (minute == 45)
+                else if (minute == 45 || minute == 46)
                 {
                     m_simTicker = "45': intervallo";
                 }
@@ -676,20 +675,13 @@ namespace Salento.Missions
             }
             else if (m_betTab == 2)
             {
-                m_simProgress += Time.deltaTime;
-                int leader = 0;
-                for (int i = 0; i < 4; i++)
+                if (!IsOpen) { ResetBetSim(); return; }
+                m_corsa.Avanza(Time.deltaTime);
+                m_voceCavalli.Segui(m_corsa, Time.deltaTime);
+                if (m_simRunning && m_corsa.Arrivata)
                 {
-                    float jitter = Mathf.Sin(m_simProgress * (3.5f + i) + i * 2f) * 0.02f;
-                    float maxPos = i == m_raceWinner ? 1f : 0.96f;
-                    m_racerPos[i] = Mathf.Clamp(m_racerPos[i] + (m_racerSpeed[i] + jitter) * Time.deltaTime, 0f, maxPos);
-                    if (m_racerPos[i] > m_racerPos[leader]) leader = i;
-                }
-                m_simTicker = $"In testa: {s_racers[leader]}!";
-                if (m_racerPos[m_raceWinner] >= 1f || m_simProgress > 4.2f)
-                {
-                    m_racerPos[m_raceWinner] = 1f;
-                    FinishSim("Vince " + s_racers[m_raceWinner]);
+                    FinishSim("Vince " + CavalliRegole.Leggi().cavalli[m_corsa.Vince].nome);
+                    if (m_simWon) m_voceCavalli.Suona("monete", 0.9f);
                 }
             }
         }
@@ -723,7 +715,7 @@ namespace Salento.Missions
             {
                 string sub = NearbySpot.type switch
                 {
-                    ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o alle Apette",
+                    ActivityType.Betting => "Gioca ai virtualini di calcio, alle slot o ai cavalli",
                     ActivityType.Food => NearbySpot.pesce ? "Cucina di mare, sull'acqua" : "Cibo salentino e caffè in ghiaccio",
                     ActivityType.Weapons => "Attrezzi e difesa personale",
                     ActivityType.Bounty => "Incarichi rapidi e taglie del Maresciallo Greco",

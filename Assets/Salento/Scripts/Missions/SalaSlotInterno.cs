@@ -12,9 +12,9 @@ namespace Salento.Missions
     /// Dentro ci sono clienti e la cassiera. Ai banconi, ai totem e alla cassa premi E per il terminale SalentoBet
     /// (SalaBet: palinsesto dei virtualini, schedina, scontrino; alla cassa e al totem si riscuote), sotto il
     /// televisore della partita per la diretta a tutto schermo; alle slot ci si siede e si tira la leva (SlotTaranta);
-    /// sotto le Apette si apre il pannello di SalentoActivities; alla porta si esce.
+    /// davanti ai cavalli si sceglie chi vince guardando il televisore (CavalliTv); alla porta si esce.
     /// Tre schermi della parete fanno vedere i virtualini: la partita in diretta, il palinsesto con le quote (o i
-    /// risultati) e la corsa delle Apette. Se stai puntando sulle Apette, sul televisore va la tua corsa.
+    /// risultati) e la corsa dei cavalli.
     /// Una sola stanza per tutte le sale: si mette 45 m sotto la sala in cui entri (come l'officina, OfficinaGarage).
     /// </summary>
     public class SalaSlotInterno : MonoBehaviour
@@ -33,7 +33,7 @@ namespace Salento.Missions
         static readonly int[] Persone = { 7, 9, 10, 11, 12, 13, 14, 31, 32, 33, 34, 35, 38, 39 };
 
         enum Stato { Fuori, Entra, Dentro, Esce }
-        enum Punto { Niente, Porta, Slot, Cassa, Totem, Bancone, Tv, Apette }
+        enum Punto { Niente, Porta, Slot, Cassa, Totem, Bancone, Tv, Cavalli }
 
         static SalaSlotInterno s_sala;
         static Texture2D s_px;
@@ -44,9 +44,10 @@ namespace Salento.Missions
         Transform m_stanza;
         Punto m_vicino;
         readonly List<Ped> m_gente = new List<Ped>();
-        Tv m_tvCalcio, m_tvApette, m_tvQuote;
+        Tv m_tvCalcio, m_tvQuote;
         SalaBet m_bet;
         SlotTaranta m_slot;                      // null se manca il modello: allora si gioca dal pannello
+        CavalliTv m_cavalli;                       // null se manca il disegno: idem
 
         /// <summary>Dove guardare i risultati (il televisore del palinsesto) e dove ritirare (la cassa), con il giocatore
         /// nella sala; da fuori, la porta della sala da cui si è entrati. Per la freccia di SalaBet.</summary>
@@ -120,7 +121,8 @@ namespace Salento.Missions
 
             m_tvCalcio = new Tv(m_stanza, new Vector3(TvX[0], TvY, TvZ), Tv.Tipo.Calcio);
             m_tvQuote = new Tv(m_stanza, new Vector3(TvX[1], TvY, TvZ), Tv.Tipo.Quote);
-            m_tvApette = new Tv(m_stanza, new Vector3(TvX[2], TvY, TvZ), Tv.Tipo.Apette);
+            m_cavalli = gameObject.AddComponent<CavalliTv>();
+            if (!m_cavalli.Costruisci(m_stanza, new Vector3(TvX[2], TvY, TvZ), new Vector2(TvL, TvH))) { Destroy(m_cavalli); m_cavalli = null; }
             m_bet = gameObject.AddComponent<SalaBet>();
 
             // le slot con le spalle alla parete sinistra: il filo del ripiano a 64 cm dal muro
@@ -207,14 +209,16 @@ namespace Salento.Missions
                     if (acts == null || acts.IsOpen || SalaBet.Aperto || PlayerController.UiOpen || ped.IsInVehicle) break;
                     m_vicino = PuntoVicino(m_stanza.InverseTransformPoint(ped.transform.position));
                     if (m_vicino == Punto.Slot && m_slot != null && !m_slot.CiSiSiede(ped.transform.position)) m_vicino = Punto.Niente;
+                    if (m_vicino == Punto.Cavalli && m_cavalli != null && !m_cavalli.CiSiGuarda) m_vicino = Punto.Niente;
                     if (m_vicino == Punto.Niente || !Comandi.Giu(KeyCode.E)) break;
                     if (m_vicino == Punto.Slot && m_slot != null) { m_slot.Siediti(ped); break; }
+                    if (m_vicino == Punto.Cavalli && m_cavalli != null) { m_cavalli.Guarda(ped); break; }
                     ped.TriggerInteract();
                     switch (m_vicino)
                     {
                         case Punto.Porta: m_stato = Stato.Esce; SalentoAudio.PlayUi("hit"); break;
                         case Punto.Slot: acts.ApriSala(m_spot, 1); break;
-                        case Punto.Apette: acts.ApriSala(m_spot, 2); break;
+                        case Punto.Cavalli: acts.ApriSala(m_spot, 2); break;
                         case Punto.Cassa: m_bet.Apri(SalaBet.Banco.Cassa); break;
                         case Punto.Totem: m_bet.Apri(SalaBet.Banco.Totem); break;
                         case Punto.Tv: m_bet.Apri(SalaBet.Banco.Tv); break;
@@ -241,7 +245,7 @@ namespace Salento.Missions
                     m_stato = Stato.Fuori;
                     break;
             }
-            if (m_stato == Stato.Dentro) AggiornaTv(acts);
+            if (m_stato == Stato.Dentro) AggiornaTv();
         }
 
         bool DentroLaStanza(Vector3 p)
@@ -258,7 +262,7 @@ namespace Salento.Missions
             if (q.x > 1.8f && q.x < 2.75f && q.z > -4.9f && q.z < -2.1f) return Punto.Cassa;
             foreach (float z in BanconiZ)
                 if (Mathf.Abs(q.x) < 1.7f && Mathf.Abs(q.z - z) < 1.0f) return Punto.Bancone;
-            if (q.z > 3.8f) return q.x > 0f && q.x < 1.7f ? Punto.Apette : Punto.Tv;
+            if (q.z > 3.8f) return q.x > 0f && q.x < 1.7f ? Punto.Cavalli : Punto.Tv;
             return Punto.Niente;
         }
 
@@ -310,25 +314,26 @@ namespace Salento.Missions
             m_vicino = Punto.Niente;
             if (m_bet != null) m_bet.Chiudi();
             m_tvCalcio?.Ferma();
+            if (m_cavalli != null) m_cavalli.Ferma();
         }
 
         // ------------------------------------------------------------------ televisori
 
         float m_tvProssimo;
 
-        void AggiornaTv(SalentoActivities acts)
+        void AggiornaTv()
         {
+            if (m_cavalli != null) m_cavalli.Disegna();
             if (Time.time < m_tvProssimo) return;
             m_tvProssimo = Time.time + 0.1f;   // 10 immagini al secondo: da sala giochi, e costa niente
-            m_tvCalcio.Disegna(acts);
-            m_tvApette.Disegna(acts);
-            m_tvQuote.Disegna(acts);
+            m_tvCalcio.Disegna();
+            m_tvQuote.Disegna();
         }
 
         /// <summary>Un televisore: immagine piccola disegnata a pixel (stile PS2) e due righe di testo sopra.</summary>
         class Tv
         {
-            public enum Tipo { Calcio, Apette, Quote }
+            public enum Tipo { Calcio, Quote }
             const int W = 128, H = 72;
             readonly Tipo m_tipo;
             readonly Texture2D m_tex;
@@ -337,13 +342,9 @@ namespace Salento.Missions
             static Font s_font;
             static Material s_scritte;
 
-            // la corsa "per conto suo", quando il giocatore non sta puntando; i gol visti, per la scritta GOOOL
-            float m_inizio = -999f;
+            // i gol visti, per la scritta GOOOL
             int m_golVisti;
             float m_golFino;
-            readonly float[] m_vel = new float[4];
-            readonly float[] m_pos = new float[4];
-            int m_vince = -1;
             string m_testoSu, m_testoGiu;
 
             // i filmati veri (solo il televisore della partita, se ce ne sono): un quadro sopra l'immagine a pixel
@@ -454,10 +455,9 @@ namespace Salento.Missions
                 if (giu != m_testoGiu) { m_testoGiu = giu; m_giu.text = giu; }
             }
 
-            public void Disegna(SalentoActivities acts)
+            public void Disegna()
             {
                 if (m_tipo == Tipo.Calcio) Calcio();
-                else if (m_tipo == Tipo.Apette) Apette(acts);
                 else Quote();
                 if (m_inVideo) return;   // in onda c'è il filmato: l'immagine a pixel non si vede
                 m_tex.SetPixels32(m_px);
@@ -549,49 +549,6 @@ namespace Salento.Missions
                 Fasce();
             }
 
-            // ---- la corsa delle Apette: strada a quattro corsie, traguardo a scacchi
-            void Apette(SalentoActivities acts)
-            {
-                float t = Time.time;
-                var piloti = SalentoActivities.PilotiApette;
-                bool mia = acts != null && acts.ApetteInTv(m_pos);
-                if (!mia)
-                {
-                    if (m_vince < 0 || t - m_inizio > 22f)
-                    {
-                        m_inizio = t;
-                        m_vince = Random.Range(0, 4);
-                        for (int i = 0; i < 4; i++) { m_vel[i] = i == m_vince ? 0.075f : Random.Range(0.05f, 0.068f); m_pos[i] = 0f; }
-                    }
-                    float corsa = Mathf.Max(0f, t - m_inizio - 2f);   // due secondi al semaforo
-                    for (int i = 0; i < 4; i++)
-                        m_pos[i] = Mathf.Min(i == m_vince ? 1f : 0.97f, corsa * m_vel[i] + 0.01f * Mathf.Sin(corsa * (3f + i)));
-                }
-                Riempi(new Color32(120, 170, 220, 255));                       // cielo
-                Rett(0, 0, W, 10, new Color32(196, 178, 120, 255));           // terra battuta
-                Rett(0, 58, W, 14, new Color32(150, 190, 230, 255));
-                for (int x = 0; x < W; x += 10) Rett(x, 52, 6, 6, new Color32(70, 110, 60, 255));   // ulivi in fila
-                Rett(0, 10, W, 42, new Color32(84, 84, 90, 255));             // strada
-                for (int c = 1; c < 4; c++) for (int x = 0; x < W; x += 8) Rett(x, 10 + c * 10 + 1, 4, 1, new Color32(220, 220, 220, 255));
-                for (int y = 10; y < 52; y += 2) Rett(114 + (y / 2 % 2), y, 1, 2, new Color32(255, 255, 255, 255));
-                Rett(115, 10, 1, 42, new Color32(20, 20, 20, 255));
-                Color32[] colori = { new Color32(240, 200, 40, 255), new Color32(240, 240, 240, 255), new Color32(220, 50, 40, 255), new Color32(60, 170, 70, 255) };
-                int primo = 0;
-                for (int i = 0; i < 4; i++)
-                {
-                    if (m_pos[i] > m_pos[primo]) primo = i;
-                    int x = 4 + Mathf.RoundToInt(m_pos[i] * 102f), y = 12 + (3 - i) * 10;
-                    Rett(x, y + 2, 9, 5, colori[i]);
-                    Rett(x + 6, y + 4, 4, 4, colori[i]);
-                    Rett(x + 7, y + 5, 2, 2, new Color32(150, 200, 230, 255));   // vetro della cabina
-                    Rett(x + 1, y + 1, 2, 2, new Color32(20, 20, 20, 255));
-                    Rett(x + 7, y + 1, 2, 2, new Color32(20, 20, 20, 255));
-                }
-                Fasce();
-                string giu = m_pos[primo] >= 1f ? $"Vince {piloti[primo]}!" : (t - m_inizio < 2f && !mia ? "Motori accesi..." : $"In testa: {piloti[primo]}");
-                Scrivi(mia ? "VIRTUALINI APETTE  ·  la tua puntata" : "VIRTUALINI APETTE", giu);
-            }
-
             // ---- il palinsesto: le partite in programma con le quote (le stesse del pannello)
             void Quote()
             {
@@ -626,7 +583,7 @@ namespace Salento.Missions
                 Punto.Cassa => "Gioca o riscuoti una schedina alla cassa",
                 Punto.Totem => "Gioca o riscuoti una schedina al totem",
                 Punto.Bancone => "Compila una schedina dei virtualini",
-                Punto.Apette => "Punta sulle Apette",
+                Punto.Cavalli => "Punta sulla corsa dei cavalli",
                 _ => "Guarda la diretta dei virtualini"
             };
             Hud.Invito(KeyCode.E, cosa);

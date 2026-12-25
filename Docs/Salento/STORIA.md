@@ -195,7 +195,7 @@ sono risse con la mazza (il ferro della saracinesca), al massimo contro tre.
 
 Colonne **viola** sulla mappa (tasto **E** per entrare, visibili nel Diario `J` → scheda *Attività & Statistiche*):
 
-- **Sale Slot & Virtualini (`€`)** a Galatina (Piazza Fortunato Cesari), Lecce e Maglie: gioca ai **virtualini** di calcio virtuale (1 / X / 2, Under e Over 2,5, Goal e No goal, con la diretta), alla **Slot Machine «La Taranta d'Oro»** a 3 rulli animati, e ai **virtualini delle Apette**.
+- **Sale Slot & Virtualini (`€`)** a Galatina (Piazza Fortunato Cesari), Lecce e Maglie: gioca ai **virtualini** di calcio virtuale (1 / X / 2, Under e Over 2,5, Goal e No goal, con la diretta), alla **Slot Machine «La Taranta d'Oro»** a 3 rulli animati, e alla **corsa dei cavalli** sul televisore.
 - **Pasticceria, Bar & Briscola Salentina (`P` / `B`)** a Galatina e Lecce: compra pasticciotti caldi, rustici, Birra Ruffo e **Caffè Quinta in ghiaccio** (ricarica la vita e dà 30 s di corsa veloce), oppure siediti al **Tavolo di Briscola** (40 carte napoletane, puntate € 5–100) contro Gino o Zi' Ntoni, seduti fuori dal bar!
 - **Ferramenta / Armeria (`F`)** a Galatina e Gallipoli: acquista e cambia gratuitamente armi salvate e il **giubbotto rinforzato** (Vita massima 150).
 - **Officina Don Mimmo — Riparazione, Noleggio & Tuning (`O`)** a Galatina e Gallipoli. A piedi: ripari il veicolo vicino (€ 40) o noleggi un mezzo salentino. Al volante entri nell'officina vera, come in GTA: la telecamera gira attorno all'auto e scegli da un menu **Verniciatura** (8 tinte), **Cerchi**, **Alettoni**, **Minigonne**, **Cofano**, **Tetto**, **Fuoristrada** e **Prestazioni** (Motore Liv. 1–3, Assetto, Carrozzeria rinforzata). Il pezzo o il colore si vede sull'auto prima di pagare.

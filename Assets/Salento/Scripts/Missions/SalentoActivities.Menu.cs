@@ -12,8 +12,7 @@ namespace Salento.Missions
     /// </summary>
     public partial class SalentoActivities
     {
-        static readonly string[] s_schedeSala = { "Virtualini", "Slot", "Corsa delle Apette" };
-        static readonly Color[] s_coloriPiloti = { new Color32(236, 178, 60, 255), new Color32(240, 240, 232, 255), new Color32(222, 84, 66, 255), new Color32(110, 178, 92, 255) };
+        static readonly string[] s_schedeSala = { "Virtualini", "Slot", "Corsa dei cavalli" };
         bool m_mostraContinua;      // la giocata della missione è finita: la scelta va su "Continua"
 
         void Pannello(MissionManager mm)
@@ -83,7 +82,7 @@ namespace Salento.Missions
 
             if (m_betTab == 0) Virtualini(r, ferma);
             else if (m_betTab == 1) Slot(r, ferma);
-            else Apette(r, ferma);
+            else Cavalli(r, ferma);
             Menu.ComandoScegli();
             Menu.ComandoConferma("Conferma");
         }
@@ -126,6 +125,7 @@ namespace Salento.Missions
             Hud.Testo(niente ? spiegazione : m_simTicker, r, (niente ? 24f : 30f) * Hud.U, niente ? Menu.Tenue : !m_simResolved ? Hud.Tufo : m_simWon ? Hud.Verde : Hud.Rosso, TextAnchor.MiddleCenter);
         }
 
+        static readonly System.Globalization.NumberFormatInfo s_italiano = new System.Globalization.NumberFormatInfo { NumberDecimalSeparator = "," };
         static readonly string[] s_segni = { "1", "X", "2", "Over 2,5", "Gol" };
 
         void Virtualini(Rect r, bool ferma)
@@ -139,7 +139,7 @@ namespace Salento.Missions
                 for (int k = 0; k < 5; k++)
                 {
                     float quota = k == 0 ? m.odd1 : k == 1 ? m.oddX : k == 2 ? m.odd2 : k == 3 ? m.oddOver : m.oddGoal;
-                    if (!Menu.Bottone(new Rect(r.x + nomi + spazio + k * (larga + spazio), y, larga, alta), quota.ToString("0.0"), ferma, s_segni[k], i == m_selectedMatch && k == m_selectedPick)) continue;
+                    if (!Menu.Bottone(new Rect(r.x + nomi + spazio + k * (larga + spazio), y, larga, alta), quota.ToString("0.0", s_italiano), ferma, s_segni[k], i == m_selectedMatch && k == m_selectedPick)) continue;
                     m_selectedMatch = i;
                     m_selectedPick = k;
                 }
@@ -159,12 +159,36 @@ namespace Salento.Missions
                 Hud.Arrotondato(tab, new Color32(14, 9, 6, 255), 10f * u);
                 bool gioca = m_simRunning || m_simResolved;
                 string casa = gioca ? m_simMatchHome : sel.home, fuori = gioca ? m_simMatchAway : sel.away;
-                float mezzo = 200f * u, cap = Mathf.Min(40f * u, tab.height * 0.5f);
-                Hud.Testo(casa, new Rect(tab.x + 20f * u, tab.y, (tab.width - mezzo) * 0.5f - 30f * u, tab.height), 30f * u, Hud.Panna, TextAnchor.MiddleRight);
-                Hud.Testo(fuori, new Rect(tab.center.x + mezzo * 0.5f + 10f * u, tab.y, (tab.width - mezzo) * 0.5f - 30f * u, tab.height), 30f * u, Hud.Panna);
+                if (gioca) tab.height -= 34f * u;                    // sotto ci sta il tempo che passa
+                float mezzo = 200f * u, cap = Mathf.Min(40f * u, tab.height * 0.5f), fianco = (tab.width - mezzo) * 0.5f - 30f * u;
+                Hud.Testo(casa, new Rect(tab.x + 20f * u, tab.y, fianco, tab.height), 30f * u, Hud.Panna, TextAnchor.MiddleRight);
+                Hud.Testo(fuori, new Rect(tab.center.x + mezzo * 0.5f + 10f * u, tab.y, fianco, tab.height), 30f * u, Hud.Azzurro);
                 Hud.Scritta(gioca ? Hud.Numero(m_simHomeGoals) + " - " + Hud.Numero(m_simAwayGoals) : "-", tab.center.x, tab.center.y + cap * 0.5f, cap, Hud.Tufo, 0.5f);
+                if (gioca)
+                {
+                    var tempo = new Rect(tab.x + 90f * u, tab.yMax + 8f * u, tab.width - 120f * u, 6f * u);
+                    Hud.Testo(Hud.Numero(Mathf.Clamp(Mathf.FloorToInt(m_simProgress * 90f), 1, 90)) + "'", new Rect(tab.x + 10f * u, tempo.center.y - 16f * u, 66f * u, 32f * u), 26f * u, Hud.Tufo, TextAnchor.MiddleRight);
+                    Menu.Tinta(tempo, new Color32(70, 52, 38, 255));
+                    Menu.Tinta(new Rect(tempo.x, tempo.y, tempo.width * m_simProgress, tempo.height), Hud.Tufo);
+                    Menu.Tinta(new Rect(tempo.center.x - u, tempo.y - 5f * u, 2f * u, tempo.height + 10f * u), Menu.Tenue);
+                    Palline(tempo, m_golCasa, m_simHomeGoals, Hud.Panna);
+                    Palline(tempo, m_golFuori, m_simAwayGoals, Hud.Azzurro);
+                    tab.height += 34f * u;
+                }
             }
             Esito(new Rect(r.x, tab.yMax, r.width, scritta), "Over 2,5: almeno tre gol in tutto. Gol: segnano tutte e due.");
+        }
+
+        /// <summary>Sulla riga del tempo, un pallino per ogni gol già fatto, del colore di chi l'ha segnato.</summary>
+        static void Palline(Rect tempo, float[] quando, int gol, Color colore)
+        {
+            float d = 18f * Hud.U;
+            for (int i = 0; i < gol; i++)
+            {
+                var r = new Rect(tempo.x + tempo.width * quando[i] - d * 0.5f, tempo.center.y - d * 0.5f, d, d);
+                Hud.Arrotondato(new Rect(r.x - d * 0.12f, r.y - d * 0.12f, d * 1.24f, d * 1.24f), new Color32(14, 9, 6, 255), d * 0.62f);
+                Hud.Arrotondato(r, colore, d * 0.5f);
+            }
         }
 
         static Texture2D s_slotFoglio;
@@ -206,29 +230,38 @@ namespace Salento.Missions
             Esito(new Rect(r.x, y + AltoGioca * u + 8f * u, r.width, 44f * u), null);
         }
 
-        void Apette(Rect r, bool ferma)
+        /// <summary>La corsa dei cavalli nel pannello: la stessa diretta del televisore della sala (CavalliTv), coi cavalli accanto.</summary>
+        void Cavalli(Rect r, bool ferma)
         {
-            float u = Hud.U, spazio = 12f * u, nomi = r.width * 0.42f, alta = Mathf.Min(66f * u, (r.height - (AltoGioca + 64f) * u) / 4f - spazio), y = r.y;
-            for (int i = 0; i < 4; i++)
+            float u = Hud.U, spazio = 12f * u, alta = r.height - (AltoGioca + 16f) * u, larga = Mathf.Min(alta * 16f / 9f, r.width - 250f * u);
+            var regole = CavalliRegole.Leggi();
+            m_diretta ??= new DirettaCavalli(regole);
+            var tv = new Rect(r.x, r.y, larga, larga * 9f / 16f);
+            int puntata = m_simRunning || m_simResolved ? m_simStake : m_stake;
+            if (Hud.Adesso && m_diretta.Pronta)
             {
-                if (Menu.Bottone(new Rect(r.x + 3f * u, y, nomi, alta), $"{s_racers[i]}  x{s_racerOdds[i]:0.0}", ferma, null, i == m_selectedRacer)) m_selectedRacer = i;
-                if (Hud.Adesso)
+                m_diretta.Disegna(m_corsa, new DirettaCavalli.Quadro
                 {
-                    // la pista: chi corre lascia la scia del suo colore, in fondo c'è il traguardo
-                    var pista = new Rect(r.x + nomi + 20f * u, y + alta * 0.5f - 13f * u, r.width - nomi - 20f * u, 26f * u);
-                    Hud.Arrotondato(pista, new Color32(14, 9, 6, 255), 13f * u);
-                    for (int k = 0; k < 6; k++) Menu.Tinta(new Rect(pista.xMax - 30f * u + (k % 2) * 6f * u, pista.y + 4f * u + k / 2 * 6f * u, 6f * u, 6f * u), Hud.Panna);
-                    float testa = pista.x + 13f * u + Mathf.Clamp01(m_racerPos[i]) * (pista.width - 26f * u), d = 26f * u;
-                    var scia = s_coloriPiloti[i];
-                    Hud.Arrotondato(new Rect(pista.x + 4f * u, pista.center.y - 5f * u, testa - pista.x, 10f * u), new Color(scia.r * 0.5f, scia.g * 0.5f, scia.b * 0.5f), 5f * u);
-                    Hud.Arrotondato(new Rect(testa - d * 0.5f, pista.center.y - d * 0.5f, d, d), new Color32(14, 9, 6, 255), d * 0.5f);
-                    Hud.Arrotondato(new Rect(testa - d * 0.5f + 3f * u, pista.center.y - d * 0.5f + 3f * u, d - 6f * u, d - 6f * u), scia, d * 0.5f);
-                }
-                y += alta + spazio;
+                    mio = m_cavallo, tempo = Time.time, passo = Time.deltaTime, sinistra = "Punti " + Hud.Euro(puntata), destra = "Se vince prendi " + Hud.Euro(regole.Paga(puntata, m_cavallo)),
+                    esito = !m_simResolved ? null : m_simWon ? "Hai vinto " + Hud.Euro(m_simPayout) : "Hai perso " + Hud.Euro(m_simStake), festa = m_simResolved && m_simWon
+                });
+                m_diretta.InPannello(tv);
             }
-            y += 6f * u;
-            if (Gioca(new Rect(r.x, y, r.width, AltoGioca * u), $"Punta {Hud.Euro(m_stake)} per vincerne {Hud.Euro(Mathf.RoundToInt(m_stake * s_racerOdds[m_selectedRacer]))}", ferma, false)) StartApetteBet();
-            Esito(new Rect(r.x, y + AltoGioca * u + 8f * u, r.width, 40f * u), "Scegli un pilota e la puntata.");
+            else if (!m_diretta.Pronta) Esito(tv, "Scegli un cavallo e la puntata.");
+
+            float x = tv.xMax + 16f * u, passo = (tv.height + spazio) / regole.cavalli.Count;
+            for (int i = 0; i < regole.cavalli.Count; i++)
+            {
+                var p = regole.cavalli[i];
+                var b = new Rect(x, r.y + i * passo, r.xMax - x - 3f * u, passo - spazio);
+                if (Menu.Bottone(b, p.Volte, ferma, p.nome, i == m_cavallo))
+                {
+                    if (m_simResolved) ResetBetSim();       // si torna alla partenza
+                    m_cavallo = i;
+                }
+                if (Hud.Adesso) Hud.Arrotondato(new Rect(b.x + 12f * u, b.y + 14f * u, 8f * u, b.height - 28f * u), p.Tinta, 4f * u);
+            }
+            if (Gioca(new Rect(r.x, r.yMax - AltoGioca * u, r.width, AltoGioca * u), $"Punta {Hud.Euro(m_stake)} per vincerne {Hud.Euro(regole.Paga(m_stake, m_cavallo))}", ferma, false)) StartCavalliBet();
         }
 
         // ------------------------------------------------------------------ bar e ristorante

@@ -178,6 +178,8 @@ namespace Salento.Core
             Register("rullo",    () => SynthThud(0.09f, 240f, 90f, 0.55f));
             Register("monete",   () => SynthMonete(0.7f, 7));
             Register("jackpot",  () => SynthMonete(3.0f, 60));
+            Register("galoppo",  () => SynthGaloppoLoop(2.0f));
+            Register("campana",  () => SynthCampana());
             Register("squillo",  () => SynthSquillo());
             Register("vibra",    () => SynthVibra());
             Register("linea",    () => SynthLinea());
@@ -873,6 +875,58 @@ namespace Salento.Core
             }
             CrossfadeLoop(data, SampleRate / 12);
             return MakeClip("engine", data);
+        }
+
+        /// <summary>Gli zoccoli della corsa dei cavalli: sei al galoppo, ognuno col suo passo, sull'erba. Falcate intere, così gira senza scatti.</summary>
+        static AudioClip SynthGaloppoLoop(float dur)
+        {
+            int n = Mathf.RoundToInt(dur * SampleRate), lungo = Mathf.RoundToInt(0.16f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(1606);
+            for (int cavallo = 0; cavallo < 6; cavallo++)
+            {
+                int falcate = cavallo % 3 == 2 ? 5 : 4;                       // nei due secondi del giro
+                float sfasa = (float)rng.NextDouble(), forte = cavallo == 0 ? 0.42f : 0.14f + 0.12f * (float)rng.NextDouble();
+                for (int k = 0; k < falcate * 4; k++)
+                {
+                    // "tatatàm": quattro zoccoli ravvicinati, poi il volo; l'ultimo è il più forte
+                    float quando = (k / 4 + k % 4 * 0.14f + sfasa + (float)rng.NextDouble() * 0.012f) / falcate, colpo = forte * (k % 4 == 3 ? 1f : 0.7f), nota = 84f + 26f * (float)rng.NextDouble(), lp = 0f;
+                    int da = Mathf.RoundToInt(quando * n);
+                    for (int i = 0; i < lungo; i++)
+                    {
+                        float t = (float)i / SampleRate;
+                        lp = lp * 0.72f + (float)(rng.NextDouble() * 2.0 - 1.0) * 0.28f;
+                        data[(da + i) % n] += colpo * Mathf.Min(1f, t * 500f) * (Mathf.Sin(2f * Mathf.PI * (nota * t - 130f * t * t)) * Mathf.Exp(-32f * t) + 0.9f * lp * Mathf.Exp(-60f * t));
+                    }
+                }
+            }
+            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(data[i], -1f, 1f);
+            return MakeClip("galoppo", data);
+        }
+
+        /// <summary>La campana del via, con lo scatto delle gabbie che si aprono.</summary>
+        static AudioClip SynthCampana()
+        {
+            int n = Mathf.RoundToInt(1.6f * SampleRate);
+            var data = new float[n];
+            var rng = new System.Random(77);
+            (float nota, float forte, float cala)[] parti = { (1046f, 0.30f, 5f), (2130f, 0.20f, 8f), (2790f, 0.14f, 11f), (4310f, 0.08f, 16f) };
+            for (int colpo = 0; colpo < 7; colpo++)
+            {
+                int da = Mathf.RoundToInt(colpo * 0.115f * SampleRate);
+                for (int i = 0; da + i < n; i++)
+                {
+                    float t = (float)i / SampleRate;
+                    foreach (var (nota, forte, cala) in parti) data[da + i] += 0.5f * forte * Mathf.Sin(2f * Mathf.PI * nota * t) * Mathf.Exp(-cala * t);
+                }
+            }
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / SampleRate;
+                data[i] += 0.35f * (float)(rng.NextDouble() * 2.0 - 1.0) * Mathf.Exp(-45f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * 190f * t) * Mathf.Exp(-30f * t);
+                data[i] = Mathf.Clamp(data[i] * Mathf.Min(1f, (n - i) / 2000f), -1f, 1f);
+            }
+            return MakeClip("campana", data);
         }
 
         static AudioClip SynthSkidLoop(float dur)

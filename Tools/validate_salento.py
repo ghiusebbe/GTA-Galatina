@@ -585,6 +585,28 @@ def main():
         if len(pu) < 3 or pu != sorted(set(pu)) or pu[0] <= 0:
             errors.append("slot.json: le puntate vanno dalla più bassa alla più alta, almeno tre")
 
+    # --- cavalli.json: chi corre, quanto paga e quanto si punta alla corsa dei cavalli (Missions/CorsaCavalli.cs, Tools/corsa_cavalli.py)
+    try:
+        corsa = json.load(open(os.path.join(ROOT, "cavalli.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        errors.append(f"cavalli.json: non si legge ({e})")
+    else:
+        cav, pu = corsa.get("cavalli", []), corsa.get("puntate", [])
+        if len(cav) != 6:
+            errors.append(f"cavalli.json: {len(cav)} cavalli, la pista e le figure sono per 6")
+        for c in cav:
+            if not c.get("nome") or c.get("quota", 0) <= 1 or len(c.get("colore", [])) != 3 or not all(0 <= k <= 255 for k in c["colore"]):
+                errors.append(f"cavalli.json: '{c.get('nome')}' vuole nome, quota sopra 1 e colore di tre numeri da 0 a 255")
+            elif len(c["nome"]) > 17:
+                errors.append(f"cavalli.json: '{c['nome']}' è troppo lungo per la classifica (17 lettere al massimo)")
+        ritorno = 1 / max(1e-9, sum(1 / c["quota"] for c in cav if c.get("quota", 0) > 0))
+        if cav and not 0.80 <= ritorno <= 0.97:
+            errors.append(f"cavalli.json: con queste quote torna il {ritorno:.0%} delle puntate, deve stare fra 80% e 97%")
+        if len(pu) < 3 or pu != sorted(set(pu)) or pu[0] <= 0:
+            errors.append("cavalli.json: le puntate vanno dalla più bassa alla più alta, almeno tre")
+        if corsa.get("dura", 0) < 6:
+            errors.append("cavalli.json: la corsa deve durare almeno 6 secondi")
+
     # --- radio.json: le stazioni della ruota
     radio_path = os.path.join(ROOT, "radio.json")
     try:

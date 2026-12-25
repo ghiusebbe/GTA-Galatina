@@ -104,6 +104,16 @@ Il gioco non si ferma: con **WASD** o la levetta si continua a camminare e a gui
 | Tirare la leva | **E**, **Invio** o **clic sinistro** | **A** |
 | Alzarsi | **Esc** | **B** |
 
+### Alla corsa dei cavalli
+
+| | Tastiera e mouse | Pad |
+|---|---|---|
+| Mettersi davanti al televisore | **E** | **Y** |
+| Scegliere il cavallo | **W** / **S** | **croce o levetta sinistra**, su e giù |
+| Cambiare puntata | **A** / **D** o **rotellina** | **croce o levetta sinistra**, di lato |
+| Puntare | **E**, **Invio** o **clic sinistro** | **A** |
+| Allontanarsi | **Esc** | **B** |
+
 ### Nei menu
 
 Vale per tutti (sala slot, bar, negozi, officina, bacheca, biglietteria del treno, diario, pausa, missione fallita o compiuta): la voce scelta è color oro.
