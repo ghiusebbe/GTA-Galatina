@@ -3,13 +3,15 @@
 Costa vera del Salento da OpenStreetMap (natural=coastline) -> world.json "coastline".
 
 Prende la linea di costa della terraferma (non le isole), la taglia dentro il riquadro della mappa
-(a ovest il meridiano 17.70, a nord il parallelo 40.45, come la costa a mano di prima) e la semplifica
+(a ovest il meridiano OVEST, a nord il parallelo NORD: un chilometro di gioco oltre il "confine" di world.json) e la semplifica
 (Douglas-Peucker, TOLLERANZA metri veri). Vicino ai paesi di mare la costa è "piegata" (vedi piega())
 perché combaci con la costa vera del paese: i punti salvati NON sono più coordinate geografiche esatte.
 
 Uso:   blender -b --python Tools/costa_osm.py          (oppure python3 Tools/costa_osm.py)
        python3 Tools/costa_osm.py --paese castro          (rifà solo la costa attorno a un paese, da osm_cache/<paese>.osm: il resto
                                                            non si muove di un millimetro. Si usa quando cambiano i suoi "lobi")
+       python3 Tools/costa_osm.py --allunga               (dopo aver spostato OVEST o NORD più in fuori: aggiunge solo i due pezzi
+                                                           nuovi, a nord e a ovest; i vertici che c'erano non si toccano)
 Dopo va rilanciato Tools/punte.py, che rimette le punte a misura vera (torri di Porto Cesareo).
 Il download resta in Tools/osm_cache/costa_salento.json: per riscaricarlo cancella il file.
 Dati © OpenStreetMap contributors (ODbL).
@@ -25,18 +27,24 @@ from proiezione import LARGHI, LUNGHI, Piega, Proiezione  # noqa: E402
 QUI = os.path.dirname(os.path.abspath(__file__))
 WORLD = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento", "world.json")
 CACHE = os.path.join(QUI, "osm_cache", "costa_salento.json")
-OVEST, NORD = 17.70, 40.45
+OVEST, NORD = 17.666, 40.55
+SERVER = ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
 TOLLERANZA = 80.0   # m veri (in gioco la mappa è in scala 0.35: ~28 m)
 
 
 def scarica():
     if os.path.exists(CACHE):
         return json.load(open(CACHE, encoding="utf-8"))
-    q = '[out:json][timeout:120];way["natural"="coastline"](39.70,17.60,40.55,18.60);out geom;'
-    req = urllib.request.Request("https://overpass-api.de/api/interpreter",
-                                 data=urllib.parse.urlencode({"data": q}).encode(),
-                                 headers={"User-Agent": "salento-map-importer/1.0"})
-    data = json.load(urllib.request.urlopen(req, timeout=180))
+    q = f'[out:json][timeout:50];way["natural"="coastline"](39.70,{OVEST - 0.10:.2f},{NORD + 0.06:.2f},18.60);out geom;'
+    for url in SERVER:
+        try:
+            req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": "salento-map-importer/1.0"})
+            data = json.load(urllib.request.urlopen(req, timeout=60))
+            break
+        except (OSError, ValueError) as e:
+            print(f"  {url}: {e}")
+    else:
+        sys.exit("Nessun server di OpenStreetMap risponde: riprova più tardi")
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     json.dump(data, open(CACHE, "w", encoding="utf-8"))
     return data
@@ -193,27 +201,58 @@ def scrivi(poligono):
     print("world.json aggiornato")
 
 
-def main():
-    if "--paese" in sys.argv:
-        return solo_paese(sys.argv[sys.argv.index("--paese") + 1])
+def terraferma():
     data = scarica()
     ways = [e for e in data["elements"] if e["type"] == "way" and e.get("geometry")]
     linee = catene(ways)
     terra = max(linee, key=len)   # la terraferma: la linea con più punti
     print(f"{len(ways)} tratti di costa, {len(linee)} linee; terraferma {len(terra)} punti")
+    return terra
 
-    # la costa OSM ha la terra a SINISTRA: dallo Ionio scende a Leuca e risale sull'Adriatico.
-    # Si tiene il tratto dentro il riquadro: dall'ingresso da ovest (lon 17.70) all'uscita a nord (lat 40.45).
+
+def ritaglia(terra, ovest, nord):
+    """La costa OSM ha la terra a SINISTRA: dallo Ionio scende a Leuca e risale sull'Adriatico.
+    Si tiene il tratto dentro il riquadro: dall'ingresso da ovest (lon 'ovest') all'uscita a nord (lat 'nord')."""
     def taglia(a, b, lon=None, lat=None):
         t = (lon - a[1]) / (b[1] - a[1]) if lon is not None else (lat - a[0]) / (b[0] - a[0])
         return (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
 
     i0 = next(i for i in range(len(terra) - 1)
-              if terra[i][1] < OVEST <= terra[i + 1][1] and terra[i][0] < NORD)
+              if terra[i][1] < ovest <= terra[i + 1][1] and terra[i][0] < nord)
     i1 = next(i for i in range(i0 + 1, len(terra) - 1)
-              if terra[i][0] <= NORD < terra[i + 1][0] and terra[i][1] > 18.0)
-    tratto = [taglia(terra[i0], terra[i0 + 1], lon=OVEST)] + terra[i0 + 1:i1 + 1] + \
-             [taglia(terra[i1], terra[i1 + 1], lat=NORD)]
+              if terra[i][0] <= nord < terra[i + 1][0] and terra[i][1] > 18.0)
+    return [taglia(terra[i0], terra[i0 + 1], lon=ovest)] + terra[i0 + 1:i1 + 1] + \
+           [taglia(terra[i1], terra[i1 + 1], lat=nord)]
+
+
+def allunga():
+    """Aggiunge a world.json la costa fra il riquadro di prima e quello di OVEST e NORD; i vertici che c'erano restano al loro posto."""
+    world = json.load(open(WORLD, encoding="utf-8"))
+    pro, (f, inversa, _) = Proiezione(world), piega(world)
+    c = [(p["lat"], p["lon"]) for p in world["coastline"]]
+    nord, ovest = c[0]                                           # l'angolo di prima
+    if nord >= NORD - 1e-6 and ovest <= OVEST + 1e-6:
+        return print("costa già lunga fin qui: niente da aggiungere")
+    terra = terraferma()
+    grande, piccolo = ritaglia(terra, OVEST, NORD), ritaglia(terra, ovest, nord)
+    da, a = grande.index(piccolo[1]), grande.index(piccolo[-2])
+    pezzi = []
+    for nome, p, capo in (("ovest", grande[:da] + piccolo[:1], c[-1]), ("nord", piccolo[-1:] + grande[a + 1:], c[1])):
+        W = [f(*q) for q in p]
+        p = semplifica(p, [w[:2] for w in W], lambda i: 4.0 if W[i][2] else TOLLERANZA * world["mapScale"])
+        p = [tuple(round(float(v), 6) for v in inversa(*f(*q)[:2])) for q in p]
+        comune, p = (p[-1], p[:-1]) if nome == "ovest" else (p[0], p[1:])      # il capo comune c'è già: è il vertice tagliato sul vecchio bordo
+        print(f"{nome}: {len(p)} punti nuovi; il capo comune cade a {math.dist(pro.gioco(*comune), pro.gioco(*capo)):.1f} m da quello che c'era")
+        pezzi.append(p[::-1])                                    # nel verso di world.json
+    scrivi([(NORD, OVEST)] + pezzi[1] + c[1:] + pezzi[0])
+
+
+def main():
+    if "--paese" in sys.argv:
+        return solo_paese(sys.argv[sys.argv.index("--paese") + 1])
+    if "--allunga" in sys.argv:
+        return allunga()
+    tratto = ritaglia(terraferma(), OVEST, NORD)
     world = json.load(open(WORLD, encoding="utf-8"))
     f, inversa, n_paesi = piega(world)
     posto = [f(*p)[3] for p in tratto]                           # prima e dopo un paese lungo si salta il pezzo che non ci sta

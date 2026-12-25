@@ -272,7 +272,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da provare: superare la linea (col paracadute, o a nuoto lungo la riva) a piedi e in auto: avviso, schermo nero, e ci si ritrova sulla strada; in barca verso il largo e verso nord la virata comincia prima del bordo.
   - Il cantiere oggi non si vede, perché nessuna strada passa la linea: arriva con la litoranea per Casalabate.
 - [ ] **Mappa allungata a nord fino a Casalabate** (deciso dall'utente il 25/12/2026)
-  - Da fare quando il ramo `claude/magical-brown-vntone` (torri di Porto Cesareo) è finito, perché tocca costa, suolo e rilievo: costa fino al parallelo 40.55 e a ovest fino al meridiano 17.666 circa, `confine` a 40.52 e 17.70, un chilometro di campagna che si vede e basta (toglie anche il mare finto a ovest), litoranea Frigole–Torre Chianca–Torre Rinalda–Casalabate che finisce nel cantiere.
+  - Da fare quando le cinque torri di Nardò (ramo `claude/magical-brown-vntone`) sono in `main`: tocca costa, suolo, rilievo e strade, gli stessi file. Fino ad allora niente dati: gli strumenti sono pronti, e la prova generale è stata fatta il 25/12/2026.
+  - Come: "Allungare la mappa" nella skill `salento-mondo`. `OVEST` e `NORD` sono già 17.666 e 40.55; `confine` = 40.52 18.75, 40.52 17.70, 39.65 17.70. In fondo a `roads`:
+
+    ```json
+    { "id": "litoranea_casalabate", "name": "Litoranea Frigole–Casalabate", "kind": "litoranea", "muretti": 0.15, "width": 7, "towns": [], "da": "st_frigole", "passa": [40.4389, 18.2365, 40.4507, 18.2222, 40.4563, 18.1935, 40.4662, 18.1795, 40.479, 18.1631, 40.4803, 18.1450, 40.4887, 18.1228, 40.4972, 18.1203, 40.5054, 18.1011, 40.5155, 18.0838, 40.5300, 18.0680, 40.5450, 18.0440] },
+    { "id": "st_casalabate", "name": "Strada Squinzano–Casalabate", "kind": "provinciale", "muretti": 0.4, "width": 6, "towns": [], "da": "st_squinzano", "passa": [40.4455, 18.0700, 40.4590, 18.1100, 40.4760, 18.1190], "a": "litoranea_casalabate", "verso": [40.4887, 18.1228] }
+    ```
+  - Dopo: `COSA_CE.md`, la voce qui sopra sul cantiere, e in `MODELLI_ELENCO.md` le tre torri del nord diventano da fare. Avvisare l'altra sessione che i file del terreno sono di nuovo liberi.
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: prima erano solo dipinti sul terreno, piatti da vicino
