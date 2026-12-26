@@ -8,6 +8,8 @@ accorciata e semplificata, sarebbe uno spuntone largo pochi metri. Qui quel pezz
 
 Le punte sono in Tools/sorgenti/punte.json. Si può rilanciare quante volte si vuole: non deve cambiare niente. Va rilanciato dopo costa_osm.py e
 dopo genera_suolo.py, che riscrivono costa e suoli; poi genera_rilievo.py, genera_minimappa.py e bordi_strade.py.
+Dopo genera_rilievo.py si lancia Tools/luoghi_mossi.py: nessun luogo già fatto deve aver cambiato terreno. Se ne escono di lontani, la punta nuova non è lunga quanto
+il pezzo tolto più un multiplo di 5 m (vedi _note in punte.json); se ne esce uno vicino, il promontorio gli è finito davanti: va accorciato.
 """
 import json
 import math
