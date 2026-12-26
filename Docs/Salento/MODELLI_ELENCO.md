@@ -108,8 +108,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Torri costiere** (tabella con i punti in "Da fare")
-- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto
-- 🔨 Nardò: Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio
+- 🔨 Nardò: Torre Sant'Isidoro · Torre Squillace
 - ❌ Le altre 34 della costa fra Torre Veneri e Torre delle Saline
 
 **Uguali in tutti i paesi**
@@ -133,7 +133,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 178 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (37), monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 179 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (36), monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -155,7 +155,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Torre Inserraglio (Nardò) | `torreinserraglio_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 | Torre Sant'Isidoro (Nardò) | `torresantisidoro_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 | Torre Squillace (Nardò) | `torresquillace_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 
@@ -292,6 +291,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Porto Cesareo | Ruderi di Torre Castiglione | `torrecastiglione_torre` | in gioco | nuovi, 25/12/2026, pianta dalle ortofoto e aspetto da una foto sola da nord: il cumulo di pietre del crollo coi mozziconi dei muri attorno a una conca di terra, il sentierino fra due file di massi, erba e cespugli; 54.587 triangoli (20.448 da lontano); non ancora visti in gioco; stimate le facce dei muri che la foto non mostra (vedi `Tools/sorgenti/torrecastiglione_torre/LEGGIMI.md`) |
 | Nardò | Torre Uluzzo, sopra la baia, nel parco di Porto Selvaggio | `torreuluzzo_torre` | in gioco | nuova, 26/12/2026, misurata su quattro foto dal drone risolte insieme e su un prospetto: la torre mezza crollata del 1568 col blocco pieno di sotto, il piano alto pieno di macerie ed erba, il dente di nord a dieci metri, le caditoie rimaste, le due grotte alla base, il mucchio del crollo e il muretto a secco; 97.369 triangoli (20.359 da lontano, collisioni 1.904); la costa attorno è quella vera, 28 metri sopra il mare; non ancora vista in gioco; stimati l'interno e il fondo delle grotte (vedi `Tools/sorgenti/torreuluzzo_torre/LEGGIMI.md`) |
 | Nardò | Torre dell'Alto (Santa Maria dell'Alto), sopra Porto Selvaggio | `torrealto_torre` | in gioco | nuova, 26/12/2026, dai prospetti in scala di un rilievo laser, controllata su una foto e su tre foto aeree: la torre quadrata del 1568-69 in cima alla scogliera, col doppio zoccolo, la scarpa, il cordone, beccatelli e caditoie, la torretta, lo scalone di tre rampe su tre archi dove si sale davvero; 63.664 triangoli (20.798 da lontano, collisioni 1.995) più 180 pini d'Aleppo; 36 metri sopra il mare su una punta sua; non ancora vista in gioco; stimati il colore degli altri tre lati e le cose sul terrazzo (vedi `Tools/sorgenti/torrealto_torre/LEGGIMI.md`) |
+| Nardò | Torre Inserraglio (Critò), sulla costa piatta fra Sant'Isidoro e Porto Selvaggio | `torreinserraglio_torre` | in gioco | nuova, 26/12/2026, da una foto risolta, due prospetti in scala e tre foto aeree: la torre bassa a scarpa con la casa a due piani verso terra, l'intonaco rosato e grigio che si scrosta, la caditoia sola sul fianco di nord, la fila di pietre, il cartello del parco, le tamerici e la stradina sterrata; 38.823 triangoli (19.225 da lontano, collisioni 820); non ancora vista in gioco; stimati il lato verso il mare e il portone (vedi `Tools/sorgenti/torreinserraglio_torre/LEGGIMI.md`) |
 | San Cataldo | Faro di San Cataldo | `sancataldo_faro` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto e delle ortofoto: torre ottagonale bianca del 1897 (lanterna a 24,4 m dalla strada), casa dei fanalisti con cornicione e persiane, due scale, casotto con loggia, cortile rialzato, recinto scrostato, casottino; 13.375 triangoli (9.453 da lontano, collisioni 416); di notte la luce è fissa: 2 s accesa, 3 spenta; stimati cancello, porte dei casotti e profondità della loggia (vedi `Tools/sorgenti/sancataldo_faro/LEGGIMI.md`); non ancora visto in gioco |
 | San Cataldo | Molo di Adriano | `sancataldo_molo` | in gioco | nuovo, 24/12/2026, sul rilievo in scala di uno studio del 2019 posato sulle ortofoto: 67 metri di molo romano dal giardino al mare, quattro filari di blocchi coi giunti veri e i vuoti al loro posto, nucleo di pietre e malta rosata coi solchi, catene in fondo, blocchi forati delle gru, resto della bitta di marmo, massi caduti e cortina che continua sott'acqua; ci si cammina sopra; 81.657 triangoli (19.622 da lontano, collisioni 1.500); la riva lì attorno è tornata spiaggia; stimati colori e lato di levante (vedi `Tools/sorgenti/sancataldo_molo/LEGGIMI.md`); non ancora visto in gioco |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
@@ -490,8 +490,8 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 L'utente le vuole **tutte**. Nella mappa ce ne stanno 49 ancora esistenti (47 in provincia di Lecce, 2 di Manduria):
 
-- **12 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto.
-- **37 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle vicine a posti già fatti
+- **13 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio.
+- **36 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle vicine a posti già fatti
   (dell'Orso, del Serpe, dell'Orte, del Pizzo).
 
 Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
@@ -535,7 +535,6 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 | Torre San Giovanni la Pedata | Gallipoli | 40.047708, 18.002927 | no | 190 m |  |
 | Torre Sabea | Gallipoli | 40.079857, 18.008454 | no | 220 m |  |
 | Torre dell'Alto Lido | Gallipoli | 40.115774, 18.006386 | no | 430 m |  |
-| Torre Inserraglio | Nardò | 40.185255, 17.925839 | no | 170 m |  |
 | Torre Sant'Isidoro | Nardò | 40.217076, 17.922103 | no | 230 m | pianta quadrata |
 | Torre Squillace | Nardò | 40.235206, 17.909978 | no | 240 m | pianta quadrata |
 | Torre delle Saline | Manduria | 40.301208, 17.726823 | no | 650 m | serviva alle saline, non alla difesa; vicino al bordo ovest della mappa; Wikivoyage la mette 570 m più in là: controllare sulla foto aerea |
