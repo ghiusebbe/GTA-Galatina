@@ -175,7 +175,7 @@ def main():
             ok += 1
             print(f"[FATTO] {cid} -> {out_fbx}")
             if entry.get("vecchio") is not None:
-                print(f"[MANCA] {cid} e' ancora giovane: ora python3 Tools/invecchia.py ... {cid}, poi Tools/corporature.py ... {cid}")
+                print(f"[MANCA] {cid} ha ancora la testa di prima: ora Tools/anziani.py ... {cid} (Blender), poi python3 Tools/corporature.py ... {cid}")
 
     print(f"\nCompletato: {ok} personaggi pronti, {skipped} saltati.")
     if not args.dry_run and ok > 0:

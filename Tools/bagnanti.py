@@ -30,7 +30,11 @@ import struct
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+
+try:
+    from PIL import Image, ImageDraw, ImageFont
+except ImportError:                                  # il Python di Blender: Tools/anziani.py da qui usa solo sulle_ossa
+    Image = ImageDraw = ImageFont = None
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)

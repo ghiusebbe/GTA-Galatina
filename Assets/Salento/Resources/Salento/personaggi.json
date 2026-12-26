@@ -86,9 +86,9 @@
     { "id": "normale",   "nome": "normale",         "pancia": [0, 18], "magro": [0, 20] },
     { "id": "magro",     "nome": "magro",           "magro": [50, 100] },
     { "id": "pancetta",  "nome": "con la pancetta", "pancia": [30, 60] },
-    { "id": "panciuto",  "nome": "panciuto",        "pancia": [70, 100], "grosso": [0, 30], "andature": [{ "id": "normale", "peso": 2 }, { "id": "robusto", "peso": 1 }] },
+    { "id": "panciuto",  "nome": "panciuto",        "pancia": [70, 100], "grosso": [0, 20], "andature": [{ "id": "normale", "peso": 2 }, { "id": "robusto", "peso": 1 }] },
     { "id": "robusto",   "nome": "robusto",         "grosso": [35, 60], "muscoli": [0, 40] },
-    { "id": "grosso",    "nome": "grosso",          "grosso": [70, 100], "pancia": [0, 40], "andature": [{ "id": "normale", "peso": 1 }, { "id": "robusto", "peso": 1 }] },
+    { "id": "grosso",    "nome": "grosso",          "grosso": [70, 100], "pancia": [0, 15], "andature": [{ "id": "normale", "peso": 1 }, { "id": "robusto", "peso": 1 }] },
     { "id": "muscoloso", "nome": "muscoloso",       "muscoli": [60, 100] }
   ],
   "archetipi": [
@@ -170,7 +170,7 @@
       "id": "anziano",
       "peso": 5,
       "andature": [{ "id": "manidietro", "peso": 5 }, { "id": "vecchio", "peso": 3 }, { "id": "normale", "peso": 2 }, { "id": "zoppo", "peso": 1 }],
-      "corporature": [{ "id": "normale", "peso": 3 }, { "id": "magro", "peso": 4 }, { "id": "pancetta", "peso": 4 }, { "id": "panciuto", "peso": 3 }, { "id": "grosso", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 5 }, { "id": "magro", "peso": 4 }, { "id": "pancetta", "peso": 4 }, { "id": "robusto", "peso": 2 }],
       "risorse": [
         "Salento/Personaggi/folla_anziano_02",
         "Salento/Personaggi/folla_anziano_03",
@@ -288,7 +288,7 @@
       "id": "elegante",
       "peso": 2,
       "andature": [{ "id": "normale", "peso": 4 }, { "id": "fiero", "peso": 2 }, { "id": "telefono", "peso": 2 }, { "id": "fretta", "peso": 1 }],
-      "corporature": [{ "id": "normale", "peso": 5 }, { "id": "magro", "peso": 1 }, { "id": "pancetta", "peso": 2 }, { "id": "panciuto", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 5 }, { "id": "magro", "peso": 1 }, { "id": "pancetta", "peso": 3 }],
       "risorse": [
         "Salento/Personaggi/folla_elegante_01",
         "Salento/Personaggi/folla_donna_10",

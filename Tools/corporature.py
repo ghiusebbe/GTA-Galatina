@@ -30,13 +30,15 @@ MEDIO = dict(anni=.5, muscoli=.5, peso=.5)
 # nome della forma: per uomo e donna, il corpo (vedi Libreria.umano) e quanto calcare la differenza dal corpo medio (busto, braccia, gambe).
 # L'ultimo numero sono i centimetri di guancia in più o in meno
 FORME = {
-    "Corpo_Pancia": ((dict(anni=.6, muscoli=.45, peso=.66, altro={"stomach/stomach-pregnant-incr": .85, "torso/measure-waist-circ-incr": .4}), (1.35, 1.5, 1.5), .5),
-                     (dict(anni=.6, muscoli=.45, peso=.74, altro={"stomach/stomach-pregnant-incr": .55, "torso/measure-waist-circ-incr": .5}), (1.35, 1.5, 1.5), .4)),
-    "Corpo_Grosso": ((dict(anni=.55, muscoli=.55, peso=1.0, altro={"stomach/stomach-pregnant-incr": .40, "torso/measure-waist-circ-incr": .8,
-                                                                   "torso/measure-hips-circ-incr": .4, "neck/neck-double-incr": 1}), (1.6, 2.6, 2.6), 1.15),
-                     (dict(anni=.55, muscoli=.5, peso=1.0, seno=.62, altro={"stomach/stomach-pregnant-incr": .25, "torso/measure-waist-circ-incr": .8,
+    "Corpo_Pancia": ((dict(anni=.6, muscoli=.45, peso=.80, altro={"stomach/stomach-pregnant-incr": .30, "torso/measure-waist-circ-incr": .45,
+                                                                  "torso/measure-hips-circ-incr": .2}), (1.15, 1.5, 1.4), .5),
+                     (dict(anni=.6, muscoli=.45, peso=.80, altro={"stomach/stomach-pregnant-incr": .18, "torso/measure-waist-circ-incr": .45,
+                                                                  "torso/measure-hips-circ-incr": .15}), (1.15, 1.5, 1.4), .4)),
+    "Corpo_Grosso": ((dict(anni=.55, muscoli=.55, peso=1.0, altro={"stomach/stomach-pregnant-incr": .12, "torso/measure-waist-circ-incr": .8,
+                                                                   "torso/measure-hips-circ-incr": .4, "neck/neck-double-incr": 1}), (1.4, 2.6, 2.6), 1.15),
+                     (dict(anni=.55, muscoli=.5, peso=1.0, seno=.62, altro={"stomach/stomach-pregnant-incr": .06, "torso/measure-waist-circ-incr": .8,
                                                                             "torso/measure-hips-circ-incr": .2, "buttocks/buttocks-volume-decr": .5,
-                                                                            "neck/neck-double-incr": 1}), (1.5, 2.2, 1.8), .75)),
+                                                                            "neck/neck-double-incr": 1}), (1.35, 2.2, 1.8), .75)),
     "Corpo_Magro": ((dict(muscoli=.35, peso=.0), (1.3, 1.3, 1.5), -.6), (dict(muscoli=.35, peso=.0, seno=.4), (1.2, 1.2, 1.4), -.45)),
     "Corpo_Muscoli": ((dict(muscoli=1.0, peso=.62, altro={"torso/torso-vshape-incr": .5}), (1.6, 1.7, 1.5), .2), (dict(muscoli=.9, peso=.52), (1.4, 1.6, 1.5), 0)),
 }

@@ -396,7 +396,7 @@ def passante(A):
         for (x0, y0), (x1, y1) in zip(K, K[1:] + K[:1]):
             if y0 != y1: dentro ^= ((Y > min(y0, y1)) & (Y <= max(y0, y1))) & (X < x0 + (Y - y0) * (x1 - x0) / (y1 - y0))
         capelli = (Y < K[0][1]) & ~dentro; largo = 5
-    else: capelli = ((L < 0.62 * chiara) & (viso < .5) & (Y < 500)) | ((Y < 120) & (VOCE.get("vecchio") is not None)); largo = 3      # la riga in mezzo ai capelli sembra pelle
+    else: capelli = ((L < 0.62 * chiara) & (viso < .5) & (Y < 500)); largo = 3
     capelli = np.maximum(sfoca(capelli.astype(np.float32), largo * testa.k), crocchia)
     ciocche = None
     if C_ and any("opacity" in m.name.lower() for m in C.data.materials):
@@ -416,7 +416,6 @@ def passante(A):
         g = np.clip(0.42 + 1.1 * (L - sfoca(L, 5 * testa.k)) + 0.55 * (L - 0.2), 0.2, 0.85)[..., None] * np.array([1.0, 0.97, 0.92], np.float32)
         mescola(testa.rgb, g, np.clip(peli_ * 1.3, 0, 1) * A["barba"])
         mescola(testa.rgb, (0.74, 0.71, 0.67), np.clip(sfoca((rng.random((testa.n, testa.n)) > 0.90).astype(np.float32), 1) * 4.2, 0, 1) * dove * 0.40 * A["barba"])
-    if VOCE.get("vecchio") is not None: p = np.maximum(p, gradino(Y, 560, 600) * (1 - gradino(Y, 752, 760)) * (np.abs(X - 512) < 330) * (1 - capelli))       # fino in fondo al collo
     if A.get("spenta"): mescola(testa.rgb, lum(testa.rgb)[..., None] * np.array([1.05, 1.0, 0.94], np.float32), p * A["spenta"])
     if A.get("pelle"): testa.rgb[:] *= 1 - p[..., None] * A["pelle"] * np.array([0.78, 1.0, 1.14], np.float32)
     for x0, y0, x1, y1 in A.get("liscia", []):                                   # una collana dipinta, una macchia: si riempie da sopra a sotto
@@ -425,18 +424,13 @@ def passante(A):
     collo = np.median(testa.rgb[(Y > 545) & (Y < 610) & (X > 400) & (X < 624)], 0)
     q = A.get("eta", 0)
     if q:
-        vero = VOCE.get("vecchio") is not None                                     # le rughe vere le mette dopo Tools/invecchia.py: qui solo colore
-        if not vero: eta(testa, testa_n, q)
-        else:
-            r = Rughe(testa)                                                     # del collo la pelle di MakeHuman non ha pieghe
-            r.solco([(430, 502), (470, 514), (512, 517), (554, 514), (594, 502)], 3.0, 0.34 * q, specchio=False); r.solco([(410, 536), (470, 551), (512, 554), (554, 551), (614, 536)], 2.8, 0.34 * q, specchio=False)
-            r.solco([(425, 578), (470, 590), (512, 592), (554, 590), (599, 578)], 2.4, 0.22 * q, specchio=False); r.solco([(488, 540), (482, 590), (490, 640)], 5.0, 0.20 * q); r.applica(testa_n)
+        eta(testa, testa_n, q)
         macchie(testa, (340, 200, 690, 480), int(26 * q), 0.13 * q)
         fondi = np.maximum(ellisse(testa, 440, 314, 36, 15, .7), ellisse(testa, 584, 314, 36, 15, .7)) + .5 * np.maximum(ellisse(testa, 418, 392, 34, 44, .9), ellisse(testa, 606, 392, 34, 44, .9))
         testa.rgb[:] *= 1 - q * fondi[..., None] * np.array([0.10, 0.15, 0.12], np.float32)
         if q > .6:
             r = Rughe(testa)
-            if not vero: r.solco([(410, 268), (436, 258), (466, 266)], 2.6, 0.30 * q); r.solco([(428, 378), (418, 404), (420, 440)], 5.5, 0.17 * q); r.solco([(470, 452), (490, 459), (512, 461), (534, 459), (554, 452)], 2.6, 0.30 * q, specchio=False)
+            r.solco([(410, 268), (436, 258), (466, 266)], 2.6, 0.30 * q); r.solco([(428, 378), (418, 404), (420, 440)], 5.5, 0.17 * q); r.solco([(470, 452), (490, 459), (512, 461), (534, 459), (554, 452)], 2.6, 0.30 * q, specchio=False)
             r.solco([(462, 520), (458, 580), (466, 640)], 7.0, 0.17 * q); r.applica(testa_n)
             g = rng.random((testa.n, testa.n), np.float32) - 0.5; fine = np.stack([sfoca(g, 1), sfoca(np.roll(g, 7, 0), 2)], -1); fine = fine / (fine.std((0, 1)) + 1e-6)
             testa.rgb[:] *= 1 - (p * 0.016 * q)[..., None] * (fine[..., :1] + fine[..., 1:]) * np.array([1.0, 1.25, 1.35], np.float32); testa_n.rgb[..., :2] += p[..., None] * 0.010 * q * fine

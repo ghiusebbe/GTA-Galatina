@@ -5,7 +5,7 @@ Leggilo quando fai o ritocchi un personaggio. **Ordine di scelta, deciso dall'ut
 1. **Microsoft Rocketbox** (flusso 1 qui sotto): prima scelta per i personaggi della storia.
 2. **MPFB** (flusso 2): ripiego, quando in Rocketbox non c'è una persona adatta.
 3. **Modelli generati da immagine o da testo** (Meshy, TRELLIS, Hunyuan3D, Tripo): **non per i personaggi animati**.
-   Sono stati provati e scartati (vedi flusso 3). Restano utili solo per oggetti fermi.
+   Sono stati provati e scartati (vedi flusso 3). Restano utili per oggetti fermi e, dai passanti anziani, per la **sola testa** su un corpo Rocketbox (`Tools/anziani.py`).
 
 Blender 5 con MPFB c'è solo sul PC dell'utente (vedi "Ambiente" in `SKILL.md`).
 
@@ -27,9 +27,12 @@ e può aggiungere un cappello. Le teste Rocketbox hanno lo stesso disegno UV: le
 **Passante nuovo**: una voce in `folla_salento.json` con `testa`, `corpo` (possono essere di due modelli diversi) e `"aspetto"`, senza codice: età, capelli, pelle, occhi, colori
 e fantasie dei vestiti (elenco nel docstring di `passante` in `personaggi_trucco.py`). Poi il nome fra le `risorse` di un archetipo in `personaggi.json`. L'ordine è:
 1. `genera_folla_rocketbox.py --viso --solo <id>` (Blender e clone di Rocketbox, fuori dal progetto).
-2. Se la voce ha `"vecchio"`: `python3 Tools/invecchia.py ... <id>`. **Un anziano non è un giovane coi capelli bianchi e le rughe dipinte** (bocciato dall'utente):
-   deve cambiare la forma, cioè guance, palpebre, labbra, collo, spalle, vita, e poi scarpe e gonna. Alle donne le sopracciglia scure e gli angoli della bocca in giù fanno una faccia maschile e arrabbiata.
+2. Se la voce ha `"vecchio"`: `blender -b --python Tools/anziani.py -- ... <id>`, che attacca a un corpo Rocketbox **la testa di un modello che è vecchio davvero** (voci `"teste"`
+   della ricetta: indirizzo Sketchfab, autore, licenza e dove stanno occhi, naso, bocca e taglio). Bocciati dall'utente: capelli bianchi e rughe dipinte su una faccia giovane
+   («sembrano giovani coi capelli bianchi e basta») e la faccia giovane deformata («non sembrano umani»). Una testa nuova: licenza CC0 o CC BY, espressione calma, autore in `CREDITI.md`;
+   poi guardala **anche da dietro e dai due lati** (nuca, orlo del foulard, resti di colletto) e con le forme del viso (`AA_VI_10_aa`, `AK_09`).
 3. `python3 Tools/corporature.py ... <id>`: rifare un modello cancella le forme `Corpo_*`; se manca questo passo lo segnala il validatore.
+   La pancia l'utente la vuole **proporzionata**: poco in fuori (5 cm al massimo) e un po' su petto, fianchi e schiena. Si giudica di profilo, al massimo di quello che `personaggi.json` permette, non solo da davanti.
 
 Le facce di Rocketbox all'utente piacciono più di quelle di MakeHuman: da MakeHuman si prende solo la **differenza** (giovane e vecchio, magro e grosso), mai la persona.
 - Medical_Male_03 è la stessa faccia di Male_Adult_14 (zio Cosimo) coi baffi: non usarla per un altro personaggio.
