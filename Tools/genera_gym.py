@@ -803,7 +803,7 @@ def camerino():
     with open(os.path.join(RIS, "personaggi.json"), encoding="utf-8") as f:
         catalogo = json.load(f)
     tutti = [p for p in catalogo["personaggi"] if p["model"]]                    # Uccio no: è di là coi suoi vestiti
-    passo, colonne = 2.32, 22
+    passo, colonne = 2.22, 23
     file = ((8.7, 0, 0, 0.06), (18.3, 180, 0, 0.06), (5, 0, passo / 2, 0.56), (22, 180, passo / 2, 0.56))      # v, verso, sfalsata, quota
     for v in (5, 22):
         s.scatola("cordolo", 30, v, 56, 0.5, 3.2, y=0.06)

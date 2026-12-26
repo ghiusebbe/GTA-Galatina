@@ -380,7 +380,8 @@ def passante(A):
         liscia    riquadri [x0, y0, x1, y1] della texture della testa (su 1024) da riempire coi colori sopra e sotto: una collana, un'ombra
         occhi     [r, g, b]
         vestiti   una lista di pezzi. "z": [da, a] = i pezzi di stoffa col centro a quell'altezza da terra, in metri; fra questi "da": [r, g, b] prende
-                  solo le parti di quel colore ("raggio" = quanto simili, 0,25), "chiaro"/"scuro" solo quelle più chiare o più scure di così, "nudo": true anche la pelle (calze).
+                  solo le parti di quel colore ("raggio" = quanto simili, 0,25), "chiaro"/"scuro" solo quelle più chiare o più scure di così, "nudo": true anche la pelle (calze), "nudo": "solo" soltanto la pelle (un sottogiacca nello scollo),
+                  "polsini": true anche i risvolti delle maniche che si muovono con la mano (mai le mani: sono i pezzi con le dita).
                   Che cosa farne: "colore": [r, g, b] (con "contrasto"), "canali": [2, 1, 0] (scambia i colori: un quadro rosso diventa blu),
                   "satura": 0-1 (spegne), "fiori": [r, g, b]
     Le mani e le altre parti nude prendono da sole il colore del collo, se testa e corpo sono di due modelli diversi."""
@@ -445,12 +446,18 @@ def passante(A):
     for v in A.get("vestiti", []):
         scelti = set().union(set(), *(i[0] for i in pezzi if v["z"][0] < i[1][2] < v["z"][1]))
         # il colore esce un bel po' dai bordi del pezzo (da lontano la texture si rimpicciolisce e ai bordi si vedrebbe quello vecchio), ma non sui pezzi vicini
-        m = maschera(corpo, lambda c, n, i: i in scelti, "body", 14) * (1 - maschera(corpo, lambda c, n, i: i not in scelti, "body", 1)) * (1 - np.clip(mani * 1.5, 0, 1))
+        coperte = mani
+        if v.get("polsini"):
+            dita = {g.index for g in C.vertex_groups if "Finger" in g.name}; ha_dita = {p.index for p in C.data.vertices if any(x.group in dita and x.weight > .3 for x in p.groups)}
+            con_dita = set().union(set(), *(i[0] for i in pezzi if any(p in ha_dita for f in i[0] for p in C.data.polygons[f].vertices)))
+            scelti -= con_dita; coperte = mani * maschera(corpo, lambda c, n, i: i in con_dita, "body", 1)
+        m = maschera(corpo, lambda c, n, i: i in scelti, "body", 14) * (1 - maschera(corpo, lambda c, n, i: i not in scelti, "body", 1)) * (1 - np.clip(coperte * 1.5, 0, 1))
         if "chiaro" in v: m = m * si(Lc > v["chiaro"])
         if "scuro" in v: m = m * si(Lc < v["scuro"])
         if "da" in v:
             da = np.asarray(v["da"], np.float32); m = m * si((np.abs(prima / np.maximum(prima.sum(2, keepdims=True), 1e-3) - da / da.sum()).sum(2) < v.get("raggio", 0.25)) & (Lc > 0.02))
         elif not v.get("nudo"): m = m * (1 - nudo)
+        if v.get("nudo") == "solo": m = m * nudo
         tocca = np.maximum(tocca, m)
         if "canali" in v: corpo.rgb[:] = corpo.rgb * (1 - m[..., None]) + corpo.rgb[..., v["canali"]] * m[..., None]
         if "colore" in v: tinta(corpo.rgb, v["colore"], m, v.get("contrasto", 1.0))
