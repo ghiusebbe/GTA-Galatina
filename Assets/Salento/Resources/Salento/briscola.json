@@ -8,6 +8,16 @@
     { "id": "gino", "nome": "Gino", "modello": 7, "bravura": 0.6 },
     { "id": "ntoni", "nome": "Zi' Ntoni", "modello": 911, "bravura": 0.95, "manica": 0.012 }
   ],
+  "umori": [
+    {"quando": "saluta", "umore": "felice"},
+    {"quando": "torna", "umore": "felice"},
+    {"quando": "prende", "umore": "felice"},
+    {"quando": "perde_carico", "umore": "arrabbiato"},
+    {"quando": "vince", "umore": "felice"},
+    {"quando": "perde", "umore": "triste"},
+    {"quando": "pari", "umore": "sorpreso"},
+    {"quando": "lascia", "umore": "arrabbiato"}
+  ],
   "frasi": [
     { "chi": "gino", "quando": "saluta", "text": "Mena, assèttate! Famme vidire se a Turinu t'ài scurdatu la briscula!", "it": "Dai, siediti! Fammi vedere se a Torino ti sei scordato la briscola!" },
     { "chi": "gino", "quando": "torna", "text": "Ntorna tie? Mena, assèttate.", "it": "Di nuovo tu? Dai, siediti." },

@@ -14,7 +14,6 @@ namespace Salento.Missions
     {
         const float Sedile = 0.6f;
 
-        Transform m_mazzo;
         readonly Transform[] m_prese = new Transform[2], m_soldi = new Transform[2];
         readonly int[] m_quante = new int[2];     // carte in ogni mucchio delle prese
         TextMesh m_nomi, m_punteggio;
@@ -24,6 +23,7 @@ namespace Salento.Missions
         {
             for (int i = 0; i < 40; i++) m_carte[i] = Oggetto("carta", s_facce[i]);
             m_mazzo = Oggetto("mazzo", s_mazzo);
+            m_mezzo = Oggetto("mazzo", s_mazzo);
             for (int s = 0; s < 2; s++)
             {
                 m_prese[s] = Oggetto("prese", s_mazzo);
@@ -53,7 +53,7 @@ namespace Salento.Missions
 
         static readonly Posto s_quaderno = Piatta(-0.235f, 0.088f, -6f);
         // dove la sinistra stringe le carte e verso dove guardano: chi gioca le tiene basse sotto gli occhi, l'altro dritte davanti al petto
-        static readonly Vector3[] s_ventaglio = { new Vector3(-0.045f, 0.94f, -0.315f), new Vector3(-0.035f, 0.985f, -0.335f) };
+        static readonly Vector3[] s_ventaglio = { new Vector3(-0.045f, 0.94f, -0.315f), new Vector3(-0.035f, 0.985f, -0.265f) };
         static readonly Vector3[] s_faccia = { new Vector3(0.06f, 0.80f, -0.60f).normalized, new Vector3(0.10f, 0.42f, -0.90f).normalized };
         const float Alzata = 0.032f;                    // quanto esce dal ventaglio la carta scelta
         const float GradiCarta = 25f, Perno = 0.07f;       // il perno del ventaglio sta ben sotto le carte: di ognuna se ne vedono due terzi
@@ -66,11 +66,20 @@ namespace Salento.Missions
 
         static Vector3 SuVentaglio(int chi) => Vector3.ProjectOnPlane(Vector3.up * 0.35f + Vector3.forward * (chi == 0 ? 1f : 0.2f), s_faccia[chi]).normalized;
 
+        protected override Vector3 Pugno => new Vector3(-0.045f, 0.872f, -0.24f);
+
+        protected override void Ventaglio(int chi, out Vector3 dove, out Vector3 su, out Vector3 faccia)
+        {
+            dove = s_ventaglio[chi];
+            su = SuVentaglio(chi);
+            faccia = s_faccia[chi];
+        }
+
         /// <summary>La carta i di n nel ventaglio; 'alza' = quella che si sta scegliendo.</summary>
-        static Posto InMano(int chi, int i, int n, float alza)
+        protected override Posto InMano(int chi, int i, int n, float alza, float apre = 1f)
         {
             Vector3 f = s_faccia[chi], su = SuVentaglio(chi);
-            Quaternion giro = Quaternion.AngleAxis((i - (n - 1) * 0.5f) * GradiCarta, -f);
+            Quaternion giro = Quaternion.AngleAxis((i - (n - 1) * 0.5f) * GradiCarta * apre, -f);
             Vector3 verso = giro * su;
             return Di(chi, new Posto(s_ventaglio[chi] - su * Perno + verso * (Perno + Alto * 0.42f + alza * Alzata) + f * (i * 0.0012f + alza * 0.004f), Quaternion.LookRotation(f, verso)));
         }
@@ -98,10 +107,8 @@ namespace Salento.Missions
 
         void MostraMazzo(int quante)
         {
-            m_mazzo.gameObject.SetActive(quante > 0);
-            Metti(m_mazzo, NelMazzo(0));
-            m_mazzo.localRotation = Piatta(0f, 0f, 3f).q;
-            m_mazzo.localScale = new Vector3(1f, 1f, Mathf.Max(1, quante) * Spesso);
+            Mazzo(quante);
+            Metti(m_mazzo, new Posto(NelMazzo(0).p, Piatta(0f, 0f, 3f).q));
         }
 
         void MostraPrese(int chi)
@@ -121,54 +128,39 @@ namespace Salento.Missions
             }
         }
 
-        /// <summary>Il bordo destro della carta, dove la stringono pollice e indice di chi la muove.</summary>
-        Vector3 Bordo(int chi, Transform carta)
-        {
-            Vector3 destra = m_radice.right * (chi == 0 ? 1f : -1f);
-            Vector3 lato = carta.right * Largo * 0.42f;
-            if (Vector3.Dot(lato, destra) < 0f) lato = -lato;
-            return carta.position + lato - carta.up * (Alto * 0.05f);
-        }
-
         // ------------------------------------------------------------------ inquadrature
 
         enum Vista { Fianco, Mano, Tavolo, Avversario }
         Vista m_vista;
-        float m_lato = 1f, m_campo, m_stacco;
-        Vector3 m_camera, m_punto;
+        float m_lato = 1f;
+        bool m_stacco;
 
         void Inquadra(Vista v, bool subito = false)
         {
             bool taglio = subito || (v == Vista.Fianco) != (m_vista == Vista.Fianco);     // da fuori agli occhi si stacca, non si vola
             m_vista = v;
-            if (taglio) m_stacco = 1f;
+            if (taglio) m_stacco = true;
             if (m_io != null) m_io.Testa(v == Vista.Fianco);
         }
 
         void MuoviCamera(float dt)
         {
             if (m_cam == null) return;
-            Vector3 dove, punto;
-            float campo;
+            Vector3 dove;
+            Quaternion giro;
             if (m_vista == Vista.Fianco)
             {
                 dove = m_radice.TransformPoint(new Vector3(1.55f * m_lato, 1.52f, -0.98f));
-                punto = m_radice.TransformPoint(new Vector3(0f, 0.92f, 0.02f));
-                campo = 40f;
+                giro = Quaternion.LookRotation(m_radice.TransformPoint(new Vector3(0f, 0.92f, 0.02f)) - dove, Vector3.up);
+                m_campo = 40f;
             }
             else
             {
                 dove = m_io.Occhi;
-                float giu = m_vista == Vista.Mano ? 50f : m_vista == Vista.Tavolo ? 46f : 20f;
-                campo = m_vista == Vista.Avversario ? 52f : 47f;
-                punto = dove + m_radice.rotation * Quaternion.Euler(giu, 0f, 0f) * Vector3.forward;
+                giro = Sguardo(m_vista == Vista.Mano ? 50f : m_vista == Vista.Tavolo ? 46f : 20f, 0f, m_vista == Vista.Avversario ? 52f : 47f, 7f, m_stacco, dt);
             }
-            float k = m_stacco > 0f ? 1f : 1f - Mathf.Exp(-5f * dt);
-            m_stacco = 0f;
-            m_camera = m_vista == Vista.Fianco ? Vector3.Lerp(m_camera, dove, k) : dove;
-            m_punto = k >= 1f ? punto : m_camera + Vector3.Slerp(m_punto - m_camera, punto - m_camera, k);
-            m_campo = Mathf.Lerp(m_campo, campo, k);
-            m_cam.transform.SetPositionAndRotation(m_camera, Quaternion.LookRotation(m_punto - m_camera, Vector3.up));
+            m_stacco = false;
+            m_cam.transform.SetPositionAndRotation(dove, giro);
             m_cam.fieldOfView = m_campo;
         }
 

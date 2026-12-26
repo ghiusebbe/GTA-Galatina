@@ -91,6 +91,9 @@ namespace Salento.Core
 
         public void Zitto() => m_text = null;
 
+        /// <summary>Quanto tiene chiusi gli occhi quando non li sbatte: 1 = dorme, a metà chi ha bevuto.</summary>
+        [System.NonSerialized] public float Chiusi;
+
         /// <summary>Espressione: felice, triste, arrabbiato, sorpreso, paura, disgusto; vuoto o "neutro" = normale.</summary>
         public void Umore(string umore)
         {
@@ -161,7 +164,8 @@ namespace Salento.Core
                 m_blinkUntil = Time.time + 0.13f;
                 m_nextBlink = Time.time + Random.Range(2f, 5.5f);
             }
-            if (Time.time < m_blinkUntil) { Set("AK_09", 1f); Set("AK_10", 1f); }
+            float chiusi = Time.time < m_blinkUntil ? 1f : Chiusi;
+            if (chiusi > 0f) { Set("AK_09", chiusi); Set("AK_10", chiusi); }
 
             // morbido: la bocca segue in fretta, l'espressione con calma
             float dt = Time.deltaTime;
