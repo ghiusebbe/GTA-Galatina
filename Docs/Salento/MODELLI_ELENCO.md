@@ -112,7 +112,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Le altre 37 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
 **Paesi nuovi, non ancora in gioco** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`)
-- ❌ 22 per primi e 20 in più: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
+- ❌ 22 per primi, 20 in più, 30 scelti nella seconda ricerca e 33 minori: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -135,7 +135,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 181 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (37), monumenti ai caduti, pochi altri luoghi e 42 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 181 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (37), monumenti ai caduti, pochi altri luoghi e 105 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -494,8 +494,8 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi **non sono ancora in gioco**. Quindi:
 
-- **Un modello si comincia solo quando il suo paese è in `main`**: prima mancano la via, il terreno e la pianta su cui misurarlo. Fanno eccezione i tre in campagna
-  della seconda tabella: non stanno in un paese, si possono fare già adesso.
+- **Un modello si comincia solo quando il suo paese è in `main`**: prima mancano la via, il terreno e la pianta su cui misurarlo. Fanno eccezione quelli in campagna
+  ("Non è in un paese" nelle note): si possono fare già adesso.
 - Nessuno è obbligatorio per far uscire il paese: finché manca, chiese e palazzi ci sono lo stesso, generici.
 - L'ordine dei paesi è quello di `DA_FARE.md`; dentro un paese si parte dalla prima tabella.
 - **Punto** viene da OpenStreetMap o Wikidata: si controlla sulla foto aerea. **Foto** è quante ce ne sono nella categoria del monumento su Wikimedia Commons (contate il
@@ -507,25 +507,25 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
 | Squinzano | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
-| Squinzano | Santuario della Santissima Annunziata | 40.440983, 18.045625 | da cercare | 44 foto nella categoria del paese |
-| Frigole | Chiesa | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
+| Squinzano | Santuario della Santissima Annunziata | 40.440983, 18.045625 | 1 | nella categoria del paese 44 foto, ma una ventina sono scattate dallo spazio |
+| Frigole | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
 | San Pancrazio Salentino | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
-| Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | da cercare | a 90 m dalla chiesa; 15 foto nella categoria del paese |
+| Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | 1 | a 90 m dalla chiesa; 15 foto nella categoria del paese |
 | Cellino San Marco | Chiesa dei Santi Marco e Caterina | 40.472027, 17.965932 | 1 |  |
 | Presicce | Chiesa Madre di Sant'Andrea | 39.898547, 18.261524 | 9 |  |
-| Presicce | Colonna di Sant'Andrea | 39.898408, 18.261171 | da cercare | davanti alla chiesa, probabile che si veda in quelle foto; con le statue delle quattro Virtù: skill `salento-monumenti-statue` |
+| Presicce | Colonna di Sant'Andrea | 39.898408, 18.261171 | 2 | davanti alla chiesa; con le statue delle quattro Virtù: skill `salento-monumenti-statue` |
 | Ruffano | Chiesa Madre della Natività | 39.985342, 18.247655 | 4 | una loggia la lega al Castello Brancaccio, qui sotto: guardarli insieme |
 | Ruffano (Torrepaduli) | Santuario di San Rocco | 39.988561, 18.253099 | 4 | è quello della notte della pizzica scherma: buono per una missione |
 | Borgagne | Castello | 40.239429, 18.376679 | 1 |  |
 | Casalabate | Casa dell'Abate | 40.497934, 18.123057 | da cercare | il punto è solo su OpenStreetMap: controllare sulla foto aerea che cosa è rimasto |
 | Torre Santa Susanna | Castello | 40.466556, 17.739841 | 1 | oggi è un albergo: nel gioco solo "Castello", senza il nome vero |
-| Monteruga | Villaggio abbandonato: chiesa, piazza e case attorno | 40.354729, 17.842247 | 1 | un modello solo, in rovina; case, scuola e piazza ci sono ancora |
+| Monteruga | Villaggio abbandonato: chiesa, piazza e case attorno | 40.354729, 17.842247 | 2 | un modello solo, in rovina: la chiesa sta in mezzo a due ali di portici, attorno case, scuola, dopolavoro, cantina e deposito dei tabacchi |
 | Carmiano | Chiesa matrice dell'Assunta | 40.344548, 18.045796 | da cercare | 8 foto nella categoria del paese |
 | Poggiardo | Chiesa Matrice di San Salvatore | 40.053099, 18.377608 | da cercare | 57 foto nella categoria del paese |
 | Acaya | Castello | 40.333512, 18.296093 | 32 |  |
-| Acaya | Porta con la statua di Sant'Oronzo e mura | da cercare | da cercare | 11 foto nella categoria del borgo; le mura vogliono anche `terrapieni.json` |
-| Taviano | Chiesa di San Martino | 39.982311, 18.087677 | 1 |  |
+| Acaya | Porta con la statua di Sant'Oronzo e mura | da cercare | 6 | le mura vogliono anche `terrapieni.json` |
+| Taviano | Chiesa di San Martino | 39.982311, 18.087677 | 2 | nella piazza davanti c'è una colonna con una statua |
 | Avetrana | Castello col torrione | 40.349941, 17.724318 | 9 |  |
 | Avetrana | Porta San Biagio | 40.350872, 17.726000 | da cercare | 17 foto nella categoria del paese |
 
@@ -538,23 +538,107 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 | Sopra Torre Santa Susanna | Chiesetta di San Pietro a Crepacore | 40.500408, 17.763352 | 2 | bizantina, in campagna. **Non è in un paese**: si può fare già adesso |
 | Squinzano | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
 | Calimera | Chiesa dell'Immacolata | 40.249944, 18.282599 | 1 |  |
-| Calimera | Chiesetta di San Vito | 40.248293, 18.293233 | da cercare | ha dentro la pietra col buco dove si passa a Pasquetta: buona per una missione |
-| Calimera | Stele greca nei giardini pubblici | 40.253870, 18.275902 | da cercare | piccola, regalata da Atene; il punto è quello dei giardini |
+| Calimera | Chiesetta di San Vito | 40.248293, 18.293233 | 1 | ha dentro la pietra col buco dove si passa a Pasquetta: buona per una missione |
+| Calimera | Stele greca nei giardini pubblici | 40.253870, 18.275902 | 1 | piccola, regalata da Atene; il punto è quello dei giardini |
 | Presicce | Palazzo Ducale | 39.898675, 18.260763 | 1 | a 70 m dalla Chiesa Madre |
 | Presicce | Castello di Acquarica | 39.906253, 18.249984 | 4 | quasi 1,3 km dalla piazza: serve un raggio largo o un lobo |
 | Ruffano | Castello Brancaccio | 39.985234, 18.247631 | 1 | con la loggia che passa sopra il vicolo |
 | Ruffano | Porta Terra e Porta Mare | 39.985770, 18.246702 e 39.984920, 18.246958 | 8 e 2 | le due porte del borgo |
 | Ruffano | Torre dell'orologio | 39.985240, 18.247135 | 4 |  |
-| Ruffano | Vittoria Alata | 39.983751, 18.247532 | 4 | statua: skill `salento-monumenti-statue` |
+| Ruffano | Vittoria Alata | 39.983751, 18.247532 | 4 | su OpenStreetMap un altro punto a 45 m (39.983746, 18.248074): controllare; statua: skill `salento-monumenti-statue` |
 | Borgagne | Chiesa della Presentazione del Signore | 40.238773, 18.374896 | 3 | su OpenStreetMap si chiama Sant'Antonio |
 | Torre Santa Susanna | Chiesa Madre e Colonna di Santa Susanna | 40.464518, 17.739794 | da cercare | la colonna è a 110 m, in un altro punto (40.463824, 17.740677); 8 foto nella categoria del paese |
 | Poggiardo (Vaste) | Palazzo Baronale e Chiesa Madre di Vaste | 40.047404, 18.387376 | 2 e 2 | oltre 1 km da Poggiardo: serve un lobo |
-| Acaya | Chiesa di Santa Maria della Neve e Torre dell'orologio | 40.334764, 18.297046 | da cercare | la torre è a 40 m dalla chiesa |
+| Acaya | Chiesa di Santa Maria della Neve e Torre dell'orologio | 40.334764, 18.297046 | 3 e 3 | la torre è a 40 m dalla chiesa (40.334753, 18.296540) |
 | Avetrana | Chiesa di San Giovanni Battista | 40.350327, 17.725607 | 13 |  |
 | Avetrana | Palazzo Torricelli con la Torre dell'Orologio | 40.349839, 17.725831 | 3 | torre e palazzo a 20 m |
 | Avetrana | Palazzo Imperiali | 40.349330, 17.724162 | 1 | a 70 m dal castello |
 
-Con le tre torri a nord (Chianca di Lecce, Rinalda e Specchiolla, qui sotto) sono 45.
+**Seconda ricerca (26/12/2026), i migliori: 30**
+
+L'utente ha chiesto altri modelli per gli stessi paesi. Prima quelli in campagna, poi i paesi nell'ordine di `DA_FARE.md`. I punti sulla foto aerea sono stati guardati solo in parte:
+"punto da controllare" = la foto non bastava a riconoscerlo.
+
+| Paese | Luogo | Punto (lat, lon) | Foto | Note |
+|---|---|---|---|---|
+| Fra Taviano e Racale | Castelforte | 39.980485, 18.057742 | 1 | torre merlata da fiaba su una collina, abbandonata, a picco sulla pianura: buona per una missione. **Non è in un paese**: si può fare già adesso, con una stradina di 440 m |
+| Fra Squinzano e Trepuzzi | Convento di Sant'Elia | 40.422868, 18.026270 | 1 | dei cappuccini (1575), col chiostro; vuoto e spoglio. **Non è in un paese**: si può fare già adesso, la strada è a 60 m |
+| Sopra Ruffano | Chiesa della Madonna della Serra e torre d'avvistamento | 40.001979, 18.235028 | 21 e 2 | in cima alla collina, col panorama. La torre è lì vicino ma il suo punto è da cercare: quello della foto cade in un uliveto. **Non è in un paese**: si può fare già adesso, la strada è a 220 m |
+| Sopra Vaste | Cripta dei Santi Stefani | 40.058857, 18.397100 | 1 | chiesa scavata nel tufo, tre ingressi ad arco (XI secolo). **Non è in un paese**: si può fare già adesso, ma vuole 630 m di stradina e una parete di roccia |
+| Vicino ad Acquarica | Masseria di Celsorizzo: torre e colombaia | 39.909414, 18.240322 | da cercare | la colombaia è del 1550; a 200 m la chiesetta della Madonna dei Panetti, con due absidi (39.911273, 18.240886). **Non è in un paese**: si può fare già adesso, la strada è a 600 m |
+| Fra Taviano e Racale | Chiesa di Santa Marina | da cercare | 1 | del 1704, con grandi arcate sulla facciata e un affresco ancora visibile: fra le più belle. Metà è nel comune di Racale, quindi quasi di sicuro fuori dal paese |
+| Squinzano | Chiesa di Santa Maria delle Grazie col convento | 40.439241, 18.038187 | 6 | chiesa del Cinquecento, chiostro, piazzale davanti |
+| Squinzano | Monumento ai Caduti | 40.438109, 18.040437 | da cercare | pista da ricontrollare: l'Italia con le ali e il figlio caduto, di Maccagnani, 1928; punto da controllare; skill `salento-monumenti-statue` |
+| San Pancrazio Salentino | Castello arcivescovile | 40.417147, 17.838052 | 1 | palazzo lungo con la scala esterna, su una piazzetta; punto da controllare |
+| San Pancrazio Salentino | Municipio | 40.418351, 17.839115 | 1 | rosso con le cornici bianche e l'orologio in cima |
+| Calimera | Monumento ai Caduti | 40.252710, 18.279364 | da cercare | pista da ricontrollare: Vittoria di bronzo di Antonio Bortone; skill `salento-monumenti-statue` |
+| Presicce | Cappella degli Arditi | da cercare | 1 | piccola, con una facciata barocca carica di rilievi; forse 39.899564, 18.260381 |
+| Presicce | Casa Turrita (Torre di San Vincenzo) | da cercare | 1 | casa-torre di metà Cinquecento col portale ad arco |
+| Presicce | Chiesa del Carmine col convento | 39.901618, 18.262903 | 2 | col campanile |
+| Presicce | Chiesa di Santa Maria degli Angeli col convento | 39.890121, 18.264958 | 1 | isolata, quasi 1 km dalla piazza: serve un raggio largo o un lobo |
+| Ruffano | Casa Bortone | 39.986161, 18.246282 | 1 | palazzetto con la scala esterna e la tettoia: si riconosce subito |
+| Ruffano | Chiesa della Madonna del Buon Consiglio | 39.986094, 18.246438 | 2 | accanto a Casa Bortone: guardarle insieme |
+| Ruffano (Torrepaduli) | Chiesa dell'Immacolata | 39.990589, 18.256767 | 1 | rosone, campanile a vela e orologio |
+| Borgagne | Casa-torre di via Conciliazione Laterano | 40.240339, 18.376830 | 1 | cinquecentesca, con gli archetti in cima; punto da controllare |
+| Borgagne | Chiesa della Madonna del Carmine | 40.241041, 18.377968 | 2 | del 1619, semplice, su una piazza |
+| Carmiano | Chiesa dell'Immacolata | 40.348868, 18.048361 | 3 | piccola, di metà Seicento, su una piazza |
+| Carmiano | Palazzo dei Celestini | 40.346493, 18.045801 | da cercare | il palazzo più importante del paese; punto da controllare (cade in mezzo alla piazza) |
+| Carmiano | Fontana con la statua dell'Immacolata | 40.344287, 18.044905 | da cercare | alta 5 m, a gradoni, in una piazzetta a triangolo |
+| Poggiardo | Sedile e Torre dell'Orologio | 40.054116, 18.377892 | 2 | in Piazza Umberto I, uno accanto all'altra; punto da controllare |
+| Poggiardo | Palazzo e Villa Episcopo | 40.051879, 18.378097 | 1 | palazzo e giardino pubblico |
+| Poggiardo (Vaste) | Parco dei Guerrieri: capanna messapica e mura | 40.054661, 18.384644 | 43 | scavi all'aperto, 600 m dalla chiesa di Poggiardo |
+| Taviano | Santuario dell'Addolorata | 39.978978, 18.083745 | 1 | portico a tre archi, campanile con l'orologio, convento accanto |
+| Taviano | Chiesa dell'Immacolata | 39.981381, 18.087601 | 2 | due portali con tre croci in rilievo |
+| Taviano | Palazzo Marchesale De Franchis | 39.983076, 18.088393 | da cercare | del Seicento, sulla piazza della chiesa madre; punto da controllare |
+| Avetrana | Fontana monumentale | 40.349971, 17.727274 | da cercare | vasca tonda in un giardino a triangolo, si vede dall'alto |
+
+**Seconda ricerca, minori: 33**
+
+Chiesette, monumenti ai caduti e posti con poche notizie: si fanno se passa un'altra occasione, o se l'utente ne chiede uno.
+
+| Paese | Luogo | Punto (lat, lon) | Foto | Note |
+|---|---|---|---|---|
+| Vicino a San Pancrazio | Grotta dell'Angelo | 40.411514, 17.812489 | 1 | scavata nella roccia. **Non è in un paese** |
+| Vicino a San Pancrazio | Santuario di Sant'Antonio alla Macchia | da cercare | da cercare | quello della focara del 17 gennaio; il punto su OpenStreetMap (40.442969, 17.814876) cade su un capannone. **Non è in un paese** |
+| Vicino a Calimera | Chiesa di San Biagio | 40.253550, 18.307410 | da cercare | medievale, mezza sotto terra. **Non è in un paese** |
+| Squinzano | Chiesa del Crocifisso | da cercare | 1 | facciata tonda in alto, giardinetto accanto |
+| Squinzano | Chiesa di San Giuseppe | 40.435500, 18.042453 | 1 | a 44 m dalla chiesa madre |
+| Squinzano | Villa Cleopazzo | 40.433522, 18.037263 | da cercare | oggi biblioteca comunale |
+| Frigole | Masseria Libertini | da cercare | da cercare | nella piazza del borgo |
+| Frigole | Idrovore della bonifica | da cercare | da cercare | il punto di Wikidata cade in un allevamento di pesci |
+| San Pancrazio Salentino | Monumento ai Caduti | 40.416754, 17.839227 | da cercare |  |
+| San Pancrazio Salentino | Cappella della Santissima Annunziata | 40.419190, 17.838674 | da cercare |  |
+| Calimera | Cappella di Sant'Antonio | 40.251692, 18.279651 | 1 | stretta, fra le case |
+| Calimera | Cappella del Carmine | 40.252877, 18.279026 | 1 | la foto è solo dell'interno |
+| Calimera | Chiesa del Crocifisso | 40.250654, 18.280688 | 1 |  |
+| Cellino San Marco | Monumento ai Caduti | 40.471941, 17.965195 | da cercare |  |
+| Cellino San Marco | Cappella di San Marco al cimitero | 40.480567, 17.961565 | da cercare |  |
+| Cellino San Marco | Villa Neviera | 40.461764, 17.963882 | da cercare | villa a castello del 1888, a 1,1 km; oggi è un'attività privata: nel gioco solo "Villa" |
+| Presicce | Chiesa dell'Addolorata | 39.893401, 18.254801 | da cercare | su un colle, con la gradinata |
+| Presicce | Chiesa della Madonna di Loreto | da cercare | 1 |  |
+| Ruffano | Chiesa di San Francesco col convento | 39.981315, 18.248491 | da cercare |  |
+| Ruffano | Chiesa del Carmine | 39.982972, 18.249139 | da cercare | con una cripta sotto |
+| Ruffano (Torrepaduli) | Monumento al Bersagliere | 39.988743, 18.253384 | da cercare | skill `salento-monumenti-statue` |
+| Borgagne | Monumento ai Caduti | 40.238682, 18.375039 | 1 | accanto alla chiesa della Presentazione |
+| Torre Santa Susanna | Santuario di Santa Maria di Galaso | 40.464646, 17.741331 | da cercare | su due livelli, si scende per 14 gradini |
+| Torre Santa Susanna | Convento dei Carmelitani | 40.463710, 17.744141 | da cercare |  |
+| Carmiano | Chiesa di San Giovanni Battista | 40.344840, 18.046494 | 1 |  |
+| Carmiano (Magliano) | Chiesa vecchia dell'Assunta | 40.337810, 18.063123 | 1 | 1,6 km da Carmiano: serve un lobo |
+| Carmiano (Magliano) | Cappella del Carmine con l'orologio pubblico | 40.338472, 18.063631 | da cercare | come sopra |
+| Poggiardo | Chiesa di San Francesco | 40.055287, 18.376629 | 1 |  |
+| Poggiardo | Monumento ai Caduti | 40.056210, 18.374876 | da cercare |  |
+| Acaya | Cappella di San Paolo | 40.332477, 18.297121 | da cercare |  |
+| Taviano | Monumento ai Caduti | 39.979208, 18.087572 | da cercare |  |
+| Avetrana | Monumento ai Caduti | 40.348430, 17.726291 | da cercare |  |
+| Avetrana | Chiesa del Sacro Cuore | 40.346471, 17.726290 | 1 |  |
+
+**Pezzi ripetuti che servirebbero** (oggi non ci sono): torre dell'acquedotto, quella alta di cemento all'ingresso dei paesi (OpenStreetMap ne segna a San Pancrazio, Cellino, Squinzano, Avetrana,
+Carmiano e Monteruga: un modello solo per tutte); ciminiera di vecchio opificio (Ruffano, Squinzano); a Calimera il lampione a forma di trozzella, il vaso messapico. Il dolmen Placa di Calimera
+(40.258519, 18.309311) e il menhir Manfio di Ruffano non vogliono un modello: si posano quelli che ci sono già.
+
+Da non fare: statue e busti di persone vere, cantine e tenute con un marchio, chiese moderne.
+
+Con le tre torri a nord (Chianca di Lecce, Rinalda e Specchiolla, qui sotto) sono 108.
 
 ### Torri costiere, tutte (chieste dall'utente il 25/12/2026)
 
