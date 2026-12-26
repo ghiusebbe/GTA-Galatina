@@ -167,6 +167,10 @@ namespace Salento.Core
             Register("hit_kill", () => SynthTone(0.11f, 920f, 1480f, 0.45f));
             Register("door",     () => SynthThud(0.14f, 110f, 48f, 0.60f));
             Register("horn",     () => SynthHorn(0.38f, 410f, 515f));
+            Register("horn_trombe",  () => SynthTrombe(0.10f, 1.6f, (523.3f, 659.3f, 5)));
+            Register("horn_camion",  () => SynthTrombe(0.30f, 3.0f, (155.6f, 207.7f, 3)));
+            // sei ottavi e una nota lunga, a tempo di tamburello
+            Register("horn_pizzica", () => SynthTrombe(0.115f, 1.4f, (440f, 880f, 1), (440f, 880f, 1), (493.9f, 987.8f, 1), (523.3f, 1046.5f, 1), (493.9f, 987.8f, 1), (440f, 880f, 1), (329.6f, 659.3f, 3)));
             Register("crash",    () => SynthCrash(0.42f));
             Register("glass",    () => SynthGlass(0.34f));
             Register("footstep", () => SynthThud(0.06f, 160f, 70f, 0.32f));
@@ -247,8 +251,9 @@ namespace Salento.Core
             if (!PlayerController.UiOpen && ped.IsInVehicle && !ped.CurrentVehicle.IsWrecked
                 && Comandi.Giu(KeyCode.H) && Time.time >= m_hornCooldown)
             {
-                m_hornCooldown = Time.time + 0.45f;
-                PlayHorn(ped.CurrentVehicle.transform.position);
+                string suono = ped.CurrentVehicle.Clacson ?? "horn";
+                m_hornCooldown = Time.time + (GetClip(suono) != null ? GetClip(suono).length + 0.07f : 0.45f);
+                PlayHorn(ped.CurrentVehicle.transform.position, suono);
             }
         }
 
@@ -463,9 +468,9 @@ namespace Salento.Core
             Instance?.Play3D("glass", pos, Mathf.Clamp01(volume), UnityEngine.Random.Range(0.90f, 1.14f));
         }
 
-        public static void PlayHorn(Vector3 pos)
+        public static void PlayHorn(Vector3 pos, string suono = "horn")
         {
-            Instance?.Play3D("horn", pos, 0.72f, UnityEngine.Random.Range(0.96f, 1.04f));
+            Instance?.Play3D(suono, pos, 0.72f, suono == "horn" ? UnityEngine.Random.Range(0.96f, 1.04f) : 1f);
         }
 
         public static void PlayCrash(Vector3 pos, float intensity01)
@@ -949,6 +954,31 @@ namespace Salento.Core
                         + Mathf.Sin(2f * Mathf.PI * f2 * t) * 0.40f
                         + Mathf.Sin(2f * Mathf.PI * f1 * 2f * t) * 0.15f;
                 data[i] = Mathf.Clamp(s * env * 0.65f, -1f, 1f);
+            }
+            return MakeClip("horn", data);
+        }
+
+        /// <summary>Trombe dell'officina: note di due suoni l'una (hertz, hertz, quanti tempi), una dopo l'altra. "ottone" = quanto è aspro.</summary>
+        static AudioClip SynthTrombe(float tempo, float ottone, params (float a, float b, int tempi)[] note)
+        {
+            int n = 0;
+            foreach (var x in note) n += Mathf.RoundToInt(x.tempi * tempo * SampleRate);
+            var data = new float[n];
+            int k = 0;
+            foreach (var (a, b, tempi) in note)
+            {
+                int m = Mathf.RoundToInt(tempi * tempo * SampleRate);
+                for (int i = 0; i < m; i++)
+                {
+                    float t = (float)i / SampleRate, resta = (float)(m - i) / SampleRate, s = 0f;
+                    for (int h = 1; h <= 7; h++)      // armoniche che calano piano: suona d'ottone e non di flauto
+                    {
+                        float g = Mathf.Pow(h, -2f / ottone);
+                        if (a * h < 9000f) s += Mathf.Sin(2f * Mathf.PI * a * h * t) * g;
+                        if (b * h < 9000f) s += Mathf.Sin(2f * Mathf.PI * b * h * t) * g * 0.85f;
+                    }
+                    data[k++] = (float)System.Math.Tanh(s * 0.42f) * Mathf.Clamp01(t / 0.012f) * Mathf.Clamp01(resta / 0.02f) * 0.62f;
+                }
             }
             return MakeClip("horn", data);
         }

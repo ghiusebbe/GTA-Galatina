@@ -39,7 +39,7 @@ namespace Salento.Core
         sealed class Pane
         {
             public MeshRenderer r;
-            public Material[] whole;
+            public Material[] whole, serie;   // com'è da intero, e com'era prima di scurirlo
             public bool big;          // parabrezza e lunotto: prima si crepano
             public int state;         // 0 intero, 1 crepato, 2 rotto
         }
@@ -59,6 +59,7 @@ namespace Salento.Core
         readonly List<Door> m_doors = new List<Door>(4);
         readonly List<Lamp> m_lamps = new List<Lamp>(2);
         readonly List<Pane> m_panes = new List<Pane>(8);
+        readonly List<(MeshRenderer r, Material[] serie)> m_fari = new List<(MeshRenderer, Material[])>(3);   // davanti: si possono colorare
         Bumper m_front, m_rear;
         int m_moving;
         bool m_lightsOn;
@@ -86,7 +87,7 @@ namespace Salento.Core
                 {
                     var r = t.GetComponent<MeshRenderer>();
                     if (r != null)
-                        p.m_panes.Add(new Pane { r = r, whole = r.sharedMaterials, big = n == "Vetro_Parabrezza" || n == "Vetro_Lunotto" });
+                        p.m_panes.Add(new Pane { r = r, whole = r.sharedMaterials, serie = r.sharedMaterials, big = n == "Vetro_Parabrezza" || n == "Vetro_Lunotto" });
                 }
                 else if (n == "ParaurtiAnt") p.m_front = p.MakeBumper(t);
                 else if (n == "ParaurtiPost") p.m_rear = p.MakeBumper(t);
@@ -94,6 +95,10 @@ namespace Salento.Core
                 else if (n == "FariPost") lightsRear = t.GetComponent<MeshRenderer>();
             }
             if (p.m_doors.Count == 0 && p.m_panes.Count == 0) return null;   // modello senza parti mobili
+            if (lightsFront != null) p.m_fari.Add((lightsFront, lightsFront.sharedMaterials));
+            foreach (var l in p.m_lamps)
+                foreach (var r in l.t.GetComponentsInChildren<MeshRenderer>(true))
+                    if (r != lightsFront) p.m_fari.Add((r, r.sharedMaterials));
             if (p.m_front != null && lightsFront != null) { p.m_front.lights = lightsFront; p.m_front.lightsWhole = lightsFront.sharedMaterials; }
             if (p.m_rear != null && lightsRear != null) { p.m_rear.lights = lightsRear; p.m_rear.lightsWhole = lightsRear.sharedMaterials; }
             return p;
@@ -266,6 +271,65 @@ namespace Salento.Core
             if (best == null) return false;
             Hit(best, shatter, true);
             return true;
+        }
+
+        public bool HaVetri => m_panes.Count > 0;
+
+        /// <summary>Pellicola sui vetri: r, g, b, metallo, lucido. Null = di serie. Quelli già crepati o rotti la prendono con la riparazione.</summary>
+        public void TingiVetri(float[] v)
+        {
+            foreach (var p in m_panes)
+            {
+                p.whole = v == null ? p.serie : Tinti(p.serie, v, false);
+                if (p.state == 0 && p.r != null) p.r.sharedMaterials = p.whole;
+            }
+        }
+
+        /// <summary>Lampade davanti di un altro colore: r, g, b, forza. Null = di serie.</summary>
+        public void TingiFari(float[] c)
+        {
+            foreach (var (r, serie) in m_fari)
+            {
+                if (r == null) continue;
+                var nuovi = c == null ? serie : Tinti(serie, c, true);
+                bool paraurti = m_front != null && m_front.lights == r;
+                if (paraurti) m_front.lightsWhole = nuovi;
+                if (!paraurti || m_front.state == 0) r.sharedMaterials = nuovi;
+            }
+        }
+
+        static readonly Dictionary<(Material, float[]), Material> s_tinti = new Dictionary<(Material, float[]), Material>();
+
+        /// <summary>Gli stessi materiali col colore cambiato: uno solo per colore, condiviso fra tutte le auto che ce l'hanno.</summary>
+        static Material[] Tinti(Material[] serie, float[] c, bool fari)
+        {
+            var mats = (Material[])serie.Clone();
+            for (int i = 0; i < mats.Length; i++)
+            {
+                var m = mats[i];
+                if (m == null || (fari && (!m.name.StartsWith("fanale") || m.name.StartsWith("fanale_rosso")))) continue;
+                if (!s_tinti.TryGetValue((m, c), out var t) || t == null)
+                {
+                    t = new Material(m);
+                    var col = new Color(c[0], c[1], c[2]);
+                    if (fari)
+                    {
+                        if (t.HasProperty("_Color")) t.color = m.color * col;      // il disegno del faro resta
+                        t.EnableKeyword("_EMISSION");
+                        if (t.HasProperty("_EmissionColor")) t.SetColor("_EmissionColor", col * 0.42f);
+                    }
+                    else
+                    {
+                        col.a = t.HasProperty("_Color") ? m.color.a : 1f;
+                        if (t.HasProperty("_Color")) t.color = col;
+                        if (t.HasProperty("_Metallic")) t.SetFloat("_Metallic", c[3]);
+                        if (t.HasProperty("_Glossiness")) t.SetFloat("_Glossiness", c[4]);
+                    }
+                    s_tinti[(m, c)] = t;
+                }
+                mats[i] = t;
+            }
+            return mats;
         }
 
         void Hit(Pane p, bool shatter, bool effects)

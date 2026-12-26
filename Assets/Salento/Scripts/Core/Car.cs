@@ -19,9 +19,15 @@ namespace Salento.Core
         public int Model;
         public float Health = 1000f;
         public float MaxHealth = 1000f;
-        public int TurboLevel { get; private set; }
-        public int ArmorLevel { get; private set; }
-        public int HandlingLevel { get; private set; }
+        public int TurboLevel => Livello("motore");
+        public int ArmorLevel => Livello("rinforzo");
+        public int HandlingLevel => Livello("assetto");
+        /// <summary>Il suono del clacson comprato in officina; null = quello di serie.</summary>
+        public string Clacson { get; private set; }
+        /// <summary>I vetri sono pezzi a parte: si possono scurire (e rompere).</summary>
+        public bool HaVetri => m_parts != null && m_parts.HaVetri;
+        /// <summary>Fari accesi anche di giorno, per provarne il colore in officina.</summary>
+        [System.NonSerialized] public bool provaFari;
         public Rigidbody RigidBody { get; private set; }
         public Ped Driver;
         public Vector3 Seat { get; private set; }
@@ -60,7 +66,9 @@ namespace Salento.Core
         float m_maxTorque, m_maxSpeed, m_maxSteer;
         float m_baseTorque, m_baseMaxSpeed, m_baseFwdStiff, m_baseSideStiff, m_baseSpring, m_baseSuspDist;
         float m_baseComY, m_baseComZ;
-        float m_brakeMult = 1f;
+        float m_brakeMult = 1f, m_tenuta = 1f, m_urti = 1f;   // dalle elaborazioni: frenata, tenuta in curva, danno degli urti
+        Dictionary<string, int> m_elaborazioni;               // nasce con la prima: il traffico non ce l'ha
+        float[] m_colFari;
         float m_steerCurrent;
         float m_leanAngle;
         Vector3 m_bodySize;
@@ -377,7 +385,6 @@ namespace Salento.Core
             IsDrifting = drifting;
 
             int groundedCount = 0;
-            float handlingMult = HandlingLevel > 0 ? 1.22f : 1f;
             for (int i = 0; i < 4; i++)
             {
                 var w = m_wheels[i];
@@ -392,7 +399,7 @@ namespace Salento.Core
                 {
                     w.motorTorque = torque * 0.58f;
                     var side = w.sidewaysFriction;
-                    float targetSide = drifting ? m_baseSideStiff * 0.40f : m_baseSideStiff * handlingMult;
+                    float targetSide = drifting ? m_baseSideStiff * 0.40f : m_baseSideStiff * m_tenuta;
                     if (Mathf.Abs(side.stiffness - targetSide) > 0.02f)
                     {
                         side.stiffness = targetSide;
@@ -450,7 +457,7 @@ namespace Salento.Core
 
                 // Stabilità laterale (ESC) e controllo imbardata: guida fluida e precisa, derapata gestibile con Spazio
                 float latVel = Vector3.Dot(RigidBody.linearVelocity, transform.right);
-                float latDamp = drifting ? 1.15f : (3.8f * handlingMult);
+                float latDamp = drifting ? 1.15f : (3.8f * m_tenuta);
                 RigidBody.AddForce(-transform.right * (latVel * RigidBody.mass * latDamp), ForceMode.Force);
 
                 // Limita l'imbardata eccessiva per evitare testacoda incontrollabili da tastiera
@@ -546,7 +553,7 @@ namespace Salento.Core
             bool driven = Driver != null && !IsWrecked    // giocatore, traffico e Carabinieri
                 && (m_parts == null || !m_parts.FrontLightsBroken);
             bool night = RenderSettings.sun != null && RenderSettings.sun.intensity < 0.45f;
-            bool on = driven && night;
+            bool on = driven && (night || provaFari);
             if (on != m_lightsOn)
             {
                 m_lightsOn = on;
@@ -564,9 +571,8 @@ namespace Salento.Core
                     m_headlight.type = LightType.Spot;
                     m_headlight.range = Driver == Ped.Instance ? 42f : 26f;
                     m_headlight.spotAngle = 62f;
-                    m_headlight.intensity = 2.6f;
-                    m_headlight.color = new Color(1f, 0.95f, 0.80f);
                     m_headlight.shadows = LightShadows.None;
+                    ColoraFari();
                 }
                 if (!m_headlight.enabled) m_headlight.enabled = true;
             }
@@ -574,6 +580,12 @@ namespace Salento.Core
             {
                 m_headlight.enabled = false;
             }
+        }
+
+        void ColoraFari()
+        {
+            m_headlight.color = m_colFari != null ? new Color(m_colFari[0], m_colFari[1], m_colFari[2]) : new Color(1f, 0.95f, 0.80f);
+            m_headlight.intensity = 2.6f * (m_colFari != null ? m_colFari[3] : 1f);
         }
 
         /// <summary>
@@ -671,9 +683,8 @@ namespace Salento.Core
             if (hit > 6.5f)
             {
                 LastCrash = Time.time;
-                float dmgMult = ArmorLevel > 0 ? 0.65f : 1f;
                 var other = c.collider.GetComponentInParent<Car>();
-                Damage((hit - 6.5f) * 11f * dmgMult, other != null ? other.Driver : null);
+                Damage((hit - 6.5f) * 11f * m_urti, other != null ? other.Driver : null);
             }
         }
 
@@ -691,7 +702,7 @@ namespace Salento.Core
             m_investito = true;
             // una persona non è un muro: botto più piano e un quarto del danno alla carrozzeria
             SalentoAudio.PlayCrash(transform.position, Mathf.Clamp01((hit - 4f) / 18f) * 0.5f);
-            if (hit > 6.5f) Damage((hit - 6.5f) * 11f * 0.25f * (ArmorLevel > 0 ? 0.65f : 1f), null);
+            if (hit > 6.5f) Damage((hit - 6.5f) * 11f * 0.25f * m_urti, null);
             if (ped.IsDead || !col.enabled) return;   // chi muore non ha più il controller: non c'è altro da fare
 
             Vector3 lato = transform.right; lato.y = 0f;
@@ -733,35 +744,78 @@ namespace Salento.Core
             }
         }
 
-        /// <summary>Applica le elaborazioni dell'Officina Don Mimmo (motore, carrozzeria rinforzata, assetto sportivo).</summary>
-        public void ApplyTuning(int turboLevel, int armorLevel, int handlingLevel = 0)
+        /// <summary>A che livello è un'elaborazione dell'officina (modifiche.json: motore, freni, vetri...). 0 = di serie.</summary>
+        public int Livello(string id) => m_elaborazioni != null && m_elaborazioni.TryGetValue(id, out int n) ? n : 0;
+
+        /// <summary>Tutte le elaborazioni che ha, da ridare con Elabora a un'altra uguale.</summary>
+        public Dictionary<string, int> Elaborazioni() => m_elaborazioni != null ? new Dictionary<string, int>(m_elaborazioni) : new Dictionary<string, int>();
+
+        /// <summary>Porta un'elaborazione dell'officina a un livello. I danni che aveva li tiene: non è una riparazione.</summary>
+        public void Elabora(string id, int livello)
         {
-            TurboLevel = Mathf.Clamp(turboLevel, 0, 3);
-            ArmorLevel = Mathf.Clamp(armorLevel, 0, 1);
-            HandlingLevel = Mathf.Clamp(handlingLevel, 0, 1);
+            var e = CatalogoOfficina.TrovaElaborazione(id);
+            if (e == null || IsWrecked) return;
+            livello = Mathf.Clamp(livello, 0, e.livelli.Length);
+            if (livello == Livello(id)) return;
+            if (m_elaborazioni == null) m_elaborazioni = new Dictionary<string, int>();
+            m_elaborazioni[id] = livello;
+            if (!e.scelta) { Ricalcola(); return; }
+            var v = livello > 0 ? e.livelli[livello - 1] : null;
+            if (id == "vetri") m_parts?.TingiVetri(v?.vetro);
+            else if (id == "fari")
+            {
+                m_colFari = v?.fari;
+                m_parts?.TingiFari(m_colFari);
+                if (m_headlight != null) ColoraFari();
+            }
+            else if (id == "clacson") Clacson = v?.suono;
+        }
 
-            m_maxTorque = m_baseTorque * (1f + TurboLevel * 0.18f);
-            m_maxSpeed = m_baseMaxSpeed * (1f + TurboLevel * 0.16f);
-            MaxHealth = ArmorLevel > 0 ? 1800f : 1000f;
-            Health = MaxHealth;
-            m_brakeMult = HandlingLevel > 0 ? 1.3f : 1f;
+        /// <summary>Le elaborazioni delle pattuglie: motore da 0 a 3, carrozzeria rinforzata, assetto e freni sportivi.</summary>
+        public void ApplyTuning(int motore, int rinforzo, int assetto)
+        {
+            Elabora("motore", motore);
+            Elabora("rinforzo", rinforzo);
+            Elabora("assetto", assetto);
+            Elabora("freni", assetto > 0 ? 2 : 0);
+        }
 
-            if (RigidBody != null)
-                RigidBody.centerOfMass = new Vector3(0, HandlingLevel > 0 ? m_baseComY - 0.06f : m_baseComY, m_baseComZ);
+        /// <summary>Rifà i conti del mezzo dai livelli che ha: gli effetti di ogni livello comprato si sommano.</summary>
+        void Ricalcola()
+        {
+            float coppia = 1f, velocita = 1f, presa = 1f, molla = 1f, corsa = 1f, baricentro = 0f, vita = 1000f;
+            m_tenuta = m_brakeMult = m_urti = 1f;
+            foreach (var e in CatalogoOfficina.Elaborazioni)
+            {
+                if (e.scelta) continue;
+                for (int i = Livello(e.id) - 1; i >= 0; i--)
+                {
+                    var l = e.livelli[i];
+                    coppia += l.coppia; velocita += l.velocita; presa += l.presa; molla += l.molla; corsa -= l.corsa;
+                    baricentro += l.baricentro; vita += l.vita;
+                    m_tenuta += l.tenuta; m_brakeMult += l.frenata; m_urti -= l.urti;
+                }
+            }
+            m_maxTorque = m_baseTorque * coppia;
+            m_maxSpeed = m_baseMaxSpeed * velocita;
+            float sana = Mathf.Clamp01(Health / Mathf.Max(1f, MaxHealth));
+            MaxHealth = vita;
+            Health = Mathf.Max(1f, vita * sana);
+            if (RigidBody != null) RigidBody.centerOfMass = new Vector3(0, m_baseComY - baricentro, m_baseComZ);
 
             for (int i = 0; i < 4; i++)
             {
                 var w = m_wheels[i];
                 if (w == null) continue;
-                w.suspensionDistance = HandlingLevel > 0 ? m_baseSuspDist * 0.74f : m_baseSuspDist;
+                w.suspensionDistance = m_baseSuspDist * corsa;
                 var sp = w.suspensionSpring;
-                sp.spring = HandlingLevel > 0 ? m_baseSpring * 1.35f : m_baseSpring;
+                sp.spring = m_baseSpring * molla;
                 w.suspensionSpring = sp;
                 var fwd = w.forwardFriction;
-                fwd.stiffness = m_baseFwdStiff * (1f + TurboLevel * 0.20f + (HandlingLevel > 0 ? 0.14f : 0f));
+                fwd.stiffness = m_baseFwdStiff * presa;
                 w.forwardFriction = fwd;
                 var side = w.sidewaysFriction;
-                side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
+                side.stiffness = m_baseSideStiff * m_tenuta;
                 w.sidewaysFriction = side;
             }
         }

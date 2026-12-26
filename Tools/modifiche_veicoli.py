@@ -893,6 +893,9 @@ def ruota(disegno):
                         break
                     e += 0.004
                 fuori.append((rh + d[0] * e, d[1] * e))
+            for r, lato in ((r1, 1), (r1, -1), (r0, 1), (r0, -1)):      # gli angoli dello spicchio, che i raggi saltano: se no restano tagli
+                u, v = r * math.cos(mezzo), lato * r * math.sin(mezzo)
+                fuori[min(range(m), key=lambda k: math.hypot(fuori[k][0] - u, fuori[k][1] - v))] = (u, v)
             c, s = math.cos(ang), math.sin(ang)
             an = [[(faccia(math.hypot(u, v)) - giu, c * u - s * v, s * u + c * v) for u, v in giro_] for giro_, giu in ((foro, 0.02), ([(rh + (u - rh) * 1.10, v * 1.10) for u, v in foro], 0.0), (fuori, 0.0), (fuori, 0.09), (foro, 0.09))]
             p.tubo(an, BIANCO, VERNICE, chiuso=True)
@@ -922,6 +925,22 @@ def ruota(disegno):
             razza(g, 0.15, rc - 0.03, 0.026, 0.020, 0.28, 0.42, 0.07, 15)
             razza(g, 0.15, rc - 0.03, 0.026, 0.020, 0.275, 0.415, 0.07, -15)
         mozzo(0.21, 0.30)
+    elif disegno == "Forcella":                   # cinque razze che si aprono a Y verso il bordo
+        for i in range(5):
+            g = 2 * math.pi * i / 5
+            razza(g, 0.12, 0.40, 0.062, 0.058, 0.30, 0.355)
+            for d in (-1, 1):
+                razza(g + d * 0.045, 0.36, rc - 0.03, 0.036, 0.034, 0.35, 0.44, 0.10, d * 14)
+        mozzo(0.19, 0.31)
+    elif disegno == "Quattro":                    # quattro razze tozze e piatte, anni '80
+        for i in range(4):
+            razza(2 * math.pi * (i + 0.5) / 4, 0.10, rc - 0.03, 0.150, 0.215, 0.34, 0.40, 0.09)
+        giro([(0.42, rc - 0.02), (0.425, rc - 0.10), (0.36, rc - 0.115), (0.34, rc - 0.03)], BIANCO, VERNICE)
+        mozzo(0.21, 0.35)
+    elif disegno == "Lenticolari":                # disco quasi pieno, con dieci feritoie vicino al bordo
+        forato(10, 0.565, 0.062, 0.40, 0.45, 0.16)
+        giro([(0.405, 0.17), (0.435, 0.20), (0.44, 0.33), (0.425, 0.36), (0.40, 0.36), (0.40, 0.17)], BIANCO, VERNICE)
+        mozzo(0.17, 0.41)
     else:                                         # turbina: dieci pale avvitate
         for i in range(10):
             razza(2 * math.pi * i / 10, 0.14, rc - 0.03, 0.045, 0.066, 0.31, 0.42, 0.10, 24)

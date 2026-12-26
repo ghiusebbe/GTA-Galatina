@@ -202,6 +202,12 @@ namespace Salento.EditorTools
                 car.SetVisualModule("Mod_Opt_CerchiStella", true);
                 car.PaintWheels(Color.red);
                 Check(primaNo && car.CanPaintWheels && car.CurrentWheelPaint == Color.red, "Officina: i cerchi nuovi si verniciano, quelli di serie no");
+                car.Health = car.MaxHealth * 0.5f;
+                car.Elabora("rinforzo", 1);
+                car.Elabora("vetri", 1);
+                car.Elabora("clacson", 1);
+                Check(Mathf.Approximately(car.MaxHealth, 1800f) && Mathf.Approximately(car.Health, 900f) && car.Livello("vetri") == 1 && SalentoAudio.GetClip(car.Clacson) != null,
+                    "Officina: rinforzo, vetri e clacson (e l'elaborazione non ripara i danni)");
                 var gazzella = Car.Create(WantedSystem.PatrolCarModel, new Vector3(16f, 0f, 0f), Quaternion.identity); tempObjs.Add(gazzella.gameObject);
                 Check(!gazzella.SetVisualModule(VehicleCustomizer.OptSpoiler, true) && gazzella.OfficinaMontata().Count == 0, "Officina: le auto di servizio non si modificano");
 

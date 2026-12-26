@@ -306,10 +306,14 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Quando si accendono le luci, i fari a scomparsa della Ferruri Testadura e della Lancetta Stratosfera si alzano.
 - In moto si sta seduti sulla sella con le mani strette sulle manopole e i piedi sulle pedane (chinati in avanti sulle sportive) e in curva piegano insieme moto, ruote e pilota.
 - Officina come in GTA: arrivi al volante, la serranda si alza ed entri; dentro la telecamera gira attorno all'auto e scegli vernice, pezzi e motore vedendoli prima di pagare.
-- [53 pezzi](officina_modifiche.jpg) fatti sulle misure di ognuna delle 46 auto che si possono modificare: l'officina propone solo quelli che la tua può avere, da 26 a 38.
+- Le [modifiche standard](officina_standard.jpg) ci sono per ogni mezzo che si può modificare, e quello che compri vale per tutti quelli che porti lì:
+  - motore in tre livelli, turbo, cambio, freni, assetto che abbassa l'auto, gomme e carrozzeria rinforzata;
+  - dieci cerchi da verniciare, su tutte le auto;
+  - vetri neri, bronzati o a specchio, fari allo xeno, gialli o azzurri, clacson a trombe, da camion o a pizzica.
+- [46 pezzi](officina_modifiche.jpg) fatti sulle misure di ognuna delle 46 auto che si possono modificare: l'officina propone solo quelli che la tua può avere, da 21 a 33.
   - Motori a vista che escono dal cofano (compressore, V8, trombette, turbina), dietro sulle auto col motore dietro; il Cinquino gira col cofano aperto.
   - Sette fra alettoni, visiere e veneziane, prese d'aria, labbro, fanaliera, bullbar, scarichi laterali e ciminiere, minigonne, passaruota larghi, pedane.
-  - Strisce, tricolore, fiamme, fascia da rally col 73, sette cerchi da verniciare, portapacchi con la roba del mare, neon sotto la scocca, l'impianto da festa sull'Apetta.
+  - Strisce, tricolore, fiamme, fascia da rally col 73, portapacchi con la roba del mare, neon sotto la scocca, l'impianto da festa sull'Apetta.
   - Le auto di carabinieri, polizia e vigili del fuoco, l'ambulanza e i taxi si riparano e basta.
 - In mare si nuota e si guidano gozzi e motoscafi.
 

@@ -920,6 +920,27 @@ def main():
                 errors.append(f"{chi}: servono nome e prezzo")
             if "tinta" in p and len(p["tinta"]) != 3:
                 errors.append(f"{chi}: tinta non è r,g,b")
+        effetti = {"coppia", "velocita", "presa", "tenuta", "frenata", "molla", "corsa", "urti", "baricentro", "vita"}
+        with open(os.path.join(ROOT, "..", "..", "Scripts", "Core", "SalentoAudio.cs"), encoding="utf-8-sig") as f:
+            suoni = set(re.findall(r'Register\("(\w+)"', f.read()))
+        for e in cat["elaborazioni"]:
+            chi = f"modifiche.json: elaborazione '{e.get('id')}'"
+            if not e.get("id") or ":" in e["id"] or e["id"] in visti or not e.get("nome") or not e.get("livelli"):
+                errors.append(f"{chi}: servono id (unico, senza ':'), nome e livelli")
+            visti.add(e.get("id"))
+            for n, l in enumerate(e.get("livelli", []), 1):
+                if not l.get("nome") or not l.get("dice") or not isinstance(l.get("prezzo"), int) or l["prezzo"] <= 0:
+                    errors.append(f"{chi}, livello {n}: servono nome, dice e prezzo")
+                altro = set(l) - {"nome", "dice", "prezzo"} - ({"vetro", "fari", "suono"} if e.get("scelta") else effetti)
+                if altro:
+                    errors.append(f"{chi}, livello {n}: campi che il gioco non legge: {', '.join(sorted(altro))}")
+                if len(l.get("vetro", [0] * 5)) != 5 or len(l.get("fari", [0] * 4)) != 4:
+                    errors.append(f"{chi}, livello {n}: 'vetro' vuole cinque numeri, 'fari' quattro")
+                if "suono" in l and l["suono"] not in suoni:
+                    errors.append(f"{chi}, livello {n}: il suono '{l['suono']}' non è in SalentoAudio.cs")
+        for campo in ("corsa", "urti"):
+            if sum(l.get(campo, 0) for e in cat["elaborazioni"] for l in e["livelli"]) > 0.8:
+                errors.append(f"modifiche.json: tutti i livelli insieme tolgono più dell'80% di '{campo}'")
         auto, da_rifare = modifiche_veicoli.elenco(), []
         with open(os.path.join(ROOT, "veicoli.json"), encoding="utf-8") as f:
             for v in json.load(f)["veicoli"]:

@@ -48,7 +48,8 @@ namespace Salento.Missions
             public Car mezzo;
             public Vector3 mezzoP;
             public Quaternion mezzoR;
-            public int modello, motore, rinforzo, assetto;
+            public int modello;
+            public Dictionary<string, int> elaborazioni;   // motore, freni, vetri... a che livello erano
             public Color tinta, cerchi;
             public List<string> officina;        // i pezzi di Don Mimmo che aveva addosso
         }
@@ -91,7 +92,7 @@ namespace Salento.Missions
                 i.mezzoR = car.transform.rotation;
                 i.modello = car.Model;
                 i.nonRubata = car.nonRubata;
-                i.motore = car.TurboLevel; i.rinforzo = car.ArmorLevel; i.assetto = car.HandlingLevel;
+                i.elaborazioni = car.Elaborazioni();
                 i.tinta = car.CurrentPaint; i.cerchi = car.CurrentWheelPaint;
                 i.officina = car.OfficinaMontata();
             }
@@ -209,9 +210,9 @@ namespace Salento.Missions
             }
             car = Car.Create(i.modello, i.mezzoP, i.mezzoR);
             car.nonRubata = i.nonRubata;
-            if (i.motore > 0 || i.rinforzo > 0 || i.assetto > 0)
+            if (i.elaborazioni != null && i.elaborazioni.Count > 0)
             {
-                car.ApplyTuning(i.motore, i.rinforzo, i.assetto);
+                foreach (var e in i.elaborazioni) car.Elabora(e.Key, e.Value);
                 Save.ApplySavedCarModules(car);
             }
             if (i.officina != null) foreach (var pezzo in i.officina) car.SetVisualModule(pezzo, true);

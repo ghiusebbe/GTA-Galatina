@@ -35,7 +35,7 @@ Assets/Salento/
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
   Resources/Salento/targhe.png, targhe.json ← disegni delle targhe (Tools/genera_targhe.py); targhe_veicoli.json dice dove vanno su ogni veicolo
-  Resources/Salento/modifiche.json    ← il catalogo dell'officina: categorie, pezzi, prezzi, chi esclude chi, per quali auto, auto che non si modificano ("vietate")
+  Resources/Salento/modifiche.json    ← il catalogo dell'officina: modifiche standard (motore, freni, vetri, clacson...) coi loro effetti, categorie, pezzi, prezzi, chi esclude chi, per quali auto, auto che non si modificano ("vietate")
   Resources/Salento/VeicoliModifiche/ ← le forme di quei pezzi, su misura per ogni auto (generate da Tools/modifiche_veicoli.py)
   Resources/Salento/VeicoliLontani/   ← auto semplificate che si vedono oltre i 40 m (generate da Tools/veicoli_lontani.py)
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)

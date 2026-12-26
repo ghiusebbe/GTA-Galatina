@@ -26,9 +26,12 @@ namespace Salento.Missions
         public int briscolaWon;
         // patrunu: serate, soldi, bicchieri di mieru e volte che si è finiti a dormire sul tavolo
         public int patrunuPlayed, patrunuWon, totalPatrunuProfit, bicchieriMieru, sbornie;
+        // elaborazioni dell'officina: le prime tre hanno il loro numero da sempre, le altre stanno in "elaborazioni" ("freni:2")
         public int carTurboLevel;
         public int carArmorLevel;
         public int carHandlingLevel;
+        public List<string> elaborazioni = new List<string>();
+        public int versioneOfficina;     // 0 = di quando i freni sportivi erano compresi nell'assetto
         public int carPaintIdx = -1;
         public int carWheelIdx = -1;
         public int bountiesCompleted;
@@ -137,6 +140,52 @@ namespace Salento.Missions
             Store();
         }
 
+        /// <summary>A che livello si è comprata un'elaborazione (modifiche.json). 0 = di serie.</summary>
+        public int Livello(string id)
+        {
+            switch (id)
+            {
+                case "motore": return carTurboLevel;
+                case "rinforzo": return carArmorLevel;
+                case "assetto": return carHandlingLevel;
+            }
+            if (elaborazioni != null)
+                foreach (var e in elaborazioni)
+                    if (e != null && e.Length > id.Length + 1 && e[id.Length] == ':' && e.StartsWith(id, StringComparison.Ordinal) && int.TryParse(e.Substring(id.Length + 1), out int n)) return n;
+            return 0;
+        }
+
+        public void SetLivello(string id, int livello)
+        {
+            switch (id)
+            {
+                case "motore": carTurboLevel = livello; break;
+                case "rinforzo": carArmorLevel = livello; break;
+                case "assetto": carHandlingLevel = livello; break;
+                default:
+                    if (elaborazioni == null) elaborazioni = new List<string>();
+                    elaborazioni.RemoveAll(e => e == null || e.StartsWith(id + ":", StringComparison.Ordinal));
+                    if (livello > 0) elaborazioni.Add(id + ":" + livello);
+                    break;
+            }
+            Store();
+        }
+
+        /// <summary>A quest'auto manca qualcosa di già comprato: le elaborazioni valgono per ogni mezzo che si porta in officina.</summary>
+        public bool DaElaborare(Car car)
+        {
+            foreach (var e in CatalogoOfficina.Elaborazioni)
+                if (e.scelta ? car.Livello(e.id) != Livello(e.id) : car.Livello(e.id) < Livello(e.id)) return true;
+            return false;
+        }
+
+        /// <summary>Dà all'auto tutte le elaborazioni comprate, tranne ai mezzi di servizio.</summary>
+        public void Elabora(Car car)
+        {
+            if (car == null || CatalogoOfficina.Vietata(car.Model)) return;
+            foreach (var e in CatalogoOfficina.Elaborazioni) car.Elabora(e.id, Livello(e.id));
+        }
+
         public void ApplySavedCarModules(Car car)
         {
             if (car == null || carModules == null || carModules.Count == 0) return;
@@ -193,7 +242,7 @@ namespace Salento.Missions
         static SalentoSave Leggi()
         {
             var json = PlayerPrefs.GetString(Key, "");
-            if (string.IsNullOrEmpty(json)) return new SalentoSave();
+            if (string.IsNullOrEmpty(json)) return new SalentoSave { versioneOfficina = 1 };
             try
             {
                 var s = JsonUtility.FromJson<SalentoSave>(json) ?? new SalentoSave();
@@ -203,9 +252,15 @@ namespace Salento.Missions
                 if (s.carModules == null) s.carModules = new List<string>();
                 if (s.visitedPlaces == null) s.visitedPlaces = new List<string>();
                 if (s.listaAuto == null) s.listaAuto = new List<AutoCercata>();
+                if (s.elaborazioni == null) s.elaborazioni = new List<string>();
+                if (s.versioneOfficina < 1)
+                {
+                    s.versioneOfficina = 1;
+                    if (s.carHandlingLevel > 0 && s.Livello("freni") < 2) s.elaborazioni.Add("freni:2");   // li aveva pagati insieme all'assetto
+                }
                 return s;
             }
-            catch { return new SalentoSave(); }
+            catch { return new SalentoSave { versioneOfficina = 1 }; }
         }
 
         public static void Reset()

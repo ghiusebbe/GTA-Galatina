@@ -1,9 +1,9 @@
 {
-  "note": "Il catalogo dell'officina di Don Mimmo. categorie: titolo e telecamera (yaw 0 = da dietro, 180 = davanti; guarda = frazioni di larghezza, altezza, lunghezza). pezzi: 'gruppo' = se ne monta uno solo alla volta; 'forme' = le forme di Tools/modifiche_pezzi.py da cui è fatto (se manca, l'id); 'tinta' = colore suo invece della vernice dell'auto; 'modelli' = solo per quelle auto (se manca: tutte quelle su cui sta); 'ruota' = ruota intera, da cerchi.bytes; 'pellicola' = adesivo; 'dice' = la spiegazione in basso. L'officina mostra a ogni auto solo i pezzi che ha: niente sezioni per modello. 'vietate' = le auto di servizio (carabinieri, polizia, vigili del fuoco, ambulanza, taxi), che si riparano e basta. Cambiando forme o modelli si rilancia Tools/modifiche_veicoli.py.",
+  "note": "Il catalogo dell'officina di Don Mimmo. categorie: titolo e telecamera (yaw 0 = da dietro, 180 = davanti; guarda = frazioni di larghezza, altezza, lunghezza). pezzi: 'gruppo' = se ne monta uno solo alla volta; 'forme' = le forme di Tools/modifiche_pezzi.py da cui è fatto (se manca, l'id); 'tinta' = colore suo invece della vernice dell'auto; 'modelli' = solo per quelle auto (se manca: tutte quelle su cui sta); 'ruota' = ruota intera, da cerchi.bytes; 'pellicola' = adesivo; 'dice' = la spiegazione in basso. L'officina mostra a ogni auto solo i pezzi che ha: niente sezioni per modello. 'elaborazioni' = le modifiche standard, uguali per ogni mezzo: i livelli si comprano in fila e i loro effetti si sommano (coppia, velocita, presa in partenza, tenuta in curva, frenata e molla sono frazioni in più; corsa e urti frazioni in meno; baricentro in metri; vita in punti); con 'scelta' le voci sono alternative e si possono togliere (vetro = r,g,b,metallo,lucido; fari = r,g,b,forza; suono = clip di SalentoAudio). 'vietate' = le auto di servizio (carabinieri, polizia, vigili del fuoco, ambulanza, taxi), che si riparano e basta. Cambiando forme o modelli si rilancia Tools/modifiche_veicoli.py.",
   "vietate": [414, 415, 416, 420, 544],
   "categorie": [
-    { "id": "strisce", "titolo": "Strisce e fiamme", "yaw": 218, "pitch": 24, "dist": 1.15, "guarda": [0, 0.5, 0.1] },
     { "id": "cerchi", "titolo": "Cerchi", "yaw": 105, "pitch": 5, "dist": 0.62, "guarda": [-0.5, 0.22, 0.3] },
+    { "id": "strisce", "titolo": "Strisce e fiamme", "yaw": 218, "pitch": 24, "dist": 1.15, "guarda": [0, 0.5, 0.1] },
     { "id": "alettoni", "titolo": "Alettoni", "yaw": 28, "pitch": 17, "dist": 1.0, "guarda": [0, 0.6, -0.3] },
     { "id": "cofano", "titolo": "Cofano e motore", "yaw": 210, "pitch": 22, "dist": 0.95, "guarda": [0, 0.6, 0.25] },
     { "id": "motore_dietro", "titolo": "Motore a vista", "yaw": 32, "pitch": 22, "dist": 0.95, "guarda": [0, 0.5, -0.3] },
@@ -12,6 +12,41 @@
     { "id": "fianchi", "titolo": "Fianchi", "yaw": 112, "pitch": 7, "dist": 1.05, "guarda": [-0.4, 0.3, 0] },
     { "id": "tetto", "titolo": "Tetto e cassone", "yaw": 215, "pitch": 26, "dist": 1.2, "guarda": [0, 0.8, 0] },
     { "id": "neon", "titolo": "Neon sotto la scocca", "yaw": 215, "pitch": 9, "dist": 1.2, "guarda": [0, 0.25, 0] }
+  ],
+  "elaborazioni": [
+    { "id": "motore", "nome": "Motore", "livelli": [
+      { "nome": "Filtro e scarico liberi", "prezzo": 250, "coppia": 0.18, "velocita": 0.16, "presa": 0.20, "dice": "+18% di coppia e +16% di velocità massima." },
+      { "nome": "Alberi a camme e centralina", "prezzo": 550, "coppia": 0.18, "velocita": 0.16, "presa": 0.20, "dice": "Altro +18% di coppia e +16% di velocità massima." },
+      { "nome": "Motore da corsa", "prezzo": 950, "coppia": 0.18, "velocita": 0.16, "presa": 0.20, "dice": "Altro +18% di coppia e +16% di velocità massima. Di più non ne esce." } ] },
+    { "id": "turbo", "nome": "Turbo", "livelli": [
+      { "nome": "Turbina e intercooler", "prezzo": 700, "coppia": 0.15, "presa": 0.10, "dice": "+15% di spinta in accelerazione." } ] },
+    { "id": "cambio", "nome": "Cambio", "livelli": [
+      { "nome": "Rapporti corti", "prezzo": 200, "coppia": 0.07, "presa": 0.04, "dice": "+7% di spinta: riprende prima dopo le curve." },
+      { "nome": "Sequenziale", "prezzo": 450, "coppia": 0.07, "presa": 0.04, "dice": "Altro +7% di spinta." } ] },
+    { "id": "freni", "nome": "Freni", "livelli": [
+      { "nome": "Dischi e pastiglie sportivi", "prezzo": 180, "frenata": 0.15, "dice": "+15% di frenata." },
+      { "nome": "Impianto da corsa", "prezzo": 350, "frenata": 0.15, "dice": "Altro +15% di frenata." } ] },
+    { "id": "assetto", "nome": "Assetto", "livelli": [
+      { "nome": "Molle sportive", "prezzo": 300, "tenuta": 0.22, "presa": 0.14, "baricentro": 0.06, "corsa": 0.26, "molla": 0.35, "dice": "+22% di tenuta in curva, e l'auto si abbassa un po'." },
+      { "nome": "Assetto da corsa", "prezzo": 500, "tenuta": 0.05, "baricentro": 0.03, "corsa": 0.10, "molla": 0.15, "dice": "Altro +5% di tenuta, ancora più bassa e più rigida." } ] },
+    { "id": "gomme", "nome": "Gomme", "livelli": [
+      { "nome": "Mescola morbida", "prezzo": 150, "tenuta": 0.04, "presa": 0.08, "dice": "Slittano meno in partenza e tengono di più in curva." },
+      { "nome": "Da pista", "prezzo": 350, "tenuta": 0.04, "presa": 0.08, "dice": "Ancora più presa, in partenza e in curva." } ] },
+    { "id": "rinforzo", "nome": "Carrozzeria", "livelli": [
+      { "nome": "Rinforzata", "prezzo": 400, "vita": 800, "urti": 0.35, "dice": "Regge quasi il doppio e sente il 35% in meno gli urti." },
+      { "nome": "Con roll-bar", "prezzo": 700, "vita": 500, "urti": 0.15, "dice": "Ancora più robusta: gli urti fanno la metà del danno." } ] },
+    { "id": "vetri", "nome": "Vetri", "scelta": true, "livelli": [
+      { "nome": "Vetri neri", "prezzo": 90, "vetro": [0.012, 0.012, 0.016, 0.10, 0.92], "dice": "Da fuori non si vede chi c'è dentro." },
+      { "nome": "Vetri bronzati", "prezzo": 90, "vetro": [0.40, 0.23, 0.09, 0.35, 0.90], "dice": "Il marrone delle berline di una volta." },
+      { "nome": "Vetri a specchio", "prezzo": 140, "vetro": [0.62, 0.66, 0.72, 0.92, 0.94], "dice": "Ci si pettina mezzo paese." } ] },
+    { "id": "fari", "nome": "Fari", "scelta": true, "livelli": [
+      { "nome": "Fari allo xeno", "prezzo": 110, "fari": [0.80, 0.91, 1.0, 1.3], "dice": "Luce bianca e più forte: di notte si vede meglio." },
+      { "nome": "Fari gialli", "prezzo": 70, "fari": [1.0, 0.80, 0.28, 1.0], "dice": "Come le francesi di una volta." },
+      { "nome": "Fari azzurri", "prezzo": 80, "fari": [0.42, 0.62, 1.0, 1.0], "dice": "Si riconoscono da lontano." } ] },
+    { "id": "clacson", "nome": "Clacson", "scelta": true, "livelli": [
+      { "nome": "Clacson a trombe", "prezzo": 60, "suono": "horn_trombe", "dice": "Due trombe ad aria compressa." },
+      { "nome": "Clacson da camion", "prezzo": 80, "suono": "horn_camion", "dice": "Basso e lungo: si spostano anche i trattori." },
+      { "nome": "Clacson a pizzica", "prezzo": 120, "suono": "horn_pizzica", "dice": "Sei note a tempo di tamburello." } ] }
   ],
   "pezzi": [
     { "id": "Mod_Opt_StrisceBianche", "categoria": "strisce", "nome": "Strisce bianche", "prezzo": 45, "gruppo": "strisce", "forme": ["strisce"], "tinta": [0.93, 0.92, 0.89], "pellicola": true },
@@ -26,9 +61,12 @@
     { "id": "Mod_Opt_CerchiRaggi", "categoria": "cerchi", "nome": "A rete, da rally", "prezzo": 190, "gruppo": "cerchi", "ruota": true },
     { "id": "Mod_Opt_CerchiTurbina", "categoria": "cerchi", "nome": "Turbina", "prezzo": 220, "gruppo": "cerchi", "ruota": true },
     { "id": "Mod_Opt_CerchiDoppi", "categoria": "cerchi", "nome": "Sette razze doppie", "prezzo": 260, "gruppo": "cerchi", "ruota": true },
-    { "id": "Mod_Opt_CerchiFori", "categoria": "cerchi", "nome": "A fori tondi", "prezzo": 230, "gruppo": "cerchi", "ruota": true, "modelli": [411, 516, 405, 551, 540, 466, 445, 421, 492, 550, 427, 541, 580] },
-    { "id": "Mod_Opt_CerchiBianca", "categoria": "cerchi", "nome": "Coppa cromata e fascia bianca", "prezzo": 180, "gruppo": "cerchi", "ruota": true, "modelli": [401, 402, 403, 467, 507, 547, 549, 566, 585, 479, 411, 409, 600] },
-    { "id": "Mod_Opt_CerchiFuoristrada", "categoria": "cerchi", "nome": "Gomme tassellate", "prezzo": 210, "gruppo": "cerchi", "ruota": true, "modelli": [400, 407, 422, 423, 543, 410, 425, 600], "dice": "Tasselli grossi e cerchio in ferro, per le strade bianche in mezzo agli ulivi." },
+    { "id": "Mod_Opt_CerchiFori", "categoria": "cerchi", "nome": "A fori tondi", "prezzo": 230, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiBianca", "categoria": "cerchi", "nome": "Coppa cromata e fascia bianca", "prezzo": 180, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiFuoristrada", "categoria": "cerchi", "nome": "Gomme tassellate", "prezzo": 210, "gruppo": "cerchi", "ruota": true, "dice": "Tasselli grossi e cerchio in ferro, per le strade bianche in mezzo agli ulivi." },
+    { "id": "Mod_Opt_CerchiForcella", "categoria": "cerchi", "nome": "Cinque razze a Y", "prezzo": 240, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiQuattro", "categoria": "cerchi", "nome": "Quattro razze anni '80", "prezzo": 150, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiLenticolari", "categoria": "cerchi", "nome": "Lenticolari", "prezzo": 270, "gruppo": "cerchi", "ruota": true, "dice": "Il disco quasi pieno delle auto da corsa: meno aria fra le razze." },
 
     { "id": "Mod_Spoiler", "categoria": "alettoni", "nome": "Quello di serie", "prezzo": 60, "gruppo": "alettone" },
     { "id": "Mod_Opt_Spoiler", "categoria": "alettoni", "nome": "Alettone sportivo", "prezzo": 180, "gruppo": "alettone" },

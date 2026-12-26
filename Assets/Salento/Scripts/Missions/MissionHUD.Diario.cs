@@ -220,7 +220,7 @@ namespace Salento.Missions
             Dato("Taglie riscosse", Hud.Numero(s.bountiesCompleted), Hud.Panna);
             Dato("Pasticciotti mangiati", Hud.Numero(s.pasticciottiEaten), Hud.Panna);
             Dato("Auto: motore", $"livello {s.carTurboLevel} di 3", Hud.Tufo);
-            Dato("Auto: assetto", s.carHandlingLevel > 0 ? "sportivo" : "di serie", Hud.Tufo);
+            Dato("Auto: assetto", s.carHandlingLevel > 1 ? "da corsa" : s.carHandlingLevel > 0 ? "sportivo" : "di serie", Hud.Tufo);
             Dato("Auto: carrozzeria", s.carArmorLevel > 0 ? "rinforzata" : "di serie", Hud.Tufo);
         }
 

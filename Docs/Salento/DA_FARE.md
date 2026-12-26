@@ -108,6 +108,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Scegliendo un secondo alettone o un altro motore il primo si smonta; uscendo senza pagare tutto torna com'era; i pezzi pagati restano dopo "Riprova" e ricaricando la partita.
     - [ ] Con la Gazzella, la Pantera, il taxi, l'ambulanza e l'auto dei Vigili del Fuoco ci sono solo Riparazione, Sportelli ed Esci.
     - [ ] Entrando in officina la prima volta con un'auto non c'è uno scatto (il file dei pezzi si apre lì).
+  - 26/12/2026, chiesto: "anche modifiche standard per tutte le auto tipo il motore o i cerchioni". Fatto dal cloud, **da provare in Unity**. Quattordici livelli di elaborazioni (`elaborazioni` in `modifiche.json`), dieci cerchi per tutte, vetri, fari e clacson. I numeri vecchi di motore, assetto e rinforzo sono rimasti uguali; i freni, prima compresi nell'assetto, sono una voce a sé (chi aveva già pagato l'assetto li ritrova). Da guardare:
+    - [ ] Con tutto montato l'auto si guida ancora: +83% di coppia e +48% di velocità massima, +35% di tenuta. Se slitta o scappa si abbassano i numeri nel JSON.
+    - [ ] L'assetto abbassa l'auto e non fa toccare la scocca o le gomme (guardare le più basse: Testadura, Stratosfera).
+    - [ ] Vetri neri, bronzati e a specchio si distinguono; un vetro rotto e poi riparato resta scuro. Oltre i 40 m tornano del colore di serie.
+    - [ ] Fari: in officina si accendono per provarli; di notte a terra si vede il colore.
+    - [ ] Clacson: i tre suoni piacciono, e quello a pizzica si riconosce.
+    - [ ] L'elenco dell'officina scorre con rotella e tasti quando ha più di 14 righe.
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
 - [ ] **Secondaria di Tuglie** (`s_tuglie_machina`, «Di chi è questa macchina?»)
   - Scritta il 24/12/2026 in una sessione cloud, **non provata in gioco**: piazza, monumento, scalinata, strada alta dietro la chiesa e stazione. Punti controllati sulla vista dall'alto, tempi stimati con `anteprima_missione.py` (683 m di strada fra chiesa e stazione, circa 39 s; il cronometro del ritorno dà 58 s).

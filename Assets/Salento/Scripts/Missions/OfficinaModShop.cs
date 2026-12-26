@@ -6,13 +6,14 @@ namespace Salento.Missions
 {
     /// <summary>
     /// Officina "alla GTA": ci entri al volante, la telecamera gira attorno alla macchina e a sinistra c'è il menu a categorie.
-    /// I pezzi vengono da CatalogoOfficina (modifiche.json) e si vedono solo quelli che ci sono per l'auto con cui sei entrato.
+    /// Tutto viene da CatalogoOfficina (modifiche.json). In cima quello che vale per ogni mezzo: elaborazioni, vernice, cerchi, vetri, fari e
+    /// clacson; sotto i pezzi su misura, e si vedono solo quelli che ci sono per l'auto con cui sei entrato.
     /// Scorrendo le voci il pezzo o il colore si vede subito sull'auto; si paga solo quando si conferma.
     /// La apre e la disegna SalentoActivities (tasto E in officina mentre si è in macchina).
     /// </summary>
     public sealed class OfficinaModShop
     {
-        enum Kind { Repair, Paint, Wheels, Parts, Performance, Doors, Exit }
+        enum Kind { Repair, Paint, Wheels, Parts, Performance, Accessories, Doors, Exit }
 
         sealed class Category
         {
@@ -24,20 +25,24 @@ namespace Salento.Missions
         }
 
         const int RepairCost = 40, PaintCost = 35, WheelCost = 25;
-        static readonly int[] s_turboCost = { 250, 550, 950 };
-        const int HandlingCost = 300, ArmorCost = 400;
 
         static readonly Category
             s_ripara = new Category { title = "Riparazione", kind = Kind.Repair },
             s_vernice = new Category { title = "Verniciatura", kind = Kind.Paint, yaw = 215f, pitch = 15f, dist = 1.25f, look = new Vector3(0f, 0.45f, 0f) },
             s_coloreCerchi = new Category { title = "Colore dei cerchi", kind = Kind.Wheels, yaw = 105f, pitch = 5f, dist = 0.62f, look = new Vector3(-0.5f, 0.22f, 0.30f) },
             s_prestazioni = new Category { title = "Prestazioni", kind = Kind.Performance, yaw = 180f, pitch = 13f, dist = 1.2f, look = new Vector3(0f, 0.45f, 0.2f) },
+            s_accessori = new Category { title = "Vetri, fari e clacson", kind = Kind.Accessories, yaw = 212f, pitch = 9f, dist = 1.1f, look = new Vector3(0f, 0.5f, 0.12f) },
             s_sportelli = new Category { title = "Sportelli", kind = Kind.Doors },
             s_esci = new Category { title = "Esci dall'officina", kind = Kind.Exit };
 
         readonly List<Category> m_cats = new List<Category>(), m_catsPezzi = new List<Category>();
         readonly List<string> m_pezzi = new List<string>();                         // i pezzi che ci sono per quest'auto
         readonly Dictionary<string, bool> m_montati = new Dictionary<string, bool>();   // com'era l'auto prima di provarne uno
+        readonly List<CatalogoOfficina.Elaborazione> m_elaborazioni = new List<CatalogoOfficina.Elaborazione>();   // quelle a livelli
+        readonly List<(CatalogoOfficina.Elaborazione e, int livello)> m_accessori = new List<(CatalogoOfficina.Elaborazione, int)>();   // quelle a scelta, una riga per voce
+        int m_primo;            // la prima riga che si vede, quando l'elenco è più lungo del pannello
+        float m_rotella;
+        bool m_segui;           // la scelta mossa coi tasti resta in vista
         Car m_car;
         SalentoSave m_save;
         string m_title = "";
@@ -61,6 +66,7 @@ namespace Salento.Missions
             m_cat = -1;
             m_rootSel = 0;
             m_sel = 0;
+            m_primo = 0;
             m_doorsOpen = false;
             m_openedAt = Time.unscaledTime;
             m_orbit = 205f;
@@ -69,13 +75,14 @@ namespace Salento.Missions
 
             // le elaborazioni già comprate valgono per ogni mezzo che porti in officina
             if (Vietata) Say("È un mezzo di servizio: qui si ripara e basta.");
-            else if (car.TurboLevel < save.carTurboLevel || car.ArmorLevel < save.carArmorLevel || car.HandlingLevel < save.carHandlingLevel)
+            else if (save.DaElaborare(car))
             {
                 ApplyTuning();
                 Say("Don Mimmo ti ha rimontato le elaborazioni che hai già pagato.");
             }
             m_paint = car.CurrentPaint;
             m_wheel = car.CurrentWheelPaint;
+            TrovaElaborazioni();
             TrovaPezzi();
             SnapshotModules();
             FaiMenu();
@@ -94,6 +101,19 @@ namespace Salento.Missions
             m_car = null;
             m_save = null;
             FollowCamera.ShowroomTarget = null;
+        }
+
+        /// <summary>Le modifiche standard: quelle a livelli e quelle a scelta. I vetri solo dove ci sono (una moto non ne ha).</summary>
+        void TrovaElaborazioni()
+        {
+            m_elaborazioni.Clear();
+            m_accessori.Clear();
+            foreach (var e in CatalogoOfficina.Elaborazioni)
+            {
+                if (!e.scelta) { m_elaborazioni.Add(e); continue; }
+                if (e.id == "vetri" && !m_car.HaVetri) continue;
+                for (int i = 1; i <= e.livelli.Length; i++) m_accessori.Add((e, i));
+            }
         }
 
         /// <summary>I pezzi del catalogo che ci sono per quest'auto, divisi per categoria.</summary>
@@ -118,7 +138,10 @@ namespace Salento.Missions
             if (m_pezzi.Remove(VehicleCustomizer.StockSpoiler)) m_pezzi.Add(VehicleCustomizer.StockSpoiler);
         }
 
-        /// <summary>Le voci del menu. Il colore dei cerchi c'è solo se si possono verniciare: quelli di serie sono dipinti nella texture della ruota.</summary>
+        /// <summary>
+        /// Le voci del menu: prima quelle che valgono per ogni mezzo, poi i pezzi su misura. Il colore dei cerchi c'è solo se si possono
+        /// verniciare: quelli di serie sono dipinti nella texture della ruota.
+        /// </summary>
         void FaiMenu()
         {
             m_cats.Clear();
@@ -129,14 +152,12 @@ namespace Salento.Missions
                 m_cats.Add(s_esci);
                 return;
             }
-            m_cats.Add(s_vernice);
-            foreach (var c in m_catsPezzi)
-            {
-                m_cats.Add(c);
-                if (c.parts[0].ruota && m_car.CanPaintWheels) m_cats.Add(s_coloreCerchi);
-            }
-            if (m_car.CanPaintWheels && !m_cats.Contains(s_coloreCerchi)) m_cats.Add(s_coloreCerchi);
             m_cats.Add(s_prestazioni);
+            m_cats.Add(s_vernice);
+            foreach (var c in m_catsPezzi) if (c.parts[0].ruota) m_cats.Add(c);
+            if (m_car.CanPaintWheels) m_cats.Add(s_coloreCerchi);
+            m_cats.Add(s_accessori);
+            foreach (var c in m_catsPezzi) if (!c.parts[0].ruota) m_cats.Add(c);
             if (m_car.HasDoors) m_cats.Add(s_sportelli);
             m_cats.Add(s_esci);
         }
@@ -157,13 +178,20 @@ namespace Salento.Missions
             m_car.Paint(m_paint);
             m_car.PaintWheels(m_wheel);
             RestoreModules();
+            RimettiAccessori();
+        }
+
+        /// <summary>Vetri, fari e clacson tornano quelli pagati.</summary>
+        void RimettiAccessori()
+        {
+            m_car.provaFari = false;
+            if (Vietata) return;
+            foreach (var (e, _) in m_accessori) m_car.Elabora(e.id, m_save.Livello(e.id));
         }
 
         void ApplyTuning()
         {
-            float ratio = Mathf.Clamp01(m_car.Health / Mathf.Max(1f, m_car.MaxHealth));
-            m_car.ApplyTuning(m_save.carTurboLevel, m_save.carArmorLevel, m_save.carHandlingLevel);
-            m_car.Health = Mathf.Clamp(m_car.MaxHealth * ratio, 1f, m_car.MaxHealth);   // niente riparazione gratis
+            m_save.Elabora(m_car);
             m_save.ApplySavedCarModules(m_car);
         }
 
@@ -184,7 +212,8 @@ namespace Salento.Missions
                 case Kind.Paint: return SalentoActivities.s_paints.Length;
                 case Kind.Wheels: return SalentoActivities.s_wheelPaints.Length;
                 case Kind.Parts: return c.parts.Count;
-                case Kind.Performance: return 5;
+                case Kind.Performance: return m_elaborazioni.Count;
+                case Kind.Accessories: return m_accessori.Count;
                 default: return 0;
             }
         }
@@ -205,7 +234,11 @@ namespace Salento.Missions
                         right = Damaged ? Hud.Euro(RepairCost) : "a posto";
                         enabled = Damaged;
                         break;
-                    case Kind.Performance: right = $"motore {m_save.carTurboLevel}/3"; break;
+                    case Kind.Performance:
+                        int fatti = 0, tutti = 0;
+                        foreach (var e in m_elaborazioni) { fatti += Mathf.Min(m_save.Livello(e.id), e.livelli.Length); tutti += e.livelli.Length; }
+                        right = $"{fatti} su {tutti}";
+                        break;
                     case Kind.Doors: label = m_doorsOpen ? "Chiudi gli sportelli" : "Apri gli sportelli"; break;
                     case Kind.Exit: break;
                 }
@@ -226,27 +259,22 @@ namespace Salento.Missions
                     label = cat.parts[i].nome;
                     right = ModuleOn(cat.parts[i].id) ? "montato · togli" : Hud.Euro(cat.parts[i].prezzo);
                     break;
-                default:
-                    if (i < 3)
-                    {
-                        label = $"Motore, livello {i + 1}";
-                        if (m_save.carTurboLevel > i) { right = "montato"; enabled = false; }
-                        else if (m_save.carTurboLevel == i) right = Hud.Euro(s_turboCost[i]);
-                        else { right = $"prima il livello {i}"; enabled = false; }
-                    }
-                    else if (i == 3)
-                    {
-                        label = "Assetto e freni sportivi";
-                        if (m_save.carHandlingLevel > 0) { right = "montato"; enabled = false; }
-                        else right = Hud.Euro(HandlingCost);
-                    }
-                    else
-                    {
-                        label = "Carrozzeria rinforzata";
-                        if (m_save.carArmorLevel > 0) { right = "montata"; enabled = false; }
-                        else right = Hud.Euro(ArmorCost);
-                    }
+                case Kind.Accessories:
+                {
+                    var (e, livello) = m_accessori[i];
+                    label = e.livelli[livello - 1].nome;
+                    right = m_save.Livello(e.id) == livello ? "montato · togli" : Hud.Euro(e.livelli[livello - 1].prezzo);
                     break;
+                }
+                default:
+                {
+                    var e = m_elaborazioni[i];
+                    int ha = m_save.Livello(e.id), tutti = e.livelli.Length;
+                    enabled = ha < tutti;
+                    label = tutti == 1 ? e.nome : $"{e.nome}, livello {Mathf.Min(ha + 1, tutti)} di {tutti}";
+                    right = enabled ? Hud.Euro(e.livelli[ha].prezzo) : "al massimo";
+                    break;
+                }
             }
         }
 
@@ -261,16 +289,20 @@ namespace Salento.Missions
                     case Kind.Repair: return "Vetri nuovi, fari, paraurti e motore: come uscita dalla fabbrica.";
                     case Kind.Paint: return "Otto tinte salentine. La vedi addosso prima di pagare.";
                     case Kind.Wheels: return "La finitura dei cerchi: la vedi addosso prima di pagare.";
-                    case Kind.Performance: return "Motore, assetto e carrozzeria: valgono per tutti i mezzi che porti qui.";
+                    case Kind.Performance: return "Motore, freni, gomme e il resto: valgono per tutti i mezzi che porti qui.";
+                    case Kind.Accessories: return "Anche questi valgono per tutti i mezzi che porti qui.";
                     case Kind.Doors: return "Per guardare gli interni.";
                     case Kind.Exit: return Vietata ? "I mezzi di servizio Don Mimmo li ripara e basta." : "Torni in strada con le modifiche pagate.";
                     default: return "Scorri i pezzi: quello evidenziato si vede subito sull'auto.";
                 }
             }
             if (m_cats[m_cat].kind == Kind.Parts && !string.IsNullOrEmpty(m_cats[m_cat].parts[m_sel].dice)) return m_cats[m_cat].parts[m_sel].dice;
+            if (m_cats[m_cat].kind == Kind.Accessories) return m_accessori[m_sel].e.livelli[m_accessori[m_sel].livello - 1].dice;
             if (m_cats[m_cat].kind != Kind.Performance) return "Lo vedi già addosso: paghi solo se confermi.";
-            if (m_sel < 3) return "+18% di coppia e +16% di velocità massima a ogni livello.";
-            return m_sel == 3 ? "+25% di tenuta in curva, baricentro basso, +30% di frenata." : "Regge quasi il doppio e sente il 35% in meno gli urti.";
+            var el = m_elaborazioni[m_sel];
+            int ha = m_save.Livello(el.id);
+            if (ha >= el.livelli.Length) return $"{el.livelli[el.livelli.Length - 1].nome}: più di così non si può.";
+            return $"{el.livelli[ha].nome}. {el.livelli[ha].dice}";
         }
 
         // ------------------------------------------------------------------ comandi
@@ -311,6 +343,7 @@ namespace Salento.Missions
                 Preview();
             }
             m_userYaw = 0f;
+            m_segui = true;
             SalentoAudio.PlayUi("hit");
         }
 
@@ -325,6 +358,15 @@ namespace Salento.Missions
                     RestoreModules();
                     if (!ModuleOn(c.parts[m_sel].id)) m_car.SetVisualModule(c.parts[m_sel].id, true);
                     break;
+                case Kind.Accessories:
+                {
+                    var (e, livello) = m_accessori[m_sel];
+                    RimettiAccessori();
+                    m_car.provaFari = e.id == "fari";
+                    m_car.Elabora(e.id, livello);
+                    if (e.id == "clacson") SalentoAudio.PlayHorn(m_car.transform.position, e.livelli[livello - 1].suono);
+                    break;
+                }
             }
         }
 
@@ -335,6 +377,8 @@ namespace Salento.Missions
             var aperta = m_cats[m_cat];
             FaiMenu();                                   // coi cerchi nuovi si aggiunge il loro colore
             m_rootSel = Mathf.Max(0, m_cats.IndexOf(aperta));
+            m_primo = 0;
+            m_segui = true;
             m_cat = -1;
             m_userYaw = 0f;
             SalentoAudio.PlayUi("hit");
@@ -366,7 +410,7 @@ namespace Salento.Missions
                         break;
                     default:
                         m_cat = m_rootSel;
-                        m_sel = 0;
+                        m_sel = m_primo = 0;
                         m_userYaw = 0f;
                         Preview();
                         SalentoAudio.PlayUi("hit");
@@ -422,6 +466,18 @@ namespace Salento.Missions
                     Bought(on ? $"{p.nome}: smontato." : $"{p.nome}: montato!");
                     break;
                 }
+                case Kind.Accessories:
+                {
+                    var (e, livello) = m_accessori[m_sel];
+                    var v = e.livelli[livello - 1];
+                    bool on = m_save.Livello(e.id) == livello;
+                    if (!on && !m_save.TrySpend(v.prezzo)) { Say($"Servono {Hud.Euro(v.prezzo)}!"); return; }
+                    m_save.SetLivello(e.id, on ? 0 : livello);
+                    RimettiAccessori();
+                    m_car.provaFari = e.id == "fari";
+                    Bought(on ? $"{v.nome}: smontati, torna tutto di serie." : $"{v.nome}: fatto!");
+                    break;
+                }
                 case Kind.Performance:
                     BuyPerformance();
                     break;
@@ -430,30 +486,15 @@ namespace Salento.Missions
 
         void BuyPerformance()
         {
-            if (m_sel < 3)
-            {
-                if (m_save.carTurboLevel != m_sel) return;
-                if (!m_save.TrySpend(s_turboCost[m_sel])) { Say("Non hai abbastanza soldi!"); return; }
-                m_save.carTurboLevel = m_sel + 1;
-                Bought($"Don Mimmo: «Motore a Livello {m_sel + 1}! Sienti comu canta!»");
-            }
-            else if (m_sel == 3)
-            {
-                if (m_save.carHandlingLevel > 0) return;
-                if (!m_save.TrySpend(HandlingCost)) { Say($"Servono {Hud.Euro(HandlingCost)}!"); return; }
-                m_save.carHandlingLevel = 1;
-                Bought("Assetto sportivo montato! In curva resta incollata all'asfalto.");
-            }
-            else
-            {
-                if (m_save.carArmorLevel > 0) return;
-                if (!m_save.TrySpend(ArmorCost)) { Say($"Servono {Hud.Euro(ArmorCost)}!"); return; }
-                m_save.carArmorLevel = 1;
-                Bought("Carrozzeria rinforzata montata! Ora regge anche gli urti più duri.");
-            }
-            m_save.Store();
+            var e = m_elaborazioni[m_sel];
+            int ha = m_save.Livello(e.id);
+            if (ha >= e.livelli.Length) return;
+            var l = e.livelli[ha];
+            if (!m_save.TrySpend(l.prezzo)) { Say($"Servono {Hud.Euro(l.prezzo)}!"); return; }
+            m_save.SetLivello(e.id, ha + 1);
             ApplyTuning();
             SnapshotModules();
+            Bought($"{e.nome}: {l.nome.ToLowerInvariant()}. Fatto!");
         }
 
         void Bought(string msg)
@@ -495,12 +536,30 @@ namespace Salento.Missions
             string auto = VehicleCatalog.GetName(m_car.Model) ?? "Il tuo mezzo";
             // sopra dove sei, sotto cosa guardi: l'auto, o la categoria aperta
             var r = Menu.ApriFianco(m_cat < 0 ? auto : m_cats[m_cat].title, m_cat < 0 ? m_title : auto, 540f, 310f + n * 54f + sotto);
-            float riga = Mathf.Min(54f * u, (r.height - sotto * u) / n);
+            // le righe si stringono fino a un certo punto, poi l'elenco scorre
+            float spazio = r.height - sotto * u, riga = Mathf.Clamp(spazio / n, 42f * u, 54f * u);
+            int stanno = Mathf.Clamp(Mathf.FloorToInt(spazio / riga + 0.02f), 1, n), ultimo = n - stanno;
+            float larga = ultimo > 0 ? r.width - 20f * u : r.width;
+            if (ultimo > 0 && Event.current.type == EventType.ScrollWheel)
+            {
+                m_rotella += Event.current.delta.y;
+                int scatti = (int)(m_rotella / 1.5f);
+                if (scatti != 0) { m_primo += scatti; m_rotella = 0f; }
+                Event.current.Use();
+            }
+            if (m_segui) { m_segui = false; m_primo = Mathf.Clamp(m_primo, sel - stanno + 1, sel); }
+            m_primo = Mathf.Clamp(m_primo, 0, ultimo);
+            if (ultimo > 0 && Hud.Adesso)
+            {
+                var barra = new Rect(r.xMax - 8f * u, r.y, 8f * u, stanno * riga - 5f * u);
+                Hud.Arrotondato(barra, new Color(0f, 0f, 0f, 0.35f), 4f * u);
+                Hud.Arrotondato(new Rect(barra.x, barra.y + barra.height * m_primo / n, barra.width, barra.height * stanno / n), Hud.Tufo, 4f * u);
+            }
             var colori = m_cat < 0 ? null : m_cats[m_cat].kind == Kind.Paint ? SalentoActivities.s_paints : m_cats[m_cat].kind == Kind.Wheels ? SalentoActivities.s_wheelPaints : null;
             int cliccata = -1;
-            for (int i = 0; i < n; i++)
+            for (int i = m_primo; i < m_primo + stanno; i++)
             {
-                var q = new Rect(r.x, r.y + i * riga, r.width, riga - 5f * u);
+                var q = new Rect(r.x, r.y + (i - m_primo) * riga, larga, riga - 5f * u);
                 RowText(i, out string label, out string right, out bool enabled);
                 Menu.DisegnaVoce(q, i == sel, label, null, right, Hud.Tufo, enabled, colori != null ? 26f : 0f);
                 if (colori != null) Menu.Pallino(colori[i].color);

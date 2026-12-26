@@ -418,8 +418,7 @@ namespace Salento.Missions
             Vector3 sp = SalentoWorld.Instance.FindFreeSpot(m_openSpot.worldPos + new Vector3(0f, 0f, 5f), 2.5f);
             var car = Car.Create(modello, sp, TrafficManager.LungoLaVia(sp, Quaternion.identity));
             car.nonRubata = true;
-            if (save.carTurboLevel > 0 || save.carArmorLevel > 0 || save.carHandlingLevel > 0)
-                car.ApplyTuning(save.carTurboLevel, save.carArmorLevel, save.carHandlingLevel);
+            save.Elabora(car);
             save.ApplySavedCarModules(car);
             if (save.carPaintIdx >= 0 && save.carPaintIdx < s_paints.Length)
                 car.Paint(s_paints[save.carPaintIdx].color);

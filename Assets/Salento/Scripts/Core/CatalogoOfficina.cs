@@ -35,9 +35,33 @@ namespace Salento.Core
             public bool Per(int model) => modelli == null || modelli.Length == 0 || Array.IndexOf(modelli, model) >= 0;
         }
 
+        /// <summary>Una modifica standard, uguale per ogni mezzo: motore, freni, vetri... Livello 0 = di serie.</summary>
+        [Serializable]
+        public sealed class Elaborazione
+        {
+            public string id, nome;
+            public bool scelta;                 // le voci sono alternative (vetri, fari, clacson); se no si comprano in fila e gli effetti si sommano
+            public Livello[] livelli;
+        }
+
+        /// <summary>Gli effetti sono frazioni in più rispetto al mezzo di serie, salvo dove è scritto.</summary>
+        [Serializable]
+        public sealed class Livello
+        {
+            public string nome, dice;
+            public int prezzo;
+            public float coppia, velocita, presa, tenuta, frenata, molla;
+            public float corsa, urti;           // frazioni in meno: corsa delle sospensioni, danno degli urti
+            public float baricentro, vita;      // metri più in basso, punti in più
+            public float[] vetro;               // r, g, b, metallo, lucido
+            public float[] fari;                // r, g, b, forza
+            public string suono;                // clip di SalentoAudio
+        }
+
         [Serializable]
         sealed class Dati
         {
+            public Elaborazione[] elaborazioni;
             public Categoria[] categorie;
             public Pezzo[] pezzi;
             public int[] vietate;
@@ -51,6 +75,13 @@ namespace Salento.Core
 
         public static Categoria[] Categorie { get { Leggi(); return s_dati.categorie; } }
         public static Pezzo[] Pezzi { get { Leggi(); return s_dati.pezzi; } }
+        public static Elaborazione[] Elaborazioni { get { Leggi(); return s_dati.elaborazioni; } }
+
+        public static Elaborazione TrovaElaborazione(string id)
+        {
+            foreach (var e in Elaborazioni) if (e.id == id) return e;
+            return null;
+        }
 
         /// <summary>Mezzi di servizio (carabinieri, polizia, vigili del fuoco, ambulanza, taxi): in officina si riparano e basta, niente pezzi, vernice o elaborazioni.</summary>
         public static bool Vietata(int model)
@@ -74,6 +105,7 @@ namespace Salento.Core
             if (d.categorie == null) d.categorie = new Categoria[0];
             if (d.pezzi == null) d.pezzi = new Pezzo[0];
             if (d.vietate == null) d.vietate = new int[0];
+            if (d.elaborazioni == null) d.elaborazioni = new Elaborazione[0];
             s_perId = new Dictionary<string, Pezzo>();
             foreach (var p in d.pezzi)
             {
