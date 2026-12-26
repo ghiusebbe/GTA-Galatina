@@ -121,6 +121,7 @@ namespace Salento
                 cam.allowHDR = false;   // l'immagine a colori larghi pesa il doppio e qui non serve
             }
             cam.gameObject.AddComponent<Misure>();
+            if (Tocco.Attivo) cam.gameObject.AddComponent<Tocco>();      // leva e pulsanti sullo schermo
 
             if (RenderSettings.sun == null)
             {

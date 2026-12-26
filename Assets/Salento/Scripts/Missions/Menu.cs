@@ -181,6 +181,7 @@ namespace Salento.Missions
         {
             var e = Event.current;
             if (e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return false;
+            if (Tocco.Preso) return false;      // quel dito ha già toccato un invito o un pulsante: non preme anche la voce che gli è comparsa sotto
             e.Use();
             return true;
         }

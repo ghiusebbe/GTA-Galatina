@@ -18,7 +18,9 @@ namespace Salento.Missions
         static readonly Color Nero = new Color32(14, 9, 6, 255);
 
         /// <summary>Quanto è grande la HUD: 1 su uno schermo a 1080 righe.</summary>
-        public static float U => Mathf.Clamp(Mathf.Min(Screen.height / 1080f, Screen.width / 1500f), 0.5f, 2.4f);
+        public static float U => Mathf.Clamp(Mathf.Min(Screen.height * (Tocco.Attivo ? InMano : 1f) / 1080f, Screen.width / 1500f), 0.5f, 2.4f);
+        /// <summary>Su un telefono tutto è più grande di un quarto: lo schermo è piccolo e sta in mano. In larghezza restano le stesse 1500 parti.</summary>
+        const float InMano = 1.25f;
         /// <summary>Si disegna solo in questo passaggio di OnGUI: negli altri si può uscire subito.</summary>
         public static bool Adesso => Event.current.type == EventType.Repaint;
 
@@ -27,7 +29,7 @@ namespace Salento.Missions
         /// <summary>I pezzi sullo schermo, dal più importante: chi viene dopo si sposta, o aspetta che si liberi il posto.</summary>
         public enum Posto
         {
-            Pannello, Ruota, Stato, Stelle, Radar, Strumenti, Telefono, Mirino, Obiettivo, Umore, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
+            Pannello, Ruota, Tasti, TastiSu, TastiLato, Stato, Stelle, Radar, Strumenti, Telefono, Mirino, Obiettivo, Umore, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
             Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Colpo, Colpo2, Colpo3, Colpo4, Frasi, Quanti
         }
 
@@ -343,8 +345,15 @@ namespace Salento.Missions
         public static float Tasto(string nome, float x, float yc, float alto, float alfa = 1f, bool? pad = null)
         {
             bool delPad = pad ?? Comandi.UsaPad;
-            float u = alto / 38f, larga = LargaTasto(nome, alto, delPad);
+            float u = alto / 38f, larga = LargaTasto(nome, alto, pad);
             if (!Adesso) return larga;
+            if (pad == null && Tocco.Mostra)
+            {
+                // col tocco non c'è un tasto da nominare: un dito, e chi disegna l'invito lo rende toccabile (Tocco.Zona)
+                float lato = Mathf.Round(alto * 1.2f);
+                Tocco.SimboloTocca(new Rect(Mathf.Round(x + (larga - lato) * 0.5f), Mathf.Round(yc + u - lato * 0.5f), lato, lato), alfa);
+                return larga;
+            }
             int riga = RigaTasti(delPad), icona = System.Array.IndexOf(s_iconeTasti[riga], nome);
             var foglio = icona < 0 ? null : Immagine("tasti");
             if (foglio != null)
@@ -384,6 +393,7 @@ namespace Salento.Missions
 
         public static float LargaTasto(string nome, float alto, bool? pad = null)
         {
+            if (pad == null && Tocco.Mostra) return alto * 1.24f;
             bool delPad = pad ?? Comandi.UsaPad;
             if (System.Array.IndexOf(s_iconeTasti[RigaTasti(delPad)], nome) >= 0) return alto * 1.24f;
             return delPad ? LargaRiga(nome, alto * 0.58f) + alto * 0.8f : Mathf.Max(alto, LargaRiga(nome, alto * 0.74f) + alto * 0.5f);
@@ -394,7 +404,8 @@ namespace Salento.Missions
         static void Invito(KeyCode tasto, string testo, float cx, float yc, float corpo)
         {
             string nome = Comandi.Nome(tasto);
-            float x = cx - LargoInvito(tasto, testo, corpo) * 0.5f;
+            float larga = LargoInvito(tasto, testo, corpo), x = cx - larga * 0.5f;
+            Tocco.Zona(new Rect(x, yc - corpo * 0.75f, larga, corpo * 1.5f), tasto);      // col tocco tutto l'invito è un pulsante
             x += Tasto(nome, x, yc, corpo * 1.15f) + corpo * 0.42f;
             Riga(testo, x, yc + corpo * 0.36f, corpo, Color.white);
         }

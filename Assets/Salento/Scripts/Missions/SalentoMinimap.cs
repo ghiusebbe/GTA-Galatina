@@ -143,8 +143,10 @@ namespace Salento.Missions
 
         void Radar(Vector3 qui, Ped ped)
         {
-            float u = Hud.U, lato = 336f * u, r = lato * 0.5f * 0.735f;        // 0.735: dove comincia il legno in tamburello.png
+            float u = Hud.U, lato = 336f * u;
             var c = new Vector2(196f * u, Screen.height - 196f * u);
+            if (Tocco.Mostra) Tocco.Radar(out c, out lato);       // in basso a sinistra c'è il pollice: il radar va in alto, più piccolo
+            float r = lato * 0.5f * 0.735f;        // 0.735: dove comincia il legno in tamburello.png
             float pxPerM = 2f * r / m_view;
             var cam = Camera.main;
             float giro = cam != null ? cam.transform.eulerAngles.y : 0f, cos = Mathf.Cos(giro * Mathf.Deg2Rad), sin = Mathf.Sin(giro * Mathf.Deg2Rad);
@@ -170,6 +172,7 @@ namespace Salento.Missions
 
             if (m_tamburello != null) GUI.DrawTexture(Attorno(c, lato), m_tamburello);
             Hud.Occupa(Hud.Posto.Radar, Attorno(c, lato));
+            Tocco.Zona(Attorno(c, lato), bigMapKey);        // toccare il radar apre la mappa grande
 
             // Le icone stanno tutte dentro la pelle, senza arrivare ai sonagli e ai fiocchi (orlo), e non si coprono: prima la N, il segnaposto e
             // il giocatore, poi dalla più importante (le ultime di Raccogli). Quelle da non perdere restano sul bordo e scorrono di lato

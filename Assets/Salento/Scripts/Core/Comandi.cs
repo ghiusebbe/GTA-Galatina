@@ -17,6 +17,7 @@ namespace Salento.Core
     ///   croce sinistra    telefono (aperto: la croce sceglie sullo schermo, A apre, B torna indietro)
     ///   Start             pausa (da lì anche il diario)                  Back  mappa grande (A: segnaposto al centro)
     ///   levetta destra premuta   cambia visuale in auto
+    /// Sul telefono leva, visuale e pulsanti sono sullo schermo (<see cref="Tocco"/>) e arrivano qui come tasti veri.
     /// I pad PlayStation hanno assi e pulsanti in un altro ordine: stessi posti (A = croce, B = cerchio, X = quadrato,
     /// Y = triangolo, Back = Share, Start = Options), tradotti da <see cref="PlayStation"/>.
     /// Gli assi "Pad ..." (Xbox) e "PS ..." stanno in ProjectSettings/InputManager.asset.
@@ -76,12 +77,34 @@ namespace Salento.Core
         public static Vector2 Visuale => new Vector2(AssePad("RX"), -AssePad("RY"));
         public static float Gas => Grilletto("RT", KeyCode.JoystickButton7);
         public static float Freno => Grilletto("LT", KeyCode.JoystickButton6);
+        /// <summary>Un tasto del mouse, per il gioco. Col tocco no: lì Unity fa passare ogni dito per un clic sinistro,
+        /// e sparo e mira hanno i loro pulsanti sullo schermo (<see cref="Tocco"/>).</summary>
+        static bool Topo(int tasto) => !Tocco.Attivo && Input.GetMouseButton(tasto);
+
         /// <summary>Mira a piedi: tasto destro del mouse o LT.</summary>
-        public static bool Mira => Input.GetMouseButton(1) || Freno > Soglia;
+        public static bool Mira => Topo(1) || Freno > Soglia || Tocco.Mira;
         /// <summary>Sparo a piedi: tasto sinistro del mouse o RT.</summary>
-        public static bool Fuoco => Input.GetMouseButton(0) || Gas > Soglia;
+        public static bool Fuoco => Topo(0) || Gas > Soglia || Tocco.Fuoco;
+        /// <summary>Mira dal finestrino: tasto destro. Col tocco c'è un pulsante solo, che mira e spara.</summary>
+        public static bool MiraDalMezzo => Topo(1) || Tocco.Fuoco;
+        /// <summary>Sparo dal finestrino: tasto sinistro (mentre si mira).</summary>
+        public static bool FuocoDalMezzo => Topo(0) || Tocco.Fuoco;
+        /// <summary>Il clic è del gioco e non di un menu: mouse catturato, e non è il clic che ha appena chiuso un menu.
+        /// Col tocco sempre: lì non si spara col clic.</summary>
+        public static bool ClicDiGioco => Tocco.Attivo || (Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick);
         /// <summary>Cannone del jet: Spazio (X sul pad), A o il tasto sinistro del mouse. I grilletti in volo sono gas e freno.</summary>
-        public static bool FuocoInVolo => Tasto(KeyCode.Space) || PulsanteA || (Input.GetMouseButton(0) && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick);
+        public static bool FuocoInVolo => Tasto(KeyCode.Space) || PulsanteA || (Topo(0) && ClicDiGioco) || Tocco.Fuoco;
+        /// <summary>Gas meno freno, da -1 a 1: grilletti del pad, o i due pulsanti sullo schermo.</summary>
+        public static float Pedali => Mathf.Clamp(Gas - Freno + Tocco.Pedali, -1f, 1f);
+        /// <summary>Levetta sinistra senza ritardi (e frecce, WASD): x a destra, y avanti. Con la leva sullo schermo.</summary>
+        public static Vector2 Leva
+        {
+            get
+            {
+                var v = new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")) + Tocco.Passo;
+                return new Vector2(Mathf.Clamp(v.x, -1f, 1f), Mathf.Clamp(v.y, -1f, 1f));
+            }
+        }
         /// <summary>Il giocatore sta usando il pad in questo momento (levette o grilletti).</summary>
         public static bool PadInUso
         {
@@ -134,7 +157,7 @@ namespace Salento.Core
 
         /// <summary>Come si chiama il comando sul dispositivo in uso: "F" sulla tastiera, "Y" o "Triangolo" sul pad.
         /// Per muoversi si chiede W, per girare la visuale Mouse2, per sparare e mirare Mouse0 e Mouse1.</summary>
-        public static string Nome(KeyCode tasto) => UsaPad ? NomePad(tasto) : NomeTastiera(tasto);
+        public static string Nome(KeyCode tasto) => UsaPad ? NomePad(tasto) : Tocco.Attivo ? Tocco.Nome(tasto) : NomeTastiera(tasto);
 
         public static string NomeTastiera(KeyCode tasto)
         {
@@ -196,6 +219,7 @@ namespace Salento.Core
         {
             get
             {
+                if (Tocco.Attivo) return Leva;       // le frecce del telefono lì si toccano: la leva resta per camminare
                 if (PlayerController.TelefonoAperto && (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.RightArrow)))
                     return new Vector2((Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f), (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f));
                 return new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical"));
@@ -218,6 +242,14 @@ namespace Salento.Core
             float lx = Asse("Horizontal"), ly = Asse("Vertical");
             if (Mathf.Abs(lx) > Mathf.Abs(x)) x = lx;
             if (Mathf.Abs(ly) > Mathf.Abs(y)) y = ly;
+            if (Tocco.Attivo)
+            {
+                // frecce e WASD disegnati sullo schermo e toccati
+                if (Tocco.Tenuto(KeyCode.UpArrow) || Tocco.Tenuto(KeyCode.W)) y = 1f;
+                else if (Tocco.Tenuto(KeyCode.DownArrow) || Tocco.Tenuto(KeyCode.S)) y = -1f;
+                if (Tocco.Tenuto(KeyCode.RightArrow) || Tocco.Tenuto(KeyCode.D)) x = 1f;
+                else if (Tocco.Tenuto(KeyCode.LeftArrow) || Tocco.Tenuto(KeyCode.A)) x = -1f;
+            }
             var dir = Vector2Int.zero;
             if (Mathf.Abs(x) > Soglia || Mathf.Abs(y) > Soglia)
             {
@@ -282,7 +314,7 @@ namespace Salento.Core
         /// <summary>Tasto (o il suo pulsante) tenuto premuto.</summary>
         public static bool Tasto(KeyCode tasto)
         {
-            if (Input.GetKey(tasto)) return true;
+            if (Input.GetKey(tasto) || Tocco.Tenuto(tasto)) return true;
             var p = Pulsante(tasto);
             return p != KeyCode.None && Input.GetKey(p);
         }
@@ -310,7 +342,7 @@ namespace Salento.Core
         /// <summary>Tasto (o il suo pulsante, o la croce) premuto in questo fotogramma.</summary>
         public static bool Giu(KeyCode tasto)
         {
-            if (Input.GetKeyDown(tasto)) return true;
+            if (Input.GetKeyDown(tasto) || Tocco.Giu(tasto)) return true;
             var p = Pulsante(tasto);
             if (p != KeyCode.None && Input.GetKeyDown(p)) return true;
             Croce();

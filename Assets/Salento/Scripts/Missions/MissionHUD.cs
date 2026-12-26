@@ -301,7 +301,7 @@ namespace Salento.Missions
             DrawStato(mm, me, W, u, ui, !ui && !m_ruota);            // arma, ora, vita e soldi: il blocco in alto a destra alla GTA
             if (ruota) DisegnaRuota(me, W, H);
             if (gioco && me != null && m_telSu > 0f) DisegnaTelefono(W, H, u);       // in auto prende il posto del tachimetro
-            else if (gioco && me != null && me.IsInCraft) DisegnaStrumenti(me, W, H, u);
+            else if (gioco && me != null && me.IsInCraft && (!Tocco.Mostra || me.IsInPlane)) DisegnaStrumenti(me, W, H, u);   // col tocco lì ci sono gas e freno: resta solo il jet, che senza quota non si pilota
             gioco &= !ruota;
             if (gioco)
             {
@@ -331,8 +331,9 @@ namespace Salento.Missions
                     Hud.InvitoLuogo(m.title, Hud.Rosso, m.giver, mm.startMissionKey, "Comincia la missione");
                 }
                 DisegnaLogo(W, H, u);
-                DisegnaNomi(me != null && me.IsInCraft ? H - (me.IsInPlane ? 225f : 335f) * u : H - 50f * u, me, W, H, u);
-                if (me != null && !me.IsDead && !me.IsInCraft && !me.IsSwimming && Cursor.lockState != CursorLockMode.Locked) SuggerisciMouse(W, H, u);
+                // col tocco l'angolo in basso a destra è dei pulsanti: niente nome del mezzo e del paese
+                if (!Tocco.Mostra) DisegnaNomi(me != null && me.IsInCraft ? H - (me.IsInPlane ? 225f : 335f) * u : H - 50f * u, me, W, H, u);
+                if (!Tocco.Attivo && me != null && !me.IsDead && !me.IsInCraft && !me.IsSwimming && Cursor.lockState != CursorLockMode.Locked) SuggerisciMouse(W, H, u);
                 else DisegnaComandi(me, W, H, u);
                 DisegnaColpi(me, W, H, u);
             }
@@ -480,7 +481,7 @@ namespace Salento.Missions
 
         void DisegnaComandi(Ped me, float W, float H, float u)
         {
-            if (!Hud.Adesso || me == null || me.IsDead) return;
+            if (!Hud.Adesso || me == null || me.IsDead || Tocco.Mostra) return;      // col tocco i comandi sono i pulsanti che si vedono
             int per = me.IsInPlane ? 0 : me.IsInBoat ? 1 : me.IsSwimming ? 2 : me.IsInVehicle ? 3 : 4;
             if (Comandi.UsaPad) per += 8;
             if (me.IsInPlane && !me.CurrentPlane.ATerra) per += 16;
@@ -772,7 +773,7 @@ namespace Salento.Missions
         {
             if (Hud.Adesso)
             {
-                float x = W - 40f * u, xu = x - 62f * u;
+                float x = W - 40f * u - (Tocco.Mostra ? Tocco.LargoADestra : 0f), xu = x - 62f * u;      // col tocco a sinistra dei pulsanti
                 Hud.Occupa(Hud.Posto.Strumenti, Rect.MinMaxRect(x - 300f * u, H - 198f * u, x, H - 38f * u));
                 Hud.Riga("quota", x - 230f * u, H - 146f * u, 24f * u, Hud.Tufo, 1f);
                 Hud.Scritta(Hud.Numero(Mathf.Max(0, Mathf.RoundToInt(jet.Altezza))), xu, H - 146f * u, 46f * u, Hud.Panna, 1f);
@@ -785,7 +786,7 @@ namespace Salento.Missions
                 string avviso = null;
                 var colore = Hud.Tufo;
                 if (jet.Rientra) avviso = "Fuori dalla zona di volo: si rientra";
-                else if (jet.ATerra && jet.Speed > Aereo.VDecollo * 0.9f) avviso = Comandi.UsaPad ? "Tira su! Levetta sinistra verso di te" : "Tira su! Freccia giù";
+                else if (jet.ATerra && jet.Speed > Aereo.VDecollo * 0.9f) avviso = Comandi.UsaPad ? "Tira su! Levetta sinistra verso di te" : Tocco.Attivo ? "Tira su! Leva verso di te" : "Tira su! Freccia giù";
                 else if (!jet.ATerra && jet.Speed < 50f && jet.Altezza > 4f) { avviso = "Stallo: dai gas e abbassa il muso"; colore = Hud.Rosso; }
                 Hud.Avviso(Hud.Posto.Allarme, avviso, colore, 34f);
             }
