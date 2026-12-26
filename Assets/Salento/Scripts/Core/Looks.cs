@@ -352,6 +352,9 @@ namespace Salento.Core
         /// <summary>Il colore che hanno adesso i cerchioni.</summary>
         public static Color WheelPaintOf(Transform t) => TryGetTint(t, "cerchione", out var c) ? c : new Color(0.80f, 0.82f, 0.84f);
 
+        /// <summary>Il modello ha i cerchioni come materiale a sé: solo così si possono verniciare.</summary>
+        public static bool HaCerchioni(Transform t) => TryGetTint(t, "cerchione", out _);
+
         static bool TryGetTint(Transform t, string prefix, out Color c)
         {
             c = Color.white;

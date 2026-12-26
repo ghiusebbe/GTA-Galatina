@@ -140,6 +140,21 @@ namespace Salento.Core
 
         // ------------------------------------------------------------------ sportelli
 
+        /// <summary>Lo sportello e la sua posizione da chiuso, per attaccarci qualcosa. Falso se non c'è o è volato via.</summary>
+        public bool Sportello(string nome, out Transform t, out Quaternion chiuso)
+        {
+            foreach (var d in m_doors)
+                if (!d.gone && d.t != null && d.t.name == nome)
+                {
+                    t = d.t;
+                    chiuso = d.rest;
+                    return true;
+                }
+            t = null;
+            chiuso = Quaternion.identity;
+            return false;
+        }
+
         Door FindDoor(bool left, bool front)
         {
             Door fallback = null;

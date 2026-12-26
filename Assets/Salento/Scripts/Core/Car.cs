@@ -48,6 +48,8 @@ namespace Salento.Core
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno
         AutoLontana m_lontana;   // versione leggera oltre i 40 m: solo sui modelli che ce l'hanno
+        ModificheAuto m_modifiche;   // pezzi dell'officina: nasce col primo che si monta, il traffico non ce l'ha
+        Vector3 m_centroRuote;
 
         [Range(-1, 1)] public float accelerator, steering;
         public bool handBrake = true;
@@ -141,6 +143,7 @@ namespace Salento.Core
                     Seat = new Vector3(-size.x * 0.2f, Seat.y, Seat.z);
             }
             m_bodySize = size;
+            m_centroRuote = centroRuote;
             m_parts = CarParts.For(this, m_visual);
             Stemmi.Attacca(transform, m_visual, model, m_kind);   // stemma della marca davanti, scritta del modello dietro
             Targhe.Attacca(transform, m_visual, model, m_kind);   // targhe italiane al posto di quelle del modello
@@ -493,6 +496,7 @@ namespace Salento.Core
                 m_lastBrakeLights = brakeOn;
                 Looks.SetBrakeLights(transform, brakeOn);
                 if (m_lontana != null) m_lontana.Stop(brakeOn);
+                if (m_modifiche != null) m_modifiche.Stop(brakeOn);
             }
 
             UpdateHeadlights();
@@ -758,18 +762,40 @@ namespace Salento.Core
                 side.stiffness = HandlingLevel > 0 ? m_baseSideStiff * 1.22f : m_baseSideStiff;
                 w.sidewaysFriction = side;
             }
-            VehicleCustomizer.ApplyTuningVisuals(m_visual, TurboLevel, HandlingLevel, ArmorLevel);
         }
 
-        /// <summary>Attiva o disattiva un singolo modulo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria).</summary>
-        public bool SetVisualModule(string moduleName, bool enabled) => VehicleCustomizer.SetModule(m_visual, moduleName, enabled);
+        /// <summary>
+        /// Monta o smonta un pezzo della carrozzeria (es. Mod_Opt_Spoiler, Mod_Opt_NeonBlu). Se il modello ce l'ha già di suo lo accende o lo
+        /// spegne, altrimenti è uno di quelli dell'officina, fatti su misura (ModificheAuto). Falso se per questo mezzo non c'è.
+        /// </summary>
+        public bool SetVisualModule(string moduleName, bool enabled)
+        {
+            const string serie = VehicleCustomizer.StockSpoiler;
+            if (VehicleCustomizer.HasModule(m_visual, moduleName))
+            {
+                if (enabled && moduleName == serie && m_modifiche != null) m_modifiche.SmontaGruppo(CatalogoOfficina.Alettone);
+                return VehicleCustomizer.SetModule(m_visual, moduleName, enabled);
+            }
+            if (IsWrecked || !ModificheAuto.Ha(Model, moduleName)) return false;
+            if (m_modifiche == null)
+            {
+                if (!enabled) return true;   // non c'è niente da smontare
+                m_modifiche = new ModificheAuto(this, m_visual, m_centroRuote, m_wheelVisuals, m_wheelOffsets, m_parts);
+            }
+            bool prima = m_modifiche.Montato(moduleName);
+            m_modifiche.Monta(moduleName, enabled);
+            // gli alettoni nostri prendono il posto di quello di serie, che torna quando si smontano
+            if (prima != enabled && CatalogoOfficina.Trova(moduleName).gruppo == CatalogoOfficina.Alettone) VehicleCustomizer.SetModule(m_visual, serie, !enabled);
+            return true;
+        }
 
-        /// <summary>Alterna un modulo della carrozzeria (Officina Don Mimmo / personalizzazione).</summary>
-        public bool ToggleVisualModule(string moduleName) => VehicleCustomizer.ToggleModule(m_visual, moduleName);
+        public bool HasVisualModule(string moduleName) => VehicleCustomizer.HasModule(m_visual, moduleName) || ModificheAuto.Ha(Model, moduleName);
 
-        public bool HasVisualModule(string moduleName) => VehicleCustomizer.HasModule(m_visual, moduleName);
+        public bool IsVisualModuleActive(string moduleName) => VehicleCustomizer.IsModuleActive(m_visual, moduleName)
+            || (m_modifiche != null && m_modifiche.Montato(moduleName));
 
-        public bool IsVisualModuleActive(string moduleName) => VehicleCustomizer.IsModuleActive(m_visual, moduleName);
+        /// <summary>I pezzi dell'officina che ha addosso adesso.</summary>
+        public List<string> OfficinaMontata() => m_modifiche != null ? new List<string>(m_modifiche.Montati) : new List<string>();
 
         /// <summary>Ripara completamente il veicolo (Officina Don Mimmo) e spegne il fumo motore.</summary>
         public void Repair()
@@ -785,14 +811,22 @@ namespace Salento.Core
         {
             Looks.Paint(transform, color);
             if (m_lontana != null) m_lontana.Vernicia(color);
+            if (m_modifiche != null) m_modifiche.Vernicia(color);
         }
 
         /// <summary>Colore attuale della carrozzeria e dei cerchioni (l'officina li rimette se non compri).</summary>
         public Color CurrentPaint => Looks.PaintOf(transform);
-        public Color CurrentWheelPaint => Looks.WheelPaintOf(transform);
+        public Color CurrentWheelPaint => m_modifiche != null ? m_modifiche.ColoreCerchi : Looks.WheelPaintOf(transform);
+
+        /// <summary>I cerchi si possono verniciare: quelli dell'officina sempre, quelli di serie quasi mai (sono dipinti nella texture della gomma).</summary>
+        public bool CanPaintWheels => (m_modifiche != null && m_modifiche.HaCerchi) || Looks.HaCerchioni(transform);
 
         /// <summary>Vernicia i cerchioni.</summary>
-        public void PaintWheels(Color color) => Looks.PaintWheels(transform, color);
+        public void PaintWheels(Color color)
+        {
+            Looks.PaintWheels(transform, color);
+            if (m_modifiche != null) m_modifiche.VerniciaCerchi(color);
+        }
 
         public void Damage(float amount, Ped attacker = null)
         {
@@ -820,6 +854,7 @@ namespace Salento.Core
             Health = 0;
             m_explodeAt = -1f;
             if (m_parts != null) m_parts.WreckAll();
+            if (m_modifiche != null) m_modifiche.Spegni();
             var black = Looks.Material("bruciato", new Color(0.08f, 0.08f, 0.08f));
             // tutti i materiali neri, e via la vernice (MaterialPropertyBlock) che altrimenti lo ricolora
             foreach (var r in GetComponentsInChildren<MeshRenderer>())

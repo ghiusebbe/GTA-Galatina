@@ -12,7 +12,8 @@ namespace Salento.Core
     ///     Mod_Taxi, Mod_Rollbar, Mod_Lampeggiante, Mod_Cassone, Mod_Telone, Mod_Cassetta, Mod_Clima, Mod_Carena, Mod_Enduro, Mod_Viaggio
     ///   - Parti mobili e rompibili (le gestisce CarParts): Porta0..3 con il perno sulla cerniera, Faro0/1 (a scomparsa), Vetro_Parabrezza,
     ///     Vetro_Lunotto, Vetro_Lato0/1, Vetro_Porta0..3; i tratti dei moduli sugli sportelli si chiamano &lt;modulo&gt;_P0..3
-    ///   - Moduli tuning opzionali (nascosti di default): Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria
+    ///   - Moduli tuning opzionali (nascosti di default): Mod_Opt_Spoiler, Mod_Opt_Minigonne, Mod_Opt_PresaAria. Ce li ha solo il modello
+    ///     generico "auto"; per tutti gli altri i pezzi dell'officina li fa ModificheAuto, e si montano con Car.SetVisualModule
     /// Permette di attivare, disattivare o elencare i moduli a runtime (Officina Don Mimmo, potenziamenti, modding).
     /// </summary>
     public static class VehicleCustomizer
@@ -35,21 +36,6 @@ namespace Salento.Core
                 if (t.name.StartsWith(OptPrefix))
                     t.gameObject.SetActive(false);
             }
-        }
-
-        /// <summary>
-        /// Sincronizza i moduli estetici tuning con i livelli di elaborazione dell'Officina Don Mimmo.
-        /// </summary>
-        public static void ApplyTuningVisuals(Transform visual, int turboLevel, int handlingLevel, int armorLevel)
-        {
-            if (visual == null) return;
-            bool showScoop = turboLevel >= 1;
-            bool showSkirts = handlingLevel >= 1 || turboLevel >= 2;
-            bool showGtWing = turboLevel >= 2 || handlingLevel >= 1;
-
-            SetModule(visual, OptScoop, showScoop);
-            SetModule(visual, OptSkirts, showSkirts);
-            SetModule(visual, OptSpoiler, showGtWing);
         }
 
         /// <summary>Attiva o disattiva un singolo modulo nominato. Gestisce automaticamente l'esclusività fra alettone GT e lip di serie.</summary>
@@ -76,16 +62,6 @@ namespace Salento.Core
                 if (gt != null) gt.gameObject.SetActive(false);
             }
             return true;
-        }
-
-        /// <summary>Alterna un modulo visivo e restituisce il nuovo stato (true = visibile).</summary>
-        public static bool ToggleModule(Transform visual, string moduleName)
-        {
-            var part = FindPart(visual, moduleName);
-            if (part == null) return false;
-            bool next = !part.gameObject.activeSelf;
-            SetModule(visual, moduleName, next);
-            return next;
         }
 
         /// <summary>Verifica se il modello possiede il modulo specificato.</summary>

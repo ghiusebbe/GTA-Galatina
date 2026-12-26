@@ -1,0 +1,79 @@
+{
+  "note": "Il catalogo dell'officina di Don Mimmo. categorie: titolo e telecamera (yaw 0 = da dietro, 180 = davanti; guarda = frazioni di larghezza, altezza, lunghezza). pezzi: 'gruppo' = se ne monta uno solo alla volta; 'forme' = le forme di Tools/modifiche_pezzi.py da cui è fatto (se manca, l'id); 'tinta' = colore suo invece della vernice dell'auto; 'modelli' = solo per quelle auto (se manca: tutte quelle su cui sta); 'ruota' = ruota intera, da cerchi.bytes; 'pellicola' = adesivo; 'dice' = la spiegazione in basso. L'officina mostra a ogni auto solo i pezzi che ha: niente sezioni per modello. 'vietate' = le auto di carabinieri e polizia, che si riparano e basta. Cambiando forme o modelli si rilancia Tools/modifiche_veicoli.py.",
+  "vietate": [414, 415],
+  "categorie": [
+    { "id": "strisce", "titolo": "Strisce e fiamme", "yaw": 218, "pitch": 24, "dist": 1.15, "guarda": [0, 0.5, 0.1] },
+    { "id": "cerchi", "titolo": "Cerchi", "yaw": 105, "pitch": 5, "dist": 0.62, "guarda": [-0.5, 0.22, 0.3] },
+    { "id": "alettoni", "titolo": "Alettoni", "yaw": 28, "pitch": 17, "dist": 1.0, "guarda": [0, 0.6, -0.3] },
+    { "id": "cofano", "titolo": "Cofano e motore", "yaw": 210, "pitch": 22, "dist": 0.95, "guarda": [0, 0.6, 0.25] },
+    { "id": "motore_dietro", "titolo": "Motore a vista", "yaw": 32, "pitch": 22, "dist": 0.95, "guarda": [0, 0.5, -0.3] },
+    { "id": "muso", "titolo": "Muso", "yaw": 205, "pitch": 9, "dist": 0.95, "guarda": [0, 0.35, 0.35] },
+    { "id": "scarichi", "titolo": "Scarichi", "yaw": 38, "pitch": 7, "dist": 0.9, "guarda": [0, 0.25, -0.3] },
+    { "id": "fianchi", "titolo": "Fianchi", "yaw": 112, "pitch": 7, "dist": 1.05, "guarda": [-0.4, 0.3, 0] },
+    { "id": "tetto", "titolo": "Tetto e cassone", "yaw": 215, "pitch": 26, "dist": 1.2, "guarda": [0, 0.8, 0] },
+    { "id": "neon", "titolo": "Neon sotto la scocca", "yaw": 215, "pitch": 9, "dist": 1.2, "guarda": [0, 0.25, 0] }
+  ],
+  "pezzi": [
+    { "id": "Mod_Opt_StrisceBianche", "categoria": "strisce", "nome": "Strisce bianche", "prezzo": 45, "gruppo": "strisce", "forme": ["strisce"], "tinta": [0.93, 0.92, 0.89], "pellicola": true },
+    { "id": "Mod_Opt_StrisceNere", "categoria": "strisce", "nome": "Strisce nere", "prezzo": 45, "gruppo": "strisce", "forme": ["strisce"], "tinta": [0.1, 0.1, 0.11], "pellicola": true },
+    { "id": "Mod_Opt_StrisceRosse", "categoria": "strisce", "nome": "Strisce rosse", "prezzo": 45, "gruppo": "strisce", "forme": ["strisce"], "tinta": [0.74, 0.09, 0.09], "pellicola": true },
+    { "id": "Mod_Opt_StrisceGialle", "categoria": "strisce", "nome": "Strisce gialle", "prezzo": 45, "gruppo": "strisce", "forme": ["strisce"], "tinta": [0.93, 0.72, 0.12], "pellicola": true },
+    { "id": "Mod_Opt_StrisceTricolore", "categoria": "strisce", "nome": "Tricolore", "prezzo": 70, "gruppo": "strisce", "forme": ["strisce_tricolore"], "tinta": [1, 1, 1], "pellicola": true, "dice": "Verde, bianco e rosso dal muso alla coda. Come quando si vincono i mondiali." },
+    { "id": "Mod_Opt_Fiamme", "categoria": "strisce", "nome": "Fiamme", "prezzo": 130, "gruppo": "strisce", "forme": ["fiamme"], "tinta": [1, 1, 1], "pellicola": true, "dice": "Sul cofano e lungo le fiancate. Pare che scappa pure da ferma." },
+    { "id": "Mod_Opt_FasciaRally", "categoria": "strisce", "nome": "Da rally, numero 73", "prezzo": 110, "gruppo": "fianco", "forme": ["fascia_rally"], "tinta": [1, 1, 1], "pellicola": true, "dice": "Tre fasce lungo le fiancate e il numero sugli sportelli." },
+
+    { "id": "Mod_Opt_CerchiStella", "categoria": "cerchi", "nome": "Cinque razze", "prezzo": 140, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiRaggi", "categoria": "cerchi", "nome": "A rete, da rally", "prezzo": 190, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiTurbina", "categoria": "cerchi", "nome": "Turbina", "prezzo": 220, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiDoppi", "categoria": "cerchi", "nome": "Sette razze doppie", "prezzo": 260, "gruppo": "cerchi", "ruota": true },
+    { "id": "Mod_Opt_CerchiFori", "categoria": "cerchi", "nome": "A fori tondi", "prezzo": 230, "gruppo": "cerchi", "ruota": true, "modelli": [411, 516, 405, 551, 540, 466, 445, 421, 492, 550, 427, 541, 580] },
+    { "id": "Mod_Opt_CerchiBianca", "categoria": "cerchi", "nome": "Coppa cromata e fascia bianca", "prezzo": 180, "gruppo": "cerchi", "ruota": true, "modelli": [401, 402, 403, 467, 507, 547, 549, 566, 585, 479, 411, 409, 600] },
+    { "id": "Mod_Opt_CerchiFuoristrada", "categoria": "cerchi", "nome": "Gomme tassellate", "prezzo": 210, "gruppo": "cerchi", "ruota": true, "modelli": [400, 407, 422, 423, 543, 410, 425, 600], "dice": "Tasselli grossi e cerchio in ferro, per le strade bianche in mezzo agli ulivi." },
+
+    { "id": "Mod_Spoiler", "categoria": "alettoni", "nome": "Quello di serie", "prezzo": 60, "gruppo": "alettone" },
+    { "id": "Mod_Opt_Spoiler", "categoria": "alettoni", "nome": "Alettone sportivo", "prezzo": 180, "gruppo": "alettone" },
+    { "id": "Mod_Opt_SpoilerCoda", "categoria": "alettoni", "nome": "Coda d'anatra", "prezzo": 120, "gruppo": "alettone" },
+    { "id": "Mod_Opt_SpoilerAlto", "categoria": "alettoni", "nome": "Ala alta sui montanti", "prezzo": 260, "gruppo": "alettone", "dice": "Alta mezzo metro, piantata sulla coda. In curva non la batte nessuno." },
+    { "id": "Mod_Opt_SpoilerBiplano", "categoria": "alettoni", "nome": "Biplano da corsa", "prezzo": 320, "gruppo": "alettone", "dice": "Due piani: uno per l'aria, uno per farsi vedere in piazza." },
+    { "id": "Mod_Opt_Visiera", "categoria": "alettoni", "nome": "Visiera sul lunotto", "prezzo": 70, "gruppo": "lunotto" },
+    { "id": "Mod_Opt_Veneziana", "categoria": "alettoni", "nome": "Veneziana sul lunotto", "prezzo": 95, "gruppo": "lunotto", "dice": "Lamelle nere sul vetro dietro: ombra fresca pure a ferragosto." },
+
+    { "id": "Mod_Opt_PresaAria", "categoria": "cofano", "nome": "Presa d'aria", "prezzo": 150, "gruppo": "cofano" },
+    { "id": "Mod_Opt_PreseDoppie", "categoria": "cofano", "nome": "Due prese strette", "prezzo": 170, "gruppo": "cofano" },
+    { "id": "Mod_Opt_Compressore", "categoria": "cofano", "nome": "Compressore cromato", "prezzo": 480, "gruppo": "cofano", "modelli": [400, 402, 404, 405, 409, 421, 426, 445, 467, 479, 492, 516, 529, 543, 546, 549, 551, 566, 580, 585], "dice": "Sbuca dal cofano con la bocca aperta. Il parabrezza serve ancora, più o meno." },
+    { "id": "Mod_Opt_MotoreV8", "categoria": "cofano", "nome": "V8 scoperto", "prezzo": 620, "gruppo": "cofano", "modelli": [400, 402, 409, 410, 419, 421, 423, 426, 436, 445, 466, 507, 516, 543, 549, 551, 566, 580, 585], "dice": "Otto cilindri fuori dal cofano, con gli scarichi corti che sputano ai lati." },
+    { "id": "Mod_Opt_Trombette", "categoria": "cofano", "nome": "Bialbero a trombette", "prezzo": 420, "gruppo": "cofano", "modelli": [402, 405, 407, 411, 429, 466, 467, 479, 492, 507, 540, 546, 549, 550, 551, 566, 585], "dice": "Quattro trombette cromate che bevono aria e benzina. Più benzina." },
+    { "id": "Mod_Opt_Turbina", "categoria": "cofano", "nome": "Turbo grosso a vista", "prezzo": 450, "gruppo": "cofano", "modelli": [404, 406, 407, 408, 410, 419, 421, 424, 426, 427, 428, 429, 436, 466, 492, 516, 529, 540, 546, 550], "dice": "La chiocciola fuori dal cofano, col filtro rosso. Quando soffia si gira tutta la piazza." },
+    { "id": "Mod_Opt_DodiciTrombette", "categoria": "motore_dietro", "nome": "Dodici trombette", "prezzo": 780, "gruppo": "motore", "modelli": [413, 451, 541], "dice": "Una per cilindro, in fila dietro la testa di chi guida." },
+    { "id": "Mod_Opt_CompressoreDietro", "categoria": "motore_dietro", "nome": "Compressore cromato", "prezzo": 640, "gruppo": "motore", "modelli": [413, 451, 541] },
+    { "id": "Mod_Opt_CofanoAlzato", "categoria": "motore_dietro", "nome": "Cofano alzato", "prezzo": 240, "gruppo": "motore", "modelli": [401], "dice": "Il motore prende aria col cofano sulle astine, come le bicilindriche da corsa." },
+
+    { "id": "Mod_Opt_Labbro", "categoria": "muso", "nome": "Labbro anteriore", "prezzo": 90 },
+    { "id": "Mod_Opt_Fanaliera", "categoria": "muso", "nome": "Quattro fari da rally", "prezzo": 150, "gruppo": "muso", "modelli": [400, 401, 402, 403, 405, 406, 407, 410, 419, 423, 426, 436, 466, 467, 479, 492, 529, 543, 546, 547, 549, 550, 551, 566, 585] },
+    { "id": "Mod_Bullbar", "categoria": "muso", "nome": "Bullbar", "prezzo": 130, "gruppo": "muso", "modelli": [400, 407, 412, 422, 423, 425, 543, 600], "dice": "Tubo d'acciaio davanti al muso. I muretti a secco ringraziano." },
+
+    { "id": "Mod_Opt_Marmitta", "categoria": "scarichi", "nome": "Marmitta a barattolo", "prezzo": 110, "gruppo": "scarico", "modelli": [401, 402, 403, 404, 406, 407, 408, 410, 412, 419, 424, 425, 427, 428, 429, 436, 466, 467, 479, 492, 529, 546, 547, 550, 600], "dice": "Una sola, ma larga come una pentola. Si sente da Soleto." },
+    { "id": "Mod_Opt_Estrattore", "categoria": "scarichi", "nome": "Estrattore e quattro scarichi", "prezzo": 240, "gruppo": "scarico", "modelli": [405, 409, 411, 413, 421, 426, 445, 451, 507, 516, 540, 541, 549, 550, 551, 566, 580, 585, 406, 436, 419] },
+    { "id": "Mod_Opt_ScarichiLaterali", "categoria": "scarichi", "nome": "Scarichi laterali", "prezzo": 170, "gruppo": "fianchi", "modelli": [400, 402, 405, 411, 413, 422, 451, 466, 492, 507, 516, 541, 546, 549, 551, 566, 585] },
+    { "id": "Mod_Opt_Ciminiere", "categoria": "scarichi", "nome": "Ciminiere dietro la cabina", "prezzo": 190, "gruppo": "scarico", "modelli": [422, 543, 600], "dice": "Due tubi cromati dritti verso il cielo, come i camion americani." },
+
+    { "id": "Mod_Opt_Minigonne", "categoria": "fianchi", "nome": "Minigonne sportive", "prezzo": 120, "gruppo": "fianchi" },
+    { "id": "Mod_Opt_Passaruota", "categoria": "fianchi", "nome": "Passaruota larghi", "prezzo": 210, "dice": "Imbullonati alla lamiera: la macchina sembra larga il doppio." },
+    { "id": "Mod_Opt_Pedane", "categoria": "fianchi", "nome": "Pedane di tubo", "prezzo": 95, "gruppo": "fianchi", "modelli": [400, 407, 412, 422, 423, 425, 543] },
+    { "id": "Mod_Modanatura", "categoria": "fianchi", "nome": "Modanature", "prezzo": 20 },
+
+    { "id": "Mod_BarreTetto", "categoria": "tetto", "nome": "Portapacchi", "prezzo": 40, "gruppo": "tetto", "forme": ["portapacchi"] },
+    { "id": "Mod_Bagagli", "categoria": "tetto", "nome": "Domenica al mare", "prezzo": 90, "gruppo": "tetto", "forme": ["portapacchi", "mare"], "dice": "Ombrellone, frigo, sdraio e ciambella, legati con l'elastico. Manca solo la parmigiana." },
+    { "id": "Mod_Opt_TettoBox", "categoria": "tetto", "nome": "Box da viaggio", "prezzo": 110, "gruppo": "tetto", "forme": ["portapacchi", "box"], "modelli": [406, 407, 409, 412, 419, 421, 425, 426, 427, 428, 429, 436, 445, 479, 516, 529, 540, 550, 580] },
+    { "id": "Mod_Opt_BarraFari", "categoria": "tetto", "nome": "Barra di fari", "prezzo": 160, "gruppo": "tetto", "forme": ["barra_fari"], "modelli": [400, 401, 407, 410, 422, 423, 425, 466, 543, 600] },
+    { "id": "Mod_Opt_PresaTetto", "categoria": "tetto", "nome": "Presa d'aria da rally", "prezzo": 110, "gruppo": "tetto", "modelli": [401, 402, 406, 407, 410, 427, 428, 436, 466, 546, 549, 550, 551, 516, 408] },
+    { "id": "Mod_Opt_Impianto", "categoria": "tetto", "nome": "Impianto da piazza", "prezzo": 390, "modelli": [543, 600], "dice": "Casse e trombe nel cassone: la notte della taranta te la porti dietro." },
+
+    { "id": "Mod_Opt_NeonBlu", "categoria": "neon", "nome": "Neon blu", "prezzo": 160, "gruppo": "neon", "forme": ["neon"], "tinta": [0.1, 0.45, 1] },
+    { "id": "Mod_Opt_NeonViola", "categoria": "neon", "nome": "Neon viola", "prezzo": 160, "gruppo": "neon", "forme": ["neon"], "tinta": [0.6, 0.14, 1] },
+    { "id": "Mod_Opt_NeonRosa", "categoria": "neon", "nome": "Neon rosa", "prezzo": 160, "gruppo": "neon", "forme": ["neon"], "tinta": [1, 0.16, 0.6] },
+    { "id": "Mod_Opt_NeonVerde", "categoria": "neon", "nome": "Neon verde", "prezzo": 160, "gruppo": "neon", "forme": ["neon"], "tinta": [0.12, 1, 0.3] },
+    { "id": "Mod_Opt_NeonArancio", "categoria": "neon", "nome": "Neon arancio", "prezzo": 160, "gruppo": "neon", "forme": ["neon"], "tinta": [1, 0.42, 0.05] },
+    { "id": "Mod_Opt_NeonRosso", "categoria": "neon", "nome": "Neon rosso", "prezzo": 160, "gruppo": "neon", "forme": ["neon"], "tinta": [1, 0.1, 0.08] }
+  ]
+}

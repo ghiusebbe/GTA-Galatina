@@ -8,6 +8,7 @@ Controlla i dati del Salento senza aprire Unity:
   - il campo "modello" di un luogo: il modello deve esistere (Landmarks/ oppure Props/<modello>.json)
   - Docs/Salento/MODELLI_ELENCO.md: ogni modello di un luogo presente su disco deve esserci
   - VeicoliLontani: ogni veicolo ha la versione da lontano, fatta dal modello che c'è adesso
+  - modifiche.json e VeicoliModifiche: il catalogo dell'officina è a posto e ogni auto ha i suoi pezzi, misurati sul modello che c'è adesso
   - impostazioni e shader: niente che si veda nell'editor e sparisca nel gioco costruito (foschia, oggetti ripetuti, rilievi)
 
 Uso:  python3 Tools/validate_salento.py
@@ -21,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import genera_gym  # noqa: E402
+import modifiche_veicoli  # noqa: E402
 import veicoli_lontani  # noqa: E402
 import zona  # noqa: E402
 from proiezione import Proiezione  # noqa: E402
@@ -868,6 +870,61 @@ def main():
             errors.append(f"VeicoliLontani/{n}.bytes: non si legge ({e})")
     if da_rifare:
         warnings.append("veicoli rifatti senza la versione da lontano: blender -b --python Tools/veicoli_lontani.py -- " + " ".join(da_rifare))
+
+    # --- officina: catalogo (Core/CatalogoOfficina.cs) e pezzi su misura di ogni auto (Tools/modifiche_veicoli.py)
+    try:
+        cat = json.load(open(modifiche_veicoli.CATALOGO, encoding="utf-8"))
+        categorie, visti, mod = {c["id"] for c in cat["categorie"]}, set(), "blender -b --python Tools/modifiche_veicoli.py -- "
+        for c in cat["categorie"]:
+            if len(c.get("guarda", [])) != 3 or not c.get("titolo") or not all(k in c for k in ("yaw", "pitch", "dist")):
+                errors.append(f"modifiche.json: categoria '{c['id']}': servono titolo, yaw, pitch, dist e guarda con tre numeri")
+        for p in cat["pezzi"]:
+            chi = f"modifiche.json: pezzo '{p.get('id')}'"
+            if not p.get("id") or p["id"] in visti:
+                errors.append(f"{chi}: id vuoto o ripetuto")
+            visti.add(p.get("id"))
+            if p.get("categoria") not in categorie:
+                errors.append(f"{chi}: categoria '{p.get('categoria')}' che non esiste")
+            if not p.get("nome") or not isinstance(p.get("prezzo"), int) or p["prezzo"] <= 0:
+                errors.append(f"{chi}: servono nome e prezzo")
+            if "tinta" in p and len(p["tinta"]) != 3:
+                errors.append(f"{chi}: tinta non è r,g,b")
+        auto, da_rifare = modifiche_veicoli.elenco(), []
+        with open(os.path.join(ROOT, "veicoli.json"), encoding="utf-8") as f:
+            for v in json.load(f)["veicoli"]:
+                if (v.get("targa") in ("carabinieri", "polizia")) != (v["model"] in cat["vietate"]):
+                    errors.append(f"modifiche.json: 'vietate' deve avere le auto di carabinieri e polizia e solo quelle: guarda la {v['model']}")
+        for f in os.listdir(modifiche_veicoli.USCITA):
+            if f.endswith(".bytes") and f != "cerchi.bytes" and f[:-6] not in auto:
+                warnings.append(f"VeicoliModifiche/{f}: quest'auto non si modifica, il file non serve")
+        servono = {p["id"] for p in cat["pezzi"] if p.get("ruota")}
+        if servono - set(modifiche_veicoli.testata(os.path.join(modifiche_veicoli.USCITA, "cerchi.bytes"))[1]):
+            errors.append("VeicoliModifiche/cerchi.bytes: mancano dei cerchi del catalogo: " + mod + "cerchi")
+        su = {}
+        for n in auto:
+            fbx, suo = os.path.join(veicoli_lontani.VEICOLI, n + ".fbx"), os.path.join(modifiche_veicoli.USCITA, n + ".bytes")
+            if not os.path.exists(fbx):
+                continue
+            try:
+                impronta, nomi = modifiche_veicoli.testata(suo)
+                if impronta != veicoli_lontani.impronta(fbx):
+                    da_rifare.append(n)
+                for q in nomi:
+                    su.setdefault(q.split("@")[0], set()).add(int(n))
+            except FileNotFoundError:
+                da_rifare.append(n)
+            except Exception as e:
+                errors.append(f"VeicoliModifiche/{n}.bytes: non si legge ({e})")
+        if da_rifare:
+            warnings.append("auto rifatte senza i loro pezzi dell'officina: " + mod + " ".join(da_rifare))
+        for p in cat["pezzi"]:
+            for m in p.get("modelli", []):
+                if str(m) not in auto:
+                    errors.append(f"modifiche.json: pezzo '{p['id']}': l'auto {m} non esiste o non entra in officina")
+                elif not p.get("ruota") and any(m not in su.get(f, ()) for f in p.get("forme") or [p["id"]]):
+                    warnings.append(f"modifiche.json: pezzo '{p['id']}' per l'auto {m}, ma su quella non ci sta (o va rilanciato {mod}{m})")
+    except Exception as e:
+        errors.append(f"modifiche.json: non si legge ({type(e).__name__}: {e})")
 
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:

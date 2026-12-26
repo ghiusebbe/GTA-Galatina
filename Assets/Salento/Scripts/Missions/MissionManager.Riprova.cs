@@ -50,6 +50,7 @@ namespace Salento.Missions
             public Quaternion mezzoR;
             public int modello, motore, rinforzo, assetto;
             public Color tinta, cerchi;
+            public List<string> officina;        // i pezzi di Don Mimmo che aveva addosso
         }
 
         Inizio m_inizio;
@@ -91,6 +92,7 @@ namespace Salento.Missions
                 i.modello = car.Model;
                 i.motore = car.TurboLevel; i.rinforzo = car.ArmorLevel; i.assetto = car.HandlingLevel;
                 i.tinta = car.CurrentPaint; i.cerchi = car.CurrentWheelPaint;
+                i.officina = car.OfficinaMontata();
             }
             m_inizio = i;
         }
@@ -210,6 +212,7 @@ namespace Salento.Missions
                 car.ApplyTuning(i.motore, i.rinforzo, i.assetto);
                 Save.ApplySavedCarModules(car);
             }
+            if (i.officina != null) foreach (var pezzo in i.officina) car.SetVisualModule(pezzo, true);
             car.Paint(i.tinta);
             car.PaintWheels(i.cerchi);
             ParkedVehicles.Abbandonata(car);      // se la si lascia lontano non resta nel mondo per sempre
