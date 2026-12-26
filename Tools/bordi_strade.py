@@ -19,7 +19,7 @@ Regole:
   - guard rail a tratti anche sulle statali (RAIL_IN_PIU).
   - muretto senza un ritmo: la strada attraversa zone murate più o meno fitte, a volte da un lato solo, e zone di campi; pezzi da 8 a 300 m, varchi per entrare nei campi, buchi lunghi. In media la quota di bordo murato è
     MURETTI, oppure il campo "muretti" (0-1) della strada in world.json. Con 0 la strada resta tutta aperta.
-  - niente vicino a incroci, paesi, luoghi e mare.
+  - niente vicino a incroci, paesi, luoghi e mare, né dove la strada attraversa il confine della mappa (lì c'è il cantiere).
   - varchi voluti: "varchi" della strada in world.json = [lat, lon, metri, ...]. Il punto è quello a cui si scende (una spiaggia): il
     bordo si apre lì davanti, dal suo lato, per tanti metri (almeno 13: i buchi più corti si richiudono).
 """
@@ -170,6 +170,11 @@ class Mondo:
             for k in range(n):
                 x, z = ax + (bx - ax) * k / n, az + (bz - az) * k / n
                 self.riva.setdefault((int(x // 40), int(z // 40)), []).append((x, z))
+        # quadretti da 30 m a meno di 60-90 m dal confine della mappa: il cartellone del cantiere sta 13 m prima, e la linea va a zig
+        # zag di altri 13. Un parallelo in gioco è una curva: si segue a passi corti
+        c = self.w.get("confine", [])
+        linea = [self.g(a["lat"] + (b["lat"] - a["lat"]) * k / 900, a["lon"] + (b["lon"] - a["lon"]) * k / 900) for a, b in zip(c, c[1:]) for k in range(901)]
+        self.cantiere = {(int(x // 30) + u, int(z // 30) + v) for x, z in linea for u in range(-2, 3) for v in range(-2, 3)}
 
     def larga(self, r):
         return 6.0 if r.get("tipo") == "rampa" else 9.0 if r.get("tipo") == "raccordo" else self.dati[r["id"]]["width"]
@@ -193,8 +198,9 @@ class Mondo:
         return self.celle[a, b]
 
     def libero(self, x, z):
-        """Lontano da paesi e luoghi, sulla terra."""
-        return (all(math.hypot(x - cx, z - cz) > R + 10 for cx, cz, R in self.cerchi)
+        """Lontano da paesi, luoghi e confine della mappa."""
+        return ((int(x // 30), int(z // 30)) not in self.cantiere
+                and all(math.hypot(x - cx, z - cz) > R + 10 for cx, cz, R in self.cerchi)
                 and all(math.hypot(x - cx, z - cz) > R + 14 for cx, cz, R in self.luoghi))
 
 

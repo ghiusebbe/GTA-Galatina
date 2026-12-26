@@ -72,6 +72,7 @@ PENDENZA_MAX = 0.30       # pendenza massima del terreno lontano dalla costa
 PENDENZA_VERA = 0.90      # ... e dentro i paesi misurati, dove il pendio è quello vero (Via Falco a Santa Maria scendeva di 6 metri)
 ALTA_MAX = 26.0           # m: parete più alta a picco sul mare (il resto della salita è il pendio dietro)
 PENDENZA_STRADA = 0.10    # pendenza massima lungo le strade fra i paesi
+FASE = 2.2317817686       # m: a che punto dei 5 cade quello più a sud (così le quote sono rimaste quelle di prima del cambio). Vedi scogliere()
 RIDOSSO, QUOTA_MARINA = 32.0, 1.2   # m: una strada con una spiaggia a meno di RIDOSSO dal bordo lì passa a QUOTA_MARINA, non più in alto
 # paesi a picco sul mare: pendenza che si lascia com'è, salita massima dietro la riva e larghezza della riva (gli altri: i tre numeri sopra)
 RIPIDI = {"castro": (0.9, 1.5, 8.0), "leuca": (1.1, 2.5, 6.0), "otranto": (1.1, 2.5, 6.0)}
@@ -251,7 +252,9 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
         lung = np.concatenate([[0], np.cumsum(seg)])
         if lung[-1] < 1:
             continue
-        s = np.arange(0, lung[-1], 5.0)
+        # la costa si misura ogni 5 m a partire dal suo punto più a sud, che non si muove mai: dall'angolo della mappa, allungandola
+        # si spostavano tutte le misure fino a Leuca, e con loro qualche scogliera
+        s = np.arange((lung[P[:, 1].argmin()] - FASE) % 5.0 if paese is None else 0.0, lung[-1], 5.0)
         lato = seg[np.minimum(np.searchsorted(lung, s, side="right") - 1, len(seg) - 1)]
         x, z = np.interp(s, lung, P[:, 0]), np.interp(s, lung, P[:, 1])
         dx = np.interp(s + 12, lung, P[:, 0]) - np.interp(s - 12, lung, P[:, 0])

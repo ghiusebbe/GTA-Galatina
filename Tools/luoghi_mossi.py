@@ -30,6 +30,18 @@ def leggi(b):
     return np.frombuffer(b, "<i2", nx * nz, 24).reshape(nz, nx) / 100.0, x0, z0, c, b[24 + nx * nz * 2:]
 
 
+def sposta(coda, di, dj):
+    """La coda di mura e terrapieni con gli indici contati sulla griglia di prima (il formato è in fondo a terrapieni.py)."""
+    b, k = bytearray(coda), 8                                 # "TRP2", quanti pezzi
+    for _ in range(struct.unpack("<i", coda[4:8])[0]):
+        _, lati, ix, iz, nx, nz = struct.unpack("<iiiiii", coda[k:k + 24])
+        struct.pack_into("<ii", b, k + 8, ix - di, iz - dj)
+        k += 24 + 10 * lati + 2 * nx * nz                      # ogni lato: due coordinate, tipo, strato di là
+    if k != len(coda):
+        sys.exit("la coda di rilievo.bytes non si legge più: guarda scrivi() in terrapieni.py")
+    return bytes(b)
+
+
 def main():
     prima = next((a for a in sys.argv[1:] if not a.startswith("-")), "origin/main")
     vecchio = lambda f: subprocess.check_output(["git", "-C", REPO, "show", f"{prima}:{DATI}{f}"])
@@ -37,8 +49,10 @@ def main():
     a, x0, z0, c, coda = leggi(vecchio("rilievo.bytes"))
     with open(os.path.join(REPO, DATI, "rilievo.bytes"), "rb") as f:
         b, X0, Z0, C, coda2 = leggi(f.read())
-    if a.shape != b.shape or (x0, z0, c) != (X0, Z0, C):
+    di, dj = round((x0 - X0) / c), round((z0 - Z0) / c)        # mappa allungata: la griglia di prima sta dentro quella nuova, spostata di tanti nodi
+    if c != C or min(di, dj) < 0 or di + a.shape[1] > b.shape[1] or dj + a.shape[0] > b.shape[0] or abs(X0 + di * c - x0) + abs(Z0 + dj * c - z0) > 0.01:
         sys.exit("la griglia del terreno è cambiata: il confronto nodo per nodo non vale")
+    b, coda2 = b[dj:dj + a.shape[0], di:di + a.shape[1]], sposta(coda2, di, dj)
     diff, pro, paesi, mossi = np.abs(a - b), proiezione.Proiezione(mondo), {t["id"]: t for t in mondo["towns"]}, 0
     for p in mondo["pois"]:
         t = paesi.get(p.get("town"), p)

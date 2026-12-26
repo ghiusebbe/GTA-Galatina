@@ -207,6 +207,17 @@ rilanciato solo se cambiano i paesi collegati da una strada: completa quello che
 vuole che la maggior parte abbia i bordi e che alcune restino aperte. Per aprire un passaggio in un punto preciso (una spiaggia): `"varchi": [lat, lon, metri]` nella strada.
 Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
 
+## Confine della mappa
+
+`confine` in `world.json` = la linea fin dove si va sulla terra (dal mare a nord-est verso ovest e poi verso sud: la mappa resta a sinistra; i due capi in mare).
+Oltre, la terra si vede e basta: tienine un chilometro di gioco, così la foschia copre il bordo. Reti, muri e canali li mette `Confine.cs` da solo. Una strada che
+passa la linea finisce in un cantiere, al massimo una volta (lo controlla il validatore); lì `bordi_strade.py` lascia aperti i bordi da solo, per il cartellone.
+
+**Allungare la mappa**: sposta `OVEST` e `NORD` in `costa_osm.py` (un chilometro di gioco oltre il nuovo `confine`), poi in ordine:
+`costa_osm.py --allunga` (aggiunge solo i pezzi nuovi, la costa di prima non si muove), `confine` e strade nuove in `world.json`, `genera_suolo.py --tieni`
+(tiene il suolo di prima), `punte.py`, `genera_minimappa.py --solo-strade`, `genera_rilievo.py`, poi i passi 3 in poi di "Aggiungere una strada" e `segnali_strade.py`.
+Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cresciuta: deve dire "luoghi col terreno cambiato: 0".
+
 ## Aggiungere una strada fra i paesi
 
 1. In `world.json`, in fondo a `roads` (l'ordine conta per i muretti): `id`, `name`, `kind` (`provinciale`, `litoranea` = segue la riva,

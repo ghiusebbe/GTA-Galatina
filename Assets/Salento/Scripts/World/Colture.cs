@@ -80,6 +80,7 @@ namespace Salento.World
                 if (!world.IsOnLand(a) || world.IsInsidePoiClearance(new Vector2(a.x, a.z), 0f)) return false;
             }
             foreach (var l in Luoghi(world)) if ((l.p - p2).sqrMagnitude < l.r * l.r) return false;
+            if (Confine.Occupato(p2, Mathf.Min(10f, raggio + 2f))) return false;
             // in pendenza un muro resterebbe per aria: le fondamenta arrivano a un metro e mezzo
             float lo = float.MaxValue, hi = float.MinValue;
             for (int i = 0; i < 9; i++)
@@ -271,7 +272,7 @@ namespace Salento.World
         {
             var p2 = new Vector2(p.x, p.z);
             if (solido) foreach (var l in m_sgombri) if ((l.p - p2).sqrMagnitude < l.r * l.r) return false;
-            return m_world.IsOnLand(p) && !Spiagge.Asciutta(p.x, p.z) && (!m_vicinoLuogo || FuoriDaiLuoghi(p2)) && !(m_vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < strada)
+            return m_world.IsOnLand(p) && !Spiagge.Asciutta(p.x, p.z) && !Confine.Occupato(p2, solido ? 6f : 1.5f) && (!m_vicinoLuogo || FuoriDaiLuoghi(p2)) && !(m_vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < strada)
                 && !(m_vicinoPaese && m_world.IsInsideAnyTown(p2, 30f));
         }
 

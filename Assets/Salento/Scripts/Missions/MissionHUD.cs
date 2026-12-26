@@ -352,6 +352,7 @@ namespace Salento.Missions
             {
                 float nodi = Mathf.Abs(me.CurrentBoat.Speed) * 1.94384f;
                 Hud.Quadrante("quadrante_nodi", nodi / 60f, Mathf.RoundToInt(nodi), "nodi", 0);
+                if (Hud.Adesso) Hud.Avviso(Hud.Posto.Allarme, me.CurrentBoat.Rientra ? "Mare aperto: si rientra" : null, Hud.Tufo, 34f);
             }
             else DisegnaVolo(me.CurrentPlane, W, H, u);
         }

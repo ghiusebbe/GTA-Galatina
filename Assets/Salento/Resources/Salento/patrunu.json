@@ -11,6 +11,19 @@
     {"id": "vitu", "nome": "Vitu", "modello": 1032, "bravura": 0.42, "sete": 0.7, "regge": 5},
     {"id": "gigi", "nome": "Gigi", "modello": 1033, "bravura": 0.55, "sete": 0.5, "regge": 6}
   ],
+  "umori": [
+    {"quando": "saluta", "umore": "felice"},
+    {"quando": "torna", "umore": "felice"},
+    {"quando": "vince", "umore": "felice"},
+    {"quando": "perde", "umore": "triste"},
+    {"quando": "brillo", "umore": "felice"},
+    {"quando": "rifiuta", "umore": "arrabbiato"},
+    {"quando": "contro_tie", "umore": "arrabbiato"},
+    {"quando": "urmu", "umore": "triste"},
+    {"quando": "crolla", "umore": "sorpreso"},
+    {"quando": "crolla_io", "umore": "sorpreso"},
+    {"quando": "lascia", "umore": "arrabbiato"}
+  ],
   "frasi": [
     {"chi": "", "quando": "saluta", "text": "Assèttate, ca manca lu quartu! Osci se sciòca a patrunu.", "it": "Siediti, che manca il quarto! Oggi si gioca a patrunu."},
     {"chi": "", "quando": "saluta", "text": "Mena, {io}, assèttate! Lu mieru ete de casa.", "it": "Dai, {io}, siediti! Il vino è fatto in casa."},

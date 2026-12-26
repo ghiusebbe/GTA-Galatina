@@ -175,7 +175,7 @@ namespace Salento.World
         bool Libero(Vector2 p, bool strada, bool paese, bool luogo)
         {
             int suolo = Suolo.Classe(p.x, p.y);
-            if (suolo != Suolo.Coltura && suolo != Suolo.Terra && suolo != Suolo.Incolto) return false;
+            if (suolo != Suolo.Coltura && suolo != Suolo.Terra && suolo != Suolo.Incolto || Confine.Occupato(p, 0.5f)) return false;
             foreach (var l in m_liberi) if ((l.p - p).sqrMagnitude < l.r * l.r) return false;
             var p3 = new Vector3(p.x, 0, p.y);
             return !(paese && m_world.IsInsideAnyTown(p, 30f)) && !(luogo && m_world.IsInsidePoiClearance(p, 4f))
