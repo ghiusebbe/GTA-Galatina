@@ -285,6 +285,28 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da fare **dopo** la mappa allungata a nord, perché le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
   - Il posto c'è: in gioco Squinzano è a 3,4 km da Salice e 5,5 da Lecce, Frigole a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
   - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, se a Squinzano ci va la stazione, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
+- [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026; la scelta dei paesi è una proposta, da confermare con lui)
+  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano e Frigole diventano 148, coi sei "per primi" 85, con tutti 32.
+  - Tutti posti veri. I km sono quelli del gioco, dal centro del paese al bordo di quello più vicino che c'è oggi. Dove c'è una strada, passa già di lì (entro 300 m dal centro): va collegata al bordo del paese.
+
+    | Paese | Quando | Che vuoto riempie | km | Strada che ci passa |
+    |---|---|---|---|---|
+    | San Pancrazio Salentino | per primi | nord-ovest, il più grande di tutti | 3,5 | `st_avetrana` |
+    | Calimera | per primi | fra Lecce, Soleto e San Foca | 3,4 | `st_calimera` |
+    | Cellino San Marco | per primi | a nord di Salice (serve la mappa allungata) | 2,9 | nessuna, va fatta |
+    | Presicce | per primi | fra Ugento, Tricase e Leuca | 2,9 | `st_presicce` |
+    | Ruffano (con Torrepaduli) | per primi | fra Casarano, Maglie e Tricase | 2,2 | `st_supersano` |
+    | Borgagne | per primi | fra San Foca e Otranto | 2,2 | `st_borgagne` |
+    | Casalabate | dopo | costa nord (serve la mappa allungata) | 4,8 | `litoranea_casalabate` |
+    | Torre Santa Susanna | dopo | angolo a nord-ovest (serve la mappa allungata) | 6,6 | nessuna, va fatta |
+    | Monteruga | dopo | fra Salice e Torre Colimena: è un villaggio abbandonato, buono per una missione | 3,6 | `st_monteruga` |
+    | Carmiano | dopo | fra Salice, Lecce e Copertino | 2,4 | `st_carmiano` |
+    | Poggiardo | dopo | fra Maglie, Otranto e Castro | 2,0 | `sp_maglie_castro` |
+    | Acaya | dopo | fra Lecce, San Cataldo e San Foca: piccolo, con mura e castello | 1,9 | `st_acaya` |
+    | Taviano | dopo | fra Gallipoli, Casarano e Ugento | 1,8 | `st_taviano` |
+    | Avetrana | dopo | sopra Torre Colimena | 1,8 | `st_avetrana` |
+  - Se resta voglia: Veglie, Minervino di Lecce, Nociglia, Cannole.
+  - Farne pochi per volta e misurare: i paesi passerebbero da 29 a 45, e il tempo di caricamento con quelli aggiunti il 22/12/2026 non è ancora stato provato in gioco.
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: prima erano solo dipinti sul terreno, piatti da vicino
