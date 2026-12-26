@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Nonna Tetta, donna Cesira, cummare Ndata, mesciu Chiccu: facce anziane vere | `nonna_tetta`, `donna_cesira`, `cummare_ndata`, `mesciu_chiccu` | `claude/clever-curie-orsf75` | 26/12/2026 |
 
 ## Fatti
 
