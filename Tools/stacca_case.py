@@ -10,7 +10,10 @@ tutti e due, così la minimappa non cambia. I lati del taglio diventano "comuni"
 
 Si può rilanciare quante volte si vuole; va rilanciato dopo altezze_ctr.py, che riscrive le case.
 
-Uso:  python3 Tools/stacca_case.py <id luogo> [id luogo ...]          es. nardo_piazza
+Con --strisce toglie anche le strisce sottili (da 0,5 m²) dove una facciata è più larga della sua navata e copre il capo delle case
+accanto: lì il cornicione della casa bucherebbe lo spigolo del modello. La striscia sparisce dai dati, la casa resta una.
+
+Uso:  python3 Tools/stacca_case.py [--strisce] <id luogo> [id luogo ...]          es. nardo_piazza
 """
 import json
 import math
@@ -122,6 +125,8 @@ def separa(p):
 
 
 def main(ids):
+    minimo = 0.5 if "--strisce" in ids else MINIMO
+    ids = [i for i in ids if i != "--strisce"]
     if not ids:
         sys.exit(__doc__)
     mondo = json.load(open(os.path.join(RES, "world.json"), encoding="utf-8"))
@@ -149,7 +154,9 @@ def main(ids):
             p = antiorario(list(zip(b["points"][::2], b["points"][1::2])))
             resto = [p] if b["kind"] in SPECIALI else meno(p, zona, 0.15)
             tolto = area(p + [p[0]]) - sum(area(q + [q[0]]) for q in resto)
-            if b["kind"] in SPECIALI or not resto or tolto < MINIMO:       # fuori, tutta dentro, o appena sfiorata
+            if minimo < MINIMO and resto:                                  # il margine già tolto la volta prima non conta: si può rilanciare
+                tolto = area(p + [p[0]]) - sum(area(q + [q[0]]) for q in meno(p, zona, 0.0))
+            if b["kind"] in SPECIALI or not resto or tolto < minimo:       # fuori, tutta dentro, o appena sfiorata
                 case.append(b)
                 continue
             sotto = [p]

@@ -1,0 +1,106 @@
+{
+ "_note": "x a destra di chi guarda lo squarcio, z dal prato, d verso chi guarda; 0 = centro della torre. Le cinque foto da terra, la canna (cilindro) e la base sono risolte insieme: 19 buchi del muro visti da dentro e da fuori, la finestra, i fianchi e l'orlo; la scala viene dalla foto aerea (base di 7,96 m). Scarto di solito sotto 1 pixel su 1920. La foto 'fronte' e' stata raddrizzata da chi l'ha fatta, quindi il centro dell'obiettivo e' spostato. Le foto sono elencate in LEGGIMI.md e non stanno nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "fronte_ovest": {
+   "file": "02.jpg",
+   "lato": [
+    1920,
+    1281
+   ],
+   "camera": [
+    0.7869,
+    -0.0443,
+    -0.8639,
+    -0.002,
+    -11.355,
+    1.6242,
+    13.5396,
+    0.1525,
+    0.0
+   ]
+  },
+  "fronte": {
+   "file": "03.jpg",
+   "lato": [
+    1920,
+    2688
+   ],
+   "camera": [
+    2.72,
+    -0.03,
+    0.3163,
+    -0.0014,
+    9.0123,
+    0.1468,
+    27.4957,
+    0.4149,
+    0.0
+   ]
+  },
+  "fronte_ovest_lontano": {
+   "file": "01.jpg",
+   "lato": [
+    1920,
+    1285
+   ],
+   "camera": [
+    0.4376,
+    -0.1192,
+    -0.9294,
+    0.0144,
+    -11.0659,
+    4.8833,
+    9.1854,
+    0.0143,
+    0.0
+   ]
+  },
+  "levante": {
+   "file": "00.jpg",
+   "lato": [
+    1920,
+    1280
+   ],
+   "camera": [
+    0.7625,
+    -0.4241,
+    2.1204,
+    -0.047,
+    18.6179,
+    0.5404,
+    -13.2012,
+    -0.1262,
+    0.0
+   ]
+  },
+  "ponente": {
+   "file": "07.jpg",
+   "lato": [
+    1920,
+    1384
+   ],
+   "camera": [
+    0.9401,
+    -0.3349,
+    -2.5711,
+    0.0716,
+    -8.383,
+    -0.366,
+    -15.1815,
+    -0.0042,
+    0.0
+   ]
+  }
+ }
+}
