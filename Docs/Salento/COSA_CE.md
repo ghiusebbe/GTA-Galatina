@@ -358,6 +358,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Una barra dice come sta: gli ubriachi vomitano sui sedili se fai le curve forte, le spose si innervosiscono se vai piano, gli emigranti si spaventano per le botte e il contromano. Se si riempie, scende e non paga; al terzo perso il turno finisce.
   - Paga di più chi arriva presto, e la mancia dipende dalla barra. Dieci clienti in un turno danno un premio.
   - Dopo tre clienti può arrivare **quello con la licenza**, col taxi bianco: o lo semini, o ti fermi e litigate. Poi al telefono il taxi di Lecce se lo ricorda.
+- [**Guerra dei parcheggi**](hud/guerra_parcheggi.jpg), a Gallipoli: alla stazione, sul lungomare e al porto c'è un abusivo con la pettorina, l'ombrellone e la sdraio. Lu Capustazione, lu Manager e lu Capitanu.
+  - Arrivi in auto e ti guida a un posto libero, con la mano alzata. Quando scendi viene a chiederti **5 €**, che valgono mezza giornata. Se non paghi, all'auto succede qualcosa mentre non guardi, e la colpa è del vento.
+  - Te lo puoi **comprare** (400, 700 o 1.000 €) o **cacciare**: allora chiama gli amici, da due a quattro, qualcuno con la mazza.
+  - Poi il posto è tuo e ci metti Gigi, Vitu o Pippi, che incassano da soli: di più quando la spiaggia e i locali sono pieni, poco col temporale, niente di notte. I soldi si vanno a ritirare, e nel marsupio ce ne stanno 260.
+  - Ogni tanto ti **chiamano**: o è tornato il vecchio padrone con gli amici, e se non arrivi in tempo si riprende tutto; o sta passando **il vigile**, e i soldi vanno presi prima che li sequestri lui. Chi è stato pagato torna più tardi di chi è stato cacciato.
+  - Sulla mappa grande e sul radar c'è una P: grigia è loro, verde è tua, rossa lampeggiante c'è da correre. Presi tutti e tre c'è un premio.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 

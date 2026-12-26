@@ -83,7 +83,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
-  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione e tassista abusivo (fatti, qui sotto), guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione, tassista abusivo e guerra dei parcheggi (fatti, qui sotto), rapine ai negozi con la maschera o senza. Come si
     giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
@@ -203,6 +203,15 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Il taxi bianco arriva, si riesce a seminarlo, e se ci si ferma scende e litiga; stenderlo non dà stelle.
     - [ ] Al telefono, dopo, il taxi di Lecce risponde male una volta e poi torna normale.
     - [ ] Idee per dopo: altri paesi (Gallipoli d'estate), più clienti insieme, la notte della Taranta.
+  - **Guerra dei parcheggi**, prima versione: 26/12/2026, chiesto "vai avanti con la guerra dei parcheggi". Fatta dal cloud, **da provare in Unity**: `Parcheggi.cs` (regole, incassi, battute), `GuerraParcheggi.cs` (chi c'è, i soldi, i tasti), `GuerraParcheggi.Sosta.cs` (l'auto, la sosta e chi non paga), `GuerraParcheggi.Guai.cs` (risse, telefonate, vigile), `parcheggi.json`, sette persone in `personaggi.json` (940-946). Fuori da Unity il giro completo è stato provato col codice vero e i parcheggi veri di Gallipoli, più qualche migliaio di mosse a caso; i vestiti sono stati guardati in Blender.
+    - [ ] Il parcheggiatore sta al suo posto (non dentro un'auto o un muro), con l'ombrellone, la sdraio e la borsa frigo appoggiati a terra dietro di lui.
+    - [ ] Arrivando in auto alza la mano, il cerchio viola è su un posto davvero libero, e quando si scende viene lui a chiedere i soldi senza restare incastrato fra le macchine.
+    - [ ] Non pagando: allontanarsi, tornare, trovare l'auto rigata e la sua spiegazione.
+    - [ ] **E** paga, **E** tenuto compra, **H** caccia; col pad croce su e croce giù. Nessun tasto deve far partire altro.
+    - [ ] Gli amici arrivano senza spuntare dal nulla; stenderli non dà stelle, picchiare il parcheggiatore o il vigile sì.
+    - [ ] Il telefono sale, squilla e torna giù; il tempo per arrivare basta. Il proprio uomo si batte e poi torna al lavoro.
+    - [ ] Soldi: a giornata piena 134, 177 e 224 €, cioè tre o quattro giorni di gioco per rifarsi della spesa. Quanto spesso arrivano i guai si sente solo giocando. Numeri in `parcheggi.json`.
+    - [ ] Idee per dopo: gli altri paesi di mare, il pizzo sugli abusivi della cronaca.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
     - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.

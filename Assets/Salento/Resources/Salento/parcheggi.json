@@ -1,0 +1,298 @@
+{
+  "note": "La guerra dei parcheggi: chi li tiene, che cosa dice, quanto rendono. Codice in Missions/Parcheggi.cs (queste regole) e Missions/GuerraParcheggi.cs. Euro: 'prezzo' = la sosta, che poi vale 'valido' ore di gioco; 'premio' = la prima volta che sono tutti tuoi. 'graffio' = quanta parte dell'auto si rovina se non si paga. 'apre' e 'chiude' = ore del parcheggiatore (25 = l'una di notte). 'marsupio' = quanto ci sta prima che sia pieno. Ore di gioco fra un guaio e l'altro: 'primo' dopo averlo preso, poi 'cacciato' se il padrone è stato cacciato e 'comprato' se è stato pagato; 'respiro' = quante ne passano almeno fra i guai di due parcheggi, 'vinta' = quante in più per ogni attacco respinto. 'vigili' = su cento guai, quanti sono i vigili e non il vecchio padrone. 'parcheggi': 'dentro' = un punto del parcheggio, 'posto' = dove sta lui (metri dal centro del paese, est e nord), 'guarda' = verso dove, in gradi dal nord; 'gente' = quanto conta la spiaggia e quanto i locali, 'alOra' = euro all'ora quando è pieno, 'compra' = quanto vuole per andarsene. 'padrone' = quello di prima, 'mio' = quello che ci metti tu: 'model' con la pettorina, 'borghese' senza (quando arrivano i vigili). 'arma' 336 = la mazza, 0 = i pugni. Battute: {io} chi gioca, {lui} chi parla, {prezzo}, {sacca} = euro nel marsupio. I fumetti ('guida', 'basta', 'botta', 'nonpaga', 'tieni') sono frasi corte sopra la testa, senza traduzione.",
+  "citta": "gallipoli",
+  "prezzo": 5,
+  "valido": 12,
+  "graffio": 0.15,
+  "premio": 500,
+  "apre": 8,
+  "chiude": 25,
+  "marsupio": 260,
+  "primo": [14, 20],
+  "cacciato": [38, 60],
+  "comprato": [70, 100],
+  "respiro": 14,
+  "vinta": 6,
+  "vigili": 40,
+  "parcheggi": [
+    {
+      "id": "stazione",
+      "nome": "Parcheggio della stazione",
+      "al": "alla stazione",
+      "dentro": [634, 142],
+      "posto": [599, 139],
+      "guarda": 200,
+      "gente": [0.45, 0.55],
+      "alOra": 13,
+      "compra": 400,
+      "padrone": {
+        "nome": "Lu Capustazione",
+        "model": 941,
+        "amici": [
+          { "model": 124, "arma": 0 },
+          { "model": 127, "arma": 0 }
+        ],
+        "guida": ["Allontanarsi dalla linea gialla!", "Ieni, ieni… binariu tre!", "In arrivu a lu postu tou!"],
+        "basta": ["Ferma! Capolinea!"],
+        "botta": ["À deragliatu!"],
+        "nonpaga": ["Viaggi senza bigliettu!"],
+        "chiede": [
+          { "speaker": "{lui}", "text": "Cinque euru, lu bigliettu.", "it": "Cinque euro, il biglietto." }
+        ],
+        "paga": [
+          { "speaker": "{io}", "text": "E lu bigliettu?", "it": "E il biglietto?" },
+          { "speaker": "{lui}", "text": "Rria cu quaranta minuti de ritardu.", "it": "Arriva con quaranta minuti di ritardo." }
+        ],
+        "vento": [
+          { "speaker": "{lui}", "text": "Ete passatu lu trenu.", "it": "È passato il treno." },
+          { "speaker": "{io}", "text": "Intra lu parcheggiu?", "it": "Dentro il parcheggio?" },
+          { "speaker": "{lui}", "text": "Nu merci.", "it": "Un merci." }
+        ],
+        "vendi": [
+          { "speaker": "{io}", "text": "{prezzo} euru, e te ne vai in pensione.", "it": "{prezzo} euro, e te ne vai in pensione." },
+          { "speaker": "{lui}", "text": "Finalmente unu ca rria in orariu.", "it": "Finalmente uno che arriva in orario." }
+        ],
+        "nosordi": [
+          { "speaker": "{lui}", "text": "Cu quisti nu rrivi mancu a Alezio.", "it": "Con questi non arrivi nemmeno ad Alezio." }
+        ],
+        "caccia": [
+          { "speaker": "{io}", "text": "De osci stu parcheggiu ete lu meu.", "it": "Da oggi questo parcheggio è mio." },
+          { "speaker": "{lui}", "text": "Carusi! Nc'è unu senza bigliettu!", "it": "Ragazzi! C'è uno senza biglietto!" }
+        ],
+        "perde": [
+          { "speaker": "{lui}", "text": "Soppressu. Ànu soppressu tuttu.", "it": "Soppresso. Hanno soppresso tutto." }
+        ],
+        "torna": [
+          { "speaker": "{lui}", "text": "Lu serviziu è ripresu. Carusi, a le carrozze!", "it": "Il servizio è ripreso. Ragazzi, in carrozza!" }
+        ]
+      },
+      "mio": {
+        "nome": "Gigi",
+        "model": 945,
+        "borghese": 1033,
+        "guida": ["Ieni, {io}, ca te l'aggiu tenutu liberu!", "Chianu, chianu…"],
+        "basta": ["Basta! Mancu a la scola guida!"],
+        "botta": ["Quista poi la paca la società!"],
+        "tieni": ["A tie nienti. A zìuta lu menzu."],
+        "ecco": [
+          { "speaker": "{lui}", "text": "Unu à pacatu cu le marange. L'aggiu mangiate.", "it": "Uno ha pagato con le arance. Le ho mangiate." },
+          { "speaker": "{lui}", "text": "Me ciàmanu capustazione puru a mie.", "it": "Chiamano capostazione anche me." }
+        ],
+        "vuoto": [
+          { "speaker": "{lui}", "text": "Ancora nienti. Lu trenu è vacante.", "it": "Ancora niente. Il treno è vuoto." }
+        ],
+        "attacco": [
+          { "speaker": "{lui}", "text": "Ntorna quiddhru! Dice ca lu trenu miu ete partutu.", "it": "Di nuovo quello! Dice che il mio treno è partito." },
+          { "speaker": "{io}", "text": "Spetta a lu binariu. Sta rriu.", "it": "Aspetta al binario. Sto arrivando." }
+        ],
+        "salvo": [
+          { "speaker": "{lui}", "text": "Partuti. E senza ritardu.", "it": "Partiti. E senza ritardo." }
+        ],
+        "perso": [
+          { "speaker": "{lui}", "text": "Nu rriare cchiùi. Soppressu.", "it": "Non arrivare più. Soppresso." }
+        ],
+        "vigili": [
+          { "speaker": "{lui}", "text": "Nc'è lu vigile! M'aggiu lleatu la pettorina.", "it": "C'è il vigile! Mi sono tolto la pettorina." },
+          { "speaker": "{io}", "text": "E li sordi?", "it": "E i soldi?" },
+          { "speaker": "{lui}", "text": "Quiddhri sònanu.", "it": "Quelli suonano." }
+        ],
+        "controllo": [
+          { "speaker": "Il vigile", "text": "Lei che fa qui?" },
+          { "speaker": "{lui}", "text": "Spettu lu trenu.", "it": "Aspetto il treno." },
+          { "speaker": "Il vigile", "text": "È appena passato." },
+          { "speaker": "{lui}", "text": "Spettu quiddhru de crai.", "it": "Aspetto quello di domani." }
+        ]
+      }
+    },
+    {
+      "id": "lungomare",
+      "nome": "Parcheggio del lungomare",
+      "al": "sul lungomare",
+      "dentro": [187, 87],
+      "posto": [236, 108],
+      "guarda": 190,
+      "gente": [0.6, 0.4],
+      "alOra": 18,
+      "compra": 700,
+      "padrone": {
+        "nome": "Lu Manager",
+        "model": 942,
+        "amici": [
+          { "model": 125, "arma": 0 },
+          { "model": 124, "arma": 336 },
+          { "model": 127, "arma": 0 }
+        ],
+        "guida": ["Ieni, ieni… postu premium!", "Chianu, ca ete vista mare!", "Tuttu a destra, capu!"],
+        "basta": ["Stop! Check-in fattu!"],
+        "botta": ["Oh! Lu brand!"],
+        "nonpaga": ["Senza pacchettu nu rispundu de nienti!"],
+        "chiede": [
+          { "speaker": "{lui}", "text": "Cinque euru. Nu ete parcheggiu, ete n'esperienza.", "it": "Cinque euro. Non è un parcheggio, è un'esperienza." }
+        ],
+        "paga": [
+          { "speaker": "{io}", "text": "E ce nc'è intra l'esperienza?", "it": "E che c'è dentro l'esperienza?" },
+          { "speaker": "{lui}", "text": "Lu parcheggiu.", "it": "Il parcheggio." }
+        ],
+        "vento": [
+          { "speaker": "{lui}", "text": "Lu ientu. Nu era intra lu pacchettu.", "it": "Il vento. Non era nel pacchetto." }
+        ],
+        "vendi": [
+          { "speaker": "{io}", "text": "{prezzo} euru e me ccattu la società.", "it": "{prezzo} euro e mi compro la società." },
+          { "speaker": "{lui}", "text": "La società suntu iu e la seggia.", "it": "La società siamo io e la sedia." },
+          { "speaker": "{io}", "text": "La seggia resta.", "it": "La sedia resta." }
+        ],
+        "nosordi": [
+          { "speaker": "{lui}", "text": "Torna cu n'investitore.", "it": "Torna con un investitore." }
+        ],
+        "caccia": [
+          { "speaker": "{io}", "text": "La società chiude osci.", "it": "La società chiude oggi." },
+          { "speaker": "{lui}", "text": "Ne cunti cu l'ufficiu legale. Carusi!", "it": "Ne parli con l'ufficio legale. Ragazzi!" }
+        ],
+        "perde": [
+          { "speaker": "{lui}", "text": "Cangiu settore. Me mintu cu li monopattini.", "it": "Cambio settore. Mi metto coi monopattini." }
+        ],
+        "torna": [
+          { "speaker": "{lui}", "text": "Aggiu truvatu nuovi soci. Quistu tene la mazza.", "it": "Ho trovato nuovi soci. Questo ha la mazza." }
+        ]
+      },
+      "mio": {
+        "nome": "Vitu",
+        "model": 944,
+        "borghese": 1032,
+        "guida": ["Ieni, {io}, lu meju postu!", "Ancora… ancora…"],
+        "basta": ["Basta, ca nc'è lu mare!"],
+        "botta": ["Aggiu dittu basta!"],
+        "tieni": ["A tie nienti. Ma nu lu dire."],
+        "ecco": [
+          { "speaker": "{lui}", "text": "Unu m'à datu nu gettone de le giostre. È valitu.", "it": "Uno mi ha dato un gettone delle giostre. È valido." },
+          { "speaker": "{lui}", "text": "Nu tedescu olìa lu scontrinu. L'aggiu fattu a pinna.", "it": "Un tedesco voleva lo scontrino. L'ho fatto a penna." }
+        ],
+        "vuoto": [
+          { "speaker": "{lui}", "text": "Ancora nienti. Suntu rrivati tutti a pete.", "it": "Ancora niente. Sono arrivati tutti a piedi." }
+        ],
+        "attacco": [
+          { "speaker": "{lui}", "text": "È turnatu quiddhru de l'esperienza. Ole lu rimborsu.", "it": "È tornato quello dell'esperienza. Vuole il rimborso." },
+          { "speaker": "{io}", "text": "Tienilu a chiacchiere. Sta rriu.", "it": "Tienilo a chiacchiere. Sto arrivando." }
+        ],
+        "salvo": [
+          { "speaker": "{lui}", "text": "M'ànu lassatu una stella. A l'ecchiu.", "it": "Mi hanno lasciato una stella. All'occhio." }
+        ],
+        "perso": [
+          { "speaker": "{lui}", "text": "S'ànu pijatu lu parcheggiu. E la pettorina.", "it": "Si sono presi il parcheggio. E la pettorina." }
+        ],
+        "vigili": [
+          { "speaker": "{lui}", "text": "Rria lu vigile! E iu tegnu lu marsupiu chinu.", "it": "Arriva il vigile! E io ho il marsupio pieno." },
+          { "speaker": "{io}", "text": "Llèate la pettorina e fà lu turista.", "it": "Togliti la pettorina e fai il turista." }
+        ],
+        "controllo": [
+          { "speaker": "Il vigile", "text": "Lei aspetta qualcuno?" },
+          { "speaker": "{lui}", "text": "La zita.", "it": "La fidanzata." },
+          { "speaker": "Il vigile", "text": "Da tre giorni?" },
+          { "speaker": "{lui}", "text": "Se sta trucca.", "it": "Si sta truccando." }
+        ]
+      }
+    },
+    {
+      "id": "porto",
+      "nome": "Parcheggio del porto",
+      "al": "al porto",
+      "dentro": [-416, 185],
+      "posto": [-326, 77],
+      "guarda": 110,
+      "gente": [0.75, 0.25],
+      "alOra": 24,
+      "compra": 1000,
+      "padrone": {
+        "nome": "Lu Capitanu",
+        "model": 940,
+        "amici": [
+          { "model": 125, "arma": 336 },
+          { "model": 124, "arma": 0 },
+          { "model": 127, "arma": 336 },
+          { "model": 125, "arma": 0 }
+        ],
+        "guida": ["Avanti adagiu… timone a dritta!", "Chianu de prua!", "Trasi in portu, trasi!"],
+        "basta": ["Ferma! Mina l'ancora!"],
+        "botta": ["Falla a babordu!"],
+        "nonpaga": ["Stasera mare grossu…"],
+        "chiede": [
+          { "speaker": "{lui}", "text": "Cinque euru, l'ormeggiu.", "it": "Cinque euro, l'ormeggio." }
+        ],
+        "paga": [
+          { "speaker": "{io}", "text": "Finu a quandu vale?", "it": "Fino a quando vale?" },
+          { "speaker": "{lui}", "text": "Finu a quandu cangia lu ientu.", "it": "Fino a quando cambia il vento." }
+        ],
+        "vento": [
+          { "speaker": "{lui}", "text": "Ete statu lu sciroccu.", "it": "È stato lo scirocco." },
+          { "speaker": "{io}", "text": "Cu le chiai?", "it": "Con le chiavi?" },
+          { "speaker": "{lui}", "text": "Sciroccu forte.", "it": "Scirocco forte." }
+        ],
+        "vendi": [
+          { "speaker": "{io}", "text": "{prezzo} euru e scindi de la nave.", "it": "{prezzo} euro e scendi dalla nave." },
+          { "speaker": "{lui}", "text": "Nu capitanu nu scinde mai.", "it": "Un capitano non scende mai." },
+          { "speaker": "{io}", "text": "Suntu tutti de vinti.", "it": "Sono tutti da venti." },
+          { "speaker": "{lui}", "text": "Mina la passerella.", "it": "Butta la passerella." }
+        ],
+        "nosordi": [
+          { "speaker": "{lui}", "text": "Cu quisti te dau nu remu.", "it": "Con questi ti do un remo." }
+        ],
+        "caccia": [
+          { "speaker": "{io}", "text": "Capitanu, sta nave cangia padrone.", "it": "Capitano, questa nave cambia padrone." },
+          { "speaker": "{lui}", "text": "Ammutinamentu! Carusi, minàtilu a mare!", "it": "Ammutinamento! Ragazzi, buttatelo a mare!" }
+        ],
+        "perde": [
+          { "speaker": "{lui}", "text": "Prima lu capitanu! Poi le fìmmene e li piccinni!", "it": "Prima il capitano! Poi le donne e i bambini!" }
+        ],
+        "torna": [
+          { "speaker": "{lui}", "text": "Lu capitanu è turnatu a bordu!", "it": "Il capitano è tornato a bordo!" }
+        ]
+      },
+      "mio": {
+        "nome": "Pippi",
+        "model": 943,
+        "borghese": 1031,
+        "guida": ["Ieni, {io}, ieni!", "Gira, gira… l'addhra vanda!"],
+        "basta": ["Basta! Perfettu… quasi."],
+        "botta": ["E mancu suntu pacatu pe' quistu!"],
+        "tieni": ["A tie nienti. A l'addhri ottu."],
+        "ecco": [
+          { "speaker": "{lui}", "text": "Suntu tutti spicci. Sta bau zzoppu.", "it": "Sono tutti spiccioli. Cammino zoppo." },
+          { "speaker": "{lui}", "text": "Na signora de Milano à dittu ca suntu pittorescu.", "it": "Una signora di Milano ha detto che sono pittoresco." }
+        ],
+        "vuoto": [
+          { "speaker": "{lui}", "text": "Ancora nienti. Iu lu fischiettu lu sonu.", "it": "Ancora niente. Io il fischietto lo suono." }
+        ],
+        "attacco": [
+          { "speaker": "{lui}", "text": "Lu Capitanu è turnatu! Suntu quattru e iu tegnu lu fischiettu!", "it": "Il Capitano è tornato! Sono in quattro e io ho il fischietto!" },
+          { "speaker": "{io}", "text": "Fischia.", "it": "Fischia." }
+        ],
+        "salvo": [
+          { "speaker": "{lui}", "text": "L'aggiu fatti fuscire.", "it": "Li ho fatti scappare." },
+          { "speaker": "{io}", "text": "Tie?", "it": "Tu?" },
+          { "speaker": "{lui}", "text": "Cu lu fischiettu.", "it": "Col fischietto." }
+        ],
+        "perso": [
+          { "speaker": "{lui}", "text": "S'ànu pijatu tuttu. Puru lu fischiettu.", "it": "Si sono presi tutto. Anche il fischietto." }
+        ],
+        "vigili": [
+          { "speaker": "{lui}", "text": "Li vigili! Iu suntu nu turista, ma lu marsupiu sona!", "it": "I vigili! Io sono un turista, ma il marsupio suona!" },
+          { "speaker": "{io}", "text": "Statte fermu.", "it": "Stai fermo." }
+        ],
+        "controllo": [
+          { "speaker": "Il vigile", "text": "Lei che fa qui?" },
+          { "speaker": "{lui}", "text": "Guardu lu mare.", "it": "Guardo il mare." },
+          { "speaker": "Il vigile", "text": "Il mare è dall'altra parte." },
+          { "speaker": "{lui}", "text": "Quiddhru l'aggiu già vistu.", "it": "Quello l'ho già visto." }
+        ]
+      }
+    }
+  ],
+  "vigile": {
+    "model": 946,
+    "prende": [
+      { "speaker": "Il vigile", "text": "E questi {sacca} euro in monetine?" },
+      { "speaker": "{lui}", "text": "Suntu pe' lu cafè.", "it": "Sono per il caffè." },
+      { "speaker": "Il vigile", "text": "Offre lei. Sequestrati." }
+    ]
+  }
+}

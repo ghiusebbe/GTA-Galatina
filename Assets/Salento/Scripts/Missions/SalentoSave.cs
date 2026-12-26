@@ -44,6 +44,10 @@ namespace Salento.Missions
         // tassista abusivo: clienti portati nel turno migliore, clienti e soldi in tutto, litigi con quello vero (che al telefono se lo ricorda)
         public int jobBestTaxi, taxiClienti, taxiGuadagno, taxiLiti;
         public bool tassistaOffeso;
+        // la guerra dei parcheggi: di chi sono e che cosa c'è nel marsupio, soldi ritirati in tutto, e il premio di quando sono tutti propri
+        public List<Parcheggi.Stato> parcheggi = new List<Parcheggi.Stato>();
+        public int parcheggiIncasso;
+        public bool parcheggiTutti;
         public string uccioOutfit = "uccio";
         /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
         public int playerModel;
@@ -206,6 +210,7 @@ namespace Salento.Missions
                 if (s.carModules == null) s.carModules = new List<string>();
                 if (s.visitedPlaces == null) s.visitedPlaces = new List<string>();
                 if (s.listaAuto == null) s.listaAuto = new List<AutoCercata>();
+                if (s.parcheggi == null) s.parcheggi = new List<Parcheggi.Stato>();
                 return s;
             }
             catch { return new SalentoSave(); }
