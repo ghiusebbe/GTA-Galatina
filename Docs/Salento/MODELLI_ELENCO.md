@@ -104,7 +104,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" (servono foto)
 
 **Mare e campagna**
-- ✅ San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta · Galatina: Cementificio · fra Taviano e Racale: Castelforte
+- ✅ San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta · Galatina: Cementificio · fra Taviano e Racale: Castelforte, il castello e la guglia gotica
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Torri costiere** (tabella con i punti in "Da fare")
@@ -131,11 +131,11 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Aereo: Maccarruni M-33
 - ✅ Corriere: Autobus delle Ferrovie del Sud Estremo (Ferrovie del Sud Est) · Pullman delle Ferrovie del Sud Estremo (Ferrovie del Sud Est)
 
-## In breve (controllato sui file il 25/12/2026)
+## In breve (controllato sui file il 26/12/2026)
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 188 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (32), monumenti ai caduti, pochi altri luoghi e 113 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 189 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (32), monumenti ai caduti, pochi altri luoghi e 113 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -157,7 +157,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Fra Taviano e Racale: Castelforte, la guglia gotica | `taviano_castelforte_guglia` | `claude/affectionate-turing-ca8mls` | 26/12/2026 |
 
 ## Fatti
 
@@ -343,6 +342,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Litoranea di San Foca | Torre di Roca Vecchia (di Maradico), del 1568, sul suo isolotto | `roca_torre` | in gioco | nuova, 24/12/2026, insieme alla Grotta: torre mezza crollata con la stanza a volta aperta e la finestrella, vasche della cava, casamatta; ci si arriva a nuoto e si sale dalla lingua bassa a nord-est. 22 mila triangoli, 11 mila da lontano, 3.253 di collisioni; non ancora vista in gioco; stimati altezza e crolli |
 | Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | `due_sorelle` | in gioco | nuovi, 24/12/2026, scolpiti sulle sagome di tre foto con la fotocamera ricostruita e sui contorni della Carta Tecnica: i due scogli alti circa 11 m con la torretta, gli sbalzi e i cespugli in cima, il masso incastrato in mezzo e il terzo scoglio com'è rimasto dopo il crollo; al loro posto vero, in mare davanti alla scogliera. 22 mila triangoli, 11 mila da lontano, 2.416 di collisioni; prefab scritto senza Unity, non ancora visti in gioco; stimati il lato verso il largo e il terzo scoglio (vedi `Tools/sorgenti/due_sorelle/LEGGIMI.md`) |
 | Fra Taviano e Racale | Castelforte, il castello sulla collina | `taviano_castelforte` | in gioco | nuovo, 26/12/2026, misurato su quattro foto risolte insieme, ortofoto, Carta Tecnica e DBT: torre merlata di 15 m dal giardino e 18 dalla valle, con la torretta traforata in cima, loggia ad arcate verso la valle, balconi su mensole, garitte tonde, ala bassa con la terrazza e nove monofore, scala esterna, giardino coi muri e il padiglioncino; il pendio attorno è quello vero, ci si arriva da una stradina di 450 m. 20.094 triangoli, 11.886 da lontano. Non si entra. Stimati i lati che nelle foto sono coperti dagli alberi e le stanze (vedi `Tools/sorgenti/taviano_castelforte/LEGGIMI.md`). Non ancora visto in gioco |
+| Fra Taviano e Racale | Castelforte, la guglia gotica nel cortile | `taviano_castelforte_guglia` | in gioco | nuova, 26/12/2026, misurata su tre foto risolte insieme e sulle ortofoto: torre sottile di 28,5 m (errore di circa 1 m) a 150 m dal castello, con balcone e loggetta di colonnine rosate, tettoia di coppi colorati, tre giri di garitte pensili, maioliche azzurre e arancio, punta bianca scrostata; dietro, il muro ad archi del cortile, da cui si passa a piedi. 25.889 triangoli, 14.668 da lontano. Non si entra. Stimati basamento, porticina, altezza del muro e feritoie delle due facce a nord (vedi `Tools/sorgenti/taviano_castelforte_guglia/LEGGIMI.md`). Non ancora vista in gioco |
 | Otranto, strada di Punta Palascia | Cava di bauxite col laghetto | `otranto_bauxite` | in gioco | nuova, 24/12/2026, da Carta Tecnica, ortofoto e foto: conca di 340 per 220 m a misura vera, terra rossa coi solchi della pioggia, parete a costoni, vene ocra e bianche, laghetto verde a quota sua dove si nuota, canneto, lecci e pini, due viottoli fino all'acqua; ci si arriva con una sterrata nuova. 51 mila triangoli, 25 mila da lontano, 9.000 di collisioni; prefab scritto senza Unity, non ancora vista in gioco; spostata più a sud del vero perché lì la mappa è accorciata; stimati il fondo del lago e i solchi (vedi `Tools/sorgenti/otranto_bauxite/LEGGIMI.md`) |
 | Campagna | Cementificio di Galatina, in gioco "Colacalce" (nome inventato) | `galatina_cementificio` | in gioco | nuovo, 25/12/2026, lo stabilimento intero a grandezza naturale (715 per 700 m) sulla provinciale per Corigliano: torre di preriscaldo col camino bianco e rosso di 100 m, forno rotante, silos, mulini, nastri, officine, uffici col nome di siepe sul prato, capannoni a mezzogiorno; pianta dalla carta e dall'ortofoto, altezze da carta e foto; 57 mila triangoli, 16 materiali; non si entra negli edifici; non ancora visto in gioco; stimati diametro e quota del forno e i lati a mezzogiorno; note in `Tools/sorgenti/galatina_cementificio/LEGGIMI.md` |
 | Porto Selvaggio (Nardò) | Pineta di Porto Selvaggio con la caletta | `portoselvaggio` | in gioco | nuova, 25/12/2026, il posto com'è fatto su un pendio accorciato: parcheggio, portale di legno, bacheca con la carta, sentiero largo sotto 232 pini d'Aleppo, radura coi tavoli, giro dei pini, belvedere, scalinata di 92 gradini di tronchi e caletta di ciottoli con la sorgente fredda; segue il terreno del gioco; portale, cartelli, belvedere e scalinata sono inventati; 31 mila triangoli più i pini; note in `Tools/sorgenti/portoselvaggio/LEGGIMI.md` |
@@ -567,7 +567,7 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
 | Avetrana | Palazzo Torricelli con la Torre dell'Orologio | 40.349839, 17.725831 | 3 | torre e palazzo a 20 m |
 | Avetrana | Palazzo Imperiali | 40.349330, 17.724162 | 1 | a 70 m dal castello |
 
-**Seconda ricerca (26/12/2026), i migliori: 29** (il trentesimo, Castelforte, è fatto)
+**Seconda ricerca (26/12/2026), i migliori: 29** (il trentesimo, Castelforte, è fatto: castello e guglia gotica; nella tenuta restano il castello bianco col campanile, la torre d'ingresso con la punta gialla e il tempietto)
 
 L'utente ha chiesto altri modelli per gli stessi paesi. Prima quelli in campagna, poi i paesi nell'ordine di `DA_FARE.md`. I punti sulla foto aerea sono stati guardati solo in parte:
 "punto da controllare" = la foto non bastava a riconoscerlo.
