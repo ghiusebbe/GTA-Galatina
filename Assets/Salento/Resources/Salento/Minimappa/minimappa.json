@@ -186,6 +186,18 @@
    "size": 1720
   },
   {
+   "id": "frigole",
+   "minX": 1661.17,
+   "minZ": 10336.15,
+   "size": 1970
+  },
+  {
+   "id": "sanpancrazio",
+   "minX": -11913.54,
+   "minZ": 9520.18,
+   "size": 1880
+  },
+  {
    "id": "aeroporto",
    "minX": -3080.76,
    "minZ": 2347.06,

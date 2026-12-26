@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**469 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**469 negozi su 2917 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -39,6 +39,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Torre Colimena | 5 | 9 |
 | Santa Maria al Bagno | 4 | 49 |
 | Noha | 3 | 3 |
+| San Pancrazio Salentino | - | 91 |
+| Frigole | - | 10 |
 
 ## Già fatte
 
@@ -104,7 +106,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `Tools/sorgenti/insegne/catene.json`; le sedi si contano da sole.
 
-**72 fatte su 73**, che coprono 208 negozi su 210.
+**72 fatte su 74**, che coprono 212 negozi su 217.
 
 | Catena | Sedi | Dove | Insegna |
 |---|---:|---|---|
@@ -112,13 +114,14 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Conat City | 6 | Lecce, Nardò, Galatone, Casarano, Aradeo, Squinzano | fatta |
 | Cooop | 6 | Cutrofiano, Lecce, Galatone, Ugento, Tricase, Tuglie | fatta |
 | Mardinucci | 6 | Maglie, Gallipoli, Casarano, Torre San Giovanni, Tricase, Otranto | fatta |
+| Vodafon | 6 | Lecce, Copertino, Casarano, Tricase, Otranto, San Pancrazio Salentino | fatta |
 | Benettone | 5 | Lecce ×2, Copertino, Nardò, Tricase | fatta |
 | Mondadoro | 5 | Lecce, Copertino, Nardò, Casarano, Tricase | fatta |
 | Plimigi | 5 | Maglie, Lecce, Ugento, Tricase, Squinzano | fatta |
-| Vodafon | 5 | Lecce, Copertino, Casarano, Tricase, Otranto | fatta |
 | Acqua & Shampoo | 4 | Galatina, Lecce, Nardò, Squinzano | fatta |
 | Blums | 4 | Maglie, Lecce, Copertino, Tricase | fatta |
 | Calzetonia | 4 | Maglie, Lecce, Nardò, Tricase | fatta |
+| Clai | 4 | Lecce, Porto Cesareo, San Pancrazio Salentino ×2 | fatta |
 | De Lucie | 4 | Maglie, Lecce ×3 | fatta |
 | Eurospan | 4 | Galatina, Nardò, Aradeo, Squinzano | fatta |
 | Max&go. | 4 | Maglie, Lecce, Nardò, Tricase | fatta |
@@ -132,10 +135,12 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Carapace | 3 | Galatina, Maglie, Tricase | fatta |
 | Corlù 1980 | 3 | Lecce, Tricase, Otranto | fatta |
 | Decollo | 3 | Maglie, Lecce, Casarano | fatta |
+| Desper | 3 | Galatina, Porto Cesareo, San Pancrazio Salentino | fatta |
 | Intimissimo | 3 | Maglie, Lecce, Tricase | fatta |
 | Mardinucci Laboratory | 3 | Lecce, Gallipoli, Santa Maria di Leuca | fatta |
 | Piazza Italica | 3 | Copertino, Nardò, Casarano | fatta |
 | Rahu | 3 | Maglie, Lecce ×2 | fatta |
+| Sise | 3 | Nardò, San Pancrazio Salentino ×2 | **da fare** |
 | Sommy Bono | 3 | Maglie, Lecce, Nardò | fatta |
 | Tarry Weijl | 3 | Maglie, Tricase, Squinzano | fatta |
 | Ultima Edicola | 3 | Cutrofiano, Copertino, Torre San Giovanni | fatta |
@@ -149,11 +154,9 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Branc du Nil | 2 | Lecce, Otranto | fatta |
 | Brooker | 2 | Maglie, Tricase | fatta |
 | Buio Burger | 2 | Casarano, Torre San Giovanni | fatta |
-| Clai | 2 | Lecce, Porto Cesareo | fatta |
 | Cometa d'Otranto | 2 | Lecce, Otranto | fatta |
 | Conat | 2 | Galatina, Casarano | fatta |
 | Decù | 2 | Soleto, Lecce | fatta |
-| Desper | 2 | Galatina, Porto Cesareo | fatta |
 | Emozioni Sposa | 2 | Maglie, Lecce | fatta |
 | Familia | 2 | Galatina, Maglie | fatta |
 | Fasdweb | 2 | Lecce, Tricase | fatta |
@@ -217,3 +220,5 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **San Cataldo**: Bar Ivonne, Bar Pasticceria Ibone, Macelleria Tarandini, Ristorante La Filiale al Mare, Pizzeria Il Pescatorino, Pasticceria Plebea
 - **Torre Colimena**: Ristorante Da Luciu, Ristorante La Scogliera, Ristorante Sài, Bar Principe Sole
 - **Santa Maria al Bagno**: Ristorante Larillò, Ristorante Santa Feliciona, Ristorante Pinsa Cri, Caffè La Caffetteria, Gelateria Invidia, Caffè Not Only Vino
+- **San Pancrazio Salentino**: Bar La Pantera, Bistrot Il 91, Barbiere Giuanni, Ristorante Umbertino, Pizzeria F.lli Buccari, Braceria La Brace del Corso
+- **Frigole**: Ristorante Da Ronzinu, Pub Brasserie Racor, Caffè Uno Caffè, Alimentari Vecchi Sapori della Bonifica, Edicola Non Solo Giornali, Friggitoria Fratelli Lupelli

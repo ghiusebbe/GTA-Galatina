@@ -411,5 +411,78 @@ def squinzano():
     return t
 
 
+@logo
+def frigole():
+    """Canne palustri legate con lo spago, sull'acqua verde dei canali: il borgo nato bonificando la palude di Acquatina."""
+    t = Tela(W, H)
+    disegno(t, "mazzesorde", 330, 770, 480)
+    disegno(t, "folaga", 2095, 772, 350, specchio=True)
+    r = np.random.default_rng(31)
+    m = scritta("FRIGOLE", "LilitaOne.ttf", 1165, 562, 1400, spazio=.045, grasso=6, tira=1.12)
+    base = corpo(t, m, 17, 26, "#0b3a3c")
+    t.metti(base, luce(sfuma([(0, "#2f8f86"), (1, "#176063")], 420, 710) * (.88 + .24 * rumore(H, W, 26, 41, 3))[..., None], rilievo(base, "tondo", 12, .9, 2), .54, .60, .3))
+    t.metti(allarga(m, 3), tinto((.10, .07, .03)))
+    passo, onda = 25., (rumore(H, W, 190, 42, 2) - .5) * 26                              # le canne, dritte ma non troppo
+    u = (t.X + onda + t.Y * .035) / passo
+    quale, dentro = np.floor(u).astype(int), (u % 1) * 2 - 1
+    tinte = np.stack([rgb(e) for e in ("#e3c56c", "#d2ad55", "#c9b863", "#ecd488", "#b99a48", "#d9c06a")])[r.integers(0, 6, 400)] * r.uniform(.90, 1.06, 400)[:, None]
+    c = tinte[quale % 400] * (.90 + .20 * rumore(H, W, 9, 43, 3))[..., None]
+    nodo = np.abs((t.Y + r.uniform(0, 150, 400)[quale % 400]) % 150 - 75) < 3.2          # i nodi, uno ogni tanto su ogni canna
+    c = np.where(nodo[..., None], c * .70, c)
+    n = rilievo(m, "tondo", 15, .75, 2.)
+    n[..., 0] += dentro * .45
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    f = luce(c, n, .56, .66, .20, 18) * (1 - .36 * np.clip(np.abs(dentro) - .72, 0, 1) / .28)[..., None]
+    for y in (478, 652):                                                                 # due giri di spago
+        v = t.Y - y - 5 * np.sin(t.X / 170.)
+        giro = m & (np.abs(v) < 17)
+        f = np.where((m & (np.abs(v - 5) < 23))[..., None], f * .55, f)
+        ns = np.dstack([np.zeros((H, W)), v / 17 * .7, np.ones((H, W))]).astype(np.float32)
+        ns /= np.linalg.norm(ns, axis=2, keepdims=True)
+        f = np.where(giro[..., None], luce(tinto("#b5653a"), ns, .50, .62, .1) * (.72 + .28 * np.clip(np.sin((t.X + v * 1.3) / 3.6) * 1.6, -1, 1))[..., None], f)
+    t.metti(m, np.clip(f, 0, 1))
+    return t
+
+
+@logo
+def sanpancrazio():
+    """Lamiera d'aereo coi rivetti, dal campo d'aviazione della guerra: i pannelli, qualcuno verniciato d'oliva e scrostato."""
+    t = Tela(W, H)
+    disegno(t, "focara", 2128, 812, 452)
+    disegno(t, "bombardiere", 520, 500, 335)
+    r = np.random.default_rng(23)
+    for testo, cy, cx, larg, b, giu, passo, alti in (("SAN", 380, 1180, 520, 15, 20, 128, 118), ("PANCRAZIO", 652, 1085, 1700, 17, 26, 176, 136)):
+        m = scritta(testo, "ArchivoBlack.ttf", cx, cy, larg, spazio=.045, grasso=4, tira=1.18)
+        base = corpo(t, m, b, giu, "#2c3216")
+        t.metti(base, luce(tinto("#7c8544") * (.88 + .24 * rumore(H, W, 40, 51, 3))[..., None], rilievo(base, "tondo", b * .75, .9, 2), .54, .62, .2))
+        t.metti(allarga(m, 3), tinto((.06, .065, .05)))
+        riga = np.floor((t.Y - cy) / alti + .5).astype(int)                              # i pannelli, a file sfalsate
+        u = (t.X + (riga % 2) * passo * .5) / passo
+        col, dx, dy = np.floor(u).astype(int), (u % 1) * passo, ((t.Y - cy) / alti + .5) % 1 * alti
+        k = (riga * 37 + col * 11) % 97
+        tono, piega = r.uniform(.90, 1.05, 97)[k], r.normal(0, .075, 97)[k]
+        c = sfuma([(0, "#eef2f4"), (.45, "#c3cbd0"), (.55, "#a9b2b8"), (1, "#d6dcdf")], cy - 130, cy + 130) * tono[..., None]
+        c = c * (.95 + .10 * rumore(H, W, 3, 52, 2) * (.6 + .4 * np.sin(t.Y / 1.7)))[..., None]    # la satinatura
+        dipinto = (r.random(97)[k] < .17) & (rumore(H, W, 26, 53, 4) > .44)              # vernice oliva, scrostata sugli orli
+        c = np.where(dipinto[..., None], rgb("#8b9450") * (.90 + .2 * rumore(H, W, 16, 54, 3))[..., None], c)
+        n = rilievo(m, "scalpello", 17, .8, 2.)
+        n[..., 1] += piega
+        n /= np.linalg.norm(n, axis=2, keepdims=True)
+        f = luce(c, n, .52, .60, .42, 20)
+        dritto = np.minimum(np.minimum(dx, passo - dx), np.minimum(dy, alti - dy))
+        f = np.where((m & (dritto < 2.2))[..., None], f * .48, f)                        # le giunte
+        f = np.where((m & (dritto >= 2.2) & (dritto < 4.2))[..., None], np.clip(f * 1.14, 0, 1), f)
+        q = 21.                                                                          # i rivetti, in fila lungo le giunte
+        vx, vy = np.where(dx < passo / 2, dx, dx - passo), np.where(dy < alti / 2, dy, dy - alti)
+        for p, s in ((np.abs(vx) - 12, (dy % q) - q / 2), (np.abs(vy) - 12, (dx % q) - q / 2)):
+            d = np.hypot(p, s)
+            qui = stringi(m, 7) & (dritto > 6)
+            f = np.where((qui & (d < 6.2))[..., None], f * .62, f)
+            tondo = np.clip(1.10 - (p + s) * .055, .72, 1.30)
+            f = np.where((qui & (d < 4.4))[..., None], c * tondo[..., None], f)
+        t.metti(m, np.clip(f, 0, 1))
+    return t
+
+
 if __name__ == "__main__":
     main(sys.argv[1:])

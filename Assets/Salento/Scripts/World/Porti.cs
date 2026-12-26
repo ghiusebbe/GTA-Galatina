@@ -6,7 +6,7 @@ namespace Salento.World
 {
     /// <summary>
     /// I porti veri dei paesi di mare, dai dati di Tools/porti.py (OpenStreetMap e foto aerea): pontili galleggianti e
-    /// moletti di pietra, barche ormeggiate, scogliere di massi, bitte lungo le banchine, fanali all'imboccatura.
+    /// moletti di pietra, barche ormeggiate e a secco, scogliere di massi, bitte lungo le banchine, fanali all'imboccatura.
     /// Il muro delle banchine e gli scogli li fa Riva. Le barche con cui si parte le mette BoatManager (Core/Boat.cs).
     /// </summary>
     public static class Porti
@@ -49,6 +49,26 @@ namespace Salento.World
                     if (i % 500 == 495) yield return null;
                 }
             yield return null;
+
+            // barche a secco: sul piazzale, la chiglia su due travetti di legno
+            if (data.aSecco != null && data.aSecco.Count > 5 && data.barcheModelli != null)
+            {
+                var legno = solid.Get(mats.Legno);
+                for (int i = 0; i + 5 < data.aSecco.Count; i += 6)
+                {
+                    string nome = data.barcheModelli[Mathf.Clamp((int)data.aSecco[i], 0, data.barcheModelli.Count - 1)];
+                    var p = In(data.aSecco[i + 1], data.aSecco[i + 2]);
+                    float verso = data.aSecco[i + 3], scala = data.aSecco[i + 4];
+                    var rot = Quaternion.Euler(0f, verso, (float)rng.NextDouble() * 5f - 2.5f);
+                    var qui = new Vector3(p.x, data.aSecco[i + 5], p.y);
+                    lib.AddInstanced(nome, Matrix4x4.TRS(qui, rot, Vector3.one * scala), 420f, true);
+                    Scatole(urti, lib.Scatole(nome), Matrix4x4.TRS(Rilievo.Su(qui), rot, Vector3.one * scala));
+                    var avanti = Quaternion.Euler(0f, verso, 0f) * Vector3.forward;
+                    for (int k = -1; k <= 1; k += 2)
+                        legno.AddBox(new Vector3(p.x, 0f, p.y) + avanti * (k * 1.15f * scala), new Vector3(1.5f, 0.34f, 0.22f), verso);
+                }
+                yield return null;
+            }
 
             // massi: tre file lungo la costa a scogliera, cinque dove la scogliera sta da sola in mezzo al mare
             var massi = lib.Variants("masso_");
