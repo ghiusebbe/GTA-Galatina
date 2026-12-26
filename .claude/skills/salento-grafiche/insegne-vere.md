@@ -1,7 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
 È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
-Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py` e `insegne_vere_giro10.py` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 501 da guardare e da cui copiare i pezzi.
+Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py`, `_giro10`, `_giro11` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 551 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)
@@ -41,6 +41,10 @@ Dal decimo giro: orto visto di taglio, metà scherzo e metà marmo, corsetto all
 come cornice, muretto a secco, scatola della pasta con la finestra, guantone da forno, simboli del lavaggio, lastra d'argento bucata, pergamena, unghiate nella lamiera, saetta dietro la fascia, carrozza letto, vasi in fila, ciotole di spezie, monoscopio,
 tronco cavo, scala dei grigi, pesce impanato, videogioco dei mattoncini, specchio da camerino, sportello di ghisa, ventaglio, arco di rose, foglia di palma, punto interrogativo d'uva, pettine di tartaruga, pila stilo, tazze in crescendo, grembiule,
 capasone smaltato, ante del saloon, stuzzicadenti coi bocconi, spille da zaino, cartuccia della stilografica, tavolo da biliardo, carta bollata, pala del forno, attrezzi appesi alla barra, quadro con la pipa, cucchiaino, viale in prospettiva, macchina dell'espresso, scatola degli acquerelli.
+Dall'undicesimo giro: catena di bicicletta, telecomando, tastiera, quattro altoparlanti, barometro, paraurti di fine binario, faro-sigaretta, tabella dei nodi, valvola termoionica, tavola innevata, giacca da karate, tabellone delle partenze, satellite con la pizza,
+petardo con la miccia, ipercubo al neon, pianta di casa, fischietto, spina staccata, banana-virgola, graffetta, tre moke, igloo, disco volante, collana sul velluto, torta a strati, tromba col drappo, ombrello, nastro trasportatore, scena del crimine, mezzo pneumatico,
+pannello forato con vite e chiodo, manico di chitarra, castelli di sabbia, materassino, strisce pedonali, barchetta di giornale, lamiera piegata a spigolo, centralina con la sirena, cetriolino, compasso su carta millimetrata, rocchetto, divano, aquilone, podio,
+riccio di mare, naso di Pinocchio, piatto riparato con l'oro, penna d'oca, cartoncino di bottoni, tavola dell'oculista.
 
 ## Scrivere una funzione
 

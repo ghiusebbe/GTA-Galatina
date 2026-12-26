@@ -83,6 +83,7 @@ Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna un
 | Gallipoli, Santa Maria | Marea → legno di molo con la riga dell'acqua, le alghe e le cozze; Pinsa Cri → pinsa ovale |
 | Lecce, Tuglie | Della Lupa → moneta antica; Fate e Malefatte → un'ala bianca e una nera; Luxi → asciugacapelli |
 | Galatone, Torre Colimena | Tulipano → piastrelle di Delft; Principe Sole → carta da gioco |
+| Paesi (controllare l'id in `INSEGNE.md`) | Malerba → erbario; Guerra e Pace → tela mimetica e margherita; Punto e Virgola → segno gigante; 41° Parallelo → spicchio di globo; La Relatività → griglia che s'incurva; Il Meteorite → sasso piantato nella lamiera; Spoiler → testo coperto da strisce nere; Ghirigoro 7.0 → un solo filo di ferro; Mirino → inquadratura della macchina fotografica; Il Quadrato → quadrati optical |
 
 ## 2. Le misure del gioco
 

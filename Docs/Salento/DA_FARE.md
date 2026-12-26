@@ -265,6 +265,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - senza fondo, dipende dal colore della casa: Annarosa (Sogliano), Sfizio (Melpignano), Bar Grande (Squinzano), Palmeto (Aradeo), il punto interrogativo di Perché No (Copertino);
     - le più alte, un metro e mezzo: Il Sacro Boccale (Nardò), Annarosa, La Cucina (Salice), La Caffetteria (Santa Maria), che ha il muro basso: che non tocchino un balcone o la tenda;
     - Mondo Cartoon e Il Muro: righe e quadretti fini, da lontano possono tremolare.
+  - Undicesimo giro, 26/12/2026: altre 41 nei paesi, nessuna a Lecce (`Tools/insegne_vere_giro11.py`). **Non provate in gioco.** Da guardare:
+    - senza fondo, dipende dal colore della casa: Offline (Cutrofiano), La Graffetta e Moka Moka Moka (Galatone), La Trombettiera (Maglie);
+    - Satellite Pizza (Copertino) e Mare e Carta (Santa Maria): muro di 3,9 m, sono alte apposta un metro e dieci;
+    - Il Compasso (Squinzano), Viti e Chiovi (Salice) e la catena di Cicli e Ricicli (Aradeo): dettagli fini, da lontano possono tremolare.
+    - **Ne mancano 9**, già scritte e provate nello stesso file ma non disegnate in definitiva né messe nel gioco: `squinzano_il_divano torresangiovanni_aquilone
+      torresangiovanni_potium torresangiovanni_il_ricciu tricase_pimocchio tuglie_cocci_interi ugento_piuma_d_oca ugento_sciarman ugento_otto_decimi`.
+      Per finirle: `python3 Tools/insegne_prove.py disegna <cartella> <id...>`, poi `python3 Tools/insegne_installa.py <cartella> <id...>`.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
