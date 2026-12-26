@@ -13,12 +13,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Generata a runtime da `world.json`.
 - **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
-- **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
-- **29 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino... con le marine di San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
+- **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai; le due linee del treno per Brindisi e Manduria si vedono proseguire oltre la recinzione, ma lì c'è un tronchino. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
+- **30 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano... con le marine di San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
 - **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa: da sopra Casalabate a Frigole, San Cataldo, Otranto, Leuca, Gallipoli e Porto Cesareo.
-- **51 stradine di campagna** dove passano quelle vere (Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
-- **Ferrovia** con 19 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre.
+- **52 stradine di campagna** dove passano quelle vere (Trepuzzi, Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
+- **Ferrovia** con 20 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre. Il giro è quello delle linee vere, comprese la Gallipoli–Casarano che passa accanto a Taviano e le due che escono dalla mappa.
 - **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno. A Otranto la tangenziale passa su due viadotti alti più di 20 metri, coi piloni nella valle e le stradine sotto.
 - **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.
 - **Uliveti**, anche quelli seccati dalla Xylella. Quello di nonna Tetta è mezzo sano e mezzo secco, con l'aia, le reti per la raccolta e il casolare crollato in cui si entra. Poi pini, lecci, palme e pajare.
@@ -38,10 +38,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Paesi reali
 
-- Tutti i 29 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
-- Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (31.000 corpi di fabbrica misurati).
+- Tutti i 30 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
+- Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (36.000 corpi di fabbrica misurati).
 - Isolati veri tutti al loro posto, anche al bordo del paese.
 - Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
+- Squinzano, a nord di Lecce, è l'ultima fermata prima di Brindisi: la stazione col suo piazzale, il centro storico attorno a Piazza San Nicola, il viale largo di Piazza Vittoria e, oltre i binari, il Santuario dell'Annunziata. Via Diaz passa sotto la ferrovia, come nella realtà.
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
 - Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità. La piazza del castello sta in alto e la banchina delle barche sette metri più sotto; dal ponte si scende a piedi, per due scalinate, al parcheggio e al mercato del pesce. Nella città nuova piazza Malta e il lungomare Marconi stanno sopra il loro muro, col mare davanti.
@@ -170,7 +171,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Locali
 
-- ~2.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- ~2.800 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
 - Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. Anche gli altri negozi (alimentari, macellerie, tabacchi, parrucchieri, abbigliamento, ferramenta...): Tuglie ne ha 45 in tutto, Aradeo 82, Copertino 109. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina hanno un'insegna tutta loro 71 negozi, quasi tutte a forma di qualcosa: la matita della cartoleria, la tartaruga-valigia della pelletteria, la balla di paglia con l'ago, il sipario del teatro, le lettere infilate nello spiedo della rosticceria. Dieci sporgono dal muro.
 - Negli altri paesi hanno un'insegna tutta loro 392 locali, catene comprese: quelli vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò, e almeno due in ogni altro paese.
@@ -187,7 +188,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Traffico** con auto guidate dall'IA sulle strade vere e **pedoni** che passeggiano sui marciapiedi dei paesi.
 - I passanti commentano in dialetto quello che succede (il tempo, la sera, la tua macchina) e protestano se li sfiori o li urti con l'auto.
 - I passanti sono persone vere come i protagonisti (Microsoft Rocketbox, 41 facce diverse, con la faccia animata), e fra loro non girano più copie dei personaggi della storia.
-- Sei sono **anziani veri**, con facce da ottant'anni e il corpo curvo: la vedova in nero con la crocchia, la nonna col foulard a fiori, quella col golf lilla, il contadino con la coppola e i baffi bianchi, uno in camicia e cravatta, uno col golf a rombi.
+- Sei sono **anziani veri**, con facce da ottant'anni e il corpo curvo: la vedova in nero con gli occhiali, la nonna col foulard a fiori, quella col golf lilla, il contadino con la coppola e i baffi bianchi, uno in camicia e cravatta, uno col golf a rombi.
 - La stessa faccia non ha sempre lo stesso **corpo**: magro, con la pancetta, panciuto, robusto, grosso, muscoloso. Vale anche per scagnozzi e carabinieri.
 - In spiaggia i bagnanti stanno stesi, seduti o in acqua, parlano del mare in dialetto, e se si spara o gli arriva addosso un'auto si alzano e scappano.
 - I passanti derubati non spariscono sotto gli occhi.
@@ -232,7 +233,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I dialoghi delle missioni sono scene come nei GTA: bande nere, la telecamera stacca su chi parla (campo largo, di spalle, primo piano) e si muove piano, i personaggi camminano, gesticolano, fumano, si girano e si picchiano mentre parlano; segnalini e minimappa spariscono.
 - "Il ritorno" è la prima missione scritta così.
 - Ogni battuta può avere un umore: chi parla punta il dito arrabbiato, abbassa la testa triste, si mette le mani nei capelli, si tira indietro sorpreso coi palmi aperti, ride, implora a mani giunte o alza le spalle.
-- Uccio e i 15 personaggi della storia (dal 23/12/2026 anche Don Totò, Mamma Nzina e la commissaria, che prima avevano il corpo di un passante) hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
+- Uccio e 18 personaggi della storia e delle secondarie (dal 23/12/2026 anche Don Totò, Mamma Nzina e la commissaria, dal 26/12/2026 donna Cesira, cummare Ndata e mesciu Chiccu, che prima avevano il corpo di un passante) hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
+- **Nonna Tetta, donna Cesira, cummare Ndata e mesciu Chiccu** sono anziani per davvero, ognuno con una faccia sua; quando un anziano parla la bocca si apre e si vedono i denti.
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
 - Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.
@@ -339,6 +341,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Auto su commissione**: dopo *Cavallo di ritorno* Don Mimmo manda sul telefono una [lista di tre mezzi](hud/lista_don_mimmo.jpg) da rubare, con paese, via e prezzo.
   - Due sono parcheggiati nella loro via e hanno l'antifurto: se qualcuno ti vede, prendi una stella. Il terzo gira per il paese, guidato da qualcuno. Da vicino una freccia dice qual è; vale qualunque mezzo rubato di quel modello.
   - Si porta sotto la serranda dell'officina di Galatina, senza carabinieri dietro. Ogni botta abbassa il prezzo, che si legge in alto mentre guidi. A lista finita c'è un premio e ne arriva un'altra, con mezzi più cari in paesi più lontani.
+  - Oppure il [**cavallo di ritorno**](hud/cavallo_di_ritorno.jpg): appena rubata, in rubrica c'è il numero del padrone. Lo chiami, fissate in campagna e gliela rivendi al doppio, ma la lista resta senza premio. All'appuntamento c'è chi paga, chi si è portato i carabinieri e chi i cugini con la mazza: si capisce da come parla al telefono, e arrivando da che cosa c'è attorno.
+  - Le auto care hanno spesso il **localizzatore**, e allora i carabinieri ci sono sempre. Per saperlo si nasconde l'auto in campagna e si va via: dopo otto ore di gioco o l'hanno trovata, o è pulita e il padrone paga ancora di più.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 

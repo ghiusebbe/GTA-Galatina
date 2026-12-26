@@ -153,8 +153,9 @@ def confine(world):
     for r in json.load(open(os.path.join(ROOT, "strade.json"), encoding="utf-8"))["roads"]:
         lato = [point_in_poly(dentro, x, z) for x, z in zip(r["points"][::2], r["points"][1::2])]
         passi = sum(a != b for a, b in zip(lato, lato[1:]))
-        if passi > 1 or not any(lato):
-            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo una: lì ci va il cantiere)")
+        massimo = 2 if r["id"] == "ferrovia" and not lato[0] and not lato[-1] else 1      # una linea può uscire dai due capi (Brindisi e Manduria)
+        if passi > massimo or not any(lato):
+            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo {massimo}: lì ci va il cantiere)")
 
 
 def main():
@@ -920,6 +921,46 @@ def main():
     except (OSError, KeyError, TypeError, json.JSONDecodeError) as e:
         errors.append(f"auto_commissione.json non si legge ({e!r})")
 
+    # --- cavallo_di_ritorno.json: i padroni delle auto rubate (Missions/Padroni.cs, Missions/CavalloDiRitorno.cs)
+    try:
+        cavallo = json.load(open(os.path.join(ROOT, "cavallo_di_ritorno.json"), encoding="utf-8"))
+        gente = {p["model"] for p in json.load(open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8-sig"))["personaggi"]}
+        if not 1 < cavallo["riscatto"] < cavallo["riscattoPulita"]:
+            errors.append("cavallo_di_ritorno.json: il padrone deve pagare più di Don Mimmo ('riscatto' > 1), e ancora di più per l'auto pulita")
+        if not 1 <= cavallo["quarantena"] <= 23:
+            errors.append("cavallo_di_ritorno.json: 'quarantena' va da 1 a 23 ore")
+        fino = [f["fino"] for f in cavallo["localizzatori"]]
+        if not fino or fino[-1] != 0 or fino[:-1] != sorted(fino[:-1]) or any(not 0 <= f["suCento"] <= 100 for f in cavallo["localizzatori"]):
+            errors.append("cavallo_di_ritorno.json: 'localizzatori' va dalla fascia più bassa alla più alta, e l'ultima ha 'fino' 0")
+        visti = set()
+        for p in cavallo["padroni"]:
+            chi = f"cavallo_di_ritorno.json: padrone '{p.get('id')}'"
+            if not p.get("id") or p["id"] in visti:
+                errors.append(f"{chi}: 'id' manca o c'è due volte")
+            visti.add(p.get("id"))
+            if p.get("fa") not in ("paga", "carabinieri", "amici"):
+                errors.append(f"{chi}: 'fa' è '{p.get('fa')}' (ci sono: paga, carabinieri, amici)")
+            for m in [p.get("model")] + [a.get("model") for a in p.get("amici", [])]:
+                if m not in gente:
+                    errors.append(f"{chi}: il modello {m} non è in personaggi.json")
+            if (p.get("fa") == "amici") != bool(p.get("amici")) or (p.get("fa") == "amici") != bool(p.get("dopo")):
+                errors.append(f"{chi}: 'amici' e 'dopo' servono solo, e sempre, a chi si porta gli amici")
+            nome = "La padrona" if p.get("donna") else "Il padrone"
+            for scena in ("telefono", "incontro") + (("dopo",) if p.get("dopo") else ()):
+                righe = p.get(scena) or [{}]
+                for l in righe:
+                    if not l.get("text") or l.get("speaker") not in ("{io}", nome):
+                        errors.append(f"{chi}, '{scena}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{nome}'")
+            detto = " ".join(l.get("text", "") for l in p.get("telefono", []))
+            if "{prezzo}" not in detto or "{dove}" not in detto:
+                errors.append(f"{chi}: al telefono si devono dire {{prezzo}} e {{dove}}")
+        if sum(p.get("fa") == "paga" for p in cavallo["padroni"]) < 2 or len(visti) < 3:
+            errors.append("cavallo_di_ritorno.json: servono almeno tre padroni, e due che pagano")
+        if {s.get("dialetto") for s in cavallo["satellite"]} != {True, False} or any(l.get("speaker") not in ("{io}", "{chi}") for s in cavallo["satellite"] for l in s["righe"]):
+            errors.append("cavallo_di_ritorno.json: 'satellite' vuole una versione in dialetto e una in italiano, dette da '{chi}' e '{io}'")
+    except (OSError, KeyError, TypeError, IndexError, json.JSONDecodeError) as e:
+        errors.append(f"cavallo_di_ritorno.json non si legge ({e!r})")
+
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
@@ -945,7 +986,7 @@ def main():
                 errors.append(f"{chi}: 'fa' è '{c.get('fa')}' (ci sono: {', '.join(servono)})")
                 continue
             ha, vuole = {r.get("quando") for r in c["risposte"]}, set(servono[c["fa"]].split())
-            di_persona = {"consegna", "rovinata", "lista_finita"} if c.get("lista") else set()      # in officina, quando gli si porta un'auto
+            di_persona = {"consegna", "rovinata", "lista_finita", "lista_mancante"} if c.get("lista") else set()      # in officina, quando gli si porta un'auto
             vuole |= di_persona
             if c.get("lista") and not c.get("cheLista"):
                 errors.append(f"{chi}: 'lista' senza 'cheLista'")

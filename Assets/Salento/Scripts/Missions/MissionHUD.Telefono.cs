@@ -18,7 +18,7 @@ namespace Salento.Missions
     {
         public KeyCode phoneKey = KeyCode.T;
 
-        enum Pagina { Casa, Rubrica, Chiamate, Suoneria, Taxi, Mimmo, Linea }
+        enum Pagina { Casa, Rubrica, Chiamate, Suoneria, Taxi, Mimmo, Padrone, Linea }
         enum StatoLinea { Squilla, Chiama, InLinea, Finita, Muto }
 
         class RigaTel
@@ -29,7 +29,7 @@ namespace Salento.Missions
             public bool caro;                       // non bastano i soldi
             public Telefono.Contatto contatto;
             public TownData citta;
-            public AutoCercata auto;                // la lista di Don Mimmo
+            public AutoCercata auto;                // la lista di Don Mimmo, o l'auto di cui si chiama il padrone
             public string iniziale;                 // marca senza stemma: la sua lettera
         }
 
@@ -54,7 +54,7 @@ namespace Salento.Missions
         int m_telMinuto = -1;
 
         StatoLinea m_linea;
-        string m_lineaChi, m_lineaTesto, m_nota, m_notaSotto, m_premioLista;
+        string m_lineaChi, m_lineaTesto, m_nota, m_notaSotto, m_premioLista, m_chiPadrone;
         float m_lineaDa;
         int m_lineaSecondi = -1;
         bool m_telAvanti;
@@ -220,15 +220,68 @@ namespace Salento.Missions
                     SalentoAudio.PlayUi("ui_ok");
                     ChiudiTelefono();
                     break;
+                case Pagina.Padrone:
+                    var ritorno = CavalloDiRitorno.Instance;
+                    if (ritorno.Voce == null) { Indietro(); break; }     // nel frattempo l'auto non è più qui
+                    if (s == 1) { ritorno.Nascondi(); ChiudiTelefono(); break; }
+                    if (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0) { AutoSuCommissione.Instance.Avvisa("Prima semina i carabinieri", 4f); break; }
+                    var lui = ritorno.Contatto();
+                    if (lui != null) Chiama(lui.nome, lui, null);
+                    else AutoSuCommissione.Instance.Avvisa("Qui vicino non c'è un posto fuori mano", 4f);
+                    break;
             }
         }
 
+        /// <summary>In cima alla rubrica: il padrone dell'auto rubata, l'appuntamento già preso con lui o l'auto lasciata in campagna.</summary>
+        RigaTel RigaPadrone()
+        {
+            var ritorno = CavalloDiRitorno.Instance;
+            if (ritorno == null || MissionManager.Instance.ActiveMission != null) return null;
+            var n = CavalloDiRitorno.Nascosta;
+            var a = ritorno.Voce;
+            if (a != null)
+                return ConStemma(new RigaTel { nome = Padroni.Di(a.padrone).Nome, sotto = ritorno.Fissato ? ritorno.Dove : VehicleCatalog.GetName(a.model),
+                    destra = Hud.Euro(ritorno.Prezzo(false)), icona = ritorno.Fissato ? IcMappa : IcCornetta, auto = a });
+            if (n == null || !AutoSuCommissione.Aperta) return null;
+            a = MissionManager.Instance.Save.listaAuto.Find(x => x.model == n.model && !x.fatta);
+            if (a == null) return null;
+            int ore = Mathf.CeilToInt(n.ore);
+            return ConStemma(new RigaTel { nome = "Auto nascosta", sotto = VehicleCatalog.GetName(a.model),
+                destra = a.pulita ? "non la cercano" : ore > 0 ? $"ancora {(ore == 1 ? "un'ora" : ore + " ore")}" : "stai alla larga", icona = IcMappa, auto = a });
+        }
+
+        static RigaTel ConStemma(RigaTel r)
+        {
+            string marca = VehicleCatalog.GetEntry(r.auto.model)?.marca ?? "";
+            r.volto = Stemmi.Marca(marca);
+            r.iniziale = marca.Length > 0 ? marca.Substring(0, 1) : "";
+            return r;
+        }
+
+        /// <summary>Con l'appuntamento preso o l'auto nascosta, la riga del padrone segna il posto sulla mappa.</summary>
+        void SegnaPadrone()
+        {
+            var n = CavalloDiRitorno.Nascosta;
+            bool lui = CavalloDiRitorno.Instance.Voce != null;
+            if (SalentoMinimap.Instance == null || (!lui && n == null)) return;
+            SalentoMinimap.Instance.Segna(lui ? CavalloDiRitorno.Instance.Posto : new Vector3(n.x, n.y, n.z));
+            AutoSuCommissione.Instance.Avvisa("Segnata sulla mappa: " + (lui ? CavalloDiRitorno.Instance.Dove : "l'auto nascosta"), 4f);
+            SalentoAudio.PlayUi("ui_ok");
+            ChiudiTelefono();
+        }
+
         /// <summary>Pagine che si aprono da un contatto: tornando indietro si torna da dove si veniva.</summary>
-        static bool DiUno(Pagina p) => p == Pagina.Taxi || p == Pagina.Mimmo;
+        static bool DiUno(Pagina p) => p == Pagina.Taxi || p == Pagina.Mimmo || p == Pagina.Padrone;
 
         /// <summary>Il taxi vuole sapere prima dove, Don Mimmo ha anche la lista delle auto; gli altri si chiamano e basta.</summary>
         void Contatta(RigaTel r)
         {
+            if (r.auto != null)
+            {
+                if (r.icona == IcMappa) SegnaPadrone();
+                else if (CavalloDiRitorno.Instance.Voce != null) Vai(Pagina.Padrone, 0);
+                return;
+            }
             if (r.contatto != null && r.contatto.fa == "taxi") { Vai(Pagina.Taxi, 0, r.contatto); return; }
             if (HaLaLista(r.contatto)) { Vai(Pagina.Mimmo, 0, r.contatto); return; }
             Chiama(r.contatto != null ? r.contatto.nome : r.nome, r.contatto, null);
@@ -250,6 +303,8 @@ namespace Salento.Missions
             m_pagina = dove;
             m_telPrima = 0;
             m_righeTel.Clear();
+            var padrone = dove == Pagina.Rubrica ? RigaPadrone() : null;
+            if (padrone != null) m_righeTel.Add(padrone);
             if (dove == Pagina.Casa || dove == Pagina.Rubrica)
                 foreach (var c in Telefono.Contatti)
                 {
@@ -282,11 +337,21 @@ namespace Salento.Missions
                 m_righeTel.Add(new RigaTel { nome = "Ripara l'auto", sotto = "Quella che hai adesso", destra = Telefono.Prezzo(uno, mm.Save), volto = Telefono.Volto(uno.nome), contatto = uno });
                 foreach (var a in mm.Save.listaAuto)
                 {
-                    string marca = VehicleCatalog.GetEntry(a.model)?.marca ?? "", paese = SalentoWorld.Instance.Data.towns.Find(t => t.id == a.paese)?.name;
-                    m_righeTel.Add(new RigaTel { nome = VehicleCatalog.GetName(a.model), sotto = a.fatta ? "Consegnata" : a.gira ? paese + ", in giro" : paese + ", " + a.via,
-                        destra = a.fatta ? "" : Hud.Euro(ListaAuto.Paga(a.model, 1f)), volto = Stemmi.Marca(marca), iniziale = marca.Length > 0 ? marca.Substring(0, 1) : "", auto = a, icona = a.fatta ? IcSpunta : IcMappa });
+                    string paese = SalentoWorld.Instance.Data.towns.Find(t => t.id == a.paese)?.name;
+                    m_righeTel.Add(ConStemma(new RigaTel { nome = VehicleCatalog.GetName(a.model), sotto = a.resa ? Padroni.Ridata(a) : a.fatta ? "Consegnata" : CavalloDiRitorno.Nasconde(a) ? "Nascosta" : a.gira ? paese + ", in giro" : paese + ", " + a.via,
+                        destra = a.fatta ? "" : Hud.Euro(ListaAuto.Paga(a.model, 1f)), auto = a, icona = a.fatta ? IcSpunta : IcMappa }));
                 }
-                m_premioLista = "Tutte e tre: altri " + Hud.Euro(ListaAuto.Premio(mm.Save.listeAuto));
+                m_premioLista = mm.Save.listaAuto.Exists(a => a.resa) ? "Una è tornata al padrone: niente premio" : "Tutte e tre: altri " + Hud.Euro(ListaAuto.Premio(mm.Save.listeAuto));
+            }
+            else if (dove == Pagina.Padrone)
+            {
+                var ritorno = CavalloDiRitorno.Instance;
+                var a = ritorno.Voce;
+                m_chiPadrone = Padroni.Di(a.padrone).Nome;
+                m_righeTel.Add(new RigaTel { nome = "Chiama", sotto = "La rivuole indietro", destra = Hud.Euro(ritorno.Prezzo(false)), volto = Telefono.Volto("") });
+                if (!a.pulita)
+                    m_righeTel.Add(ConStemma(new RigaTel { nome = "Nascondi l'auto", sotto = $"{Mathf.RoundToInt(Padroni.Quarantena)} ore in campagna", destra = "poi " + Hud.Euro(ritorno.Prezzo(true)), auto = a, icona = IcMappa }));
+                m_premioLista = a.pulita ? "Non la cerca nessuno" : "Se ha il localizzatore, chi la cerca la trova";
             }
             m_telScelta = Mathf.Max(0, scelta);
         }
@@ -400,6 +465,9 @@ namespace Salento.Missions
                     dopo = () => { if (acts != null && auto != null && Paga()) acts.RiparaQui(auto); };
                     return "normale";
                 }
+                case "padrone":
+                    dopo = () => { if (CavalloDiRitorno.Instance.Fissa()) { m_nota = "Ti aspetta"; m_notaSotto = CavalloDiRitorno.Instance.Dove; } };
+                    return "normale";
                 default: return null;
             }
         }
@@ -471,7 +539,7 @@ namespace Salento.Missions
             switch (m_pagina)
             {
                 case Pagina.Casa: DisegnaCasa(save); break;
-                case Pagina.Rubrica: Intesta("Rubrica"); DisegnaRighe(60f, 42f); Tasti("Chiama", "Indietro"); break;
+                case Pagina.Rubrica: Intesta("Rubrica"); DisegnaRighe(60f, 42f); Tasti(m_righeTel.Count > 0 && m_righeTel[m_telScelta].auto != null ? m_righeTel[m_telScelta].icona == IcMappa ? "Segna" : "Apri" : "Chiama", "Indietro"); break;
                 case Pagina.Chiamate:
                     Intesta("Chiamate");
                     if (m_righeTel.Count == 0) Dici("Ancora nessuna", SchermoLargo * 0.5f, 200f, 15f, s_tenue, 0.5f, Hud.Mano.Piana);
@@ -485,6 +553,12 @@ namespace Salento.Missions
                     Dici(m_premioLista, SchermoLargo * 0.5f, 324f, 13.5f, Hud.Tufo, 0.5f, Hud.Mano.Piana, SchermoLargo - 24f);
                     var scelta = m_righeTel[m_telScelta].auto;
                     Tasti(scelta == null ? "Chiama" : scelta.fatta ? null : "Segna", "Indietro");
+                    break;
+                case Pagina.Padrone:
+                    Intesta(m_chiPadrone);
+                    DisegnaRighe(60f, 42f);
+                    Dici(m_premioLista, SchermoLargo * 0.5f, 324f, 13.5f, Hud.Tufo, 0.5f, Hud.Mano.Piana, SchermoLargo - 24f);
+                    Tasti(m_telScelta == 0 ? "Chiama" : "Nascondi", "Indietro");
                     break;
                 case Pagina.Suoneria: Intesta("Suoneria"); DisegnaSuoneria(save, sfondo); Tasti("Scegli", "Indietro"); break;
                 case Pagina.Linea: DisegnaLinea(); break;

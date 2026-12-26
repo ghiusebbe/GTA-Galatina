@@ -332,8 +332,9 @@ class Corpo:
             x, i = np.unique(x, axis=0, return_inverse=True)
             g.f(strato).f(a).prop[0] = ("d", Arr.da("d", x))
             g.f(strato).f(b).prop[0] = ("i", Arr.da("i", i.ravel()))
-        if g.f("LayerElementColor"):
-            g.f("LayerElementColor").f("ColorIndex").prop[0] = ("i", Arr.da("i", np.zeros(len(t) * 3)))
+        for strato in g.figli:                                  # certi corpi Rocketbox ne hanno due
+            if strato.nome == "LayerElementColor":
+                strato.f("ColorIndex").prop[0] = ("i", Arr.da("i", np.zeros(len(t) * 3)))
         g.f("LayerElementMaterial").f("Materials").prop[0] = ("i", Arr.da("i", mat))
         for o in self.fbx.oggetti:
             if o.nome == "Deformer" and o.p(2) == "Cluster" and o.f("Indexes") is not None:
