@@ -26,7 +26,9 @@ File: `Assets/Salento/Resources/Salento/personaggi.json`.
   - `fallbackRisorsa`: modello UAL di ripiego se il modello dedicato non è ancora stato esportato.
   - `archetipo`: categoria (es. `paese`, `anziano`, `scagnozzo`, `carabiniere`).
   - `randomizza`: se `true`, abilita la variazione automatica di aspetto, tinta vestiti/pelle, altezza e passo.
-- **`archetipi`**: definisce i pool di folla (pesi di comparsa, lista risorse UAL, range `scalaMin/Max`, `larghezzaMin/Max`, `velocitaMin/Max`, palette `tinteVestiti` e `tintePelle`).
+  - `andatura`: come cammina e come sta fermo, un id di `andature.json` (elenco in [MISSIONI.md](MISSIONI.md)). Senza, cammina come tutti; se è `randomizza` pesca dall'archetipo.
+- **`donne`**: come cominciano i nomi dei modelli di donna. Un modello nuovo di donna va aggiunto qui: nei dialoghi userà i gesti registrati da un'attrice.
+- **`archetipi`**: definisce i pool di folla (pesi di comparsa, lista risorse UAL, range `scalaMin/Max`, `larghezzaMin/Max`, `velocitaMin/Max`, palette `tinteVestiti` e `tintePelle`, `andature` coi loro pesi: `normale` = come tutti).
 - **`folla.preferisciUal`**: se `true`, anche tutti i pedoni e guidatori del traffico usano personaggi riggati Quaternius UAL (stessa qualità di Uccio) con randomizzazione runtime, al posto dei vecchi modelli low-poly in `Persone/`.
 
 ### Pipeline Blender per nuovi personaggi (stessa qualità di Uccio)
