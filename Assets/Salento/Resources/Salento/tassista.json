@@ -1,0 +1,378 @@
+{
+  "note": "Il tassista abusivo: a Lecce, su un'auto qualsiasi, tenendo premuto L. Codice in Missions/Clienti.cs (queste regole) e Missions/TassistaAbusivo.cs. 'tariffa' = euro fissi a corsa, più 'alKm' per ogni chilometro di strada; 'fretta' = quanto si aggiunge al massimo, in parte della tariffa, per il tempo avanzato; 'respiro' = secondi in più a ogni corsa; 'persi' = quanti clienti si possono perdere prima che finisca il turno; 'premio' = euro la prima volta che si portano 'traguardo' clienti in un turno. 'posti': 'poi' in world.json, 'nome' sullo schermo, 'a' = con la preposizione, 'dial' = lo stesso in leccese (se manca vale 'a'). 'clienti': 'tipo' turista, sposa o emigrante; 'ore' = da che ora a che ora; 'peso' = quanto capita spesso; 'da' = dove aspetta e 'mete' = dove va (senza, una via qualsiasi); 'umore' = come si chiama la barra, 'soffre' = che cosa la riempie (curve, frenate, derapate, botte, lento, contromano, veloce: 1 = normale); 'velocita' = metri al secondo di media per arrivare in tempo; 'mancia' = euro al massimo; 'sporca' = euro per pulire i sedili se si riempie la barra. Battute: 'sale' quando parte, 'meta' a metà strada, 'botta', 'lento' e 'contromano' una volta sola, 'basta' con la barra piena, 'bene' in tempo, 'male' in ritardo. {io} chi gioca, {a} e {A} = dove va con la preposizione (in leccese se parla leccese), {dove} = solo il nome. 'tassista' = quello vero: arriva dopo 'dopo' clienti dello stesso turno; 'auto' in veicoli.json; 'secondi' = quanto insiste.",
+  "citta": "lecce",
+  "tariffa": 8,
+  "alKm": 9,
+  "fretta": 0.6,
+  "respiro": 20,
+  "persi": 3,
+  "traguardo": 10,
+  "premio": 500,
+  "chiamate": ["Taxi!", "Oh, taxi!", "Taxi! Di qua!"],
+  "posti": [
+    { "poi": "lecce_santoronzo", "nome": "Piazza Sant'Oronzo", "a": "in Piazza Sant'Oronzo" },
+    { "poi": "lecce_duomo", "nome": "Piazza Duomo", "a": "in Piazza Duomo", "dial": "a lu Duomu" },
+    { "poi": "lecce_porta_napoli", "nome": "Porta Napoli", "a": "a Porta Napoli" },
+    { "poi": "lecce_castello", "nome": "il Castello", "a": "al Castello" },
+    { "poi": "lecce_santirene", "nome": "Sant'Irene", "a": "a Sant'Irene" },
+    { "poi": "lecce_porta_rudiae", "nome": "Porta Rudiae", "a": "a Porta Rudiae" },
+    { "poi": "lecce_santa_croce", "nome": "Santa Croce", "a": "a Santa Croce" },
+    { "poi": "lecce_san_matteo", "nome": "San Matteo", "a": "a San Matteo" },
+    { "poi": "lecce_rosario", "nome": "il Rosario", "a": "al Rosario", "dial": "a lu Rosariu" },
+    { "poi": "lecce_carmine", "nome": "il Carmine", "a": "al Carmine", "dial": "a lu Carmine" },
+    { "poi": "lecce_stazione", "nome": "la stazione", "a": "alla stazione" }
+  ],
+  "clienti": [
+    {
+      "id": "milanese",
+      "tipo": "turista",
+      "nome": "il turista",
+      "model": 930,
+      "donna": false,
+      "ore": [18, 5],
+      "peso": 3,
+      "da": ["lecce_santoronzo", "lecce_duomo", "lecce_porta_napoli", "lecce_castello", "lecce_santirene", "lecce_porta_rudiae"],
+      "umore": "Nausea",
+      "soffre": { "curve": 1, "frenate": 1, "derapate": 1, "botte": 0.6 },
+      "velocita": 9,
+      "mancia": 12,
+      "sporca": 20,
+      "sale": [
+        { "speaker": "Il turista", "text": "Mi porti {a}. Che paese è, questo?" },
+        { "speaker": "{io}", "text": "Lecce." },
+        { "speaker": "Il turista", "text": "Ah. Bella Lecce." }
+      ],
+      "meta": [
+        { "speaker": "Il turista", "text": "Gira la strada o gira lei?" }
+      ],
+      "botta": [
+        { "speaker": "Il turista", "text": "Avanti, è aperto." }
+      ],
+      "basta": [
+        { "speaker": "Il turista", "text": "Accosti. Il rosato torna su." }
+      ],
+      "bene": [
+        { "speaker": "Il turista", "text": "Quanto vuole per la macchina?" }
+      ],
+      "male": [
+        { "speaker": "Il turista", "text": "Di qui ci siamo già passati. Due volte." }
+      ]
+    },
+    {
+      "id": "testimone",
+      "tipo": "turista",
+      "nome": "la testimone",
+      "model": 931,
+      "donna": true,
+      "ore": [18, 5],
+      "peso": 3,
+      "da": ["lecce_santoronzo", "lecce_duomo", "lecce_porta_napoli", "lecce_castello", "lecce_santirene", "lecce_porta_rudiae"],
+      "umore": "Nausea",
+      "soffre": { "curve": 1, "frenate": 1, "derapate": 1, "botte": 0.6 },
+      "velocita": 9,
+      "mancia": 12,
+      "sporca": 20,
+      "sale": [
+        { "speaker": "La testimone", "text": "Siamo un addio al nubilato. {A}, per favore." },
+        { "speaker": "{io}", "text": "E la sposa?" },
+        { "speaker": "La testimone", "text": "L'avevamo fino alle nove." }
+      ],
+      "meta": [
+        { "speaker": "La testimone", "text": "Non girare così, ho mangiato dodici ricci." }
+      ],
+      "botta": [
+        { "speaker": "La testimone", "text": "Era la sposa?" }
+      ],
+      "basta": [
+        { "speaker": "La testimone", "text": "I ricci. Fermati." }
+      ],
+      "bene": [
+        { "speaker": "La testimone", "text": "Se la vedi, ha un velo con le lucine." }
+      ],
+      "male": [
+        { "speaker": "La testimone", "text": "Adesso cercano pure me." }
+      ]
+    },
+    {
+      "id": "inglese",
+      "tipo": "turista",
+      "nome": "l'inglese",
+      "model": 932,
+      "donna": false,
+      "ore": [18, 5],
+      "peso": 3,
+      "da": ["lecce_santoronzo", "lecce_duomo", "lecce_porta_napoli", "lecce_castello", "lecce_santirene", "lecce_porta_rudiae"],
+      "umore": "Nausea",
+      "soffre": { "curve": 1, "frenate": 1, "derapate": 1, "botte": 0.6 },
+      "velocita": 9,
+      "mancia": 14,
+      "sporca": 20,
+      "sale": [
+        { "speaker": "L'inglese", "text": "Hello. My house, please." },
+        { "speaker": "{io}", "text": "Which house?" },
+        { "speaker": "L'inglese", "text": "White. With a cat. It is on the key." },
+        { "speaker": "{io}", "text": "Sulla chiave c'è scritto {dove}." }
+      ],
+      "meta": [
+        { "speaker": "L'inglese", "text": "Slowly. The wine is moving." }
+      ],
+      "botta": [
+        { "speaker": "L'inglese", "text": "Have we arrived?" }
+      ],
+      "basta": [
+        { "speaker": "L'inglese", "text": "Stop. Stop. The octopus." }
+      ],
+      "bene": [
+        { "speaker": "L'inglese", "text": "That is the cat!" }
+      ],
+      "male": [
+        { "speaker": "L'inglese", "text": "This is not my cat." }
+      ]
+    },
+    {
+      "id": "sposa",
+      "tipo": "sposa",
+      "nome": "la sposa",
+      "model": 933,
+      "donna": true,
+      "dialetto": true,
+      "ore": [9, 19],
+      "peso": 3,
+      "mete": ["lecce_santa_croce", "lecce_san_matteo", "lecce_rosario", "lecce_carmine", "lecce_duomo"],
+      "umore": "Nervi",
+      "soffre": { "lento": 1, "botte": 0.6 },
+      "velocita": 11,
+      "mancia": 18,
+      "sale": [
+        { "speaker": "La sposa", "text": "{A}, fusci. L'organista sta sona te n'ura.", "it": "{A}, corri. L'organista suona da un'ora." },
+        { "speaker": "{io}", "text": "De n'ura? E tie?", "it": "Da un'ora? E tu?" },
+        { "speaker": "La sposa", "text": "Li capiddhri. Doi fiate.", "it": "I capelli. Due volte." }
+      ],
+      "meta": [
+        { "speaker": "La sposa", "text": "Fusci, ca quiddhru cangia idea.", "it": "Corri, che quello cambia idea." }
+      ],
+      "botta": [
+        { "speaker": "La sposa", "text": "Lu velu!", "it": "Il velo!" }
+      ],
+      "lento": [
+        { "speaker": "La sposa", "text": "A ppete facìa prima.", "it": "A piedi facevo prima." }
+      ],
+      "basta": [
+        { "speaker": "La sposa", "text": "Fèrmate. Me la fazzu a ppete.", "it": "Fermati. Me la faccio a piedi." }
+      ],
+      "bene": [
+        { "speaker": "La sposa", "text": "Trasi puru tie, ca ne manca nu testimone.", "it": "Entra pure tu, che ci manca un testimone." }
+      ],
+      "male": [
+        { "speaker": "La sposa", "text": "Nu nc'è cchiù nisciunu. Mancu lu prete.", "it": "Non c'è più nessuno. Nemmeno il prete." }
+      ]
+    },
+    {
+      "id": "sposo",
+      "tipo": "sposa",
+      "nome": "lo sposo",
+      "model": 934,
+      "donna": false,
+      "dialetto": true,
+      "ore": [9, 19],
+      "peso": 2,
+      "da": ["lecce_santa_croce", "lecce_san_matteo", "lecce_rosario", "lecce_carmine", "lecce_duomo"],
+      "mete": ["lecce_santa_croce", "lecce_san_matteo", "lecce_rosario", "lecce_carmine", "lecce_duomo"],
+      "umore": "Nervi",
+      "soffre": { "lento": 1, "botte": 0.6 },
+      "velocita": 11,
+      "mancia": 18,
+      "sale": [
+        { "speaker": "Lo sposo", "text": "Aggiu sbagliatu chiesa. {A}, fusci.", "it": "Ho sbagliato chiesa. {A}, corri." },
+        { "speaker": "{io}", "text": "E quandu te nd'ài ddunatu?", "it": "E quando te ne sei accorto?" },
+        { "speaker": "Lo sposo", "text": "Quannu è rriata la sposa. Nu era la mia.", "it": "Quando è arrivata la sposa. Non era la mia." }
+      ],
+      "meta": [
+        { "speaker": "Lo sposo", "text": "Lu prete tene pressa puru iddhru.", "it": "Il prete ha fretta pure lui." }
+      ],
+      "botta": [
+        { "speaker": "Lo sposo", "text": "Li nieddhri! Addù suntu li nieddhri?", "it": "Gli anelli! Dove sono gli anelli?" }
+      ],
+      "lento": [
+        { "speaker": "Lo sposo", "text": "Quiddhra me ccite.", "it": "Quella mi ammazza." }
+      ],
+      "basta": [
+        { "speaker": "Lo sposo", "text": "Scindu. Ci me ole, me spetta.", "it": "Scendo. Se mi vuole, mi aspetta." }
+      ],
+      "bene": [
+        { "speaker": "Lo sposo", "text": "Quista ete. La canuscu te comu grida.", "it": "È questa. La riconosco da come grida." }
+      ],
+      "male": [
+        { "speaker": "Lo sposo", "text": "Ànu chiusu. Crai ni lu dicu.", "it": "Hanno chiuso. Domani glielo dico." }
+      ]
+    },
+    {
+      "id": "fuga",
+      "tipo": "sposa",
+      "nome": "la sposa in fuga",
+      "model": 935,
+      "donna": true,
+      "ore": [9, 19],
+      "peso": 2,
+      "da": ["lecce_santa_croce", "lecce_san_matteo", "lecce_rosario", "lecce_carmine", "lecce_duomo"],
+      "mete": ["lecce_stazione"],
+      "umore": "Nervi",
+      "soffre": { "lento": 1, "botte": 0.6 },
+      "velocita": 11,
+      "mancia": 25,
+      "sale": [
+        { "speaker": "La sposa in fuga", "text": "Alla stazione. Presto." },
+        { "speaker": "{io}", "text": "La chiesa è di là." },
+        { "speaker": "La sposa in fuga", "text": "Lo so dov'è la chiesa." }
+      ],
+      "meta": [
+        { "speaker": "La sposa in fuga", "text": "Se chiama lui, qui non c'è nessuno." }
+      ],
+      "botta": [
+        { "speaker": "La sposa in fuga", "text": "Continui, continui." }
+      ],
+      "lento": [
+        { "speaker": "La sposa in fuga", "text": "Mia suocera a piedi va più forte." }
+      ],
+      "basta": [
+        { "speaker": "La sposa in fuga", "text": "Lasci stare. Torno di là." }
+      ],
+      "bene": [
+        { "speaker": "La sposa in fuga", "text": "Tenga il resto. E pure il bouquet." }
+      ],
+      "male": [
+        { "speaker": "La sposa in fuga", "text": "È partito. Mi sa che mi sposo." }
+      ]
+    },
+    {
+      "id": "stoccarda",
+      "tipo": "emigrante",
+      "nome": "l'emigrante",
+      "model": 936,
+      "donna": false,
+      "dialetto": true,
+      "ore": [5, 24],
+      "peso": 3,
+      "da": ["lecce_stazione"],
+      "umore": "Paura",
+      "soffre": { "botte": 1.2, "contromano": 1, "derapate": 1, "veloce": 1 },
+      "velocita": 7,
+      "mancia": 15,
+      "sale": [
+        { "speaker": "L'emigrante", "text": "{A}, nipote. E chianu, ca tegnu li bicchieri.", "it": "{A}, nipote. E piano, che ho i bicchieri." },
+        { "speaker": "{io}", "text": "De addù ieni?", "it": "Da dove vieni?" },
+        { "speaker": "L'emigrante", "text": "Te Stoccarda. Quarant'anni aggiu fatti.", "it": "Da Stoccarda. Quarant'anni ho fatto." }
+      ],
+      "meta": [
+        { "speaker": "L'emigrante", "text": "A Stoccarda nu fùscenu cusì.", "it": "A Stoccarda non corrono così." }
+      ],
+      "botta": [
+        { "speaker": "L'emigrante", "text": "Li bicchieri!", "it": "I bicchieri!" }
+      ],
+      "contromano": [
+        { "speaker": "L'emigrante", "text": "A Stoccarda te lèanu la patente.", "it": "A Stoccarda ti tolgono la patente." }
+      ],
+      "basta": [
+        { "speaker": "L'emigrante", "text": "Lassame cquài. La strata me la ricordu.", "it": "Lasciami qui. La strada me la ricordo." }
+      ],
+      "bene": [
+        { "speaker": "L'emigrante", "text": "Quista era casa noscia. Moi ete nu B&B.", "it": "Questa era casa nostra. Adesso è un B&B." }
+      ],
+      "male": [
+        { "speaker": "L'emigrante", "text": "Te Stoccarda a cquài nc'aggiu misu te menu.", "it": "Da Stoccarda a qui ci ho messo di meno." }
+      ]
+    },
+    {
+      "id": "pasta",
+      "tipo": "emigrante",
+      "nome": "il ragazzo",
+      "model": 937,
+      "donna": false,
+      "dialetto": true,
+      "ore": [5, 24],
+      "peso": 3,
+      "da": ["lecce_stazione"],
+      "umore": "Nervi",
+      "soffre": { "lento": 1, "botte": 0.8 },
+      "velocita": 11,
+      "mancia": 15,
+      "sale": [
+        { "speaker": "Il ragazzo", "text": "{A}, fusci. Màtrima à calata la pasta.", "it": "{A}, corri. Mia madre ha calato la pasta." },
+        { "speaker": "{io}", "text": "Quandu?", "it": "Quando?" },
+        { "speaker": "Il ragazzo", "text": "Quannu stìa a Brindisi.", "it": "Quando ero a Brindisi." }
+      ],
+      "meta": [
+        { "speaker": "Il ragazzo", "text": "À chiamatu. La sta scula.", "it": "Ha chiamato. La sta scolando." }
+      ],
+      "botta": [
+        { "speaker": "Il ragazzo", "text": "Nu murimu pe' la pasta.", "it": "Non moriamo per la pasta." }
+      ],
+      "lento": [
+        { "speaker": "Il ragazzo", "text": "Se sta scoce.", "it": "Si sta scuocendo." }
+      ],
+      "basta": [
+        { "speaker": "Il ragazzo", "text": "Fèrmate. Moi ete scotta.", "it": "Fermati. Ormai è scotta." }
+      ],
+      "bene": [
+        { "speaker": "Il ragazzo", "text": "Trasi, ca nd'à fattu nu chilu.", "it": "Entra, che ne ha fatto un chilo." }
+      ],
+      "male": [
+        { "speaker": "Il ragazzo", "text": "La sienti? Sta grida te casa.", "it": "La senti? Sta gridando da casa." }
+      ]
+    },
+    {
+      "id": "sugo",
+      "tipo": "emigrante",
+      "nome": "la ragazza",
+      "model": 938,
+      "donna": true,
+      "ore": [5, 23],
+      "peso": 3,
+      "mete": ["lecce_stazione"],
+      "umore": "Paura",
+      "soffre": { "botte": 1.2, "contromano": 1, "derapate": 1, "veloce": 1 },
+      "velocita": 8,
+      "mancia": 15,
+      "sporca": 15,
+      "sale": [
+        { "speaker": "La ragazza", "text": "Alla stazione. Piano, che c'è il sugo." },
+        { "speaker": "{io}", "text": "Quanto?" },
+        { "speaker": "La ragazza", "text": "Tre bottiglie. Mia madre dice che a Bologna non c'è." }
+      ],
+      "meta": [
+        { "speaker": "La ragazza", "text": "Si muove. Il sugo, si muove." }
+      ],
+      "botta": [
+        { "speaker": "La ragazza", "text": "È sugo o sono io?" }
+      ],
+      "contromano": [
+        { "speaker": "La ragazza", "text": "Il treno lo vorrei prendere viva." }
+      ],
+      "basta": [
+        { "speaker": "La ragazza", "text": "Si è aperta la terza. Scendo." }
+      ],
+      "bene": [
+        { "speaker": "La ragazza", "text": "Tre su tre. Una la tenga lei." }
+      ],
+      "male": [
+        { "speaker": "La ragazza", "text": "È partito. Mia madre sarà contenta." }
+      ]
+    }
+  ],
+  "tassista": {
+    "model": 939,
+    "auto": 420,
+    "dopo": 3,
+    "secondi": 60,
+    "prima": [
+      { "speaker": "Il tassista", "text": "Ci te l'à data la licenza?", "it": "Chi te l'ha data la licenza?" },
+      { "speaker": "{io}", "text": "Ce licenza?", "it": "Che licenza?" },
+      { "speaker": "Il tassista", "text": "Centumila euru l'aggiu pacata, ièu. Scindi.", "it": "Centomila euro l'ho pagata, io. Scendi." }
+    ],
+    "ancora": [
+      { "speaker": "Il tassista", "text": "N'addhra fiata tie?", "it": "Un'altra volta tu?" },
+      { "speaker": "{io}", "text": "Sta portu l'amici.", "it": "Sto portando gli amici." },
+      { "speaker": "Il tassista", "text": "Quanti amici tieni.", "it": "Quanti amici hai." }
+    ]
+  }
+}

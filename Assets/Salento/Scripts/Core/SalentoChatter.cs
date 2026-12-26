@@ -131,6 +131,12 @@ namespace Salento.Core
             Instance.Say(ped.transform, ped, Instance.Pick(Instance.m_data.urtato), 3.2f, true);
         }
 
+        /// <summary>Una frase scelta da chi la fa dire (chi chiama il taxi).</summary>
+        public static void Dice(Ped ped, string frase)
+        {
+            if (Instance != null && ped != null && !ped.IsDead) Instance.Say(ped.transform, ped, frase, 3f, true);
+        }
+
         void Update()
         {
             if (SalentoWorld.Instance == null || !SalentoWorld.Instance.IsBuilt) return;

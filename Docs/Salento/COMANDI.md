@@ -20,7 +20,7 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **R** | | Stazione radio dopo. Tenuto: ruota della radio |
 | **T** | Telefono: vedi [sotto](#il-telefono) | Lo stesso (non sul jet) |
 | **Y** | Inizia la missione (dentro la colonna gialla) | |
-| **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti. Da fermo su auto e moto: corsa a tempo verso un altro paese |
+| **L** | | Sull'Apetta: inizia o finisce le consegne di pasticciotti. Da fermo su auto e moto: corsa a tempo verso un altro paese. A Lecce, tenuto premuto in auto: turno da tassista abusivo (un altro tocco lo finisce) |
 | **Invio** / **Backspace** | Salta la battuta di dialogo. Se riprovi una missione fallita, salta tutta la scena già vista | Salta la battuta di dialogo |
 | **J** | Diario delle missioni | |
 | **Tab** | Mappa grande (rotellina = zoom dove punti, trascina o frecce = sposta, **clic** = metti il segnaposto, clic sul segnaposto = toglilo, clic su una voce dell'elenco = vai alla più vicina, **C** = torna da Uccio) | |
@@ -67,7 +67,7 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **X** | Salta; salta la battuta di dialogo | Freno a mano |
 | **Y** | Sali in auto o in barca | Scendi |
 | **LB** | Arma dopo. Tenuto: ruota delle armi | Lo stesso |
-| **Croce su** | Azione vicina: missione, attività | Lavoro: consegne con l'Apetta, corsa a tempo da fermo |
+| **Croce su** | Azione vicina: missione, attività | Lavoro: consegne con l'Apetta, corsa a tempo da fermo; tenuta, a Lecce, tassista abusivo |
 | **Croce destra** | | Stazione radio dopo. Tenuta: ruota della radio |
 | **Croce sinistra** | Telefono: vedi [sotto](#il-telefono) | Lo stesso |
 | **Croce giù** | | Clacson |

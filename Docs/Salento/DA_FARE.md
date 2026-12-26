@@ -83,7 +83,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
-  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione (fatta, qui sotto), tassista abusivo, guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione e tassista abusivo (fatti, qui sotto), guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
     giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
@@ -195,6 +195,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Quarantena: l'auto resta dov'era, dopo otto ore arriva l'avviso (circa undici minuti veri, meno col taxi), e si ritrova anche dopo aver chiuso e riaperto il gioco.
     - [ ] Prezzi: il padrone paga il doppio di Don Mimmo, due volte e mezza dopo la quarantena. Numeri in `cavallo_di_ritorno.json`.
     - [ ] Idee per dopo: chiamare dal proprio telefono dovrebbe avere un prezzo (nella cronaca li prendono così).
+  - **Tassista abusivo**, prima versione: 26/12/2026, chiesto "vai avanti col tassista abusivo". Fatto dal cloud, **da provare in Unity**: `TassistaAbusivo.cs` (il turno), `TassistaAbusivo.Vero.cs` (quello con la licenza), `Clienti.cs` (regole, barra e soldi), `Core/ManoAlzata.cs`, `Core/Passeggero.cs`, `tassista.json`, dieci persone in `personaggi.json` (930-939). Fuori da Unity il giro completo è stato provato col codice vero e le vie vere di Lecce; il braccio alzato è stato guardato in Blender.
+    - [ ] **L**: un tocco fa partire la corsa a tempo, tenuto premuto il turno. Lo stesso con la croce su del pad.
+    - [ ] Il cliente aspetta sul marciapiede (non in mezzo alla strada né dentro un muro), alza il braccio senza strappi e sale dallo sportello giusto.
+    - [ ] Le barre: con gli ubriachi rallentare in curva deve bastare; con le spose non devono riempirsi per una coda. I numeri sono in `Clienti.AlSecondo`.
+    - [ ] Tempi e paghe: una corsa vale 25-50 € e ha da 1 a 6 minuti. Si cambiano in `tassista.json`.
+    - [ ] Il taxi bianco arriva, si riesce a seminarlo, e se ci si ferma scende e litiga; stenderlo non dà stelle.
+    - [ ] Al telefono, dopo, il taxi di Lecce risponde male una volta e poi torna normale.
+    - [ ] Idee per dopo: altri paesi (Gallipoli d'estate), più clienti insieme, la notte della Taranta.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
     - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.
@@ -306,13 +314,17 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Novità nel codice: barche a secco sui travetti (`aSecco` in `porti.json`), in darsena sono 106.
   - Da guardare: le barche a secco (che non galleggino e non affondino nel terreno); se chi cade nel canale o nella darsena riesce a risalire (c'è spiaggetta in tre punti); i due ponti, all'ingresso del porto e alle chiuse di Acquatina; le curve all'uscita del paese; il nome in dialetto «Frìgule», da confermare; fluidità.
   - La chiesa è ancora quella generica: è in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
+- [x] **Paese nuovo: San Pancrazio Salentino** (il primo dei sei "per primi", approvato dall'utente il 26/12/2026)
+  - Fatto il 26/12/2026 in una sessione cloud, **non provato in gioco**: raggio 880 m, vie, 6.200 corpi di fabbrica (5.400 con l'altezza della carta), quote misurate, 91 locali, sensi unici, stazione al posto vero (la ventunesima), logo d'ingresso.
+  - Strade: la vecchia Salice–Avetrana, che tagliava dritto dove sta il paese, è divisa in due (Salice–San Pancrazio, che entra da Via Lecce, e San Pancrazio–Avetrana–Torre Colimena, che esce da Via per Avetrana). Lo stesso la ferrovia: Salice–San Pancrazio e il tratto per Manduria che esce dalla mappa.
+  - Da guardare: la stazione; i tre passaggi a livello (Via Mesagne, Via San Donaci, la strada a ponente); le facciate delle chiese; la torre dell'acquedotto vicino a Via Lecce; il nome in dialetto «Sammangràziu», preso da Wikipedia; il logo; la fluidità, perché è un paese fitto.
+  - Chiesa madre, castello, municipio e monumento ai caduti veri sono da fare: sono in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
 - [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026, che ha approvato paesi e ordine)
-  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano e Frigole (fatti) diventano 148, coi sei "per primi" 85, con tutti 32.
+  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano, Frigole e San Pancrazio (fatti) diventano 121, coi sei "per primi" 85, con tutti 32.
   - Tutti posti veri. I km sono quelli del gioco, dal centro del paese al bordo di quello più vicino che c'è oggi. Dove c'è una strada, passa già di lì (entro 300 m dal centro): va collegata al bordo del paese.
 
     | Paese | Quando | Che vuoto riempie | km | Strada che ci passa |
     |---|---|---|---|---|
-    | San Pancrazio Salentino | per primi | nord-ovest, il più grande di tutti | 3,5 | `st_avetrana` |
     | Calimera | per primi | fra Lecce, Soleto e San Foca | 3,4 | `st_calimera` |
     | Cellino San Marco | per primi | a nord di Salice | 2,9 | nessuna, va fatta |
     | Presicce | per primi | fra Ugento, Tricase e Leuca | 2,9 | `st_presicce` |
@@ -716,7 +728,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Nonna Tetta, donna Cesira, cummare Ndata e mesciu Chiccu**: nonna Tetta era una faccia giovane invecchiata, gli altri tre avevano quella di un passante
   - Scritti il 26/12/2026 in una sessione cloud, **non provati in gioco** (guardati in Blender: fermi, in cammino e mentre parlano). Teste di modelli che sono vecchi davvero, come per i passanti anziani (`Tools/anziani.py`), che adesso taglia anche la bocca lungo le labbra e ci mette dentro i denti: vale pure per i sei passanti.
   - Da guardare: nonna Tetta che parla in «Il ritorno» e in «L'ulivo che brucia» (la bocca si apre sulle parole e da chiusa non resta una riga nera); il suo ritratto nel telefono; a Tuglie donna Cesira, cummare Ndata e mesciu Chiccu; gli occhiali di Ndata e della vedova fermi sul naso quando sbattono gli occhi; il collo da dietro.
-  - Idee: Filomena (Noha) e Nunziata (Tricase) hanno la faccia di nonna Tetta: darne una a ciascuna.
+- [ ] **Zia Filomena e za' Nunziata**: avevano la faccia di nonna Tetta, che in «La spesa di zia Filomena» sta nella stessa missione della sorella
+  - Scritte il 26/12/2026 in una sessione cloud, **non provate in gioco** (guardate in Blender da quattro lati, in cammino e con la bocca aperta). I capelli castani dei modelli scaricati diventano bianchi o grigi (`tingi` in `Tools/anziani.py`).
+  - Da guardare: Filomena a Noha («La spesa di zia Filomena») e Nunziata a Tricase («Il loculo XL») mentre parlano; collo e colletto da dietro e di lato; la gonna mentre camminano; il nero di Nunziata, che di notte non deve diventare una macchia sola.
+  - Nello stesso giro, a tutte le anziane (nonna Tetta, donna Cesira, cummare Ndata e tre passanti) è stato chiuso un buchino in fondo allo scollo, da cui si vedeva attraverso.
 - [ ] **La gente sulle spiagge**: non c'era nessuno steso o in acqua
   - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco** (il C# compila; i 9.100 posti sono stati calcolati col codice vero e guardati fuori da Unity a Torre Lapillo, Pescoluse e Otranto). `GenteMare.cs`: chi c'è, dove e a che ora; `Lidi.cs` sceglie i posti; `Bagnanti.cs`: da lontano figure leggere unite in una mesh ogni venti metri, i 18 più vicini diventano persone vere; `Bagnante.cs`: la posa osso per osso (`pose_mare.json`), il respiro, e come si alza e scappa. Otto corpi e 23 costumi (`Tools/bagnanti.py`), frasi nella categoria `spiaggia`.
   - Da guardare: Torre Lapillo o Pescoluse verso le 11 e di notte; il cambio fra figura leggera e persona vera a circa 26 m (stessa posa, stesso costume, niente salti); chi sta su lettini, sdraio, sgabelli e torretta è appoggiato bene; uno sparo in mezzo agli ombrelloni; passare in auto sulla sabbia; chi nuota e chi passeggia sulla riva; fotogrammi al secondo in un lido pieno; materiali e texture dei bagnanti in Console.

@@ -431,56 +431,26 @@ namespace Salento.Core
             var world = SalentoWorld.Instance;
             if (net == null || world == null) return false;
 
-            Vector3 focus = player.transform.position;
-            for (int attempt = 0; attempt < 8; attempt++)
-            {
-                int from = net.RandomNodeAround(focus, 75f, 175f, m_rng);
-                if (from < 0) return false;
-                var node = net.nodes[from];
-                if (node.edges.Count == 0) continue;
+            if (!TrafficManager.ArrivaDa(player.transform.position, 75f, 175f, PatrolCarModel, m_rng, out int from, out int to, out var pos, out var rot)) return false;
+            var car = Car.Create(PatrolCarModel, pos, rot);
+            car.ApplyTuning(Mathf.Min(Stars - 1, 2), Stars >= 3 ? 1 : 0, 1);
 
-                // Scegli l'arco che punta più verso il giocatore
-                int bestTo = node.edges[0].to;
-                float bestDot = -2f;
-                Vector3 toPlayer = (focus - node.pos).normalized;
-                for (int i = 0; i < node.edges.Count; i++)
-                {
-                    Vector3 d = (net.nodes[node.edges[i].to].pos - node.pos).normalized;
-                    float dot = Vector3.Dot(d, toPlayer);
-                    if (dot > bestDot) { bestDot = dot; bestTo = node.edges[i].to; }
-                }
+            var officer = PedAI.Spawn(OfficerModel, pos + Vector3.right * 2.5f, rot);
+            officer.gameObject.AddComponent<PatrolOfficerTag>();
+            officer.MyPed.Weapon = WeaponForStars(Stars);
+            officer.MyPed.MaxHealth = 90f + Stars * 15f;
+            officer.MyPed.Health = officer.MyPed.MaxHealth;
+            officer.MyPed.EnterVehicle(car);
 
-                Vector3 dir = net.nodes[bestTo].pos - node.pos;
-                dir.y = 0;
-                if (dir.sqrMagnitude < 4f) continue;
-                dir.Normalize();
+            var ai = car.gameObject.AddComponent<VehicleAI>();
+            ai.InitTraffic(net, from, to, officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
+            ai.SetPursuit(player.transform, Mathf.Clamp01(0.65f + Stars * 0.08f));
 
-                Vector3 pos = Rilievo.A(node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f);
-                if (TrafficManager.IsVisible(pos) || !world.IsOnLand(pos)
-                    || !TrafficManager.FitsAt(PatrolCarModel, pos, Quaternion.LookRotation(dir)))
-                    continue;
+            var lightbar = car.gameObject.AddComponent<CarabinieriLightbar>();
+            lightbar.Attach();
 
-                var car = Car.Create(PatrolCarModel, pos, Quaternion.LookRotation(dir));
-                car.ApplyTuning(Mathf.Min(Stars - 1, 2), Stars >= 3 ? 1 : 0, 1);
-
-                var officer = PedAI.Spawn(OfficerModel, pos + Vector3.right * 2.5f, Quaternion.LookRotation(dir));
-                officer.gameObject.AddComponent<PatrolOfficerTag>();
-                officer.MyPed.Weapon = WeaponForStars(Stars);
-                officer.MyPed.MaxHealth = 90f + Stars * 15f;
-                officer.MyPed.Health = officer.MyPed.MaxHealth;
-                officer.MyPed.EnterVehicle(car);
-
-                var ai = car.gameObject.AddComponent<VehicleAI>();
-                ai.InitTraffic(net, from, bestTo, officer.MyPed, VehicleAI.DriverProfile.Default, m_rng.Next());
-                ai.SetPursuit(player.transform, Mathf.Clamp01(0.65f + Stars * 0.08f));
-
-                var lightbar = car.gameObject.AddComponent<CarabinieriLightbar>();
-                lightbar.Attach();
-
-                m_patrols.Add(new PatrolUnit { car = car, ai = ai, officer = officer, lightbar = lightbar });
-                return true;
-            }
-            return false;
+            m_patrols.Add(new PatrolUnit { car = car, ai = ai, officer = officer, lightbar = lightbar });
+            return true;
         }
 
         static int WeaponForStars(int stars) => stars >= 4 ? 352 : stars >= 3 ? 350 : stars >= 2 ? 346 : 0;

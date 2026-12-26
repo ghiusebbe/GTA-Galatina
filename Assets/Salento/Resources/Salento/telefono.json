@@ -147,6 +147,11 @@
         ] },
         { "quando": "auto", "righe": [
           { "speaker": "Taxi di Lecce (al telefono)", "text": "Lei sta già guidando, si sente il motore. Quando si ferma, richiami." }
+        ] },
+        { "quando": "abusivo", "righe": [
+          { "speaker": "Taxi di Lecce (al telefono)", "text": "Taxi di Lecce, dica." },
+          { "speaker": "{io}", "text": "Devo andare a {dove}." },
+          { "speaker": "Taxi di Lecce (al telefono)", "text": "E la macchina sua? Ah no, quella è per lavoro." }
         ] }
       ]
     },

@@ -27,7 +27,7 @@ namespace Salento.Missions
         /// <summary>I pezzi sullo schermo, dal più importante: chi viene dopo si sposta, o aspetta che si liberi il posto.</summary>
         public enum Posto
         {
-            Pannello, Ruota, Stato, Stelle, Radar, Strumenti, Telefono, Mirino, Obiettivo, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
+            Pannello, Ruota, Stato, Stelle, Radar, Strumenti, Telefono, Mirino, Obiettivo, Umore, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
             Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Colpo, Colpo2, Colpo3, Colpo4, Frasi, Quanti
         }
 
@@ -441,6 +441,19 @@ namespace Salento.Missions
 
         static int s_metri = -1, s_secondi = -1;
         static string s_metriTesto, s_secondiTesto;
+
+        /// <summary>Come sta chi viaggia col giocatore: il nome e una barra che si riempie, sotto l'obiettivo. Verso la fine lampeggia.</summary>
+        public static void Umore(string nome, float quanto)
+        {
+            if (!Adesso) return;
+            float u = U, scritta = LargaRiga(nome, 26f * u), larga = scritta + 254f * u;
+            var r = new Rect((Screen.width - larga) * 0.5f, 22f * u, larga, 28f * u);
+            if (!Posa(Posto.Umore, ref r, 1, 0f, Screen.height * 0.4f)) return;
+            Riga(nome, r.x, r.y + 23f * u, 26f * u, Panna);
+            var colore = Color.Lerp(Color.Lerp(Verde, Tufo, quanto * 2f), Rosso, quanto * 2f - 1f);
+            if (quanto > 0.75f) colore = Color.Lerp(colore, Color.white, 0.2f + 0.2f * Mathf.Sin(Time.time * 12f));
+            Barra(new Rect(r.x + scritta + 14f * u, r.y + 3f * u, 240f * u, 22f * u), quanto, 0f, colore, u);
+        }
 
         /// <summary>L'obiettivo in alto al centro; sotto, la distanza con la freccia che punta lì e il tempo che resta.</summary>
         /// <param name="verso">Dov'è rispetto alla visuale, in gradi (0 davanti, 90 a destra).</param>
