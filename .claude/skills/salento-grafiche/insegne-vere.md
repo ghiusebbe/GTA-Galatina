@@ -1,7 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
 È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
-Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py` (le nuove vanno qui, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 451 da guardare e da cui copiare i pezzi.
+Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py` e `insegne_vere_giro10.py` (le nuove vanno nell'ultimo, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 501 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)
@@ -37,6 +37,10 @@ Dal nono giro: mille lucine contate più una, tubi di rame a lettere, cementine,
 mantovana coi gigli, pacco di giornali di costa, nome tagliato dal bordo, bollino della frutta, tetto a pagoda, riccioli rococò, tessuto scozzese, fondi di bottiglia a piombo, coccio greco, carta da pacchi col cartellino, polistirolo col pennarello,
 etichetta della bilancia, stella cometa, insegna doppia, piadina piegata, galletti segnavento, sipario, schedario a cassettini, salsiccia legata, parete di foglie, violino, coda del diavolo al neon, gradoni dell'anfiteatro, cartella della tombola,
 pagina strappata, frontale della cucina con le fiammelle, cornice appesa storta, bustina di fiammiferi, tela allacciata alla zappa, fasi della luna, facciata di Miami, siepe di cipressi, tubetto di crema, cassa di birra, microchip, rosone, spicchio di formaggino, berretto da marinaio.
+Dal decimo giro: orto visto di taglio, metà scherzo e metà marmo, corsetto allacciato, cartamodello, strofinaccio, polittico a fondo oro col boccale, nuvola nera con le gocce, macchie di vino sulla tovaglia, cima piegata a lettere, bastoncino di zucchero
+come cornice, muretto a secco, scatola della pasta con la finestra, guantone da forno, simboli del lavaggio, lastra d'argento bucata, pergamena, unghiate nella lamiera, saetta dietro la fascia, carrozza letto, vasi in fila, ciotole di spezie, monoscopio,
+tronco cavo, scala dei grigi, pesce impanato, videogioco dei mattoncini, specchio da camerino, sportello di ghisa, ventaglio, arco di rose, foglia di palma, punto interrogativo d'uva, pettine di tartaruga, pila stilo, tazze in crescendo, grembiule,
+capasone smaltato, ante del saloon, stuzzicadenti coi bocconi, spille da zaino, cartuccia della stilografica, tavolo da biliardo, carta bollata, pala del forno, attrezzi appesi alla barra, quadro con la pipa, cucchiaino, viale in prospettiva, macchina dell'espresso, scatola degli acquerelli.
 
 ## Scrivere una funzione
 
@@ -57,6 +61,7 @@ def f():
 | Pittura mezza lavata, gesso, stampino | `sbiadito(colore, fondo, quanto=.2-.5)` |
 | Metallo | `metallo("ottone", "cromo", "oro", "ferro", "corten"...)`; `macchie` sotto .25 = lucidato a specchio |
 | Plastica, adesivo, smalto; marmo; plexiglas; superfici accese | `liscio`; `marmo`; `plexi`; `acceso` (con `LUCI.append(...)` prende l'alone) |
+| Lavorare una sagoma | `fitto(anello, passo)` per piegarla senza spigoli, `dentro(anelli, contorno)` per ritagliarla (al massimo una dozzina di anelli per volta), `goccia(x, y, lungo, largo, gradi)` foglia o petalo, `raccorda(punti, r)` tubo piegato |
 | Lastra di qualsiasi forma, col buco | `sagomato([fuori, dentro], spessore, mat, z, smusso)` |
 | Lettere tagliate, dipinte, con la luce dietro, incise | `scritta` (con `stacco` e `distanziali`), `scritta_piatta`, `retro`, `inciso` |
 | Supporti pronti | `quadro` (cornice a gola), `cassonetto_`, `listelli`, `ondulata`, `tendone`, `persiana`, `led`, `neon` |
@@ -99,6 +104,8 @@ Il telo largo 3,2 è la tela, non l'insegna: tenersi entro x ±1,48. L'altezza d
 | Neon rosa su fondo rosa, bronzo su pietra chiara, verde su legno coi nodi: il nome sparisce | il fondo dietro al nome sempre di un altro tono: scuro sotto il neon, lettere scure sulla pietra, legno verniciato sotto il verde |
 | Una parola che deve venire larga (o alta) e resta normale | `lettere` tiene le proporzioni: la si stira con `piega=lambda x, y: (x * 2, y)` |
 | La sagoma dell'oggetto ne ricorda un altro (la stanghetta degli occhiali sembrava un coltello) | cambiare idea, non ritoccarla: se a 250 px non si capisce subito, non si capirà |
+| Nome marchiato a fuoco (o dipinto) su un legno con vena forte e nodi: non si legge | `oak_veneer_01` schiarito, o vernice crema `legno=True` sotto le lettere; `rough_wood`, `coated_pine_02` e `smoked_walnut_veneer` solo dove non si scrive |
+| Pezzetti sparsi (pasta, foglie, briciole) che spuntano fuori dalla scatola | si sorteggiano dentro la finestra meno metà della loro lunghezza |
 | Alone grigio attorno a un cassonetto di giorno | `alone` .03-.05; solo neon, led e luce dietro vanno oltre .5 |
 
 ## Il giro

@@ -76,14 +76,12 @@ Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna un
 |---|---|
 | Marchi con una sede sola | McRonald's → fattoria; Vecchio West → cactus col cappello; Foot Docker → piede sul molo; Sephola → seppia; Thon → tonno; Penna Market → penna d'oca nel carrello; La Feltrinello → pennarello; Goldenboint → cane golden; Geix → geco; Napabijri → pinguino; Timbelland → boscaiolo; Súper Omega → mantello; Kika Milano → Duomo col rossetto; Euronix → banconota; Giocoleria → clave in aria; Todos → toro da rodeo |
 | Lecce | Yuma Izakaya → tenda di stoffa e lanterne |
-| Melpignano | Tucson → porte del saloon |
-| Tricase, Corsano | Del Viale → viale alberato; Biuti & Stail → boccetta di smalto |
+| Tricase, Corsano | Biuti & Stail → boccetta di smalto |
 | Castro | La Chianchetta → lastricato di chianche |
 | Cutrofiano | Divini Vini → ali e aureola |
-| Casarano, Ugento, Torre San Giovanni | Numero 3 → palla da biliardo e stecca |
-| Porto Cesareo | Claudietta → specchio da camerino |
-| Salice, Aradeo | La Cucina → mestoli appesi; Silver → cucchiaino; La Puccia Carda → guanto da forno |
-| Santa Maria, San Foca | La Caffetteria → macchina dell'espresso; Cuncetta → grembiule |
+| Gallipoli, Santa Maria | Marea → legno di molo con la riga dell'acqua, le alghe e le cozze; Pinsa Cri → pinsa ovale |
+| Lecce, Tuglie | Della Lupa → moneta antica; Fate e Malefatte → un'ala bianca e una nera; Luxi → asciugacapelli |
+| Galatone, Torre Colimena | Tulipano → piastrelle di Delft; Principe Sole → carta da gioco |
 
 ## 2. Le misure del gioco
 
