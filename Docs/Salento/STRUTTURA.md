@@ -10,6 +10,7 @@ Assets/Salento/
   Resources/Salento/missions/*.json   ← le missioni
   Resources/Salento/towns/<id>.json   ← vie, edifici e costa reali da OpenStreetMap (tutti i paesi)
   Resources/Salento/aeroporto.json    ← la base aerea: pista, edifici, rete, cancelli, posti di guardia, jet (generato da Tools/aeroporto.py)
+  Resources/Salento/pista_guerra.json ← la vecchia pista dei bombardieri di San Pancrazio: stato di ogni lastra di cemento, erba e cespugli (generato da Tools/pista_guerra.py)
   Resources/Salento/gym.json          ← le stanze di prova della Gym: pezzi, scritte, misure ed esito atteso (generato da Tools/genera_gym.py); gym_paesino.json è la sua stanza 8, nel formato di towns/; gym_scene.json ha le missioni finte dei suoi totem
   Resources/Salento/rilievo.bytes     ← quote del terreno (generato da Tools/genera_rilievo.py)
   Resources/Salento/suolo.bytes       ← uso del suolo (generato da Tools/genera_suolo.py)
@@ -93,6 +94,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   porti.py              riva vera e porti dei paesi di mare: scogli, spiagge, banchine, pontili, barche, fanali (dati in Tools/sorgenti/porti.json)
   terrapieni.py         città chiuse da mura, con fossato, ponti e porte, e la strada sulle arcate di Gallipoli (Gallipoli e Otranto vecchie), e piazze e vie su più livelli (Tuglie, Via Roma e Piazza Umberto I a Casarano, attorno al castello di Ugento) e lungomari sopra il muro della riva (Santa Maria al Bagno, piazza Malta e lungomare Marconi a Gallipoli, Leuca, Otranto, San Foca, Torre San Giovanni), anche a più piani uno sopra l'altro (porto di Castro), le cave di Melpignano coi blocchi accatastati, e il canale di Torre San Giovanni coi suoi ponti, e i due viadotti della tangenziale di Otranto, e gli scogli bassi senza muro alla quota vera (Torre Colimena, "rivaVera"); Tools/sorgenti/terrapieni.json: dopo porti.py, prima di genera_rilievo.py
   aeroporto.py          pianta della base aerea di Galatina dai dati veri (Tools/sorgenti/aeroporto): aeroporto.json e la sagoma del luogo
+  pista_guerra.py       la vecchia pista di San Pancrazio: con --foto legge le lastre dalle ortofoto (Tools/sorgenti/pista_guerra), senza argomenti scrive pista_guerra.json, le texture del cemento e la sagoma del luogo
   genera_gym.py         le stanze di prova (GYM.md): gym.json, gym_paesino.json, le texture a quadretti e la pianta per il radar
   anteprima_gym.py      le stesse stanze in 3D e le loro foto (Blender)
   avieri_divisa.py      divisa mimetica degli avieri, ridipinta su quella dei carabinieri

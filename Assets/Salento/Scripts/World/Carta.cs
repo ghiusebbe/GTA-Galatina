@@ -362,6 +362,14 @@ namespace Salento.World
             return esito;
         }
 
+        /// <summary>La pista abbandonata di San Pancrazio (PistaGuerra.Sagome): cemento e basta.</summary>
+        public static void PistaVecchia(List<Strato> esito, List<List<Vector2>> sagome)
+        {
+            var cemento = new Foglio();
+            foreach (var s in sagome) Poligono(cemento, s);
+            Metti(esito, OMoli, cemento, Cemento, 0f, 1f);
+        }
+
         /// <summary>Una barca vista dall'alto: prua a punta.</summary>
         static void Barca_(Foglio f, Foglio orlo, Vector2 p, float verso, float scala)
         {

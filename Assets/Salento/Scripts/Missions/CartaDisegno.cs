@@ -65,10 +65,19 @@ namespace Salento.Missions
             }
             m_regione = new Pezzo { prepara = () => (Carta.Regione(world.Coast2D, paesi, world.Maschere, world.Roads2D, Suolo.Classe), NomiStrade(world)) };
             var pianta = Aeroporto.Dati;
+            var vecchia = PistaGuerra.Sagome();
             if (pianta != null)
             {
                 var centro = new Vector2(Aeroporto.Centro.x, Aeroporto.Centro.z);
-                m_base = new Pezzo { prepara = () => (Carta.Base(centro, pianta), null) };
+                m_base = new Pezzo
+                {
+                    prepara = () =>
+                    {
+                        var strati = Carta.Base(centro, pianta);
+                        Carta.PistaVecchia(strati, vecchia);
+                        return (strati, null);
+                    }
+                };
             }
         }
 

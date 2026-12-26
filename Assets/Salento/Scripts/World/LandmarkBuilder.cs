@@ -379,6 +379,10 @@ namespace Salento.World
                     Aeroporto.Costruisci(world, p, solid, deco, m);
                     break;
 
+                case "pista":
+                    PistaGuerra.Costruisci(world, p, m);
+                    break;
+
                 case "cava":
                     // cava di pietra: blocchi squadrati accatastati e pareti di tufo.
                     // Le dodici pareti si toccano: l'ingresso è quella che manca, dal lato dove guarda il luogo
