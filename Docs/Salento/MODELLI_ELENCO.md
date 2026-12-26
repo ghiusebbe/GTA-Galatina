@@ -157,6 +157,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| San Pancrazio, pista di guerra dei bombardieri | `sanpancrazio_pista` | `claude/determined-pascal-1h7y9r` | 26/12/2026 |
+| San Pancrazio, i due bunker della guerra | `sanpancrazio_bunker` | `claude/determined-pascal-1h7y9r` | 26/12/2026 |
 
 ## Fatti
 
