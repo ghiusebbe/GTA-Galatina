@@ -275,8 +275,8 @@ def f():
     for g, l in ((-118, .360), (-66, .330)):
         sagomato([spostata(rett(l, .085, .008), .02 + math.cos(math.radians(g)) * l / 2, -.17 + math.sin(math.radians(g)) * l / 2, g)], .008, ner, z + .004 + (.004 if g < -90 else 0), .003)
     piatta("KARATECA", KNEWAVE, 0, .160, z, 1.94, .340, pittura("nero", .10, lucido=0))
-    for x, t in ((-.500, "moda donna"), (.560, "uomo")):
-        piatta(t, KNEWAVE, x, -.370, z, None, .105, pittura("carminio", .06, lucido=0))
+    for x, t in ((-.505, "moda donna"), (.560, "uomo")):
+        piatta(t, KNEWAVE, x, -.370, z, .600 if x < 0 else None, .105, pittura("carminio", .06, lucido=0))
     piatta("·", KNEWAVE, .285, -.370, z, None, .026, pittura("carminio", .06, lucido=0))
 
 
