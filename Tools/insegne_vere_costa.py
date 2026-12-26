@@ -875,7 +875,7 @@ def f():
     z = pannello(rett(1.92, .70, .03), b, .012, .012, filo=n, dentro=.022, spesso=.008, x=.48)
     piatta("NIENTE", OVERPASS, -.36, .165, z, .82, .19, n, ancora="s")
     piatta("PESCA", OVERPASS, -.36, -.065, z, .74, .19, ros, ancora="s")
-    piatta("canne · ami · esche", OVERPASS, -.36, -.260, z, 1.06, .092, n, ancora="s")
+    piatta("canne ·  ami ·  esche", OVERPASS, -.36, -.260, z, 1.12, .092, n, ancora="s")
     figura_("fishing-pole", 1.08, .06, z, .44, n)
     z = pannello(poligono(90, .50), b, .014, .020, x=-.94)
     figura_("double-fish", -.94, 0, z, .54, n)
@@ -889,9 +889,9 @@ def f():
     strada((3.2, 1.4))
     figura_("sitting-dog", -1.04, .06, .012, .74, pittura("marrone", .4, legno=True), d=.034)
     figura_("cat", 1.04, .04, .012, .70, pittura("nero", .4, legno=True), d=.034)
-    piatta("BAU", LILITA, -.36, .150, .0008, .62, .36, plastica("marrone"))
-    piatta("&", LILITA, .05, .140, .0008, None, .22, plastica("rosso"))
-    piatta("MIAO", LILITA, .46, .150, .0008, .64, .30, plastica("nero"))
+    piatta("BAU", LILITA, -.42, .150, .0008, .58, .33, plastica("marrone"))
+    piatta("&", LILITA, -.02, .140, .0008, None, .22, plastica("rosso"))
+    piatta("MIAO", LILITA, .37, .150, .0008, .56, .30, plastica("nero"))
     z = pannello(onda(2.80, .24, .010, 1.5), pittura("giallo", .4, legno=True), .026, .036, y=-.42)
     piatta("tutto per gli animali", FREDOKA, 0, -.42, z, 1.74, .135, pittura("nero", .2))
 
@@ -909,7 +909,7 @@ def f():
 @insegna("portocesareo_classicone")
 def f():
     """Panini: l'insegna da tavola calda americana, stella di lampadine e corsivo su fascia cromata."""
-    strada((3.2, 1.4), alone=.12)
+    strada((3.2, 1.46), alone=.12)
     cr, ros = metallo("cromo", .15, .1, .1), liscio(col("rosso"), .12, .9, .15)
     for k in range(5):
         scatola(2.90, .035, .022, cr, 0, -.40 + .045 * k, .010, .009)
@@ -920,7 +920,7 @@ def f():
     a = max(margine(lettere(testo="Classicone", font=OLEO, larg=2.0), .055, .02, unione=True), key=len)
     z = pannello(a, ros, .034, .072, orlo=None, x=.40, y=.10)
     piatta("Classicone", OLEO, .40, .10, z, 2.0, None, plastica("panna"))
-    piatta("panini · patatine", STAAT, .46, -.475, .0008, 1.30, .115, plastica("nero"), spazio=.08)
+    piatta("panini · patatine", STAAT, .46, -.545, .0008, 1.36, .120, plastica("nero"), spazio=.08)
 
 
 @insegna("portocesareo_roofdop")
@@ -1094,7 +1094,7 @@ def f():
     z = pannello(rett(2.90, .84, .02), blu, .014, .020, filo=b, dentro=.022, spesso=.010)
     piatta("INTERREGIONALE", OVERPASS, 0, .105, z, 2.56, .25, b)
     scatola(2.62, .010, .0008, b, 0, -.105, z, 0)
-    piatta("caffè in ghiaccio · panini", OVERPASS, -1.28, -.245, z, 1.62, .120, b, ancora="s")
+    piatta("caffè in ghiaccio ·  panini", OVERPASS, -1.28, -.245, z, 1.62, .120, b, ancora="s")
     sagomato([[(.90, -.262), (1.12, -.262), (1.12, -.325), (1.28, -.240), (1.12, -.155), (1.12, -.218), (.90, -.218)]], .0008, pittura("giallo", .3, lucido=.6), z, .0001)
     viti(2.74, .68, z - .001, metallo("ferro"), .012)
 
@@ -1192,9 +1192,9 @@ def f():
         sagomato(a, .006, n if g == 4 else m[g], .026, .0008)
     ne = liscio(col("carminio"), .5, .2, .2)
     figura_("dolphin", -1.02, .0, .0328, .46, n, d=.002)
-    scritta("PORTO", CINZEL, .22, .165, .0326, None, .205, n, d=.002, peso=900, smusso=.0004)
-    scritta("TRAIANO", CINZEL, .22, -.080, .0326, None, .205, n, d=.002, peso=900, smusso=.0004)
-    scritta("pesce fresco", CINZEL, .22, -.290, .0326, 1.10, .115, ne, d=.002, peso=900, smusso=.0004)
+    scritta("PORTO", CINZEL, .22, .190, .0326, None, .195, n, d=.002, peso=900, smusso=.0004)
+    scritta("TRAIANO", CINZEL, .22, -.040, .0326, None, .195, n, d=.002, peso=900, smusso=.0004)
+    scritta("pesce fresco", CINZEL, .22, -.262, .0326, 1.04, .100, ne, d=.002, peso=900, smusso=.0004)
 
 
 @insegna("sancataldo_la_ricciara")
@@ -1212,8 +1212,8 @@ def f():
         g = 90 + 72 * k
         sagomato([spostata(ovale(.105, .036), -.92 + .135 * math.cos(math.radians(g)), .135 * math.sin(math.radians(g)), g)], .008, liscio((.85, .20, .030), .2, .7, 0), .100, .003)
     z = pannello(rett(1.94, .62, .05), vero("wood_peeling_paint_weathered", 1.3, 90, tinge=(.72, .70, .66), forza=.5, luce=1.25), .034, x=.50)
-    piatta("La Ricciara", BERK, .54, .070, z, 1.62, .29, vi)
-    piatta("cucina di mare", BERK, .54, -.180, z, 1.00, .125, vi)
+    piatta("La Ricciara", BERK, .54, .070, z, 1.62, .29, pittura("crema", .2))
+    piatta("cucina di mare", BERK, .54, -.180, z, 1.00, .125, pittura("crema", .2))
 
 
 @insegna("torrecolimena_casa_della_crosta")
@@ -1233,9 +1233,9 @@ def f():
     strada((3.2, .95))
     z = pannello(rotta(2.90, .72, .006, .05, 6), vero("plastered_wall", 1.0, tinge=(.42, .42, .40), forza=.8, luce=1.1, sporco=.5, fondo=.008), .040, smusso=.008)
     g_ = sbiadito(col("giallo"), (.40, .40, .38), .24)
-    piatta("MOLO", STAAT, -.60, .050, z, 1.30, .38, g_, spazio=.05)
+    piatta("MOLO", STAAT, -.60, .085, z, 1.30, .36, g_, spazio=.05)
     piatta("63", STAAT, .84, .010, z, .80, .52, g_)
-    piatta("cucina salentina", STAAT, -.60, -.250, z, 1.28, .115, g_, spazio=.06)
+    piatta("cucina salentina", STAAT, -.60, -.255, z, 1.30, .105, plastica("nero"), spazio=.06)
 
 
 @insegna("torrecolimena_fanuri")
