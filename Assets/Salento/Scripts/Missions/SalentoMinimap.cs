@@ -99,7 +99,7 @@ namespace Salento.Missions
         void AggiornaSegnaposto(Ped ped)
         {
             bool incarico = (MissionManager.Instance != null && MissionManager.Instance.ActiveMission != null)
-                || (SalentoJobs.Instance != null && SalentoJobs.Instance.Target.HasValue);
+                || SalentoJobs.Meta.HasValue;
             if (incarico && !m_incarico) Segnaposto = null;
             m_incarico = incarico;
             if (!Segnaposto.HasValue || ped == null || m_bigMap) return;
@@ -119,7 +119,7 @@ namespace Salento.Missions
             if (ped == null || ped.IsDead || ped.IsInBoat || ped.IsInPlane) return null;
             if (Segnaposto.HasValue) return Segnaposto;
             var mm = MissionManager.Instance;
-            if (mm == null || mm.ActiveMission == null) return SalentoJobs.Instance != null ? SalentoJobs.Instance.Target : null;
+            if (mm == null || mm.ActiveMission == null) return SalentoJobs.Meta;
             var meta = mm.CurrentTarget;
             if (meta.HasValue && mm.GetActiveEnemyPositions().Count > 0 && Vector3.Distance(meta.Value, ped.transform.position) < 150f) return null;
             return meta;
