@@ -291,13 +291,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatto il 26/12/2026 in una sessione cloud, **non provato in gioco**: vie, 2.029 case con le altezze della carta, quote misurate, 89 locali, sensi unici e semafori, stazione al posto vero (la ventesima) con la linea per Lecce, logo d'ingresso. La strada da Salice entra da Via Campi, quella per Casalabate parte da Via Casalabate, ed è nuova quella per Trepuzzi, che passa sopra la ferrovia.
   - Da guardare: la stazione e il suo piazzale; il sottopasso di Via Armando Diaz sotto i binari, vicino alla stazione; il ponte della strada per Trepuzzi; le facciate delle chiese; il logo all'ingresso; fluidità.
   - Le chiese sono ancora quelle generiche: le tre vere da fare sono in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
-- [ ] **Paese nuovo: Frigole** (chiesto dall'utente il 26/12/2026)
-  - Oggi è solo un nome di strada: `st_frigole` (Lecce–Frigole–San Cataldo) ci passa, ma attorno c'è campagna.
-  - La litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese: col paese, bivi e strade vanno rifatti per arrivare al suo bordo.
-  - Il posto c'è: in gioco Frigole è a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
-  - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
+- [x] **Paese nuovo: Frigole** (chiesto dall'utente il 26/12/2026, con un raggio un po' più largo: 925 m)
+  - Fatto il 26/12/2026 in una sessione cloud, **non provato in gioco**: borgo, case sparse, lidi e porto; vie, case con le altezze misurate sulle ombre della foto aerea (qui la carta non le dà), 10 locali, sensi unici, verde vero, logo d'ingresso. Riva vera: spiaggia, scogli, i due moletti, darsena, canale e fondo del bacino di Acquatina.
+  - Strade: la vecchia Lecce–Frigole–San Cataldo è divisa in due (Lecce–Frigole e la litoranea San Cataldo–Frigole), e la litoranea per Casalabate parte dal bordo del paese.
+  - Novità nel codice: barche a secco sui travetti (`aSecco` in `porti.json`), in darsena sono 106.
+  - Da guardare: le barche a secco (che non galleggino e non affondino nel terreno); se chi cade nel canale o nella darsena riesce a risalire (c'è spiaggetta in tre punti); i due ponti, all'ingresso del porto e alle chiuse di Acquatina; le curve all'uscita del paese; il nome in dialetto «Frìgule», da confermare; fluidità.
+  - La chiesa è ancora quella generica: è in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
 - [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026, che ha approvato paesi e ordine)
-  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano (fatto) e Frigole diventano 148, coi sei "per primi" 85, con tutti 32.
+  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano e Frigole (fatti) diventano 148, coi sei "per primi" 85, con tutti 32.
   - Tutti posti veri. I km sono quelli del gioco, dal centro del paese al bordo di quello più vicino che c'è oggi. Dove c'è una strada, passa già di lì (entro 300 m dal centro): va collegata al bordo del paese.
 
     | Paese | Quando | Che vuoto riempie | km | Strada che ci passa |

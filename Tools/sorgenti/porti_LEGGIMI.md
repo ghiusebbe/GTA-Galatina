@@ -26,4 +26,7 @@ Dati in `porti.json` e `terrapieni.json`, letti da `Tools/porti.py`, `Tools/terr
   del moletto è stimata. Le barche da prendere stanno in un posto libero della banchina scelto a occhio.
 - Leuca, acqua chiusa dentro il molo (`bacini`): contorno letto sull'ortofoto 2023, perché in OpenStreetMap è spostato di una decina di
   metri. Tipo di riva e piazzale di cemento (`piazzali`) dalla stessa foto; la profondità è quella solita del mare del gioco.
+- Frigole: darsena, canale e fondo del bacino di Acquatina (`bacini`) letti sull'ortofoto 2023, perché OpenStreetMap li dà come un'acqua sola che
+  passa sotto i ponti: qui l'acqua si ferma ai due ponti, che restano terra. Le sponde murate del canale sono `argini` (niente cemento attorno).
+  Le file di barche a secco (`aSecco`) seguono quelle della foto; modello, misura e scarti di posto e di verso sono sorteggiati.
 - Approdo della Zinzulusa: moletto e gozzi inventati.

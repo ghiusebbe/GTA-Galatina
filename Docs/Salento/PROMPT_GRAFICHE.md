@@ -1721,6 +1721,16 @@ Logo del paese "Squinzano": la scritta "SQUINZANO" su una sola riga, in lettere 
 Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse e in rilievo, contorno scuro spesso, disegno curato ma leggibile anche piccolo. I due disegnini stanno attaccati alle lettere, più piccoli del nome, e non le coprono. Il logo occupa quasi tutta la larghezza dell'immagine, con un po' di verde su ogni lato. Vista di fronte, niente persone, nessun marchio reale. Nessun'altra scritta oltre al nome, copiato lettera per lettera. Sfondo verde pieno #00FF00 tutto intorno e dentro i buchi delle lettere: bordo netto, niente ombre, bagliori o sfumature sul verde.
 ```
 
+### L12 · Logo Frigole
+
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/frigole.png`
+
+```
+Formato 21:9, orizzontale.
+Logo del paese "Frigole": la scritta "FRIGOLE" su una sola riga, in lettere di canne palustri secche, una accanto all'altra e legate da due giri di spago, con il bordo verde acqua come i canali della bonifica. A sinistra un ciuffo di mazzesorde con i piedi nell'acqua; a destra una folaga nera e tonda, becco e fronte bianchi e occhio rosso, che galleggia.
+Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse e in rilievo, contorno scuro spesso, disegno curato ma leggibile anche piccolo. I due disegnini stanno attaccati alle lettere, più piccoli del nome, e non le coprono. Il logo occupa quasi tutta la larghezza dell'immagine, con un po' di verde su ogni lato. Vista di fronte, niente persone, nessun marchio reale. Nessun'altra scritta oltre al nome, copiato lettera per lettera. Sfondo verde pieno #00FF00 tutto intorno e dentro i buchi delle lettere: bordo netto, niente ombre, bagliori o sfumature sul verde.
+```
+
 ## V · Grafiche di un veicolo solo
 
 Targhette e adesivi che stanno su un mezzo solo. Sul modello il posto c'è già: quando arriva l'immagine Claude la monta.

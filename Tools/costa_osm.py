@@ -187,6 +187,14 @@ def solo_paese(nome):
     vicino = lambda q: min(range(len(c)), key=lambda i: math.dist(c[i], q))
     a, b = vicino(nuova[0]), vicino(nuova[-1])
     assert a < b, "costa al contrario"
+    def gomito(p, q, r):
+        """Gradi di svolta in q."""
+        g = math.degrees(math.atan2(r[1] - q[1], r[0] - q[0]) - math.atan2(q[1] - p[1], q[0] - p[0]))
+        return abs((g + 180) % 360 - 180)
+    while a > 1 and gomito(c[a - 2], c[a - 1], nuova[0]) > 50:   # la costa vecchia rientrava: si riattacca un vertice più in là
+        a -= 1
+    while b < len(c) - 2 and gomito(nuova[-1], c[b + 1], c[b + 2]) > 50:
+        b += 1
     print(f"{nome}: vertici {a}-{b} di {len(c)} sostituiti con {len(nuova)}; ai due capi si attacca a {math.dist(c[a], nuova[0]):.1f} e {math.dist(c[b], nuova[-1]):.1f} m")
     punti = [(p["lat"], p["lon"]) for p in world["coastline"]]
     scrivi(punti[:a] + [inversa(*q) for q in nuova] + punti[b + 1:])
