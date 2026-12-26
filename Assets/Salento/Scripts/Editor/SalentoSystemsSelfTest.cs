@@ -118,7 +118,7 @@ namespace Salento.EditorTools
                     "scagnozzo_01", "scagnozzo_02", "scagnozzo_03", "pescatore_01",
                     "folla_uomo_01", "folla_uomo_02", "folla_uomo_03", "folla_anziano_01",
                     "folla_donna_01", "folla_donna_02", "folla_donna_03", "folla_anziana_01", "folla_elegante_01",
-                    "donna_cesira", "cummare_ndata", "mesciu_chiccu"
+                    "donna_cesira", "cummare_ndata", "mesciu_chiccu", "zia_filomena", "za_nunziata"
                 };
                 int loadedCast = 0, validMeshes = 0;
                 var missing = new List<string>();

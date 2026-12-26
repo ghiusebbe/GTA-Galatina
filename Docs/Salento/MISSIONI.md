@@ -158,5 +158,6 @@ e cambiali nei JSON se un personaggio non "somiglia" al ruolo.
 | | | | Fucile da caccia | 357 |
 | Secondaria di Tuglie: sposa, sposo, testimone, suocera, comare, vecchio delle macchine | 906–911 | | Mitraglietta | 352 |
 | Secondaria di Casarano: i due calzolai gemelli (912 Tore, 913 Carminu), 914 Damianu, 915 capubanda, 916–918 musicisti della banda | 912–918 | | | |
+| Secondarie di Noha e di Tricase: zia Filomena / za' Nunziata | 928 / 929 | | | |
 
 Le barche non sono usate: il mare del Salento è generato da noi e non ha ancora la fisica dell'acqua.
