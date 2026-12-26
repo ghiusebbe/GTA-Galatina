@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Fra Taviano e Racale: Castelforte, il palazzo col portale, il campanile e il padiglione dalla punta gialla | `taviano_castelforte_palazzo` | `claude/affectionate-turing-ca8mls` | 26/12/2026 |
 
 ## Fatti
 
