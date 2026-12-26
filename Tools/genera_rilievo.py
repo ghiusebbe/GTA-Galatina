@@ -27,7 +27,9 @@ Poi:
     (su un pendio ripido il luogo può avere in world.json "spianata": {"quota": m sul mare, "piano": raggio in piano,
     "raccordo": raggio a cui torna la quota vera}, come punta_palascia: niente scarpate a monte del modello;
     con "netta": true lo spiazzo resta in piano anche se attorno è ripido; con "giro": "x,y;x,y;..." (metri dal luogo) al posto dei
-    due raggi vanno in piano solo i nodi della griglia dentro quel giro, gli altri restano veri: il piazzale e il faro di Leuca);
+    due raggi vanno in piano solo i nodi della griglia dentro quel giro, gli altri restano veri: il piazzale e il faro di Leuca;
+    con "vero": raggio in cui il pendio è quello misurato, a grandezza vera, dalle quote di sorgenti/<id>/quote.json, e "raccordo": un edificio
+    sull'orlo di una collina fuori dai paesi, come taviano_castelforte);
   - strade fra i paesi: il terreno è spianato di traverso lungo la strada e il profilo è addolcito; dove una spiaggia è a ridosso
     dell'asfalto la strada scende al livello della marina e risale (RIDOSSO, QUOTA_MARINA), se no la sabbia resterebbe in cima a una parete;
   - pendenza massima limitata (auto e pedoni devono poter salire ovunque).
@@ -612,12 +614,44 @@ def main():
         giro = [(x + float(a), z + float(b)) for a, b in (v.split(",") for v in s["giro"].split(";"))]
         h[terrapieni.dentro(giro, X, Z)] = s["quota"]
 
+    def pendio(h, x, z, s, id_):
+        """Il pendio vero attorno a un luogo: i nodi della griglia che meglio ripassano per le quote misurate (con gli stessi triangoli di
+        Rilievo.cs), lisci dove le misure mancano; oltre "vero" metri si torna piano al terreno che c'era, fino a "raccordo"."""
+        with open(os.path.join(QUI, "sorgenti", id_, "quote.json"), encoding="utf-8") as f:
+            p = np.array(json.load(f)["punti"], np.float64)
+        p = p[np.hypot(p[:, 0], p[:, 1]) < s["vero"] + 30.0]
+        n = 2 * int(math.ceil(s["raccordo"] / CELLA)) + 3
+        i0, j0 = int(round((x - x0) / CELLA)) - n // 2, int(round((z - z0) / CELLA)) - n // 2
+        qui = np.s_[j0:j0 + n, i0:i0 + n]
+        era = h[qui].astype(np.float64)
+        fx, fz = (p[:, 0] + x - x0) / CELLA - i0, (p[:, 1] + z - z0) / CELLA - j0
+        i, j = np.floor(fx).astype(int), np.floor(fz).astype(int)
+        u, v, peso, k = fx - i, fz - j, np.sqrt(p[:, 3]), np.arange(len(p))
+        A = np.zeros((len(p), n * n))
+        for a, b, w in ((i, j, 1 - np.maximum(u, v)), (np.where(u >= v, i + 1, i), np.where(u >= v, j, j + 1), np.abs(u - v)), (i + 1, j + 1, np.minimum(u, v))):
+            A[k, b * n + a] += w
+        curva = []                                           # poca curvatura, e un filo di quello che c'era
+        for a in range(n):
+            for b in range(1, n - 1):
+                for m, passo in ((a * n + b, 1), (b * n + a, n)):
+                    r = np.zeros(n * n)
+                    r[[m - passo, m, m + passo]] = -0.15, 0.30, -0.15
+                    curva.append(r)
+        q = np.linalg.lstsq(np.vstack([A * peso[:, None], curva, np.eye(n * n) * 0.02]),
+                            np.concatenate([p[:, 2] * peso, np.zeros(len(curva)), era.ravel() * 0.02]), rcond=None)[0]
+        w = 1.0 - smoothstep(s["vero"], s["raccordo"], np.hypot(X[qui] - x, Z[qui] - z))
+        h[qui] = era * (1 - w) + q.reshape(n, n) * w
+        return float(np.sqrt(np.average((A @ q - p[:, 2]) ** 2, weights=p[:, 3])))
+
     for poi in mondo["pois"]:
         if poi.get("landmark") == "porto":
             continue
         if poi.get("modello", poi["id"]) in modelli or poi.get("landmark") in LUOGHI_IN_PIANO or poi.get("spianata"):
             x, z = luogo(poi)
             s = poi.get("spianata")
+            if s and "vero" in s:
+                print(f"{poi['id']}: pendio vero, scarto medio dalle quote misurate {pendio(h, x, z, s, poi['id']):.2f} m")
+                continue
             if s and "giro" in s:
                 spiazzo(h, x, z, s)
                 continue
@@ -816,7 +850,9 @@ def main():
     h = spiana_basi(h, 60.0)
     for poi in mondo["pois"]:                               # spiazzi veri sull'orlo di un pendio: non si addolciscono
         s = poi.get("spianata")
-        if s and "giro" in s:
+        if s and "vero" in s:
+            pendio(h, *luogo(poi), s, poi["id"])
+        elif s and "giro" in s:
             spiazzo(h, *luogo(poi), s)
         elif s and s.get("netta"):
             spiana(h, *luogo(poi), s["piano"], s["raccordo"], s["quota"])

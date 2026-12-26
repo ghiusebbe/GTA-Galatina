@@ -126,7 +126,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)
   riempi_isolati.py     rimette le case vere che mancano (isolati del DBT rimasti vuoti, al bordo del paese o coperti da case inventate)
   altezze_ctr.py        altezza vera di ogni casa dalla Carta Tecnica Regionale 1:5.000, dividendo gli isolati dove cambia (estratti in Tools/ctr_cache); con --curve le curve di livello, per i pendii senza vie né case; con --mancanti solo le case rimaste senza misura
-  stacca_case.py        divide le case della mappa che entrano in parte sotto il modello di un luogo (Piazza Salandra a Nardò, Piazza Duomo a Lecce, campanile di Otranto, Sogliano, Noha): dopo altezze_ctr.py
+  stacca_case.py        divide le case della mappa che entrano in parte sotto il modello di un luogo (Piazza Salandra a Nardò, Piazza Duomo a Lecce, campanile di Otranto, Sogliano, Noha; con --strisce anche i capi delle case dietro gli spigoli di una facciata larga): dopo altezze_ctr.py
   altezze_foto.py       corregge l'altezza delle case dove la carta sbaglia, con le misure prese su una foto (Tools/sorgenti/altezze_foto.json): dopo altezze_ctr.py
   tavola_disegno.py     legge un disegno di veicolo: calibrazione delle viste, griglia (in pixel e in metri), contorni, linee seguite sul tratto, vetri, e confronto delle sagome col modello
   foto_veicolo.py       misura un veicolo da foto vere quando il disegno non c'è: da dove è stata scattata ogni foto, viste raddrizzate, larghezze, e quanto il modello ci combacia
