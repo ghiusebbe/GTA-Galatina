@@ -261,6 +261,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - In Cattedrale (Ugento): col rosone è alta un metro e mezzo, che non tocchi un balcone;
     - Dei Mille e Uno (Tuglie) e Daun (Casarano): i puntini piccoli da lontano possono tremolare;
     - Arbor Vitae (Otranto), Porta Terra (Gallipoli) e Tarandini (San Cataldo): non hanno fondo, dipende dal colore della casa.
+  - Decimo giro, 26/12/2026: altre 50 in 23 paesi (10 a Lecce, le altre quasi tutte nei paesi piccoli: `Tools/insegne_vere_giro10.py`). **Non provate in gioco.** Da guardare:
+    - senza fondo, dipende dal colore della casa: Annarosa (Sogliano), Sfizio (Melpignano), Bar Grande (Squinzano), Palmeto (Aradeo), il punto interrogativo di Perché No (Copertino);
+    - le più alte, un metro e mezzo: Il Sacro Boccale (Nardò), Annarosa, La Cucina (Salice), La Caffetteria (Santa Maria), che ha il muro basso: che non tocchino un balcone o la tenda;
+    - Mondo Cartoon e Il Muro: righe e quadretti fini, da lontano possono tremolare.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
