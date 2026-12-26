@@ -541,7 +541,7 @@ def f():
 def f():
     """Ristorante: un disco volante di lamiera cromata, con la cupola di vetro e il raggio che illumina il motto."""
     strada((3.2, 1.4), alone=.14)
-    rag = sagomato([[(-.42, -.18), (.42, -.18), (.86, -.60), (-.86, -.60)]], .006, luce("limone", .85), .012, .001)
+    rag = sagomato([[(-.42, -.18), (.42, -.18), (.86, -.60), (-.86, -.60)]], .006, luce("limone", .42), .012, .001)
     LUCI.append(rag)
     pannello([(x, y) for x, y in spostata(ovale(.60, .46, 80, .9), 0, .150) if y > .05], liscio((.36, .62, .70), .06, 1., .05), .060, .014, smusso=.026)
     sagomato([curva([(-.46, .26), (-.36, .43), (-.20, .52), (-.24, .45), (-.36, .34)], True, 6)], .0010, liscio((.85, .93, .95), .1, .8, 0), .0750, .0002)
@@ -599,8 +599,8 @@ def f():
             borchia(x, .470, .060, .056, ros)
             tubo([(x, .515, .060), (x + .02, .570, .062), (x + .055, .610, .064)], .0065, pittura("oliva", 0))
     pannello(rett(2.94, .070, .034), liscio(col("bianco"), .12, .9, .1), .110, .010, y=-.515, smusso=.012)
-    piatta("Foresta Nera", GOTICO, 0, .010, z, 2.10, .330, pittura("panna", .03, lucido=.2))
-    piatta("alimentari · casa", GOTICO, 0, -.410, .0852, 1.04, .115, pittura("panna", .03, lucido=.2))
+    piatta("Foresta Nera", GOTICO, 0, -.030, z, 2.10, .305, pittura("panna", .03, lucido=.2))
+    piatta("alimentari · casa", GOTICO, 0, -.408, .0852, 1.20, .128, pittura("panna", .03, lucido=.2))
 
 
 @insegna("maglie_la_trombeddiera")
@@ -657,18 +657,19 @@ def f():
     tornito([(0, .06), (.008, .05), (.014, .0), (.020, -.03), (0, -.03)], acc, 0, .555, .055)
     tubo([(0, -.05, .030), (0, -.330, .030)], .012, acc, morbido=False)
     tubo([(0, -.330, .030), (0, -.480, .030), (.005, -.560, .030), (.055, -.605, .030), (.110, -.575, .030), (.118, -.520, .030)], .021, leg)
-    r, i = random.Random(15), 0
+    r, i, messi = random.Random(15), 0, []
     for _ in range(400):
         x, y = r.uniform(-1.36, 1.36), r.uniform(-.10, .48)
         if i > 25:
             break
-        if (abs(x) < .93 and -.12 < y < .300) or not nel_pieno(x, y, [max(margine([a], -.075, .003), key=len)]):
+        if (abs(x) < .93 and -.12 < y < .330) or any(math.dist(m, (x, y)) < .125 for m in messi) or not nel_pieno(x, y, [max(margine([a], -.075, .003), key=len)]):
             continue
         O.fiore(x, y, r.uniform(.036, .058), pittura(("rosa", "panna", "giallo", "fucsia")[i % 4], .05), pittura("ocra", .05), z + .0004, 6)
         i += 1
+        messi.append((x, y))
     piatta("Temporale", PACIFICO, 0, .160, z + .0010, 1.62, .400, pittura("panna", .04))
-    zz = pannello(rett(1.02, .165, .080), pittura("panna", .10), .014, .046, y=-.330, smusso=.005)
-    piatta("fiori · piante", PACIFICO, 0, -.330, zz, .76, .120, pittura("viola", .04))
+    zz = pannello(rett(1.20, .190, .090), pittura("panna", .10), .014, .046, y=-.330, smusso=.005)
+    piatta("fiori · piante", LECKERLI, 0, -.330, zz, .94, .135, pittura("viola", .04))
 
 
 @insegna("nardo_la_catena_di_montaggio")
@@ -718,9 +719,9 @@ def f():
     strada((3.2, 1.35))
     z = pannello(rett(2.86, 1.12, .015), granuloso((.075, .078, .082), (.040, .042, .045), 60, .004, .9), .024, .010, smusso=.004)
     ges = pittura("panna", .30, lucido=0)
-    for a in lettere(figura="croissant", larg=.60, tondo=.004)[:1]:
-        q = max(margine([a], .030, .010), key=len)
-        sagomato([[(x + .930, y - .235) for x, y in q], [(x + .930, y - .235) for x, y in max(margine([a], .012, .010), key=len)][::-1]], .0008, ges, z, .0001)
+    cor = lettere(figura="croissant", larg=.50, tondo=.004)
+    esterna, interna = (max(margine(cor, q, .012, unione=True), key=lambda a: abs(area(a))) for q in (.036, .020))
+    sagomato([spostata(esterna, .960, -.340), spostata(interna, .960, -.340)[::-1]], .0008, ges, z, .0001)
     zc = pannello(spostata([(-.105, -.090), (.105, -.090), (.075, .100), (-.075, .100)], .400, -.360), pittura("giallo", .06), .012, z, smusso=.003)
     piatta("1", BEBAS, .400, -.355, zc, None, .125, pittura("nero", .03))
     piatta("colazioni · centrifugati", BEBAS, -.640, -.390, z, 1.32, .125, ges)
@@ -737,7 +738,7 @@ def f():
         return zz, g, cx, cy
     nastro_((-1.49, .06), (1.49, .50), .170, z + .010)
     zz, g, cx, cy = nastro_((-1.49, .270), (1.49, .130), .420, z + .020)
-    piatta("IL MOVENTE", BEBAS, cx, cy, zz + .0006, 1.80, .290, ner, gradi=g)
+    piatta("IL MOVENTE", BEBAS, cx, cy, zz + .0006, 1.80, .270, ner, gradi=g)
 
 
 @insegna("portocesareo_box_e_gomme")
@@ -841,7 +842,7 @@ def f():
             sagomato([[(x + .004, y + h + .150), (x + .004, y + h + .080), (x + .110, y + h + .115)]], .004, pittura("azzurro" if x < 0 else "giallo", .05), .038, .001)
     ros = plastica("rosso", .12, .9)
     g = -14
-    pos = lambda a: spostata(a, .800, .275, g)
+    pos = lambda a: spostata(a, .800, .350, g)
     sagomato([pos(rett(.052, .300, .020))], .040, ros, .020, .012)
     sagomato([pos(spostata(rett(.200, .120, .045), 0, .195)), pos(spostata(rett(.120, .046, .020), 0, .197))[::-1]], .036, ros, .022, .012)
     sagomato([pos([(-.120, -.110), (-.130, -.30), (.130, -.30), (.120, -.110), (.060, -.080), (-.060, -.080)])], .030, ros, .024, .010)
@@ -944,7 +945,7 @@ def f():
     a = [[f_(x, y) for x, y in fitto(b, .02)] for b in a]
     sagomato(dentro(a, [(-1.45, -.7), (-.0005, -.7), (-.0005, .7), (-1.45, .7)]), .0009, ner, z, .0002)
     sagomato(dentro(a, [(.0005, -.7), (1.45, -.7), (1.45, .7), (.0005, .7)]), .0009, ner2, z, .0002)
-    piatta("pizze · rustici", MONT, -.060, -.390, z, 1.08, .115, ner, ancora="d", peso=700, piega=prosp(-.600, -.390))
+    piatta("pizze · rustici ·", MONT, -.045, -.390, z, 1.12, .115, ner, ancora="d", peso=700, piega=prosp(-.600, -.390))
     piatta("panzerotti", MONT, .060, -.390, z, .78, .115, ner2, ancora="s", peso=700, piega=prosp(.450, -.390))
     scatola(.010, 1.19, .0012, pittura("panna", .2), 0, 0, z, 0)
 
