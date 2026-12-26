@@ -18,7 +18,7 @@ import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
-SCRIPT = ("insegne_vere", "insegne_galatina", "insegne_paesi")
+SCRIPT = sorted((f[:-3] for f in os.listdir(QUI) if re.fullmatch(r"insegne_(vere\w*|galatina|paesi)\.py", f)), key=lambda n: "vere" not in n)      # le vere per prime
 GRUPPI = 4
 
 
@@ -28,7 +28,7 @@ def in_quale(ids):
     for s in SCRIPT:
         with open(os.path.join(QUI, s + ".py"), encoding="utf-8") as f:
             suoi = set(re.findall(r'^@insegna\("([^"]+)"\)', f.read(), re.M))
-        out[s] = [i for i in ids if i in suoi]
+        out[s] = [i for i in ids if i in suoi and not any(i in v for v in out.values())]
     persi = set(ids) - {i for v in out.values() for i in v}
     if persi:
         sys.exit("non c'è una funzione per: " + ", ".join(sorted(persi)))
@@ -134,7 +134,7 @@ def dentro(modulo, *ids):
         o.to_mesh_clear()
         if peggio > max(smusso * 2.2, .0035):
             trovate.append(round(peggio * 1000))
-    if modulo == "insegne_vere":
+    if modulo.startswith("insegne_vere"):
         import insegne_officina as O
         O.costruisci_tutte, sagomato = lambda: None, O.sagomato
 
@@ -142,7 +142,7 @@ def dentro(modulo, *ids):
             o = sagomato(anelli, d, mat, z, smusso, *resto, **altro)
             guarda(o, anelli, o.data.bevel_depth or .0015)             # lo smusso che ha tenuto davvero: di là si stringe da solo
             return o
-        O.sagomato = sagomato_                                         # le funzioni dell'officina e, dopo l'import, anche le insegne usano questa
+        O.sagomato = importlib.import_module("insegne_sagome").sagomato = sagomato_                                         # le funzioni dell'officina e, dopo l'import, anche le insegne usano questa
         importlib.import_module(modulo)
     else:
         B.disegna_tutte, forma = lambda: None, B.forma

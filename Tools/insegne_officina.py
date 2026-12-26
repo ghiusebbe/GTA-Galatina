@@ -10,6 +10,7 @@ import math
 import os
 import random
 import sys
+import zlib
 
 import bpy
 from mathutils import Matrix, Vector
@@ -23,6 +24,7 @@ ROBA, SUPERFICI = os.path.join(QUI, "ref_models", "insegne"), os.path.join(QUI, 
 INCLINA = 2.5                       # gradi: quasi di fronte, come una foto fatta dall'altro lato della strada
 LUCI = []                           # gli oggetti accesi: attorno a loro si aggiunge l'alone
 ALONE = [0.]
+SEME = [0.]                         # cambia con il nome dell'insegna: se no le scheggiature cadono sempre nello stesso posto
 
 
 def strada(tela=(3.2, 1.3), sole=1., cielo=1., esposizione=-.62, alone=0., px=320, notte=False):
@@ -85,7 +87,7 @@ class Nodi:
         self.n, self.l = self.m.node_tree.nodes, self.m.node_tree.links
         self.b = self.n["Principled BSDF"]
         tc, ob, caso = self.n.new("ShaderNodeTexCoord"), self.n.new("ShaderNodeObjectInfo"), self.n.new("ShaderNodeVectorMath")
-        caso.operation, caso.inputs[1].default_value = "MULTIPLY_ADD", (7.3, 5.1, 3.7)         # ogni pezzo prende la foto in un punto diverso
+        caso.operation, caso.inputs[1].default_value = "MULTIPLY_ADD", (7.3 + 11 * SEME[0], 5.1 + 17 * SEME[0], 3.7)         # ogni pezzo, e ogni insegna, prende la foto in un punto diverso
         self.l.new(ob.outputs["Random"], caso.inputs[0])
         self.l.new(tc.outputs["Object"], caso.inputs[2])
         self.dove, self.qui, self.normale = caso.outputs[0], tc.outputs["Object"], None
@@ -338,6 +340,7 @@ def _scheggia(o, anelli):
 
 def sagomato(anelli, d, mat, z=0., smusso=.002, x=0., y=0., gradi=0.):
     """Una lastra tagliata su misura (il secondo anello è il buco): z è il dietro, d lo spessore vero. Se lo smusso è troppo per le punte, lo stringe da sola."""
+    smusso = min(smusso, d / 2)
     cu = bpy.data.curves.new("sagoma", "CURVE")
     cu.dimensions, cu.fill_mode, cu.bevel_resolution = "2D", "BOTH", 3
     for a in anelli:
@@ -749,6 +752,7 @@ def finisci(file, tela_l=3.2):
 def costruisci_tutte():
     cartella, *quali = [a for a in sys.argv[sys.argv.index("--") + 1:] if a != "--prova"]
     for nome in quali or INSEGNE:
+        SEME[0] = zlib.crc32(nome.encode()) % 997 / 997
         INSEGNE[nome]()
         f = os.path.join(os.path.abspath(cartella), nome + ".png")
         bpy.context.scene.render.filepath = f
