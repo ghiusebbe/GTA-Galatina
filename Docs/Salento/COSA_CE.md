@@ -14,11 +14,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Generata a runtime da `world.json`.
 - **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
 - **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai; le due linee del treno per Brindisi e Manduria si vedono proseguire oltre la recinzione, ma lì c'è un tronchino. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
-- **31 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano... con le marine di Frigole, San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
+- **32 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano, San Pancrazio... con le marine di Frigole, San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
 - **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa: da sopra Casalabate a Frigole, San Cataldo, Otranto, Leuca, Gallipoli e Porto Cesareo.
 - **52 stradine di campagna** dove passano quelle vere (Trepuzzi, Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
-- **Ferrovia** con 20 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre. Il giro è quello delle linee vere, comprese la Gallipoli–Casarano che passa accanto a Taviano e le due che escono dalla mappa.
+- **Ferrovia** con 21 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre. Il giro è quello delle linee vere, comprese la Gallipoli–Casarano che passa accanto a Taviano e le due che escono dalla mappa.
 - **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno. A Otranto la tangenziale passa su due viadotti alti più di 20 metri, coi piloni nella valle e le stradine sotto.
 - **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.
 - **Uliveti**, anche quelli seccati dalla Xylella. Quello di nonna Tetta è mezzo sano e mezzo secco, con l'aia, le reti per la raccolta e il casolare crollato in cui si entra. Poi pini, lecci, palme e pajare.
@@ -38,11 +38,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Paesi reali
 
-- Tutti i 31 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
+- Tutti i 32 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
 - Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (36.000 corpi di fabbrica misurati).
 - Isolati veri tutti al loro posto, anche al bordo del paese.
 - Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
 - Squinzano, a nord di Lecce, è l'ultima fermata prima di Brindisi: la stazione col suo piazzale, il centro storico attorno a Piazza San Nicola, il viale largo di Piazza Vittoria e, oltre i binari, il Santuario dell'Annunziata. Via Diaz passa sotto la ferrovia, come nella realtà.
+- San Pancrazio Salentino, nell'angolo a nord-ovest che prima era tutto campagna: Piazza Umberto Primo con la chiesa madre, il corso dritto fino a Via Taranto, i quartieri fitti di case basse e, oltre la ferrovia per Manduria, la parte nuova. Ci si arriva da Salice in auto o in treno, e da lì parte la strada per Avetrana e Torre Colimena.
 - Frigole, il borgo di bonifica a nord-est di Lecce: le case basse attorno alla chiesa di Santa Maria Goretti, la pineta, i campi, la spiaggia coi lidi e il porticciolo. Dietro il ponte ci sono la darsena, il canale fino al bacino di Acquatina e il piazzale con un centinaio di barche tirate a secco, messe in fila come nella foto aerea.
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.

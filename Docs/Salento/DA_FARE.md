@@ -306,13 +306,17 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Novità nel codice: barche a secco sui travetti (`aSecco` in `porti.json`), in darsena sono 106.
   - Da guardare: le barche a secco (che non galleggino e non affondino nel terreno); se chi cade nel canale o nella darsena riesce a risalire (c'è spiaggetta in tre punti); i due ponti, all'ingresso del porto e alle chiuse di Acquatina; le curve all'uscita del paese; il nome in dialetto «Frìgule», da confermare; fluidità.
   - La chiesa è ancora quella generica: è in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
+- [x] **Paese nuovo: San Pancrazio Salentino** (il primo dei sei "per primi", approvato dall'utente il 26/12/2026)
+  - Fatto il 26/12/2026 in una sessione cloud, **non provato in gioco**: raggio 880 m, vie, 6.200 corpi di fabbrica (5.400 con l'altezza della carta), quote misurate, 91 locali, sensi unici, stazione al posto vero (la ventunesima), logo d'ingresso.
+  - Strade: la vecchia Salice–Avetrana, che tagliava dritto dove sta il paese, è divisa in due (Salice–San Pancrazio, che entra da Via Lecce, e San Pancrazio–Avetrana–Torre Colimena, che esce da Via per Avetrana). Lo stesso la ferrovia: Salice–San Pancrazio e il tratto per Manduria che esce dalla mappa.
+  - Da guardare: la stazione; i tre passaggi a livello (Via Mesagne, Via San Donaci, la strada a ponente); le facciate delle chiese; la torre dell'acquedotto vicino a Via Lecce; il nome in dialetto «Sammangràziu», preso da Wikipedia; il logo; la fluidità, perché è un paese fitto.
+  - Chiesa madre, castello, municipio e monumento ai caduti veri sono da fare: sono in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
 - [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026, che ha approvato paesi e ordine)
-  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano e Frigole (fatti) diventano 148, coi sei "per primi" 85, con tutti 32.
+  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano, Frigole e San Pancrazio (fatti) diventano 121, coi sei "per primi" 85, con tutti 32.
   - Tutti posti veri. I km sono quelli del gioco, dal centro del paese al bordo di quello più vicino che c'è oggi. Dove c'è una strada, passa già di lì (entro 300 m dal centro): va collegata al bordo del paese.
 
     | Paese | Quando | Che vuoto riempie | km | Strada che ci passa |
     |---|---|---|---|---|
-    | San Pancrazio Salentino | per primi | nord-ovest, il più grande di tutti | 3,5 | `st_avetrana` |
     | Calimera | per primi | fra Lecce, Soleto e San Foca | 3,4 | `st_calimera` |
     | Cellino San Marco | per primi | a nord di Salice | 2,9 | nessuna, va fatta |
     | Presicce | per primi | fra Ugento, Tricase e Leuca | 2,9 | `st_presicce` |
