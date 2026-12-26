@@ -1,0 +1,34 @@
+{
+ "_note": "x lungo la facciata nord-est, con lo scalone (positivo verso nord-ovest); z dallo zero del modello, mezzo metro sopra l'angolo più basso dello zoccolo; d verso nord-est; 0 = centro della torre. Le misure vengono dai prospetti e dalle piante in scala di un rilievo laser del 2024: la foto, una sola, serve a controllarle. 25 punti, scarto mediano 5 pixel su 827. La foto è elencata in LEGGIMI.md e non sta nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "nord": {
+   "file": "p-055-001.png",
+   "lato": [
+    827,
+    827
+   ],
+   "camera": [
+    1.2786,
+    -0.227,
+    0.4849,
+    0.0352,
+    13.5275,
+    3.2601,
+    36.6378,
+    -0.0701,
+    -0.1071
+   ]
+  }
+ }
+}

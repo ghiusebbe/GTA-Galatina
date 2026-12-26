@@ -16,6 +16,8 @@ Assets/Salento/
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
   Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni e folla
+  Resources/Salento/andature.json     ← i modi di camminare: clip e velocità vere (generato da Tools/andature_100style.py; chi li usa è scritto in personaggi.json)
+  Resources/Salento/gesti.json        ← i gesti: chi parla, chi ascolta, cenni, come si sta fermi e in posa (generato da Tools/gesti_rocketbox.py)
   Resources/Salento/facciate.json     ← texture delle facciate delle case comuni
   Resources/Salento/palazzi.json      ← i condomini: da che altezza una casa lo diventa, stili, colori di muri, balconi e tende
   Resources/Salento/Palazzo.shader    ← facciate con le finestre che si accendono di notte (condomini e Palazzo di Vetro)
@@ -113,6 +115,9 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   fbx_modello.py        rifà forme e colori di un modello dentro il suo FBX, senza Blender: nomi e prefab restano gli stessi
   togli_pezzo_fbx.py    toglie o accorcia un pezzo dentro un FBX, senza Blender
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
+  andature_100style.py  i modi di camminare e di stare fermi dal dataset 100STYLE, senza Blender: li scarica, sceglie il giro migliore, li porta sul nostro scheletro e scrive clip e andature.json
+  gesti_rocketbox.py    i gesti dei dialoghi e il modo di stare fermi dalle animazioni di Microsoft Rocketbox, senza Blender: sceglie il pezzo più calmo, scrive clip, gesti.json e gli stati di Personaggio.controller
+  anteprima_andature.py li fa vedere coi personaggi del gioco, con Blender: foglio di pose o video, col pavimento che scorre alla velocità vera
   bagnanti.py           la gente in costume delle spiagge, senza Blender: corpi MakeHuman (corpo_makehuman.py) sullo scheletro e sotto le teste dei passanti (fbx_corpo.py), pose da mare e figure leggere per chi è lontano
   altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)
   riempi_isolati.py     rimette le case vere che mancano (isolati del DBT rimasti vuoti, al bordo del paese o coperti da case inventate)

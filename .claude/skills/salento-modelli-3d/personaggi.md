@@ -91,3 +91,22 @@ Per chi mostra la pelle (la gente delle spiagge). I corpi fatti a mano con cilin
 
 Nota: i personaggi MPFB escono a circa 16k triangoli, sopra il budget scritto qui sopra. Se il numero conta
 (tanti personaggi in scena), chiedi all'utente quale dei due vale.
+
+### Camminate e pose da fermo dal dataset 100STYLE (`Tools/andature_100style.py`)
+
+- 100 stili (vecchio, ubriaco, marcia, zoppo...), ognuno con camminata, corsa e fermo. CC BY 4.0: l'autore è già in `CREDITI.md`. Il dataset non va nel repo: `--scarica` prende solo gli stili che servono.
+- Uno nuovo: una voce in `STILI`, `--solo <id>`, poi `Tools/anteprima_andature.py` e si guardano **tutte** le pose, anche da fermo.
+- Le clip sono testo `.anim` scritto da Python: niente Unity né Blender, e non passano da Git LFS. «Crea animazioni personaggi» non le tocca.
+- Guardale di fronte e di lato, sui personaggi che le useranno: le mani giunte di `prete` finivano tutte dentro la pancia e da lontano non si vedeva. Si corregge con `mani` in `STILI`.
+- **Misura**: gli attori di 100STYLE calcano la mano, e all'utente sono sembrati troppo espressivi (25/12/2026). `quanto` tiene solo una parte dello stile (0,4-0,8) e il resto è la camminata normale dello stesso attore; `braccia=1` dove le mani devono arrivare in un punto preciso. Lo stesso vale per i gesti.
+- Trappole già risolte nello script: la testa di 100STYLE sta 10° più bassa della nostra, il nostro stinco a riposo pende di 5°, chi ha registrato camminava piano (`ritmo`), e gli stili a caso (`giri: 4`) girano in tondo e vanno raddrizzati.
+
+### Gesti dei dialoghi dalle animazioni di Rocketbox (`Tools/gesti_rocketbox.py`)
+
+- Circa 200 riprese (parlare, ascoltare, annuire, stare fermi, sedersi) con le dita, MIT. Vanno su uno scheletro Biped: i nostri corpi vengono da lì, quindi il passaggio è esatto. Il deposito non va nel repo.
+- Uno nuovo: una voce in `GESTI`, `--solo <id>`, poi `Tools/anteprima_andature.py ... --clip` di fronte e di lato, su un uomo, su uno grosso e su una donna. `"=NomeClip"` prende il busto di una clip nostra e lo mette sulle gambe normali.
+- **Provali dentro una scena, in due, uno di fronte all'altro**: da soli sembravano tutti buoni; in scena si è visto che la nonna si raddrizzava a ogni battuta, che dopo un cenno si tornava a gambe larghe e che la mano si alzava a battuta finita.
+- **Tutte le pose di Quaternius stanno sulla guardia da pugile** (`Idle_Loop`: piedi a mezzo metro, bacino girato di 13°): telefono, braccia conserte, sigaretta... Per chi sta tranquillo il busto si prende con `=` e le gambe da Rocketbox; la guardia resta a chi mira o fa a pugni.
+- Le riprese `*_idle_*` cominciano e finiscono ferme, coi piedi piantati: buone per chi aspetta (`chi: attesa`). `chi: posa` cambia solo la clip di uno stato che il controller ha già.
+- Se cambiano `Fermo`, `Discorre1` o `Braccia`, rilancia `Tools/bagnanti.py --lontani`: le figure lontane in spiaggia hanno le stesse pose.
+- Le battute durano 2-4 secondi: il giro di chi parla comincia appena prima che la mano si alzi (lo fa lo script).

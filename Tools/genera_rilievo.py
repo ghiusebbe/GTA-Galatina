@@ -204,6 +204,29 @@ def sulla_riva(costa, x, z):
     return tuple(P[np.hypot(P[:, 0] - x, P[:, 1] - z).argmin()])
 
 
+def pareti_date(mondo, pro):
+    """Le punte di Tools/sorgenti/punte.json con "parete" (metri, uno per ogni punto di "giro"): [(riva in coordinate di gioco, altezze)]."""
+    with open(os.path.join(QUI, "sorgenti", "punte.json"), encoding="utf-8") as f:
+        punte = [p for p in json.load(f)["punte"] if "parete" in p]
+    ris = []
+    for p in punte:
+        gx, gz = (float(v) for v in pro.gioco(p["lat"], p["lon"]))
+        ris.append((np.array(p["giro"], np.float64) + (gx, gz), np.array(p["parete"], np.float64)))
+    return ris
+
+
+def vicino_alla(linea, valori, x, z):
+    """Distanza dei punti (x, z) dalla linea, e il valore della linea (uno per vertice) nel punto più vicino."""
+    meglio, preso = np.full(len(x), 1e9), np.zeros(len(x))
+    for a, b, va, vb in zip(linea, linea[1:], valori, valori[1:]):
+        u = b - a
+        t = np.clip(((x - a[0]) * u[0] + (z - a[1]) * u[1]) / max(float(u @ u), 1e-9), 0, 1)
+        d = np.hypot(x - a[0] - t * u[0], z - a[1] - t * u[1])
+        preso = np.where(d < meglio, va + (vb - va) * t, preso)
+        meglio = np.minimum(meglio, d)
+    return meglio, preso
+
+
 def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
     """Quanto è alta la terra a picco sul mare, per ogni nodo vicino alla costa: 0 = riva bassa, se no la quota vera a una
     trentina di metri (veri) dall'acqua. Solo dove la riva è di roccia: mai su spiagge, banchine, porti e mura.
@@ -254,6 +277,9 @@ def scogliere(mondo, pro, vero, paesi, costa, quota, X, Z):
         # sotto i 3 metri è riva bassa; il tetto è l'altezza di una bella parete, il resto del salto lo fa il pendio dietro
         alt = np.minimum(v * 0.85, ALTA_MAX) * smoothstep(3.0, 6.5, v)
         if paese is None:
+            for riva, alte in pareti_date(mondo, pro):   # punte con l'altezza della parete scritta a mano (Torre dell'Alto)
+                d, q = vicino_alla(riva, alte, x, z)
+                alt = np.where(d < 1.0, q, alt)
             r, c = np.round((z - b0) / sc).astype(int), np.round((x - a0) / sc).astype(int)
             ok = (r >= 0) & (c >= 0) & (r < sz) & (c < sx)
             alt[~ok] = 0
