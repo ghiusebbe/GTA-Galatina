@@ -860,8 +860,8 @@ def f():
             scatola(1.10, .050, .016, b, s * 1.10, 0, .034, .004, g)
     piatta("Vecchia", RYE, 0, .245, .0380, 1.14, .24, pittura("crema", .3))
     piatta("Fattoria", RYE, 0, -.055, .0380, 1.26, .24, pittura("crema", .3))
-    piatta("salumi · formaggi", RYE, 0, -.270, .0380, 1.30, .098, pittura("ocra", .2))
-    piatta("pane", RYE, 0, -.400, .0380, .36, .090, pittura("ocra", .2))
+    piatta("salumi · formaggi", FREDOKA, 0, -.262, .0380, 1.24, .115, pittura("giallo", .05))
+    piatta("pane", FREDOKA, 0, -.398, .0380, None, .095, pittura("giallo", .05))
 
 
 @insegna("copertino_ferscolor")
@@ -886,7 +886,7 @@ def f():
     figura_("elephant", .98, -.080, z + .002, .72, pittura("nero", .2))
     piatta("Savana", KNEWAVE, -.52, .140, z + .002, 1.46, .37, pittura("panna", .2))
     piatta("STORE", KNEWAVE, -.30, -.165, z + .002, .86, .180, pittura("panna", .2), spazio=.10)
-    piatta("abiti · maglie · jeans", KNEWAVE, -.50, -.390, z + .002, 1.38, .120, pittura("giallo", .2))
+    piatta("abiti · maglie · jeans", KNEWAVE, -.50, -.390, z + .002, 1.44, .125, plastica("giallo", .5))
 
 
 @insegna("copertino_del_popolino")
@@ -962,10 +962,10 @@ def f():
     """Panini: insegna rotonda e fascia, come le tavole calde degli anni Settanta."""
     strada((3.2, 1.3), alone=.05)
     z = luminosa(rett(2.60, .50, .08), "rosso", metallo("alluminio"), .09, .75, bordo=.024, tubi_=2, x=.14, y=-.06)
-    piatta("MISTER AMBURGO", PAYTONE, .44, -.050, z, 1.82, .19, plastica("bianco"))
+    piatta("MISTER AMBURGO", PAYTONE, .50, -.050, z, 1.68, .19, plastica("bianco"))
     z = luminosa(poligono(90, .50), "giallo", metallo("alluminio"), .135, .85, bordo=.028, x=-.92, y=.02)
     figura_("hamburger", -.92, .03, z, .66, plastica("marrone"))
-    piatta("panini · patatine", PAYTONE, .44, -.460, .0008, 1.36, .135, plastica("rosso"))
+    piatta("panini · patatine", PAYTONE, .50, -.535, .0008, 1.40, .145, plastica("rosso"))
 
 
 @insegna("copertino_zerodiciassette")
@@ -986,8 +986,8 @@ def f():
 def f():
     """Forno: la scritta dipinta sull'intonaco viola, coi margini mangiati dal tempo."""
     strada((3.2, 1.3))
-    z = pannello(rotta(2.88, 1.06, .022, .07, 3), vero("plastered_wall", 1.6, tinge=(.34, .10, .22), forza=.9, luce=1.2, sporco=.5, fondo=.008), .010, .002, smusso=.003)
-    c, g_ = sbiadito(col("crema"), (.34, .12, .22), .28), sbiadito(col("oro"), (.34, .12, .22), .25)
+    z = pannello(rotta(2.88, 1.06, .022, .07, 3), vero("plastered_wall", 1.6, tinge=(.34, .10, .22), forza=.9, luce=.50, sporco=.5, fondo=.008), .010, .002, smusso=.003)
+    c, g_ = sbiadito(col("crema"), (.16, .05, .10), .20), sbiadito(col("giallo"), (.16, .05, .10), .12)
     sagomato([rett(2.62, .82, .03), rett(2.585, .785, .02)], .0008, g_, z, .0001)
     figura_("pope-crown", -1.06, .02, z, .42, g_)
     piatta("ARCIVESCOVO", CINZEL, .22, .100, z, 1.98, .235, c, peso=900)
@@ -1053,7 +1053,7 @@ def f():
         sagomato([spostata(rett(2.66, .80, .40), dx, dy + .02)], .008, plexi(c, .72), z, .003)
     z = pannello(rett(2.52, .66, .33), plastica("panna"), .010, .036, smusso=.003, y=.02)
     for dx, dy, c, k in ((-.012, .010, "acqua", 0), (.012, -.010, "fucsia", 1), (0, 0, "notte", 2)):
-        piatta("l'Immaginario", DAFOE, dx, .070 + dy, z + .0009 * k, 1.96, .34, plastica(c))
+        piatta("l'Immaginario", LOBSTER, dx, .070 + dy, z + .0009 * k, 1.96, .32, plastica(c))
     piatta("cosmesi · profumi", POPPINS, 0, -.195, z, 1.00, .095, plastica("notte"))
 
 
@@ -1116,7 +1116,7 @@ def f():
                     sagomato([max(margine([p], -.006, .012), key=len)], .040, st, .012, .019)
             elif abs(i) < 8 and abs(j) < 3:
                 O.borchia(i * r_, j * r_, .026, .014, o_)
-    scatola(2.30, .50, .010, vero("dark_wood", 1.4, 90), 0, 0, .052, .003)
+    scatola(2.30, .54, .010, pittura("notte", .1, lucido=.5), 0, 0, .052, .003)
     scritta("Sogni d'Ottone", BERK, 0, .055, .062, 2.02, .25, o_, d=.012)
     piatta("materassi · divani", BERK, 0, -.170, .0625, 1.06, .105, o_)
 
