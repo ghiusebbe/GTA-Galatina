@@ -154,6 +154,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Passanti: volti nuovi, anziani, corporature (MakeHuman) | `folla_*`, `pescatore_*` | `claude/clever-curie-orsf75` | 26/12/2026 |
 
 ## Fatti
 
