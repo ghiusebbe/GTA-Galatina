@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Passanti anziani (da rifare) e pancia dei passanti | `folla_anziano_02`..`04`, `folla_anziana_02`..`04` | `claude/clever-curie-orsf75` | 26/12/2026 |
 
 ## Fatti
 
