@@ -1,5 +1,5 @@
 {
-  "_note": "Fonti e stime: porti_LEGGIMI.md. Quello che OpenStreetMap non dice dei porti, letto sulla foto aerea 2023 (SIT Puglia). Metri dal centro del paese (x est, y nord). porto = zone dove la riva riparata è banchina e quella verso il mare aperto è di massi; bacini = acqua chiusa in mezzo alla terra (dentro un molo): il contorno dell'acqua; piazzali = zone di molo tutte in cemento; stacca = palafitta che OSM disegna come terra attaccata alla riva: da/a sono i punti della costa dove si taglia, isola è lo scoglio vero che resta sotto (antiorario); riva = tipo deciso a mano; vuoti = x, y, verso, lungo, largo: dove non si ormeggia; pontili = da aggiungere; pontiliVia = primo punto di quelli di OSM che non ci sono più; pescherecci = tratti dove stanno affiancati alla banchina; ormeggiate = tipo, x, y, verso della prua: una barca precisa; file = barche alla boa in fila; allaFonda = x, y, raggio, quante; guidabili = tipo, x, y, verso della prua; fanali = x, y, colore; taglia = lunghezza media delle barche ai pontili; banchinePiene = quanti posti occupati lungo le banchine. Legge Tools/porti.py.",
+  "_note": "Fonti e stime: porti_LEGGIMI.md. Quello che OpenStreetMap non dice dei porti, letto sulla foto aerea 2023 (SIT Puglia). Metri dal centro del paese (x est, y nord). porto = zone dove la riva riparata è banchina e quella verso il mare aperto è di massi; bacini = acqua chiusa in mezzo alla terra (dentro un molo): il contorno dell'acqua; piazzali = zone di molo tutte in cemento; stacca = palafitta che OSM disegna come terra attaccata alla riva: da/a sono i punti della costa dove si taglia, isola è lo scoglio vero che resta sotto (antiorario); riva = tipo deciso a mano; vuoti = x, y, verso, lungo, largo: dove non si ormeggia; pontili = da aggiungere; pontiliVia = primo punto di quelli di OSM che non ci sono più; pescherecci = tratti dove stanno affiancati alla banchina; ormeggiate = tipo, x, y, verso della prua: una barca precisa; file = barche alla boa in fila; allaFonda = x, y, raggio, quante; guidabili = tipo, x, y, verso della prua; fanali = x, y, colore; taglia = lunghezza media delle barche ai pontili; banchinePiene = quanti posti occupati lungo le banchine. argini = zone dove la banchina è un argine in campagna: niente cemento attorno; aSecco = file di barche tirate a terra sui travetti: riga, verso della prua, passo (2,8 m). Legge Tools/porti.py.",
   "gallipoli": {
     "stacca": [{"da": [-27.2, 82.7], "a": [-25.6, 79.5], "isola": [[-72.8, 95.2], [-72.8, 97.2], [-75, 97], [-75.4, 95.2]]}],
     "vuoti": [[-31, 82.3, 107, 14, 4], [-58, 114.5, 90, 26, 17]],
@@ -247,5 +247,70 @@
     "banchinePiene": 0.6,
     "guidabili": [["gozzo", 211, 375.4, 173], ["motoscafo", 226, 374.6, 180]],
     "fanali": [[402, 264, "green"], [283, 254, "red"]]
+  },
+  "frigole": {
+    "porto": [
+      [[305, 455], [372, 455], [372, 478], [430, 478], [430, 520], [345, 513], [305, 512]],
+      [[182, 838], [300, 838], [300, 905], [190, 898]]
+    ],
+    "bacini": [
+      [[103, 799], [117.5, 806.3], [123.4, 794.5], [132.5, 781], [135.7, 769.3], [146.4, 750], [156, 735], [164.6, 716.8], [178.5, 704], [184.5, 687.2], [190.3, 675.4], [198.9, 657.2], [203.7, 650.2], [215, 648], [225.7, 637.9], [228.9, 626.1], [226.5, 619.7], [230, 604.7], [234.3, 588.6], [240.7, 575.8], [245, 568], [251.4, 558], [258.9, 548], [268.5, 534.6], [273.3, 522.9], [278.2, 509], [284.6, 497.2], [293.2, 488], [309.2, 487], [312.5, 484], [314, 478], [314, 470], [312, 466], [307.5, 462.5], [264.3, 467.7], [256.7, 460.2], [252, 462.4], [217.7, 488], [256.5, 499.3], [257.8, 507.3], [249.3, 524], [236.4, 549.7], [226.8, 568.9], [222, 579], [204.3, 589.5], [191.4, 581.7], [196.2, 559.8], [193, 542.2], [181.2, 522.3], [170, 527.7], [170.5, 550], [173.2, 563.6], [182.8, 583.3], [190.3, 599.3], [199.5, 618.6], [198.4, 625], [185, 649.7], [171.6, 674.3], [168.9, 677.5], [155, 667.9], [105.4, 624], [88, 653], [102, 675.6], [126.6, 695.4], [129.8, 704], [138.9, 731.8], [134.6, 740.4], [125, 758.6], [118.6, 771.5], [110, 787.5]],
+      [[-31.7, 896], [-29.4, 875.7], [-26.7, 836.5], [-25.4, 831], [-18.4, 823], [-0.3, 804.3], [15.4, 791], [90.8, 819.2], [97, 808.5], [111, 817.6], [105, 828.6], [100.2, 842.8], [98.7, 874.2], [89.2, 882.8], [72, 894.6], [59.4, 902], [40, 903], [15, 904], [-15, 903]],
+      [[124.8, 872], [178, 875.5], [180, 870], [165, 862], [150, 858], [142, 849.5], [133.8, 847.5]],
+      [[8.0, 783.0], [5.4, 789.4], [-1.0, 792.0], [-7.4, 789.4], [-10.0, 783.0], [-7.4, 776.6], [-1.0, 774.0], [5.4, 776.6]]
+    ],
+    "argini": [
+      [[-70, 930], [125, 930], [125, 800], [150, 790], [250, 600], [300, 490], [312, 488], [312, 380], [150, 380], [60, 600], [-70, 760]]
+    ],
+    "piazzali": [
+      [[95, 809], [111, 819], [119, 806], [103, 797]],
+      [[311, 462], [372, 462], [372, 482], [345, 482], [322, 482], [318, 500], [312, 500], [312, 486], [316, 478]]
+    ],
+    "riva": [
+      {"tipo": "spiaggia", "zona": [[198, 652], [218, 652], [234, 640], [234, 610], [224, 602], [222, 640]]},
+      {"tipo": "spiaggia", "zona": [[165, 524], [176, 524], [176, 560], [196, 612], [186, 612], [165, 565]]},
+      {"tipo": "spiaggia", "zona": [[55, 908], [104, 884], [96, 876], [55, 892]]},
+      {"tipo": "spiaggia", "zona": [[-16, 772], [-16, 802], [16, 802], [16, 772]]},
+      {"tipo": "spiaggia", "zona": [[177, 868], [184, 868], [184, 878], [177, 878]]},
+      {"tipo": "banchina", "zona": [[-40, 908], [125, 908], [130, 800], [250, 590], [330, 440], [160, 440], [160, 600], [80, 620], [-40, 780]]},
+      {"tipo": "banchina", "zona": [[120, 842], [186, 842], [186, 880], [120, 880]]},
+      {"tipo": "banchina", "zona": [[313, 475], [372, 475], [372, 507], [340, 509], [313, 500]]},
+      {"tipo": "scoglio", "zona": [[366, 412], [430, 412], [430, 440], [366, 440]]},
+      {"tipo": "massi", "zona": [[360, 462], [398, 482], [398, 487.5], [388, 487.5], [362, 472]]},
+      {"tipo": "massi", "zona": [[198, 830], [282, 836], [282, 849], [270, 849], [198, 842]]},
+      {"tipo": "massi", "zona": [[862, -175], [910, -175], [910, -135], [868, -135]]}
+    ],
+    "ormeggiate": [
+      ["gozzo", 223.4, 487.6, 72],
+      ["motoscafo", 239.3, 492.2, 72],
+      ["gozzo", 246, 494.2, 72],
+      ["motoscafo", 253, 496.3, 72],
+      ["gozzo", 177.5, 528.8, 62]
+    ],
+    "file": [
+      {"da": [331, 482.6], "a": [367, 483.4], "lato": -1, "media": 6}
+    ],
+    "guidabili": [
+      ["gozzo", 350, 505, 85],
+      ["motoscafo", 361, 504.6, 85]
+    ],
+    "fanali": [
+      [391, 487, "red"],
+      [411, 504, "green"]
+    ],
+    "aSecco": [
+      {"riga": [[186.5, 505], [191, 494.5], [195.5, 485], [198.5, 476], [204, 466], [211, 455]], "verso": 240},
+      {"riga": [[217, 449], [222, 442.5], [228, 437], [234, 431.5]], "verso": 215},
+      {"riga": [[205.3, 429], [222.5, 414]], "verso": 215},
+      {"riga": [[216, 483], [247, 460.5]], "verso": 215},
+      {"riga": [[267, 459.8], [304, 456.8]], "verso": 185},
+      {"riga": [[267, 431.6], [277, 435], [284.6, 437.5], [300.7, 438]], "verso": 160},
+      {"riga": [[216, 493.6], [238.5, 500.6], [253, 505.5]], "verso": 345},
+      {"riga": [[199, 508], [205, 511]], "verso": 340},
+      {"riga": [[211, 515], [241.2, 524]], "verso": 340},
+      {"riga": [[198.4, 529.3], [207.5, 527]], "verso": 10},
+      {"riga": [[203.4, 541], [221.4, 553]], "verso": 340},
+      {"riga": [[208, 565.7], [216.6, 571]], "verso": 340}
+    ]
   }
 }

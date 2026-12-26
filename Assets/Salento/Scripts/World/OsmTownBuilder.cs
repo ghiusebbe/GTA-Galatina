@@ -187,6 +187,8 @@ namespace Salento.World
         public List<string> barcheModelli = new List<string>();
         /// <summary>Barche ormeggiate, cinque numeri l'una: modello, x, y, verso della prua (gradi da nord), scala.</summary>
         public List<float> barche = new List<float>();
+        /// <summary>Barche tirate a terra, sei numeri l'una: come sopra, più i metri dal suolo alla linea d'acqua.</summary>
+        public List<float> aSecco = new List<float>();
         public List<OsmBarca> guidabili = new List<OsmBarca>();
         /// <summary>Fanali del porto: x, y, colore (0 rosso, 1 verde).</summary>
         public List<float> fanali = new List<float>();
@@ -798,7 +800,7 @@ namespace Salento.World
             {
                 case "lecce": case "nardo": case "galatone": case "copertino": case "maglie": return "lecce";
                 case "gallipoli": case "otranto": case "leuca": case "castro": case "portocesareo": case "sancataldo":
-                case "torrecolimena": case "santamaria": case "sanfoca": return "costa";
+                case "torrecolimena": case "santamaria": case "sanfoca": case "frigole": return "costa";
                 default: return "";
             }
         }

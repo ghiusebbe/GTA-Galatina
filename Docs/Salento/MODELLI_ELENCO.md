@@ -496,7 +496,7 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 ### Monumenti dei paesi nuovi (chiesti dall'utente il 26/12/2026)
 
-I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squinzano è in gioco** (26/12/2026), gli altri **non ancora**. Quindi:
+I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squinzano e Frigole sono in gioco** (26/12/2026), gli altri **non ancora**. Quindi:
 
 - **Un modello si comincia solo quando il suo paese è in `main`**: prima mancano la via, il terreno e la pianta su cui misurarlo. Fanno eccezione quelli in campagna
   ("Non è in un paese" nelle note): si possono fare già adesso.
@@ -512,7 +512,7 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
 |---|---|---|---|---|
 | Squinzano (**in gioco**) | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
 | Squinzano (**in gioco**) | Santuario della Santissima Annunziata | 40.440983, 18.045625 | 1 | nella categoria del paese 44 foto, ma una ventina sono scattate dallo spazio |
-| Frigole | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
+| Frigole (**in gioco**) | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
 | San Pancrazio Salentino | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
 | Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | 1 | a 90 m dalla chiesa; 15 foto nella categoria del paese |

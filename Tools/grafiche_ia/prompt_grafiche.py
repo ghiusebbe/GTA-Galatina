@@ -263,6 +263,10 @@ PAESI = [
      "la scritta \"SQUINZANO\" su una sola riga, in lettere d'ottone lucido come gli strumenti della banda del paese, sul panno blu "
      "della divisa con un cordoncino d'oro lungo il bordo. A sinistra una grancassa coi cerchi rossi e la mazza; a destra una "
      "cornetta d'ottone che suona verso l'alto, con un garofano rosso infilato fra i tubi."),
+    ("frigole", "Frigole",
+     "la scritta \"FRIGOLE\" su una sola riga, in lettere di canne palustri secche, una accanto all'altra e legate da due giri di "
+     "spago, con il bordo verde acqua come i canali della bonifica. A sinistra un ciuffo di mazzesorde con i piedi nell'acqua; a "
+     "destra una folaga nera e tonda, becco e fronte bianchi e occhio rosso, che galleggia."),
 ]
 
 

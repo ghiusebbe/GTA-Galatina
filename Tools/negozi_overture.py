@@ -64,7 +64,7 @@ BOTTEGHE = {
 }
 # il comune scritto nell'indirizzo, dove non è il nome del paese
 COMUNI = {"noha": "galatina", "torrecolimena": "manduria", "santamaria": "nardo", "sanfoca": "melendugno", "torresangiovanni": "ugento",
-          "sancataldo": "lecce", "leuca": "castrignano del capo"}
+          "sancataldo": "lecce", "frigole": "lecce", "leuca": "castrignano del capo"}
 
 
 def scarica(versione):
