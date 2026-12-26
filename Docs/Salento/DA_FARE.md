@@ -282,10 +282,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Dopo: `COSA_CE.md`, la voce qui sopra sul cantiere, e in `MODELLI_ELENCO.md` le tre torri del nord diventano da fare. Avvisare l'altra sessione che i file del terreno sono di nuovo liberi.
 - [ ] **Paesi nuovi: Squinzano e Frigole** (chiesti dall'utente il 26/12/2026)
   - Oggi sono solo nomi di strade: `st_squinzano` (Salice–Squinzano–Trepuzzi) e `st_frigole` (Lecce–Frigole–San Cataldo) ci passano, ma attorno c'è campagna.
-  - Da fare **dopo** la mappa allungata a nord, perché le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
+  - Da fare **dopo** la mappa allungata a nord fino a Casalabate (ramo `claude/determined-pascal-1h7y9r`, aspetta le torri di Nardò), perché le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
   - Il posto c'è: in gioco Squinzano è a 3,4 km da Salice e 5,5 da Lecce, Frigole a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
   - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, se a Squinzano ci va la stazione, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
-- [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026; la scelta dei paesi è una proposta, da confermare con lui)
+- [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026, che ha approvato paesi e ordine)
   - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano e Frigole diventano 148, coi sei "per primi" 85, con tutti 32.
   - Tutti posti veri. I km sono quelli del gioco, dal centro del paese al bordo di quello più vicino che c'è oggi. Dove c'è una strada, passa già di lì (entro 300 m dal centro): va collegata al bordo del paese.
 
@@ -306,6 +306,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     | Taviano | dopo | fra Gallipoli, Casarano e Ugento | 1,8 | `st_taviano` |
     | Avetrana | dopo | sopra Torre Colimena | 1,8 | `st_avetrana` |
   - Se resta voglia: Veglie, Minervino di Lecce, Nociglia, Cannole.
+  - Prima di importarne uno, anche a sud, aspetta che la mappa allungata sia in `main`: tocca gli stessi file (rilievo, strade, minimappa).
   - Farne pochi per volta e misurare: i paesi passerebbero da 29 a 45, e il tempo di caricamento con quelli aggiunti il 22/12/2026 non è ancora stato provato in gioco.
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
