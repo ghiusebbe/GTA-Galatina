@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| San Pancrazio, Chiesa Madre dei Santi Pancrazio e Francesco | `sanpancrazio_chiesa_madre` | `claude/determined-pascal-1h7y9r` | 26/12/2026 |
 
 ## Fatti
 
