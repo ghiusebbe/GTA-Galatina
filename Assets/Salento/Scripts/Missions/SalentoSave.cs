@@ -34,6 +34,9 @@ namespace Salento.Missions
         public int bountiesCompleted;
         public int jobBestGara;          // corse a tempo tra paesi: tappe di fila
         public int jobBestApe;           // lavori ripetibili (SalentoJobs): livello massimo raggiunto
+        // auto su commissione: la lista di Don Mimmo che si sta facendo, quante ne sono finite, auto portate e soldi presi
+        public List<AutoCercata> listaAuto = new List<AutoCercata>();
+        public int listeAuto, autoPortate, autoGuadagno;
         public string uccioOutfit = "uccio";
         /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
         public int playerModel;
@@ -195,6 +198,7 @@ namespace Salento.Missions
                 if (s.collectibles == null) s.collectibles = new List<string>();
                 if (s.carModules == null) s.carModules = new List<string>();
                 if (s.visitedPlaces == null) s.visitedPlaces = new List<string>();
+                if (s.listaAuto == null) s.listaAuto = new List<AutoCercata>();
                 return s;
             }
             catch { return new SalentoSave(); }

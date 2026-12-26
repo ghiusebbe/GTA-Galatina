@@ -41,6 +41,8 @@ namespace Salento.Missions
             public string da, sparisce, torna, gratisDa;
             /// <summary>Non è sul telefono di Gino.</summary>
             public bool soloUccio;
+            /// <summary>La missione dopo cui ha anche la lista delle auto da portargli (AutoSuCommissione), e che cosa c'è scritto allora in rubrica.</summary>
+            public string lista, cheLista;
             public List<Risposta> risposte = new List<Risposta>();
 
             /// <summary>Quante volte ha già risposto: chi ha più risposte le alterna.</summary>

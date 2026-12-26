@@ -35,6 +35,9 @@ namespace Salento.Missions
         public Vector3? Target => m_fase == Fase.Spento ? (Vector3?)null : m_destPos;
         public bool Active => m_fase != Fase.Spento;
 
+        /// <summary>Dove portano le due mappe fuori dalle missioni: il lavoro in corso o l'auto da portare a Don Mimmo.</summary>
+        public static Vector3? Meta => Instance != null && Instance.Active ? Instance.Target : AutoSuCommissione.Instance != null ? AutoSuCommissione.Instance.Target : null;
+
         void Awake() { Instance = this; }
         void OnDestroy() { if (Instance == this) Instance = null; }
 

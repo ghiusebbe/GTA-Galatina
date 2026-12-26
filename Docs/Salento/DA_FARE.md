@@ -83,6 +83,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione (prima versione fatta, qui sotto), tassista abusivo, guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
+    giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
   - Fatto il 14/12/2026 (`Ferrovia.cs`, tracciato in `genera_minimappa.py`, dati in `Tools/sorgenti/ferrovia.json`): 16 stazioni, 76 km di binario, curve da 110 m di raggio in su. Dieci paesi allargati per farci stare la ferrovia vera. Dove una strada incrocia i binari si fa come nella realtà (OpenStreetMap): 30 passaggi a livello, 9 sottopassi, 8 cavalcavia. Provato in gioco il viaggio Galatina–Casarano, le stazioni di Galatina, Soleto, Melpignano e Casarano, e un campione di incroci.
@@ -174,6 +176,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Inseguiti in auto: ambra quando colpiscono la carrozzeria, rosso quando colpiscono Uccio.
     - [ ] Pugni, investimento, esplosione vicina, caduta (solo i bordi, senza arco), avieri che sparano al jet.
     - [ ] Quanto è forte il rosso ai bordi, di giorno e di notte.
+  - **Auto su commissione**, prima versione: 26/12/2026, chiesto "comincia dalle auto su commissione". Fatto dal cloud, **da provare in Unity**: `ListaAuto.cs` (che cosa chiede e quanto paga), `AutoSuCommissione.cs` (le auto in strada, il furto, la consegna), la pagina di Don Mimmo in `MissionHUD.Telefono.cs`, `auto_commissione.json`. Fuori da Unity il giro completo è stato provato col codice vero e 24 liste diverse, con un mondo finto fatto delle vie vere.
+    - [ ] Dopo *Cavallo de ritornu* compare l'avviso, e sul telefono Don Mimmo ha la lista.
+    - [ ] L'auto parcheggiata si trova nella sua via, accostata bene e mai comparsa sotto gli occhi; la freccia sta sopra quella giusta.
+    - [ ] Quella che gira passa davvero, entro un minuto o due che si è in paese.
+    - [ ] L'antifurto non dà fastidio; con un passante vicino arriva la stella, senza no.
+    - [ ] Sotto la serranda di Galatina: schermo nero, l'auto sparisce, ci si ritrova in piedi davanti all'officina coi soldi. Con le stelle si apre il menu di sempre.
+    - [ ] Prezzi: una lista intera all'inizio rende sui 700 €, dalla quarta in poi sui 2.300 €. Se è troppo o troppo poco si cambia `auto_commissione.json`.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
     - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.
