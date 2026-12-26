@@ -162,7 +162,8 @@ namespace Salento.Core
             m.t = Mathf.Min(1f, m.t + dt / m.dura);
             float s = m.t, resta = 1f - Passo(s), corre = m.dura * s * (1f + s * s * (-6f + s * (8f - 3f * s)));
             float cupola = s * s * (1f - s) * (1f - s) * 16f;
-            Vector3 p = polso + m.p0 * resta + m.v0 * corre + (m.via + m.viaPrima) * cupola
+            float largo = Passo((m.p0.magnitude - 0.03f) / 0.06f);        // chi è già lì si risistema e basta: il giro da sopra lo fa chi arriva da lontano
+            Vector3 p = polso + m.p0 * resta + m.v0 * corre + (m.via + m.viaPrima) * (cupola * largo)
                 + su * (Mathf.Min(0.05f, m.p0.magnitude * 0.14f) * cupola);
             Quaternion q = Giro(m.r0 * resta + m.w0 * corre) * mano;
             // per strada le dita stanno sopra al tavolo: se no arrivando di punta si accartoccerebbero
