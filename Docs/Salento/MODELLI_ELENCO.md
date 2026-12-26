@@ -108,8 +108,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Torri costiere** (tabella con i punti in "Da fare")
-- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte
-- ❌ Le altre 34 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo
+- ❌ Le altre 33 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora c'è Squinzano)
 - ❌ 22 per primi, 20 in più, 30 scelti nella seconda ricerca e 33 minori: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
@@ -135,7 +135,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 185 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (34), monumenti ai caduti, pochi altri luoghi e 105 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 186 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (33), monumenti ai caduti, pochi altri luoghi e 105 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -157,7 +157,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Torre del Pizzo, Gallipoli | `torrepizzo_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 
 ## Fatti
 
@@ -249,6 +248,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Gallipoli | Palazzo di Vetro, la torre sul Corso Roma | `gallipoli_palazzo_vetro` | in gioco | nuovo, 22/12/2026, senza Blender (`Tools/modelli/gallipoli_palazzo_vetro.py`): base a fasce, piani arretrati, lastra di vetro, scatola in cima, finestre accese di notte; 1.508 triangoli; lato est stimato (vedi `Tools/sorgenti/gallipoli_palazzo_vetro/LEGGIMI.md`); non ancora visto in gioco |
 | Tutti i paesi | Pezzi dei condomini: balconi, tende, panni, condizionatori, parabole, verande, pensiline, torrini, antenne | `palazzo_*` in `Props/` | in gioco | nuovi, 22/12/2026, senza Blender (`Tools/modelli/palazzi.py`): 25 pezzi da 6 a 248 triangoli, inventati "di tipo"; non ancora visti in gioco |
 | Gallipoli | Fontana Greca | `gallipoli_fontana_greca` | in gioco | dicembre 2026; non ancora visto in gioco; rilievi modellati, lato nord liscio |
+| Gallipoli | Torre del Pizzo, la torre tonda imbiancata sulla punta a sud della città | `torrepizzo_torre` | in gioco | nuova, 26/12/2026, dal rilievo in scala 1:100 di una tesi di laurea (piante, quattro lati, sezioni) e da tre foto aeree: base a scarpa, cordone, tamburo, la scala che gira attorno al muro e si sale fino alla porta, il cancelletto di rete, le persiane chiuse, il casotto e il comignolo sul tetto; intonaco caduto, crepe e macchie sono uno per uno ai posti veri, dipinti da un programma; attorno la macchia, i sassi e il sentiero fino alla sterrata; 152.387 triangoli (14.847 da lontano, collisioni 846); non ancora vista in gioco; stimati i colori della terrazza, le piante e quanto è incavato l'intonaco (vedi `Tools/sorgenti/torrepizzo_torre/LEGGIMI.md`) |
 | Nardò | Piazza Salandra: Guglia dell'Immacolata, Palazzo di Città, Sedile, San Trifone e case attorno | `nardo_piazza` | in gioco | dicembre 2026; 76.215 triangoli, 10.545 da lontano; il 22/12/2026 staccate le case della mappa che riempivano il loggiato e coprivano una vetrata del Sedile (`Tools/stacca_case.py`); non ancora vista in gioco; altezze stimate dalle foto (vedi `Tools/sorgenti/nardo_piazza/LEGGIMI.md`) |
 | Nardò | Fontana del Toro | `nardo_fontana_toro` | in gioco | dicembre 2026; non ancora visto in gioco; colori stimati da foto in bianco e nero |
 | Nardò | Chiesa di San Domenico | `nardo_san_domenico` | in gioco | dicembre 2026; 106.363 triangoli; prefab scritto senza Unity, non ancora visto in gioco; stimati campanile, lato destro e coro (vedi `Tools/sorgenti/nardo_san_domenico/LEGGIMI.md`) |
@@ -652,9 +652,9 @@ Con le tre torri a nord (Chianca di Lecce, Rinalda e Specchiolla, qui sotto) son
 
 L'utente le vuole **tutte**. Nella mappa ce ne stanno 52 ancora esistenti (50 in provincia di Lecce, 2 di Manduria):
 
-- **18 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte.
-- **34 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle vicine a posti già fatti
-  (del Pizzo).
+- **19 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo.
+- **33 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle che hanno il rilievo in scala
+  nella tesi di Loris Palese, la stessa della Torre del Pizzo (del Sasso e Sant'Emiliano: <https://webthesis.biblio.polito.it/15043/>). La tesi ha anche il rilievo del faro di Torre San Giovanni, già in gioco: utile se si rifà.
 
 Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
 [Wikipedia](https://en.wikipedia.org/wiki/Coastal_towers_in_Salento), punti e "Rudere" da OpenStreetMap, che può sbagliare: lo stato vero si guarda
@@ -693,7 +693,6 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 | Torre Mozza | Ugento | 39.858232, 18.164809 | sì | 130 m | pianta tonda |
 | Torre Sinfono | Alliste | 39.918319, 18.070741 | no | 100 m |  |
 | Torre Suda | Racale | 39.949811, 18.031845 | no | 170 m |  |
-| Torre del Pizzo | Gallipoli | 39.996707, 17.999139 | no | 40 m | ci arriva già la sterrata di Punta Pizzo |
 | Torre San Giovanni la Pedata | Gallipoli | 40.047708, 18.002927 | no | 190 m |  |
 | Torre Sabea | Gallipoli | 40.079857, 18.008454 | no | 220 m |  |
 | Torre dell'Alto Lido | Gallipoli | 40.115774, 18.006386 | no | 430 m |  |

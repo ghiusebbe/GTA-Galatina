@@ -132,6 +132,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Subito a sud di Otranto, in fondo a una sterrata che esce da Via Orte, **Torre del Serpe**: il rudere tondo dello stemma della città, aperto a metà, sul ciglio
   della scogliera. Dalla finestra si vede il mare.
   Lungo la stessa sterrata, sul pianoro, c'è la **Torre dell'Orte**: un fortino quadrato, largo e basso, coi cespugli che pendono dai muri, la stalla addossata e il vecchio recinto.
+- A sud di Gallipoli, sulla sterrata di Punta Pizzo, c'è la **Torre del Pizzo**: tonda, bianca di calce e tutta scrostata, con la scala che le gira attorno e si può salire fino alla porta verde.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
 - Fra Cutrofiano e Melpignano c'è la **Cava di pietra** delle missioni: gradoni di tufo segato su cui si sale a piedi, tre gallerie, la vecchia gru e i fusti che non dovrebbero esserci. Si entra dal cancello o dal passaggio laterale.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
