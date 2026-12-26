@@ -4,12 +4,13 @@
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, 24 missioni — 439 battute)
+- **Parte 1:** missioni principali (capitoli 1–5, 24 missioni — 439 battute)
 - **Parte 2:** missioni secondarie (483 battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma (246 battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
+- **Parte 8:** attività e telefono (390 battute), dai loro file di dati
 
-**Totale:** **1168 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **1558 battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -63,7 +64,7 @@ Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 To
 
 ---
 
-## PARTE 1 — Missioni principali (capitoli 1–6)
+## PARTE 1 — Missioni principali (capitoli 1–5)
 
 > Generata da `Tools/genera_copione.py`: le battute sono **alla lettera** quelle dei JSON in `Assets/Salento/Resources/Salento/missions/`. Per cambiare una battuta si cambia il JSON e si rigenera.
 > Dove `it` è «—» la battuta è già in italiano.
@@ -1853,7 +1854,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Capitolo 1:** *Sùsite!* · *la putéa* («la bottega») · *aggratis* · *te scippa le ricchie* · *Simana ca ene* ·
   *Tieni lu nasu de sìrata* · *se ne sta scìa a pùttane* («va a rotoli») · *sta parla* / *stamu facimu* ·
   *nu à mai bisugnatu* · *se freddà* · *chiantàu* / *nascisti* · *ete toa* · *dò milioni* · *passa te l'ufficiu*
-- **Capitoli 2–6:** *Cuntali* · *Spiegali* · *nu la tuccare* · *Ieu tegnu nu core* · *Ce faci cu quiddhre carte?* ·
+- **Capitoli 2–5:** *Cuntali* · *Spiegali* · *nu la tuccare* · *Ieu tegnu nu core* · *Ce faci cu quiddhre carte?* ·
   *Aggiu turnatu* · *Megghiu de no* · *nu me ole cchiùi vidire* · *nu nc'è vinutu mancu nu cane* · *n'atru picca* ·
   *s'à mpazzita* (la crema) · *Iu caccio sulu li rizzi* · *tèniti li tornanti?* · *fore de lu finestrinu* · *avìa dittu* ·
   *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
@@ -1874,3 +1875,431 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   *la tieni sempre, e poi no* · *face zumpare tuttu* · *Me dole la schena* (Lecce)
 - **Fuori missione (Parti 3–6):** *guitare* / *guidare* · *tuzzare* («urtare») · *aiutu!* ·
   i costrutti *sta spara* / *sta rria*
+
+---
+
+## PARTE 8 — Attività e telefono
+
+> Generata da `Tools/genera_copione.py` dai file delle attività in `Assets/Salento/Resources/Salento/`: per cambiare una battuta si cambia il JSON e si rigenera.
+> Le parole fra graffe (`{a}`, `{prezzo}`...) le riempie il gioco. Dove `it` è «—» la battuta è già in italiano. Gli ID sono provvisori: seguono l'ordine del file.
+
+### Il telefono: chi risponde (`telefono.json`, 59 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_telefono_001` | Nonna Tetta (al telefono) | Ài mangiatu? | Hai mangiato? | Nonna Tetta · normale |
+| `att_telefono_002` | Uccio | Sine, nonna. | Sì, nonna. | Nonna Tetta · normale |
+| `att_telefono_003` | Nonna Tetta (al telefono) | Te cerca {chi}. Mena. | Ti cerca {chi}. Sbrigati. | Nonna Tetta · normale |
+| `att_telefono_004` | Nonna Tetta (al telefono) | Addù stai? | Dove sei? | Nonna Tetta · normale |
+| `att_telefono_005` | Uccio | Fore, nonna. | Fuori, nonna. | Nonna Tetta · normale |
+| `att_telefono_006` | Nonna Tetta (al telefono) | Te cerca {chi}. E mangia. | Ti cerca {chi}. E mangia. | Nonna Tetta · normale |
+| `att_telefono_007` | Nonna Tetta (al telefono) | Ài mangiatu? | Hai mangiato? | Nonna Tetta · casa |
+| `att_telefono_008` | Uccio | Noni, nonna. | No, nonna. | Nonna Tetta · casa |
+| `att_telefono_009` | Nonna Tetta (al telefono) | Allora te spettu a casa. | Allora ti aspetto a casa. | Nonna Tetta · casa |
+| `att_telefono_010` | Nonna Tetta (al telefono) | Osci nu te cerca ciuvieddhri. Mangia. | Oggi non ti cerca nessuno. Mangia. | Nonna Tetta · niente |
+| `att_telefono_011` | Nonna Tetta (al telefono) | Ài spicciatu? | Hai finito? | Nonna Tetta · missione |
+| `att_telefono_012` | Uccio | Noni, nonna. | No, nonna. | Nonna Tetta · missione |
+| `att_telefono_013` | Nonna Tetta (al telefono) | Allora mena. | Allora sbrigati. | Nonna Tetta · missione |
+| `att_telefono_014` | Nonna Tetta (al telefono) | A li carabinieri aggiu dittu ca sta mangi. | Ai carabinieri ho detto che stai mangiando. | Nonna Tetta · stelle |
+| `att_telefono_015` | Nonna Tetta (al telefono) | Uccio, stau quai. | Uccio, sono qui. | Nonna Tetta · qui |
+| `att_telefono_016` | Gino (al telefono) | Uccioooo! Ntorna a pede? | Uccioooo! Di nuovo a piedi? | Gino · normale |
+| `att_telefono_017` | Uccio | Me serve na machina. | Mi serve una macchina. | Gino · normale |
+| `att_telefono_018` | Gino (al telefono) | Te portu la Pandora. Cinquanta euru. Fidate de mie. | Ti porto la Pandora. Cinquanta euro. Fidati di me. | Gino · normale |
+| `att_telefono_019` | Gino (al telefono) | Pronto? Uccioooo! | Pronto? Uccioooo! | Gino · normale |
+| `att_telefono_020` | Uccio | La Pandora, Gino. | La Pandora, Gino. | Gino · normale |
+| `att_telefono_021` | Gino (al telefono) | Cinquanta euru. E la quarta nu la tuccare. | Cinquanta euro. E la quarta non toccarla. | Gino · normale |
+| `att_telefono_022` | Gino (al telefono) | Uccioooo! Ntorna a pede? | Uccioooo! Di nuovo a piedi? | Gino · gratis |
+| `att_telefono_023` | Uccio | Me serve na machina. | Mi serve una macchina. | Gino · gratis |
+| `att_telefono_024` | Gino (al telefono) | Te portu la Pandora. Gratis. Comu sempre. | Ti porto la Pandora. Gratis. Come sempre. | Gino · gratis |
+| `att_telefono_025` | Gino (al telefono) | La Pandora? Cinquanta euru. | La Pandora? Cinquanta euro. | Gino · senza_soldi |
+| `att_telefono_026` | Uccio | Nu li tegnu. | Non li ho. | Gino · senza_soldi |
+| `att_telefono_027` | Gino (al telefono) | Tandu a pede, Uccio. | Allora a piedi, Uccio. | Gino · senza_soldi |
+| `att_telefono_028` | Gino (al telefono) | Tieni li carabinieri a retu! Iu nu te canuscu! | Hai i carabinieri dietro! Io non ti conosco! | Gino · stelle |
+| `att_telefono_029` | Gino (al telefono) | Uccio, sta guidi. A ce te serve? | Uccio, stai guidando. A che ti serve? | Gino · auto |
+| `att_telefono_030` | Gino (al telefono) | Uccio! Stau quai! | Uccio! Sono qui! | Gino · qui |
+| `att_telefono_031` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · normale |
+| `att_telefono_032` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · normale |
+| `att_telefono_033` | Taxi di Lecce (al telefono) | Cinque minuti e siamo lì. | — | Taxi di Lecce · normale |
+| `att_telefono_034` | Taxi di Lecce (al telefono) | Taxi di Lecce, buongiorno. | — | Taxi di Lecce · normale |
+| `att_telefono_035` | Uccio | Un taxi per {dove}. | — | Taxi di Lecce · normale |
+| `att_telefono_036` | Taxi di Lecce (al telefono) | Contanti. E l'aria condizionata è rotta. | — | Taxi di Lecce · normale |
+| `att_telefono_037` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · senza_soldi |
+| `att_telefono_038` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · senza_soldi |
+| `att_telefono_039` | Taxi di Lecce (al telefono) | Si paga prima di salire. | — | Taxi di Lecce · senza_soldi |
+| `att_telefono_040` | Taxi di Lecce (al telefono) | Adesso non abbiamo macchine libere. | — | Taxi di Lecce · missione |
+| `att_telefono_041` | Taxi di Lecce (al telefono) | Con i lampeggianti dietro non carichiamo nessuno. | — | Taxi di Lecce · stelle |
+| `att_telefono_042` | Taxi di Lecce (al telefono) | Lei sta già guidando, si sente il motore. Quando si ferma, richiami. | — | Taxi di Lecce · auto |
+| `att_telefono_043` | Taxi di Lecce (al telefono) | Taxi di Lecce, dica. | — | Taxi di Lecce · abusivo |
+| `att_telefono_044` | Uccio | Devo andare a {dove}. | — | Taxi di Lecce · abusivo |
+| `att_telefono_045` | Taxi di Lecce (al telefono) | E la macchina sua? Ah no, quella è per lavoro. | — | Taxi di Lecce · abusivo |
+| `att_telefono_046` | Don Mimmo (al telefono) | Ce l'ài fattu, a sta machina? | Che le hai fatto, a questa macchina? | Don Mimmo · normale |
+| `att_telefono_047` | Uccio | Nienti, Don Mimmo. | Niente, Don Mimmo. | Don Mimmo · normale |
+| `att_telefono_048` | Don Mimmo (al telefono) | Spetta ddhrai. Ottanta euru, e mancu nu graffiu. | Aspetta lì. Ottanta euro, e neanche un graffio. | Don Mimmo · normale |
+| `att_telefono_049` | Don Mimmo (al telefono) | Ottanta euru, {io}. Quandu li tieni, me chiami. | Ottanta euro, {io}. Quando li hai, mi chiami. | Don Mimmo · senza_soldi |
+| `att_telefono_050` | Don Mimmo (al telefono) | Sta machina nu tene nienti. Tie tieni bisognu de n'esorcista. | Questa macchina non ha niente. Tu hai bisogno di un esorcista. | Don Mimmo · sana |
+| `att_telefono_051` | Don Mimmo (al telefono) | E la machina addù stae? | E la macchina dov'è? | Don Mimmo · niente_auto |
+| `att_telefono_052` | Don Mimmo (al telefono) | Prima spiccia. Poi me la porti. | Prima finisci. Poi me la porti. | Don Mimmo · missione |
+| `att_telefono_053` | Don Mimmo (al telefono) | Tieni li carabinieri a retu. Chiama dopu. | Hai i carabinieri dietro. Chiama dopo. | Don Mimmo · stelle |
+| `att_telefono_054` | Don Mimmo (al telefono) | {io}, stau quai. | {io}, sono qui. | Don Mimmo · qui |
+| `att_telefono_055` | Don Mimmo | Tie nu m'ài purtatu nienti. E iu nu t'aggiu vistu. | Tu non mi hai portato niente. E io non ti ho visto. | Don Mimmo · consegna |
+| `att_telefono_056` | Don Mimmo | Beddhra. Crai matina nu la canusce mancu lu patrunu. | Bella. Domani mattina non la riconosce neanche il padrone. | Don Mimmo · consegna |
+| `att_telefono_057` | Don Mimmo | Me l'ài purtata a piezzi. A piezzi te pacu. | Me l'hai portata a pezzi. A pezzi ti pago. | Don Mimmo · rovinata |
+| `att_telefono_058` | Don Mimmo | Nu suntu rriate tutte. E lu pensieru nu rria mancu iddhru. | Non sono arrivate tutte. E il pensiero non arriva neanche lui. | Don Mimmo · lista_mancante |
+| `att_telefono_059` | Don Mimmo | Tutte e tre. Quistu ete lu pensieru meu. Mo' scrivu l'addhre. | Tutte e tre. Questo è un pensiero da parte mia. Adesso scrivo le altre. | Don Mimmo · lista_finita |
+
+### Tassista abusivo (Lecce) (`tassista.json`, 85 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_tassista_001` | Il turista | Mi porti {a}. Che paese è, questo? | — | il turista · sale |
+| `att_tassista_002` | Uccio | Lecce. | — | il turista · sale |
+| `att_tassista_003` | Il turista | Ah. Bella Lecce. | — | il turista · sale |
+| `att_tassista_004` | Il turista | Gira la strada o gira lei? | — | il turista · meta |
+| `att_tassista_005` | Il turista | Avanti, è aperto. | — | il turista · botta |
+| `att_tassista_006` | Il turista | Accosti. Il rosato torna su. | — | il turista · basta |
+| `att_tassista_007` | Il turista | Quanto vuole per la macchina? | — | il turista · bene |
+| `att_tassista_008` | Il turista | Di qui ci siamo già passati. Due volte. | — | il turista · male |
+| `att_tassista_009` | La testimone | Siamo un addio al nubilato. {A}, per favore. | — | la testimone · sale |
+| `att_tassista_010` | Uccio | E la sposa? | — | la testimone · sale |
+| `att_tassista_011` | La testimone | L'avevamo fino alle nove. | — | la testimone · sale |
+| `att_tassista_012` | La testimone | Non girare così, ho mangiato dodici ricci. | — | la testimone · meta |
+| `att_tassista_013` | La testimone | Era la sposa? | — | la testimone · botta |
+| `att_tassista_014` | La testimone | I ricci. Fermati. | — | la testimone · basta |
+| `att_tassista_015` | La testimone | Se la vedi, ha un velo con le lucine. | — | la testimone · bene |
+| `att_tassista_016` | La testimone | Adesso cercano pure me. | — | la testimone · male |
+| `att_tassista_017` | L'inglese | Hello. My house, please. | — | l'inglese · sale |
+| `att_tassista_018` | Uccio | Which house? | — | l'inglese · sale |
+| `att_tassista_019` | L'inglese | White. With a cat. It is on the key. | — | l'inglese · sale |
+| `att_tassista_020` | Uccio | Sulla chiave c'è scritto {dove}. | — | l'inglese · sale |
+| `att_tassista_021` | L'inglese | Slowly. The wine is moving. | — | l'inglese · meta |
+| `att_tassista_022` | L'inglese | Have we arrived? | — | l'inglese · botta |
+| `att_tassista_023` | L'inglese | Stop. Stop. The octopus. | — | l'inglese · basta |
+| `att_tassista_024` | L'inglese | That is the cat! | — | l'inglese · bene |
+| `att_tassista_025` | L'inglese | This is not my cat. | — | l'inglese · male |
+| `att_tassista_026` | La sposa | {A}, fusci. L'organista sta sona te n'ura. | {A}, corri. L'organista suona da un'ora. | la sposa · sale |
+| `att_tassista_027` | Uccio | De n'ura? E tie? | Da un'ora? E tu? | la sposa · sale |
+| `att_tassista_028` | La sposa | Li capiddhri. Doi fiate. | I capelli. Due volte. | la sposa · sale |
+| `att_tassista_029` | La sposa | Fusci, ca quiddhru cangia idea. | Corri, che quello cambia idea. | la sposa · meta |
+| `att_tassista_030` | La sposa | Lu velu! | Il velo! | la sposa · botta |
+| `att_tassista_031` | La sposa | A ppete facìa prima. | A piedi facevo prima. | la sposa · lento |
+| `att_tassista_032` | La sposa | Fèrmate. Me la fazzu a ppete. | Fermati. Me la faccio a piedi. | la sposa · basta |
+| `att_tassista_033` | La sposa | Trasi puru tie, ca ne manca nu testimone. | Entra pure tu, che ci manca un testimone. | la sposa · bene |
+| `att_tassista_034` | La sposa | Nu nc'è cchiù nisciunu. Mancu lu prete. | Non c'è più nessuno. Nemmeno il prete. | la sposa · male |
+| `att_tassista_035` | Lo sposo | Aggiu sbagliatu chiesa. {A}, fusci. | Ho sbagliato chiesa. {A}, corri. | lo sposo · sale |
+| `att_tassista_036` | Uccio | E quandu te nd'ài ddunatu? | E quando te ne sei accorto? | lo sposo · sale |
+| `att_tassista_037` | Lo sposo | Quannu è rriata la sposa. Nu era la mia. | Quando è arrivata la sposa. Non era la mia. | lo sposo · sale |
+| `att_tassista_038` | Lo sposo | Lu prete tene pressa puru iddhru. | Il prete ha fretta pure lui. | lo sposo · meta |
+| `att_tassista_039` | Lo sposo | Li nieddhri! Addù suntu li nieddhri? | Gli anelli! Dove sono gli anelli? | lo sposo · botta |
+| `att_tassista_040` | Lo sposo | Quiddhra me ccite. | Quella mi ammazza. | lo sposo · lento |
+| `att_tassista_041` | Lo sposo | Scindu. Ci me ole, me spetta. | Scendo. Se mi vuole, mi aspetta. | lo sposo · basta |
+| `att_tassista_042` | Lo sposo | Quista ete. La canuscu te comu grida. | È questa. La riconosco da come grida. | lo sposo · bene |
+| `att_tassista_043` | Lo sposo | Ànu chiusu. Crai ni lu dicu. | Hanno chiuso. Domani glielo dico. | lo sposo · male |
+| `att_tassista_044` | La sposa in fuga | Alla stazione. Presto. | — | la sposa in fuga · sale |
+| `att_tassista_045` | Uccio | La chiesa è di là. | — | la sposa in fuga · sale |
+| `att_tassista_046` | La sposa in fuga | Lo so dov'è la chiesa. | — | la sposa in fuga · sale |
+| `att_tassista_047` | La sposa in fuga | Se chiama lui, qui non c'è nessuno. | — | la sposa in fuga · meta |
+| `att_tassista_048` | La sposa in fuga | Continui, continui. | — | la sposa in fuga · botta |
+| `att_tassista_049` | La sposa in fuga | Mia suocera a piedi va più forte. | — | la sposa in fuga · lento |
+| `att_tassista_050` | La sposa in fuga | Lasci stare. Torno di là. | — | la sposa in fuga · basta |
+| `att_tassista_051` | La sposa in fuga | Tenga il resto. E pure il bouquet. | — | la sposa in fuga · bene |
+| `att_tassista_052` | La sposa in fuga | È partito. Mi sa che mi sposo. | — | la sposa in fuga · male |
+| `att_tassista_053` | L'emigrante | {A}, nipote. E chianu, ca tegnu li bicchieri. | {A}, nipote. E piano, che ho i bicchieri. | l'emigrante · sale |
+| `att_tassista_054` | Uccio | De addù ieni? | Da dove vieni? | l'emigrante · sale |
+| `att_tassista_055` | L'emigrante | Te Stoccarda. Quarant'anni aggiu fatti. | Da Stoccarda. Quarant'anni ho fatto. | l'emigrante · sale |
+| `att_tassista_056` | L'emigrante | A Stoccarda nu fùscenu cusì. | A Stoccarda non corrono così. | l'emigrante · meta |
+| `att_tassista_057` | L'emigrante | Li bicchieri! | I bicchieri! | l'emigrante · botta |
+| `att_tassista_058` | L'emigrante | A Stoccarda te lèanu la patente. | A Stoccarda ti tolgono la patente. | l'emigrante · contromano |
+| `att_tassista_059` | L'emigrante | Lassame cquài. La strata me la ricordu. | Lasciami qui. La strada me la ricordo. | l'emigrante · basta |
+| `att_tassista_060` | L'emigrante | Quista era casa noscia. Moi ete nu B&B. | Questa era casa nostra. Adesso è un B&B. | l'emigrante · bene |
+| `att_tassista_061` | L'emigrante | Te Stoccarda a cquài nc'aggiu misu te menu. | Da Stoccarda a qui ci ho messo di meno. | l'emigrante · male |
+| `att_tassista_062` | Il ragazzo | {A}, fusci. Màtrima à calata la pasta. | {A}, corri. Mia madre ha calato la pasta. | il ragazzo · sale |
+| `att_tassista_063` | Uccio | Quandu? | Quando? | il ragazzo · sale |
+| `att_tassista_064` | Il ragazzo | Quannu stìa a Brindisi. | Quando ero a Brindisi. | il ragazzo · sale |
+| `att_tassista_065` | Il ragazzo | À chiamatu. La sta scula. | Ha chiamato. La sta scolando. | il ragazzo · meta |
+| `att_tassista_066` | Il ragazzo | Nu murimu pe' la pasta. | Non moriamo per la pasta. | il ragazzo · botta |
+| `att_tassista_067` | Il ragazzo | Se sta scoce. | Si sta scuocendo. | il ragazzo · lento |
+| `att_tassista_068` | Il ragazzo | Fèrmate. Moi ete scotta. | Fermati. Ormai è scotta. | il ragazzo · basta |
+| `att_tassista_069` | Il ragazzo | Trasi, ca nd'à fattu nu chilu. | Entra, che ne ha fatto un chilo. | il ragazzo · bene |
+| `att_tassista_070` | Il ragazzo | La sienti? Sta grida te casa. | La senti? Sta gridando da casa. | il ragazzo · male |
+| `att_tassista_071` | La ragazza | Alla stazione. Piano, che c'è il sugo. | — | la ragazza · sale |
+| `att_tassista_072` | Uccio | Quanto? | — | la ragazza · sale |
+| `att_tassista_073` | La ragazza | Tre bottiglie. Mia madre dice che a Bologna non c'è. | — | la ragazza · sale |
+| `att_tassista_074` | La ragazza | Si muove. Il sugo, si muove. | — | la ragazza · meta |
+| `att_tassista_075` | La ragazza | È sugo o sono io? | — | la ragazza · botta |
+| `att_tassista_076` | La ragazza | Il treno lo vorrei prendere viva. | — | la ragazza · contromano |
+| `att_tassista_077` | La ragazza | Si è aperta la terza. Scendo. | — | la ragazza · basta |
+| `att_tassista_078` | La ragazza | Tre su tre. Una la tenga lei. | — | la ragazza · bene |
+| `att_tassista_079` | La ragazza | È partito. Mia madre sarà contenta. | — | la ragazza · male |
+| `att_tassista_080` | Il tassista | Ci te l'à data la licenza? | Chi te l'ha data la licenza? | prima |
+| `att_tassista_081` | Uccio | Ce licenza? | Che licenza? | prima |
+| `att_tassista_082` | Il tassista | Centumila euru l'aggiu pacata, ièu. Scindi. | Centomila euro l'ho pagata, io. Scendi. | prima |
+| `att_tassista_083` | Il tassista | N'addhra fiata tie? | Un'altra volta tu? | ancora |
+| `att_tassista_084` | Uccio | Sta portu l'amici. | Sto portando gli amici. | ancora |
+| `att_tassista_085` | Il tassista | Quanti amici tieni. | Quanti amici hai. | ancora |
+
+### Guerra dei parcheggi (Gallipoli) (`parcheggi.json`, 85 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_parcheggi_001` | Lu Capustazione | Cinque euru, lu bigliettu. | Cinque euro, il biglietto. | Lu Capustazione · chiede |
+| `att_parcheggi_002` | Uccio | E lu bigliettu? | E il biglietto? | Lu Capustazione · paga |
+| `att_parcheggi_003` | Lu Capustazione | Rria cu quaranta minuti de ritardu. | Arriva con quaranta minuti di ritardo. | Lu Capustazione · paga |
+| `att_parcheggi_004` | Lu Capustazione | Ete passatu lu trenu. | È passato il treno. | Lu Capustazione · vento |
+| `att_parcheggi_005` | Uccio | Intra lu parcheggiu? | Dentro il parcheggio? | Lu Capustazione · vento |
+| `att_parcheggi_006` | Lu Capustazione | Nu merci. | Un merci. | Lu Capustazione · vento |
+| `att_parcheggi_007` | Uccio | {prezzo} euru, e te ne vai in pensione. | {prezzo} euro, e te ne vai in pensione. | Lu Capustazione · vendi |
+| `att_parcheggi_008` | Lu Capustazione | Finalmente unu ca rria in orariu. | Finalmente uno che arriva in orario. | Lu Capustazione · vendi |
+| `att_parcheggi_009` | Lu Capustazione | Cu quisti nu rrivi mancu a Alezio. | Con questi non arrivi nemmeno ad Alezio. | Lu Capustazione · nosordi |
+| `att_parcheggi_010` | Uccio | De osci stu parcheggiu ete lu meu. | Da oggi questo parcheggio è mio. | Lu Capustazione · caccia |
+| `att_parcheggi_011` | Lu Capustazione | Carusi! Nc'è unu senza bigliettu! | Ragazzi! C'è uno senza biglietto! | Lu Capustazione · caccia |
+| `att_parcheggi_012` | Lu Capustazione | Soppressu. Ànu soppressu tuttu. | Soppresso. Hanno soppresso tutto. | Lu Capustazione · perde |
+| `att_parcheggi_013` | Lu Capustazione | Lu serviziu è ripresu. Carusi, a le carrozze! | Il servizio è ripreso. Ragazzi, in carrozza! | Lu Capustazione · torna |
+| `att_parcheggi_014` | Gigi | Unu à pacatu cu le marange. L'aggiu mangiate. | Uno ha pagato con le arance. Le ho mangiate. | Gigi · ecco |
+| `att_parcheggi_015` | Gigi | Me ciàmanu capustazione puru a mie. | Chiamano capostazione anche me. | Gigi · ecco |
+| `att_parcheggi_016` | Gigi | Ancora nienti. Lu trenu è vacante. | Ancora niente. Il treno è vuoto. | Gigi · vuoto |
+| `att_parcheggi_017` | Gigi | Ntorna quiddhru! Dice ca lu trenu miu ete partutu. | Di nuovo quello! Dice che il mio treno è partito. | Gigi · attacco |
+| `att_parcheggi_018` | Uccio | Spetta a lu binariu. Sta rriu. | Aspetta al binario. Sto arrivando. | Gigi · attacco |
+| `att_parcheggi_019` | Gigi | Partuti. E senza ritardu. | Partiti. E senza ritardo. | Gigi · salvo |
+| `att_parcheggi_020` | Gigi | Nu rriare cchiùi. Soppressu. | Non arrivare più. Soppresso. | Gigi · perso |
+| `att_parcheggi_021` | Gigi | Nc'è lu vigile! M'aggiu lleatu la pettorina. | C'è il vigile! Mi sono tolto la pettorina. | Gigi · vigili |
+| `att_parcheggi_022` | Uccio | E li sordi? | E i soldi? | Gigi · vigili |
+| `att_parcheggi_023` | Gigi | Quiddhri sònanu. | Quelli suonano. | Gigi · vigili |
+| `att_parcheggi_024` | Il vigile | Lei che fa qui? | — | Gigi · controllo |
+| `att_parcheggi_025` | Gigi | Spettu lu trenu. | Aspetto il treno. | Gigi · controllo |
+| `att_parcheggi_026` | Il vigile | È appena passato. | — | Gigi · controllo |
+| `att_parcheggi_027` | Gigi | Spettu quiddhru de crai. | Aspetto quello di domani. | Gigi · controllo |
+| `att_parcheggi_028` | Lu Manager | Cinque euru. Nu ete parcheggiu, ete n'esperienza. | Cinque euro. Non è un parcheggio, è un'esperienza. | Lu Manager · chiede |
+| `att_parcheggi_029` | Uccio | E ce nc'è intra l'esperienza? | E che c'è dentro l'esperienza? | Lu Manager · paga |
+| `att_parcheggi_030` | Lu Manager | Lu parcheggiu. | Il parcheggio. | Lu Manager · paga |
+| `att_parcheggi_031` | Lu Manager | Lu ientu. Nu era intra lu pacchettu. | Il vento. Non era nel pacchetto. | Lu Manager · vento |
+| `att_parcheggi_032` | Uccio | {prezzo} euru e me ccattu la società. | {prezzo} euro e mi compro la società. | Lu Manager · vendi |
+| `att_parcheggi_033` | Lu Manager | La società suntu iu e la seggia. | La società siamo io e la sedia. | Lu Manager · vendi |
+| `att_parcheggi_034` | Uccio | La seggia resta. | La sedia resta. | Lu Manager · vendi |
+| `att_parcheggi_035` | Lu Manager | Torna cu n'investitore. | Torna con un investitore. | Lu Manager · nosordi |
+| `att_parcheggi_036` | Uccio | La società chiude osci. | La società chiude oggi. | Lu Manager · caccia |
+| `att_parcheggi_037` | Lu Manager | Ne cunti cu l'ufficiu legale. Carusi! | Ne parli con l'ufficio legale. Ragazzi! | Lu Manager · caccia |
+| `att_parcheggi_038` | Lu Manager | Cangiu settore. Me mintu cu li monopattini. | Cambio settore. Mi metto coi monopattini. | Lu Manager · perde |
+| `att_parcheggi_039` | Lu Manager | Aggiu truvatu nuovi soci. Quistu tene la mazza. | Ho trovato nuovi soci. Questo ha la mazza. | Lu Manager · torna |
+| `att_parcheggi_040` | Vitu | Unu m'à datu nu gettone de le giostre. È valitu. | Uno mi ha dato un gettone delle giostre. È valido. | Vitu · ecco |
+| `att_parcheggi_041` | Vitu | Nu tedescu olìa lu scontrinu. L'aggiu fattu a pinna. | Un tedesco voleva lo scontrino. L'ho fatto a penna. | Vitu · ecco |
+| `att_parcheggi_042` | Vitu | Ancora nienti. Suntu rrivati tutti a pete. | Ancora niente. Sono arrivati tutti a piedi. | Vitu · vuoto |
+| `att_parcheggi_043` | Vitu | È turnatu quiddhru de l'esperienza. Ole lu rimborsu. | È tornato quello dell'esperienza. Vuole il rimborso. | Vitu · attacco |
+| `att_parcheggi_044` | Uccio | Tienilu a chiacchiere. Sta rriu. | Tienilo a chiacchiere. Sto arrivando. | Vitu · attacco |
+| `att_parcheggi_045` | Vitu | M'ànu lassatu una stella. A l'ecchiu. | Mi hanno lasciato una stella. All'occhio. | Vitu · salvo |
+| `att_parcheggi_046` | Vitu | S'ànu pijatu lu parcheggiu. E la pettorina. | Si sono presi il parcheggio. E la pettorina. | Vitu · perso |
+| `att_parcheggi_047` | Vitu | Rria lu vigile! E iu tegnu lu marsupiu chinu. | Arriva il vigile! E io ho il marsupio pieno. | Vitu · vigili |
+| `att_parcheggi_048` | Uccio | Llèate la pettorina e fà lu turista. | Togliti la pettorina e fai il turista. | Vitu · vigili |
+| `att_parcheggi_049` | Il vigile | Lei aspetta qualcuno? | — | Vitu · controllo |
+| `att_parcheggi_050` | Vitu | La zita. | La fidanzata. | Vitu · controllo |
+| `att_parcheggi_051` | Il vigile | Da tre giorni? | — | Vitu · controllo |
+| `att_parcheggi_052` | Vitu | Se sta trucca. | Si sta truccando. | Vitu · controllo |
+| `att_parcheggi_053` | Lu Capitanu | Cinque euru, l'ormeggiu. | Cinque euro, l'ormeggio. | Lu Capitanu · chiede |
+| `att_parcheggi_054` | Uccio | Finu a quandu vale? | Fino a quando vale? | Lu Capitanu · paga |
+| `att_parcheggi_055` | Lu Capitanu | Finu a quandu cangia lu ientu. | Fino a quando cambia il vento. | Lu Capitanu · paga |
+| `att_parcheggi_056` | Lu Capitanu | Ete statu lu sciroccu. | È stato lo scirocco. | Lu Capitanu · vento |
+| `att_parcheggi_057` | Uccio | Cu le chiai? | Con le chiavi? | Lu Capitanu · vento |
+| `att_parcheggi_058` | Lu Capitanu | Sciroccu forte. | Scirocco forte. | Lu Capitanu · vento |
+| `att_parcheggi_059` | Uccio | {prezzo} euru e scindi de la nave. | {prezzo} euro e scendi dalla nave. | Lu Capitanu · vendi |
+| `att_parcheggi_060` | Lu Capitanu | Nu capitanu nu scinde mai. | Un capitano non scende mai. | Lu Capitanu · vendi |
+| `att_parcheggi_061` | Uccio | Suntu tutti de vinti. | Sono tutti da venti. | Lu Capitanu · vendi |
+| `att_parcheggi_062` | Lu Capitanu | Mina la passerella. | Butta la passerella. | Lu Capitanu · vendi |
+| `att_parcheggi_063` | Lu Capitanu | Cu quisti te dau nu remu. | Con questi ti do un remo. | Lu Capitanu · nosordi |
+| `att_parcheggi_064` | Uccio | Capitanu, sta nave cangia padrone. | Capitano, questa nave cambia padrone. | Lu Capitanu · caccia |
+| `att_parcheggi_065` | Lu Capitanu | Ammutinamentu! Carusi, minàtilu a mare! | Ammutinamento! Ragazzi, buttatelo a mare! | Lu Capitanu · caccia |
+| `att_parcheggi_066` | Lu Capitanu | Prima lu capitanu! Poi le fìmmene e li piccinni! | Prima il capitano! Poi le donne e i bambini! | Lu Capitanu · perde |
+| `att_parcheggi_067` | Lu Capitanu | Lu capitanu è turnatu a bordu! | Il capitano è tornato a bordo! | Lu Capitanu · torna |
+| `att_parcheggi_068` | Pippi | Suntu tutti spicci. Sta bau zzoppu. | Sono tutti spiccioli. Cammino zoppo. | Pippi · ecco |
+| `att_parcheggi_069` | Pippi | Na signora de Milano à dittu ca suntu pittorescu. | Una signora di Milano ha detto che sono pittoresco. | Pippi · ecco |
+| `att_parcheggi_070` | Pippi | Ancora nienti. Iu lu fischiettu lu sonu. | Ancora niente. Io il fischietto lo suono. | Pippi · vuoto |
+| `att_parcheggi_071` | Pippi | Lu Capitanu è turnatu! Suntu quattru e iu tegnu lu fischiettu! | Il Capitano è tornato! Sono in quattro e io ho il fischietto! | Pippi · attacco |
+| `att_parcheggi_072` | Uccio | Fischia. | Fischia. | Pippi · attacco |
+| `att_parcheggi_073` | Pippi | L'aggiu fatti fuscire. | Li ho fatti scappare. | Pippi · salvo |
+| `att_parcheggi_074` | Uccio | Tie? | Tu? | Pippi · salvo |
+| `att_parcheggi_075` | Pippi | Cu lu fischiettu. | Col fischietto. | Pippi · salvo |
+| `att_parcheggi_076` | Pippi | S'ànu pijatu tuttu. Puru lu fischiettu. | Si sono presi tutto. Anche il fischietto. | Pippi · perso |
+| `att_parcheggi_077` | Pippi | Li vigili! Iu suntu nu turista, ma lu marsupiu sona! | I vigili! Io sono un turista, ma il marsupio suona! | Pippi · vigili |
+| `att_parcheggi_078` | Uccio | Statte fermu. | Stai fermo. | Pippi · vigili |
+| `att_parcheggi_079` | Il vigile | Lei che fa qui? | — | Pippi · controllo |
+| `att_parcheggi_080` | Pippi | Guardu lu mare. | Guardo il mare. | Pippi · controllo |
+| `att_parcheggi_081` | Il vigile | Il mare è dall'altra parte. | — | Pippi · controllo |
+| `att_parcheggi_082` | Pippi | Quiddhru l'aggiu già vistu. | Quello l'ho già visto. | Pippi · controllo |
+| `att_parcheggi_083` | Il vigile | E questi {sacca} euro in monetine? | — | prende |
+| `att_parcheggi_084` | Lui | Suntu pe' lu cafè. | Sono per il caffè. | prende |
+| `att_parcheggi_085` | Il vigile | Offre lei. Sequestrati. | — | prende |
+
+### Cavallo di ritorno: i padroni delle auto (`cavallo_di_ritorno.json`, 80 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_cavallo_di_ritorno_001` | Uccio | La machina toa la tegnu iu. | La tua macchina ce l'ho io. | parmigiana · telefono |
+| `att_cavallo_di_ritorno_002` | La padrona | E la parmigiana? | — | parmigiana · telefono |
+| `att_cavallo_di_ritorno_003` | Uccio | Ce parmigiana? | Che parmigiana? | parmigiana · telefono |
+| `att_cavallo_di_ritorno_004` | La padrona | Intra lu cofanu. Era pe' sòcrama. | Nel cofano. Era per mia suocera. | parmigiana · telefono |
+| `att_cavallo_di_ritorno_005` | Uccio | {prezzo} euru. {dove}. | {prezzo} euro. {dove}. | parmigiana · telefono |
+| `att_cavallo_di_ritorno_006` | La padrona | Egnu. E nu la tuccare. | Vengo. E non toccarla. | parmigiana · telefono |
+| `att_cavallo_di_ritorno_007` | La padrona | Addù stae la parmigiana? | Dov'è la parmigiana? | parmigiana · incontro |
+| `att_cavallo_di_ritorno_008` | Uccio | Era bona. | Era buona. | parmigiana · incontro |
+| `att_cavallo_di_ritorno_009` | La padrona | Allora vinti euru de menu. | Allora venti euro in meno. | parmigiana · incontro |
+| `att_cavallo_di_ritorno_010` | Uccio | La machina toa la tegnu iu. | La tua macchina ce l'ho io. | patente · telefono |
+| `att_cavallo_di_ritorno_011` | Il padrone | Cittu. Sìrama sta dorme. | Zitto. Mio padre sta dormendo. | patente · telefono |
+| `att_cavallo_di_ritorno_012` | Uccio | Nu lu sape? | Non lo sa? | patente · telefono |
+| `att_cavallo_di_ritorno_013` | Il padrone | La machina ete soa. | La macchina è sua. | patente · telefono |
+| `att_cavallo_di_ritorno_014` | Uccio | {prezzo} euru. {dove}. | {prezzo} euro. {dove}. | patente · telefono |
+| `att_cavallo_di_ritorno_015` | Il padrone | Li tegnu. Eranu pe' la patente. | Ce li ho. Erano per la patente. | patente · telefono |
+| `att_cavallo_di_ritorno_016` | Il padrone | Sìrama ole la machina. Aggiu dittu ca sta se lava. | Mio padre vuole la macchina. Ho detto che si sta lavando. | patente · incontro |
+| `att_cavallo_di_ritorno_017` | Uccio | E mo' comu te ne tuerni? | E adesso come torni a casa? | patente · incontro |
+| `att_cavallo_di_ritorno_018` | Il padrone | Chianu chianu. | Piano piano. | patente · incontro |
+| `att_cavallo_di_ritorno_019` | Uccio | La sua macchina ce l'ho io. | — | geometra · telefono |
+| `att_cavallo_di_ritorno_020` | Il padrone | Mi fa la fattura? | — | geometra · telefono |
+| `att_cavallo_di_ritorno_021` | Uccio | No. | — | geometra · telefono |
+| `att_cavallo_di_ritorno_022` | Il padrone | Allora niente IVA. Quanto viene? | — | geometra · telefono |
+| `att_cavallo_di_ritorno_023` | Uccio | {prezzo} euro. {dove}. | — | geometra · telefono |
+| `att_cavallo_di_ritorno_024` | Il padrone | Contanti. Che non resti traccia. | — | geometra · telefono |
+| `att_cavallo_di_ritorno_025` | Il padrone | Una firma qui, per ricevuta. | — | geometra · incontro |
+| `att_cavallo_di_ritorno_026` | Uccio | Una firma. | — | geometra · incontro |
+| `att_cavallo_di_ritorno_027` | Il padrone | Ha ragione. L'abitudine. | — | geometra · incontro |
+| `att_cavallo_di_ritorno_028` | Uccio | La sua macchina ce l'ho io. | — | turista · telefono |
+| `att_cavallo_di_ritorno_029` | Il padrone | Il cavallo di ritorno! C'è sulla guida, a pagina sei. | — | turista · telefono |
+| `att_cavallo_di_ritorno_030` | Uccio | {prezzo} euro. {dove}. | — | turista · telefono |
+| `att_cavallo_di_ritorno_031` | Il padrone | Posso portare mia moglie? Fa le foto. | — | turista · telefono |
+| `att_cavallo_di_ritorno_032` | Uccio | No. | — | turista · telefono |
+| `att_cavallo_di_ritorno_033` | Il padrone | Capisco. Più autentico. | — | turista · telefono |
+| `att_cavallo_di_ritorno_034` | Il padrone | Bellissimo. Le minacce sono a parte? | — | turista · incontro |
+| `att_cavallo_di_ritorno_035` | Uccio | Sono comprese. | — | turista · incontro |
+| `att_cavallo_di_ritorno_036` | Il padrone | Trenta euro in più, per lei. Cinque stelle. | — | turista · incontro |
+| `att_cavallo_di_ritorno_037` | Uccio | La sua macchina ce l'ho io. | — | solissimo · telefono |
+| `att_cavallo_di_ritorno_038` | Il padrone | Può ripetere più forte? Con nome e cognome. | — | solissimo · telefono |
+| `att_cavallo_di_ritorno_039` | Uccio | {prezzo} euro. {dove}. Da solo. | — | solissimo · telefono |
+| `att_cavallo_di_ritorno_040` | Il padrone | Aspetti, che lo segniamo. Che lo segno. | — | solissimo · telefono |
+| `att_cavallo_di_ritorno_041` | Uccio | Da solo, ho detto. | — | solissimo · telefono |
+| `att_cavallo_di_ritorno_042` | Il padrone | Solo. Siamo solissimo. | — | solissimo · telefono |
+| `att_cavallo_di_ritorno_043` | Il padrone | Può dirlo di nuovo? Qui, vicino al terzo bottone. | — | solissimo · incontro |
+| `att_cavallo_di_ritorno_044` | Uccio | Che cosa c'è, nel terzo bottone? | — | solissimo · incontro |
+| `att_cavallo_di_ritorno_045` | Il padrone | Un maresciallo. | — | solissimo · incontro |
+| `att_cavallo_di_ritorno_046` | Uccio | La machina toa la tegnu iu. | La tua macchina ce l'ho io. | suggeritore · telefono |
+| `att_cavallo_di_ritorno_047` | La padrona | Spetta. Dice cu me dici addù stai. | Aspetta. Dice di dirmi dove stai. | suggeritore · telefono |
+| `att_cavallo_di_ritorno_048` | Uccio | Ci lu dice? | Chi lo dice? | suggeritore · telefono |
+| `att_cavallo_di_ritorno_049` | La padrona | Ciuvieddhri. Stau sula. | Nessuno. Sono da sola. | suggeritore · telefono |
+| `att_cavallo_di_ritorno_050` | Uccio | {prezzo} euru. {dove}. | {prezzo} euro. {dove}. | suggeritore · telefono |
+| `att_cavallo_di_ritorno_051` | La padrona | Chianu, ca sta scrive. | Piano, che sta scrivendo. | suggeritore · telefono |
+| `att_cavallo_di_ritorno_052` | La padrona | Mo' iu aggiu dire: «Ecco i soldi». | Adesso io devo dire: «Ecco i soldi». | suggeritore · incontro |
+| `att_cavallo_di_ritorno_053` | Uccio | E poi? | — | suggeritore · incontro |
+| `att_cavallo_di_ritorno_054` | La padrona | Poi me mintu a terra. L'ànu dittu iddhri. | Poi mi metto a terra. L'hanno detto loro. | suggeritore · incontro |
+| `att_cavallo_di_ritorno_055` | Uccio | La machina toa la tegnu iu. | La tua macchina ce l'ho io. | cuggini · telefono |
+| `att_cavallo_di_ritorno_056` | Il padrone | Beddhru. Addù ne vidimu? | Bello. Dove ci vediamo? | cuggini · telefono |
+| `att_cavallo_di_ritorno_057` | Uccio | {prezzo} euru. {dove}. Sulu. | {prezzo} euro. {dove}. Da solo. | cuggini · telefono |
+| `att_cavallo_di_ritorno_058` | Il padrone | Sulu. Iu e li cuggini. | Da solo. Io e i cugini. | cuggini · telefono |
+| `att_cavallo_di_ritorno_059` | Uccio | Sulu ole dire sulu. | Solo vuol dire solo. | cuggini · telefono |
+| `att_cavallo_di_ritorno_060` | Il padrone | Li cuggini suntu famija. | I cugini sono famiglia. | cuggini · telefono |
+| `att_cavallo_di_ritorno_061` | Il padrone | Quisti suntu li cuggini. | Questi sono i cugini. | cuggini · incontro |
+| `att_cavallo_di_ritorno_062` | Uccio | Bonasera. | Buonasera. | cuggini · incontro |
+| `att_cavallo_di_ritorno_063` | Il padrone | Unu tene la mazza. L'addhru nu tene bisognu. | Uno ha la mazza. L'altro non ne ha bisogno. | cuggini · incontro |
+| `att_cavallo_di_ritorno_064` | Il padrone | Basta, basta. Li sordi suntu quai. | Basta, basta. I soldi sono qui. | cuggini · dopo |
+| `att_cavallo_di_ritorno_065` | Uccio | La sua macchina ce l'ho io. | — | caffe · telefono |
+| `att_cavallo_di_ritorno_066` | La padrona | Non siamo arrabbiati. Vero, ragazzi? | — | caffe · telefono |
+| `att_cavallo_di_ritorno_067` | Uccio | Quali ragazzi? | — | caffe · telefono |
+| `att_cavallo_di_ritorno_068` | La padrona | Nessuno. Mi dica il posto. | — | caffe · telefono |
+| `att_cavallo_di_ritorno_069` | Uccio | {prezzo} euro. {dove}. | — | caffe · telefono |
+| `att_cavallo_di_ritorno_070` | La padrona | Perfetto. Il caffè lo portiamo noi. | — | caffe · telefono |
+| `att_cavallo_di_ritorno_071` | La padrona | Il caffè è finito. | — | caffe · incontro |
+| `att_cavallo_di_ritorno_072` | Uccio | E allora? | — | caffe · incontro |
+| `att_cavallo_di_ritorno_073` | La padrona | Allora restano loro due. | — | caffe · incontro |
+| `att_cavallo_di_ritorno_074` | La padrona | Va bene. Avevamo detto {prezzo}, giusto? | — | caffe · dopo |
+| `att_cavallo_di_ritorno_075` | Il padrone | La machina tene lu localizzatore. L'aggiu vista susu lu telefonu. | La macchina ha il localizzatore. L'ho vista sul telefono. | — |
+| `att_cavallo_di_ritorno_076` | Uccio | E mo' me lu dici? | E adesso me lo dici? | — |
+| `att_cavallo_di_ritorno_077` | Il padrone | Lu restu te lu dìcenu iddhri. | Il resto te lo dicono loro. | — |
+| `att_cavallo_di_ritorno_078` | Il padrone | C'è il localizzatore. La guardo da un'ora sul telefono. | — | — |
+| `att_cavallo_di_ritorno_079` | Uccio | E non me lo poteva dire? | — | — |
+| `att_cavallo_di_ritorno_080` | Il padrone | Volevo vedere se metteva benzina. | — | — |
+
+### Briscola al tavolo (`briscola.json`, 18 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_briscola_001` | Gino | Mena, assèttate! Famme vidire se a Turinu t'ài scurdatu la briscula! | Dai, siediti! Fammi vedere se a Torino ti sei scordato la briscola! | saluta |
+| `att_briscola_002` | Gino | Ntorna tie? Mena, assèttate. | Di nuovo tu? Dai, siediti. | torna |
+| `att_briscola_003` | Gino | A casa mia! Stu caricu è miu! | A casa mia! Questo carico è mio! | prende |
+| `att_briscola_004` | Gino | Mannaggia! M'ài pijatu lu caricu! | Mannaggia! Mi hai preso il carico! | perde_carico |
+| `att_briscola_005` | Gino | Ah! A Sampietru la briscula la cumandamu nui! | Ah! A San Pietro la briscola la comandiamo noi! | vince |
+| `att_briscola_006` | Gino | T'ài mparatu buenu! Lu cafè lu pacu iu. | Hai imparato bene! Il caffè lo pago io. | perde |
+| `att_briscola_007` | Gino | Sessanta a testa. Ntorna, mena! | Sessanta a testa. Di nuovo, dai! | pari |
+| `att_briscola_008` | Gino | Mena, ca lu cafè se scarfa! | Sbrigati, che il caffè si scalda! | aspetta |
+| `att_briscola_009` | Gino | Te nde vai? E li sordi restanu quai. | Te ne vai? E i soldi restano qui. | lascia |
+| `att_briscola_010` | Zi' Ntoni | Assèttate. Osci te mparu comu se perde. | Siediti. Oggi ti insegno come si perde. | saluta |
+| `att_briscola_011` | Zi' Ntoni | Ntorna quai? Allora te piace cu perdi. | Di nuovo qui? Allora ti piace perdere. | torna |
+| `att_briscola_012` | Zi' Ntoni | Novantadoi anni, fiju meu. E lu caricu lu piju iu. | Novantadue anni, figlio mio. E il carico lo prendo io. | prende |
+| `att_briscola_013` | Zi' Ntoni | Furtuna. Sulu furtuna. | Fortuna. Solo fortuna. | perde_carico |
+| `att_briscola_014` | Zi' Ntoni | Nu m'à vintu mai ciuvieddhri. E lu cafè lu pachi tie. | Non mi ha mai vinto nessuno. E il caffè lo paghi tu. | vince |
+| `att_briscola_015` | Zi' Ntoni | Nu tenìa l'ucchiali. Ntorna! | Non avevo gli occhiali. Di nuovo! | perde |
+| `att_briscola_016` | Zi' Ntoni | Pari. A l'età mia è comu cu vinci. | Pari. All'età mia è come vincere. | pari |
+| `att_briscola_017` | Zi' Ntoni | Mena, fiju meu, ca iu tantu tiempu nu ne tegnu. | Sbrigati, figlio mio, che io tanto tempo non ne ho. | aspetta |
+| `att_briscola_018` | Zi' Ntoni | Vane, vane. Li sordi stanu buenu cu mie. | Vai, vai. I soldi stanno bene con me. | lascia |
+
+### Patrunu al tavolo (`patrunu.json`, 63 battute)
+
+| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |
+|---|---|---|---|---|
+| `att_patrunu_001` | Un compagno di tavolo, chiunque | Assèttate, ca manca lu quartu! Osci se sciòca a patrunu. | Siediti, che manca il quarto! Oggi si gioca a patrunu. | saluta |
+| `att_patrunu_002` | Un compagno di tavolo, chiunque | Mena, {io}, assèttate! Lu mieru ete de casa. | Dai, {io}, siediti! Il vino è fatto in casa. | saluta |
+| `att_patrunu_003` | Un compagno di tavolo, chiunque | Ntorna quai? Allora lu mieru ete buenu! | Di nuovo qui? Allora il vino è buono! | torna |
+| `att_patrunu_004` | Un compagno di tavolo, chiunque | Ah, {io}! Lu quartu sinti sempre tie. | Ah, {io}! Il quarto sei sempre tu. | torna |
+| `att_patrunu_005` | Un compagno di tavolo, chiunque | Ci tene la primiera cchiùi auta ete lu patrunu. Quiddhru dopu ete lu sutta. | Chi ha la primiera più alta è il padrone. Quello dopo è il «sotto». | regole1 |
+| `att_patrunu_006` | Un compagno di tavolo, chiunque | Lu patrunu dice a ci tocca lu bicchieri. Lu sutta dice ci passa o ci nu passa. | Il padrone dice a chi tocca il bicchiere. Il «sotto» dice se passa o se non passa. | regole2 |
+| `att_patrunu_007` | Un compagno di tavolo, chiunque | Ci nu bbive mai resta all'urmu e perde. Ci bbive troppu, crolla. E perde lu stessu. | Chi non beve mai resta a secco e perde. Chi beve troppo, crolla. E perde lo stesso. | regole3 |
+| `att_patrunu_008` | Un compagno di tavolo, chiunque | Ah! Osci lu patrunu suntu iu! | Ah! Oggi il padrone sono io! | patrunu |
+| `att_patrunu_009` | Un compagno di tavolo, chiunque | Cumandu iu! Dàtime lu rsulu. | Comando io! Datemi la brocca. | patrunu |
+| `att_patrunu_010` | Un compagno di tavolo, chiunque | {punti}! Lu mieru ete miu. | {punti}! Il vino è mio. | patrunu |
+| `att_patrunu_011` | Un compagno di tavolo, chiunque | Mannaggia! Cumanda {io}. | Mannaggia! Comanda {io}. | patrunu_io |
+| `att_patrunu_012` | Un compagno di tavolo, chiunque | Lu patrunu ete {io}. Mena, ca tegnu site! | Il padrone è {io}. Dai, che ho sete! | patrunu_io |
+| `att_patrunu_013` | Uccio | Cumandu iu. | Comando io. | io_patrunu |
+| `att_patrunu_014` | Uccio | Lu patrunu suntu iu! | Il padrone sono io! | io_patrunu |
+| `att_patrunu_015` | Un compagno di tavolo, chiunque | Stu bicchieri ete pe' {nome}. Passa? | Questo bicchiere è per {nome}. Passa? | offre |
+| `att_patrunu_016` | Un compagno di tavolo, chiunque | Lu mandu a {nome}. Ce dici, cumpare? | Lo mando a {nome}. Che dici, compare? | offre |
+| `att_patrunu_017` | Un compagno di tavolo, chiunque | {nome} me pare siccu siccu. Passa? | {nome} mi sembra bello asciutto. Passa? | offre |
+| `att_patrunu_018` | Un compagno di tavolo, chiunque | Iu dicu ca quistu tocca a {nome}. | Io dico che questo tocca a {nome}. | offre |
+| `att_patrunu_019` | Un compagno di tavolo, chiunque | Quistu ete pe' tie, cumpare. Passa? | Questo è per te, compare. Passa? | offre_tie |
+| `att_patrunu_020` | Un compagno di tavolo, chiunque | Tie, cumpare! Stu bicchieri ete lu tou. | A te, compare! Questo bicchiere è il tuo. | offre_tie |
+| `att_patrunu_021` | Uccio | Quistu ete pe' {nome}. Passa? | Questo è per {nome}. Passa? | offre |
+| `att_patrunu_022` | Uccio | Lu mandu a {nome}. | Lo mando a {nome}. | offre |
+| `att_patrunu_023` | Uccio | Quistu ete pe' tie, cumpare. | Questo è per te, compare. | offre_tie |
+| `att_patrunu_024` | Un compagno di tavolo, chiunque | Quistu passa! | Questo passa! | passa |
+| `att_patrunu_025` | Un compagno di tavolo, chiunque | Passa, passa. Alla salute! | Passa, passa. Alla salute! | passa |
+| `att_patrunu_026` | Un compagno di tavolo, chiunque | E sia: passa. | E sia: passa. | passa |
+| `att_patrunu_027` | Uccio | Quistu passa! | Questo passa! | passa |
+| `att_patrunu_028` | Un compagno di tavolo, chiunque | E dàmmelu a mie! Passa. | E dammelo a me! Passa. | passa_mie |
+| `att_patrunu_029` | Un compagno di tavolo, chiunque | Passa, passa. Ca tegnu site. | Passa, passa. Che ho sete. | passa_mie |
+| `att_patrunu_030` | Uccio | Passa. Quistu me lu bbiu iu. | Passa. Questo me lo bevo io. | passa_mie |
+| `att_patrunu_031` | Un compagno di tavolo, chiunque | Nu passa! Meju a {nome}. | Non passa! Meglio a {nome}. | contro |
+| `att_patrunu_032` | Un compagno di tavolo, chiunque | No, no. Quistu lu mandamu a {nome}. | No, no. Questo lo mandiamo a {nome}. | contro |
+| `att_patrunu_033` | Un compagno di tavolo, chiunque | Nu passa. Tocca a {nome}. | Non passa. Tocca a {nome}. | contro |
+| `att_patrunu_034` | Uccio | Nu passa. Meju a {nome}. | Non passa. Meglio a {nome}. | contro |
+| `att_patrunu_035` | Un compagno di tavolo, chiunque | Nu passa! Lu bbivi tie, cumpare. | Non passa! Lo bevi tu, compare. | contro_tie |
+| `att_patrunu_036` | Un compagno di tavolo, chiunque | A iddhru? No. Quistu ete lu tou. | A lui? No. Questo è il tuo. | contro_tie |
+| `att_patrunu_037` | Uccio | Nu passa. Lu bbivi tie. | Non passa. Lo bevi tu. | contro_tie |
+| `att_patrunu_038` | Un compagno di tavolo, chiunque | Quistu me lu bbiu iu. | Questo me lo bevo io. | mie |
+| `att_patrunu_039` | Un compagno di tavolo, chiunque | Lu patrunu tene site. Alla salute! | Il padrone ha sete. Alla salute! | mie |
+| `att_patrunu_040` | Uccio | Quistu me lu bbiu iu. | Questo me lo bevo io. | mie |
+| `att_patrunu_041` | Un compagno di tavolo, chiunque | Nu passa! E allora me lu bbiu iu. | Non passa! E allora me lo bevo io. | rifiuta |
+| `att_patrunu_042` | Uccio | Nu passa. Me lu bbiu iu. | Non passa. Me lo bevo io. | rifiuta |
+| `att_patrunu_043` | Un compagno di tavolo, chiunque | Scinde ca pare oju! | Scende che sembra olio! | beve |
+| `att_patrunu_044` | Un compagno di tavolo, chiunque | Ah! Quistu ete mieru. | Ah! Questo sì che è vino. | beve |
+| `att_patrunu_045` | Cici | Buenu! N'addhru! | Buono! Un altro! | beve |
+| `att_patrunu_046` | Zi' Ntoni | Novantadoi anni, e mai na fiata mbriacu. | Novantadue anni, e mai una volta ubriaco. | beve |
+| `att_patrunu_047` | Vitu | Mamma mia, ce forte! | Mamma mia, com'è forte! | beve |
+| `att_patrunu_048` | Un compagno di tavolo, chiunque | {io}... quanti siti? | {io}... quanti siete? | brillo |
+| `att_patrunu_049` | Un compagno di tavolo, chiunque | Lu tavulu... sta se move. | Il tavolo... si sta muovendo. | brillo |
+| `att_patrunu_050` | Un compagno di tavolo, chiunque | Sta gira tuttu lu paise! | Sta girando tutto il paese! | brillo |
+| `att_patrunu_051` | Un compagno di tavolo, chiunque | Nu suntu mbriacu. Ete la seggia ca ete storta. | Non sono ubriaco. È la sedia che è storta. | brillo |
+| `att_patrunu_052` | Un compagno di tavolo, chiunque | E a mie? Me lassati all'urmu? | E a me? Mi lasciate a secco? | urmu |
+| `att_patrunu_053` | Un compagno di tavolo, chiunque | Osci nu m'à tuccatu mancu nu bicchieri! | Oggi non mi è toccato nemmeno un bicchiere! | urmu |
+| `att_patrunu_054` | Un compagno di tavolo, chiunque | {nome} ete sciutu! Lassàtilu durmire. | {nome} è andato! Lasciatelo dormire. | crolla |
+| `att_patrunu_055` | Un compagno di tavolo, chiunque | Unu de menu. {nome} s'à ncasciatu! | Uno di meno. {nome} si è riempito! | crolla |
+| `att_patrunu_056` | Un compagno di tavolo, chiunque | {io}? {io}! Mannaggia, ete sciutu. | {io}? {io}! Mannaggia, è andato. | crolla_io |
+| `att_patrunu_057` | Un compagno di tavolo, chiunque | Sordi mei, beddhri mei! | Soldi miei, belli miei! | vince |
+| `att_patrunu_058` | Zi' Ntoni | Puru li vecchi sàpenu bbìvere! | Anche i vecchi sanno bere! | vince |
+| `att_patrunu_059` | Un compagno di tavolo, chiunque | Ài bbiutu buenu, {io}. Li sordi suntu li toi. | Hai bevuto bene, {io}. I soldi sono i tuoi. | perde |
+| `att_patrunu_060` | Un compagno di tavolo, chiunque | Mannaggia a lu mieru! | Mannaggia al vino! | perde |
+| `att_patrunu_061` | Un compagno di tavolo, chiunque | Mena, ca lu mieru se scarfa! | Sbrigati, che il vino si scalda! | aspetta |
+| `att_patrunu_062` | Un compagno di tavolo, chiunque | {io}, a ci tocca? Tegnu site! | {io}, a chi tocca? Ho sete! | aspetta |
+| `att_patrunu_063` | Un compagno di tavolo, chiunque | Te nde vai? E li sordi restanu quai. | Te ne vai? E i soldi restano qui. | lascia |
+

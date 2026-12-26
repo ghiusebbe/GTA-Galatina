@@ -4,6 +4,7 @@ Parte 1 e Parte 2 (battute delle missioni) vengono dai JSON in Resources/Salento
 è, nell'ordine: il campo "nota" della battuta nel JSON, la nota già scritta nel copione per la stessa battuta,
 la nota di base del personaggio (vedi VOCE qui sotto e Docs/Salento/VOCI.md).
 Le Parti 3-6 (battute fuori missione) sono scritte a mano nel copione e vengono conservate così come sono.
+La Parte 8 (attività e telefono) viene dai JSON delle attività, elencati in ATTIVITA qui sotto.
 
     python3 Tools/genera_copione.py
 """
@@ -60,6 +61,56 @@ ZONA_SIDE = {"Pellegrina": "Copertino (Arneo)", "Za' Nunziata": "Tricase (Capo)"
 
 CAPITOLI = {1: "Il ritorno (Galatina)", 2: "I capi (Galatina, le cave, la costa, Lecce)", 3: "Il tradimento (Lecce, la masseria)",
             4: "L'esilio (Copertino, Gallipoli, le campagne)", 5: "Il re (Galatina, Corigliano, la masseria)"}
+
+
+# Attività con battute nei dati: (file in Resources/Salento, titolo, chi parla quando non c'è scritto). "{io}" e "io" sono chi gioca
+RES = os.path.dirname(MDIR)
+ATTIVITA = [
+    ("telefono.json", "Il telefono: chi risponde", "Uccio"),
+    ("tassista.json", "Tassista abusivo (Lecce)", "Uccio"),
+    ("parcheggi.json", "Guerra dei parcheggi (Gallipoli)", "Uccio"),
+    ("cavallo_di_ritorno.json", "Cavallo di ritorno: i padroni delle auto", "Uccio"),
+    ("briscola.json", "Briscola al tavolo", "Un compagno di tavolo, chiunque"),
+    ("patrunu.json", "Patrunu al tavolo", "Un compagno di tavolo, chiunque"),
+]
+
+
+def battute_attivita(nome_file, chiunque):
+    """Tutte le battute di un file di attività, nell'ordine in cui sono scritte: (chi parla, battuta, traduzione, quando)."""
+    dati = json.load(open(os.path.join(RES, nome_file), encoding="utf-8"))
+    io = "Uccio"
+    nomi = {"io": io}                           # id -> nome di chi gioca (briscola, patrunu)
+    for gruppo in ("giocatori", "rivali"):
+        for g in dati.get(gruppo, []):
+            if isinstance(g, dict) and g.get("id"):
+                nomi[g["id"]] = g.get("nome", g["id"])
+    righe = []
+
+    def gira(o, di_chi, dove):
+        if isinstance(o, list):
+            for v in o:
+                gira(v, di_chi, dove)
+            return
+        if not isinstance(o, dict):
+            return
+        if isinstance(o.get("nome"), str):
+            di_chi = o["nome"]
+        elif isinstance(o.get("id"), str) and not isinstance(o.get("text"), str):
+            di_chi = o["id"]
+        if isinstance(o.get("quando"), str):
+            dove = dove + [o["quando"]]
+        if isinstance(o.get("text"), str):
+            sp = o.get("speaker")
+            if sp is None:
+                sp = nomi.get(o.get("chi"), o.get("chi")) or chiunque
+            sp = sp.replace("{io}", io).replace("{lui}", di_chi or "Lui").replace("{chi}", di_chi or "Il padrone")
+            righe.append((sp, o["text"], o.get("it"), " · ".join(x for x in [di_chi] + dove if x)))
+        for k, v in o.items():
+            if isinstance(v, (dict, list)):
+                gira(v, di_chi, dove if isinstance(o.get("text"), str) else dove + ([k] if k not in ("righe", "frasi") and isinstance(v, list) and v and isinstance(v[0], dict) and "text" in v[0] else []))
+
+    gira(dati, "", [])
+    return righe
 
 
 def base(speaker):
@@ -122,7 +173,7 @@ def main():
         return out, n
 
     body, tot_main, tot_side = [], 0, 0
-    body += ["## PARTE 1 — Missioni principali (capitoli 1–6)", "",
+    body += ["## PARTE 1 — Missioni principali (capitoli 1–5)", "",
              "> Generata da `Tools/genera_copione.py`: le battute sono **alla lettera** quelle dei JSON in "
              "`Assets/Salento/Resources/Salento/missions/`. Per cambiare una battuta si cambia il JSON e si rigenera.",
              "> Dove `it` è «—» la battuta è già in italiano.", ""]
@@ -150,18 +201,37 @@ def main():
     altri = sum(n for sp, n in count.items() if sp not in VOCE)
     cast.append(f"| Personaggi delle secondarie (pellegrina, turisti, falegname, ladri...) | {altri} | Ognuno col dialetto del suo paese | Vedi colonna zona |")
 
+    parte8 = ["## PARTE 8 — Attività e telefono", "",
+              "> Generata da `Tools/genera_copione.py` dai file delle attività in `Assets/Salento/Resources/Salento/`: per cambiare una battuta "
+              "si cambia il JSON e si rigenera.",
+              "> Le parole fra graffe (`{a}`, `{prezzo}`...) le riempie il gioco. Dove `it` è «—» la battuta è già in italiano. "
+              "Gli ID sono provvisori: seguono l'ordine del file.", ""]
+    tot_att = 0
+    for nome_file, titolo, chiunque in ATTIVITA:
+        righe = battute_attivita(nome_file, chiunque)
+        if not righe:
+            continue
+        chiave = nome_file[:-5]
+        parte8 += [f"### {titolo} (`{nome_file}`, {len(righe)} battute)", "",
+                   "| ID file | Personaggio | Battuta | Traduzione (`it`) | Quando |", "|---|---|---|---|---|"]
+        for n, (sp, testo, it, quando) in enumerate(righe, 1):
+            parte8.append(f"| `att_{chiave}_{n:03d}` | {cell(sp)} | {cell(testo)} | {cell(it)} | {cell(quando)} |")
+        parte8.append("")
+        tot_att += len(righe)
+
     head = f"""# Copione di doppiaggio — *Salento Stories* (BOZZA TEMPORANEA)
 
 > ⚠️ Versione provvisoria: battute e dialetto ancora da rivedere, non registrare.
 
 Copione di tutte le battute del gioco, rigenerato dalle missioni con `python3 Tools/genera_copione.py`.
 
-- **Parte 1:** missioni principali (capitoli 1–6, {len(main_m)} missioni — {tot_main} battute)
+- **Parte 1:** missioni principali (capitoli 1–5, {len(main_m)} missioni — {tot_main} battute)
 - **Parte 2:** missioni secondarie ({tot_side} battute)
 - **Parti 3–6:** Uccio fuori missione, pedoni e automobilisti, nemici e alleati, piazza e Radio Norma ({extra_lines} battute)
 - **Parte 7:** forme dialettali da confermare prima di registrare
+- **Parte 8:** attività e telefono ({tot_att} battute), dai loro file di dati
 
-**Totale:** **{tot_main + tot_side + extra_lines} battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
+**Totale:** **{tot_main + tot_side + extra_lines + tot_att} battute.** Il carattere di ogni voce è in `Docs/Salento/VOCI.md`.
 
 ---
 
@@ -186,7 +256,7 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
 - **Capitolo 1:** *Sùsite!* · *la putéa* («la bottega») · *aggratis* · *te scippa le ricchie* · *Simana ca ene* ·
   *Tieni lu nasu de sìrata* · *se ne sta scìa a pùttane* («va a rotoli») · *sta parla* / *stamu facimu* ·
   *nu à mai bisugnatu* · *se freddà* · *chiantàu* / *nascisti* · *ete toa* · *dò milioni* · *passa te l'ufficiu*
-- **Capitoli 2–6:** *Cuntali* · *Spiegali* · *nu la tuccare* · *Ieu tegnu nu core* · *Ce faci cu quiddhre carte?* ·
+- **Capitoli 2–5:** *Cuntali* · *Spiegali* · *nu la tuccare* · *Ieu tegnu nu core* · *Ce faci cu quiddhre carte?* ·
   *Aggiu turnatu* · *Megghiu de no* · *nu me ole cchiùi vidire* · *nu nc'è vinutu mancu nu cane* · *n'atru picca* ·
   *s'à mpazzita* (la crema) · *Iu caccio sulu li rizzi* · *tèniti li tornanti?* · *fore de lu finestrinu* · *avìa dittu* ·
   *ammucciatu* · *zinzuli* · *pèndenu* · *se ne ole scire* · *Dàmme la manu, sù* · *Me sta faci diventare onestu* ·
@@ -209,8 +279,8 @@ Prima di registrare, controlla queste forme (le altre sono già state riviste; l
   i costrutti *sta spara* / *sta rria*
 """
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        f.write(head + "\n".join(body) + "\n---\n\n" + keep + "\n---\n\n" + parte7)
-    print(f"copione: {tot_main} + {tot_side} battute di missione, {extra_lines} fuori missione")
+        f.write(head + "\n".join(body) + "\n---\n\n" + keep + "\n---\n\n" + parte7 + "\n---\n\n" + "\n".join(parte8) + "\n")
+    print(f"copione: {tot_main} + {tot_side} battute di missione, {extra_lines} fuori missione, {tot_att} delle attività")
 
 
 if __name__ == "__main__":

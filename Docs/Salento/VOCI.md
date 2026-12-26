@@ -91,6 +91,37 @@ Il dialetto di ognuno segue la skill **salento-dialetto**; qui c'è il *caratter
 ### Lu Mutu
 - Non parla. Annuisce. Dice una parola sola: «Bum».
 
+## Voci delle attività
+
+Chi parla fuori dalle missioni. Le battute stanno nei file delle attività, non nelle missioni, e sono tutte nella
+Parte 8 del [copione](COPIONE_DOPPIAGGIO.md). Scambi cortissimi: una riga a testa, quasi sempre Uccio fa la domanda secca.
+
+### Tassista abusivo (`tassista.json`, Lecce)
+- **I turisti** (il turista, la testimone, l'inglese): italiano, o inglese stentato. Ubriachi, gentili, non sanno dove sono.
+- **Gli sposi** (la sposa, lo sposo, la sposa in fuga): in ritardo e coi nervi. La sposa e lo sposo parlano leccese, quella in fuga italiano.
+- **Gli emigranti** (quello di Stoccarda, il ragazzo, la ragazza): tornano con la valigia. I primi due in dialetto, lei in italiano. Si spaventano se corri.
+- **Il tassista con la licenza**: leccese. Offeso più che minaccioso: la licenza l'ha pagata, e te lo ricorda.
+
+### Guerra dei parcheggi (`parcheggi.json`, Gallipoli)
+- I tre abusivi parlano gallipolino e ognuno ha la sua fissazione, che usa per tutto, anche per dare la colpa al vento:
+  **Lu Capustazione** parla come un annuncio dei treni («soppressu», «a le carrozze»), **Lu Manager** come un'azienda
+  («la società», «lu pacchettu», «n'investitore»), **Lu Capitanu** come su una nave («mina la passerella»).
+- **Gigi, Vitu e Pippi**, quelli che ci metti tu, sono di Galatina: fanno rapporto al telefono, sempre con una scusa pronta.
+- **Il vigile**: italiano da verbale.
+
+### Cavallo di ritorno (`cavallo_di_ritorno.json`)
+- Otto padroni al telefono e all'appuntamento, metà in dialetto e metà in italiano. Da come parlano si deve capire come andrà:
+  chi paga pensa ad altro (la parmigiana nel cofano), chi ha chiamato i carabinieri ripete le frasi a voce troppo chiara,
+  chi porta i cugini è troppo tranquillo.
+
+### Briscola e patrunu (`briscola.json`, `patrunu.json`)
+- **Gino** e **Zi' Ntoni** alla briscola; al patrunu Zi' Ntoni, Cici, Pippi, Vitu e Gigi. Galatinese da cantina: sfottò, lamenti
+  sulle carte, e la voce che si impasta man mano che si beve.
+
+### Telefono (`telefono.json`)
+- **Nonna Tetta**, **Gino**, **Don Mimmo** e **il taxi di Lecce** rispondono con la loro voce di sempre, più corta: al telefono
+  nessuno fa discorsi. Regole in [TELEFONO.md](TELEFONO.md).
+
 ## Animazioni che servono ai dialoghi
 
 Oggi i personaggi stanno fermi mentre parlano. Quando ci saranno le clip, si collegano alle battute con un campo

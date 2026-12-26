@@ -6,7 +6,7 @@ segna la data **e cambia il segno nella "Spunta veloce"** qui sotto. Come si fan
 
 ## Spunta veloce: che cosa c'è e che cosa no
 
-Da guardare **prima di chiedere o cominciare un modello**. Controllata sui file, sulla mappa e sui rami aperti il 25/12/2026.
+Da guardare **prima di chiedere o cominciare un modello**. Controllata sui file, sulla mappa e sui rami aperti il 26/12/2026.
 
 - ✅ **c'è**: non rifarlo (quasi tutto è ancora da vedere in gioco, vedi le note in "Fatti")
 - 🔨 **ci sta lavorando una sessione adesso**: non cominciarlo (la tabella è in "In lavorazione", più sotto)
@@ -136,7 +136,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
 | Luoghi | 191 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (32), monumenti ai caduti, pochi altri luoghi e 111 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
-| Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
+| Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 598 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
 
@@ -402,7 +402,7 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | Chi | Modelli |
 |---|---|
 | Uccio | 7 vestiti: `uccio`, `uccio_camicia`, `uccio_jeans`, `uccio_quadri`, `uccio_estate`, `uccio_tuta`, `uccio_elegante` |
-| Personaggi della storia e delle secondarie con un corpo loro | 18: `don_toto`, `mamma_nzina`, `commissaria`, `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01`, `donna_cesira`, `cummare_ndata`, `mesciu_chiccu` |
+| Personaggi della storia e delle secondarie con un corpo loro | 20: `don_toto`, `mamma_nzina`, `commissaria`, `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01`, `donna_cesira`, `cummare_ndata`, `mesciu_chiccu`, `zia_filomena`, `za_nunziata` |
 | Scagnozzi e ladri | 3: `scagnozzo_01`, `scagnozzo_02`, `scagnozzo_03` |
 | Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
 | Passanti | 41: `folla_uomo_01`..`15`, `folla_donna_01`..`15`, `folla_anziano_01`..`04`, `folla_anziana_01`..`04`, `folla_elegante_01`..`02`, `pescatore_02`; i sei anziani da `02` a `04` hanno la testa di modelli che sono vecchi davvero, su corpi Rocketbox (`Tools/anziani.py`, rifatti il 26/12/2026; la vedova, `folla_anziana_02`, ha cambiato faccia lo stesso giorno perché la sua l'ha presa nonna Tetta); tutti, come scagnozzi e carabinieri, hanno quattro forme del corpo (`Tools/corporature.py`); diciotto facce e i corpi sono del 26/12/2026, da vedere in gioco; sei di loro recitano nella secondaria di Tuglie, e la sposa è `folla_donna_08` col vestito bianco (`sposa_tex`, `Tools/sposa_vestito.py`) |

@@ -20,16 +20,17 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 - **32 paesi** con le vie e le case vere
 - **63 missioni**: 24 della storia e 39 nei paesi
 - **75 veicoli**, dall'Apetta ai pullman
-- **2.800 locali** al loro posto, col nome storpiato
+- **2.900 locali** al loro posto, col nome storpiato
+- **190 monumenti e luoghi** modellati sul vero
 - **21 stazioni** da cui si prende il treno
 
 ## Guarda
 
-**Tutto il Salento, da Lecce a Leuca.** Fra i paesi le distanze sono circa un terzo di quelle vere, dentro i paesi le misure sono reali.
+**Tutto il Salento, da Casalabate (sopra Lecce) fino a Leuca.** Fra i paesi le distanze sono circa un terzo di quelle vere, dentro i paesi le misure sono reali.
 
 ![La mappa del gioco con i 32 paesi, le superstrade, la ferrovia e la base aerea](Docs/Salento/minimappa.png)
 
-**I monumenti sono modellati sul vero**, misurati da foto e carte. Nel Castello Carlo V di Lecce si entra: cortile, fossato e spalti; nell'anfiteatro romano si scende fino all'arena. Qui il Duomo di Maglie, con un Cinquino e un'Apetta davanti.
+**I monumenti sono modellati sul vero**, misurati da foto e carte. Nel Castello Carlo V di Lecce si entra: cortile, fossato e spalti; nell'anfiteatro romano si scende fino all'arena. Lungo la costa ci sono una ventina di torri di guardia, a Leuca dieci ville dell'Ottocento. Qui il Duomo di Maglie, con un Cinquino e un'Apetta davanti.
 
 ![Il Duomo di Maglie con due veicoli del gioco nella piazza](Docs/Salento/anteprime/maglie_duomo.jpg)
 
@@ -47,7 +48,7 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 
 ![I loghi di 32 paesi e luoghi](Docs/Salento/anteprime/loghi_paesi.jpg)
 
-<sub>Immagini del 22 dicembre 2026, fatte coi modelli e i dati attuali del gioco ma fuori dal gioco (luce e cielo sono di Blender). Non sono schermate di una partita.</sub>
+<sub>Immagini fatte fra il 22 e il 26 dicembre 2026, coi modelli e i dati attuali del gioco ma fuori dal gioco (luce e cielo sono di Blender). Non sono schermate di una partita.</sub>
 
 ## La storia
 
@@ -55,14 +56,15 @@ Antonio "Uccio" De Paolis torna a Galatina da Torino, senza lavoro e senza soldi
 vetrina della pasticceria è rotta: non ha pagato il «contributo per le luminarie» della festa. Dietro la festa, i lidi, i
 matrimoni e perfino il parco solare sugli ulivi secchi c'è sempre lo stesso uomo. E a Galatina il lavoro lo dà solo lui.
 
-Sono 6 capitoli, da Galatina al faro di Leuca, con i dialoghi in dialetto salentino e la traduzione.
+Sono 24 missioni in 5 atti, da Galatina al faro di Leuca, con i dialoghi in dialetto salentino e la traduzione.
 La trama completa, finale compreso, è in [STORIA.md](Docs/Salento/STORIA.md).
 
 ## Cosa si fa
 
 **In giro**
 - Si guidano auto, moto, Ape, camion, gozzi e motoscafi, si nuota e si prende il treno da una stazione all'altra.
-- Il traffico rispetta semafori, sensi unici e precedenze veri. I passanti commentano in dialetto quello che combini.
+- Il traffico rispetta semafori, sensi unici e precedenze veri.
+- I passanti commentano in dialetto quello che combini, si fermano a chiacchierare fra loro e ognuno cammina a modo suo; fra loro ci sono anziani veri.
 - Ci sono quasi 29 km di spiagge con lidi e bagnanti, scogliere, uliveti, masserie e centri storici in pietra leccese.
 - Il giorno e la notte si alternano, con scirocco e temporali. Di sera si accendono lampioni e fari.
 
@@ -72,7 +74,10 @@ La trama completa, finale compreso, è in [STORIA.md](Docs/Salento/STORIA.md).
 - A nord di Galatina c'è la base aerea: se entri scatta l'allarme, ma dentro ci sono i jet da rubare.
 
 **Nel tempo libero**
-- Sala scommesse, bar con la briscola, cantine col patrunu (e l'ubriacatura), officina per modificare l'auto, taglie, auto da rubare su commissione (o da rivendere al padrone) e corse a tempo fra i paesi.
+- Sala scommesse con le slot e la corsa dei cavalli, bar con la briscola, cantine col patrunu (e l'ubriacatura).
+- Officina per modificare l'auto, taglie, corse a tempo fra i paesi, auto da rubare su commissione (o da rivendere al padrone).
+- A Lecce si fa il tassista abusivo; a Gallipoli ci si prende, uno alla volta, i parcheggi degli abusivi.
+- Dal telefono si chiamano nonna Tetta, Gino, il taxi e Don Mimmo.
 - Consegne di pasticciotti con l'Apetta e 10 Tamburelli della Taranta da trovare.
 - Quattro radio in auto, dalle notizie di Ninetta al reggae salentino.
 
@@ -101,7 +106,8 @@ Le altre voci del menu sono in [STRUTTURA.md](Docs/Salento/STRUTTURA.md#menu-sal
 | **E** | Entra in un'attività (marcatore viola) | |
 | **Y** | Inizia la missione (colonna gialla) | |
 | **R** | | Cambia radio |
-| **L** | | Consegne con l'Apetta, corsa a tempo |
+| **L** | | Consegne con l'Apetta, corsa a tempo; a Lecce, tenuto premuto, tassista abusivo |
+| **T** | Telefono | Telefono |
 | **Tab** / **J** | Mappa grande / diario | Mappa grande / diario |
 | **Esc** | Pausa e opzioni | Pausa e opzioni |
 
@@ -111,9 +117,9 @@ Funziona anche col pad, Xbox o PlayStation. Tutti i tasti, compresi pad e jet, s
 
 Mappa, missioni, veicoli, personaggi e negozi sono file JSON: si estende il gioco senza scrivere codice.
 
-- **Orientarsi**: [cartelle, attrezzi e menu](Docs/Salento/STRUTTURA.md) · [cosa manca](Docs/Salento/DA_FARE.md) · [attività da aggiungere](Docs/Salento/ATTIVITA_IDEE.md) · [come funziona il telefono](Docs/Salento/TELEFONO.md) · [lavorare più in fretta](Docs/Salento/WORKFLOW_VELOCE.md)
+- **Orientarsi**: [cartelle, attrezzi e menu](Docs/Salento/STRUTTURA.md) · [a che punto siamo](Docs/Salento/ROADMAP.md) · [cosa manca](Docs/Salento/DA_FARE.md) · [attività da aggiungere](Docs/Salento/ATTIVITA_IDEE.md) · [come funziona il telefono](Docs/Salento/TELEFONO.md) · [le stanze di prova (Gym)](Docs/Salento/GYM.md) · [lavorare più in fretta](Docs/Salento/WORKFLOW_VELOCE.md)
 - **Aggiungere contenuti**: [scrivere una missione](Docs/Salento/MISSIONI.md) · [modding e licenze ammesse](Docs/Salento/MODDING.md)
-- **Grafica**: [regole di stile](Docs/Salento/STILE.md) · [come si fanno i modelli 3D](Docs/Salento/MODELLI.md) · [elenco dei modelli](Docs/Salento/MODELLI_ELENCO.md)
+- **Grafica**: [regole di stile](Docs/Salento/STILE.md) · [come si fanno i modelli 3D](Docs/Salento/MODELLI.md) · [elenco dei modelli](Docs/Salento/MODELLI_ELENCO.md) · [insegne dei negozi](Docs/Salento/INSEGNE.md)
 - **Voci**: [copione per il doppiaggio](Docs/Salento/COPIONE_DOPPIAGGIO.md)
 - **Senza installare Unity**: [farsi costruire il gioco dal sito di Unity](Docs/Salento/PROVE_CLOUD.md)
 

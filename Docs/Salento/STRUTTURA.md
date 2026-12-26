@@ -34,6 +34,7 @@ Assets/Salento/
   Resources/Salento/cavallo_di_ritorno.json ← i padroni delle auto rubate: che cosa dicono, chi paga e chi no, chi si portano, quanto pagano, quante auto hanno il localizzatore, ore di quarantena
   Resources/Salento/tassista.json     ← il tassista abusivo: clienti (chi, a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero
   Resources/Salento/parcheggi.json    ← la guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai, battute
+  Resources/Salento/segnali.json, stemmi_veicoli.json, pose_mare.json ← cartelli e scritte a terra (Tools/genera_segnali.py), dove va lo stemma su ogni veicolo (Tools/posa_stemmi.py), pose dei bagnanti (Tools/bagnanti.py): generati, non si toccano a mano
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
@@ -49,7 +50,7 @@ Assets/Salento/
   Scripts/SalentoBootstrap.cs         avvio della scena "Salento" e punto di partenza
   Scripts/Editor/     menu "Salento" in Unity
 Modelli/               file .blend, script dei veicoli (veicoli.py) e arredi CC0
-Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap
+Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, roadmap (a che punto siamo), copione e voci
 ```
 
 ## Attrezzi in `Tools/`
@@ -64,7 +65,10 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   rete_paesi.py         quale paese si raggiunge da ogni uscita e a quanti km veri: lo usano i cartelli di direzione
   guarda_segnali.py     disegna dall'alto la segnaletica di un punto qualsiasi, per controllarla
   genera_segnali.py     disegna i cartelli stradali, le scritte a terra, le lettere delle targhe e i cartelli d'inizio e fine paese
-  validate_salento.py   controlla mappa e missioni
+  validate_salento.py   controlla mappa, missioni, veicoli, personaggi e i dati delle attività
+  controlla_dialetto.py controlla il dialetto delle battute: missioni, telefono, passanti e attività (tavoli di carte, tassista, parcheggi, cavallo di ritorno)
+  controlla_dialoghi.py segnala le battute da rileggere (skill salento-dialoghi); controlla_storia.py mette in fila la storia (skill salento-storia)
+  genera_copione.py     rifà il copione di doppiaggio (Docs/Salento/COPIONE_DOPPIAGGIO.md) dalle missioni e dai file delle attività
   scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
   fotocamera_foto.py    misure di un edificio dalle foto, senza errori di prospettiva
   pilota_moto.py        anteprima di chi guida sulle moto: sella, mani sulle manopole, piedi sulle pedane
