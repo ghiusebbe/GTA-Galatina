@@ -32,11 +32,10 @@ CATALOGO = os.path.join(vl.RISORSE, "modifiche.json")
 MAGIA, VERSIONE = b"VMOD", 2
 FISSO, LUCE, ROSSO, VETRO, VERNICE = vl.FISSO, vl.LUCE, vl.ROSSO, vl.VETRO, vl.VERNICE
 
-# Quello che su un mezzo non ci va: tetto già occupato (barre, lampeggianti, insegna), scritte dipinte da non coprire, la spider del 1956,
+# Quello che su un mezzo non ci va: tetto già occupato dalle barre, la spider del 1956,
 # i passaruota larghi che l'Epsilon ha già di suo
-TETTO, ADESIVI = {"portapacchi", "mare", "box", "barra_fari", "Mod_Opt_PresaTetto"}, {"strisce", "strisce_tricolore", "fiamme", "fascia_rally"}
-SCRITTE = TETTO | ADESIVI | {"Mod_Opt_PresaAria", "Mod_Opt_PreseDoppie"}
-SENZA = {"404": TETTO, "424": TETTO, "466": {"Mod_Opt_Passaruota"}, "420": SCRITTE, "544": SCRITTE, "507": {"Mod_Opt_Spoiler", "Mod_Opt_SpoilerBiplano", "Mod_Opt_SpoilerAlto"}}
+TETTO = {"portapacchi", "mare", "box", "barra_fari", "Mod_Opt_PresaTetto"}
+SENZA = {"404": TETTO, "424": TETTO, "466": {"Mod_Opt_Passaruota"}, "507": {"Mod_Opt_Spoiler", "Mod_Opt_SpoilerBiplano", "Mod_Opt_SpoilerAlto"}}
 
 NERO, GRIGIO, BIANCO = (0.10, 0.10, 0.11), (0.42, 0.43, 0.45), (1.0, 1.0, 1.0)
 
@@ -983,7 +982,7 @@ def fai(numero):
 
 
 def elenco():
-    """I mezzi che si possono modificare: le auto e l'Apetta, tranne quelle di carabinieri e polizia ("vietate" nel catalogo)."""
+    """I mezzi che si possono modificare: le auto e l'Apetta, tranne quelle di servizio ("vietate" nel catalogo)."""
     with open(CATALOGO, encoding="utf-8") as f:
         vietate = json.load(f)["vietate"]
     with open(os.path.join(vl.RISORSE, "veicoli.json"), encoding="utf-8") as f:

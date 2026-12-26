@@ -203,7 +203,7 @@ namespace Salento.EditorTools
                 car.PaintWheels(Color.red);
                 Check(primaNo && car.CanPaintWheels && car.CurrentWheelPaint == Color.red, "Officina: i cerchi nuovi si verniciano, quelli di serie no");
                 var gazzella = Car.Create(WantedSystem.PatrolCarModel, new Vector3(16f, 0f, 0f), Quaternion.identity); tempObjs.Add(gazzella.gameObject);
-                Check(!gazzella.SetVisualModule(VehicleCustomizer.OptSpoiler, true) && gazzella.OfficinaMontata().Count == 0, "Officina: le auto di carabinieri e polizia non si modificano");
+                Check(!gazzella.SetVisualModule(VehicleCustomizer.OptSpoiler, true) && gazzella.OfficinaMontata().Count == 0, "Officina: le auto di servizio non si modificano");
 
                 var gozzo = Boat.Create("gozzo", new Vector3(20f, Boat.WaterY, 0f), Quaternion.identity); tempObjs.Add(gozzo.gameObject);
                 var moto = Boat.Create("motoscafo", new Vector3(28f, Boat.WaterY, 0f), Quaternion.identity); tempObjs.Add(moto.gameObject);

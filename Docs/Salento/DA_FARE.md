@@ -106,7 +106,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Cerchi nuovi: girano, sterzano, si verniciano, e togliendoli tornano quelli di serie.
     - [ ] Neon di notte: si vede il chiarore a terra, e si spegne se l'auto esplode.
     - [ ] Scegliendo un secondo alettone o un altro motore il primo si smonta; uscendo senza pagare tutto torna com'era; i pezzi pagati restano dopo "Riprova" e ricaricando la partita.
-    - [ ] Con la Gazzella e la Pantera ci sono solo Riparazione, Sportelli ed Esci.
+    - [ ] Con la Gazzella, la Pantera, il taxi e l'auto dei Vigili del Fuoco ci sono solo Riparazione, Sportelli ed Esci.
     - [ ] Entrando in officina la prima volta con un'auto non c'è uno scatto (il file dei pezzi si apre lì).
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
 - [ ] **Secondaria di Tuglie** (`s_tuglie_machina`, «Di chi è questa macchina?»)
