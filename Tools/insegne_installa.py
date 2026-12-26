@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mette nel gioco le insegne disegnate da Tools/insegne_vere.py, Tools/insegne_galatina.py e Tools/insegne_paesi.py.
+"""Mette nel gioco le insegne disegnate dai Tools/insegne_vere*.py.
 
 Uso:  python3 Tools/insegne_installa.py <cartella> [id...]
       python3 Tools/insegne_installa.py --catene          solo le catene

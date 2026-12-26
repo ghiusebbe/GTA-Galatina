@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove e controlli delle insegne fatte in Blender (insegne_vere.py, insegne_galatina.py, insegne_paesi.py), prima di metterle nel gioco.
+"""Prove e controlli delle insegne fatte in Blender (insegne_vere*.py; insegne_galatina.py e insegne_paesi.py hanno i disegni di prima), prima di metterle nel gioco.
 
   python3 Tools/insegne_prove.py disegna  <cartella> [--prova] <id...>   quattro Blender insieme; alla fine <cartella>/foglio.png
   python3 Tools/insegne_prove.py foglio   <cartella> <file.png> <id...>  le insegne affiancate; con --piccole alla grandezza che hanno in gioco (250 px)

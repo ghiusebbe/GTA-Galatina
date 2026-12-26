@@ -1,4 +1,4 @@
-# Figure delle insegne (`Tools/insegne_vere.py`, `Tools/insegne_galatina.py`, `Tools/insegne_paesi.py`)
+# Figure delle insegne (`Tools/insegne_vere*.py`)
 
 Da [game-icons.net](https://game-icons.net), licenza [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): gli autori vanno citati (anche in
 `Docs/Salento/CREDITI.md`). Lo script ne prende la sagoma, la colora e le dà spessore. Le altre figure (Vesuvio, boccale, carrello, paperella...) sono nostre.
@@ -7,8 +7,8 @@ Da [game-icons.net](https://game-icons.net), licenza [CC BY 3.0](https://creativ
 |---|---|
 | [Carl Olsen](https://twitter.com/unstoppableCarl) | flame, spider-alt |
 | Caro Asercion | fox |
-| [Delapouite](https://delapouite.com) | airplane-departure, amphora, banjo, bow-tie, camel, caravel, castle, dandelion-flower, diamond-ring, double-fish, falling-star, fleur-de-lys, flower-hat, ice-cream-cone, imperial-crown, lighthouse, old-lantern, palm-tree, pope-crown, sailboat, seagull, shrimp, steam-locomotive, sunglasses |
-| [Lorc](https://lorcblog.blogspot.com) | beard, cake-slice, cheese-wedge, crown, curled-leaf, duality-mask, grapes, handcuffs, knife-fork, laurels, linden-leaf, lion, martini, monkey, octopus, owl, queen-crown, top-hat, walking-boot, wheat |
+| [Delapouite](https://delapouite.com) | airplane-departure, amphora, ballerina-shoes, banjo, basket, bow-tie, camel, caravel, carrot, castle, chef-toque, cherry, chili-pepper, coffee-cup, cow, croissant, dandelion-flower, diamond-ring, dolphin, double-fish, elephant, falling-star, fishing-pole, fleur-de-lys, flower-hat, fruit-tree, garlic, hamburger, ice-cream-cone, imperial-crown, lighthouse, old-lantern, olive, palm-tree, panda, pope-crown, rooster, sailboat, scooter, seagull, shopping-cart, shrimp, sitting-dog, steam-locomotive, sunglasses, tiger-head, tomato, watermelon |
+| [Lorc](https://lorcblog.blogspot.com) | anchor, beard, bull-horns, butterfly, cake-slice, cat, cheese-wedge, comb, compass, crab, crown, curled-leaf, daisy, duality-mask, fishbone, gecko, grapes, handcuffs, knife-fork, laurels, linden-leaf, lion, martini, monkey, octopus, owl, paw, queen-crown, rose, skull-crossed-bones, squid, top-hat, walking-boot, wheat |
 | Skoll | ham-shank, hearts, pig |
 
 # Materiali fotografati (`Tools/insegne_officina.py`)

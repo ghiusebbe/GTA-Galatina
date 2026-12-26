@@ -1,24 +1,22 @@
-"""Sagome, colori e montaggi già pronti per Tools/insegne_vere.py: con questi un'insegna si scrive in poche righe.
+"""Sagome, colori e montaggi già pronti per i Tools/insegne_vere*.py: con questi un'insegna si scrive in poche righe.
 
 Le sagome sono un anello solo, centrato in zero, misure in metri. `pannello` e `luminosa` le trasformano in un'insegna montata e restituiscono la quota
-su cui si scrive. `ritaglio` riprende il disegno di una delle insegne di prima (sorgenti/insegne/sagome.json) e lo rifà con un'altra tecnica.
+su cui si scrive (con `piatta`, `figura_`, `scritta`...).
 """
-import json
 import math
-import os
 import random
 
 import bpy
 import insegne_officina as O
 from insegne_blender import curva, lettere, margine, rett, sposta, striscia, tinta
-from insegne_officina import LUCI, QUI, acceso, cornice, dipinto, disegnino, liscio, metallo, neon, retro, sagomato, scatola, scritta, scritta_piatta, strada, tubo, unica, vero
+from insegne_officina import LUCI, acceso, dipinto, liscio, metallo, neon, sagomato, scatola, scritta, scritta_piatta, strada, tubo, vero
 
 AMATIC, AUDIO, BANGERS, BEBAS, BERK, BLACKOPS = "AmaticSC.ttf", "Audiowide.ttf", "Bangers.ttf", "BebasNeue.ttf", "BerkshireSwash.ttf", "BlackOpsOne.ttf"
 BOWLBY, CHANGO, DMSERIF, FASTER, GRAVITAS = "BowlbyOne.ttf", "Chango.ttf", "DMSerifDisplay.ttf", "FasterOne.ttf", "GravitasOne.ttf"
 ITALIANA, LIMELIGHT, MARCELLUS, MONOTON, MONT = "Italiana.ttf", "Limelight.ttf", "Marcellus.ttf", "Monoton.ttf", "Montserrat.ttf"
 DAFOE, PARISIENNE, POIRET, PIXEL, SANCREEK = "MrDafoe.ttf", "Parisienne.ttf", "PoiretOne.ttf", "PressStart2P.ttf", "Sancreek.ttf"
 SHRIK, STAAT, GOTICO, VAST, YESEVA = "Shrikhand.ttf", "Staatliches.ttf", "UnifrakturCook.ttf", "VastShadow.ttf", "YesevaOne.ttf"
-KNEWAVE, LECKERLI, MOLLE, INLINE = "Knewave.ttf", "LeckerliOne.ttf", "Molle.ttf", "BungeeInline.ttf"
+KNEWAVE, LECKERLI, MOLLE, INLINE, PAYTONE, OVERPASS = "Knewave.ttf", "LeckerliOne.ttf", "Molle.ttf", "BungeeInline.ttf", "PaytoneOne.ttf", "Overpass.ttf"
 
 COLORI = {k: tinta(v, 1.1) for k, v in dict(
     rosso="#b3201c", carminio="#8c1524", bordeaux="#5a1420", mattone="#9c4a30", arancio="#d9691e", ocra="#c98a2b", giallo="#eeb51f", limone="#f0d34a", crema="#f0e4c6", panna="#f7f0dd",
@@ -193,61 +191,6 @@ def bandiera_(w, h, **altro):
     bpy.data.objects.remove(bpy.data.objects["muro"])
 
 
-# --- i disegni di prima, rifatti con un'altra tecnica
-@unica
-def _disegni():
-    with open(os.path.join(QUI, "sorgenti", "insegne", "sagome.json"), encoding="utf-8") as f:
-        return json.load(f)
-
-
-def contorno(nome, bordo=.02, tondo=.010, senza=(), sotto=.004):
-    """Il profilo di fuori di tutto il disegno: uno o più anelli."""
-    pezzi = []
-    for i, p in enumerate(_disegni()[nome]):
-        if i not in senza:
-            pezzi += [max(p["r"], key=lambda a: abs(area(a)))] if p["t"] == "f" else [_nastrino(a, p) for a in p["r"] if len(a) > 1]
-    pezzi = [a if area(a) > 0 else a[::-1] for a in pezzi if abs(area(a)) > 1e-5]
-    fuori = margine(pezzi, bordo, tondo, unione=True)
-    return [a for a in fuori if area(a) * area(max(fuori, key=lambda q: abs(area(q)))) > 0 and abs(area(a)) > sotto]
-
-
-def _nastrino(a, p):
-    return striscia(a, 2.2 * p["g"])[0] if len(a) > 2 else striscia([a[0], ((a[0][0] + a[1][0]) / 2, (a[0][1] + a[1][1]) / 2), a[1]], 2.2 * p["g"])[0]
-
-
-def ritaglio(nome, tecnica="stampa", fondo="panna", bordo=.020, d=.026, usura=.25, tinte=None, senza=(), base=True, x=0., y=0., scala=1., legno=False, forza=.8, telaio=None):
-    """Il disegno a colori piatti su una lastra tagliata attorno. tecnica: "stampa" (lamiera o tavola dipinta), "luce" (cassonetto), "intarsio" (legni diversi).
-    tinte: i colori da usare, dal più scuro al più chiaro; senza, restano i suoi. Restituisce la quota per scriverci sopra."""
-    parti = sorted(enumerate(_disegni()[nome]), key=lambda q: q[1]["z"])
-    porta = lambda a: [(x + px * scala, y + py * scala) for px, py in a]
-    z = .010
-    if base:
-        for a in contorno(nome, bordo, senza=senza):
-            if tecnica == "luce":
-                z_ = luminosa(porta(a), fondo, telaio, forza=forza)
-            else:
-                z_ = pannello(porta(a), vero("dark_wood", 2.2, luce=.8) if tecnica == "intarsio" else pittura(fondo, usura, legno=legno), d)
-        z = z_
-    legni = [vero("dark_wood", 1.9, 0, luce=.7), vero("lacquered_cherry_wood", 1.7, 90, luce=.8), vero("wood_table_worn", 1.8, 0), vero("oak_veneer_01", 1.6, 90, luce=1.1), vero("oak_veneer_01", 1.3, 0, tinge=(.86, .74, .52), luce=1.5)] if tecnica == "intarsio" else None
-
-    def mat(c):
-        lum = .3 * c[0] + .6 * c[1] + .1 * c[2]
-        scala_ = legni or tinte
-        if scala_:
-            q = scala_[min(len(scala_) - 1, int(min(.999, lum ** .45) * len(scala_)))]
-            return q if legni else (luce(q, forza) if tecnica == "luce" else pittura(q, usura, legno=legno))
-        return acceso(tuple(c), forza) if tecnica == "luce" else dipinto(tuple(c), usura=usura, legno=legno, lucido=.2, sporco=.25)
-    for i, p in parti:
-        if i in senza:
-            continue
-        for r in ([p["r"]] if p["t"] == "f" else [[_nastrino(a, p)] for a in p["r"] if len(a) > 1]):
-            o = sagomato([porta(a) for a in r], .0010 if tecnica != "intarsio" else .0030, mat(p["c"]), z, .0001)
-            if tecnica == "luce":
-                LUCI.append(o)
-            z += .0004
-    return z + .0012
-
-
 piatta = scritta_piatta
 
 
@@ -271,3 +214,22 @@ def corona(t, r, k=1.):
         a = x / r * k
         return (r + y) * math.sin(a), (r + y) * math.cos(a) - r
     return f
+
+
+def scatolate(t, font, x, y, z, larg, alt, colore, fianco=None, d=.085, forza=.9, **altro):
+    """Lettere scatolate: fianchi di lamiera e faccia di plexiglas accesa. Le più usate di oggi."""
+    a = dict(altro)
+    scritta(t, font, x, y, z, larg, alt, fianco or metallo("alluminio"), d=d, **{**a, "grasso": a.get("grasso", 0) + .007})
+    LUCI.append(scritta(t, font, x, y, z + d - .002, larg, alt, luce(colore, forza), d=.006, **{"smusso": .001, **altro}))
+    return z + d + .004
+
+
+def neon_figura(nome, x, y, z, larg, colore, r=.008, forza=2.6, gradi=0., sotto=.12):
+    """Il profilo di una figura fatto di tubo al neon; gli anelli piccoli (sotto: quota di `larg`) si saltano."""
+    a = [spostata(b, x, y, gradi) for b in lettere(figura=nome, larg=larg, tondo=.004)]
+    neon([b[::3] + b[:1] for b in a if max(p[0] for p in b) - min(p[0] for p in b) > sotto * larg], col(colore), z, r, forza=forza)
+
+
+def stoffa(c, metri=.35, sporco=.3):
+    """Tela tinta, con la trama che si vede."""
+    return vero("rough_linen", metri, tinge=col(c), forza=.92, luce=1.25, sporco=sporco)

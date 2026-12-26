@@ -10,6 +10,7 @@ import math
 import os
 import random
 import sys
+import traceback
 import zlib
 
 import bpy
@@ -751,10 +752,19 @@ def finisci(file, tela_l=3.2):
 
 def costruisci_tutte():
     cartella, *quali = [a for a in sys.argv[sys.argv.index("--") + 1:] if a != "--prova"]
+    male = []
     for nome in quali or INSEGNE:
         SEME[0] = zlib.crc32(nome.encode()) % 997 / 997
-        INSEGNE[nome]()
+        try:
+            INSEGNE[nome]()
+        except Exception:                                          # una sbagliata non ferma le altre
+            traceback.print_exc()
+            male.append(nome)
+            continue
         f = os.path.join(os.path.abspath(cartella), nome + ".png")
         bpy.context.scene.render.filepath = f
         bpy.ops.render.render(write_still=True)
         finisci(f)
+    if male:
+        print("NON DISEGNATE:", *male)
+        sys.exit(1)
