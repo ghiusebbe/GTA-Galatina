@@ -107,7 +107,7 @@ def f():
     z = pannello(rett(2.80, .96, .008), pittura("panna", .15, lucido=.1), .024, .012)
     meta = lambda r_, g0: [(r_ * math.cos(math.radians(g0 + 180 * k / 40)), r_ * math.sin(math.radians(g0 + 180 * k / 40))) for k in range(41)]
     for x, y, r_, g, c in ((-1.02, 0, .36, 90, "terracotta"), (-1.00, 0, .36, -90, "ocra"), (-.62, -.12, .24, 0, "bosco")):
-        sagomato([meta(r_, g)], .0008, pittura(c, .2, lucido=.1), z, .0001, x, y)
+        sagomato([meta(r_, g)], .0008, pittura(c, .2, lucido=.1), z + (.0012 if c == "bosco" else 0), .0001, x, y)
     piatta("pebè", COMFORTAA, .36, .080, z, 1.24, .46, pittura("nero", .1))
     piatta("cucina salentina", COMFORTAA, .36, -.320, z, 1.12, .115, pittura("terracotta", .1))
 
@@ -147,7 +147,7 @@ def f():
     strada((3.2, 1.2))
     z = pannello(fusa(*[spostata(poligono(40, r_), x, y) for x, y, r_ in ((-1.0, 0, .42), (-.4, .06, .46), (.3, .03, .47), (.95, 0, .43), (0, -.10, .40))], tondo=.05), pittura("giallo", .2, lucido=.3), .030)
     piatta("Camomirra", CHANGO, 0, .070, z, 2.10, .27, pittura("bianco", .1))
-    piatta("moda donna · uomo", FREDOKA, 0, -.215, z, 1.30, .110, pittura("terracotta", .15))
+    piatta("moda donna · uomo", FREDOKA, 0, -.215, z, 1.36, .115, pittura("marrone", .1))
     for x, y in ((-1.10, .24), (1.12, -.20)):
         figura_("daisy", x, y, z, .19, pittura("bianco", .1))
 
@@ -202,14 +202,14 @@ def f():
 def f():
     """Abiti da sposa: una striscia di pizzo bianco e il corsivo argento sul muro grigio perla."""
     strada((3.2, 1.3))
-    b, ar = pittura("bianco", .05, lucido=.3, sporco=.15), metallo("cromo", .25, .1, .15)
-    z = pannello(rett(2.80, .84, .01), pittura((.60, .57, .56), .05, lucido=.3, sporco=.1), .020, y=.02)
+    b = pittura("bianco", .05, lucido=.3, sporco=.15)
+    z = pannello(rett(2.80, .84, .01), pittura("cipria", .05, lucido=.3, sporco=.1), .020, y=.02)
     for s in (-1, 1):
         den = [spostata(poligono(24, .075), -1.33 + .148 * k, .02 + s * .42) for k in range(19)]
         buchi = [spostata(poligono(10, .022), -1.33 + .148 * k, .02 + s * .44)[::-1] for k in range(19)] + [spostata(poligono(8, .012), -1.256 + .148 * k, .02 + s * .385)[::-1] for k in range(18)]
         sagomato([fusa(spostata(rett(2.80, .10), 0, .02 + s * .39), *den, tondo=.002)] + buchi, .006, b, z - .004 + .002, .001)
-    piatta("Emozioni", GREAT, -.34, .110, z, 1.56, .38, ar, grasso=.008)
-    piatta("SPOSA", MARCELLUS, .88, .050, z, .74, .135, ar, spazio=.20, grasso=.003)
+    piatta("Emozioni", GREAT, -.34, .110, z, 1.60, .38, plastica("ardesia", .2, .6), grasso=.008)
+    piatta("SPOSA", MARCELLUS, .90, .050, z, .74, .135, plastica("ardesia", .2, .6), spazio=.20, grasso=.004)
     piatta("moda donna · uomo", MARCELLUS, 0, -.205, z, 1.20, .092, plastica("ardesia"), grasso=.002)
 
 
@@ -307,7 +307,7 @@ def f():
 def f():
     """Trattoria: la padella di rame appesa per il manico."""
     bandiera_(.9, 1.0)
-    ra, buio = metallo("rame", .28, .25, .5), pittura("cacao", .1)
+    ra, buio = metallo("rame", .28, .25, .5), pittura("crema", .05)
     z = pannello(fusa(spostata(poligono(80, .355), 0, -.13), spostata(rett(.085, .34, .03), 0, .33), tondo=.03), ra, .030, 0, smusso=.008)
     sagomato([spostata(poligono(24, .020), 0, .455)], .0008, buio, z, .0001)
     sagomato([poligono(80, .355), poligono(80, .325)], .022, ra, z - .003, .008, 0, -.13)
@@ -328,7 +328,7 @@ def f():
             if x1 - x0 > .04:
                 scatola(x1 - x0, .142, .034 + r.uniform(0, .008), r.choice(mat_), (x0 + x1) / 2, -.465 + .150 * j, .004, .006)
     piatta("PIZZERIA", ALFA, 0, .330, .0450, 1.00, .150, pittura("crema", .3), spazio=.08)
-    retro("Pagliarunga", LECKERLI, 0, .020, .044, 2.34, .36, metallo("ferro"), acceso((1, .30, .03), 2.4), d=.022, stacco=.030)
+    retro("Pagliarunga", LECKERLI, 0, .020, .044, 2.50, .40, pittura("giallo", .15), acceso((1, .30, .03), 2.4), d=.022, stacco=.030)
     piatta("cucina salentina", ALFA, 0, -.360, .0450, 1.30, .115, pittura("crema", .3))
 
 
@@ -408,7 +408,7 @@ def f():
         figura_(fo, x, y0 + h_ * .38, .060 + w * .5 - .002, min(w * .42, h_ * .26), plastica("cacao"))
     z = .1106
     piatta("Il Ripiano del Gusto", BERK, 0, -.315, z, 2.40, .24, pittura("cacao", .2))
-    piatta("prodotti tipici", BERK, 0, -.490, z, .92, .100, pittura("mattone", .2))
+    piatta("prodotti tipici", BERK, 0, -.490, z, 1.04, .110, pittura("cacao", .1))
 
 
 @insegna("nardo_il_dodicesimo_tocco")
