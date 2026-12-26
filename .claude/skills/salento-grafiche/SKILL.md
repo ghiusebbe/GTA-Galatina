@@ -1,6 +1,6 @@
 ---
 name: salento-grafiche
-description: Disegnare per Salento Stories insegne di negozi (anche a forma di oggetto, neon, mosaico), stemmi delle marche di auto, loghi e scritte direttamente con Claude, senza Nano Banana né altri generatori di immagini - script che danno rilievo, cromo, smalto, legno, marmo, ottone e neon, controllo a grandezza vera e installazione nel gioco. Usala quando l'utente chiede un'insegna, un logo, uno stemma, una targa di negozio o "le copertine", quando dice che una grafica è brutta, piatta, non somiglia alle altre o che ci vuole più varietà, o quando nasce una marca nuova. Per i prompt da dare a Nano Banana c'è Docs/Salento/PROMPT_GRAFICHE.md.
+description: Disegnare per Salento Stories insegne di negozi realistiche (legno, lamiera, cassonetto, neon, cuoio, pietra...), stemmi delle marche di auto, loghi e scritte direttamente con Claude, senza Nano Banana né altri generatori di immagini - script che danno rilievo, cromo, smalto, legno, marmo, ottone e neon, controllo a grandezza vera e installazione nel gioco. Usala quando l'utente chiede un'insegna, un logo, uno stemma, una targa di negozio o "le copertine", quando dice che una grafica è brutta, piatta, finta, non somiglia alle altre o che ci vuole più varietà, o quando nasce una marca nuova. Per i prompt da dare a Nano Banana c'è Docs/Salento/PROMPT_GRAFICHE.md.
 ---
 
 # Insegne, stemmi e loghi fatti qui
@@ -13,7 +13,8 @@ materiale e luce. Un disegno piatto (SVG, sfumature a mano) l'utente l'ha boccia
 | Stemmi delle marche, loghi in metallo e smalto | `python3 Tools/stemmi.py [marca...]` | rilievo calcolato in 2D: 10 s l'uno, niente Blender |
 | Loghi dei paesi | `blender -b -t 1 --python Tools/loghi_figure.py -- [--prova] [figura...]`, poi `python3 Tools/loghi_paesi.py [--prova <cartella>] [paese...]` | disegnini in 3D, lettere col rilievo 2D: 20 s l'uno |
 | Loghi delle radio | `python3 Tools/stemmi_radio.py [--prova <cartella>]` | come gli stemmi, tondi e in smalto; quelli che ci sono sono provvisori |
-| Insegne dei negozi | `blender -b -t 1 --python Tools/insegne_galatina.py -- <cartella> [--prova] [id...]` | pezzi veri in 3D e luce di Cycles: un minuto l'una, 10 s con `--prova` |
+| **Insegne dei negozi, metodo di adesso** | `python3 Tools/insegne_prove.py disegna <cartella> [--prova] <id...>`, funzioni in `Tools/insegne_vere.py` | insegne come le farebbe un artigiano, con materiali fotografati e luce di Cycles: leggi **`insegne-vere.md`** prima di cominciare |
+| Insegne di prima (oggetti e scene in rilievo) | stesso comando, funzioni in `insegne_galatina.py` e `insegne_paesi.py` | restano nel gioco e si correggono lì; quelle nuove non si fanno più così |
 
 Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi piccoli veniva plastica. Il rilievo 2D dà il cromo
 satinato e lo smalto degli stemmi già nel gioco.
@@ -77,7 +78,7 @@ posto per ogni paese, mai due uguali; lettere grasse (Lilita, Alfa Slab, Archivo
 scacchi vanno provati a 500 px). Un disegnino nuovo è una funzione in `loghi_figure.py`: pochi solidi semplici (`tornito`, `scatola`, `tubo`, `palla`), colori
 pieni, le linee scure le mette Freestyle. Le tessere di mosaico (`tessere`) seguono da sole il contorno.
 
-**Insegna**: una funzione in `Tools/insegne_galatina.py` o `Tools/insegne_paesi.py` con `@insegna("<id>")` sopra (`"<id>_bandiera"` per quelle che sporgono dal muro: tela
+**Insegna**: nuova in `Tools/insegne_vere.py` (vedi `insegne-vere.md`); quelle di prima in `Tools/insegne_galatina.py` o `Tools/insegne_paesi.py`. Una funzione con `@insegna("<id>")` sopra (`"<id>_bandiera"` per quelle che sporgono dal muro: tela
 grande quanto il pannello, `bandiera(larghezza, altezza)`, senza staffa perché la fa il gioco; il muro deve avere almeno 3,1 m a
 sinistra del centro del negozio). Lunghezze in metri, zero al centro.
 Prima `python3 Tools/insegne_prove.py disegna <cartella> --prova <id...>`, che le mette tutte in un foglio; si correggono le deboli, `schegge`, poi le definitive in

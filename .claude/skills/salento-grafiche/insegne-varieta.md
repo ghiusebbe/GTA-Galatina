@@ -1,4 +1,7 @@
-# Fare insegne tutte diverse (il metodo)
+# Fare insegne tutte diverse (nomi, idee, misure)
+
+> Da dicembre 2026 le insegne nuove si costruiscono come dice **`insegne-vere.md`**. Di questa pagina valgono sempre nomi (0), catene e misure (2); le sezioni 3 e 4
+> servono per correggere quelle di prima.
 
 Nato quando l'utente, davanti a 54 insegne pulite e leggibili, ha detto due volte «ci vorrebbe più varietà di stile». Erano tutte lo stesso
 disegno: rettangolo con cornice, figura a sinistra, nome a destra, motto sotto. Cambiare colori, legno e caratteri **non conta**: da lontano si
@@ -71,17 +74,16 @@ Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna un
 
 | Paese | Negozio → idea |
 |---|---|
-| Marchi con una sede sola | McRonald's → fattoria; Vecchio West → cactus col cappello; Foot Docker → piede sul molo; Sephola → seppia; Thon → tonno; Penna Market → penna d'oca nel carrello; La Feltrinello → pennarello; Giunti al Puntino → tubi giuntati; Goldenboint → cane golden; Geix → geco; Napabijri → pinguino; Timbelland → boscaiolo; Original Marinai → berretto da marinaio; Súper Omega → mantello; Kika Milano → Duomo col rossetto; Euronix → banconota; Giocoleria → clave in aria; Todos → toro da rodeo |
-| Lecce | Laboratorio dell'Artigianato → cassetta degli attrezzi; Putea del Piccolo Artigiano → cavallo a dondolo; Yuma Izakaya → tenda di stoffa e lanterne |
-| Maglie, Melpignano | Vecchia Via di Mezzo → palo con le frecce; Mieru e Meraviglia → calice rovesciato con la macchia; Del Palco → palco coi fari; Tucson → porte del saloon |
-| Gallipoli | Antico Ingrosso → carretto; Blanc Cafe → paralume |
-| Tricase, Corsano | Beta → suola di scarpa; Superstudio → foto istantanee; Hi Tech → microchip; Del Viale → viale alberato; Biuti & Stail → boccetta di smalto |
-| Otranto, Castro, Leuca | Arbor Vitae → albero della vita; Varpan → tostapane; La Chianchetta → lastricato di chianche |
+| Marchi con una sede sola | McRonald's → fattoria; Vecchio West → cactus col cappello; Foot Docker → piede sul molo; Sephola → seppia; Thon → tonno; Penna Market → penna d'oca nel carrello; La Feltrinello → pennarello; Goldenboint → cane golden; Geix → geco; Napabijri → pinguino; Timbelland → boscaiolo; Original Marinai → berretto da marinaio; Súper Omega → mantello; Kika Milano → Duomo col rossetto; Euronix → banconota; Giocoleria → clave in aria; Todos → toro da rodeo |
+| Lecce | Yuma Izakaya → tenda di stoffa e lanterne |
+| Melpignano | Tucson → porte del saloon |
+| Tricase, Corsano | Hi Tech → microchip; Del Viale → viale alberato; Biuti & Stail → boccetta di smalto |
+| Otranto, Castro, Leuca | Arbor Vitae → albero della vita; La Chianchetta → lastricato di chianche |
 | Soleto, Cutrofiano, Corigliano | Schin → tubetto di crema; Divini Vini → ali e aureola |
-| Casarano, Ugento, Torre San Giovanni | Numero 3 → palla da biliardo e stecca; In Cattedrale → rosone; Nauticus → timone |
-| Porto Cesareo, San Cataldo | Claudietta → specchio da camerino; Sisters Wash → due lavatrici; Tarandini → salsicce in fila |
-| Salice, Aradeo | Disinfolab → floppy; La Cucina → mestoli appesi; Silver → cucchiaino; Anno Uno → dolmen; La Puccia Carda → guanto da forno |
-| Tuglie, Santa Maria, San Foca | La Ricreazione → astuccio; La Caffetteria → macchina dell'espresso; Birrette → cassa di birra; Da Rida → striscia a fumetti; Cuncetta → grembiule |
+| Casarano, Ugento, Torre San Giovanni | Numero 3 → palla da biliardo e stecca; In Cattedrale → rosone |
+| Porto Cesareo, San Cataldo | Claudietta → specchio da camerino; Tarandini → salsicce in fila |
+| Salice, Aradeo | La Cucina → mestoli appesi; Silver → cucchiaino; La Puccia Carda → guanto da forno |
+| Tuglie, Santa Maria, San Foca | La Ricreazione → astuccio; La Caffetteria → macchina dell'espresso; Birrette → cassa di birra; Cuncetta → grembiule |
 
 ## 2. Le misure del gioco
 
