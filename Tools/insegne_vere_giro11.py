@@ -1135,8 +1135,8 @@ def f():
     z = pannello(ovale(1.12, .355, 130), liscio((.045, .012, .048), .4, .5, .1), .070, .014, smusso=.020)
     z = pannello(ovale(1.060, .312, 130), liscio((.62, .53, .46), .5, .3, .15), .004, z - .001, smusso=.001)
     z = pannello(ovale(1.020, .285, 130), liscio((.50, .125, .018), .25, .7, .1), .003, z, smusso=.001)
-    piatta("Il Riccio", KAUSHAN, 0, .055, z, 1.36, .330, pittura("panna", .02, lucido=.3))
-    piatta("cucina salentina", KAUSHAN, 0, -.165, z, 1.06, .138, pittura("panna", .02, lucido=.3))
+    piatta("Il Riccio", KAUSHAN, 0, .072, z, 1.36, .330, pittura("panna", .02, lucido=.3))
+    piatta("cucina salentina", KAUSHAN, 0, -.182, z, 1.06, .138, pittura("panna", .02, lucido=.3))
 
 
 @insegna("tricase_pimocchio")
