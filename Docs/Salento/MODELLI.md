@@ -537,7 +537,7 @@ Ogni FBX è diviso in parti con un nome, così il gioco le accende, le spegne e 
 
 - struttura: `Scocca`, `DettagliScocca`, `Abitacolo`, `Interni`, `ParaurtiAnt`, `ParaurtiPost`, `Mascherina`, `FariAnt`, `FariPost`, `Specchietti`, `Scarico`, `Ruota0..3`;
 - moduli di serie (`Mod_*`): fasce, modanature, barre sul tetto, valigie, paracolpi, ruota di scorta, insegna del taxi, lampeggiante, spoiler, carena delle moto;
-- moduli dell'Officina Don Mimmo (`Mod_Opt_*`, spenti finché non li compri): alettone, minigonne, presa d'aria.
+- moduli dell'Officina Don Mimmo (`Mod_Opt_*`): ce li ha dentro solo l'auto generica, spenti finché non li compri. Per le altre stanno in un file a parte, su misura (`Tools/modifiche_veicoli.py`, `Resources/Salento/VeicoliModifiche/`).
 - sportelli (auto, furgoni, camion e Ape; bus e moto no): `Porta0..3`, con l'origine sulla cerniera davanti. 0 guidatore, 1 passeggero, 2 e 3 dietro.
   Sotto c'è un abitacolo vero (pavimento, sedili, plancia), perché la scocca viene scavata;
   Sulle auto di `Modelli/veicoli_esterni.json` si aprono i due davanti: la linea del taglio, letta sulla fessura vera di ogni

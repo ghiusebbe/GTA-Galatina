@@ -101,6 +101,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Manca: guardare le altre 15 stazioni, guidare sui passaggi a livello, treni che si muovono, rigiocare le missioni a tempo.
 - [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
   - Provata il 14/12/2026 l'officina alla GTA (`OfficinaModShop`): riparazione, 8 vernici, 4 cerchi, alettoni, minigonne, presa d'aria, 3 livelli di motore, assetto e rinforzo: tutte le voci si comprano e i conti tornano. La telecamera ora gira dal lato libero se ha un muro vicino. Manca: provarla guidando con le modifiche montate; l'insegna "Don Mimmo" si legge al contrario vista da un lato.
+  - 26/12/2026, chiesto: "modifiche belle per le macchine", specifiche per modello, senza una sezione a parte. Fatto dal cloud, **da provare in Unity** (il codice compila, tranne gli script dell'editor; le forme sono state guardate in Blender su tutte le auto). Prima alettoni, minigonne e prese d'aria stavano solo sull'auto generica e il colore dei cerchi si pagava ma quasi mai si vedeva. Da guardare:
+    - [ ] I pezzi stanno al loro posto su auto alte e basse, anche guidando, con la carrozzeria ammaccata e gli sportelli aperti (strisce e fiamme si aprono con lo sportello).
+    - [ ] Cerchi nuovi: girano, sterzano, si verniciano, e togliendoli tornano quelli di serie.
+    - [ ] Neon di notte: si vede il chiarore a terra, e si spegne se l'auto esplode.
+    - [ ] Scegliendo un secondo alettone o un altro motore il primo si smonta; uscendo senza pagare tutto torna com'era; i pezzi pagati restano dopo "Riprova" e ricaricando la partita.
+    - [ ] Con la Gazzella e la Pantera ci sono solo Riparazione, Sportelli ed Esci.
+    - [ ] Entrando in officina la prima volta con un'auto non c'è uno scatto (il file dei pezzi si apre lì).
 - [ ] **Missioni varie**: non solo "vai lì, torna qui"; inseguimenti, pedinamenti, fughe, missioni a tempo
 - [ ] **Secondaria di Tuglie** (`s_tuglie_machina`, «Di chi è questa macchina?»)
   - Scritta il 24/12/2026 in una sessione cloud, **non provata in gioco**: piazza, monumento, scalinata, strada alta dietro la chiesa e stazione. Punti controllati sulla vista dall'alto, tempi stimati con `anteprima_missione.py` (683 m di strada fra chiesa e stazione, circa 39 s; il cronometro del ritorno dà 58 s).

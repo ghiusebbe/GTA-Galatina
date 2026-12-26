@@ -39,6 +39,10 @@ python3 Tools/genera_livree.py                               # (cloud) disegni d
   quelli cambiati). Oltre i 40 m il gioco mostra quella (`Resources/Salento/VeicoliLontani/<id>.bytes`): se resta vecchia, da
   lontano si vede un'altra auto. `Tools/validate_salento.py` avvisa. Per guardarla accanto all'auto intera, a 40 m e con le
   720 righe del gioco: `... veicoli_lontani.py -- anteprima <png> 40 <id>...`.
+- **Poi rifai i pezzi dell'officina** (solo auto e Ape): `blender -b --python Tools/modifiche_veicoli.py -- <id>`. Alettoni, motori a vista,
+  strisce e passaruota sono misurati sulla carrozzeria: su un modello cambiato restano sospesi o affondano. Il validatore avvisa.
+  Per guardarli: `... modifiche_veicoli.py -- anteprima <png> <id> SpoilerAlto,MotoreV8 davanti 0.7,0.1,0.1`. Un'auto nuova di carabinieri o
+  polizia va fra le `vietate` di `modifiche.json`: non si modificano (chiesto dall'utente).
 - **Poi la targa e lo stemma**: `blender -b --python Tools/posa_targhe.py -- <id>` e poi `blender -b --python Tools/posa_stemmi.py`;
   guarda la foto con `... posa_targhe.py -- anteprima <png> <id>`. Le targhe le monta il gioco (`Core/Targhe.cs`, tipo nel campo `targa`
   di `veicoli.json`): quella del modello viene nascosta se è l'oggetto `Targhe` o un materiale `targa*`. Se invece è dipinta nella

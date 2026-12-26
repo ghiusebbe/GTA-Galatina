@@ -35,6 +35,8 @@ Assets/Salento/
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
   Resources/Salento/targhe.png, targhe.json ← disegni delle targhe (Tools/genera_targhe.py); targhe_veicoli.json dice dove vanno su ogni veicolo
+  Resources/Salento/modifiche.json    ← il catalogo dell'officina: categorie, pezzi, prezzi, chi esclude chi, per quali auto, auto che non si modificano ("vietate")
+  Resources/Salento/VeicoliModifiche/ ← le forme di quei pezzi, su misura per ogni auto (generate da Tools/modifiche_veicoli.py)
   Resources/Salento/VeicoliLontani/   ← auto semplificate che si vedono oltre i 40 m (generate da Tools/veicoli_lontani.py)
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
@@ -147,6 +149,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   genera_texture_suoli.py  strade, pavimenti, muretti a secco, tufo, pietra leccese, tetti e prato, con il rilievo
   genera_calendario_officina.py  disegna il calendario appeso nell'officina (texture props/off_calendario.png)
   veicoli_lontani.py    versione leggera di ogni veicolo, da rilanciare quando se ne rifà uno (Blender)
+  modifiche_veicoli.py  i pezzi dell'officina su misura per ogni auto, da rilanciare quando se ne rifà una o cambia il catalogo (Blender); le forme sono anche in modifiche_pezzi.py
   stemmi.py             disegna gli stemmi delle marche senza IA: cromo, smalto e rilievo (Resources/Salento/Marche)
   stemma_stormo.py      stemma del 69° Stormo col dodo, per l'aeroporto (poi si rilancia Tools/modelli/aeroporto.py)
   insegne_galatina.py   le insegne dei negozi di Galatina, una funzione l'una (Blender)
