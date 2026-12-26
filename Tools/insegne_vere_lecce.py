@@ -167,7 +167,7 @@ def f():
     """Gelateria: tre palle di gelato accese, pistacchio, fragola e crema, e il nastro di cioccolato."""
     strada((3.2, 1.3), alone=.05)
     for x, c in ((-.82, "menta"), (.82, "limone"), (0, "rosa")):
-        luminosa(poligono(80, .56 if x == 0 else .50), c, plastica("bianco"), .100 if x else .125, .80, x=x, y=.06 if x == 0 else .02)
+        luminosa(poligono(80, .54 if x == 0 else .50), c, plastica("bianco"), .100 if x else .125, .80, x=x, y=.045 if x == 0 else .02)
     z = pannello(onda(2.90, .44, .022, 1.5), plastica("cacao", .2, .6), .020, .142, smusso=.006, y=-.02)
     g = lambda x, y: (x, y + .022 * math.sin(2 * math.pi * 1.5 * x / 2.9))
     piatta("Mardinucci", LOBSTER, 0, .050, z, 1.80, .28, plastica("panna"), piega=g)

@@ -27,9 +27,9 @@ def f():
 def f():
     """Bar: il nome al neon rosa su una lastra trasparente tagliata attorno."""
     strada((3.2, 1.4), sole=.25, cielo=.30, esposizione=0, alone=.8, notte=True)
-    a = fusa(*margine(sposta(lettere(testo="Katy", font=DAFOE, larg=1.75), 0, .08), .10, .02, unione=True), spostata(rett(1.9, .20, .09), .10, -.55), tondo=.03)
+    a = fusa(*margine(sposta(lettere(testo="Katy", font=DAFOE, larg=1.70), 0, .055), .10, .02, unione=True), spostata(rett(1.9, .20, .09), .10, -.55), tondo=.03)
     sagomato([a], .010, plexi((.25, .20, .24), .55), .050, .003)
-    scritta_neon("Katy", DAFOE, 0, .08, .085, 1.70, (1, .06, .30), .011)
+    scritta_neon("Katy", DAFOE, 0, .055, .085, 1.65, (1, .06, .30), .011)
     scritta_neon("caffè · cornetti · pasticciotti", COMFORTAA, .10, -.55, .080, 1.66, (.45, .85, 1), .0042)
 
 

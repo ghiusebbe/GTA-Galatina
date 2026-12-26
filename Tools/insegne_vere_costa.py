@@ -960,7 +960,7 @@ def f():
     o_, n = metallo("ottone", .3, .35, .6), pittura("bordeaux", .4, legno=True)
     z = pannello(arcata(2.24, .62, .20), n, .034, orlo=o_, largo=.016, alto=.008, y=-.06)
     piatta("La Lanterna", BERK, 0, .030, z, 1.80, .31, pittura("crema", .2))
-    piatta("cucina salentina", BERK, 0, -.265, z, 1.10, .115, pittura("ocra", .2))
+    piatta("cucina salentina", BERK, 0, -.255, z, 1.20, .125, pittura("giallo", .1))
     lum = acceso((1, .60, .20), 3.2)
     for s in (-1, 1):
         x = s * 1.32
@@ -1075,15 +1075,15 @@ def f():
     strada((3.2, 1.2))
     r = random.Random(12)
     for k in range(9):
-        x, y, q = -1.28 + .32 * k, .36 + .07 * math.sin(k * 2.1), .170 + .035 * math.cos(k * 1.7)
+        x, y, q = -1.28 + .32 * k, .315 + .06 * math.sin(k * 2.1), .170 + .035 * math.cos(k * 1.7)
         c = ("bianco", "rosa", "bianco", "lilla", "bianco", "salmone", "bianco", "rosa", "bianco")[k]
         pet = fusa(*[spostata(ovale(q * .52, q * .20), x + q * .55 * math.cos(math.radians(g)), y + q * .55 * math.sin(math.radians(g)), g) for g in range(8 * k, 360 + 8 * k, 40)], spostata(poligono(20, q * .4), x, y), tondo=.004)
         sagomato([pet], .008, pittura(c, .25, lucido=.4), .010 + .010 * (k % 2), .003)
         sagomato([poligono(24, q * .30)], .014, pittura("giallo", .2, lucido=.4), .016 + .010 * (k % 2), .005, x, y)
-    z = pannello(rett(2.70, .56, .28), pittura("bosco", .35, lucido=.4), .022, .034, y=-.10)
-    piatta("Petalo", PACIFICO, -.42, -.075, z, 1.24, .40, pittura("panna", .15))
-    piatta("fiori", COMFORTAA, .46, .005, z, None, .125, pittura("rosa", .15), ancora="s")
-    piatta("piante", COMFORTAA, .46, -.175, z, None, .125, pittura("rosa", .15), ancora="s")
+    z = pannello(rett(2.70, .56, .28), pittura("bosco", .35, lucido=.4), .022, .034, y=-.15)
+    piatta("Petalo", PACIFICO, -.42, -.125, z, 1.24, .40, pittura("panna", .15))
+    piatta("fiori", COMFORTAA, .46, -.045, z, None, .125, pittura("rosa", .15), ancora="s")
+    piatta("piante", COMFORTAA, .46, -.225, z, None, .125, pittura("rosa", .15), ancora="s")
 
 
 @insegna("corsano_interregionale")
