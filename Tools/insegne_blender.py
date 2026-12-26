@@ -251,7 +251,7 @@ CREMA, BIANCO, NERO = tinta("#f3e6c8"), tinta("#f4f2ea", 1.1), (.02, .02, .022)
 
 
 # --- forme
-def rett(w, h, r):
+def rett(w, h, r=.004):
     p = []
     for cx, cy, a in ((w / 2 - r, h / 2 - r, 0), (r - w / 2, h / 2 - r, 90), (r - w / 2, r - h / 2, 180), (w / 2 - r, r - h / 2, 270)):
         p += [(cx + r * math.cos(math.radians(a + 9 * i)), cy + r * math.sin(math.radians(a + 9 * i))) for i in range(11)]
@@ -286,10 +286,10 @@ def striscia(punti, largo):
     return [su + giu[::-1]]
 
 
-def margine(anelli, allarga=0., tondo=.002, unione=False, meno=()):
-    """La stessa sagoma più larga (o più stretta, col meno): per cornici, filetti e fondi che seguono la forma. unione: prima fonde i pezzi; meno: sagome da togliere."""
+def margine(anelli, allarga=0., tondo=.002, unione=False, meno=(), dentro=None):
+    """La stessa sagoma più larga (o più stretta, col meno): per cornici, filetti e fondi che seguono la forma. unione: prima fonde i pezzi; meno: sagome da togliere; dentro: tiene solo quello che sta in questa."""
     puliti = lambda aa: [[list(p) for p in a] for a in aa]
-    return lettere(anelli=puliti(anelli), allarga=allarga, tondo=tondo, unione=unione, meno=puliti(meno))
+    return lettere(anelli=puliti(anelli), allarga=allarga, tondo=tondo, unione=unione, meno=puliti(meno), **({"dentro": puliti([dentro])[0]} if dentro else {}))
 
 
 def lungo(anello, passo):

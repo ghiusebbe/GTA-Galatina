@@ -260,7 +260,7 @@ def f():
 def f():
     """Vini: il fianco di una cassetta con la vite stampata a fuoco e il nome a stampo."""
     strada((3.2, 1.3))
-    pino, buio = vero("coated_pine_02", 1.5, 90, luce=1.35, sporco=.35), sbiadito((.10, .035, .015), (.52, .36, .18), .12)
+    pino, buio = vero("coated_pine_02", 1.5, 90, luce=1.0, sporco=.35), sbiadito(col("crema"), (.42, .20, .06), .12)
     for y in (.27, -.27):
         scatola(2.80, .525, .026, pino, 0, y, .010, .004)
     figura_("grapes", -1.05, .03, .0366, .52, buio)
@@ -321,8 +321,8 @@ def f():
             sagomato([spostata(ovale(.055, .020), x + .010, y + .105, g + 100 - 90)], .0008, ver, z, .0001)
     for y in (.186, -.186):
         scatola(2.80, .012, .0008, blu, 0, y, z, 0)
-    piatta("POSITANO", YESEVA, 0, .025, z, 2.44, .21, blu, spazio=.10)
-    piatta("moda donna · uomo", YESEVA, 0, -.128, z, 1.24, .072, blu)
+    piatta("POSITANO", YESEVA, 0, .050, z, 2.60, .195, blu, spazio=.10)
+    piatta("moda donna · uomo", YESEVA, 0, -.118, z, 1.30, .080, blu)
 
 
 @insegna("otranto_natare_pasticceria")
@@ -338,7 +338,7 @@ def f():
     for s in (-1, 1):
         for k, (x, y, q) in enumerate(((1.08, .22, .070), (1.20, .02, .045), (1.02, -.10, .038), (.92, .36, .036), (1.16, -.24, .055))):
             for g in (0, 60, 120):
-                sagomato(gira(sposta([rett(2 * q, q * .16)], 0, 0), g), .0008, oro, z + .0002 * (g // 60), .0001, s * x, y)
+                sagomato(gira([rett(2 * q, q * .16)], g), .0008, oro, z + .0002 * (g // 60), .0001, s * x, y)
 
 
 @insegna("otranto_alla_risacga")
@@ -349,8 +349,8 @@ def f():
     su = [(1.40 - .1 * k, .30 + .10 * math.sin(k * .31) + r.uniform(-.012, .012)) for k in range(29)]
     giu = [(-1.44 + .1 * k + r.uniform(-.01, .01), -.38 + .05 * math.sin(k * .45 + 1) + r.uniform(-.012, .012)) for k in range(30)]
     z = pannello(max(margine([giu + [(1.47, .05)] + su + [(-1.46, .10)]], 0, .02), key=len), vero("wood_peeling_paint_weathered", 1.6, 90, tinge=(.50, .66, .70), forza=.45, luce=1.2, fondo=.010), .050, smusso=.014)
-    piatta("alla Risacca", KAUSHAN, -.02, .060, z + .001, 2.10, .36, pittura("notte", .5))
-    piatta("cucina salentina", KAUSHAN, .06, -.220, z + .001, 1.14, .135, pittura("notte", .4))
+    piatta("alla Risacca", KAUSHAN, -.02, .060, z + .001, 2.10, .36, pittura("panna", .3))
+    piatta("cucina salentina", KAUSHAN, .06, -.220, z + .001, 1.14, .135, pittura("panna", .2))
 
 
 @insegna("otranto_alomisia")
@@ -371,9 +371,7 @@ def f():
     a = rett(2.84, 1.0, .30)
     z = pannello(a, cr, .045, .010, smusso=.016)
     on = curva([(-.02, -.53), (.20, -.34), (-.16, -.10), (.22, .14), (-.08, .36), (.06, .53)], False)
-    import shapely.geometry as sg
-    q = sg.Polygon(max(margine([a], -.014, .004), key=len)).intersection(sg.Polygon(on + [(1.6, .6), (1.6, -.6)]))
-    sagomato([list(q.exterior.coords)[:-1]], .006, ci, z - .001, .003)
+    sagomato(margine([a], -.014, .004, dentro=on + [(1.6, .6), (1.6, -.6)]), .006, ci, z - .001, .003)
     piatta("Crema", PACIFICO, -.74, .055, z + .0006, 1.02, .37, ci)
     piatta("&", LOBSTER, .03, .03, z + .0056, None, .24, plastica("rosso", .2, .6))
     piatta("Cioccolato", PACIFICO, .76, .055, z + .0056, 1.12, .33, cr)
@@ -395,10 +393,10 @@ def f():
 @insegna("otranto_aque")
 def f():
     """Bar: quattro lettere di plexiglas azzurro, piene, con la luce dentro."""
-    strada((3.2, 1.2), sole=.65, cielo=.7, alone=.35)
-    z = pannello(onda(2.90, .16, .030, 3), metallo("cromo", .2, .1, .1), .024, .010, y=-.27)
-    scatolate("AQUA", COMFORTAA, 0, .115, 0, 2.30, .56, (.12, .62, .82), plastica("bianco"), .080, 1.0, grasso=.012)
-    piatta("caffè · aperitivi", COMFORTAA, 0, -.455, .0008, 1.42, .125, plastica("petrolio"))
+    strada((3.2, 1.3), sole=.65, cielo=.7, alone=.35)
+    z = pannello(onda(2.90, .16, .030, 3), metallo("cromo", .2, .1, .1), .024, .010, y=-.20)
+    scatolate("AQUA", COMFORTAA, 0, .185, 0, 2.30, .56, (.12, .62, .82), plastica("bianco"), .080, 1.0, grasso=.012)
+    piatta("caffè · aperitivi", COMFORTAA, 0, -.440, .0008, 1.42, .125, plastica("petrolio"))
 
 
 @insegna("otranto_posdo_fisso")
@@ -439,11 +437,11 @@ def f():
         sagomato([poligono(90, r_), poligono(90, r_ - .005)], .0008, liscio((.07, .07, .075), .3, .7, 0), .0244, .0001, .90, 0)
     sagomato([poligono(70, .215), poligono(20, .018)], .0010, pittura("arancio", .15), .0246, .0001, .90, 0)
     piatta("LATO A", RIGHTEOUS, .90, .105, .0260, .22, .042, plastica("nero"))
-    piatta("birre · panini", RIGHTEOUS, .90, -.100, .0260, .30, None, plastica("nero"))
     z = pannello(rett(1.86, .82, .01), pittura("rosso", .35, lucido=.3), .026, .034, x=-.50)
     piatta("the", YESTER, -1.24, .245, z, None, .150, pittura("crema", .2))
-    piatta("Phonogram", YESTER, -.48, .045, z, 1.60, .32, pittura("crema", .2))
-    piatta("CIRCOLO", RIGHTEOUS, -.02, -.235, z, .72, .115, pittura("giallo", .2), spazio=.10)
+    piatta("Phonogram", YESTER, -.48, .080, z, 1.60, .32, pittura("crema", .2))
+    piatta("CIRCOLO", RIGHTEOUS, -.02, -.165, z, .72, .115, pittura("giallo", .2), spazio=.10)
+    piatta("birre · panini", RIGHTEOUS, -.92, -.320, z, .84, .095, pittura("crema", .1))
 
 
 @insegna("ugento_il_viandante_stanco")
@@ -548,20 +546,10 @@ def f():
 def f():
     """Trattoria: quattro lettere cicciotte, e alla M manca un morso."""
     strada((3.2, 1.2))
-    import shapely.geometry as sg
     ros = pittura("rosso", .2, lucido=.6)
     a = lettere(testo="GNAM", font=CHANGO, larg=2.60, alt=.62, tondo=.004)
-    pezzi = None
-    for r_ in a:
-        q = sg.Polygon(r_).buffer(0)
-        pezzi = q if pezzi is None else pezzi.symmetric_difference(q)
-    morso = sg.Point(1.30, .32).buffer(.105)
-    for x, y in ((1.13, .27), (1.18, .16), (1.29, .11)):
-        morso = morso.union(sg.Point(x, y).buffer(.095))
-    pezzi = pezzi.difference(morso)
-    for q in getattr(pezzi, "geoms", [pezzi]):
-        if q.area > 2e-4:
-            sagomato([list(q.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in q.interiors], .055, ros, .006, .008, 0, .10)
+    morsi = [spostata(poligono(30, q), x, y) for x, y, q in ((1.30, .32, .105), (1.13, .27, .095), (1.18, .16, .095), (1.29, .11, .095))]
+    sagomato(margine(a, 0, .002, meno=morsi), .055, ros, .006, .008, 0, .10)
     for x, y, r_ in ((1.36, .34, .022), (1.42, .22, .014), (1.40, .42, .012)):
         sagomato([poligono(10, r_, 20)], .012, ros, .006, .004, x, y)
     piatta("cucina salentina", FREDOKA, 0, -.400, .0008, 1.66, .145, plastica("marrone"))

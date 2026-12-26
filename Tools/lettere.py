@@ -58,7 +58,7 @@ def _fuori(g, fitto=None):
     return [[list(q) for q in r.coords[:-1]] for p in (g.geoms if hasattr(g, "geoms") else [g]) for r in (p.exterior, *p.interiors) if abs(r.envelope.area) > 1e-6]
 
 
-def sagoma(anelli, allarga=0, tondo=.002, unione=False, fitto=None, meno=()):
+def sagoma(anelli, allarga=0, tondo=.002, unione=False, fitto=None, meno=(), dentro=None):
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
     pezzi = [Polygon(a).buffer(0) for a in anelli]
@@ -67,6 +67,8 @@ def sagoma(anelli, allarga=0, tondo=.002, unione=False, fitto=None, meno=()):
         g = g.symmetric_difference(q)
     for a in meno:
         g = g.difference(Polygon(a).buffer(0))
+    if dentro:
+        g = g.intersection(Polygon(dentro).buffer(0))
     return _fuori(g.buffer(allarga - tondo).buffer(tondo, quad_segs=8).simplify(.0003), fitto)
 
 

@@ -249,10 +249,8 @@ def f():
     strada((3.2, 1.3))
     a = [(.90 * math.cos(math.pi * k / 40), -.10 + .66 * math.sin(math.pi * k / 40)) for k in range(41)]
     pannello(a, pittura("giallo", .3, lucido=.3), .022, .010)
-    import shapely.geometry as sg
     for y in (.02, .15, .27, .38):
-        q = sg.Polygon(a).intersection(sg.box(-1, y, 1, y + .055 - (y - .02) * .04))
-        sagomato([list(q.exterior.coords)[:-1]], .0008, pittura("arancio", .3, lucido=.3), .0326, .0001)
+        sagomato(margine([a], 0, .0005, dentro=spostata(rett(2, .055 - (y - .02) * .04), 0, y + .027)), .0008, pittura("arancio", .3, lucido=.3), .0326, .0001)
     z = pannello(rett(2.80, .52, .26), pittura("azzurro", .3, lucido=.4), .030, .012, y=-.22)
     piatta("Solbino", LECKERLI, 0, -.165, z, 1.60, .30, pittura("bianco", .15))
     piatta("moda donna · uomo", FREDOKA, 0, -.400, z, 1.16, .092, pittura("giallo", .15))
@@ -707,19 +705,12 @@ def f():
 def f():
     """Bar: lettere color caffè sul muro con la schiuma bianca che le copre a metà."""
     strada((3.2, 1.2))
-    a = lettere(testo="Cappuccini", font=LECKERLI, larg=2.60, alt=.46, tondo=.001)
-    sagomato(a, .045, liscio((.24, .10, .045), .30, .5, .1), .006, .006, 0, .080)
-    import shapely.geometry as sg
-    s_ = None
-    for q in a:
-        g = sg.Polygon(q).buffer(0)
-        s_ = g if s_ is None else s_.symmetric_difference(g)
+    a = lettere(testo="Cappuccini", font=LECKERLI, larg=2.80, alt=.56, tondo=.001)
+    sagomato(margine(a, .026, .010, unione=True), .008, plastica("cacao"), .002, .002, 0, .080)
+    sagomato(a, .045, liscio((.30, .125, .055), .30, .5, .1), .006, .006, 0, .080)
     xs = [-1.5 + 3.0 * k / 90 for k in range(91)]
-    su = sg.Polygon([(x, .030 + .022 * math.sin(9 * x) + .012 * math.sin(23 * x)) for x in xs] + [(1.5, .5), (-1.5, .5)])
-    f_ = s_.intersection(su).buffer(-.004).buffer(.004)
-    for q in getattr(f_, "geoms", [f_]):
-        if q.area > 4e-4:
-            sagomato([list(q.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in q.interiors if sg.Polygon(i).area > 4e-5], .004, liscio(col("panna"), .5, .2, .05), .0505, .0012, 0, .080)
+    su = [(x, .030 + .022 * math.sin(9 * x) + .012 * math.sin(23 * x)) for x in xs] + [(1.5, .5), (-1.5, .5)]
+    sagomato([q for q in margine(a, -.001, .004, dentro=su) if abs(area(q)) > 1e-4], .004, liscio(col("panna"), .5, .2, .05), .0505, .0012, 0, .080)
     piatta("caffè · cornetti · pasticciotti", FREDOKA, 0, -.390, .0008, 2.00, .130, plastica("marrone"))
 
 
@@ -1216,16 +1207,15 @@ def f():
 def f():
     """Barbiere: le strisce del palo in diagonale ai lati, e il galletto in mezzo ai nomi."""
     strada((3.2, 1.2))
-    import shapely.geometry as sg
     z = pannello(rett(2.88, .98, .04), pittura("panna", .4, lucido=.3), .016, .014)
     for s in (-1, 1):
-        cassa = sg.box(-1.41 if s < 0 else 1.17, -.46, -1.17 if s < 0 else 1.41, .46)
+        cassa = spostata(rett(.24, .92), s * 1.29, 0)
         for k in range(-3, 9):
-            q = sg.Polygon([(s * 1.29 - .2, -.70 + .20 * k), (s * 1.29 + .2, -.46 + .20 * k), (s * 1.29 + .2, -.38 + .20 * k), (s * 1.29 - .2, -.62 + .20 * k)]).intersection(cassa)
-            if q.area > .001:
-                sagomato([list(q.exterior.coords)[:-1]], .0008, pittura("rosso" if k % 2 else "blu", .35, lucido=.3), z, .0001)
+            fetta = [(s * 1.29 - .2, -.70 + .20 * k), (s * 1.29 + .2, -.46 + .20 * k), (s * 1.29 + .2, -.38 + .20 * k), (s * 1.29 - .2, -.62 + .20 * k)]
+            for q in margine([fetta], 0, .0005, dentro=cassa):
+                sagomato([q], .0008, pittura("rosso" if k % 2 else "blu", .35, lucido=.3), z, .0001)
     n, ros = pittura("nero", .3), pittura("rosso", .3)
-    piatta("the Barber's", OLEO, 0, .275, z, 1.24, .22, n)
+    piatta("the Barber's", OLEO, -.24, .275, z, 1.20, .21, n)
     piatta("POLLO", ALFA, -.26, -.030, z, 1.24, .29, ros)
     figura_("rooster", .76, .000, z, .50, n)
     piatta("barba · capelli", OSWALD, -.10, -.320, z, 1.10, .125, n, spazio=.05, peso=600)
@@ -1262,13 +1252,9 @@ def f():
     """Cappelli: la scatola tonda da modista, a righe rosa e panna, e il nome sulla fascetta."""
     strada((3.2, 1.3))
     z = pannello(ovale(1.40, .56, esp=.78), pittura("panna", .25, lucido=.2), .030)
-    import shapely.geometry as sg
-    ov = sg.Polygon(ovale(1.385, .545, esp=.78))
     for k in range(12):
-        x = -1.32 + .24 * k
-        q = ov.intersection(sg.box(x - .06, -1, x + .06, 1))
-        if q.area > .002:
-            sagomato([list(q.exterior.coords)[:-1]], .0008, pittura("rosa", .25, lucido=.2), z, .0001)
+        for q in margine([ovale(1.385, .545, esp=.78)], 0, .0005, dentro=spostata(rett(.12, 2), -1.32 + .24 * k, 0)):
+            sagomato([q], .0008, pittura("rosa", .25, lucido=.2), z, .0001)
     z = pannello(cartiglio(2.24, .62), pittura("panna", .15, lucido=.2), .012, z, orlo=metallo("oro", .3, .1, .3), largo=.012, alto=.006)
     n = pittura("cacao", .1)
     piatta("Doretta", PARISIENNE, -.30, .050, z, 1.22, .36, n, grasso=.007)
@@ -1500,9 +1486,7 @@ def f():
     z = pannello(a, b, .016, .026)
     q = max(margine([a], -.026, .002), key=len)
     sagomato([q], .0008, blu, z, .0001)
-    import shapely.geometry as sg
-    s_ = sg.Polygon(q).intersection(sg.box(-1, .25, 1, 1))
-    sagomato([list(s_.exterior.coords)[:-1]], .0008, ros, z + .001, .0001)
+    sagomato(margine([q], 0, .0005, dentro=spostata(rett(2, .75), 0, .625)), .0008, ros, z + .001, .0001)
     scatola(.80, .018, .0008, b, 0, .245, z + .002, 0)
     piatta("58", OVERPASS, 0, -.060, z + .001, .60, .38, b)
 
@@ -1816,18 +1800,10 @@ def f():
 def f():
     """Parrucchiere: acciaio e nero, il nome tagliato di netto a metà altezza e scivolato."""
     strada((3.2, 1.2))
-    import shapely.geometry as sg
     z = pannello(rett(2.86, .96, .02), pittura("nero", .1, ruvido=.45), .020, .014)
-    s_ = None
-    for q in lettere(testo="FABIO ER", font=ARCHIVO, larg=2.40, alt=.34, tondo=.0008):
-        g = sg.Polygon(q).buffer(0)
-        s_ = g if s_ is None else s_.symmetric_difference(g)
-    b = plastica("bianco")
-    for box_, dx, dy in (([(-2, .012), (2, .080), (2, 1), (-2, 1)], .050, .010), ([(-2, .000), (2, .068), (2, -1), (-2, -1)], 0, -.010)):
-        p = s_.intersection(sg.Polygon(box_))
-        for q in getattr(p, "geoms", [p]):
-            if q.area > 1e-4:
-                sagomato([list(q.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in q.interiors], .0010, b, z, .0002, dx - .02, .120 + dy)
+    a, b = lettere(testo="FABIO ER", font=ARCHIVO, larg=2.40, alt=.34, tondo=.0008), plastica("bianco")
+    for mezza, dx, dy in (([(-2, .012), (2, .080), (2, 1), (-2, 1)], .050, .010), ([(-2, .000), (2, .068), (2, -1), (-2, -1)], 0, -.010)):
+        sagomato(margine(a, 0, .0005, dentro=mezza), .0010, b, z, .0002, dx - .02, .120 + dy)
     piatta("taglio · colore · piega", MONT, 0, -.270, z, 1.66, .115, plastica("rosso"))
 
 
