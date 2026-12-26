@@ -57,6 +57,9 @@ namespace Salento.World
             "trunk_link", "primary_link", "secondary_link", "tertiary_link",
         };
 
+        /// <summary>Un tipo di via di OSM dove passano le auto.</summary>
+        public static bool Carrabile(string kind) => Drivable.Contains(kind);
+
         static float TownSpeed(string kind) =>
             kind.StartsWith("primary") || kind.StartsWith("trunk") ? 13f :
             kind.StartsWith("secondary") || kind.StartsWith("tertiary") ? 11f :
@@ -395,6 +398,70 @@ namespace Salento.World
                 if (m_grid.TryGetValue(new Vector2Int(x, z), out list))
                     foreach (int id in list)
                         yield return id;
+        }
+
+        readonly Dictionary<int, float> m_fin = new Dictionary<int, float>();
+        readonly Queue<int> m_daVedere = new Queue<int>();
+
+        /// <summary>Metri di strada da un punto all'altro, coi sensi unici; -1 se non ci si arriva entro 'max'. Costa qualche millesimo di secondo:
+        /// si chiede una volta per meta, non ogni fotogramma (la linea sulla mappa la fa <see cref="Percorso"/>).</summary>
+        public float Lunghezza(Vector3 da, Vector3 a, float max)
+        {
+            int inizio = Vicino(da), fine = Vicino(a);
+            if (inizio < 0 || fine < 0) return -1f;
+            m_fin.Clear();
+            m_daVedere.Clear();
+            m_fin[inizio] = 0f;
+            m_daVedere.Enqueue(inizio);
+            float meglio = max;
+            while (m_daVedere.Count > 0)
+            {
+                int id = m_daVedere.Dequeue();
+                float qui = m_fin[id];
+                foreach (var e in nodes[id].edges)
+                {
+                    if (e.contromano) continue;
+                    float d = qui + (nodes[e.to].pos - nodes[id].pos).magnitude;
+                    if (d > meglio || (m_fin.TryGetValue(e.to, out float prima) && prima <= d)) continue;
+                    m_fin[e.to] = d;
+                    if (e.to == fine) meglio = d;
+                    else m_daVedere.Enqueue(e.to);
+                }
+            }
+            return m_fin.TryGetValue(fine, out float metri) ? metri : -1f;
+        }
+
+        int Vicino(Vector3 p)
+        {
+            int meglio = -1; float md = 80f * 80f;
+            foreach (int id in Near(p, 80f))
+            {
+                float d = (nodes[id].pos - p).sqrMagnitude;
+                if (d < md && nodes[id].edges.Count > 0) { md = d; meglio = id; }
+            }
+            return meglio;
+        }
+
+        /// <summary>Chi sta in p e va verso 'avanti' ha preso un senso unico al contrario?</summary>
+        public bool Contromano(Vector3 p, Vector3 avanti)
+        {
+            avanti.y = 0f; avanti.Normalize();
+            float vietato = 1f, permesso = 1f;                  // quanto è vicina la via, in parti della sua mezza larghezza
+            foreach (int id in Near(p, 60f))
+                foreach (var e in nodes[id].edges)
+                {
+                    Vector3 v = nodes[e.to].pos - nodes[id].pos, d = p - nodes[id].pos;
+                    v.y = d.y = 0f;
+                    float lungo = v.magnitude;
+                    if (lungo < 1f) continue;
+                    v /= lungo;
+                    float t = Vector3.Dot(d, v);
+                    if (t < 0f || t > lungo || Vector3.Dot(v, avanti) < 0.75f) continue;
+                    float fuori = (d - v * t).magnitude / (e.width * 0.5f + 1f);
+                    if (e.contromano) vietato = Mathf.Min(vietato, fuori);
+                    else permesso = Mathf.Min(permesso, fuori);
+                }
+            return vietato < permesso;
         }
 
         /// <summary>Un nodo collegato a distanza fra min e max da p (zero allocazioni per chiamata).</summary>

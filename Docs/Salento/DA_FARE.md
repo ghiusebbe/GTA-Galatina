@@ -83,7 +83,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
-  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione (fatta, qui sotto), tassista abusivo, guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione e tassista abusivo (fatti, qui sotto), guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
     giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
@@ -195,6 +195,14 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Quarantena: l'auto resta dov'era, dopo otto ore arriva l'avviso (circa undici minuti veri, meno col taxi), e si ritrova anche dopo aver chiuso e riaperto il gioco.
     - [ ] Prezzi: il padrone paga il doppio di Don Mimmo, due volte e mezza dopo la quarantena. Numeri in `cavallo_di_ritorno.json`.
     - [ ] Idee per dopo: chiamare dal proprio telefono dovrebbe avere un prezzo (nella cronaca li prendono così).
+  - **Tassista abusivo**, prima versione: 26/12/2026, chiesto "vai avanti col tassista abusivo". Fatto dal cloud, **da provare in Unity**: `TassistaAbusivo.cs` (il turno), `TassistaAbusivo.Vero.cs` (quello con la licenza), `Clienti.cs` (regole, barra e soldi), `Core/ManoAlzata.cs`, `Core/Passeggero.cs`, `tassista.json`, dieci persone in `personaggi.json` (930-939). Fuori da Unity il giro completo è stato provato col codice vero e le vie vere di Lecce; il braccio alzato è stato guardato in Blender.
+    - [ ] **L**: un tocco fa partire la corsa a tempo, tenuto premuto il turno. Lo stesso con la croce su del pad.
+    - [ ] Il cliente aspetta sul marciapiede (non in mezzo alla strada né dentro un muro), alza il braccio senza strappi e sale dallo sportello giusto.
+    - [ ] Le barre: con gli ubriachi rallentare in curva deve bastare; con le spose non devono riempirsi per una coda. I numeri sono in `Clienti.AlSecondo`.
+    - [ ] Tempi e paghe: una corsa vale 25-50 € e ha da 1 a 6 minuti. Si cambiano in `tassista.json`.
+    - [ ] Il taxi bianco arriva, si riesce a seminarlo, e se ci si ferma scende e litiga; stenderlo non dà stelle.
+    - [ ] Al telefono, dopo, il taxi di Lecce risponde male una volta e poi torna normale.
+    - [ ] Idee per dopo: altri paesi (Gallipoli d'estate), più clienti insieme, la notte della Taranta.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
     - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.

@@ -31,6 +31,7 @@ Assets/Salento/
   Resources/Salento/telefono.json     ← il telefono: chi c'è in rubrica e da quando, prezzi, che cosa risponde, facce di chi chiama
   Resources/Salento/auto_commissione.json ← le auto che cerca Don Mimmo: fra che prezzi, in quanti paesi, premi (quanto vale ogni mezzo: "valore" in veicoli.json)
   Resources/Salento/cavallo_di_ritorno.json ← i padroni delle auto rubate: che cosa dicono, chi paga e chi no, chi si portano, quanto pagano, quante auto hanno il localizzatore, ore di quarantena
+  Resources/Salento/tassista.json     ← il tassista abusivo: clienti (chi, a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)

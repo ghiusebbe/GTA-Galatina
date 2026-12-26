@@ -7,7 +7,7 @@ Quando una voce si comincia, lo stato va in [DA_FARE.md](DA_FARE.md); quando è 
 
 ## Scelte dall'utente (26/12/2026)
 
-L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16 è nel gioco, da provare in Unity; le altre non sono cominciate.** L'ordine è proposto, dalla più veloce da
+L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16 e la 17 sono nel gioco, da provare in Unity; le altre non sono cominciate.** L'ordine è proposto, dalla più veloce da
 giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dove c'è scritto *proposta* l'utente non si è ancora espresso.
 
 - [x] **16. Auto su commissione** (poco lavoro): Don Mimmo dà una lista di mezzi da rubare e da portare interi.
@@ -17,7 +17,8 @@ giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dov
     esserci chi non ti aspetti). Da `CRONACA.md`: la telefonata fatta dal proprio cellulare, l'auto lasciata "in quarantena" qualche giorno per vedere se ha il localizzatore.
   - C'è già: il furto con le stelle (`WantedSystem.NotifyCarStolen`), 75 veicoli in `veicoli.json`, i danni (`Car.Health`), Don Mimmo in rubrica (oggi ripara e basta).
   - Da non ripetere: le missioni *Cavallo di ritorno* e *L'Alfa Remo di Don Mimmo* usano già il tema. La lista si apre dopo la prima.
-- [ ] **17. Tassista abusivo** (poco lavoro): turisti ubriachi, spose in ritardo, emigranti alla stazione.
+- [x] **17. Tassista abusivo** (poco lavoro): turisti ubriachi, spose in ritardo, emigranti alla stazione.
+  - **Fatta il 26/12/2026** (Lecce, nove clienti, e anche il tassista vero che si offende), da provare in Unity: [DA_FARE.md](DA_FARE.md). Com'è: [COSA_CE.md](COSA_CE.md).
   - Come si gioca: su un'auto qualsiasi cominci il turno, qualcuno alza la mano, sale e dice dove. La paga dipende da quanto corri; la mancia da quanto lo spaventi: c'è chi
     vuole correre e chi vomita sui sedili. Ogni cliente ha due o tre battute.
   - C'è già: il lavoro a livelli col tempo (`SalentoJobs`), chi sale e scende dall'auto nelle missioni (`Imbarca`, `Sbarca` in `MissionManager`), le stazioni.

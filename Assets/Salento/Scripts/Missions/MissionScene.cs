@@ -132,14 +132,7 @@ namespace Salento.Missions
                 var p = SpeakerPed(l.speaker);
                 if (p == null || p == m_playerPed || p.IsDead || m_passeggeri.Contains(p) || p.IsInVehicle) continue;
                 if ((p.transform.position - car.transform.position).sqrMagnitude > 40f * 40f) continue;
-                var ai = p.GetComponent<PedAI>(); if (ai != null) ai.enabled = false;
-                var cc = p.GetComponent<CharacterController>(); if (cc != null) cc.enabled = false;
-                p.Movement = Vector3.zero;
-                p.enabled = false;
-                p.transform.SetParent(car.transform, false);
-                p.transform.localPosition = new Vector3(-car.Seat.x, car.Seat.y, car.Seat.z - (m_passeggeri.Count > 0 ? 0.9f : 0f));
-                p.transform.localRotation = Quaternion.identity;
-                foreach (var rr in p.GetComponentsInChildren<Renderer>()) rr.enabled = false;
+                Passeggero.Sale(p, car, m_passeggeri.Count);
                 m_passeggeri.Add(p);
             }
         }
@@ -148,19 +141,7 @@ namespace Salento.Missions
         void Sbarca()
         {
             int i = 0;
-            foreach (var p in m_passeggeri)
-            {
-                if (p == null) continue;
-                var car = p.transform.parent;
-                p.transform.SetParent(null, true);
-                if (car != null)
-                    p.transform.position = SalentoWorld.Instance.FindFreeSpot(car.position + car.right * 1.8f - car.forward * (0.9f * i++), 1f);
-                p.transform.rotation = Quaternion.Euler(0, p.transform.eulerAngles.y, 0);
-                foreach (var rr in p.GetComponentsInChildren<Renderer>()) rr.enabled = true;
-                var cc = p.GetComponent<CharacterController>(); if (cc != null) cc.enabled = true;
-                p.enabled = true;
-                var ai = p.GetComponent<PedAI>(); if (ai != null) ai.enabled = true;
-            }
+            foreach (var p in m_passeggeri) if (p != null) Passeggero.Scende(p, i++);
             m_passeggeri.Clear();
         }
 
