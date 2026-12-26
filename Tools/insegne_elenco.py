@@ -161,8 +161,8 @@ def documento(paesi, elenco, fatte):
         return "" if n["id"] in qui else " (Nano Banana)"
 
     qui = set()
-    for f in sorted(os.path.basename(f) for f in glob.glob(os.path.join(QUI, "insegne_vere*.py"))) + ["insegne_galatina.py", "insegne_paesi.py"]:
-        with open(os.path.join(QUI, f), encoding="utf-8") as fp:
+    for f in glob.glob(os.path.join(QUI, "insegne_vere*.py")):
+        with open(f, encoding="utf-8") as fp:
             qui |= {n.removesuffix("_bandiera") for n in re.findall(r'@insegna\("([^"]+)"\)', fp.read())}
     tutti = {n["id"] for v in elenco.values() for n in v}
     n_fatte, n_tutti = len(tutti & set(fatte)), len(tutti)

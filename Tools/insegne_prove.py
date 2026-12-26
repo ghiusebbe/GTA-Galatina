@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove e controlli delle insegne fatte in Blender (insegne_vere*.py; insegne_galatina.py e insegne_paesi.py hanno i disegni di prima), prima di metterle nel gioco.
+"""Prove e controlli delle insegne fatte in Blender (insegne_vere*.py), prima di metterle nel gioco.
 
   python3 Tools/insegne_prove.py disegna  <cartella> [--prova] <id...>   quattro Blender insieme; alla fine <cartella>/foglio.png,
                                                                          e «TAGLIATA» per quelle che toccano il bordo dell'immagine
@@ -19,7 +19,7 @@ import sys
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(QUI, "..", "Assets", "Salento", "Resources", "Salento")
-SCRIPT = sorted((f[:-3] for f in os.listdir(QUI) if re.fullmatch(r"insegne_(vere\w*|galatina|paesi)\.py", f)), key=lambda n: "vere" not in n)      # le vere per prime
+SCRIPT = sorted(f[:-3] for f in os.listdir(QUI) if re.fullmatch(r"insegne_vere\w*\.py", f))
 GRUPPI = 4
 
 

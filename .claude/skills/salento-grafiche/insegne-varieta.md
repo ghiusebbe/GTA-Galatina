@@ -1,7 +1,7 @@
 # Fare insegne tutte diverse (nomi, idee, misure)
 
 > Da dicembre 2026 le insegne nuove si costruiscono come dice **`insegne-vere.md`**. Di questa pagina valgono sempre nomi (0), catene e misure (2); le sezioni 3 e 4
-> parlano dei disegni di prima (`insegne_galatina.py`, `insegne_paesi.py`), non più nel gioco.
+> parlano dei disegni di prima, tolti a dicembre 2026 (`git log -- Tools/insegne_paesi.py` per ritrovarli): valgono le idee, gli attrezzi di adesso sono in `insegne-vere.md`.
 
 Nato quando l'utente, davanti a 54 insegne pulite e leggibili, ha detto due volte «ci vorrebbe più varietà di stile». Erano tutte lo stesso
 disegno: rettangolo con cornice, figura a sinistra, nome a destra, motto sotto. Cambiare colori, legno e caratteri **non conta**: da lontano si
@@ -106,11 +106,9 @@ Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna un
 | Unire, allargare, stringere, mordere | `margine(anelli, metri, tondo, unione=True, meno=[...])`; `tondo` 0,01-0,03 toglie le punte |
 | Lampadine, perle, borchie, acini | `lampadine(punti, materiale, z, raggio)`; punti a passo costante con `lungo(sagoma, passo)` |
 | Tubi, corde, manici, neon | `tubi([linee], materiale, z, raggio)`; code, tentacoli, corna e rami che si assottigliano: `fine=.2` |
-| Animale lungo, coi pezzi attaccati al bordo | `da_a(corpo, x)` in `insegne_paesi.py` dà il bordo di sotto e di sopra a quella x: creste, macchie, pance e fasce ci si appoggiano |
 | Scritta che segue un'onda o un arco | `testo(..., piega=lambda x, y: (x, y + onda(x)))`, `arco(r)`, `pancia(mezza, k)` |
 | Una lettera per oggetto | `lettera(c, font, x, y, z, alt, mat, stile, contorno=...)`, dentro un `for` |
 | Nome a lettere staccate, storte o con un oggetto al posto di una lettera | `in_fila(parola, font, larg, alt, vuoto, {"O": mezza larghezza})` dà posto e misura di ognuna; mai calcolarlo a mano |
-| Motto su una pillola, nome in corona attorno a un tondo, tacche in fila | `pillola`, `corona`, `tonda`, `passi` in `insegne_paesi.py` |
 | Vasi, campane, colonne | `specchia(metà destra)`; `sposta` e `gira` per metterli a posto; `cuciture(sagoma, ...)` per stoffa e pelle |
 | Mosaico, fiori, onde | `mosaico`, `fiore`, `onde` |
 | Caso ripetibile (codette, crepe, mattoni) | `random.Random(numero)`, mai `random` da solo: l'insegna deve venire uguale ogni volta |

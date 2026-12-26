@@ -1,6 +1,6 @@
 """Attrezzi per fare le insegne dei negozi senza IA: lettere e pannelli in rilievo con materiali veri, disegnati da Blender.
 
-Non si lancia da solo: lo usano Tools/insegne_galatina.py e Tools/insegne_paesi.py, dove c'è una funzione per insegna. Le misure sono in metri, col centro
+Non si lancia da solo: lo usano Tools/insegne_officina.py e i Tools/insegne_vere*.py, dove c'è una funzione per insegna. Le misure sono in metri, col centro
 dell'insegna nello zero, x a destra, y in alto e z verso chi guarda.
 Le scritte e le figure passano da Tools/lettere.py, che ha bisogno di python3 con le sue librerie. Metodo: skill salento-grafiche.
 """

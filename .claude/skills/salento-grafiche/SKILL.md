@@ -20,7 +20,7 @@ satinato e lo smalto degli stemmi già nel gioco.
 
 Una funzione per insegna in `Tools/insegne_vere.py` (le nuove vanno qui), `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`; i pezzi in `insegne_officina.py` e `insegne_sagome.py`.
 `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. A dicembre 2026 sono state rifatte **tutte** col metodo nuovo, tranne le 6 di Galatina
-fatte con Nano Banana (non si toccano). `insegne_galatina.py` e `insegne_paesi.py` hanno i disegni di prima, non più nel gioco: se un id sta in tutti e due vince quello di `insegne_vere*.py`.
+fatte con Nano Banana (non si toccano). I disegni di prima (`insegne_galatina.py`, `insegne_paesi.py`) sono stati tolti: restano nella storia di git.
 **Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo
 quando si installa). `python3 Tools/insegne_elenco.py <paese> [n]` stampa i prossimi da fare, dal più in vista, con nome, motto e colori.
 Negli altri paesi il gioco compone da solo un pannello con nome e icona, e un PNG con l'id del negozio vince su quello: farlo solo per
