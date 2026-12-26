@@ -189,7 +189,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I passanti commentano in dialetto quello che succede (il tempo, la sera, la tua macchina) e protestano se li sfiori o li urti con l'auto.
 - I passanti sono persone vere come i protagonisti (Microsoft Rocketbox, 41 facce diverse, con la faccia animata), e fra loro non girano più copie dei personaggi della storia.
 - Sei sono **anziani veri**, con facce da ottant'anni e il corpo curvo: la vedova in nero con gli occhiali, la nonna col foulard a fiori, quella col golf lilla, il contadino con la coppola e i baffi bianchi, uno in camicia e cravatta, uno col golf a rombi.
-- La stessa faccia non ha sempre lo stesso **corpo**: magro, con la pancetta, panciuto, robusto, grosso, muscoloso. Vale anche per scagnozzi e carabinieri.
+- La stessa faccia non ha sempre lo stesso **corpo**: magro, con la pancetta, panciuto, robusto, grosso, muscoloso. Chi è grosso lo è dappertutto, collo e polpacci compresi, con le proporzioni di persone vere. Vale anche per scagnozzi e carabinieri.
 - In spiaggia i bagnanti stanno stesi, seduti o in acqua, parlano del mare in dialetto, e se si spara o gli arriva addosso un'auto si alzano e scappano.
 - I passanti derubati non spariscono sotto gli occhi.
 - Di sera si accendono le luci delle vie, una ogni 12 metri circa: pali e lanterne a muro si alternano (nei vicoli dove il palo non ci sta e davanti ai portoni, lanterna a muro).
