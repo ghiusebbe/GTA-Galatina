@@ -217,7 +217,7 @@ def _variant(bm, name, materials, min_size, ratio, coll, massimo=None, fermi=(),
     if massimo and via:
         lontani = _lontani(materials)
         massimo -= len(lontani.polygons) if lontani else 0
-    if massimo and len(b.faces) * ratio > massimo:       # la mesh è già tutta a triangoli
+    if massimo and len(b.faces) and len(b.faces) * ratio > massimo:       # la mesh è già tutta a triangoli; vuota se è tutto fermo o tolto
         ratio = massimo / len(b.faces)
     me = bpy.data.meshes.new(name)
     b.to_mesh(me)
