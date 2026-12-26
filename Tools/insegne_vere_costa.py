@@ -568,8 +568,8 @@ def f():
         sagomato([[(x, y), (x + .004, y), (x - .012, y - .075), (x - .016, y - .075)]], .0008, pittura("celeste", 0), z + .001, .0001)
     for g, m, zz in ((.018, plastica("bianco"), .002), (0, plastica("carminio"), .003)):
         piatta("BRUTTOSALENTO", PAYTONE, 0, -.030, z + zz, 2.40, .28, m, grasso=g)
-    piatta("saluti dalla", DAFOE, -.86, .285, z + .003, .84, .185, plastica("bianco"), gradi=4)
-    piatta("cucina salentina", DAFOE, .62, -.335, z + .003, 1.10, .175, plastica("bianco"), gradi=2)
+    piatta("saluti dalla", LOBSTER, -.80, .270, z + .003, .94, .200, plastica("bianco"), gradi=4)
+    piatta("cucina salentina", LOBSTER, .56, -.345, z + .003, 1.24, .170, plastica("notte"), gradi=2)
 
 
 @insegna("leuca_la_gorgone")
