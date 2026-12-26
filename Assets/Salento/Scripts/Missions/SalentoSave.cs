@@ -41,6 +41,9 @@ namespace Salento.Missions
         public int autoRese;
         public string ultimoPadrone;
         public AutoNascosta nascosta = new AutoNascosta();
+        // tassista abusivo: clienti portati nel turno migliore, clienti e soldi in tutto, litigi con quello vero (che al telefono se lo ricorda)
+        public int jobBestTaxi, taxiClienti, taxiGuadagno, taxiLiti;
+        public bool tassistaOffeso;
         public string uccioOutfit = "uccio";
         /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
         public int playerModel;

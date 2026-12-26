@@ -18,6 +18,7 @@ FRASI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "frasi_s
 BRISCOLA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "briscola.json")
 PATRUNU = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "patrunu.json")
 CAVALLO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "cavallo_di_ritorno.json")
+TASSISTA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "tassista.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 
 # (regex, messaggio): valgono per tutto il dialetto
@@ -126,12 +127,12 @@ def main():
                 n_avv += 1
             print(f"{liv:7} {dove} [{chi}] {msg}\n        «{testo}»")
 
-    def battute(di, righe):
+    def battute(di, righe, loro=None):           # loro: di che paese è chi parla, quando non ha un nome
         for n, ln in enumerate(righe, 1):
             testo, it, chi = ln.get("text", ""), ln.get("it"), ln.get("speaker", "")
             if not it or it.strip() == testo.strip():
                 continue  # battuta in italiano
-            zn = zona("Uccio" if chi == "{io}" else chi)
+            zn = zona("Uccio") if chi == "{io}" else loro or zona(chi)
             dove = f"{di}#{n}"
             if zn == "italiano":
                 stampa(dove, chi, testo, [("ERRORE", "questo personaggio parla sempre italiano (carabinieri, Ninetta...)")])
@@ -156,6 +157,15 @@ def main():
             battute("cavallo_di_ritorno:" + p["id"], p["telefono"] + p["incontro"] + p.get("dopo", []))
         for s in d["satellite"]:
             battute("cavallo_di_ritorno:satellite", s["righe"])
+
+    if os.path.exists(TASSISTA):
+        d = json.load(open(TASSISTA, encoding="utf-8"))
+        for c in d["clienti"]:      # chi parla dialetto qui è di Lecce
+            for quando, righe in c.items():
+                if isinstance(righe, list) and righe and isinstance(righe[0], dict):
+                    battute(f"tassista:{c['id']}:{quando}", righe, "lecce")
+        for quando in ("prima", "ancora"):
+            battute("tassista:" + quando, d["tassista"][quando], "lecce")
 
     if os.path.exists(FRASI):
         d = json.load(open(FRASI, encoding="utf-8"))

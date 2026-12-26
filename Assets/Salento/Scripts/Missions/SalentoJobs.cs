@@ -10,6 +10,8 @@ namespace Salento.Missions
     /// finché non scade il tempo. Primo lavoro: consegne di pasticciotti con l'Apetta (modello 600):
     /// si caricano 3 cassette alla pasticceria più vicina e si portano a bar, caffè e alimentari dei locali
     /// della mappa (negozi.json); ogni consegna dà paga e secondi, gli urti rompono i pasticciotti (meno mancia).
+    /// Su un'auto qualsiasi il tasto fa partire la corsa a tempo tra i paesi; a Lecce, tenuto premuto, il turno da tassista
+    /// abusivo (TassistaAbusivo.cs).
     /// </summary>
     public class SalentoJobs : MonoBehaviour
     {
@@ -19,11 +21,12 @@ namespace Salento.Missions
         public const int ApeModel = 600;
         const int Cassette = 3;
         const int LivelloPremio = 10, Premio = 500;
+        const float Tenere = 0.45f;                    // secondi di tasto premuto per fare il tassista
 
         enum Fase { Spento, Carico, Consegna, Gara }
         Fase m_fase;
         int m_livello, m_cassette, m_guadagno;
-        float m_scadenza = -1f, m_fuoriDal = -1f, m_salute;
+        float m_scadenza = -1f, m_fuoriDal = -1f, m_salute, m_premutoDa = -1f;
         string m_dest, m_destNome;
         Vector3 m_destPos;
         MissionMarker m_marker;
@@ -32,8 +35,9 @@ namespace Salento.Missions
         readonly List<string> m_pasticcerie = new List<string>(), m_clienti = new List<string>();
 
         /// <summary>Destinazione del lavoro in corso (per la minimappa), null se nessun lavoro.</summary>
-        public Vector3? Target => m_fase == Fase.Spento ? (Vector3?)null : m_destPos;
-        public bool Active => m_fase != Fase.Spento;
+        public Vector3? Target => m_fase != Fase.Spento ? m_destPos : Taxi != null ? Taxi.Target : null;
+        public bool Active => m_fase != Fase.Spento || (Taxi != null && Taxi.InTurno);
+        static TassistaAbusivo Taxi => TassistaAbusivo.Instance;
 
         /// <summary>Dove portano le due mappe fuori dalle missioni: il lavoro in corso o l'auto da portare a Don Mimmo.</summary>
         public static Vector3? Meta => Instance != null && Instance.Active ? Instance.Target : AutoSuCommissione.Instance != null ? AutoSuCommissione.Instance.Target : null;
@@ -65,10 +69,21 @@ namespace Salento.Missions
 
             if (m_fase == Fase.Spento)
             {
-                if (me != null && !me.IsDead && mm.ActiveMission == null && !PlayerController.UiOpen
-                    && Salento.Core.Comandi.Giu(jobKey))
+                bool puo = me != null && !me.IsDead && mm.ActiveMission == null && !PlayerController.UiOpen;
+                if (!puo) { m_premutoDa = -1f; return; }
+                bool giu = Salento.Core.Comandi.Giu(jobKey);
+                if (Taxi != null && Taxi.InTurno) { if (giu) Taxi.Smetti(); return; }
+                if (m_premutoDa >= 0f)
+                {
+                    // a Lecce: tenuto = tassista, un colpo solo = corsa a tempo
+                    if (!InAuto(me)) m_premutoDa = -1f;
+                    else if (!Salento.Core.Comandi.Tenuto(jobKey)) { m_premutoDa = -1f; IniziaGara(w, me); }
+                    else if (Time.unscaledTime - m_premutoDa > Tenere) { m_premutoDa = -1f; Taxi.Inizia(me); }
+                }
+                else if (giu)
                 {
                     if (InApe(me)) Inizia(w, me);
+                    else if (Taxi != null && Taxi.SiPuo(me)) m_premutoDa = Time.unscaledTime;
                     else if (InAuto(me)) IniziaGara(w, me);
                 }
                 return;
@@ -278,7 +293,7 @@ namespace Salento.Missions
             m_fase = Fase.Spento;
         }
 
-        void Avvisa(string s) { m_avviso = s; m_avvisoFino = Time.time + 4f; }
+        internal void Avvisa(string s) { m_avviso = s; m_avvisoFino = Time.time + 4f; }
 
         // ------------------------------------------------------------------ interfaccia
         void OnGUI()
@@ -288,13 +303,15 @@ namespace Salento.Missions
             if (me == null || mm == null) return;
             if (!Hud.Adesso || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
 
-            if (m_fase == Fase.Spento)
+            if (Taxi != null && Taxi.InTurno) { }                       // la sua parte la disegna lui
+            else if (m_fase == Fase.Spento)
             {
                 bool gara = InAuto(me) && Mathf.Abs(me.CurrentVehicle.Speed) < 2f;
                 if ((InApe(me) || gara) && mm.ActiveMission == null)
                 {
                     int record = InApe(me) ? mm.Save.jobBestApe : mm.Save.jobBestGara;
-                    Hud.Invito(jobKey, (InApe(me) ? "Consegne di pasticciotti" : "Corsa a tempo tra i paesi")
+                    if (Taxi != null && Taxi.SiPuo(me)) Hud.Invito(jobKey, "Corsa a tempo <color=#d6c4a0>(tieni premuto: tassista abusivo)</color>");
+                    else Hud.Invito(jobKey, (InApe(me) ? "Consegne di pasticciotti" : "Corsa a tempo tra i paesi")
                         + (record > 0 ? $" <color=#d6c4a0>(record: {record}{(InApe(me) ? "" : " tappe")})</color>" : ""));
                 }
             }

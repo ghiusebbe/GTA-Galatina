@@ -961,11 +961,65 @@ def main():
     except (OSError, KeyError, TypeError, IndexError, json.JSONDecodeError) as e:
         errors.append(f"cavallo_di_ritorno.json non si legge ({e!r})")
 
+    # --- tassista.json: i clienti del tassista abusivo (Missions/Clienti.cs, Missions/TassistaAbusivo.cs)
+    try:
+        taxi = json.load(open(os.path.join(ROOT, "tassista.json"), encoding="utf-8"))
+        gente = {p["model"] for p in json.load(open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8-sig"))["personaggi"]}
+        mezzi = {v.get("model") for v in json.load(open(os.path.join(ROOT, "veicoli.json"), encoding="utf-8-sig"))["veicoli"]}
+        luoghi_noti = {p["id"] for p in world["pois"]}
+        posti = {p.get("poi"): p for p in taxi["posti"]}
+        if taxi["citta"] not in {t["id"] for t in world["towns"]}:
+            errors.append(f"tassista.json: la città '{taxi['citta']}' non è in world.json")
+        for poi, p in posti.items():
+            if poi not in luoghi_noti or not p.get("nome") or not p.get("a"):
+                errors.append(f"tassista.json: il posto '{poi}' non è in world.json, o gli manca 'nome' o 'a'")
+        quello = taxi["tassista"]
+        if quello["model"] not in gente or quello["auto"] not in mezzi:
+            errors.append("tassista.json: 'model' o 'auto' del tassista vero non esiste")
+        visti, ore_coperte = set(), [0] * 24
+        for c in taxi["clienti"]:
+            chi = f"tassista.json: cliente '{c.get('id')}'"
+            if not c.get("id") or c["id"] in visti:
+                errors.append(f"{chi}: 'id' manca o c'è due volte")
+            visti.add(c.get("id"))
+            if c.get("tipo") not in ("turista", "sposa", "emigrante") or c.get("model") not in gente or not c.get("umore"):
+                errors.append(f"{chi}: 'tipo', 'model' o 'umore' non va bene")
+            if not c.get("da") and not c.get("mete"):
+                errors.append(f"{chi}: senza 'da' né 'mete' va da una via qualsiasi a un'altra")
+            for poi in c.get("da", []) + c.get("mete", []):
+                if poi not in posti:
+                    errors.append(f"{chi}: '{poi}' non è in 'posti'")
+            strani = set(c["soffre"]) - {"curve", "frenate", "derapate", "botte", "lento", "contromano", "veloce"}
+            if strani or not c["soffre"]:
+                errors.append(f"{chi}: 'soffre' è vuoto o ha voci che il gioco non legge: {', '.join(sorted(strani))}")
+            da_ore, a_ore = c["ore"]
+            for h in range(24):
+                ore_coperte[h] += da_ore <= h < a_ore if da_ore < a_ore else h >= da_ore or h < a_ore
+            nome = c["nome"][0].upper() + c["nome"][1:]
+            servono_a = {"sale", "meta", "botta", "basta", "bene", "male"} | {k for k in ("lento", "contromano") if c["soffre"].get(k)}
+            for quando in sorted(servono_a | {k for k in ("lento", "contromano") if c.get(k)}):
+                if quando not in servono_a:
+                    errors.append(f"{chi}: le battute '{quando}' non si sentono mai, non sta in 'soffre'")
+                for l in c.get(quando) or [{}]:
+                    if not l.get("text") or l.get("speaker") not in ("{io}", nome):
+                        errors.append(f"{chi}, '{quando}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{nome}'")
+            detto = " ".join(l.get("text", "") for l in c.get("sale", []))
+            if c.get("mete") != ["lecce_stazione"] and not any(x in detto for x in ("{a}", "{A}", "{dove}")):
+                errors.append(f"{chi}: quando sale non dice dove va ({{a}}, {{A}} o {{dove}})")
+        if min(ore_coperte) < 3:
+            errors.append(f"tassista.json: alle {ore_coperte.index(min(ore_coperte))} ci sono meno di tre clienti in giro, e gli ultimi due non tornano")
+        for scena in ("prima", "ancora"):
+            for l in quello.get(scena) or [{}]:
+                if not l.get("text") or l.get("speaker") not in ("{io}", "Il tassista"):
+                    errors.append(f"tassista.json, tassista '{scena}': ogni riga vuole 'text' e chi parla: '{{io}}' o 'Il tassista'")
+    except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
+        errors.append(f"tassista.json non si legge ({e!r})")
+
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
         servono = {"consiglio": "normale casa niente missione stelle qui", "auto": "normale gratis senza_soldi stelle auto qui",
-                   "taxi": "normale senza_soldi missione stelle auto", "ripara": "normale senza_soldi sana niente_auto missione stelle qui"}
+                   "taxi": "normale senza_soldi missione stelle auto abusivo", "ripara": "normale senza_soldi sana niente_auto missione stelle qui"}
         facce = {}
         for f in tel["facce"]:
             if f["chi"] in facce:

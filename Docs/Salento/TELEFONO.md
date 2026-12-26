@@ -75,7 +75,7 @@ Oggi i primi quattro rispondono così:
 - **Non ti fanno pagare a vuoto**: se non hai i soldi, se l'auto è sana, se sei già al volante, te lo dicono e basta.
 - **Con le stelle addosso** non viene nessuno. **In missione** viene solo Gino con la Pandora.
 - **Gino** lascia la Pandora sul bordo della strada più vicina, segnata sulla mappa. **Don Mimmo** ripara l'auto in cui sei o la più vicina, entro 25 metri; passa mezz'ora.
-- **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio.
+- **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio. Se hai litigato col tassista vero facendo l'abusivo, la prima volta che chiami ti risponde male e non viene.
 - **La lista di Don Mimmo** ([com'è](hud/lista_don_mimmo.jpg)): dalla rubrica si apre la sua pagina, con la riparazione e i tre mezzi che cerca. Scegliendone uno la mappa segna la via, o il paese se è uno che gira.
 - **Il padrone** ([com'è](hud/cavallo_di_ritorno.jpg)): con un'auto della lista appena rubata sta in cima alla rubrica. Dalla sua pagina lo si chiama, o si nasconde l'auto. Poi la stessa riga segna sulla mappa l'appuntamento o l'auto nascosta. Chi sono i padroni, che cosa dicono e quanto pagano: `Resources/Salento/cavallo_di_ritorno.json`.
 - Se sono con te in missione te lo dicono: «Uccio, stau quai».

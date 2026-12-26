@@ -206,7 +206,7 @@ namespace Salento.Missions
         static void PaginaNumeri(SalentoSave s, Rect r)
         {
             if (!Hud.Adesso) return;
-            float u = Hud.U, alta = Mathf.Min(54f * u, r.height / 12.5f);
+            float u = Hud.U, alta = Mathf.Min(54f * u, r.height / 14f);
             var riga = new Rect(r.x, r.y, r.width, alta);
             void Dato(string nome, string valore, Color colore) { Menu.Dato(riga, nome, valore, colore); riga.y += alta; }
             Dato("Giocate in sala slot", $"{s.betsPlaced}, vinte {s.betsWon}", Hud.Panna);
@@ -217,6 +217,7 @@ namespace Salento.Missions
             Dato("Bilancio del patrunu", Hud.Bilancio(s.totalPatrunuProfit), s.totalPatrunuProfit >= 0 ? Hud.Verde : Hud.Rosso);
             Dato("Mieru bevuto", $"{s.bicchieriMieru} {(s.bicchieriMieru == 1 ? "bicchiere" : "bicchieri")}, {s.sbornie} {(s.sbornie == 1 ? "sbornia" : "sbornie")}", Hud.Panna);
             Dato("Auto portate a Don Mimmo", s.autoPortate == 0 ? "0" : $"{s.autoPortate}, {Hud.Euro(s.autoGuadagno)}", Hud.Panna);
+            Dato("Clienti da tassista abusivo", s.taxiClienti == 0 ? "0" : $"{s.taxiClienti}, {Hud.Euro(s.taxiGuadagno)}", Hud.Panna);
             Dato("Taglie riscosse", Hud.Numero(s.bountiesCompleted), Hud.Panna);
             Dato("Pasticciotti mangiati", Hud.Numero(s.pasticciottiEaten), Hud.Panna);
             Dato("Auto: motore", $"livello {s.carTurboLevel} di 3", Hud.Tufo);
@@ -234,7 +235,7 @@ namespace Salento.Missions
         {
             ("Gas", KeyCode.Mouse0, "W"), ("Freno e retromarcia", KeyCode.Mouse1, "S"), ("Sterza", KeyCode.W, "A D"), ("Freno a mano", KeyCode.Space, null),
             ("Guarda indietro", KeyCode.C, null), ("Cambia telecamera", KeyCode.V, null), ("Cambia radio (tieni: la ruota)", KeyCode.R, null), ("Clacson", KeyCode.H, null),
-            ("Consegne e corse a tempo", KeyCode.L, null), ("Scendi", KeyCode.F, null), ("Telefono", KeyCode.T, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
+            ("Consegne, corse a tempo, taxi", KeyCode.L, null), ("Scendi", KeyCode.F, null), ("Telefono", KeyCode.T, null), ("Mappa grande", KeyCode.Tab, null), ("Diario", KeyCode.J, null), ("Pausa", KeyCode.Pause, null),
         };
 
         const string DallaPausa = "dalla pausa";       // il diario sul pad non ha un pulsante suo

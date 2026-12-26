@@ -400,7 +400,7 @@ namespace Salento.Missions
         /// <summary>Non è riuscito a risalirci: l'auto resta lì, aperta, e non è più di nessuno.</summary>
         static void Rinuncia(Ped lui, Car auto)
         {
-            Libera(lui);
+            Libera(lui, true);
             if (auto == null) return;
             auto.chiusaAChiave = false;
             ParkedVehicles.Abbandonata(auto);
@@ -430,7 +430,7 @@ namespace Salento.Missions
 
         void Manda()
         {
-            if (m_lui != null) Libera(m_lui);
+            if (m_lui != null) Libera(m_lui, true);
             m_lui = null;
             foreach (var f in m_frecce) if (f != null) Destroy(f.gameObject);
             m_frecce.Clear();
@@ -445,8 +445,8 @@ namespace Salento.Missions
             m_gazzella = null;
         }
 
-        /// <summary>Il padrone torna a essere uno qualunque, e se ne va di fretta.</summary>
-        static void Libera(Ped lui)
+        /// <summary>Una persona che non serve più torna a essere uno qualunque per strada; di fretta, se vuole andarsene da qui.</summary>
+        internal static void Libera(Ped lui, bool fretta)
         {
             if (lui == null) return;
             lui.IsTalking = false;
@@ -457,9 +457,12 @@ namespace Salento.Missions
                 w = lui.gameObject.AddComponent<SalentoWalker>();
                 w.Init(lui, Random.Range(1, int.MaxValue));
             }
-            if (Ped.Instance != null && !lui.IsDead) w.PanicFrom(Ped.Instance.transform.position, 12f);
+            if (fretta && Ped.Instance != null && !lui.IsDead) w.PanicFrom(Ped.Instance.transform.position, 12f);
             PedestrianManager.Adopt(w);
         }
+
+        /// <summary>Uno che ha finito il suo: resta lì finché lo si guarda.</summary>
+        internal static void PoiVia(GameObject g) { if (Instance != null) Instance.m_via.Add(g); }
 
         void Pulisci(Ped me)
         {

@@ -50,7 +50,7 @@ In Unity c'è anche il menu **Salento → Gym: prova le stanze**.
 | 7 | **Autorimessa** | sedersi, sportelli, targhe, stemmi, mani sul manubrio, auto viste da lontano | tutti i 75 mezzi, col nome per terra; da 40 m in là le auto sono quelle leggere |
 | 8 | **Paesino** | semaforo, traffico, passanti, stelle, posto di blocco, come seminare i Carabinieri | quattro isolati, un incrocio, due vicoli e una piazza: lo costruisce lo stesso codice dei paesi veri |
 | 9 | **Porto e nuoto** | entrare in acqua, nuotare, tirarsi su, tuffarsi, salire e scendere dalla barca | si nuota da 0,95 m di fondo; ci si tira su fino a 1,5 m dall'acqua, a 2 m no; tuffo da 12 m; molo, gozzo e motoscafo |
-| 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | tutti i 78 personaggi, i 7 vestiti di Uccio, 23 gesti, 21 da dialogo e 3 di chi aspetta, 19 andature, quattro ore e quattro tempi |
+| 10 | **Camerino** | personaggi, vestiti, movimenti, luce di giorno e di notte | tutti gli 88 personaggi, i 7 vestiti di Uccio, 23 gesti, 21 da dialogo e 3 di chi aspetta, 19 andature, quattro ore e quattro tempi |
 | 11 | **Missione finta** | tutti i tipi di passo in fila, poi morire apposta e *Riprova* | i 24 tipi di passo delle missioni, in una prova da 41 passi |
 | 12 | **Stanza vuota** | la prossima meccanica | |
 
@@ -141,7 +141,7 @@ Della terza tappa, sempre fuori da Unity:
 Da guardare giocando: che la Gym si apra e si chiuda dalla pausa, che i totem aprano i pannelli, che le scritte si leggano dal verso giusto, che i nemici girino
 attorno ai muretti, e che le lampade dicano le stesse cose con la fisica vera. Nel paesino: che auto e passanti compaiano senza scatti e che i Carabinieri si riescano a seminare
 nei vicoli. Nel Salento, all'aperto: che da lontano strisce, finestre e insegne non sfarfallino più di prima (è il rischio della correzione alla visuale). Nell'autorimessa: che i 75 mezzi non facciano rallentare il gioco.
-Nel porto: che le lampade dicano lo stesso con l'acqua vera e che la barca non urti il molo da sola. Nel camerino: che i 78 personaggi in fila non facciano rallentare il gioco, che i piedi stiano sul gradone
+Nel porto: che le lampade dicano lo stesso con l'acqua vera e che la barca non urti il molo da sola. Nel camerino: che gli 88 personaggi in fila non facciano rallentare il gioco, che i piedi stiano sul gradone
 e che nessun gesto deformi i vestiti. Nella missione finta: che arrivi in fondo, e quale lampada resta grigia se si pianta.
 
 ## La regola da qui in poi

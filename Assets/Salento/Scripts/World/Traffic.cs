@@ -119,6 +119,39 @@ namespace Salento.World
             return !Physics.CheckBox(pos + Vector3.up * (half.y + 0.35f), half, rot, ~0, QueryTriggerInteraction.Ignore);
         }
 
+        /// <summary>Da dove far spuntare un'auto che cerca qualcuno: una via fra min e max metri, verso di lui e dove non sta guardando.
+        /// da e a sono i capi della via; falso se in pochi tentativi non si trova posto.</summary>
+        public static bool ArrivaDa(Vector3 chi, float min, float max, int model, System.Random rng, out int da, out int a, out Vector3 pos, out Quaternion rot)
+        {
+            da = a = -1; pos = Vector3.zero; rot = Quaternion.identity;
+            var net = Network;
+            if (net == null) return false;
+            for (int prova = 0; prova < 8; prova++)
+            {
+                da = net.RandomNodeAround(chi, min, max, rng);
+                if (da < 0) return false;
+                var node = net.nodes[da];
+                if (node.edges.Count == 0) continue;
+
+                // fra le vie che partono di lì, quella che punta più verso di lui
+                float meglio = -2f;
+                Vector3 verso = (chi - node.pos).normalized;
+                foreach (var e in node.edges)
+                {
+                    float dot = Vector3.Dot((net.nodes[e.to].pos - node.pos).normalized, verso);
+                    if (dot > meglio) { meglio = dot; a = e.to; }
+                }
+                Vector3 dir = net.nodes[a].pos - node.pos;
+                dir.y = 0f;
+                if (dir.sqrMagnitude < 4f) continue;
+                dir.Normalize();
+                pos = Rilievo.A(node.pos + Vector3.Cross(Vector3.up, dir) * 1.8f);
+                rot = Quaternion.LookRotation(dir);
+                if (!IsVisible(pos) && SalentoWorld.Instance.IsOnLand(pos) && FitsAt(model, pos, rot)) return true;
+            }
+            return false;
+        }
+
         /// <summary>Rotazione di un'auto ferma in p, messa nel senso della via più vicina (entro 40 m); 'altrimenti' se non ce n'è.</summary>
         public static Quaternion LungoLaVia(Vector3 p, Quaternion altrimenti)
         {
