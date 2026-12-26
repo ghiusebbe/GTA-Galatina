@@ -18,7 +18,7 @@ namespace Salento.Missions
     {
         public KeyCode phoneKey = KeyCode.T;
 
-        enum Pagina { Casa, Rubrica, Chiamate, Suoneria, Taxi, Linea }
+        enum Pagina { Casa, Rubrica, Chiamate, Suoneria, Taxi, Mimmo, Padrone, Linea }
         enum StatoLinea { Squilla, Chiama, InLinea, Finita, Muto }
 
         class RigaTel
@@ -29,6 +29,8 @@ namespace Salento.Missions
             public bool caro;                       // non bastano i soldi
             public Telefono.Contatto contatto;
             public TownData citta;
+            public AutoCercata auto;                // la lista di Don Mimmo, o l'auto di cui si chiama il padrone
+            public string iniziale;                 // marca senza stemma: la sua lettera
         }
 
         const float Largo = 230f, Intero = 464f, Mezzo = 228f;      // il corpo con la sua aria; quanto sporge dal basso, tutto e a metà
@@ -52,7 +54,7 @@ namespace Salento.Missions
         int m_telMinuto = -1;
 
         StatoLinea m_linea;
-        string m_lineaChi, m_lineaTesto, m_nota, m_notaSotto;
+        string m_lineaChi, m_lineaTesto, m_nota, m_notaSotto, m_premioLista, m_chiPadrone;
         float m_lineaDa;
         int m_lineaSecondi = -1;
         bool m_telAvanti;
@@ -209,35 +211,105 @@ namespace Salento.Missions
                 case Pagina.Taxi:
                     Chiama(m_righeTel[s].contatto.nome, m_righeTel[s].contatto, m_righeTel[s].citta);
                     break;
+                case Pagina.Mimmo:
+                    var a = m_righeTel[s].auto;
+                    if (a == null) { Chiama(m_righeTel[s].contatto.nome, m_righeTel[s].contatto, null); break; }
+                    if (a.fatta || SalentoMinimap.Instance == null) break;
+                    SalentoMinimap.Instance.Segna(AutoSuCommissione.Instance.Dove(a));
+                    AutoSuCommissione.Instance.Avvisa("Segnata sulla mappa: " + m_righeTel[s].sotto, 4f);
+                    SalentoAudio.PlayUi("ui_ok");
+                    ChiudiTelefono();
+                    break;
+                case Pagina.Padrone:
+                    var ritorno = CavalloDiRitorno.Instance;
+                    if (ritorno.Voce == null) { Indietro(); break; }     // nel frattempo l'auto non è più qui
+                    if (s == 1) { ritorno.Nascondi(); ChiudiTelefono(); break; }
+                    if (WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0) { AutoSuCommissione.Instance.Avvisa("Prima semina i carabinieri", 4f); break; }
+                    var lui = ritorno.Contatto();
+                    if (lui != null) Chiama(lui.nome, lui, null);
+                    else AutoSuCommissione.Instance.Avvisa("Qui vicino non c'è un posto fuori mano", 4f);
+                    break;
             }
         }
 
-        /// <summary>Il taxi vuole sapere prima dove; gli altri si chiamano e basta.</summary>
+        /// <summary>In cima alla rubrica: il padrone dell'auto rubata, l'appuntamento già preso con lui o l'auto lasciata in campagna.</summary>
+        RigaTel RigaPadrone()
+        {
+            var ritorno = CavalloDiRitorno.Instance;
+            if (ritorno == null || MissionManager.Instance.ActiveMission != null) return null;
+            var n = CavalloDiRitorno.Nascosta;
+            var a = ritorno.Voce;
+            if (a != null)
+                return ConStemma(new RigaTel { nome = Padroni.Di(a.padrone).Nome, sotto = ritorno.Fissato ? ritorno.Dove : VehicleCatalog.GetName(a.model),
+                    destra = Hud.Euro(ritorno.Prezzo(false)), icona = ritorno.Fissato ? IcMappa : IcCornetta, auto = a });
+            if (n == null || !AutoSuCommissione.Aperta) return null;
+            a = MissionManager.Instance.Save.listaAuto.Find(x => x.model == n.model && !x.fatta);
+            if (a == null) return null;
+            int ore = Mathf.CeilToInt(n.ore);
+            return ConStemma(new RigaTel { nome = "Auto nascosta", sotto = VehicleCatalog.GetName(a.model),
+                destra = a.pulita ? "non la cercano" : ore > 0 ? $"ancora {(ore == 1 ? "un'ora" : ore + " ore")}" : "stai alla larga", icona = IcMappa, auto = a });
+        }
+
+        static RigaTel ConStemma(RigaTel r)
+        {
+            string marca = VehicleCatalog.GetEntry(r.auto.model)?.marca ?? "";
+            r.volto = Stemmi.Marca(marca);
+            r.iniziale = marca.Length > 0 ? marca.Substring(0, 1) : "";
+            return r;
+        }
+
+        /// <summary>Con l'appuntamento preso o l'auto nascosta, la riga del padrone segna il posto sulla mappa.</summary>
+        void SegnaPadrone()
+        {
+            var n = CavalloDiRitorno.Nascosta;
+            bool lui = CavalloDiRitorno.Instance.Voce != null;
+            if (SalentoMinimap.Instance == null || (!lui && n == null)) return;
+            SalentoMinimap.Instance.Segna(lui ? CavalloDiRitorno.Instance.Posto : new Vector3(n.x, n.y, n.z));
+            AutoSuCommissione.Instance.Avvisa("Segnata sulla mappa: " + (lui ? CavalloDiRitorno.Instance.Dove : "l'auto nascosta"), 4f);
+            SalentoAudio.PlayUi("ui_ok");
+            ChiudiTelefono();
+        }
+
+        /// <summary>Pagine che si aprono da un contatto: tornando indietro si torna da dove si veniva.</summary>
+        static bool DiUno(Pagina p) => p == Pagina.Taxi || p == Pagina.Mimmo || p == Pagina.Padrone;
+
+        /// <summary>Il taxi vuole sapere prima dove, Don Mimmo ha anche la lista delle auto; gli altri si chiamano e basta.</summary>
         void Contatta(RigaTel r)
         {
+            if (r.auto != null)
+            {
+                if (r.icona == IcMappa) SegnaPadrone();
+                else if (CavalloDiRitorno.Instance.Voce != null) Vai(Pagina.Padrone, 0);
+                return;
+            }
             if (r.contatto != null && r.contatto.fa == "taxi") { Vai(Pagina.Taxi, 0, r.contatto); return; }
+            if (HaLaLista(r.contatto)) { Vai(Pagina.Mimmo, 0, r.contatto); return; }
             Chiama(r.contatto != null ? r.contatto.nome : r.nome, r.contatto, null);
         }
 
         void Indietro()
         {
             if (m_pagina == Pagina.Casa) ChiudiTelefono();
-            else if (m_pagina == Pagina.Taxi || m_pagina == Pagina.Linea) Vai(m_paginaPrima, m_sceltaPrima);
+            else if (DiUno(m_pagina) || m_pagina == Pagina.Linea) Vai(m_paginaPrima, m_sceltaPrima);
             else Vai(Pagina.Casa, m_pagina - Pagina.Rubrica);
         }
 
-        void Vai(Pagina dove, int scelta, Telefono.Contatto taxi = null)
+        static bool HaLaLista(Telefono.Contatto c) => c != null && !string.IsNullOrEmpty(c.lista) && AutoSuCommissione.Aperta;
+
+        void Vai(Pagina dove, int scelta, Telefono.Contatto uno = null)
         {
             var mm = MissionManager.Instance;
-            if ((dove == Pagina.Taxi || dove == Pagina.Linea) && m_pagina != Pagina.Taxi) { m_paginaPrima = m_pagina; m_sceltaPrima = m_telScelta; }
+            if ((DiUno(dove) || dove == Pagina.Linea) && !DiUno(m_pagina)) { m_paginaPrima = m_pagina; m_sceltaPrima = m_telScelta; }
             m_pagina = dove;
             m_telPrima = 0;
             m_righeTel.Clear();
+            var padrone = dove == Pagina.Rubrica ? RigaPadrone() : null;
+            if (padrone != null) m_righeTel.Add(padrone);
             if (dove == Pagina.Casa || dove == Pagina.Rubrica)
                 foreach (var c in Telefono.Contatti)
                 {
                     if (!Telefono.InRubrica(c, mm.Save, Telefono.SonoGino)) continue;
-                    m_righeTel.Add(new RigaTel { nome = dove == Pagina.Casa ? c.breve : c.nome, sotto = c.che, destra = Telefono.Prezzo(c, mm.Save), volto = Telefono.Volto(c.nome), contatto = c });
+                    m_righeTel.Add(new RigaTel { nome = dove == Pagina.Casa ? c.breve : c.nome, sotto = HaLaLista(c) ? c.cheLista : c.che, destra = Telefono.Prezzo(c, mm.Save), volto = Telefono.Volto(c.nome), contatto = c });
                 }
             else if (dove == Pagina.Chiamate)
                 foreach (string riga in mm.Save.chiamate)
@@ -256,9 +328,30 @@ namespace Salento.Missions
                 paesi.Sort((a, b) => a.km.CompareTo(b.km));
                 foreach (var (km, t) in paesi)
                 {
-                    int costo = CostoTaxi(taxi, t);
-                    m_righeTel.Add(new RigaTel { nome = t.name, sotto = Mathf.Max(1, Mathf.RoundToInt(km)) + " km", destra = Hud.Euro(costo), caro = costo > mm.Save.money, contatto = taxi, citta = t });
+                    int costo = CostoTaxi(uno, t);
+                    m_righeTel.Add(new RigaTel { nome = t.name, sotto = Mathf.Max(1, Mathf.RoundToInt(km)) + " km", destra = Hud.Euro(costo), caro = costo > mm.Save.money, contatto = uno, citta = t });
                 }
+            }
+            else if (dove == Pagina.Mimmo)
+            {
+                m_righeTel.Add(new RigaTel { nome = "Ripara l'auto", sotto = "Quella che hai adesso", destra = Telefono.Prezzo(uno, mm.Save), volto = Telefono.Volto(uno.nome), contatto = uno });
+                foreach (var a in mm.Save.listaAuto)
+                {
+                    string paese = SalentoWorld.Instance.Data.towns.Find(t => t.id == a.paese)?.name;
+                    m_righeTel.Add(ConStemma(new RigaTel { nome = VehicleCatalog.GetName(a.model), sotto = a.resa ? Padroni.Ridata(a) : a.fatta ? "Consegnata" : CavalloDiRitorno.Nasconde(a) ? "Nascosta" : a.gira ? paese + ", in giro" : paese + ", " + a.via,
+                        destra = a.fatta ? "" : Hud.Euro(ListaAuto.Paga(a.model, 1f)), auto = a, icona = a.fatta ? IcSpunta : IcMappa }));
+                }
+                m_premioLista = mm.Save.listaAuto.Exists(a => a.resa) ? "Una è tornata al padrone: niente premio" : "Tutte e tre: altri " + Hud.Euro(ListaAuto.Premio(mm.Save.listeAuto));
+            }
+            else if (dove == Pagina.Padrone)
+            {
+                var ritorno = CavalloDiRitorno.Instance;
+                var a = ritorno.Voce;
+                m_chiPadrone = Padroni.Di(a.padrone).Nome;
+                m_righeTel.Add(new RigaTel { nome = "Chiama", sotto = "La rivuole indietro", destra = Hud.Euro(ritorno.Prezzo(false)), volto = Telefono.Volto("") });
+                if (!a.pulita)
+                    m_righeTel.Add(ConStemma(new RigaTel { nome = "Nascondi l'auto", sotto = $"{Mathf.RoundToInt(Padroni.Quarantena)} ore in campagna", destra = "poi " + Hud.Euro(ritorno.Prezzo(true)), auto = a, icona = IcMappa }));
+                m_premioLista = a.pulita ? "Non la cerca nessuno" : "Se ha il localizzatore, chi la cerca la trova";
             }
             m_telScelta = Mathf.Max(0, scelta);
         }
@@ -279,7 +372,7 @@ namespace Salento.Missions
 
         void Chiama(string chi, Telefono.Contatto c, TownData dove)
         {
-            if (m_pagina != Pagina.Taxi) { m_paginaPrima = m_pagina; m_sceltaPrima = m_telScelta; }
+            if (!DiUno(m_pagina)) { m_paginaPrima = m_pagina; m_sceltaPrima = m_telScelta; }
             MostraLinea(chi, StatoLinea.Chiama);
             m_chiamata = StartCoroutine(Telefonata(chi, c, dove));
         }
@@ -372,6 +465,9 @@ namespace Salento.Missions
                     dopo = () => { if (acts != null && auto != null && Paga()) acts.RiparaQui(auto); };
                     return "normale";
                 }
+                case "padrone":
+                    dopo = () => { if (CavalloDiRitorno.Instance.Fissa()) { m_nota = "Ti aspetta"; m_notaSotto = CavalloDiRitorno.Instance.Dove; } };
+                    return "normale";
                 default: return null;
             }
         }
@@ -443,7 +539,7 @@ namespace Salento.Missions
             switch (m_pagina)
             {
                 case Pagina.Casa: DisegnaCasa(save); break;
-                case Pagina.Rubrica: Intesta("Rubrica"); DisegnaRighe(60f, 42f); Tasti("Chiama", "Indietro"); break;
+                case Pagina.Rubrica: Intesta("Rubrica"); DisegnaRighe(60f, 42f); Tasti(m_righeTel.Count > 0 && m_righeTel[m_telScelta].auto != null ? m_righeTel[m_telScelta].icona == IcMappa ? "Segna" : "Apri" : "Chiama", "Indietro"); break;
                 case Pagina.Chiamate:
                     Intesta("Chiamate");
                     if (m_righeTel.Count == 0) Dici("Ancora nessuna", SchermoLargo * 0.5f, 200f, 15f, s_tenue, 0.5f, Hud.Mano.Piana);
@@ -451,6 +547,19 @@ namespace Salento.Missions
                     Tasti(m_righeTel.Count > 0 ? "Richiama" : null, "Indietro");
                     break;
                 case Pagina.Taxi: Intesta("Dove vai?"); DisegnaRighe(40f, 0f); Tasti("Chiama", "Indietro"); break;
+                case Pagina.Mimmo:
+                    Intesta("Don Mimmo");
+                    DisegnaRighe(60f, 42f);
+                    Dici(m_premioLista, SchermoLargo * 0.5f, 324f, 13.5f, Hud.Tufo, 0.5f, Hud.Mano.Piana, SchermoLargo - 24f);
+                    var scelta = m_righeTel[m_telScelta].auto;
+                    Tasti(scelta == null ? "Chiama" : scelta.fatta ? null : "Segna", "Indietro");
+                    break;
+                case Pagina.Padrone:
+                    Intesta(m_chiPadrone);
+                    DisegnaRighe(60f, 42f);
+                    Dici(m_premioLista, SchermoLargo * 0.5f, 324f, 13.5f, Hud.Tufo, 0.5f, Hud.Mano.Piana, SchermoLargo - 24f);
+                    Tasti(m_telScelta == 0 ? "Chiama" : "Nascondi", "Indietro");
+                    break;
                 case Pagina.Suoneria: Intesta("Suoneria"); DisegnaSuoneria(save, sfondo); Tasti("Scegli", "Indietro"); break;
                 case Pagina.Linea: DisegnaLinea(); break;
             }
@@ -474,6 +583,18 @@ namespace Salento.Missions
             float g = lato * 0.5f + Mathf.Max(1.2f, lato * 0.022f);
             Hud.Arrotondato(Tel(cx - g, cy - g, g * 2f, g * 2f), anello, g * m_telK);
             if (volto != null) GUI.DrawTexture(Tel(cx - lato * 0.5f, cy - lato * 0.5f, lato, lato), volto);
+        }
+
+        /// <summary>Al posto della faccia, lo stemma della marca; le marche che non ce l'hanno, la lettera.</summary>
+        void Stemma(RigaTel r, float cx, float cy, float lato)
+        {
+            Tondo(null, cx, cy, lato, s_anello);
+            Hud.Arrotondato(Tel(cx - lato * 0.5f, cy - lato * 0.5f, lato, lato), new Color32(62, 50, 42, 255), lato * 0.5f * m_telK);
+            if (r.volto == null) { Hud.Scritta(r.iniziale, m_telX + cx * m_telK, m_telY + (cy + lato * 0.2f) * m_telK, lato * 0.42f * m_telK, Hud.Tufo, 0.5f); return; }
+            float k = lato * 0.72f / Mathf.Max(r.volto.width, r.volto.height), l = r.volto.width * k, a = r.volto.height * k;
+            GUI.color = r.auto.fatta ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
+            GUI.DrawTexture(Tel(cx - l * 0.5f, cy - a * 0.5f, l, a), r.volto);
+            GUI.color = Color.white;
         }
 
         void Icona(int quale, float cx, float cy, float lato, Color colore)
@@ -583,13 +704,15 @@ namespace Salento.Missions
                 else if (i > m_telPrima && i != m_telScelta + 1) Hud.Arrotondato(Tel(x, y - 2.3f, fine - x, 0.7f), new Color(0.36f, 0.29f, 0.204f), 0f);
                 Color nome = qui ? s_inchiostro : Hud.Panna, sotto = qui ? new Color32(96, 58, 28, 255) : s_tenue, destra = r.caro ? (qui ? new Color32(176, 34, 22, 255) : Hud.Rosso) : qui ? new Color32(140, 52, 24, 255) : new Color32(214, 176, 104, 255);
                 float yc = y + (alta - 4f) * 0.5f;
-                if (volto > 0f) Tondo(r.volto, 12f + volto * 0.5f, yc, volto, qui ? new Color32(120, 60, 30, 255) : s_anello);
+                if (r.auto != null) Stemma(r, 12f + volto * 0.5f, yc, volto);
+                else if (volto > 0f) Tondo(r.volto, 12f + volto * 0.5f, yc, volto, qui ? new Color32(120, 60, 30, 255) : s_anello);
                 if (volto > 40f)            // la rubrica: nome, che fa, quanto costa
                 {
                     Dici(r.nome, x, yc - 14f, 17f, nome, 0f, Hud.Mano.Forte, fine - x - (qui ? 22f : 2f));
                     Dici(r.sotto, x, yc + 3f, 12.6f, sotto, 0f, Hud.Mano.Piana, fine - x - 4f);
                     Dici(r.destra, x, yc + 17.5f, 12f, destra);
-                    if (qui) Icona(IcCornetta, fine - 10f, yc - 13f, 16f, destra);
+                    if (r.icona == IcSpunta) Icona(IcSpunta, fine - 12f, yc, 18f, qui ? new Color32(52, 104, 40, 255) : Hud.Verde);
+                    else if (qui) Icona(r.icona >= 0 ? r.icona : IcCornetta, fine - 10f, yc - 13f, 16f, destra);
                 }
                 else if (volto > 0f)        // le chiamate
                 {

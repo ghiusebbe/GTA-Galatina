@@ -89,7 +89,7 @@ STRETTI = {"tuglie"}         # paesi con una strada o i binari a ridosso: le lor
 # paesi col terreno corretto sulle quote misurate della Carta Tecnica (vedi quote_misurate()): tutti
 MISURATI = {"galatina", "noha", "soleto", "sogliano", "cutrofiano", "corigliano", "melpignano", "maglie", "lecce", "copertino",
             "nardo", "galatone", "ugento", "casarano", "corsano", "tricase", "salice", "aradeo", "tuglie", "gallipoli", "otranto",
-            "castro", "leuca", "portocesareo", "sancataldo", "torrecolimena", "torresangiovanni", "santamaria", "sanfoca"}
+            "castro", "leuca", "portocesareo", "sancataldo", "torrecolimena", "torresangiovanni", "santamaria", "sanfoca", "squinzano"}
 LUOGHI_IN_PIANO = {"castello", "palazzo", "piazza", "masseria", "cava", "pineta", "guglia", "frantoio", "fornace",
                    "porta", "faro", "pasticceria", "bar", "casa"}
 

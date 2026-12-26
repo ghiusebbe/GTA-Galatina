@@ -52,7 +52,7 @@ Prezzi da provare giocando (oggi un noleggio in officina parte da 25 €, una ri
 | **Nonna Tetta** | Subito | Non sai che fare: ti dice chi ti cerca e lo segna sulla mappa | Gratis (ma prima vuole sapere se hai mangiato) |
 | **Gino** | Subito | Ti porta una Pandora dove sei | 50 €. Dopo *Il conto di Gino*: gratis, per sempre |
 | **Taxi di Lecce** | Subito | Viene a prenderti e ti porta nel paese che scegli; l'orologio va avanti | 10 € più 1,50 al km |
-| **Don Mimmo** | Dopo *Pasticciotti e bionde* | Ripara l'auto lì dov'è, senza passare in officina | 80 € |
+| **Don Mimmo** | Dopo *Pasticciotti e bionde* | Ripara l'auto lì dov'è, senza passare in officina. Dopo *Cavallo di ritorno* ha anche la lista delle auto da rubare | 80 €; le auto le paga lui |
 | **La commissaria** | Dopo *La legalità* | «La legalità costa»: ti toglie le stelle, fino a tre | 200 € a stella |
 | **Don Totò** | Dopo *La ronda* | Manda due contadini con la doppietta a darti una mano | 300 € |
 | **Mesciu Ninu** | Dopo *Le bionde* | Un gozzo al porto più vicino | 60 € |
@@ -76,6 +76,8 @@ Oggi i primi quattro rispondono così:
 - **Con le stelle addosso** non viene nessuno. **In missione** viene solo Gino con la Pandora.
 - **Gino** lascia la Pandora sul bordo della strada più vicina, segnata sulla mappa. **Don Mimmo** ripara l'auto in cui sei o la più vicina, entro 25 metri; passa mezz'ora.
 - **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio.
+- **La lista di Don Mimmo** ([com'è](hud/lista_don_mimmo.jpg)): dalla rubrica si apre la sua pagina, con la riparazione e i tre mezzi che cerca. Scegliendone uno la mappa segna la via, o il paese se è uno che gira.
+- **Il padrone** ([com'è](hud/cavallo_di_ritorno.jpg)): con un'auto della lista appena rubata sta in cima alla rubrica. Dalla sua pagina lo si chiama, o si nasconde l'auto. Poi la stessa riga segna sulla mappa l'appuntamento o l'auto nascosta. Chi sono i padroni, che cosa dicono e quanto pagano: `Resources/Salento/cavallo_di_ritorno.json`.
 - Se sono con te in missione te lo dicono: «Uccio, stau quai».
 
 **Il Ragioniere** non è mai in rubrica: è un «numero privato». Chiama lui, e non si può richiamare.

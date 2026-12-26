@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**463 negozi su 2727 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**469 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -27,6 +27,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Ugento | 7 | 69 |
 | San Foca | 7 | 51 |
 | Corigliano d'Otranto | 7 | 41 |
+| Squinzano | 6 | 89 |
 | Castro | 6 | 48 |
 | Tuglie | 6 | 45 |
 | Salice Salentino | 6 | 37 |
@@ -103,39 +104,40 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `Tools/sorgenti/insegne/catene.json`; le sedi si contano da sole.
 
-**72 fatte su 72**, che coprono 202 negozi su 202.
+**72 fatte su 73**, che coprono 208 negozi su 210.
 
 | Catena | Sedi | Dove | Insegna |
 |---|---:|---|---|
-| DAK | 7 | Galatina, Sogliano Cavour, Cutrofiano, Maglie, Lecce, Copertino, Aradeo | fatta |
+| DAK | 8 | Galatina, Sogliano Cavour, Cutrofiano, Maglie, Lecce, Copertino, Aradeo, Squinzano | fatta |
+| Conat City | 6 | Lecce, Nardò, Galatone, Casarano, Aradeo, Squinzano | fatta |
 | Cooop | 6 | Cutrofiano, Lecce, Galatone, Ugento, Tricase, Tuglie | fatta |
 | Mardinucci | 6 | Maglie, Gallipoli, Casarano, Torre San Giovanni, Tricase, Otranto | fatta |
 | Benettone | 5 | Lecce ×2, Copertino, Nardò, Tricase | fatta |
-| Conat City | 5 | Lecce, Nardò, Galatone, Casarano, Aradeo | fatta |
 | Mondadoro | 5 | Lecce, Copertino, Nardò, Casarano, Tricase | fatta |
+| Plimigi | 5 | Maglie, Lecce, Ugento, Tricase, Squinzano | fatta |
 | Vodafon | 5 | Lecce, Copertino, Casarano, Tricase, Otranto | fatta |
+| Acqua & Shampoo | 4 | Galatina, Lecce, Nardò, Squinzano | fatta |
 | Blums | 4 | Maglie, Lecce, Copertino, Tricase | fatta |
 | Calzetonia | 4 | Maglie, Lecce, Nardò, Tricase | fatta |
 | De Lucie | 4 | Maglie, Lecce ×3 | fatta |
+| Eurospan | 4 | Galatina, Nardò, Aradeo, Squinzano | fatta |
 | Max&go. | 4 | Maglie, Lecce, Nardò, Tricase | fatta |
-| Plimigi | 4 | Maglie, Lecce, Ugento, Tricase | fatta |
 | Terraveccia | 4 | Maglie, Casarano, Tricase, Otranto | fatta |
 | Tum | 4 | Maglie, Lecce, Copertino, Tricase | fatta |
 | UVS | 4 | Galatina, Maglie, Nardò, Casarano | fatta |
 | Vento Quattro | 4 | Galatina, Lecce, Copertino, Tricase | fatta |
 | A&U | 3 | Melpignano, Corsano, Castro | fatta |
-| Acqua & Shampoo | 3 | Galatina, Lecce, Nardò | fatta |
 | Bijonto | 3 | Lecce, Gallipoli, Otranto | fatta |
 | Camomirra | 3 | Maglie, Lecce, Casarano | fatta |
 | Carapace | 3 | Galatina, Maglie, Tricase | fatta |
 | Corlù 1980 | 3 | Lecce, Tricase, Otranto | fatta |
 | Decollo | 3 | Maglie, Lecce, Casarano | fatta |
-| Eurospan | 3 | Galatina, Nardò, Aradeo | fatta |
 | Intimissimo | 3 | Maglie, Lecce, Tricase | fatta |
 | Mardinucci Laboratory | 3 | Lecce, Gallipoli, Santa Maria di Leuca | fatta |
 | Piazza Italica | 3 | Copertino, Nardò, Casarano | fatta |
 | Rahu | 3 | Maglie, Lecce ×2 | fatta |
 | Sommy Bono | 3 | Maglie, Lecce, Nardò | fatta |
+| Tarry Weijl | 3 | Maglie, Tricase, Squinzano | fatta |
 | Ultima Edicola | 3 | Cutrofiano, Copertino, Torre San Giovanni | fatta |
 | UVS Kids | 3 | Copertino, Galatone, Tricase | fatta |
 | 301mila | 2 | Lecce, Otranto | fatta |
@@ -163,6 +165,7 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Me | 2 | Cutrofiano, Aradeo | fatta |
 | Mister Amburgo | 2 | Copertino, Nardò | fatta |
 | Mumatti Gioielli | 2 | Maglie, Otranto | fatta |
+| Original Marinai | 2 | Tricase, Squinzano | **da fare** |
 | Orobella | 2 | Galatina, Tricase | fatta |
 | Posto Fisso | 2 | Lecce, Otranto | fatta |
 | Prima Ballerina | 2 | Lecce, Tricase | fatta |
@@ -172,7 +175,6 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Salmoilaghi & Viganò | 2 | Lecce ×2 | fatta |
 | San Carlino | 2 | Lecce ×2 | fatta |
 | Solbino | 2 | Maglie, Tricase | fatta |
-| Tarry Weijl | 2 | Maglie, Tricase | fatta |
 | Tezenys | 2 | Lecce, Tricase | fatta |
 | Thesie | 2 | Maglie, Otranto | fatta |
 | Vento | 2 | Galatina, Copertino | fatta |
@@ -180,30 +182,31 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Wicom Cosmetics | 2 | Lecce, Nardò | fatta |
 | Yamamai | 2 | Lecce, Otranto | fatta |
 
-**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase); Carrefur Express (Corigliano d'Otranto); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Original Marinai (Tricase); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie).
+**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase); Carrefur Express (Corigliano d'Otranto); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie).
 
 ## Le prossime da fare
 
 Prima le catene segnate «da fare» qui sopra: un disegno ne sistema da due a sei. Poi i sei locali più in vista di ogni paese fra quelli
 che non ce l'hanno, dal più vicino a una missione o a un monumento.
 
-- **Lecce**: Regali Il Laboratorio Dell'Artigianato Leccese, Rosticceria Pulled Pork, Regali Putea del Piccolo Artigiano, Ristorante Cortile dei Pandolfi, Ristorante Yuma Izakaya, Caffè Vico dei Bolognesi
+- **Lecce**: Regali Il Laboratorio Dell'Artigianato Leccese, Rosticceria Pulled Pork, Ristorante Al Fanfulla, Ristorante Cortile dei Pandolfi, Regali Putea del Piccolo Artigiano, Rosticceria Il Pizzicotto
 - **Tricase**: Abbigliamento Millenium Bottega, Foto Superstudio, Ristorante El Paso, Pasticceria Golosa, Arredamento Madà Concept Bottega, Abbigliamento Matà
-- **Maglie**: Ristorante Joay Bistrot, Tabaccheria Della Vecchia Via di Mezzo, Enoteca Mieru e Meraviglia, Abbigliamento Mucu, Bar Classico, Cartoleria Molea
+- **Maglie**: Ristorante Joay Bistrot, Tabaccheria Della Vecchia Via di Mezzo, Abbigliamento Mucu, Enoteca Mieru e Meraviglia, Bar Classico, Cartoleria Molea
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Bar La Cambusa, Ristorante Arbor Vitae, Ristorante Blu Bar
 - **Nardò**: Ristorante Il Cortile, Caffè Nuovo Battistero, Bar Largo Salandra, Bistrot Dei Dottoroni, Bar Gamberinus, Pizzeria La Cattedra
 - **Copertino**: Abbigliamento Zerodiciassette, Bar Ovestcafé Tre, Bar Maniero, Enoteca Deleone, Abbigliamento Hart Mod, Ottica Svista
 - **Casarano**: Bistrot Local, Ottica Daun, Caffè Europa, Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu
 - **Gallipoli**: Caffè Porta Terra, Ristorante Il Cortile D'Angiò, Ristorante Seno del Canneto, Pasticceria Antico Ingrosso Pasticceria Bar, Bar Blanc Cafe & Living Bottega, Ristorante Mela
-- **Cutrofiano**: Pizzeria Didì, Ristorante Osteria Divini Vini, Gioielleria Erre Gioielli, Bar Da Pippino, Ristorante Pesce Fatto e Fritto, Ristorante Grigio Chiaro
+- **Cutrofiano**: Abbigliamento I Frutti del Sarto, Gioielleria Erre Gioielli, Bar Commercialista, Bar Da Pippino, Bar Fabbrichetta, Ristorante Pesce Fatto e Fritto
 - **Galatone**: Abbigliamento Visconte Store, Lavanderia Tulipano, Estetica Giannette, Panificio Lu Furnaru, Ristorante Il Morso, Supermercato Primissimo
 - **Aradeo**: Panificio La Puccia Carda, Bar Anno Uno, Estetica Kiarissima, Gioielleria Brindisino, Pescheria Fisc Market, Parrucchiere Brrr Cool
 - **Torre San Giovanni**: Ristorante Nauticus, Ristorante Underground, Ristorante Lu Pescatore, Ristorante Friggitoria del Molo, Parrucchiere Branchia, Bar Jonio
-- **Santa Maria di Leuca**: Enoteca Vineria Lenna, Ristorante Volpe di Mare, Bar Del Molo, Gelateria Melisso, Abbigliamento Gi Erre Esse, Pizzeria Del Cortiletto
+- **Santa Maria di Leuca**: Rosticceria Mercato 25re, Bar Marù, Supermercato Muretto, Ristorante Pasta Eleuca, Enoteca Vineria Lenna, Abbigliamento Gi Erre Esse
 - **Porto Cesareo**: Ristorante Rooftop, Paninoteca Classicone, Estetica Claudietta, Panificio Il Forno Spento, Lavanderia Sisters Wash, Parrucchiere Luc e Trend
 - **Ugento**: Ristorante Barone, Ristorante L'Arte del Mangiare... in Cattedrale, Parrucchiere Patti Chiari, Tabacchi Peluche, Tabacchi Numero 3, Gelateria Il Meteorite
 - **San Foca**: Edicola Da Rida, Pub Birrette, Trattoria Cuncetta, Ristorante Boulangerie, Alimentari Lu Capasieddhu, Panificio Bontà del Salento
 - **Corigliano d'Otranto**: Abbigliamento Store 58, Ristorante Pipels, Gioielleria De Mattinis, Ristorante Olo Kilo, Bar Il Sipario, Ottica Riflessi Lenti
+- **Squinzano**: Parrucchiere Alla Moda, Parrucchiere Taglio Netto, Bar Pasticceria Bar Grande, Elettronica Energia Più, Barbiere Marco Ricci, Pasticceria Gelateria Golosia
 - **Castro**: Rosticceria 366, Panificio Varpan, Enoteca Crosta, Bar La Chianchetta, Caffè Caffetterie Mardinucci, Caffè Plaza Cafe
 - **Tuglie**: Caffè Dei Mille e Uno, Pub Il Calendario, Cartoleria La Ricreazione, Macelleria La Bombetta, Macelleria Fornello Acceso, Parrucchiere Luxi
 - **Salice Salentino**: Rosticceria La Cucina, Elettronica Disinfolab, Caffè Silver, Macelleria Lu Turcinieddhu, Tabacchi La Pipa Corta, Barbiere Pilu e Contrapilu

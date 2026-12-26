@@ -87,6 +87,9 @@ namespace Salento.Core
             return true;
         }
 
+        /// <summary>L'immagine dello stemma di una marca; null se non ce l'ha.</summary>
+        public static Texture2D Marca(string marca) => Resources.Load<Texture2D>("Salento/Marche/" + Nome(marca));
+
         static bool Valido(Punto p) => p != null && !string.IsNullOrEmpty(p.su);
 
         /// <summary>"Alfa Remo" → "alfa_remo", come i nomi dei file in Resources/Salento/Marche.</summary>

@@ -1,0 +1,216 @@
+{
+  "note": "Il cavallo di ritorno: un'auto della lista di Don Mimmo si può ridare al padrone, che paga di più. Codice in Missions/Padroni.cs (queste regole) e Missions/CavalloDiRitorno.cs. 'riscatto' = quante volte il valore dell'auto (veicoli.json) paga il padrone; 'riscattoPulita' = lo stesso, dopo averla nascosta; 'quarantena' = quante ore di gioco resta nascosta; 'localizzatori' = fino a che valore ('fino', 0 = tutte le altre) quante auto su cento ce l'hanno. 'padroni': 'fa' = paga, carabinieri (si è portato i carabinieri), amici (si è portato 'amici': model e arma, 336 = mazza); 'model' in personaggi.json; 'mancia' = euro in più o in meno alla fine; 'telefono' = la chiamata, da cui si deve capire com'è; 'incontro' = quando ci si vede; 'dopo' = solo per amici, quando sono a terra. 'satellite' = al posto di 'incontro' se l'auto aveva il localizzatore e non è stata nascosta. {io} chi gioca, {prezzo}, {dove} la strada dell'appuntamento, {chi} il padrone.",
+  "riscatto": 2.0,
+  "riscattoPulita": 2.5,
+  "quarantena": 8,
+  "localizzatori": [
+    { "fino": 300, "suCento": 8 },
+    { "fino": 600, "suCento": 20 },
+    { "fino": 1000, "suCento": 45 },
+    { "fino": 0, "suCento": 70 }
+  ],
+  "padroni": [
+    {
+      "id": "parmigiana",
+      "fa": "paga",
+      "donna": true,
+      "model": 920,
+      "dialetto": true,
+      "mancia": -20,
+      "telefono": [
+        { "speaker": "{io}", "text": "La machina toa la tegnu iu.", "it": "La tua macchina ce l'ho io." },
+        { "speaker": "La padrona", "text": "E la parmigiana?" },
+        { "speaker": "{io}", "text": "Ce parmigiana?", "it": "Che parmigiana?" },
+        { "speaker": "La padrona", "text": "Intra lu cofanu. Era pe' sòcrama.", "it": "Nel cofano. Era per mia suocera." },
+        { "speaker": "{io}", "text": "{prezzo} euru. {dove}.", "it": "{prezzo} euro. {dove}." },
+        { "speaker": "La padrona", "text": "Egnu. E nu la tuccare.", "it": "Vengo. E non toccarla." }
+      ],
+      "incontro": [
+        { "speaker": "La padrona", "text": "Addù stae la parmigiana?", "it": "Dov'è la parmigiana?" },
+        { "speaker": "{io}", "text": "Era bona.", "it": "Era buona." },
+        { "speaker": "La padrona", "text": "Allora vinti euru de menu.", "it": "Allora venti euro in meno." }
+      ]
+    },
+    {
+      "id": "patente",
+      "fa": "paga",
+      "donna": false,
+      "model": 921,
+      "dialetto": true,
+      "telefono": [
+        { "speaker": "{io}", "text": "La machina toa la tegnu iu.", "it": "La tua macchina ce l'ho io." },
+        { "speaker": "Il padrone", "text": "Cittu. Sìrama sta dorme.", "it": "Zitto. Mio padre sta dormendo." },
+        { "speaker": "{io}", "text": "Nu lu sape?", "it": "Non lo sa?" },
+        { "speaker": "Il padrone", "text": "La machina ete soa.", "it": "La macchina è sua." },
+        { "speaker": "{io}", "text": "{prezzo} euru. {dove}.", "it": "{prezzo} euro. {dove}." },
+        { "speaker": "Il padrone", "text": "Li tegnu. Eranu pe' la patente.", "it": "Ce li ho. Erano per la patente." }
+      ],
+      "incontro": [
+        {
+          "speaker": "Il padrone",
+          "text": "Sìrama ole la machina. Aggiu dittu ca sta se lava.",
+          "it": "Mio padre vuole la macchina. Ho detto che si sta lavando."
+        },
+        { "speaker": "{io}", "text": "E mo' comu te ne tuerni?", "it": "E adesso come torni a casa?" },
+        { "speaker": "Il padrone", "text": "Chianu chianu.", "it": "Piano piano." }
+      ]
+    },
+    {
+      "id": "geometra",
+      "fa": "paga",
+      "donna": false,
+      "model": 922,
+      "dialetto": false,
+      "telefono": [
+        { "speaker": "{io}", "text": "La sua macchina ce l'ho io." },
+        { "speaker": "Il padrone", "text": "Mi fa la fattura?" },
+        { "speaker": "{io}", "text": "No." },
+        { "speaker": "Il padrone", "text": "Allora niente IVA. Quanto viene?" },
+        { "speaker": "{io}", "text": "{prezzo} euro. {dove}." },
+        { "speaker": "Il padrone", "text": "Contanti. Che non resti traccia." }
+      ],
+      "incontro": [
+        { "speaker": "Il padrone", "text": "Una firma qui, per ricevuta." },
+        { "speaker": "{io}", "text": "Una firma." },
+        { "speaker": "Il padrone", "text": "Ha ragione. L'abitudine." }
+      ]
+    },
+    {
+      "id": "turista",
+      "fa": "paga",
+      "donna": false,
+      "model": 923,
+      "dialetto": false,
+      "mancia": 30,
+      "telefono": [
+        { "speaker": "{io}", "text": "La sua macchina ce l'ho io." },
+        { "speaker": "Il padrone", "text": "Il cavallo di ritorno! C'è sulla guida, a pagina sei." },
+        { "speaker": "{io}", "text": "{prezzo} euro. {dove}." },
+        { "speaker": "Il padrone", "text": "Posso portare mia moglie? Fa le foto." },
+        { "speaker": "{io}", "text": "No." },
+        { "speaker": "Il padrone", "text": "Capisco. Più autentico." }
+      ],
+      "incontro": [
+        { "speaker": "Il padrone", "text": "Bellissimo. Le minacce sono a parte?" },
+        { "speaker": "{io}", "text": "Sono comprese." },
+        { "speaker": "Il padrone", "text": "Trenta euro in più, per lei. Cinque stelle." }
+      ]
+    },
+    {
+      "id": "solissimo",
+      "fa": "carabinieri",
+      "donna": false,
+      "model": 924,
+      "dialetto": false,
+      "telefono": [
+        { "speaker": "{io}", "text": "La sua macchina ce l'ho io." },
+        { "speaker": "Il padrone", "text": "Può ripetere più forte? Con nome e cognome." },
+        { "speaker": "{io}", "text": "{prezzo} euro. {dove}. Da solo." },
+        { "speaker": "Il padrone", "text": "Aspetti, che lo segniamo. Che lo segno." },
+        { "speaker": "{io}", "text": "Da solo, ho detto." },
+        { "speaker": "Il padrone", "text": "Solo. Siamo solissimo." }
+      ],
+      "incontro": [
+        { "speaker": "Il padrone", "text": "Può dirlo di nuovo? Qui, vicino al terzo bottone." },
+        { "speaker": "{io}", "text": "Che cosa c'è, nel terzo bottone?" },
+        { "speaker": "Il padrone", "text": "Un maresciallo." }
+      ]
+    },
+    {
+      "id": "suggeritore",
+      "fa": "carabinieri",
+      "donna": true,
+      "model": 925,
+      "dialetto": true,
+      "telefono": [
+        { "speaker": "{io}", "text": "La machina toa la tegnu iu.", "it": "La tua macchina ce l'ho io." },
+        { "speaker": "La padrona", "text": "Spetta. Dice cu me dici addù stai.", "it": "Aspetta. Dice di dirmi dove stai." },
+        { "speaker": "{io}", "text": "Ci lu dice?", "it": "Chi lo dice?" },
+        { "speaker": "La padrona", "text": "Ciuvieddhri. Stau sula.", "it": "Nessuno. Sono da sola." },
+        { "speaker": "{io}", "text": "{prezzo} euru. {dove}.", "it": "{prezzo} euro. {dove}." },
+        { "speaker": "La padrona", "text": "Chianu, ca sta scrive.", "it": "Piano, che sta scrivendo." }
+      ],
+      "incontro": [
+        { "speaker": "La padrona", "text": "Mo' iu aggiu dire: «Ecco i soldi».", "it": "Adesso io devo dire: «Ecco i soldi»." },
+        { "speaker": "{io}", "text": "E poi?" },
+        { "speaker": "La padrona", "text": "Poi me mintu a terra. L'ànu dittu iddhri.", "it": "Poi mi metto a terra. L'hanno detto loro." }
+      ]
+    },
+    {
+      "id": "cuggini",
+      "fa": "amici",
+      "donna": false,
+      "model": 926,
+      "dialetto": true,
+      "amici": [
+        { "model": 124, "arma": 336 },
+        { "model": 127, "arma": 0 }
+      ],
+      "telefono": [
+        { "speaker": "{io}", "text": "La machina toa la tegnu iu.", "it": "La tua macchina ce l'ho io." },
+        { "speaker": "Il padrone", "text": "Beddhru. Addù ne vidimu?", "it": "Bello. Dove ci vediamo?" },
+        { "speaker": "{io}", "text": "{prezzo} euru. {dove}. Sulu.", "it": "{prezzo} euro. {dove}. Da solo." },
+        { "speaker": "Il padrone", "text": "Sulu. Iu e li cuggini.", "it": "Da solo. Io e i cugini." },
+        { "speaker": "{io}", "text": "Sulu ole dire sulu.", "it": "Solo vuol dire solo." },
+        { "speaker": "Il padrone", "text": "Li cuggini suntu famija.", "it": "I cugini sono famiglia." }
+      ],
+      "incontro": [
+        { "speaker": "Il padrone", "text": "Quisti suntu li cuggini.", "it": "Questi sono i cugini." },
+        { "speaker": "{io}", "text": "Bonasera.", "it": "Buonasera." },
+        { "speaker": "Il padrone", "text": "Unu tene la mazza. L'addhru nu tene bisognu.", "it": "Uno ha la mazza. L'altro non ne ha bisogno." }
+      ],
+      "dopo": [
+        { "speaker": "Il padrone", "text": "Basta, basta. Li sordi suntu quai.", "it": "Basta, basta. I soldi sono qui." }
+      ]
+    },
+    {
+      "id": "caffe",
+      "fa": "amici",
+      "donna": true,
+      "model": 927,
+      "dialetto": false,
+      "amici": [
+        { "model": 125, "arma": 336 },
+        { "model": 127, "arma": 336 }
+      ],
+      "telefono": [
+        { "speaker": "{io}", "text": "La sua macchina ce l'ho io." },
+        { "speaker": "La padrona", "text": "Non siamo arrabbiati. Vero, ragazzi?" },
+        { "speaker": "{io}", "text": "Quali ragazzi?" },
+        { "speaker": "La padrona", "text": "Nessuno. Mi dica il posto." },
+        { "speaker": "{io}", "text": "{prezzo} euro. {dove}." },
+        { "speaker": "La padrona", "text": "Perfetto. Il caffè lo portiamo noi." }
+      ],
+      "incontro": [
+        { "speaker": "La padrona", "text": "Il caffè è finito." },
+        { "speaker": "{io}", "text": "E allora?" },
+        { "speaker": "La padrona", "text": "Allora restano loro due." }
+      ],
+      "dopo": [
+        { "speaker": "La padrona", "text": "Va bene. Avevamo detto {prezzo}, giusto?" }
+      ]
+    }
+  ],
+  "satellite": [
+    {
+      "dialetto": true,
+      "righe": [
+        {
+          "speaker": "{chi}",
+          "text": "La machina tene lu localizzatore. L'aggiu vista susu lu telefonu.",
+          "it": "La macchina ha il localizzatore. L'ho vista sul telefono."
+        },
+        { "speaker": "{io}", "text": "E mo' me lu dici?", "it": "E adesso me lo dici?" },
+        { "speaker": "{chi}", "text": "Lu restu te lu dìcenu iddhri.", "it": "Il resto te lo dicono loro." }
+      ]
+    },
+    {
+      "dialetto": false,
+      "righe": [
+        { "speaker": "{chi}", "text": "C'è il localizzatore. La guardo da un'ora sul telefono." },
+        { "speaker": "{io}", "text": "E non me lo poteva dire?" },
+        { "speaker": "{chi}", "text": "Volevo vedere se metteva benzina." }
+      ]
+    }
+  ]
+}

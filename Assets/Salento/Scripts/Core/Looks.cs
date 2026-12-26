@@ -190,8 +190,7 @@ namespace Salento.Core
                 if (prefab != null)
                 {
                     var t = SpawnUalPerson(prefab, chosenRes, parent);
-                    profile = CharacterRandomizer.Apply(t, model, entry, arch, variantSeed != 0 ? variantSeed : model * 9973);
-                    profile.donna = CharacterCatalog.Donna(chosenRes);
+                    profile = CharacterRandomizer.Apply(t, model, entry, arch, variantSeed != 0 ? variantSeed : model * 9973, CharacterCatalog.Donna(chosenRes));
                     return t;
                 }
             }
@@ -209,8 +208,7 @@ namespace Salento.Core
                     if (prefabUal != null)
                     {
                         var t = SpawnUalPerson(prefabUal, res, parent);
-                        profile = CharacterRandomizer.Apply(t, model, null, arch, h);
-                        profile.donna = CharacterCatalog.Donna(res);
+                        profile = CharacterRandomizer.Apply(t, model, null, arch, h, CharacterCatalog.Donna(res));
                         return t;
                     }
                 }

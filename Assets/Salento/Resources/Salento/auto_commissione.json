@@ -1,0 +1,15 @@
+{
+  "note": "La lista delle auto di Don Mimmo: codice in Missions/ListaAuto.cs e Missions/AutoSuCommissione.cs. Da quando c'è: 'lista' di Don Mimmo in telefono.json; quanto vale ogni mezzo: 'valore' in veicoli.json; le sue battute: telefono.json, 'consegna', 'rovinata', 'lista_finita' e 'lista_mancante' (una o due sono tornate al padrone: cavallo_di_ritorno.json). 'paesi' = la prima lista si cerca nei paesi più vicini all'officina, tanti così; 'paesiInPiu' = quanti se ne aggiungono a ogni lista finita. 'premio' per una lista intera, 'premioInPiu' a ogni lista, fino a 'premioMassimo'. 'rottame' = quanta parte del prezzo resta con l'auto ridotta malissimo. 'liste' = per la prima, la seconda, la terza lista...: fra che prezzi si scelgono le tre auto (l'ultima vale anche per tutte quelle dopo).",
+  "paesi": 6,
+  "paesiInPiu": 4,
+  "premio": 150,
+  "premioInPiu": 50,
+  "premioMassimo": 500,
+  "rottame": 0.3,
+  "liste": [
+    { "da": [120, 140, 180], "a": [180, 220, 300] },
+    { "da": [140, 200, 300], "a": [220, 320, 500] },
+    { "da": [180, 300, 450], "a": [300, 500, 900] },
+    { "da": [220, 400, 800], "a": [400, 800, 1500] }
+  ]
+}

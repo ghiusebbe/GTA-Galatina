@@ -146,8 +146,8 @@ namespace Salento.Missions
                 for (int i = 0; i < nemici.Count; i++) Aggiungi(Gruppo.Nemici, "Nemico", mm.ActiveMission.title, nemici[i], true);
                 if (nemici.Count == 0 && mm.CurrentTarget.HasValue) Aggiungi(Gruppo.Obiettivo, "Obiettivo", mm.ActiveMission.title, mm.CurrentTarget.Value, true);
             }
-            else if (SalentoJobs.Instance != null && SalentoJobs.Instance.Target.HasValue)
-                Aggiungi(Gruppo.Obiettivo, "Obiettivo", "Lavoro", SalentoJobs.Instance.Target.Value, true);
+            else if (SalentoJobs.Meta.HasValue)
+                Aggiungi(Gruppo.Obiettivo, "Obiettivo", "Lavoro", SalentoJobs.Meta.Value, true);
             else if (acts != null)
             {
                 var taglie = acts.GetActiveBountyPositions();

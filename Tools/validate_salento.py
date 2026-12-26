@@ -155,8 +155,9 @@ def confine(world):
     for r in json.load(open(os.path.join(ROOT, "strade.json"), encoding="utf-8"))["roads"]:
         lato = [point_in_poly(dentro, x, z) for x, z in zip(r["points"][::2], r["points"][1::2])]
         passi = sum(a != b for a, b in zip(lato, lato[1:]))
-        if passi > 1 or not any(lato):
-            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo una: lì ci va il cantiere)")
+        massimo = 2 if r["id"] == "ferrovia" and not lato[0] and not lato[-1] else 1      # una linea può uscire dai due capi (Brindisi e Manduria)
+        if passi > massimo or not any(lato):
+            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo {massimo}: lì ci va il cantiere)")
 
 
 def main():
@@ -546,6 +547,8 @@ def main():
                               "destra [x, y, z], o sei se la sinistra (x negativa) è diversa")
             if v.get("tipo") == "moto" and ped is None:
                 warnings.append(f"veicoli.json: la moto {vm} non ha 'pedane': chi guida terrà i piedi fuori posto")
+            if not isinstance(v.get("valore", 0), int) or v.get("valore", 0) < 0:
+                errors.append(f"veicoli.json: model {vm} ha 'valore' sbagliato: euro interi, senza segno")
             if not isinstance(v.get("gambe", 0), (int, float)) or not 0 <= v.get("gambe", 0) <= 40:
                 errors.append(f"veicoli.json: model {vm} ha 'gambe' sbagliato: gradi da 0 a 40")
         veh_count = len(seen_v)
@@ -623,6 +626,34 @@ def main():
         for x in cdata.get("archetipi", []):
             if any(y.get("peso", 1) < 0 for y in x.get("andature", [])):
                 errors.append(f"personaggi.json: archetipo '{x.get('id')}' ha un'andatura con peso negativo")
+
+        # corporature: le forme del corpo le scrive Tools/corporature.py dentro gli FBX; chi rifà un modello le perde, e se ne accorge qui
+        corpi = set()
+        for k in cdata.get("corporature", []):
+            if k.get("id") in corpi or not k.get("id") or not k.get("nome"):
+                errors.append(f"personaggi.json: corporatura '{k.get('id')}' doppia, o senza id o nome")
+            corpi.add(k.get("id"))
+            for f in ("pancia", "grosso", "magro", "muscoli"):
+                v = k.get(f, [0, 0])
+                if len(v) != 2 or not 0 <= v[0] <= v[1] <= 100:
+                    errors.append(f"personaggi.json: corporatura '{k.get('id')}', '{f}' vuole due numeri fra 0 e 100, il primo più piccolo")
+            for y in k.get("andature", []):
+                if y.get("id") not in andature or y.get("peso", 1) < 0:
+                    errors.append(f"personaggi.json: corporatura '{k.get('id')}' ha un'andatura che non torna: '{y.get('id')}'")
+        for x in cdata.get("archetipi", []):
+            for y in x.get("corporature", []):
+                if y.get("id") not in corpi or y.get("peso", 1) < 0:
+                    errors.append(f"personaggi.json: archetipo '{x.get('id')}' ha una corporatura che non torna: '{y.get('id')}'")
+        for x in cdata.get("personaggi", []):
+            if x.get("corporatura") and x["corporatura"] not in corpi:
+                errors.append(f"personaggi.json: personaggio '{x.get('id')}' ha una corporatura che non c'è: '{x['corporatura']}'")
+        for r in sorted({r for x in cdata.get("archetipi", []) if x.get("corporature") for r in x.get("risorse", [])}):
+            fbx = os.path.join(RES_ROOT, *r.split("/")) + ".fbx"
+            if not r.split("/")[-1].startswith(("folla_", "pescatore_", "scagnozzo_", "carabiniere_")) or not os.path.exists(fbx) or os.path.getsize(fbx) < 1000:
+                continue                                                            # un segnaposto di Git LFS non si può guardare
+            with open(fbx, "rb") as fh:
+                if b"Corpo_Pancia" not in fh.read():
+                    errors.append(f"personaggi.json: {r.split('/')[-1]}.fbx non ha le forme del corpo: rilancia Tools/corporature.py")
 
         for c in cdata.get("personaggi", []):
             cm = c.get("model")
@@ -926,6 +957,67 @@ def main():
     except Exception as e:
         errors.append(f"modifiche.json: non si legge ({type(e).__name__}: {e})")
 
+    # --- auto_commissione.json: la lista di Don Mimmo deve trovare sempre tre auto diverse, anche tolte le tre dell'ultima volta (Missions/ListaAuto.cs)
+    try:
+        lista = json.load(open(os.path.join(ROOT, "auto_commissione.json"), encoding="utf-8"))
+        valori_classi = {c["id"]: c.get("valore", 0) for c in vdata.get("classi", [])}
+        prezzi = [v.get("valore") or valori_classi.get(v.get("classe"), 0) for v in vdata.get("veicoli", []) if v.get("peso", 0) > 0]
+        for campo in ("paesi", "premio", "premioMassimo", "rottame"):
+            if not lista.get(campo, 0) > 0:
+                errors.append(f"auto_commissione.json: '{campo}' manca o non è positivo")
+        if lista["paesi"] < 3 or not lista["liste"]:
+            errors.append("auto_commissione.json: servono almeno tre paesi e una lista")
+        for n, l in enumerate(lista["liste"], 1):
+            if len(l["da"]) != 3 or len(l["a"]) != 3:
+                errors.append(f"auto_commissione.json: la lista {n} vuole tre prezzi in 'da' e tre in 'a'")
+                continue
+            for da, a in zip(l["da"], l["a"]):
+                quante = sum(1 for p in prezzi if p > 0 and da <= p <= a)
+                if quante < 6:
+                    errors.append(f"auto_commissione.json, lista {n}: fra {da} e {a} euro ci sono solo {quante} mezzi in giro, ne servono almeno 6")
+    except (OSError, KeyError, TypeError, json.JSONDecodeError) as e:
+        errors.append(f"auto_commissione.json non si legge ({e!r})")
+
+    # --- cavallo_di_ritorno.json: i padroni delle auto rubate (Missions/Padroni.cs, Missions/CavalloDiRitorno.cs)
+    try:
+        cavallo = json.load(open(os.path.join(ROOT, "cavallo_di_ritorno.json"), encoding="utf-8"))
+        gente = {p["model"] for p in json.load(open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8-sig"))["personaggi"]}
+        if not 1 < cavallo["riscatto"] < cavallo["riscattoPulita"]:
+            errors.append("cavallo_di_ritorno.json: il padrone deve pagare più di Don Mimmo ('riscatto' > 1), e ancora di più per l'auto pulita")
+        if not 1 <= cavallo["quarantena"] <= 23:
+            errors.append("cavallo_di_ritorno.json: 'quarantena' va da 1 a 23 ore")
+        fino = [f["fino"] for f in cavallo["localizzatori"]]
+        if not fino or fino[-1] != 0 or fino[:-1] != sorted(fino[:-1]) or any(not 0 <= f["suCento"] <= 100 for f in cavallo["localizzatori"]):
+            errors.append("cavallo_di_ritorno.json: 'localizzatori' va dalla fascia più bassa alla più alta, e l'ultima ha 'fino' 0")
+        visti = set()
+        for p in cavallo["padroni"]:
+            chi = f"cavallo_di_ritorno.json: padrone '{p.get('id')}'"
+            if not p.get("id") or p["id"] in visti:
+                errors.append(f"{chi}: 'id' manca o c'è due volte")
+            visti.add(p.get("id"))
+            if p.get("fa") not in ("paga", "carabinieri", "amici"):
+                errors.append(f"{chi}: 'fa' è '{p.get('fa')}' (ci sono: paga, carabinieri, amici)")
+            for m in [p.get("model")] + [a.get("model") for a in p.get("amici", [])]:
+                if m not in gente:
+                    errors.append(f"{chi}: il modello {m} non è in personaggi.json")
+            if (p.get("fa") == "amici") != bool(p.get("amici")) or (p.get("fa") == "amici") != bool(p.get("dopo")):
+                errors.append(f"{chi}: 'amici' e 'dopo' servono solo, e sempre, a chi si porta gli amici")
+            nome = "La padrona" if p.get("donna") else "Il padrone"
+            for scena in ("telefono", "incontro") + (("dopo",) if p.get("dopo") else ()):
+                righe = p.get(scena) or [{}]
+                for l in righe:
+                    if not l.get("text") or l.get("speaker") not in ("{io}", nome):
+                        errors.append(f"{chi}, '{scena}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{nome}'")
+            detto = " ".join(l.get("text", "") for l in p.get("telefono", []))
+            if "{prezzo}" not in detto or "{dove}" not in detto:
+                errors.append(f"{chi}: al telefono si devono dire {{prezzo}} e {{dove}}")
+        if sum(p.get("fa") == "paga" for p in cavallo["padroni"]) < 2 or len(visti) < 3:
+            errors.append("cavallo_di_ritorno.json: servono almeno tre padroni, e due che pagano")
+        if {s.get("dialetto") for s in cavallo["satellite"]} != {True, False} or any(l.get("speaker") not in ("{io}", "{chi}") for s in cavallo["satellite"] for l in s["righe"]):
+            errors.append("cavallo_di_ritorno.json: 'satellite' vuole una versione in dialetto e una in italiano, dette da '{chi}' e '{io}'")
+    except (OSError, KeyError, TypeError, IndexError, json.JSONDecodeError) as e:
+        errors.append(f"cavallo_di_ritorno.json non si legge ({e!r})")
+
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
@@ -942,7 +1034,7 @@ def main():
             chi = f"telefono.json: contatto '{c['id']}'"
             if not facce.get(c["nome"]):
                 errors.append(f"{chi} senza faccia in 'facce'")
-            for campo in ("da", "sparisce", "torna", "gratisDa"):
+            for campo in ("da", "sparisce", "torna", "gratisDa", "lista"):
                 if c.get(campo) and c[campo] not in missions:
                     errors.append(f"{chi}: '{campo}' è la missione '{c[campo]}', che non esiste")
             if c.get("torna") and not c.get("sparisce"):
@@ -951,14 +1043,19 @@ def main():
                 errors.append(f"{chi}: 'fa' è '{c.get('fa')}' (ci sono: {', '.join(servono)})")
                 continue
             ha, vuole = {r.get("quando") for r in c["risposte"]}, set(servono[c["fa"]].split())
+            di_persona = {"consegna", "rovinata", "lista_finita", "lista_mancante"} if c.get("lista") else set()      # in officina, quando gli si porta un'auto
+            vuole |= di_persona
+            if c.get("lista") and not c.get("cheLista"):
+                errors.append(f"{chi}: 'lista' senza 'cheLista'")
             for q in sorted(vuole - ha):
                 errors.append(f"{chi}: manca la risposta per '{q}'")
             for q in sorted(map(str, ha - vuole)):
                 errors.append(f"{chi}: la risposta '{q}' non capita mai")
             for r in c["risposte"]:
                 for l in r.get("righe") or [{}]:
-                    if not l.get("text") or l.get("speaker") not in ("{io}", c["nome"] + " (al telefono)"):
-                        errors.append(f"{chi}, '{r.get('quando')}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{c['nome']} (al telefono)'")
+                    voce = c["nome"] + ("" if r.get("quando") in di_persona else " (al telefono)")
+                    if not l.get("text") or l.get("speaker") not in ("{io}", voce):
+                        errors.append(f"{chi}, '{r.get('quando')}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{voce}'")
         for fn, m in missions.values():
             for passo in m.get("steps", []):
                 for l in passo.get("lines") or []:
