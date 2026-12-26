@@ -68,7 +68,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Nardò**
 - ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello · Chiesa di Sant'Antonio da Padova · Chiesa del Carmine col portale del convento · Chiesa di San Francesco da Paola
-- ❌ Chiese: Immacolata, Purità, Santa Chiara, Santa Teresa, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
+- 🔨 Santa Chiara
+- ❌ Chiese: Immacolata, Purità, Santa Teresa, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
 
 **Noha**
 - ✅ Torre dell'orologio · Casiceddhre
@@ -157,6 +158,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Chiesa di Santa Chiara, Nardò | `nardo_santa_chiara` | `claude/magical-brown-vntone` | 26/12/2026 |
 
 ## Fatti
 
