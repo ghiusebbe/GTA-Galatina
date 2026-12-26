@@ -1526,7 +1526,7 @@ def f():
 @insegna("soleto_il_barbarossa_bandiera")
 def f():
     """Tabacchi: lo scudo nero con la barba rossa e la corona."""
-    bandiera_(.9, 1.0)
+    bandiera_(.9, .93)
     oro = pittura("oro", .3, lucido=.6)
     z = pannello(scudo(.80, .92), pittura("nero", .4, lucido=.4), .022, 0, orlo=metallo("ferro"), largo=.022, alto=.010)
     figura_("imperial-crown", 0, .270, z, .26, oro)
