@@ -256,6 +256,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - quelle senza fondo, sul colore di quella casa;
     - di giorno i neon e i cassonetti accesi: che non sembrino troppo forti accanto alle altre;
     - i fili sottili (catenelle, corde, frange): da lontano possono tremolare.
+  - Nono giro, 26/12/2026: altre 50 (51 negozi), quasi tutte fra i locali più in vista di Lecce, Tuglie, Corigliano, Nardò, Casarano e Gallipoli (`Tools/insegne_vere_giro9.py`). **Non provate in gioco.** Oltre a quello scritto qui sopra, da guardare:
+    - le due che sporgono dal muro, I Galli e Lord (Lecce): che il pannello stia bene attaccato alla sua staffa;
+    - In Cattedrale (Ugento): col rosone è alta un metro e mezzo, che non tocchi un balcone;
+    - Dei Mille e Uno (Tuglie) e Daun (Casarano): i puntini piccoli da lontano possono tremolare;
+    - Arbor Vitae (Otranto), Porta Terra (Gallipoli) e Tarandini (San Cataldo): non hanno fondo, dipende dal colore della casa.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
