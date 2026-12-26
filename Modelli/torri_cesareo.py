@@ -133,9 +133,9 @@ class Torre:
         kit.frame[:] = prima
 
     def giro(self, o=0.0):
-        """la pianta sopra il cordone, chiusa in mezzo alla facciata, più larga di o."""
+        """la pianta sopra il cordone, chiusa in mezzo alla facciata, più larga di o. Gira nel verso di scultura.corsa: il profilo sporge in fuori."""
         h = self.H + o
-        return [(s * h, t * h) for s, t in ((0, 1), (-1, 1), (-1, -1), (1, -1), (1, 1), (0, 1))]
+        return [(s * h, t * h) for s, t in ((0, 1), (1, 1), (1, -1), (-1, -1), (-1, 1), (0, 1))]
 
     # ---- coronamento
     def mensola(self, x, w, z0, z1, sp, mat=None):

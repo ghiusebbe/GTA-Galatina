@@ -1,0 +1,34 @@
+{
+ "_note": "x lungo la facciata dello scalone (positivo verso nord-ovest), z dal prato, d verso nord-est; 0 = centro della pianta. La scala viene dal prospetto e dalla sezione in scala; la foto dà altezze, scarpa, scalone, archi, coronamento, torretta e finestre. 27 punti, scarto mediano 0,4 pixel su 1654. La foto è elencata in LEGGIMI.md e non sta nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "sudest": {
+   "file": "p-062-008.png",
+   "lato": [
+    1654,
+    1654
+   ],
+   "camera": [
+    1.6758,
+    -0.0263,
+    -1.5695,
+    -0.0076,
+    -54.4832,
+    1.9159,
+    6.3352,
+    0.2255,
+    0.0617
+   ]
+  }
+ }
+}

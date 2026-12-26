@@ -1,0 +1,34 @@
+{
+ "_note": "x lungo la facciata verso terra (positivo verso nord-nord-ovest), z dal piede del fianco di nord (il lato di sud ha il terreno 60 cm più su), d verso est-nord-est; 0 = centro della pianta. La scala viene dalla pianta (16 m di lato lungo: OpenStreetMap, ortofoto) e dai due prospetti in scala; la foto dà altezze e scarpe. 22 punti, scarto mediano 1 pixel su 1400. La foto è elencata in LEGGIMI.md e non sta nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "sud_est": {
+   "file": "p-058-004.png",
+   "lato": [
+    1400,
+    1400
+   ],
+   "camera": [
+    1.6335,
+    -0.1098,
+    -0.8525,
+    0.0104,
+    -29.4096,
+    3.0176,
+    25.4123,
+    0,
+    0
+   ]
+  }
+ }
+}
