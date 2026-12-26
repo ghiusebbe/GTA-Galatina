@@ -7,7 +7,7 @@ Quando una voce si comincia, lo stato va in [DA_FARE.md](DA_FARE.md); quando è 
 
 ## Scelte dall'utente (26/12/2026)
 
-L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16 e la 17 sono nel gioco, da provare in Unity; le altre non sono cominciate.** L'ordine è proposto, dalla più veloce da
+L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16, la 17 e la 18 sono nel gioco, da provare in Unity; la 19 non è cominciata.** L'ordine è proposto, dalla più veloce da
 giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dove c'è scritto *proposta* l'utente non si è ancora espresso.
 
 - [x] **16. Auto su commissione** (poco lavoro): Don Mimmo dà una lista di mezzi da rubare e da portare interi.
@@ -82,11 +82,11 @@ Nelle mappe: cerchio rosso = paese dove non passa nessuna missione; riquadro blu
 
 | | GTA 6 | Salento Stories |
 |---|---|---|
-| Terra | 83-114 km² (stime dei fan; Rockstar non dà cifre) | circa 450 km² |
+| Terra | 83-114 km² (stime dei fan; Rockstar non dà cifre) | circa 500 km², con il pezzo aggiunto a nord fino a Casalabate |
 | Mappa intera, mare compreso | circa 16 × 11 km | la terra sola occupa circa 28 × 29 km |
-| Centri abitati | 1 metropoli e una dozzina di cittadine | 29 paesi, l'8% della terra |
+| Centri abitati | 1 metropoli e una dozzina di cittadine | 32 paesi (erano 29 il 23/12/2026, quando coprivano l'8% della terra) |
 | Cose da trovare e sfide sparse | 397 acrobazie, 100 canestri, 42 prove coi droni, 40 gare | 10 tamburelli |
-| Negozi | oltre 600 | 1.700, quasi tutti solo facciata |
+| Negozi | oltre 600 | 2.900, quasi tutti solo facciata |
 
 **Conclusione**: non serve altra mappa, serve roba da fare in quella che c'è.
 

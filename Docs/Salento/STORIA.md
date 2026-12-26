@@ -201,7 +201,10 @@ Colonne **viola** sulla mappa (tasto **E** per entrare, visibili nel Diario `J` 
 - **Ferramenta / Armeria (`F`)** a Galatina e Gallipoli: acquista e cambia gratuitamente armi salvate e il **giubbotto rinforzato** (Vita massima 150).
 - **Officina Don Mimmo — Riparazione, Noleggio & Tuning (`O`)** a Galatina e Gallipoli. A piedi: ripari il veicolo vicino (€ 40) o noleggi un mezzo salentino. Al volante entri nell'officina vera, come in GTA: la telecamera gira attorno all'auto e scegli da un menu **Verniciatura** (8 tinte), **Cerchi**, **Alettoni**, **Minigonne**, **Cofano**, **Tetto**, **Fuoristrada** e **Prestazioni** (Motore Liv. 1–3, Assetto, Carrozzeria rinforzata). Il pezzo o il colore si vede sull'auto prima di pagare.
 - **Bacheca Taglie del Maresciallo Greco (`T`)** alla Villetta di Galatina e a Piazza Sant'Oronzo a Lecce: accetta incarichi rapidi su strada contro scagnozzi e corrieri sparsi nei paesi (ripetibili, con taglie da € 300 a € 550 e indicatore rosso sulla minimappa).
-- **Radio Salentina (tasto `R`)**: *Radio Norma*, *Radio Grecìa* (con notizie di Ninetta che reagiscono ai capitoli completati) e *TeleRamo FM*.
+- **Auto su commissione** (dal telefono, dopo la missione *Cavallo di ritorno*): Don Mimmo manda una lista di tre mezzi da rubare e portare interi sotto la serranda dell'officina di Galatina. Oppure il **cavallo di ritorno**: chiami il padrone e gliela rivendi al doppio, se all'appuntamento non trovi i carabinieri o i cugini con la mazza.
+- **Tassista abusivo** a Lecce (tasto `L` tenuto premuto, su un'auto qualsiasi): nove clienti, dai turisti ubriachi alle spose in ritardo, con una barra che dice come stanno. Dopo tre corse può arrivare il tassista con la licenza.
+- **Guerra dei parcheggi** a Gallipoli (stazione, lungomare, porto): all'abusivo con la pettorina paghi 5 €, oppure lo cacci o te lo compri; poi ci metti uno dei tuoi, che incassa da solo finché non tornano il vecchio padrone o il vigile.
+- **Radio Salentina (tasto `R`)**: *Radio Norma*, *Radio Grecìa* (con notizie di Ninetta che reagiscono ai capitoli completati), *TeleRamo FM* e *Radio Eden* (reggae e raggamuffin salentino).
 - **I 10 Tamburelli della Taranta**: collezionabili dorati rotanti vicino ai monumenti principali del Salento (+€ 200 ciascuno, +€ 3.000 completandoli tutti).
 
 ## Idee per espandere

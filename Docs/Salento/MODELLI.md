@@ -401,7 +401,7 @@ Due strade corrette:
 
 ![Insegne di Galatina](insegne_galatina.png)
 
-Circa **2.800 attività vere** dei 30 paesi (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco
+Circa **2.900 attività vere** dei 32 paesi (bar, caffè, ristoranti, pasticcerie, negozi, supermercati) sono nel gioco
 **nella loro posizione reale**, con il **nome storpiato** e un'**insegna originale** (non il logo vero). I dati vengono da OpenStreetMap
 e, per i bar, i locali e i negozi che lì mancano, da Overture Maps (voci con `"fonte": "overture"`).
 

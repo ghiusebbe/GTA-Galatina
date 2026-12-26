@@ -7,7 +7,7 @@
 Ogni contributo deve usare **solo asset liberi**:
 - **Codice e script**: MIT (`LICENSE`).
 - **Personaggi**: [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (**MIT**) oppure [MPFB / MakeHuman](https://www.makehumancommunity.org/) (**CC0**).
-- **Animazioni**: [Quaternius Universal Animation Library](https://quaternius.com/) (**CC0**).
+- **Animazioni**: [Quaternius Universal Animation Library](https://quaternius.com/) (**CC0**), gesti di Microsoft Rocketbox (**MIT**) e andature dal dataset [100STYLE](https://www.ianxmason.com/100style/) (**CC BY 4.0**, l'autore va nei crediti).
 - **Veicoli, monumenti, texture, arredi**: modelli nostri (Blender Python) o pack **CC0** (Poly Haven, ambientCG, Kenney, Quaternius).
 - **Veicoli da Sketchfab**: ammessi anche con licenza **CC-BY 4.0**, solo se l'autore va nei crediti ([CREDITI.md](CREDITI.md) e `Modelli/veicoli_esterni/LEGGIMI.md`). Si aggiungono in `Modelli/veicoli_esterni.json`.
 - **Dati geografici**: OpenStreetMap (**ODbL**, citare i contributori).
@@ -66,7 +66,28 @@ Per sostituire qualsiasi suono con un file **CC0** reale (`.ogg` o `.wav`):
 
 ---
 
-## 4. Validazione rapida prima di una Pull Request
+## 4. Cambiare le attività (un JSON per ognuna)
+
+Anche le attività sono nei dati, in `Assets/Salento/Resources/Salento/`: prezzi, premi, posti, persone e battute si cambiano senza toccare il codice.
+Le battute hanno `text` (dialetto) e `it` (traduzione), come nelle missioni.
+
+| File | Che cosa si cambia |
+|---|---|
+| `tassista.json` | Tassista abusivo: clienti (a che ora, da dove, che cosa li spaventa, mancia, battute), posti di Lecce, tariffe, il tassista vero |
+| `parcheggi.json` | Guerra dei parcheggi: dove sono, chi li tiene e chi ci metti tu, prezzi, incassi, ogni quanto arrivano i guai |
+| `auto_commissione.json` | Le liste di Don Mimmo: prezzi, in quanti paesi, premi (quanto vale ogni mezzo è `valore` in `veicoli.json`) |
+| `cavallo_di_ritorno.json` | I padroni delle auto rubate: che cosa dicono, chi paga e chi no, localizzatore, ore di quarantena |
+| `briscola.json`, `patrunu.json` | I tavoli: dove stanno, chi ci gioca e quanto è bravo, che cosa dice e con che faccia |
+| `slot.json`, `cavalli.json` | Puntate, simboli e premi della slot; nomi, quote e casacche dei cavalli |
+| `telefono.json` | Chi c'è in rubrica e da quando, prezzi, che cosa risponde |
+| `radio.json` | Le stazioni (da 3 a 7): nome, genere, logo, cartella dei brani |
+
+Dopo aver cambiato le figure della slot o dei cavalli si rilanciano `Tools/genera_slot.py` e `Tools/corsa_cavalli.py`; il resto si legge all'avvio.
+Che cosa fa ogni file, riga per riga, è in [STRUTTURA.md](STRUTTURA.md#cartelle-del-gioco).
+
+---
+
+## 5. Validazione rapida prima di una Pull Request
 
 Senza nemmeno aprire Unity, puoi validare mappa, missioni, veicoli e personaggi con il Python incluso in Blender:
 
