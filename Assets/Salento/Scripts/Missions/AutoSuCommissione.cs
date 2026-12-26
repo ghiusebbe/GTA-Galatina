@@ -9,7 +9,8 @@ namespace Salento.Missions
     /// <summary>
     /// Auto su commissione: Don Mimmo vuole tre auto, il telefono dice quali, in che paese e in che via (MissionHUD.Telefono.cs). Quelle
     /// ferme le mette qui, nella via giusta; quella che gira la chiede al traffico. Va bene qualsiasi auto rubata di quel modello. Si porta
-    /// sotto la sua serranda (OfficinaGarage) e paga secondo com'è ridotta. Che cosa chiede e quanto paga: ListaAuto.cs.
+    /// sotto la sua serranda (OfficinaGarage) e paga secondo com'è ridotta. Che cosa chiede e quanto paga: ListaAuto.cs. Oppure la si ridà al
+    /// padrone: CavalloDiRitorno.cs.
     /// </summary>
     public class AutoSuCommissione : MonoBehaviour
     {
@@ -41,11 +42,11 @@ namespace Salento.Missions
         Vector3 m_consegna;
         bool m_haConsegna;
 
-        Car m_mia, m_giaMia;                             // il mezzo che sto guidando, e l'ultimo della lista su cui sono salito
+        Car m_mia;                                       // il mezzo che sto guidando
         AutoCercata m_voce;                              // la voce a cui corrisponde, se c'è
         Car m_suona; float m_suonaFino, m_colpo;
         string m_avviso; float m_avvisoFino;
-        string m_testo; int m_testoPaga = -1; bool m_testoStelle;
+        string m_testo, m_testoChi; int m_testoPaga = -1; bool m_testoStelle;
 
         void Awake() { Instance = this; }
         void OnDestroy() { if (Instance == this) Instance = null; }
@@ -73,7 +74,10 @@ namespace Salento.Missions
             && (SalentoJobs.Instance == null || !SalentoJobs.Instance.Active);
 
         /// <summary>Dove si porta l'auto che sto guidando (per le mappe), null se non è della lista.</summary>
-        public Vector3? Target => Porto ? m_consegna : (Vector3?)null;
+        public Vector3? Target => Porto ? (DalPadrone ? CavalloDiRitorno.Instance.Posto : m_consegna) : (Vector3?)null;
+
+        /// <summary>L'auto che sto guidando va all'appuntamento col padrone invece che in officina.</summary>
+        bool DalPadrone => CavalloDiRitorno.Instance != null && CavalloDiRitorno.Instance.Porta(m_mia);
 
         void Update()
         {
@@ -87,7 +91,13 @@ namespace Salento.Missions
                 m_mia = me.CurrentVehicle;
                 m_voce = Voce(m_mia);
                 m_testoPaga = -1;
-                if (m_voce != null && m_mia != m_giaMia) Rubata(m_mia, me);
+                if (CavalloDiRitorno.Instance != null && CavalloDiRitorno.Instance.Ripresa(m_mia, m_voce))
+                {
+                    if (m_voce != null) m_voce.presa = m_mia;
+                    foreach (var c in m_cerca) if (c.voce == m_voce) c.messa = m_mia;       // finché ce l'ho io, nella sua via non ne arriva un'altra
+                }
+                else if (m_voce != null && m_mia != m_voce.presa) Rubata(m_mia, me);
+                else if (m_voce != null && CavalloDiRitorno.Instance != null) CavalloDiRitorno.Instance.Torna(m_mia, m_voce);
             }
             if (m_suona != null)
             {
@@ -104,7 +114,8 @@ namespace Salento.Missions
         AutoCercata Voce(Car car)
         {
             if (car == null || car.nonRubata || car.IsWrecked || !Compra) return null;
-            foreach (var a in Save.listaAuto) if (!a.fatta && a.model == car.Model) return a;
+            foreach (var a in Save.listaAuto)
+                if (!a.fatta && a.model == car.Model) return CavalloDiRitorno.Nasconde(a) && !CavalloDiRitorno.Instance.Quella(car) ? null : a;     // una uguale è già nascosta
             return null;
         }
 
@@ -131,6 +142,7 @@ namespace Salento.Missions
             foreach (var c in m_cerca)
             {
                 if (c.voce.fatta) { Togli(c.freccia); c.freccia = null; continue; }
+                if (CavalloDiRitorno.Nasconde(c.voce)) { Togli(c.freccia); c.freccia = null; c.messa = null; c.dopo = Time.time + 60f; continue; }
                 if (c.voce.gira) FaiPassare(w, c, io);
                 else Parcheggia(c, io);
                 Indica(c, me, io);
@@ -206,7 +218,7 @@ namespace Salento.Missions
         {
             if (c.messa != null)
             {
-                bool mossa = c.messa.IsWrecked || c.messa == m_giaMia;
+                bool mossa = c.messa.IsWrecked || c.messa == c.voce.presa;
                 float d = (c.messa.transform.position - io).sqrMagnitude;
                 if (mossa)
                 {
@@ -289,9 +301,10 @@ namespace Salento.Missions
         /// <summary>Appena salito. Quella parcheggiata ha l'antifurto, e chi è lì vicino chiama i carabinieri; se c'era qualcuno al volante la denuncia la fa lui (WantedSystem).</summary>
         void Rubata(Car car, Ped me)
         {
-            m_giaMia = car;
+            m_voce.presa = car;
             bool ferma = false;
             foreach (var c in m_cerca) ferma |= c.messa == car;
+            if (CavalloDiRitorno.Instance != null) CavalloDiRitorno.Instance.Presa(car, m_voce);
             if (!ferma) return;
             ParkedVehicles.Abbandonata(car);
             m_suona = car;
@@ -317,30 +330,46 @@ namespace Salento.Missions
             var voce = Voce(car);
             if (voce == null) return;
             var mm = MissionManager.Instance;
-            var save = mm.Save;
             float salute = car.Health / car.MaxHealth;
-            int paga = ListaAuto.Paga(car.Model, salute);
-            string nome = VehicleCatalog.GetName(car.Model);
             Destroy(car.gameObject);
-            m_voce = null;
-            m_suona = null;
-
-            voce.fatta = true;
-            save.autoPortate++;
-            bool finita = save.listaAuto.TrueForAll(a => a.fatta);
-            if (finita) { paga += ListaAuto.Premio(save.listeAuto); save.listeAuto++; save.listaAuto = new List<AutoCercata>(); }
-            save.autoGuadagno += paga;
-            save.AddMoney(paga);                 // salva anche il resto
-            mm.ShowBigMessage(finita ? "Lista finita" : "Consegnata", "+" + Hud.Euro(paga), nome);
+            if (CavalloDiRitorno.Instance != null) CavalloDiRitorno.Instance.Dimentica(voce);
+            bool finita = Chiudi(voce, ListaAuto.Paga(car.Model, salute), out bool tutte);
             foreach (var c in Telefono.Contatti)
                 if (!string.IsNullOrEmpty(c.lista))
-                    foreach (var l in Telefono.Risponde(c, finita ? "lista_finita" : salute < 0.5f ? "rovinata" : "consegna", null, null)) mm.ShowSubtitle(l);
+                    foreach (var l in Telefono.Risponde(c, tutte ? "lista_finita" : finita ? "lista_mancante" : salute < 0.5f ? "rovinata" : "consegna", null, null)) mm.ShowSubtitle(l);
+        }
+
+        /// <summary>Il padrone se l'è ripresa e ha pagato lui (CavalloDiRitorno): in lista vale come fatta, ma Don Mimmo il premio non lo dà più.</summary>
+        public void Ridata(AutoCercata voce, Car car, int paga)
+        {
+            voce.resa = true;
+            foreach (var c in m_cerca) if (c.messa == car) c.messa = null;
+            if (Chiudi(voce, paga, out _)) Avvisa("Lista finita, ma senza il premio di Don Mimmo", 6f);
+        }
+
+        /// <summary>Paga e segna la voce come fatta. Vero se era l'ultima; tutte = le ha avute tutte Don Mimmo, che ci mette il premio.</summary>
+        bool Chiudi(AutoCercata voce, int paga, out bool tutte)
+        {
+            var save = Save;
+            voce.fatta = true;
+            if (voce.resa) save.autoRese++; else save.autoPortate++;
+            bool finita = save.listaAuto.TrueForAll(a => a.fatta);
+            tutte = finita && !save.listaAuto.Exists(a => a.resa);
+            if (tutte) paga += ListaAuto.Premio(save.listeAuto);
+            if (finita) { save.listeAuto++; save.listaAuto = new List<AutoCercata>(); }
+            save.autoGuadagno += paga;
+            save.AddMoney(paga);                 // salva anche il resto
+            MissionManager.Instance.ShowBigMessage(voce.resa ? Padroni.Ridata(voce) : finita ? "Lista finita" : "Consegnata", "+" + Hud.Euro(paga), VehicleCatalog.GetName(voce.model));
+            m_voce = null;
+            m_suona = null;
             m_prossimo = Time.time + 8f;         // la lista nuova arriva quando ha finito di parlare
+            return finita;
         }
 
         /// <summary>Il punto da segnare sulla mappa per una voce: l'auto, se c'è già, o il mezzo della sua via; per quella che gira, il paese.</summary>
         public Vector3 Dove(AutoCercata a)
         {
+            if (CavalloDiRitorno.Nasconde(a)) return new Vector3(CavalloDiRitorno.Nascosta.x, CavalloDiRitorno.Nascosta.y, CavalloDiRitorno.Nascosta.z);
             foreach (var c in m_cerca)
                 if (c.voce == a && !a.gira) return c.messa != null ? c.messa.transform.position : c.posti[0].p;
             return SalentoWorld.Instance.GetTownCenter(a.paese);
@@ -357,16 +386,19 @@ namespace Salento.Missions
             if (me == null || mm == null || !Hud.Adesso || PlayerController.UiOpen || PlayerController.CutsceneActive) return;
             if (Porto && string.IsNullOrEmpty(mm.CurrentObjective))
             {
-                int paga = ListaAuto.Paga(m_mia.Model, m_mia.Health / m_mia.MaxHealth);
+                bool padrone = DalPadrone;
+                int paga = padrone ? CavalloDiRitorno.Instance.Prezzo(false) : ListaAuto.Paga(m_mia.Model, m_mia.Health / m_mia.MaxHealth);
                 bool stelle = WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0;
-                if (paga != m_testoPaga || stelle != m_testoStelle)
+                string chi = padrone ? CavalloDiRitorno.Instance.Al : "a Don Mimmo";
+                if (paga != m_testoPaga || stelle != m_testoStelle || chi != m_testoChi)
                 {
                     m_testoPaga = paga;
                     m_testoStelle = stelle;
+                    m_testoChi = chi;
                     string mezzo = VehicleCatalog.GetKind(m_mia.Model) switch { "moto" => "la moto", "ape" => "l'Apetta", "furgone" => "il furgone", _ => "l'auto" };
-                    m_testo = $"{(stelle ? "Semina i carabinieri, poi porta" : "Porta")} {mezzo} a <color=#ffdb92>Don Mimmo</color>: {Hud.Euro(paga)}";
+                    m_testo = $"{(stelle ? "Semina i carabinieri, poi porta" : "Porta")} {mezzo} <color=#ffdb92>{chi}</color>: {Hud.Euro(paga)}";
                 }
-                var (metri, gradi) = MissionHUD.Rotta(me.transform.position, m_consegna);
+                var (metri, gradi) = MissionHUD.Rotta(me.transform.position, padrone ? CavalloDiRitorno.Instance.Posto : m_consegna);
                 Hud.Obiettivo(m_testo, metri, gradi, -1f);
             }
             if (Time.time < m_avvisoFino && !Hud.Avviso(Hud.Posto.Avviso, m_avviso, Color.white, 32f)) m_avvisoFino += Time.deltaTime;   // aspetta il suo posto

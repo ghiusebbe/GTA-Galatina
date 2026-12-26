@@ -1,8 +1,8 @@
 # "Trucco" dei personaggi della storia fatti con Rocketbox: età, capelli, colori dei vestiti e cappello, per non avere in
 # scena la faccia o il vestito di un passante. Tutto generato qui (nessuna foto): si dipinge sulle texture Rocketbox (MIT).
-# Uso: blender -b <testa+corpo.blend> --python Tools/personaggi_trucco.py -- <don_toto|mamma_nzina|commissaria|nonna_tetta|scagnozzo_03|scarpone> [out.blend]
+# Uso: blender -b <testa+corpo.blend> --python Tools/personaggi_trucco.py -- <don_toto|mamma_nzina|commissaria|scagnozzo_03|scarpone> [out.blend]
 # (lo chiama Tools/genera_folla_rocketbox.py per le voci con "trucco"; prima di rig_ual.py).
-# Senza Rocketbox, per chi cambia solo le texture: blender -b --python Tools/personaggi_trucco.py -- nonna_tetta --gioco [cartella di uscita]
+# Senza Rocketbox, per chi cambia solo le texture: blender -b --python Tools/personaggi_trucco.py -- don_toto --gioco [cartella di uscita]
 # ridipinge i PNG del personaggio già nel gioco. Parte da quelli puliti: se sono già truccati, prima vanno ripresi da git.
 # Le teste Rocketbox hanno tutte lo stesso disegno UV: le coordinate del viso qui sotto (su 1024, dall'alto a sinistra)
 # valgono per tutte: occhi (440,290) e (584,290), naso (512,365), bocca (512,413).
@@ -600,57 +600,6 @@ elif chi == "commissaria":
     tinta(corpo.rgb, (0.66, 0.475, 0.37), nuda, 0.85)
     bianca = ((corpo.rgb[..., 2] >= corpo.rgb[..., 0]) & (L > 0.45)).astype(np.float32); mescola(corpo.rgb, L[..., None] * np.array([1.0, 0.99, 0.965], np.float32), bianca)
     corpo.salva()
-
-elif chi == "nonna_tetta":
-    # ottant'anni: capelli bianchi, il viso segnato di chi ha raccolto olive, sopracciglia rade e grigie
-    # contorno della pelle su questa testa: fuori, sopra il collo, è tutto capelli
-    contorno = [(190, 490), (236, 440), (256, 392), (288, 332), (318, 300), (334, 250), (358, 196), (382, 162), (430, 140), (512, 134),
-                (560, 147), (600, 164), (636, 168), (652, 184), (674, 228), (702, 266), (736, 306), (768, 338), (802, 362), (812, 400), (814, 440), (834, 490)]
-    dentro = np.zeros(X.shape, bool)
-    for (x0, y0), (x1, y1) in zip(contorno, contorno[1:] + contorno[:1]):
-        if y0 != y1: dentro ^= ((Y > min(y0, y1)) & (Y <= max(y0, y1))) & (X < x0 + (Y - y0) * (x1 - x0) / (y1 - y0))
-    capelli = (Y < 474) & ~dentro | (Y > 820) & (X > 590)                       # in basso a destra: l'interno del caschetto
-    capelli = sfoca(capelli.astype(np.float32), 2.5 * testa.k)
-    if lum(testa.rgb)[capelli > 0.9].mean() > 0.4: raise SystemExit("è già truccata: prima riprendi da git le texture di partenza")
-    p = pelle_viso(testa) * (1 - capelli)
-
-    bianchi(testa, capelli, 0.66)
-    ciocche = Tex("opacity", "color"); cx_, cy_ = griglia(ciocche)
-    ciglia = ((cx_ < 290) & (cy_ > 750)).astype(np.float32)                      # in basso a sinistra ci sono le ciglia: restano scure
-    bianchi(ciocche, (1 - ciglia) * (ciocche.px[..., 3] > 0.02), 0.66)
-    # le ciocche che pendono sotto la chioma prendono meno luce: più chiare e coi fili più morbidi, se no all'orecchio c'è uno scalino
-    zt = max((MW @ v.co).z for v in C.data.vertices); sotto = sfoca(maschera(ciocche, lambda c, n, i: c.z < zt - 0.135, "opacity", 2), 4 * ciocche.k) * (1 - ciglia)
-    piu = np.clip(0.76 + 0.8 * (ciocche.rgb - 0.66), 0.45, 0.95); ciocche.rgb[:] = ciocche.rgb * (1 - sotto[..., None]) + piu * sotto[..., None]
-    ciocche.px[..., 3] *= sfoca(1 - 0.75 * attaccatura(ciocche, "opacity", 0.018) * (1 - ciglia), 3 * ciocche.k); ciocche.salva()
-
-    # pelle: meno rosa e più spenta, qualche macchia, rughe piene
-    testa.rgb[:] *= 1 - p[..., None] * np.array([0.05, 0.075, 0.075], np.float32)
-    eta(testa, testa_n, 1.0); macchie(testa, (330, 200, 700, 480), 26, 0.12)
-    r = Rughe(testa)                                                             # oltre a quelle di eta(): palpebre, guance e mento di una faccia magra
-    r.solco([(410, 268), (436, 258), (466, 266)], 2.6, 0.30)
-    r.solco([(404, 332), (426, 348), (452, 346)], 3.6, 0.17)
-    r.solco([(428, 378), (418, 404), (420, 440)], 5.5, 0.15); r.solco([(386, 356), (374, 392), (384, 436)], 6.0, 0.12)
-    for x in (470, 484, 498): r.solco([(x, 428), (x + 1, 440)], 1.1, 0.24)
-    r.solco([(470, 452), (490, 459), (512, 461), (534, 459), (554, 452)], 2.6, 0.30, specchio=False)
-    r.solco([(462, 520), (458, 580), (466, 640)], 7.0, 0.16)
-    r.applica(testa_n)
-    # grana fine: le grinze sottili che a ottant'anni prendono tutta la faccia (rade di traverso, fitte in su e in giù)
-    g = rng.random((testa.n, testa.n), np.float32) - 0.5
-    fine = np.stack([sfoca(g, 1), sfoca(np.roll(g, 7, 0), 2)], -1); fine = fine / (fine.std((0, 1)) + 1e-6)
-    testa.rgb[:] *= 1 - (p * 0.018)[..., None] * (fine[..., :1] + fine[..., 1:]) * np.array([1.0, 1.25, 1.35], np.float32)
-    testa_n.rgb[..., :2] += p[..., None] * 0.012 * fine
-    incavo = np.maximum(ellisse(testa, 418, 392, 34, 44, .9), ellisse(testa, 606, 392, 34, 44, .9))    # guance scavate
-    occhiaie = np.maximum(ellisse(testa, 440, 314, 36, 15, .7), ellisse(testa, 584, 314, 36, 15, .7))
-    testa.rgb[:] *= 1 - (incavo * 0.55 + occhiaie)[..., None] * np.array([0.10, 0.15, 0.12], np.float32)
-    labbra = ellisse(testa, 512, 415, 54, 22, .25) * gradino(testa.rgb[..., 0] - testa.rgb[..., 1], 0.18, 0.30)
-    tinta(testa.rgb, (0.62, 0.40, 0.33), labbra * 0.8, 0.8)
-    # sopracciglia: quelle scure si spengono, sopra pochi peli grigi
-    for s in (1, -1):
-        arco = ellisse(testa, 512 + s * 72, 254, 56, 11, .5) * gradino(-lum(testa.rgb), -0.52, -0.30)
-        mescola(testa.rgb, (0.60, 0.46, 0.37), np.clip(arco, 0, 1) * 0.70)
-        def zona(r, s=s):
-            u = r.random(); return 512 + s * (30 + 84 * u), 256 - 9 * math.sin(math.pi * (0.15 + 0.7 * u)) + r.uniform(-3, 3)
-        peli(testa, zona, 60, 7, (0.62, 0.58, 0.53), lambda x, y, s=s: (0.0 if s > 0 else math.pi) - s * 0.25, 0.4)
 
 elif chi == "scagnozzo_03":
     # guardia de Li Fiacchi: il più grosso e il più vecchio dei tre, rasato, barba corta che ingrigisce, cicatrice, taranta tatuata sul collo
