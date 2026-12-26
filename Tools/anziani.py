@@ -30,8 +30,12 @@ da davanti; si leggono su una foto con la griglia):
     triangoli   della testa (3000)
     pelle       per quanto si moltiplica il colore [1, 1, 1]            uniforme   0-1, quanto togliere le chiazze larghe
     bianchi     quanto sono chiari i capelli da sbiancare              stoffa     da quanto un colore lontano dalla pelle è un vestito (.30)
+    tingi       [r, g, b] dei capelli di chi li ha castani o biondi     ciocche    quanto si vedono le ciocche (.8)
+    chioma      da dove a dove un colore smette di essere pelle e diventa capelli, 0-1 ([.35, .60])
     occhiali    vero se li porta: si tolgono dalla faccia (la pelle sotto si ricostruisce) e si rifanno sullo stesso contorno, attaccati alla testa
     largo       quanto lontano dal collo Rocketbox una cosa è un vestito da buttare, in metri (.013; di più per una faccia larga)
+    colletto    vero = collo e capelli che bucano il colletto si spingono sotto la stoffa; un numero = fin dove, in metri sopra "capelli" (.010; meno di zero se
+                sfrangia un caschetto)
     sfuma       per i capelli corti: in quanti metri, sulla nuca, diventano pelle (0 = taglio netto)
     distendi    {forma del viso: quanto}: ferma la faccia in un'espressione più calma
 """
@@ -144,7 +148,10 @@ class Persona:
         self.U = c.uvc * [1024, -1024] + [0, 1024]
         ut = self.U[c.c]
         bulbi = np.hypot(ut[:, :, 0].mean(1) - 269, ut[:, :, 1].mean(1) - 955) < 60
-        self.viso = self.pelle & ~bulbi & (ut[:, :, 1].max(1) < 760)      # le facce della mappa del viso, del collo e del petto
+        y = self.V[c.t][:, :, 1]
+        petto = y.max(1) < self.V[:, 1].max() - .30                          # nelle donne il fondo dello scollo sta più giù, nella mappa, accanto alla bocca
+        self.linguetta = bool((self.pelle & petto).any())
+        self.viso = self.pelle & ~bulbi & ((ut[:, :, 1].max(1) < 760) | petto)   # le facce della mappa del viso, del collo e del petto
         self.pelle_sola = np.zeros(len(self.V), bool)
         self.pelle_sola[c.t[self.pelle]] = True
         self.pelle_sola[c.t[~self.pelle]] = False
@@ -414,6 +421,10 @@ def fondi(A, P, V, D, taglio, capelli, fondo, sporge, occhiali=None):
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=3, use_grid_fill=True)
     bmesh.ops.triangulate(bm, faces=bm.faces)
+    if P.linguetta:                                                       # lo scollo delle donne finisce a punta: si allunga sotto i vestiti, così l'orlo storto non si vede
+        orlo = [e for e in bm.edges if e.is_boundary and all(x.co.z < taglio[0] - .02 and x.co.y < (fronte + nuca) / 2 for x in e.verts)]
+        nuovi = [x for x in bmesh.ops.extrude_edge_only(bm, edges=orlo)["geom"] if isinstance(x, bmesh.types.BMVert)]
+        bmesh.ops.translate(bm, verts=nuovi, vec=(0, .004, -.022))
     # in cima il nostro collo si stringe (o si allarga) fino al suo: niente gradino
     suo = BVHTree.FromObject(A, bpy.context.evaluated_depsgraph_get())
     for x in bm.verts:
@@ -515,6 +526,30 @@ def alleggerisci(B, triangoli):
     bmesh.ops.delete(bm, geom=[x for x in bm.verts if not x.link_faces], context="VERTS")
     bm.to_mesh(B.data)
     bm.free()
+
+
+def sotto_i_vestiti(B, P, V, capelli, sopra=.010, margine=.004):
+    """Collo e punte dei capelli che bucano il colletto tornano dentro: ogni punto non sta più lontano dall'asse del collo della stoffa più esterna."""
+    c, v = P.c, a_blender(V)
+    corpo = np.array(["head" not in n for n in c.mat])[c.m]
+    vestito = BVHTree.FromPolygons([tuple(x) for x in v], [tuple(int(i) for i in t) for t in c.t[corpo & ~P.viso]])
+    q = punti_di(B)
+    basso = np.where(q[:, 2] < capelli + sopra)[0]
+    collo = q[(q[:, 2] < capelli) & (q[:, 2] > capelli - .04)]
+    asse = (collo[:, :2].min(0) + collo[:, :2].max(0)) / 2
+    for i in basso:
+        r = q[i, :2] - asse
+        quanto = np.linalg.norm(r)
+        if quanto < .02:
+            continue
+        r = r / quanto
+        p = vestito.ray_cast(Vector((*(asse + r * .5), q[i, 2])), Vector((*-r, 0)), .5 - .02)[0]
+        if p is not None:
+            stoffa = np.linalg.norm(np.array(p[:2]) - asse)
+            if quanto > stoffa - margine:
+                q[i, :2] = asse + r * max(.02, stoffa - margine)
+    B.data.vertices.foreach_set("co", q.astype(np.float32).ravel())
+    B.data.update()
 
 
 def stendi(B, coperta=None, modo="ANGLE_BASED"):
@@ -717,6 +752,28 @@ def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella, occh
         sat = (nuovo[..., 0] - nuovo[..., 2]) / np.maximum(nuovo.max(2), .05)
         k = (sfoca(gradino(-sat, -.40, -.30), 1.5) * ((z > capelli) & ((z > naso[2] - .004) | (y > naso[1] + .09))))[..., None]
         nuovo = nuovo * (1 - k) + np.clip(lum[..., None] * np.array([1.02, 1., .97]) * D["bianchi"], 0, .92) * k
+    if D.get("tingi"):                                                       # capelli castani: dal colore della pelle a quello dei capelli
+        capo = ok & (c_e > .9) & (y > naso[1] + .10) & (z > naso[2] + .02)
+        tratti = np.dstack([np.log(np.maximum(lum, .03)) * .5, np.log(np.maximum(nuovo[..., 2], .02) / np.maximum(nuovo[..., 0], .02))])
+        qui, la = np.median(tratti[gote], 0), np.median(tratti[capo], 0)
+        pieno = ok & (c_e > .5)                                              # si sfuma solo fra punti veri, se no resta una riga lungo la cucitura
+        dentro = lambda m, q, r: sfoca(np.where(q if m.ndim < 3 else q[..., None], m, 0), r) / np.maximum(sfoca(q.astype(float), r), 1e-3).reshape(q.shape + (1,) * (m.ndim - 2))
+        t = ((dentro(tratti, pieno, 1) - qui) @ (la - qui)) / ((la - qui) ** 2).sum()
+        # occhi, bocca, narici e ombre del viso no: un ovale attorno al naso, che in alto si ferma alle sopracciglia
+        ovale = np.hypot((x - naso[0]) / .060, (z - naso[2] - .005) / np.where(z > naso[2], .062, .085)) + 9 * (y > naso[1] + .085)
+        k = gradino(t, *D.get("chioma", (.35, .60))) * gradino(ovale, .85, 1.05) * (z > capelli - .012) * (c_e > .5)
+        cima = np.maximum(gradino(z, naso[2] + .115, naso[2] + .125), gradino(y, naso[1] + .145, naso[1] + .155) * (z > capelli))
+        k = np.maximum(k, cima)                                              # lì la pelle non c'è, qualunque colore abbia
+        k = dentro(k, pieno, 1.2)[..., None]
+        # all'attaccatura il colore è mezzo pelle e mezzo capelli, più chiaro: la luce si prende dai capelli lì accanto
+        veri = pieno & (t > .85)
+        accanto = np.where(sfoca(veri.astype(float), 5) > .02, dentro(lum, veri, 5), np.median(lum[capo]))
+        orlo = gradino(dentro((pieno & (t < .3) & (cima < .5)).astype(float), pieno, 3), .02, .15)
+        orlo = np.maximum(orlo, gradino(-t, -.6, -.3))
+        luci = lum * (1 - orlo) + np.minimum(lum, accanto) * orlo
+        ciocche = np.clip(luci / np.maximum(np.median(lum[capo]), .05), .3, 1.7) ** D.get("ciocche", .8)
+        nuovo = nuovo * (1 - k) + np.clip(ciocche[..., None] * np.array(D["tingi"]), 0, .93) * k
+        lum = nuovo.sum(2) / 3
     r = lum / tono.mean()                                                    # vicino al taglio anche i resti troppo chiari (camicia) o troppo scuri (colletto)
     resti = (croma > D.get("stoffa", .30)) | ((z < piano + .035) & ((r > 1.18) | (r < .60)))
     resti &= (z < mento[2] + .004) | (y > naso[1] + .075)                     # il viso no: i baffi bianchi non sono stoffa
@@ -737,7 +794,7 @@ def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella, occh
         orlo = ok & (c_e < .5) & (z > piano - .010) & (y > naso[1] + .085)
         stoffa = ok & (c_e > .9) & (y > naso[1] + .085)
         col[orlo] = np.median(nuovo[stoffa], 0) * .7
-        vuoti &= ~orlo
+        vuoti &= ~orlo & (z > piano - .035)                                   # più giù c'è solo il petto, mai la stoffa
     else:                                                                     # dietro le orecchie, fra cappello e nuca: i capelli della nuca
         nuca = ok & (c_e > .9) & (y > naso[1] + .10) & (z > capelli) & (z < capelli + .025)
         if nuca.any():
@@ -1302,14 +1359,21 @@ def uno(L, nome, a, voce, teste):
     occhiali = Occhiali(A, loro[:2], np.array(D.get("pelle", (1, 1, 1)))) if D.get("occhiali") else None
     bocca = Bocca(A, loro[3:6], np.array(D.get("pelle", (1, 1, 1))))
     B, estremi = fondi(A, P, V, D, taglio, capelli, voce.get("fondo", 1), sporge, occhiali)
-    alleggerisci(B, D.get("triangoli", TRIANGOLI))
-    u, li, v, grande = stendi(B, A if D.get("foulard") else None)
     viso = (loro[0] + loro[1]) / 2 + [0, 0, -.025]
-    uv = ingrandisci(B, u, li, v, viso, grande)
-    if not largo_del_viso(uv, li, v, viso) >= .03:                           # stesa male (di solito gli occhiali): più lento, ma senza pieghe
-        u, li, v, grande = stendi(B, A if D.get("foulard") else None, "MINIMUM_STRETCH")
+    intera = B.data
+    # la stesa della texture riesce o no per un soffio, e non sempre allo stesso modo: si riprova con qualche triangolo in più o in meno
+    prove = [("ANGLE_BASED", k * 23 * (-1) ** k) for k in range(9)] + [("MINIMUM_STRETCH", 0)]     # l'ultima è lenta e fa le pieghe
+    for modo, di_piu in prove:
+        B.data = intera.copy()
+        alleggerisci(B, D.get("triangoli", TRIANGOLI) + di_piu)
+        if D.get("colletto"):
+            sotto_i_vestiti(B, P, V, capelli, .010 if D["colletto"] is True else D["colletto"])
+        u, li, v, grande = stendi(B, A if D.get("foulard") else None, modo)
         uv = ingrandisci(B, u, li, v, viso, grande)
-        print(f"  stesa di nuovo, viso {largo_del_viso(uv, li, v, viso):.3f}")
+        if largo_del_viso(uv, li, v, viso) >= .03:
+            break
+    if (modo, di_piu) != prove[0]:
+        print(f"  stesa {'di nuovo' if modo != 'ANGLE_BASED' else f'con {di_piu:+d} triangoli'}, viso {largo_del_viso(uv, li, v, viso):.3f}")
     if not np.isfinite(uv).all() or largo_del_viso(uv, li, v, viso) < .01:
         raise SystemExit(f"{nome}: la texture della testa non si stende (viso {largo_del_viso(uv, li, v, viso):.3f}); prova con \"salda\" o altri \"triangoli\"")
     uv = MARGINE + (1 - MARGINE) * uv                                        # un margine a sinistra e in basso, per i colori di montatura, bocca e denti

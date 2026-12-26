@@ -14,11 +14,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Generata a runtime da `world.json`.
 - **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
 - **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai; le due linee del treno per Brindisi e Manduria si vedono proseguire oltre la recinzione, ma lì c'è un tronchino. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
-- **31 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano... con le marine di Frigole, San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
+- **32 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano, San Pancrazio... con le marine di Frigole, San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
 - **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa: da sopra Casalabate a Frigole, San Cataldo, Otranto, Leuca, Gallipoli e Porto Cesareo.
 - **57 stradine di campagna** dove passano quelle vere (Trepuzzi, Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
-- **Ferrovia** con 20 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre. Il giro è quello delle linee vere, comprese la Gallipoli–Casarano che passa accanto a Taviano e le due che escono dalla mappa.
+- **Ferrovia** con 21 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre. Il giro è quello delle linee vere, comprese la Gallipoli–Casarano che passa accanto a Taviano e le due che escono dalla mappa.
 - **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno. A Otranto la tangenziale passa su due viadotti alti più di 20 metri, coi piloni nella valle e le stradine sotto.
 - **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.
 - **Uliveti**, anche quelli seccati dalla Xylella. Quello di nonna Tetta è mezzo sano e mezzo secco, con l'aia, le reti per la raccolta e il casolare crollato in cui si entra. Poi pini, lecci, palme e pajare.
@@ -38,11 +38,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Paesi reali
 
-- Tutti i 31 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
+- Tutti i 32 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
 - Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (36.000 corpi di fabbrica misurati).
 - Isolati veri tutti al loro posto, anche al bordo del paese.
 - Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
 - Squinzano, a nord di Lecce, è l'ultima fermata prima di Brindisi: la stazione col suo piazzale, il centro storico attorno a Piazza San Nicola, il viale largo di Piazza Vittoria e, oltre i binari, il Santuario dell'Annunziata. Via Diaz passa sotto la ferrovia, come nella realtà.
+- San Pancrazio Salentino, nell'angolo a nord-ovest che prima era tutto campagna: Piazza Umberto Primo con la chiesa madre, il corso dritto fino a Via Taranto, i quartieri fitti di case basse e, oltre la ferrovia per Manduria, la parte nuova. Ci si arriva da Salice in auto o in treno, e da lì parte la strada per Avetrana e Torre Colimena.
 - Frigole, il borgo di bonifica a nord-est di Lecce: le case basse attorno alla chiesa di Santa Maria Goretti, la pineta, i campi, la spiaggia coi lidi e il porticciolo. Dietro il ponte ci sono la darsena, il canale fino al bacino di Acquatina e il piazzale con un centinaio di barche tirate a secco, messe in fila come nella foto aerea.
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
@@ -244,7 +245,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - "Il ritorno" è la prima missione scritta così.
 - Ogni battuta può avere un umore: chi parla punta il dito arrabbiato, abbassa la testa triste, si mette le mani nei capelli, si tira indietro sorpreso coi palmi aperti, ride, implora a mani giunte o alza le spalle.
 - Uccio e 18 personaggi della storia e delle secondarie (dal 23/12/2026 anche Don Totò, Mamma Nzina e la commissaria, dal 26/12/2026 donna Cesira, cummare Ndata e mesciu Chiccu, che prima avevano il corpo di un passante) hanno la faccia animata (da Microsoft Rocketbox): muovono le labbra sulle parole della battuta, sbattono le palpebre e cambiano espressione; i passanti che chiacchierano muovono la bocca.
-- **Nonna Tetta, donna Cesira, cummare Ndata e mesciu Chiccu** sono anziani per davvero, ognuno con una faccia sua; quando un anziano parla la bocca si apre e si vedono i denti.
+- **Nonna Tetta, zia Filomena, za' Nunziata, donna Cesira, cummare Ndata e mesciu Chiccu** sono anziani per davvero, ognuno con una faccia sua; quando un anziano parla la bocca si apre e si vedono i denti.
 - Chi parla si riconosce da solo in tutte le missioni (dal nome o dal personaggio) e le note di recitazione del copione diventano gesti ed espressioni.
 - In auto le chiacchiere scorrono mentre guidi verso la meta, già segnata: se sbatti chi parla si zittisce e quando torni a guidare tranquillo ridice la battuta interrotta; se scendi la chiacchierata aspetta.
 - Chi chiacchiera con te sale davvero in macchina e scende all'arrivo.
@@ -353,6 +354,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Si porta sotto la serranda dell'officina di Galatina, senza carabinieri dietro. Ogni botta abbassa il prezzo, che si legge in alto mentre guidi. A lista finita c'è un premio e ne arriva un'altra, con mezzi più cari in paesi più lontani.
   - Oppure il [**cavallo di ritorno**](hud/cavallo_di_ritorno.jpg): appena rubata, in rubrica c'è il numero del padrone. Lo chiami, fissate in campagna e gliela rivendi al doppio, ma la lista resta senza premio. All'appuntamento c'è chi paga, chi si è portato i carabinieri e chi i cugini con la mazza: si capisce da come parla al telefono, e arrivando da che cosa c'è attorno.
   - Le auto care hanno spesso il **localizzatore**, e allora i carabinieri ci sono sempre. Per saperlo si nasconde l'auto in campagna e si va via: dopo otto ore di gioco o l'hanno trovata, o è pulita e il padrone paga ancora di più.
+- [**Tassista abusivo**](hud/tassista_abusivo.jpg), a Lecce su un'auto qualsiasi (**L** tenuto premuto): qualcuno alza la mano sul marciapiede, sale, dice dove va e ne arriva subito un altro.
+  - Nove clienti, che cambiano con l'ora: turisti ubriachi, spose e sposi in ritardo, emigranti alla stazione. Ognuno ha le sue battute, in viaggio e quando scende.
+  - Una barra dice come sta: gli ubriachi vomitano sui sedili se fai le curve forte, le spose si innervosiscono se vai piano, gli emigranti si spaventano per le botte e il contromano. Se si riempie, scende e non paga; al terzo perso il turno finisce.
+  - Paga di più chi arriva presto, e la mancia dipende dalla barra. Dieci clienti in un turno danno un premio.
+  - Dopo tre clienti può arrivare **quello con la licenza**, col taxi bianco: o lo semini, o ti fermi e litigate. Poi al telefono il taxi di Lecce se lo ricorda.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 

@@ -38,6 +38,18 @@
     { "model": 925, "id": "padrona_suggeritore", "nome": "Anziana derubata", "archetipo": "anziana", "risorsa": "Salento/Personaggi/folla_anziana_03", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.95, "randomizza": false },
     { "model": 926, "id": "padrone_cuggini", "nome": "Derubato coi cugini", "archetipo": "paese", "risorsa": "Salento/Personaggi/folla_uomo_10", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_03", "altezza": 1.01, "randomizza": false, "andatura": "spavaldo" },
     { "model": 927, "id": "padrona_caffe", "nome": "Signora elegante derubata", "archetipo": "elegante", "risorsa": "Salento/Personaggi/folla_donna_03", "fallbackRisorsa": "Salento/Personaggi/folla_donna_10", "altezza": 1.00, "randomizza": false, "andatura": "fiero" },
+    { "model": 928, "id": "zia_filomena",  "nome": "Zia Filomena",              "archetipo": "anziana",    "risorsa": "Salento/Personaggi/zia_filomena", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.95, "randomizza": false, "andatura": "vecchio" },
+    { "model": 929, "id": "za_nunziata",   "nome": "Za' Nunziata",              "archetipo": "anziana",    "risorsa": "Salento/Personaggi/za_nunziata", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.92, "randomizza": false, "andatura": "vecchio" },
+    { "model": 930, "id": "cliente_milanese", "nome": "Turista in taxi", "archetipo": "turista", "risorsa": "Salento/Personaggi/folla_uomo_01", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_02", "altezza": 1.01, "randomizza": false },
+    { "model": 931, "id": "cliente_testimone", "nome": "Testimone in taxi", "archetipo": "turista", "risorsa": "Salento/Personaggi/folla_donna_12", "fallbackRisorsa": "Salento/Personaggi/folla_donna_01", "altezza": 0.97, "randomizza": false },
+    { "model": 932, "id": "cliente_inglese", "nome": "Inglese in taxi", "archetipo": "turista", "risorsa": "Salento/Personaggi/folla_uomo_07", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_02", "altezza": 1.02, "randomizza": false },
+    { "model": 933, "id": "cliente_sposa", "nome": "Sposa in taxi", "archetipo": "elegante", "risorsa": "Salento/Personaggi/folla_donna_08", "fallbackRisorsa": "Salento/Personaggi/folla_donna_10", "altezza": 0.96, "randomizza": false, "texture": "Salento/Personaggi/sposa_rossa_tex" },
+    { "model": 934, "id": "cliente_sposo", "nome": "Sposo in taxi", "archetipo": "elegante", "risorsa": "Salento/Personaggi/folla_elegante_02", "fallbackRisorsa": "Salento/Personaggi/folla_elegante_01", "altezza": 0.99, "randomizza": false },
+    { "model": 935, "id": "cliente_fuga", "nome": "Sposa in fuga", "archetipo": "elegante", "risorsa": "Salento/Personaggi/folla_donna_08", "fallbackRisorsa": "Salento/Personaggi/folla_donna_10", "altezza": 0.99, "randomizza": false, "texture": "Salento/Personaggi/sposa_bionda_tex" },
+    { "model": 936, "id": "cliente_stoccarda", "nome": "Emigrante in taxi", "archetipo": "anziano", "risorsa": "Salento/Personaggi/folla_anziano_03", "fallbackRisorsa": "Salento/Personaggi/folla_anziano_01", "altezza": 0.96, "randomizza": false },
+    { "model": 937, "id": "cliente_pasta", "nome": "Ragazzo in taxi", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_02", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false },
+    { "model": 938, "id": "cliente_sugo", "nome": "Ragazza in taxi", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_donna_11", "fallbackRisorsa": "Salento/Personaggi/folla_donna_01", "altezza": 0.97, "randomizza": false },
+    { "model": 939, "id": "tassista_vero", "nome": "Tassista vero", "archetipo": "anziano", "risorsa": "Salento/Personaggi/folla_anziano_02", "fallbackRisorsa": "Salento/Personaggi/folla_anziano_01", "altezza": 0.99, "randomizza": false, "andatura": "spavaldo" },
     { "model": 44,  "id": "zio_cosimo",   "nome": "Zio Cosimo",                "archetipo": "anziano",    "risorsa": "Salento/Personaggi/zio_cosimo",   "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu",  "altezza": 0.97, "randomizza": false, "andatura": "manidietro" },
     { "model": 39,  "id": "nonna_tetta",  "nome": "Nonna Tetta",               "archetipo": "anziana",    "risorsa": "Salento/Personaggi/nonna_tetta",  "fallbackRisorsa": "Salento/Personaggi/folla_donna_01","altezza": 0.92, "randomizza": false, "andatura": "vecchio" },
     { "model": 40,  "id": "ninetta",      "nome": "Ninetta",                   "archetipo": "donna",      "risorsa": "Salento/Personaggi/ninetta",      "fallbackRisorsa": "Salento/Personaggi/folla_donna_01","altezza": 0.95, "randomizza": false },
@@ -388,7 +400,7 @@
       "tinteVestiti": ["#FFFFFF"], "tintePelle": ["#FFFFFF"]
     }
   ],
-  "donne": ["folla_donna_", "folla_anziana_", "bagnante_donna_", "mamma_nzina", "commissaria", "ninetta", "nonna_tetta", "donna_cesira", "cummare_ndata"],
+  "donne": ["folla_donna_", "folla_anziana_", "bagnante_donna_", "mamma_nzina", "commissaria", "ninetta", "nonna_tetta", "donna_cesira", "cummare_ndata", "zia_filomena", "za_nunziata"],
   "folla": {
     "preferisciUal": true,
     "modelliPedoni": [

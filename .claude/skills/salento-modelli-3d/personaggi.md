@@ -31,9 +31,11 @@ e fantasie dei vestiti (elenco nel docstring di `passante` in `personaggi_trucco
    della ricetta: indirizzo Sketchfab, autore, licenza e dove stanno occhi, naso, bocca e taglio). Bocciati dall'utente: capelli bianchi e rughe dipinte su una faccia giovane
    («sembrano giovani coi capelli bianchi e basta») e la faccia giovane deformata («non sembrano umani»). Una testa nuova: licenza CC0 o CC BY, espressione calma, autore in `CREDITI.md`;
    poi guardala **anche da dietro e dai due lati** (nuca, orlo del foulard, resti di colletto) e con le forme del viso (`AA_VI_10_aa`, `AK_09`).
-   Vale anche per i personaggi della storia (nonna Tetta, donna Cesira, cummare Ndata, mesciu Chiccu), che però non passano da `corporature.py`. Buona fonte: restore50 su Sketchfab (persone intere, calme, CC BY).
+   Vale anche per i personaggi della storia (nonna Tetta, zia Filomena, za' Nunziata, donna Cesira, cummare Ndata, mesciu Chiccu), che però non passano da `corporature.py`. Buona fonte: restore50 su Sketchfab (persone intere, calme, CC BY).
    La bocca di questi modelli è un disegno: lo script la taglia lungo la riga scura fra i due angoli `bocca` della ricetta e ci mette i denti. Se parlando viene storta o strappata, gli angoli sono sbagliati: rileggili sulla foto con la griglia.
    Gli occhiali fusi col viso (`"occhiali": true`) si tolgono e si rifanno: tenerli rovina la texture. Dopo ogni rifacimento guarda il peso di `*_head_color.png`: 5 KB vuol dire texture nera.
+   Capelli castani o biondi: `tingi` li fa bianchi o grigi senza toccare il viso. Collo grosso scartato come se fosse un vestito: `largo` più alto. Collo o capelli che bucano il colletto: `colletto`.
+   Se stampa "stesa di nuovo", guarda i capelli da dietro: possono restare chiazze color pelle. Guarda anche in fondo allo scollo e ai polsi (polsini chiari su un vestito tinto: `polsini`; un sottogiacca nello scollo: `"nudo": "solo"`).
 3. `python3 Tools/corporature.py ... <id>`: rifare un modello cancella le forme `Corpo_*`; se manca questo passo lo segnala il validatore.
    La pancia l'utente la vuole **proporzionata**: poco in fuori (5 cm al massimo) e un po' su petto, fianchi e schiena. Si giudica di profilo, al massimo di quello che `personaggi.json` permette, non solo da davanti.
    Le proporzioni del grasso non si fanno a occhio: `VERE` in `corporature.py` dice di quanti centimetri cresce ogni parte in una persona vera (ANSUR II, NHANES), e `tara` porta il corpo

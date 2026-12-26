@@ -452,6 +452,11 @@ namespace Salento.Missions
                 case "taxi":
                     if (ped.IsInCraft) return "auto";
                     if (missione) return "missione";
+                    if (mm.Save.tassistaOffeso)         // il collega l'ha raccontato: una volta sola, poi tornano a prendere i soldi
+                    {
+                        dopo = () => { mm.Save.tassistaOffeso = false; mm.Save.Store(); };
+                        return "abusivo";
+                    }
                     if (mm.Save.money < costo) return "senza_soldi";
                     dopo = () => { if (acts != null && Paga()) acts.PrendiIlTaxi(citta); };
                     return "normale";
