@@ -339,7 +339,13 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Animazioni
 
-- I passanti fermi parlano al telefono, stanno a braccia conserte, fumano o parlano a gesti con la mano a pigna; agli spari vicini alcuni si buttano giù con le mani sulla testa e poi scappano, e attorno a una rissa la gente si ferma a guardare.
+- Non camminano più tutti allo stesso modo: 19 andature prese da una persona vera (dataset 100STYLE), ognuna col suo modo di stare fermi. Gli anziani vanno curvi o con le mani dietro la schiena, gli scagnozzi si allargano o danno spallate, i giovani tengono le mani in tasca o telefonano camminando, i turisti guardano in alto, padre Vito tiene le mani giunte.
+- Ognuno va alla velocità vera della sua camminata, così i piedi non pattinano; chi scappa o si batte torna a muoversi come tutti.
+- Nelle scene delle missioni chi cammina lo fa col suo umore (arrabbiato, triste, felice, impaurito), e la banda di Casarano va a passo di marcia.
+- Nei dialoghi delle missioni nessuno sta più impalato: chi parla muove le mani come una persona vera (33 gesti, quasi tutti registrati da attori: Microsoft Rocketbox), diverso se è tranquillo, arrabbiato, impaurito o triste, e diverso fra uomini e donne; chi ascolta sposta il peso, si irrigidisce se l'altro alza la voce e ogni tanto annuisce. Se Uccio ha la pistola in mano la mette via finché si parla.
+- Da fermi si sta in piedi come persone, coi piedi vicini e le braccia giù, e ogni tanto si sposta il peso o ci si guarda intorno: Uccio, i personaggi, i passanti. A gambe larghe, in guardia, si mette solo chi ha un'arma in mano o si sta battendo.
+- I passanti si fermano a parlare fra loro, in due o in tre, faccia a faccia: uno parla e gli altri ascoltano e annuiscono, poi tocca a un altro; alla fine si salutano e ognuno va per la sua strada. Se succede qualcosa scappano.
+- I passanti fermi da soli parlano al telefono, stanno a braccia conserte o fumano; agli spari vicini alcuni si buttano giù con le mani sulla testa e poi scappano, e attorno a una rissa la gente si ferma a guardare.
 - Uccio apre la portiera e si infila in auto, scende dall'auto e dalla Vespa; chi viene derubato dell'auto finisce a terra e si rialza.
 - Il terzo colpo a mani nude è un calcio, la mazza si dà con tutto il corpo, e calci e mazzate buttano a terra.
 - Si muore in due modi. Saltando contro un muretto basso Uccio ci sale sopra con le mani, e dopo un volo alto rotola o cade a terra.

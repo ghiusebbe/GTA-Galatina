@@ -109,6 +109,8 @@ namespace Salento.Core
         void Attack(Ped victim, float accuracy)
         {
             var me = MyPed;
+            if (me.Andatura != null) me.Andatura = null;   // chi si batte smette di passeggiare: si muove svelto come tutti
+            me.InGuardia();
             var w = Weapons.Get(me.Weapon);
             float d = Distance(victim);
             // una stella: l'agente ti corre addosso e ti blocca, niente pugni (l'arresto lo decide WantedSystem)

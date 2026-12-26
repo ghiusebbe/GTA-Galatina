@@ -12,38 +12,38 @@
   "personaggi": [
     { "model": 0,   "id": "uccio",        "nome": "Antonio 'Uccio' De Paolis", "archetipo": "eroe",       "risorsa": "Salento/Personaggi/uccio",        "altezza": 1.00, "randomizza": false },
     { "model": 900, "id": "mesciu_ninu",  "nome": "Mesciu Ninu",               "archetipo": "pescatore",  "risorsa": "Salento/Personaggi/mesciu_ninu",  "altezza": 0.99, "randomizza": false },
-    { "model": 901, "id": "don_toto",     "nome": "Don Totò",                  "archetipo": "anziano",    "risorsa": "Salento/Personaggi/don_toto", "fallbackRisorsa": "Salento/Personaggi/folla_anziano_01", "altezza": 0.96, "randomizza": false },
+    { "model": 901, "id": "don_toto",     "nome": "Don Totò",                  "archetipo": "anziano",    "risorsa": "Salento/Personaggi/don_toto", "fallbackRisorsa": "Salento/Personaggi/folla_anziano_01", "altezza": 0.96, "randomizza": false, "andatura": "manidietro" },
     { "model": 903, "id": "mamma_nzina",  "nome": "Mamma Nzina",               "archetipo": "anziana",    "risorsa": "Salento/Personaggi/mamma_nzina", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.94, "randomizza": false },
     { "model": 902, "id": "commissaria",  "nome": "La commissaria",            "archetipo": "elegante",   "risorsa": "Salento/Personaggi/commissaria",   "fallbackRisorsa": "Salento/Personaggi/folla_donna_10", "altezza": 0.98, "randomizza": false },
-    { "model": 904, "id": "junior",       "nome": "Scrascia junior",           "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_elegante_01", "fallbackRisorsa": "Salento/Personaggi/uccio_elegante", "altezza": 0.99, "randomizza": false },
-    { "model": 905, "id": "uomo_nord",    "nome": "Uomo del Ragioniere",       "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_elegante_01", "fallbackRisorsa": "Salento/Personaggi/uccio_elegante", "tintaVestiti": "#8C929C", "altezza": 1.02, "randomizza": true },
+    { "model": 904, "id": "junior",       "nome": "Scrascia junior",           "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_elegante_01", "fallbackRisorsa": "Salento/Personaggi/uccio_elegante", "altezza": 0.99, "randomizza": false, "andatura": "spavaldo" },
+    { "model": 905, "id": "uomo_nord",    "nome": "Uomo del Ragioniere",       "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_elegante_01", "fallbackRisorsa": "Salento/Personaggi/uccio_elegante", "tintaVestiti": "#8C929C", "altezza": 1.02, "randomizza": true, "andatura": "fiero" },
     { "model": 906, "id": "sposa",         "nome": "Marilena (la sposa)",       "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_donna_08", "fallbackRisorsa": "Salento/Personaggi/folla_donna_10", "altezza": 0.97, "randomizza": false, "texture": "Salento/Personaggi/sposa_tex" },
     { "model": 907, "id": "sposo",         "nome": "Giuanni (lo sposo)",        "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_elegante_01", "fallbackRisorsa": "Salento/Personaggi/uccio_elegante", "altezza": 1.00, "randomizza": false },
     { "model": 908, "id": "testimone",     "nome": "Compare Rafele",            "archetipo": "paese",      "risorsa": "Salento/Personaggi/folla_uomo_03", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false },
-    { "model": 909, "id": "suocera",       "nome": "Donna Cesira",              "archetipo": "anziana",    "risorsa": "Salento/Personaggi/folla_donna_07", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.96, "randomizza": false },
+    { "model": 909, "id": "suocera",       "nome": "Donna Cesira",              "archetipo": "anziana",    "risorsa": "Salento/Personaggi/folla_donna_07", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.96, "randomizza": false, "andatura": "fiero" },
     { "model": 910, "id": "comare",        "nome": "Cummare Ndata",             "archetipo": "anziana",    "risorsa": "Salento/Personaggi/folla_anziana_01", "fallbackRisorsa": "Salento/Personaggi/folla_donna_07", "altezza": 0.93, "randomizza": false },
-    { "model": 911, "id": "mesciu_chiccu", "nome": "Mesciu Chiccu",             "archetipo": "anziano",    "risorsa": "Salento/Personaggi/folla_anziano_01", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.96, "randomizza": false },
-    { "model": 912, "id": "mesciu_tore",     "nome": "Mesciu Tore",               "archetipo": "anziano",    "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu", "altezza": 0.97, "randomizza": false, "texture": "Salento/Personaggi/calzolaio_tore_tex" },
+    { "model": 911, "id": "mesciu_chiccu", "nome": "Mesciu Chiccu",             "archetipo": "anziano",    "risorsa": "Salento/Personaggi/folla_anziano_01", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.96, "randomizza": false, "andatura": "vecchio" },
+    { "model": 912, "id": "mesciu_tore",     "nome": "Mesciu Tore",               "archetipo": "anziano",    "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu", "altezza": 0.97, "randomizza": false, "andatura": "manidietro", "texture": "Salento/Personaggi/calzolaio_tore_tex" },
     { "model": 913, "id": "mesciu_carminu",  "nome": "Mesciu Carminu",            "archetipo": "anziano",    "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu", "altezza": 0.97, "randomizza": false, "texture": "Salento/Personaggi/calzolaio_carminu_tex" },
-    { "model": 914, "id": "damianu",         "nome": "Damianu",                   "archetipo": "giovane",    "risorsa": "Salento/Personaggi/folla_uomo_08", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_02", "altezza": 1.00, "randomizza": false },
+    { "model": 914, "id": "damianu",         "nome": "Damianu",                   "archetipo": "giovane",    "risorsa": "Salento/Personaggi/folla_uomo_08", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_02", "altezza": 1.00, "randomizza": false, "andatura": "tasche" },
     { "model": 915, "id": "capubanda",       "nome": "Capubanda",                 "archetipo": "elegante",   "risorsa": "Salento/Personaggi/bandista_04", "fallbackRisorsa": "Salento/Personaggi/folla_elegante_01", "altezza": 0.98, "randomizza": false, "texture": "Salento/Personaggi/capubanda_tex" },
     { "model": 916, "id": "bandista_1",      "nome": "Bandista",                  "archetipo": "elegante",   "risorsa": "Salento/Personaggi/bandista_01", "fallbackRisorsa": "Salento/Personaggi/folla_elegante_01", "altezza": 0.97, "randomizza": false, "texture": "Salento/Personaggi/bandista_tex" },
     { "model": 917, "id": "bandista_2",      "nome": "Bandista",                  "archetipo": "elegante",   "risorsa": "Salento/Personaggi/bandista_02", "fallbackRisorsa": "Salento/Personaggi/folla_elegante_01", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bandista_tex" },
     { "model": 918, "id": "bandista_3",      "nome": "Bandista",                  "archetipo": "elegante",   "risorsa": "Salento/Personaggi/bandista_03", "fallbackRisorsa": "Salento/Personaggi/folla_elegante_01", "altezza": 0.98, "randomizza": false, "texture": "Salento/Personaggi/bandista_tex" },
-    { "model": 44,  "id": "zio_cosimo",   "nome": "Zio Cosimo",                "archetipo": "anziano",    "risorsa": "Salento/Personaggi/zio_cosimo",   "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu",  "altezza": 0.97, "randomizza": false },
-    { "model": 39,  "id": "nonna_tetta",  "nome": "Nonna Tetta",               "archetipo": "anziana",    "risorsa": "Salento/Personaggi/nonna_tetta",  "fallbackRisorsa": "Salento/Personaggi/folla_donna_01","altezza": 0.92, "randomizza": false },
+    { "model": 44,  "id": "zio_cosimo",   "nome": "Zio Cosimo",                "archetipo": "anziano",    "risorsa": "Salento/Personaggi/zio_cosimo",   "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu",  "altezza": 0.97, "randomizza": false, "andatura": "manidietro" },
+    { "model": 39,  "id": "nonna_tetta",  "nome": "Nonna Tetta",               "archetipo": "anziana",    "risorsa": "Salento/Personaggi/nonna_tetta",  "fallbackRisorsa": "Salento/Personaggi/folla_donna_01","altezza": 0.92, "randomizza": false, "andatura": "vecchio" },
     { "model": 40,  "id": "ninetta",      "nome": "Ninetta",                   "archetipo": "donna",      "risorsa": "Salento/Personaggi/ninetta",      "fallbackRisorsa": "Salento/Personaggi/folla_donna_01","altezza": 0.95, "randomizza": false },
-    { "model": 68,  "id": "padre_vito",   "nome": "Padre Vito",                "archetipo": "prete",      "risorsa": "Salento/Personaggi/padre_vito",   "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 0.99, "randomizza": false },
+    { "model": 68,  "id": "padre_vito",   "nome": "Padre Vito",                "archetipo": "prete",      "risorsa": "Salento/Personaggi/padre_vito",   "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 0.99, "randomizza": false, "andatura": "prete" },
     { "model": 50,  "id": "don_mimmo",    "nome": "Don Mimmo",                 "archetipo": "meccanico",  "risorsa": "Salento/Personaggi/don_mimmo",    "fallbackRisorsa": "Salento/Personaggi/uccio_tuta",    "altezza": 0.98, "randomizza": false },
     { "model": 7,   "id": "gino",         "nome": "Gino 'Lu Barista'",         "archetipo": "paese",      "risorsa": "Salento/Personaggi/gino",         "fallbackRisorsa": "Salento/Personaggi/uccio_camicia", "altezza": 1.00, "randomizza": false },
-    { "model": 113, "id": "spada",        "nome": "Ottavio Scrascia",            "archetipo": "boss",       "risorsa": "Salento/Personaggi/spada",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.03, "randomizza": false },
+    { "model": 113, "id": "spada",        "nome": "Ottavio Scrascia",            "archetipo": "boss",       "risorsa": "Salento/Personaggi/spada",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.03, "randomizza": false, "andatura": "fiero" },
     { "model": 147, "id": "carrozzo",     "nome": "Avv. Carrozzo / Ing. Marra","archetipo": "elegante",   "risorsa": "Salento/Personaggi/carrozzo",     "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.01, "randomizza": false },
     { "model": 281, "id": "carabiniere",  "nome": "Carabiniere",               "archetipo": "carabiniere","risorsa": "Salento/Personaggi/carabiniere_01", "fallbackRisorsa": "Salento/Personaggi/greco", "altezza": 1.00, "randomizza": true },
     { "model": 282, "id": "aviere",       "nome": "Aviere di guardia",         "archetipo": "aviere",     "risorsa": "Salento/Personaggi/carabiniere_01", "fallbackRisorsa": "Salento/Personaggi/greco", "altezza": 1.00, "randomizza": true, "texture": "Salento/Personaggi/aviere_tex" },
-    { "model": 280, "id": "greco",        "nome": "Maresciallo Greco",         "archetipo": "carabiniere","risorsa": "Salento/Personaggi/greco",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.01, "randomizza": false },
+    { "model": 280, "id": "greco",        "nome": "Maresciallo Greco",         "archetipo": "carabiniere","risorsa": "Salento/Personaggi/greco",        "fallbackRisorsa": "Salento/Personaggi/uccio_elegante","altezza": 1.01, "randomizza": false, "andatura": "fiero" },
     { "model": 124, "id": "scagnozzo_1",  "nome": "Esattore Li Fiacchi",       "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_01", "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#FFFFFF", "tintaPelle": "#FFFFFF", "altezza": 1.02, "randomizza": true },
     { "model": 125, "id": "scagnozzo_2",  "nome": "Scagnozzo Li Fiacchi",      "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_02", "fallbackRisorsa": "Salento/Personaggi/uccio",         "tintaVestiti": "#FFFFFF", "tintaPelle": "#FFFFFF", "altezza": 1.00, "randomizza": true },
-    { "model": 126, "id": "scarpone",     "nome": "Rocco 'Lu Scarpone'",       "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scarpone",     "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#FFFFFF", "tintaPelle": "#FFFFFF", "altezza": 1.04, "randomizza": true },
+    { "model": 126, "id": "scarpone",     "nome": "Rocco 'Lu Scarpone'",       "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scarpone",     "fallbackRisorsa": "Salento/Personaggi/uccio_jeans",   "tintaVestiti": "#FFFFFF", "tintaPelle": "#FFFFFF", "altezza": 1.04, "randomizza": true, "andatura": "robusto" },
     { "model": 127, "id": "scagnozzo_4",  "nome": "Guardia Li Fiacchi",        "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_03", "fallbackRisorsa": "Salento/Personaggi/scagnozzo_01",  "tintaVestiti": "#FFFFFF", "tintaPelle": "#FFFFFF", "altezza": 1.03, "randomizza": true },
     { "model": 21,  "id": "ladro_1",      "nome": "Ladro del porto",           "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_01", "fallbackRisorsa": "Salento/Personaggi/uccio_tuta",    "tintaVestiti": "#E6DACB", "tintaPelle": "#E6DACB", "altezza": 0.99, "randomizza": true },
     { "model": 28,  "id": "ladro_2",      "nome": "Ladro del porto",           "archetipo": "scagnozzo",  "risorsa": "Salento/Personaggi/scagnozzo_02", "fallbackRisorsa": "Salento/Personaggi/uccio",         "tintaVestiti": "#E6DACB", "tintaPelle": "#E6DACB", "altezza": 0.98, "randomizza": true },
@@ -77,15 +77,16 @@
     { "model": 1020, "id": "bagnante_donna_03_3", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_03", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_03_tex_3" },
     { "model": 1021, "id": "bagnante_donna_04_1", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_04", "altezza": 1.00, "randomizza": false },
     { "model": 1022, "id": "bagnante_donna_04_2", "nome": "Bagnante", "archetipo": "bagnante", "risorsa": "Salento/Personaggi/bagnante_donna_04", "altezza": 1.00, "randomizza": false, "texture": "Salento/Personaggi/bagnante_donna_04_tex_2" },
-    { "model": 1030, "id": "cici", "nome": "Cici", "archetipo": "anziano", "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.98, "randomizza": false },
-    { "model": 1031, "id": "pippi", "nome": "Pippi", "archetipo": "paese", "risorsa": "Salento/Personaggi/folla_uomo_03", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.99, "randomizza": false },
+    { "model": 1030, "id": "cici", "nome": "Cici", "archetipo": "anziano", "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.98, "randomizza": false, "andatura": "manidietro" },
+    { "model": 1031, "id": "pippi", "nome": "Pippi", "archetipo": "paese", "risorsa": "Salento/Personaggi/folla_uomo_03", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.99, "randomizza": false, "andatura": "tasche" },
     { "model": 1032, "id": "vitu", "nome": "Vitu", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_07", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false },
-    { "model": 1033, "id": "gigi", "nome": "Gigi", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_02", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false }
+    { "model": 1033, "id": "gigi", "nome": "Gigi", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_02", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false, "andatura": "spallate" }
   ],
   "archetipi": [
     {
       "id": "paese",
       "peso": 10,
+      "andature": [{ "id": "normale", "peso": 9 }, { "id": "tasche", "peso": 2 }, { "id": "manidietro", "peso": 1 }, { "id": "telefono", "peso": 1 }, { "id": "fretta", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_uomo_01",
         "Salento/Personaggi/folla_uomo_02",
@@ -117,6 +118,7 @@
     {
       "id": "giovane",
       "peso": 8,
+      "andature": [{ "id": "normale", "peso": 6 }, { "id": "tasche", "peso": 2 }, { "id": "telefono", "peso": 2 }, { "id": "spavaldo", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_uomo_02",
         "Salento/Personaggi/folla_uomo_05",
@@ -141,6 +143,7 @@
     {
       "id": "anziano",
       "peso": 5,
+      "andature": [{ "id": "manidietro", "peso": 5 }, { "id": "vecchio", "peso": 3 }, { "id": "normale", "peso": 2 }, { "id": "zoppo", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_anziano_01",
         "Salento/Personaggi/folla_uomo_01",
@@ -159,6 +162,7 @@
     {
       "id": "anziana",
       "peso": 4,
+      "andature": [{ "id": "normale", "peso": 5 }, { "id": "vecchio", "peso": 3 }],
       "risorse": [
         "Salento/Personaggi/folla_anziana_01",
         "Salento/Personaggi/folla_donna_03",
@@ -176,6 +180,7 @@
     {
       "id": "donna",
       "peso": 7,
+      "andature": [{ "id": "normale", "peso": 9 }, { "id": "telefono", "peso": 2 }, { "id": "fretta", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_donna_01",
         "Salento/Personaggi/folla_donna_02",
@@ -201,6 +206,7 @@
     {
       "id": "pescatore",
       "peso": 3,
+      "andature": [{ "id": "normale", "peso": 4 }, { "id": "tasche", "peso": 2 }, { "id": "robusto", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/pescatore_01",
         "Salento/Personaggi/folla_uomo_01",
@@ -219,6 +225,7 @@
     {
       "id": "turista",
       "peso": 4,
+      "andature": [{ "id": "normale", "peso": 4 }, { "id": "turista", "peso": 3 }, { "id": "felice", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_donna_02",
         "Salento/Personaggi/folla_donna_06",
@@ -238,6 +245,7 @@
     {
       "id": "elegante",
       "peso": 2,
+      "andature": [{ "id": "normale", "peso": 4 }, { "id": "fiero", "peso": 2 }, { "id": "telefono", "peso": 2 }, { "id": "fretta", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_elegante_01",
         "Salento/Personaggi/folla_donna_10",
@@ -256,6 +264,7 @@
     {
       "id": "scagnozzo",
       "peso": 0,
+      "andature": [{ "id": "normale", "peso": 2 }, { "id": "robusto", "peso": 3 }, { "id": "spallate", "peso": 2 }, { "id": "spavaldo", "peso": 2 }, { "id": "tasche", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/scagnozzo_01",
         "Salento/Personaggi/scagnozzo_02",
@@ -276,6 +285,7 @@
     {
       "id": "carabiniere",
       "peso": 0,
+      "andature": [{ "id": "normale", "peso": 2 }, { "id": "fiero", "peso": 2 }, { "id": "manidietro", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/carabiniere_01",
         "Salento/Personaggi/carabiniere_02",
@@ -295,6 +305,7 @@
     {
       "id": "aviere",
       "peso": 0,
+      "andature": [{ "id": "normale", "peso": 2 }, { "id": "fiero", "peso": 3 }],
       "risorse": [
         "Salento/Personaggi/carabiniere_01",
         "Salento/Personaggi/carabiniere_02",
@@ -319,6 +330,7 @@
       "tinteVestiti": ["#FFFFFF"], "tintePelle": ["#FFFFFF"]
     }
   ],
+  "donne": ["folla_donna_", "folla_anziana_", "bagnante_donna_", "mamma_nzina", "commissaria", "ninetta", "nonna_tetta"],
   "folla": {
     "preferisciUal": true,
     "modelliPedoni": [

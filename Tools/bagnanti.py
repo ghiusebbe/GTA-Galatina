@@ -22,6 +22,7 @@ import argparse
 import heapq
 import json
 import math
+import multiprocessing
 import os
 import random
 import re
@@ -844,7 +845,8 @@ def pose(c):
 
 TRIANGOLI, RADI = 1200, 420
 # quello che si vede da lontano: le pose qui sopra e qualche fotogramma delle clip. L'ordine è quello di Bagnanti.Posa
-FOTOGRAMMI = [("in_piedi", "Idle_Loop", 0), ("parla", "Idle_Talking_Loop", .3), ("braccia", "Idle_FoldArms_Loop", 0)] \
+# (le clip Gesto_ sono di Tools/gesti_rocketbox.py: se cambiano, si rilancia con --lontani; le donne hanno la loro)
+FOTOGRAMMI = [("in_piedi", "Gesto_Fermo_Loop", 0), ("parla", "Gesto_Discorre1_Loop", .3), ("braccia", "Gesto_Braccia_Loop", 0)] \
     + [(f"cammina_{k}", "Walk_Loop", k / 4) for k in range(4)] + [(f"corre_{k}", "Jog_Fwd_Loop", k / 4) for k in range(4)] \
     + [("galleggia", "Swim_Idle_Loop", 0), ("nuota_0", "Swim_Fwd_Loop", 0), ("nuota_1", "Swim_Fwd_Loop", .5)]
 
@@ -1020,7 +1022,9 @@ def lontano(i):
     fitti = len(t)
     usati, t, tinte = bordi_netti(np.r_[t, r], np.r_[parte, parte_r], tinte, stoffa)
     pose_, tutte = [], pose(c)
-    for n, p in [(n, (p.rot, p.pos)) for n, p in tutte.items()] + [(n, Clip(k).a(u * Clip(k).fine)) for n, k, u in FOTOGRAMMI]:
+    sua = lambda k: k.replace("_Loop", "_lei_Loop") if CORPI[i][2] == "female" and os.path.exists(os.path.join(PERSONAGGI, "Clip", k.replace("_Loop", "_lei_Loop") + ".anim")) else k
+    clip = [(n, Clip(sua(k)), u) for n, k, u in FOTOGRAMMI]
+    for n, p in [(n, (p.rot, p.pos)) for n, p in tutte.items()] + [(n, k.a(u * k.fine)) for n, k, u in clip]:
         w = tutti(c.posa(*p))
         pose_.append((n, w[usati], normali(w, usati[t[:fitti]])[usati]))
     return t[:fitti], t[fitti:], tinte, pose_
@@ -1127,7 +1131,9 @@ def main():
     if a.pose:
         scrivi_pose(os.path.join(risorse, "pose_mare.json"))
     if a.lontani:
-        scrivi_lontani([lontano(i) for i in range(len(CORPI))], os.path.join(risorse, "gente_mare.bytes"))
+        with multiprocessing.Pool(min(4, os.cpu_count() or 1)) as pool:
+            figure = pool.map(lontano, range(len(CORPI)), chunksize=1)
+        scrivi_lontani(figure, os.path.join(risorse, "gente_mare.bytes"))
 
 
 if __name__ == "__main__":

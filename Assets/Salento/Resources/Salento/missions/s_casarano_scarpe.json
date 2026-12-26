@@ -770,6 +770,7 @@
             {
               "who": "banda",
               "act": "cammina",
+              "andatura": "marcia",
               "offset": {
                 "x": -4,
                 "y": -0.3
