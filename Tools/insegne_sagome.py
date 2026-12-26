@@ -231,5 +231,5 @@ def neon_figura(nome, x, y, z, larg, colore, r=.008, forza=2.6, gradi=0., sotto=
 
 
 def stoffa(c, metri=.35, sporco=.3):
-    """Tela tinta, con la trama che si vede."""
-    return vero("rough_linen", metri, tinge=col(c), forza=.92, luce=1.25, sporco=sporco)
+    """Tela tinta, con la trama che si vede. La luce segue il colore: la foto è di lino chiaro e da sola schiarirebbe anche il nero."""
+    return vero("rough_linen", metri, tinge=col(c), forza=.92, luce=min(2.3, max(.06, max(col(c)) / .40)), sporco=sporco)

@@ -47,7 +47,7 @@ def f():
     cuciti([(-1.25, -.375), (1.25, -.375)], filo, z)
     cuciti([(-1.25, .375), (1.25, .375)], filo, z)
     piatta("Madis", PARISIENNE, 0, .060, z + .001, 1.62, .46, plastica("panna", .7, 0), grasso=.006)
-    piatta("MODA DONNA · UOMO", MARCELLUS, 0, -.255, z + .001, 1.20, .075, plastica("salmone", .7, 0), spazio=.18, grasso=.003)
+    piatta("MODA DONNA · UOMO", MARCELLUS, 0, -.255, z + .001, 1.36, .090, plastica("salmone", .7, 0), spazio=.14, grasso=.004)
 
 
 @insegna("lecce_loiagono")
@@ -58,7 +58,7 @@ def f():
     scatola(2.90, .84, .035, marmo((.020, .075, .050), (.22, .32, .26)), 0, 0, .010, .003)
     scritta("LOIAGONO", CINZEL, 0, .075, .045, 2.42, .25, o_, d=.018, spazio=.16, peso=800, smusso=.002)
     scatola(.9, .006, .004, o_, 0, -.135, .045, .001)
-    piatta("oro · argento", CINZEL, 0, -.250, .0454, .92, .090, o_, peso=800)
+    piatta("oro · argento", CINZEL, 0, -.255, .0454, 1.10, .105, pittura("crema", 0), peso=800)
 
 
 @insegna("lecce_tobacco_bottega")
@@ -88,7 +88,7 @@ def f():
     for k, c in enumerate(((.55, .33, .16), (.93, .84, .70))):
         figura_("hearts", -1.02, -.005, .0826 + .001 * k, .30 - .09 * k, liscio(c, .3, .3, 0))
     piatta("Giuli'ss", LECKERLI, .52, .080, .0008, 1.92, .42, plastica("marrone"))
-    piatta("caffè · cornetti · pasticciotti", FREDOKA, .52, -.310, .0008, 1.76, .110, plastica("terracotta"))
+    piatta("caffè · cornetti · pasticciotti", FREDOKA, .52, -.310, .0008, 1.80, .115, plastica("marrone"))
 
 
 @insegna("lecce_palmieli")
@@ -124,9 +124,9 @@ def f():
     carta = pittura("sabbia", 0, lucido=0, ruvido=.8, sporco=.45)
     z = pannello(rotta(2.80, 1.08, .003, .1, 4), carta, .006, .012, smusso=.001)
     n, r_ = sbiadito(col("nero"), col("sabbia"), .20), sbiadito(col("rosso"), col("sabbia"), .20)
-    piatta("LA", ABRIL, -1.20, .215, z, None, .30, r_)
-    piatta("STAMPERIA", ANTON, .22, .165, z, 2.16, .46, r_)
-    piatta("STAMPERIA", ANTON, .205, .180, z + .001, 2.16, .46, n)
+    piatta("LA", ABRIL, -1.135, .215, z, .40, .27, r_)
+    piatta("STAMPERIA", ANTON, .245, .165, z, 2.12, .46, r_)
+    piatta("STAMPERIA", ANTON, .230, .180, z + .001, 2.12, .46, n)
     for y, h_ in ((-.150, .030), (-.440, .012)):
         scatola(2.56, h_, .0008, n, 0, y, z, 0)
     piatta("cucina salentina", RYE, 0, -.300, z, 1.60, .150, r_)
@@ -137,9 +137,9 @@ def f():
     """Forno: una pagnotta di legno, coi tagli sopra."""
     strada((3.2, 1.1))
     z = pannello(ovale(1.40, .46, esp=.80), pittura("ocra", .45, legno=True, sotto=(.30, .14, .05)), .050, smusso=.018)
-    for x in (-1.08, -.86, .86, 1.08):
+    for x in (-1.13, -.95, .95, 1.13):
         sagomato([spostata(ovale(.030, .24), x, .0, -16)], .0008, pittura("crema", .3, legno=True), z, .0001)
-    piatta("Il Panettiere", BERK, 0, .055, z, 1.50, .25, pittura("cacao", .2))
+    piatta("Il Panettiere", BERK, 0, .055, z, 1.56, .26, pittura("cacao", .2))
     piatta("pane · friselle · pizzi", BERK, 0, -.195, z, 1.08, .105, pittura("cacao", .15))
 
 
@@ -153,7 +153,7 @@ def f():
     luminosa(a + dentro, "giallo", plastica("bianco"), .10, .95, bordo=.020)
     figura_("sitting-dog", -.80, -.12, .012, .30, plastica("notte"), d=.03)
     cc = ("rosso", "azzurro", "verde", "arancio", "fucsia")
-    for t, x, y, h_ in (("CITTÀ", -.26, .30, .30), ("DELLA", 1.02, .27, .16), ("LUNA", -.26, -.14, .36)):
+    for t, x, y, h_ in (("CITTÀ", -.30, .34, .27), ("DELLA", 1.17, .30, .135), ("LUNA", -.20, -.12, .36)):
         if t == "DELLA":
             piatta(t, TITAN, x, y, .0008, None, h_, plastica("notte"))
             continue
@@ -170,8 +170,8 @@ def f():
         luminosa(poligono(80, .56 if x == 0 else .50), c, plastica("bianco"), .100 if x else .125, .80, x=x, y=.06 if x == 0 else .02)
     z = pannello(onda(2.90, .44, .022, 1.5), plastica("cacao", .2, .6), .020, .142, smusso=.006, y=-.02)
     g = lambda x, y: (x, y + .022 * math.sin(2 * math.pi * 1.5 * x / 2.9))
-    piatta("Mardinucci", LOBSTER, 0, .045, z, 1.86, .30, plastica("panna"), piega=g)
-    piatta("LABORATORY", MONT, 0, -.150, z, 1.20, .070, plastica("rosa"), spazio=.24, piega=g)
+    piatta("Mardinucci", LOBSTER, 0, .050, z, 1.80, .28, plastica("panna"), piega=g)
+    piatta("LABORATORY", MONT, 0, -.182, z, 1.30, .066, plastica("rosa"), spazio=.24, piega=g)
     piatta("gelati · spumoni", FREDOKA, 0, -.375, .1395, .78, .095, plastica("cacao"))
 
 
@@ -225,7 +225,7 @@ def f():
     corda = vero("rough_linen", .10, tinge=(.62, .50, .30), forza=.5, luce=1.2)
     cima = lambda x: .54 - .10 * (1 - (x / 1.5) ** 2)
     tubo([(-1.5 + .2 * k, cima(-1.5 + .2 * k), .030) for k in range(16)], .012, corda)
-    for k, (l_, a, b_) in enumerate(zip("MOLO", ("blu", "giallo", "rosso", "bianco"), ("bianco", "nero", "bianco", "blu"))):
+    for k, (l_, a, b_) in enumerate(zip("MOLO", ("blu", "giallo", "rosso", "bianco"), ("bianco", "notte", "bianco", "blu"))):
         x = -1.02 + .68 * k
         y = cima(x) - .345
         z = pannello(onda(.60, .62, .010, 1, 20, k), stoffa(a), .006, .020, smusso=.002, x=x, y=y)
@@ -409,8 +409,8 @@ def f():
     piatta("conat", COMFORTAA, -1.30, .010, z, 1.20, None, b, ancora="s")
     scatola(.86, .56, .0008, plastica("arancio"), .40, 0, z, 0)
     piatta("city", COMFORTAA, .40, .015, z + .001, .66, None, b)
-    piatta("spesa di", COMFORTAA, .92, .075, z, None, .092, b, ancora="s")
-    piatta("tutti i giorni", COMFORTAA, .92, -.075, z, .47, None, b, ancora="s")
+    piatta("spesa di", COMFORTAA, .885, .075, z, None, .092, b, ancora="s")
+    piatta("tutti i giorni", COMFORTAA, .885, -.075, z, .47, None, b, ancora="s")
 
 
 @insegna("lecce_vodafon")
@@ -435,8 +435,8 @@ def f():
             cuciti([(x - .195, -.49), (x - .195, .49)], plastica("panna", .7, 0), .0225, .048)
     z = pannello(rett(2.36, .40, .004), stoffa("bianco", .20, .1), .006, .0225, smusso=.002)
     cuciti([(-1.15, -.175), (1.15, -.175), (1.15, .175), (-1.15, .175), (-1.15, -.175)], plastica("nero", .7, 0), z, .048)
-    piatta("BENETTONE", PAYTONE, 0, .040, z + .001, 1.86, .20, plastica("nero", .7, 0))
-    piatta("moda donna · uomo", FREDOKA, 0, -.120, z + .001, .98, .082, plastica("nero", .7, 0))
+    piatta("BENETTONE", PAYTONE, 0, .055, z + .001, 1.84, .18, plastica("nero", .7, 0))
+    piatta("moda donna · uomo", FREDOKA, 0, -.108, z + .001, 1.04, .080, plastica("nero", .7, 0))
 
 
 @insegna("lecce_mondadoro_bookstore")
@@ -456,7 +456,7 @@ def f():
             scatola(w - .03, .014, .003, oro, x + w / 2 + (.035 if g else 0) - math.radians(g) * -y * (g != 0), y, z - .001, .001, g)
         piatta(l_, CINZEL, x + w / 2 + (.035 if g else 0), -.337 + h_ / 2 + .01, z, None, .215, oro, peso=800, gradi=g)
         x += w
-    piatta("libri · eventi", CINZEL, 0, -.500, .0008, 1.02, .100, plastica("cacao"), peso=800)
+    piatta("libri · eventi", CINZEL, 0, -.520, .0008, 1.16, .110, plastica("cacao"), peso=800)
 
 
 @insegna("lecce_max_go")
