@@ -5,7 +5,7 @@ Leggilo quando fai o ritocchi un personaggio. **Ordine di scelta, deciso dall'ut
 1. **Microsoft Rocketbox** (flusso 1 qui sotto): prima scelta per i personaggi della storia.
 2. **MPFB** (flusso 2): ripiego, quando in Rocketbox non c'è una persona adatta.
 3. **Modelli generati da immagine o da testo** (Meshy, TRELLIS, Hunyuan3D, Tripo): **non per i personaggi animati**.
-   Sono stati provati e scartati (vedi flusso 3). Restano utili per oggetti fermi e, dai passanti anziani, per la **sola testa** su un corpo Rocketbox (`Tools/anziani.py`).
+   Sono stati provati e scartati (vedi flusso 3). Restano utili per oggetti fermi e, per gli anziani, per la **sola testa** su un corpo Rocketbox (`Tools/anziani.py`).
 
 Blender 5 con MPFB c'è solo sul PC dell'utente (vedi "Ambiente" in `SKILL.md`).
 
@@ -31,6 +31,9 @@ e fantasie dei vestiti (elenco nel docstring di `passante` in `personaggi_trucco
    della ricetta: indirizzo Sketchfab, autore, licenza e dove stanno occhi, naso, bocca e taglio). Bocciati dall'utente: capelli bianchi e rughe dipinte su una faccia giovane
    («sembrano giovani coi capelli bianchi e basta») e la faccia giovane deformata («non sembrano umani»). Una testa nuova: licenza CC0 o CC BY, espressione calma, autore in `CREDITI.md`;
    poi guardala **anche da dietro e dai due lati** (nuca, orlo del foulard, resti di colletto) e con le forme del viso (`AA_VI_10_aa`, `AK_09`).
+   Vale anche per i personaggi della storia (nonna Tetta, donna Cesira, cummare Ndata, mesciu Chiccu), che però non passano da `corporature.py`. Buona fonte: restore50 su Sketchfab (persone intere, calme, CC BY).
+   La bocca di questi modelli è un disegno: lo script la taglia lungo la riga scura fra i due angoli `bocca` della ricetta e ci mette i denti. Se parlando viene storta o strappata, gli angoli sono sbagliati: rileggili sulla foto con la griglia.
+   Gli occhiali fusi col viso (`"occhiali": true`) si tolgono e si rifanno: tenerli rovina la texture. Dopo ogni rifacimento guarda il peso di `*_head_color.png`: 5 KB vuol dire texture nera.
 3. `python3 Tools/corporature.py ... <id>`: rifare un modello cancella le forme `Corpo_*`; se manca questo passo lo segnala il validatore.
    La pancia l'utente la vuole **proporzionata**: poco in fuori (5 cm al massimo) e un po' su petto, fianchi e schiena. Si giudica di profilo, al massimo di quello che `personaggi.json` permette, non solo da davanti.
 

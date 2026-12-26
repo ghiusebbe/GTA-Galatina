@@ -104,7 +104,7 @@ namespace Salento.EditorTools
                 Check(false, "PersonaAnimator eccezione", e.ToString());
             }
 
-            // 2) CharacterCatalog + tutti i 24 personaggi FBX
+            // 2) CharacterCatalog + i personaggi FBX
             try
             {
                 CharacterCatalog.Reload();
@@ -117,7 +117,8 @@ namespace Salento.EditorTools
                     "don_mimmo", "gino", "spada", "carrozzo", "greco", "scarpone",
                     "scagnozzo_01", "scagnozzo_02", "scagnozzo_03", "pescatore_01",
                     "folla_uomo_01", "folla_uomo_02", "folla_uomo_03", "folla_anziano_01",
-                    "folla_donna_01", "folla_donna_02", "folla_donna_03", "folla_anziana_01", "folla_elegante_01"
+                    "folla_donna_01", "folla_donna_02", "folla_donna_03", "folla_anziana_01", "folla_elegante_01",
+                    "donna_cesira", "cummare_ndata", "mesciu_chiccu"
                 };
                 int loadedCast = 0, validMeshes = 0;
                 var missing = new List<string>();
@@ -131,7 +132,7 @@ namespace Salento.EditorTools
                     }
                     else missing.Add(cid);
                 }
-                Check(loadedCast == expectedCast.Length, "Tutti i 25 personaggi caricabili da Resources",
+                Check(loadedCast == expectedCast.Length, "Tutti i 28 personaggi caricabili da Resources",
                     missing.Count == 0 ? $"{loadedCast}/{expectedCast.Length}" : "mancanti: " + string.Join(", ", missing));
                 Check(validMeshes == expectedCast.Length, "Tutti i 25 personaggi hanno SkinnedMeshRenderer", $"{validMeshes}/{expectedCast.Length}");
             }
