@@ -356,6 +356,9 @@ Un luogo solo (`galatina_aeroporto`, `landmark: "aeroporto"`), a scala 1:1 come 
 `genera_minimappa.py`, di nuovo `bordi_strade.py`, `segnali_strade.py`. Se cambia solo qualcosa dentro la rete basta
 `genera_minimappa.py --paesi aeroporto`.
 
+La vecchia pista di San Pancrazio (`sanpancrazio_pista`, `landmark: "pista"`) è fatta allo stesso modo con `Tools/pista_guerra.py`, che stampa la `clearArea` da copiare in
+`world.json`. La `clearArea` è un ostacolo per le strade nuove: una stradina che ci finisce troppo vicino le gira attorno per chilometri invece di arrivarci dritta.
+
 ## Level design di piazze e quartieri
 
 - **Punti di riferimento**: ogni zona deve avere un edificio riconoscibile da lontano (chiesa, torre, insegna grande)

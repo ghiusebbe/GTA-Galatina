@@ -92,6 +92,7 @@ Per ora chiamano solo dalle missioni; le chiamate a sorpresa vengono con la seco
 - Non squilla mai in missione, con le stelle addosso, mentre sparano, in una corsa, nelle scene o coi negozi aperti: aspetta.
 - **Non deve stancare**: al massimo una chiamata ogni cinque minuti e un messaggio ogni due, e nessuna si ripete.
 - **Nelle telefonate delle missioni** non cambia niente da fare: si risponde da soli, come oggi. In più il telefono spunta con la faccia e il nome di chi parla; i sottotitoli restano dove sono.
+- Lo stesso quando chiama uno dei tuoi parcheggiatori (Gigi, Vitu, Pippi): solo se sei dalle parti di Gallipoli, senza una missione, un lavoro o i carabinieri dietro.
 
 ## I messaggi
 

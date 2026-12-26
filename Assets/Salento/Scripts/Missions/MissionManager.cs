@@ -55,6 +55,9 @@ namespace Salento.Missions
 
         public void ShowBigMessage(string title, string sub, string sopra = null) => onBigMessage(title, sub, sopra);
         public void ShowSubtitle(DialogueLine line) => onDialogue(line);
+        /// <summary>Una telefonata fuori dalle missioni: squilla, poi le battute con ShowSubtitle e "(al telefono)" nel nome, poi si riaggancia.</summary>
+        public void Squilla(string chi) => onSquillo(chi);
+        public void Riaggancia() => onDialogueEnd();
 
         /// <summary>Ricarica il salvataggio in memoria (chiamato dopo SalentoSave.Reset).</summary>
         public void ReloadSave()
@@ -241,6 +244,7 @@ namespace Salento.Missions
             var ped = Ped.Instance;
             if (ped == null || ped.IsDead) return;
             SegnaInizio(mission, ped);
+            onDialogueEnd();                                // chi parlava per conto suo, o era al telefono, smette
             ActiveMission = mission;
             LastFailedMission = null;
             Finita = null;

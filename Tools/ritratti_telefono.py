@@ -1,6 +1,7 @@
 """Le foto dei contatti del telefono: il busto di un personaggio del gioco, fondo trasparente (circa 10 s l'uno).
 
     blender -b -t 4 --python Tools/ritratti_telefono.py -- Tools/sorgenti/telefono/facce 384 nonna_tetta gino ...
+    ... parcheggio_pippi:folla_uomo_03        chi è uno della folla vestito in un altro modo (la cartella parcheggio_pippi_tex)
 
 Il .fbx del personaggio deve esserci davvero (git lfs pull). Poi python3 Tools/genera_telefono.py le mette su uno sfondo e nel gioco.
 """
@@ -9,10 +10,12 @@ from mathutils import Vector
 a = sys.argv[sys.argv.index("--") + 1:]; fuori, lato, ids = a[0], int(a[1]), a[2:]
 P = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "Assets/Salento/Resources/Salento/Personaggi/")
 # di quanto si gira la telecamera: ognuno guarda un po' da una parte
-GIRA = {"nonna_tetta": 14, "gino": -16, "don_mimmo": 18, "commissaria": -10, "don_toto": -20, "mesciu_ninu": 4, "ninetta": 14, "spada": -8, "scarpone": 10, "zio_cosimo": -14, "mamma_nzina": 12, "greco": 6, "uccio": -12}
+GIRA = {"nonna_tetta": 14, "gino": -16, "don_mimmo": 18, "commissaria": -10, "don_toto": -20, "mesciu_ninu": 4, "ninetta": 14, "spada": -8, "scarpone": 10, "zio_cosimo": -14, "mamma_nzina": 12, "greco": 6, "uccio": -12,
+        "parcheggio_pippi": 12, "parcheggio_vitu": -14, "parcheggio_gigi": 8}
 for i in ids:
+    i, corpo = (i.split(":") + [i])[:2]
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.fbx(filepath=P + i + ".fbx", use_anim=False)
+    bpy.ops.import_scene.fbx(filepath=P + corpo + ".fbx", use_anim=False)
     sc = bpy.context.scene
     arm = next(o for o in sc.objects if o.type == "ARMATURE")
     ossa = {b.name: b for b in arm.data.bones}
@@ -24,6 +27,8 @@ for i in ids:
     for m in {m for o in mesh for m in o.data.materials if m}:
         for n in (m.node_tree.nodes if m.use_nodes else []):
             if n.type == "BSDF_PRINCIPLED": n.inputs["Roughness"].default_value = .75; n.inputs["Specular IOR Level"].default_value = .25
+            vestito = P + i + "_tex/" + os.path.basename(n.image.filepath.replace("\\", "/")) if corpo != i and n.type == "TEX_IMAGE" and n.image else ""
+            if os.path.exists(vestito): n.image = bpy.data.images.load(vestito)
             if n.type == "TEX_IMAGE" and (not n.image or not n.image.has_data and n.image.size[0] == 0): print("  manca", n.image and n.image.filepath)
     alt = .235; centro = Vector((h.x, h.y, h.z + alt * (.52 if i in ("don_toto", "greco") else .36)))      # chi ha il cappello sta più in basso
     if i == "mesciu_ninu": alt = .27; centro = Vector((h.x, h.y, h.z + .02))

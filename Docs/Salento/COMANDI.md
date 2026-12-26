@@ -14,9 +14,9 @@ Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i ta
 | **Spazio** | Salta; salta la battuta di dialogo | Freno a mano / derapata |
 | **C** | Accovacciati | Guarda indietro (tenuto) |
 | **V** | | Cambia telecamera |
-| **H** | | Clacson |
+| **H** | Accanto a un parcheggiatore abusivo: caccialo | Clacson |
 | **F** | Sali in auto o in barca (anche se c'è qualcuno dentro) | Scendi |
-| **E** | Attività (marcatori viola) | |
+| **E** | Attività (marcatori viola). Accanto a un parcheggiatore: paga la sosta; tenuto premuto, compra il parcheggio; se è già tuo, ritira i soldi | |
 | **R** | | Stazione radio dopo. Tenuto: ruota della radio |
 | **T** | Telefono: vedi [sotto](#il-telefono) | Lo stesso (non sul jet) |
 | **Y** | Inizia la missione (dentro la colonna gialla) | |
@@ -67,10 +67,10 @@ Tutto è in `Scripts/Core/Comandi.cs`.
 | **X** | Salta; salta la battuta di dialogo | Freno a mano |
 | **Y** | Sali in auto o in barca | Scendi |
 | **LB** | Arma dopo. Tenuto: ruota delle armi | Lo stesso |
-| **Croce su** | Azione vicina: missione, attività | Lavoro: consegne con l'Apetta, corsa a tempo da fermo; tenuta, a Lecce, tassista abusivo |
+| **Croce su** | Azione vicina: missione, attività, parcheggiatore (tenuta: compra il parcheggio) | Lavoro: consegne con l'Apetta, corsa a tempo da fermo; tenuta, a Lecce, tassista abusivo |
 | **Croce destra** | | Stazione radio dopo. Tenuta: ruota della radio |
 | **Croce sinistra** | Telefono: vedi [sotto](#il-telefono) | Lo stesso |
-| **Croce giù** | | Clacson |
+| **Croce giù** | Accanto a un parcheggiatore: caccialo | Clacson |
 | **Start** | Pausa. Da lì si apre anche il diario | Pausa |
 | **Back** | Mappa grande (**LB** / **RB** zoom, **A** mette o toglie il segnaposto al centro, **croce giù** cambia voce dell'elenco, **croce destra** va alla più vicina) | Mappa grande |
 
