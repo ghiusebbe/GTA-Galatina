@@ -153,8 +153,9 @@ def confine(world):
     for r in json.load(open(os.path.join(ROOT, "strade.json"), encoding="utf-8"))["roads"]:
         lato = [point_in_poly(dentro, x, z) for x, z in zip(r["points"][::2], r["points"][1::2])]
         passi = sum(a != b for a, b in zip(lato, lato[1:]))
-        if passi > 1 or not any(lato):
-            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo una: lì ci va il cantiere)")
+        massimo = 2 if r["id"] == "ferrovia" and not lato[0] and not lato[-1] else 1      # una linea può uscire dai due capi (Brindisi e Manduria)
+        if passi > massimo or not any(lato):
+            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo {massimo}: lì ci va il cantiere)")
 
 
 def main():
