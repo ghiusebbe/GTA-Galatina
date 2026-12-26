@@ -246,6 +246,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Sesto giro, 26/12/2026: altre 24 in 12 paesi (4 a Lecce, 3 a Nardò e Tuglie, 2 a Casarano, Copertino, Corigliano, Soleto e Porto Cesareo, una negli altri). **Non provate in gioco.** Da guardare:
     - Rooftop (Porto Cesareo), lettere sole col gatto: che si leggano sul colore di quella casa;
     - le canne di Seno del Canneto (Gallipoli) e il pennacchio di Al Fanfulla (Lecce): sono fili sottili, da lontano possono tremolare.
+  - Settimo giro, 26/12/2026: altre 50 in 24 paesi, col metodo nuovo (insegne che sembrano vere: `Tools/insegne_vere.py`). **Non provate in gioco.** Da guardare:
+    - quelle senza fondo, sul colore di quella casa: Mela (Gallipoli), Prestigiatore (Tuglie), Brrr Cool (Aradeo), Agli Angeli (Otranto), Mi Svago (Lecce), Il Cortile (Nardò);
+    - Svista (Copertino) è di plexiglas e lascia vedere il muro: che la scritta si legga;
+    - Varpan (Castro) e Pasta Eleuca (Leuca): il muro lì è alto 3,9 m, l'insegna può arrivare al tetto;
+    - la frangia del Monsignore (Nardò) e le catenelle di Putea del Piccolo Artigiano (Lecce): sono fili sottili, da lontano possono tremolare;
+    - se accanto a queste quelle di prima (in rilievo) stonano: si possono rifare allo stesso modo.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano

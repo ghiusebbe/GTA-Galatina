@@ -396,6 +396,11 @@ def cornice(w, h, sezione, mat, x=0., y=0., z=0.):
 GOLA = [(0, .000), (0, .030), (.010, .034), (.016, .034), (.018, .044), (.026, .056), (.038, .062), (.050, .060), (.056, .052), (.058, .046), (.066, .046), (.070, .042), (.070, 0)]
 
 
+def nel_pieno(px, py, anelli):
+    """Se il punto cade sul pieno della sagoma, e non in un buco o fuori."""
+    return sum((q[1] > py) != (w[1] > py) and px < (w[0] - q[0]) * (py - q[1]) / (w[1] - q[1]) + q[0] for a in anelli for q, w in zip(a, a[1:] + a[:1])) % 2 == 1
+
+
 def scritta(t, font, x, y, z, larg, alt, mat, d=.03, stacco=0., spazio=0., peso=None, grasso=0., ancora="c", gradi=0., piega=None, distanziali=None, smusso=.0026):
     """Lettere vere, con lo spessore: tagliate nell'ottone, nel legno o nel plexiglas. stacco: quanto sono staccate dal fondo, coi distanziali."""
     a = lettere(testo=t, font=font, larg=larg or 9, alt=alt, spazio=spazio, peso=peso, tondo=.0008, allarga=max(grasso, MAGRI.get(font, 0) * min(1, (alt or .3) / .30)), **({"fitto": .02} if piega else {}))
@@ -407,7 +412,7 @@ def scritta(t, font, x, y, z, larg, alt, mat, d=.03, stacco=0., spazio=0., peso=
     if stacco and distanziali:
         for b in a:
             px, py = sum(p[0] for p in b) / len(b), sum(p[1] for p in b) / len(b)
-            if sum((q[1] > py) != (w[1] > py) and px < (w[0] - q[0]) * (py - q[1]) / (w[1] - q[1]) + q[0] for g in a for q, w in zip(g, g[1:] + g[:1])) % 2:   # solo dietro al pieno: dal buco della O si vedrebbero
+            if nel_pieno(px, py, a):                                                        # dal buco della O si vedrebbero
                 tubo([(x + px, y + py, z), (x + px, y + py, z + stacco)], .005, distanziali, morbido=False)
     return o
 
