@@ -1270,8 +1270,8 @@ def f():
     for k, (t, c) in enumerate((("5", "rosso"), ("22", "azzurro"), ("47", "verde"), ("71", "arancio"), ("90", "viola"))):
         x = -1.08 + .54 * k
         O.tornito([(.215, 0), (.225, .03), (.205, .09), (.14, .135), (0, .155)], liscio(col(c), .10, 1., .1), x, .285, .004, "Z", 50)
-        sagomato([poligono(40, .118)], .003, b, .150, .001, x, .285)
-        piatta(t, FREDOKA, x, .285, .1535, .150 if len(t) > 1 else None, .125, n)
+        sagomato([poligono(40, .118)], .003, b, .1575, .001, x, .285)
+        piatta(t, FREDOKA, x, .285, .1612, .165 if len(t) > 1 else None, .130, n)
     z = pannello(rett(2.86, .50, .03), pittura("blu", .35, lucido=.5), .016, .014, y=-.28)
     piatta("La Cinquina", RIGHTEOUS, 0, -.215, z, 1.90, .25, pittura("panna", .2))
     piatta("tabacchi · giochi · ricariche", FREDOKA, 0, -.435, z, 1.64, .105, pittura("giallo", .2))
@@ -1302,9 +1302,9 @@ def f():
         x = -1.15 + .46 * k
         y = .16 - .10 * math.cos(math.radians(36 * (k - 2.5) * .9)) + .06
         z = luminosa(poligono(60, .195), c, plastica("bianco"), .075, .80, bordo=.012, x=x, y=y)
-        piatta(l_, FREDOKA, x, y, z, None, .24, plastica("bianco"))
+        piatta(l_, FREDOKA, x, y, z, None, .25, acceso((1, 1, 1), 1.1))
     neon([[(x, -.40 + .26 * (x / 1.2) ** 2 + .02) for x in (-1.10 + 2.2 * k / 40 for k in range(41))]], (1, .55, .10), .060, .0110)
-    piatta("aperitivi · musica", FREDOKA, 0, -.525, .0008, 1.30, .130, plastica("bianco"))
+    piatta("aperitivi · musica", FREDOKA, 0, -.525, .0008, 1.40, .140, plastica("notte"))
 
 
 @insegna("cutrofiano_temperino")
@@ -1316,7 +1316,7 @@ def f():
     z = pannello(rett(2.84, .68, .335), liscio(col("rosso"), .10, 1., .1), .034, .040, smusso=.024)
     for x in (-1.16, 1.16):
         O.borchia(x, 0, z - .001, .030, cr)
-    piatta("TEMPERINO", STAAT, 0, .050, z, 1.94, .30, cr, spazio=.05)
+    piatta("TEMPERINO", STAAT, 0, .060, z, 1.94, .30, plastica("panna"), spazio=.05)
     piatta("fritti · pesce · pittule", STAAT, 0, -.195, z, 1.40, .115, plastica("bianco"), spazio=.05)
 
 
@@ -1399,7 +1399,7 @@ def f():
         for y in (-.30, 0, .30):
             O.borchia(x, y, .051, .014, metallo("ferro"))
     piatta("Mieru Miu", BERK, 0, .070, .0448, 1.86, .40, pittura("crema", .25))
-    piatta("vini · taglieri", BERK, 0, -.300, .0448, 1.10, .130, pittura("ocra", .2))
+    piatta("vini · taglieri", BERK, 0, -.300, .0448, 1.16, .140, pittura("crema", .1))
 
 
 @insegna("corigliano_l_accendino_bandiera")
@@ -1456,7 +1456,7 @@ def f():
         for y in (.17, -.11, -.39):
             O.borchia(x, y, .087, .026, fe)
     piatta("Il Fossato", META, 0, .030, .0758, 1.76, .31, pittura("crema", .35))
-    piatta("caffè in ghiaccio · panini", META, 0, -.340, .0758, 1.66, .120, pittura("ocra", .25))
+    piatta("caffè in ghiaccio · panini", META, 0, -.340, .0758, 1.86, .135, pittura("crema", .1), grasso=.003)
 
 
 @insegna("corigliano_kili_cafe")
@@ -1560,9 +1560,9 @@ def f():
     sagomato([[(-1.42, -.18), (1.42, .10), (1.42, -.36), (1.33, -.455), (-1.33, -.455), (-1.42, -.36)]], .0008, liscio(col("panna"), .12, .9, .3), z, .0001)
     tubo([(-1.42, -.18, z), (0, -.04, z + .003), (1.42, .10, z)], .009, metallo("cromo", .15, .1, .2))
     figura_("scooter", 1.00, -.010, z + .001, .58, pittura("rosso", .2, lucido=.6))
-    piatta("Speedy", YESTER, -.60, .180, z + .001, 1.28, .35, pittura("rosso", .2, lucido=.6), gradi=4)
-    piatta("PINSA", RACING, -.36, -.120, z + .001, .88, .180, pittura("blu", .2, lucido=.6), gradi=4)
-    piatta("pane · friselle · pizzi", RACING, -.50, -.335, z + .001, 1.40, .110, pittura("blu", .2, lucido=.6))
+    piatta("Speedy", YESTER, -.74, .150, z + .001, 1.16, .33, pittura("rosso", .2, lucido=.6), gradi=4)
+    piatta("PINSA", RACING, .20, .235, z + .001, .74, .200, pittura("blu", .2, lucido=.6), gradi=4)
+    piatta("pane · friselle · pizzi", RACING, -.42, -.300, z + .001, 1.56, .120, pittura("blu", .2, lucido=.6))
 
 
 @insegna("soleto_clack")
@@ -1578,7 +1578,7 @@ def f():
         o.rotation_euler = (math.radians(4 if k != 1 else -4), 0, 0)
         LUCI.append(scatola(.050, .014, .003, luce("arancio" if k == 1 else "grigio", 1.6 if k == 1 else .15), x, .175, z + .042, 0))
     piatta("clack", MONT, -.10, .100, .0008, 1.50, None, plastica("nero"), ancora="s")
-    piatta("colazioni · centrifugati", MONT, -.08, -.300, .0008, 1.50, .115, plastica("arancio"), ancora="s")
+    piatta("colazioni · centrifugati", MONT, -.08, -.300, .0008, 1.50, .115, plastica("rosso"), ancora="s")
 
 
 @insegna("soleto_decu")
