@@ -352,7 +352,7 @@ def dalle_foto(misure_json, cartella, out, scelte):
     for o in sc.objects:                                 # i vicini di riferimento coprirebbero la vista
         o.hide_render = o.type == "MESH" and o not in dentro
     terra = suolo(-150, 150, -150, 150, (0.6, 0.57, 0.5))
-    piana = fossato()                                    # col fossato il terreno resta piano e bucato
+    piana = fossato() or pendio()                        # col fossato il terreno resta piano e bucato, col pendio vero resta quello del gioco
     if not piana:
         terra.data.clear_geometry()
         terra.data.from_pydata([(0, 0, 0)] * 6, [], [[0, 1, 2, 3], [3, 2, 4, 5]])

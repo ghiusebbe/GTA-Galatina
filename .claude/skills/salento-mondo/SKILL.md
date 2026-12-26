@@ -48,7 +48,9 @@ Il satellite liscia i gradini delle colline (un punto ogni 30 m) e sta 2-4 m tro
 col fossato deve avere il suo `scavo`, altrimenti finisce alla quota del fondo. Se cambi il terreno di un paese, le sue case comuni cambiano colore e porte (un sorteggio solo per paese). La stessa carta (`gronde`) dà le altezze vere dei tetti: usala per controllare un modello.
 Dentro i paesi le pendenze sono quelle vere (1:1); fra i paesi le quote sono vere ma le distanze accorciate, quindi le
 salite sono più ripide del vero. Un modello su un pendio ripido vuole `"spianata": { "quota": m, "piano": raggio, "raccordo": raggio }` nel luogo
-(vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete; anche la strada che ci passa entro `piano` si mette a quella quota. In riva al mare controlla che tutta
+(vedi `punta_palascia`): decide lui la quota e la rampa, altrimenti a monte del modello nasce una parete; anche la strada che ci passa entro `piano` si mette a quella quota. Un edificio **a cavallo dell'orlo di una collina** fuori dai paesi (`taviano_castelforte`) vuole il pendio vero, non uno spiazzo: `"spianata": {"vero": raggio, "raccordo": raggio}` con
+`"terrenoVero": true`, e le quote misurate in `Tools/sorgenti/<id>/quote.json` (`punti`: est, nord dal luogo, quota sul mare, peso). Le celle sono di 25 m: resta circa mezzo metro di scarto, quindi i muri
+scendono sotto terra. Spostare l'`offset` di qualche metro può dimezzare lo scarto. Poi `terreno_modello.py <id>`. In riva al mare controlla che tutta
 la pianta stia su celle con i quattro nodi sopra zero: `Rilievo.Spiana` non alza i nodi di mare e il modello resterebbe per aria. Controlla l'anteprima `Docs/Salento/rilievo_anteprima.png` e le quote stampate per paese.
 In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette il gioco (`Scripts/World/Rilievo.cs`).
 
