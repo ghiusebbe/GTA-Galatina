@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**667 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**668 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -14,8 +14,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Tricase | 39 | 195 |
 | Nardò | 37 | 259 |
 | Maglie | 34 | 125 |
+| Copertino | 32 | 109 |
 | Casarano | 31 | 158 |
-| Copertino | 31 | 109 |
 | Otranto | 30 | 158 |
 | Gallipoli | 24 | 103 |
 | Cutrofiano | 21 | 84 |
@@ -52,9 +52,9 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Maglie** (11): Abbigliamento Candido 1860, Abbigliamento Sarapanda, Abbigliamento Vittoria 1964, Caffè Della Libertà, Calzature Nirs, Enoteca Mieru e Meraviglia, Gelateria Magrio, Ristorante La Tana del Luppolo, Ristorante Pebè, Ristorante Ventitré, Tabaccheria Della Vecchia Via di Mezzo.
 
-**Casarano** (20): Abbigliamento Costa Poco, Bar 1001 Misture, Bar Quadrifonia, Bar Sport, Bistrot Local, Caffè Barometro, Caffè Europa, Calzature Anna e Il Lupo, Cornici La Cornice Storta, Gelateria Tuist, Ottica Daun, Panificio Acquerello, Paninoteca Pollo Baguette, Pizzeria Artigiani dei Granchi, Pizzeria Binario Morto, Ristorante Il Menestrello, Ristorante Momò, Ristorante San Lorenzo, Ristorante Taglia e Cuci, Telefonia Involution.
+**Copertino** (19): Abbigliamento Duca of Florence, Abbigliamento Karateca, Abbigliamento Savana Store, Abbigliamento Zerodiciassette, Alimentari Vecchia Fattoria, Arredamento Dicembre, Bar Del Popolino, Bar Ovestcafé Tre, Caffè Est Cafè 3, Elettronica La Valvola, Enoteca Deleone, Enoteca Perché No, Ferramenta Ferscolor, Ottica Svista, Parrucchiere Glem, Pizzeria Satellite Pizza, Pub El Gazar Pub, Ristorante Arco di Vino, Ristorante Il Ritardo.
 
-**Copertino** (18): Abbigliamento Duca of Florence, Abbigliamento Savana Store, Abbigliamento Zerodiciassette, Alimentari Vecchia Fattoria, Arredamento Dicembre, Bar Del Popolino, Bar Ovestcafé Tre, Caffè Est Cafè 3, Elettronica La Valvola, Enoteca Deleone, Enoteca Perché No, Ferramenta Ferscolor, Ottica Svista, Parrucchiere Glem, Pizzeria Satellite Pizza, Pub El Gazar Pub, Ristorante Arco di Vino, Ristorante Il Ritardo.
+**Casarano** (20): Abbigliamento Costa Poco, Bar 1001 Misture, Bar Quadrifonia, Bar Sport, Bistrot Local, Caffè Barometro, Caffè Europa, Calzature Anna e Il Lupo, Cornici La Cornice Storta, Gelateria Tuist, Ottica Daun, Panificio Acquerello, Paninoteca Pollo Baguette, Pizzeria Artigiani dei Granchi, Pizzeria Binario Morto, Ristorante Il Menestrello, Ristorante Momò, Ristorante San Lorenzo, Ristorante Taglia e Cuci, Telefonia Involution.
 
 **Otranto** (14): Abbigliamento Positano, Bar Aqua, Bar La Cambusa, Bar Maniero, Enoteca Radici del Salentu, Gelateria Crema & Cioccolato, Panificio Natare Pasticceria, Profumeria Alomisia, Regali Art Creative, Restaurant Alla Risacca, Ristorante Agli Angeli Ribelli, Ristorante Arbor Vitae, Ristorante Icon, Ristorante La Duchessa (sporge dal muro).
 
@@ -195,8 +195,8 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Tricase**: Abbigliamento Millenium Bottega, Arredamento Madà Concept Bottega, Abbigliamento Matà, Abbigliamento Malio Lecci, Abbigliamento Stella Blu, Copisteria Microchips Copycenter
 - **Nardò**: Bar Oristano, Ristorante Il Girone dei Golosi, Ristorante Il Loggione, Ristorante Palazzo Tafuri, Ristorante Il Mignanello, Gelateria Del Viale
 - **Maglie**: Ristorante Joay Bistrot, Abbigliamento Mucu, Bar Classico, Cartoleria Molea, Abbigliamento Outlet Trendy, Abbigliamento Arghilò
-- **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Copertino**: Bar Maniero, Abbigliamento Hart Mod, Estetica Volersi Benino, Gioielleria Sr Silver, Arredamento Disfo Store, Parrucchiere Venerdì
+- **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Ristorante Blu Bar, Ristorante Marinero, Abbigliamento Rhjs
 - **Gallipoli**: Ristorante Marea, Trattoria Gusto di Mare, Rosticceria Mojnò, Osteria Trattoria Molo Antico, Osteria Del Vico, Ristorante Focaccia Olio e Fantasia
 - **Cutrofiano**: Gioielleria Erre Gioielli, Bar Da Pippino, Calzature Mercato della Scarpa, Estetica Ninfea, Telefonia Bassotto, Boutique Franchina Blanca

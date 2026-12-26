@@ -69,6 +69,9 @@ def main(cartella, *quali):
         if os.path.exists(os.path.join(SORGENTI, nome + ".png")) and nome not in quali:
             print("salto, c'è già:", nome)
             continue
+        if nome == negozio and os.path.exists(os.path.join(SORGENTI, negozio + "_bandiera.png")):
+            print("SALTO, ha già l'insegna che sporge dal muro:", nome)
+            continue
         im = Image.open(f).convert("RGBA")
         if nome.endswith("_bandiera"):
             im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)

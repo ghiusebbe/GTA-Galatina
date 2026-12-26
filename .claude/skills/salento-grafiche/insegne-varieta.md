@@ -28,6 +28,7 @@ Regole dell'utente, dalle sue correzioni:
 
 Scrivi l'elenco dei negozi del giro e accanto a ognuno una riga: «che oggetto è» oppure «con che tecnica è fatta». Poi rileggi l'elenco in colonna:
 
+- prima di scegliere un negozio guarda che non abbia già l'insegna, anche a bandiera (`<id>_bandiera.png`): `insegne_elenco.py <paese>` le conta tutte e due;
 - la stessa idea compare **una volta sola** in tutto il gioco (guarda `Docs/Salento/anteprime/insegne.jpg` e la tabella sotto; le idee già pensate sono dopo la tabella);
 - al massimo **un terzo** può essere una targa rettangolare, e sono quelle dove è giusto: lapide di marmo, targa di via, maiolica;
 - due insegne dello stesso paese, o dello stesso mestiere, non hanno la stessa sagoma: se il primo panificio è un filone, il secondo è la pala del forno;

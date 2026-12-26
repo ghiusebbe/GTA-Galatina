@@ -276,7 +276,7 @@ def f():
         sagomato([spostata(rett(l, .085, .008), .02 + math.cos(math.radians(g)) * l / 2, -.17 + math.sin(math.radians(g)) * l / 2, g)], .008, ner, z + .004 + (.004 if g < -90 else 0), .003)
     piatta("KARATECA", KNEWAVE, 0, .160, z, 1.94, .340, pittura("nero", .10, lucido=0))
     for x, t in ((-.505, "moda donna"), (.560, "uomo")):
-        piatta(t, KNEWAVE, x, -.370, z, .600 if x < 0 else None, .105, pittura("carminio", .06, lucido=0))
+        piatta(t, KNEWAVE, x, -.370, z, .600 if x < 0 else .300, .105, pittura("carminio", .06, lucido=0))
     piatta("·", KNEWAVE, .285, -.370, z, None, .026, pittura("carminio", .06, lucido=0))
 
 
@@ -335,31 +335,31 @@ def f():
     piatta("pizze · calzoni", RIGHTEOUS, 0, -.430, z, 1.12, .105, pittura("panna", .03))
 
 
-@insegna("corigliano_l_accendino")
+@insegna("aradeo_la_miccia")
 def f():
-    """Tabacchi: l'accendino di plastica arancione, coricato e acceso, col gas che si vede dentro."""
-    strada((3.2, 1.35), alone=.22)
-    y0 = -.170
-    cro = metallo("cromo", .14, .1, .2)
-    z = pannello(rett(2.16, .720, .16), liscio(col("arancio"), .10, 1., .05), .080, .012, x=-.375, y=y0, smusso=.034)
-    q = [(-1.36, -.290), (.62, -.290)] + [(.62 - 1.98 * k / 40, .120 + .012 * math.sin(k * .5)) for k in range(41)]
-    sagomato([[(x, y + y0) for x, y in q]], .0010, liscio((.62, .17, .030), .10, 1., .05), z - .0002, .0002)
-    scatola(1.90, .030, .0010, liscio((.95, .62, .40), .12, .9, 0), -.390, y0 + .270, z, 0)
-    pannello(rett(.080, .700, .02), plastica("nero", .4, .3), .086, .012, x=.735, y=y0, smusso=.010)
-    pannello([(.770, y0 - .350), (1.160, y0 - .350), (1.160, y0 + .330), (.770, y0 + .350)], cro, .080, .012, smusso=.014)
-    for i in range(3):
-        for j in range(2):
-            sagomato([ovale(.026, .040, 20)], .0010, liscio((.02, .02, .02), .8, 0), .0926, .0002, 1.080 - .090 * i, y0 + .200 - .120 * j)
-    tornito([(.0, .0), (.118, .0), (.118, .070), (0, .070)], metallo("ferro", .4, .3, .3), 1.235, y0 - .190, .020, "Z", 40)
-    for k in range(20):
-        g = math.radians(18 * k)
-        scatola(.018, .012, .072, metallo("acciaio", .3, .2, .3), 1.235 + .118 * math.cos(g), y0 - .190 + .118 * math.sin(g), .020, .002, 18 * k)
-    scatola(.150, .050, .050, cro, 1.170, y0 + .130, .030, .008)
-    fia = lambda k: [(1.245 + k * a, y0 + .115 + k * b) for a, b in curva([(0, 0), (.085, .055), (.105, .160), (.055, .300), (.030, .420), (.075, .560), (-.035, .470), (-.085, .330), (-.100, .180), (-.075, .055)], True, 8)]
-    for k, (q_, c, f_) in enumerate(((1.12, "arancio", 1.3), (.86, "giallo", 1.7), (.48, "panna", 2.0))):
-        LUCI.append(sagomato([fia(q_)], .010, luce(c, f_), .030 + .011 * k, .004))
-    piatta("L'Accendino", OLEO, -.370, y0 + .060, z + .0012, 1.74, .330, pittura("panna", .03, lucido=.4))
-    piatta("sali e tabacchi", OLEO, -.370, y0 - .195, z + .0012, .98, .115, pittura("panna", .03, lucido=.4))
+    """Tabacchi: un petardone di Capodanno, di carta rossa coi bordi d'oro, con la miccia che scintilla."""
+    strada((3.2, 1.35), alone=.24)
+    y0, R = -.130, .400
+    ros, oro, car = pittura("rosso", .10, lucido=.25), pittura("oro", .08, lucido=.6), liscio((.62, .52, .36), .85, 0, .2)
+    tornio_x([(0, -1.45), (R - .06, -1.45), (R - .045, -1.435), (R, -1.425), (R, .985), (R - .045, .995), (R - .06, .980), (R - .06, .940), (0, .940)], ros, 0, y0, .090, .22, 90)
+    for a, b in ((-1.30, -1.20), (-1.165, -1.145), (.690, .710), (.745, .845)):
+        tornio_x([(R - .01, a), (R + .006, a + .002), (R + .006, b - .002), (R - .01, b)], oro, 0, y0, .090, .22, 90)
+    sagomato([ovale(.050, R - .060, 60)], .006, car, .150, .002, .990, y0)
+    cor = corda_((.10, .32, .12))
+    fil = [(.985, y0 + .02, .160), (1.120, y0 + .05, .165), (1.230, y0 + .16, .150), (1.200, y0 + .32, .130), (1.080, y0 + .42, .120), (1.090, y0 + .56, .120), (1.200, y0 + .62, .120)]
+    tubo(fil, .020, cor)
+    cx, cy, r = 1.225, y0 + .635, random.Random(31)
+    stella = lambda n, a, b, g=0: [((a if k % 2 == 0 else b) * math.cos(math.pi * k / n + g), (a if k % 2 == 0 else b) * math.sin(math.pi * k / n + g)) for k in range(2 * n)]
+    for k, (n, a, b, c, f_) in enumerate(((11, .165, .075, "arancio", 1.3), (9, .115, .050, "giallo", 1.7), (7, .062, .030, "panna", 2.0))):
+        LUCI.append(sagomato([spostata(stella(n, a, b, .3 * k), cx, cy)], .010, luce(c, f_), .118 + .011 * k, .003))
+    for _ in range(12):
+        g, d_ = r.uniform(-.9, 3.6), r.uniform(.185, .245)
+        x, y = cx + d_ * math.cos(g), cy + d_ * math.sin(g)
+        if abs(x) < 1.47 and y < .650:
+            LUCI.append(borchia(x, y, .100, r.uniform(.008, .014), luce("giallo", 1.8)))
+    cre = pittura("panna", .05, lucido=.2)
+    scritta("La Miccia", CHANGO, -.230, y0 + .070, .160, 1.72, .310, cre, d=.024, smusso=.001)
+    scritta("tabacchi · giochi · ricariche", CHANGO, -.230, y0 - .185, .150, 1.70, .110, oro, d=.026, smusso=.001)
 
 
 @insegna("corsano_quarta_dimensione")
