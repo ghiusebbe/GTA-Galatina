@@ -541,6 +541,73 @@ def lanterna():
     scatta("lanterna")
 
 
+def ottone():
+    return materiale(tinta("#f0b83c"), .82, .20, tinta("#c98a22"), (2, 2, 2), .10, .05)
+
+
+@figura
+def grancassa():
+    """La grancassa della banda: cerchi rossi, fusto blu, tiranti d'ottone e la mazza appoggiata davanti."""
+    scena(8)
+    blu, rosso, oro = materiale(tinta("#1f3f8f"), .1, .35, tinta("#183070"), (3, 3, 3), .1, .1), materiale(tinta("#c02a22"), .1, .3, sporco=.05), ottone()
+    pelle, rosone = materiale(tinta("#f6e8c8"), 0, .6, tinta("#dcc392"), (2, 2, 2), .25, .1), materiale(tinta("#2450a8"), 0, .5, sporco=0)
+
+    def cassa():
+        tornito([(.94, 0), (.94, .62)], 64, blu)
+        for q in (-.03, .51):
+            tornito([(.97, 0), (1.03, .02), (1.03, .12), (.97, .14)], 64, rosso, z=q)
+        tornito([(.90, 0), (.90, .012)], 64, pelle, z=.645)
+        for i in range(10):
+            a = math.radians(18 + 36 * i)
+            c, s = math.cos(a), math.sin(a)
+            tubo([(1.06 * c, 1.06 * s, z) for z in (-.02, .2, .45, .68)], .022, oro)
+            palla(1.06 * c, 1.06 * s, .69, .045, oro)
+        punti = [((.50 if k % 2 == 0 else .25) * math.cos(math.radians(90 + 22.5 * k)), (.50 if k % 2 == 0 else .25) * math.sin(math.radians(90 + 22.5 * k))) for k in range(16)]
+        mesh([(a, b, .660) for a, b in punti] + [(0, 0, .690)], [(i, (i + 1) % 16, 16) for i in range(16)], rosone)
+        tornito([(.13, 0), (.13, .03), (.09, .05)], 28, oro, z=.668)
+    gruppo(Matrix.Rotation(math.radians(-33), 4, "Z") @ Matrix.Rotation(math.radians(90), 4, "X"), cassa)
+    legno = materiale(tinta("#b9793a"), 0, .5, tinta("#8a5424"), (3, 3, 9), .2, .1)
+    tubo([(-.92, -1.05, -1.02), (-.45, -1.05, -.72), (.02, -1.05, -.42)], .040, legno)
+    palla(.15, -1.05, -.33, .19, materiale(tinta("#fbf3e2"), 0, .95, tinta("#d9ccb0"), (9, 9, 9), .3, .6), (1.15, 1, 1))
+    scatta("grancassa")
+
+
+@figura
+def cornetta():
+    """La cornetta della banda, d'ottone, che suona verso l'alto; un garofano rosso (la Madonna del Garofano) infilato fra i tubi."""
+    scena(6)
+    oro, dentro, perla = ottone(), materiale(tinta("#8a5a14"), .6, .4, sporco=.1), materiale(tinta("#fbf6ea"), 0, .2, sporco=0)
+
+    def garofano():
+        verde, rosso = materiale(tinta("#5d7f3a"), 0, .6, tinta("#43602a"), (5, 5, 5), .2, .1), materiale(tinta("#d3242c"), 0, .55, tinta("#9d141d"), (6, 6, 6), .25, .2)
+        tubo([(0, 0, -.95), (.04, 0, -.45), (0, 0, 0)], .026, verde)
+        tornito([(.03, -.16), (.075, -.10), (.085, .02), (.10, .08)], 20, verde)
+        for giro, (r, z, n) in enumerate(((.31, .10, 11), (.23, .19, 9), (.13, .26, 6))):
+            for i in range(n):
+                a = 2 * math.pi * (i + .5 * giro) / n
+                palla(r * .62 * math.cos(a), r * .62 * math.sin(a), z, r * .52, rosso, (1, 1, .55), .5, giro * 20 + i, 3)
+        for x, z, g in ((.13, -.55, 1), (-.13, -.70, -1)):
+            tubo([(0, 0, z), (x * .8, -.01, z + .12), (x * 1.6, -.02, z + .34 * abs(g))], [.022, .034, .004], verde)
+
+    def tromba():
+        alto, basso = .30, -.26
+        campana = [(.075, 0), (.080, .35), (.095, .62), (.125, .84), (.18, 1.02), (.27, 1.15), (.40, 1.24), (.52, 1.285), (.535, 1.30), (.52, 1.305), (.38, 1.255), (.24, 1.16), (.10, .95)]
+        gruppo(Matrix.Translation((.55, .10, alto)) @ Matrix.Rotation(math.radians(90), 4, "Y"),
+               lambda: tornito(campana, 56, [oro, dentro], quale=lambda i, j: 1 if j > 9 else 0, liscio=True))
+        tubo([(.60, .10, alto), (.2, .10, alto), (-.55, .10, alto), (-.95, .10, alto), (-1.10, .10, .02), (-.95, .10, basso), (-.6, .10, basso), (-.22, .10, basso)], .070, oro)
+        tubo([(-1.42, -.10, alto), (-.6, -.10, alto), (.40, -.10, alto), (.80, -.10, alto), (.95, -.10, .02), (.80, -.10, basso), (.5, -.10, basso), (.20, -.10, basso)], .055, oro)
+        gruppo(Matrix.Translation((-1.40, -.10, alto)) @ Matrix.Rotation(math.radians(-90), 4, "Y"),
+               lambda: tornito([(.045, 0), (.055, .10), (.10, .20), (.115, .25), (.09, .26)], 28, oro))
+        for i in (-1, 0, 1):
+            x = .24 * i
+            tornito([(.07, -.50), (.105, -.46), (.105, -.38), (.095, -.37), (.095, .36), (.11, .37), (.11, .44), (.07, .47), (.028, .48), (.028, .62)], 28, oro, x=x)
+            tornito([(.07, 0), (.075, .02), (.06, .05)], 24, perla, x=x, z=.62)
+        tubo([(.36, -.16, alto + .06), (.48, -.17, alto + .20), (.62, -.16, alto + .06)], .022, oro)
+    gruppo(Matrix.Rotation(math.radians(-24), 4, "Z") @ Matrix.Rotation(math.radians(-27), 4, "Y"), tromba)
+    gruppo(Matrix.Translation((-.46, -.34, .62)) @ Matrix.Rotation(math.radians(-24), 4, "Y"), garofano)
+    scatta("cornetta")
+
+
 if __name__ == "__main__":
     os.makedirs(USCITA, exist_ok=True)
     chieste = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else []

@@ -649,6 +649,7 @@
     ]
   },
   "_noteQuote": "Da corsano in giù solo misure: il terreno segue le quote delle vie (dbt_cache/<paese>_quote.json) e le curve di livello. quoteSbagliate = gruppi di quote che sporgono di 2-5 metri dalle vie attorno senza che lo dicano né il satellite né le case della Carta Tecnica: tetti presi per terra (la piazza della Cattedrale di Nardò), sottopassi e cavalcavia (Via Otranto a Maglie, il ponte sui binari a Lecce, la rampa a levante di Salice: nel gioco due strade non si incrociano a due quote), fossati e scavi che fa il modello (Corigliano, anfiteatro di Lecce), il campo basso di Lecce oggi coperto da un palazzo. A Torre Colimena il DBT mescola due rilievi che si incrociano: il file delle quote si fa con quote_vie.py --carta, che tiene solo quelle confermate dalla Carta Tecnica; lì a essere storti sono i piedi delle case. La fascia scartata fra Via del Porto e Via delle Orate sta un metro e mezzo sopra tutto il resto, senza muri né scalini attorno, ed è alta come il rilievo storto: anche nella carta è rimasta quella.",
+  "squinzano": {"curve": true},
   "corsano": {
     "curve": true,
     "quoteSbagliate": [[[-106, -506], [-101, -526], [-96, -544], [-91, -546], [-88, -547], [-84, -546], [-42, -468], [-40, -464], [-60, -366], [-69, -352], [-77, -344], [-81, -342], [-85, -344], [-86, -348]],

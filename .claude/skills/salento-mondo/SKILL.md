@@ -190,6 +190,9 @@ con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
 traccia solo le tratte che mancano, le altre non si muovono, e una tratta tolta da `ferrovia.json` sparisce coi suoi cavalcavia. I capi del
 binario devono uscire dal cerchio verso fuori, non correre lungo il bordo. Una stradina che finisce sul binario nuovo va tolta da
 `strade.json` prima di lanciarlo (si ritraccia da sola, e con `"esce"` si sceglie un'altra via).
+**Una tratta nuova fra paesi che hanno già la stazione** basta scriverla in `tratte`. `passa` (`"da-a"`: punti lat, lon) la fa andare dove va quella vera; `oltre` è
+il posto dove una linea esce dalla mappa (poco prima del confine, poi in fondo alla campagna che si vede di là) e in `tratte` si usa come un paese: lì il gioco mette
+un tronchino (`Confine.LineaInterrotta`). Il percorso vero si guarda nel DBT della Regione, strato 47. Per ritentare rimetti lo `strade.json` di prima.
 Binari di servizio: quelli importati da OSM, tranne dove `ferrovia.json` ha uno scalo in `scali` (Lecce: binari, banchine rialzate,
 arredi, sottopassaggi da togliere). `python3 Tools/ferrovia.py [paese ...]` li mette nei paesi e aggiunge un `paraurti` in fondo a
 ogni binario morto. I binari di servizio stanno a terra: devono finire prima delle salite verso i ponti (lo controlla il validatore).
