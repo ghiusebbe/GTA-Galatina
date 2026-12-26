@@ -109,7 +109,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 **Torri costiere** (tabella con i punti in "Da fare")
 - ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace
-- ❌ Le altre 34 della costa fra Torre Veneri e Torre delle Saline
+- ❌ Le altre 37 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
 **Paesi nuovi, non ancora in gioco** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`)
 - ❌ 22 per primi e 20 in più: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
@@ -135,7 +135,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 181 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (34), monumenti ai caduti, pochi altri luoghi e 42 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 181 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (37), monumenti ai caduti, pochi altri luoghi e 42 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -321,6 +321,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Spiagge | Ombrelloni aperti, chiusi e di paglia, lettini, sdraio, asciugamani, tavolino, cabine, chiosco-bar (3 insegne), torretta del bagnino, pattino, pedalò, passerella, staccionata ed erba della duna, borsa frigo, giochi, boe | `spiaggia_*` (56) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/spiaggia.py`, 20-290 triangoli l'uno, una texture sola; li posa `Lidi.cs`; nomi dei lidi inventati |
 | Spiagge | Bagnanti: quattro uomini e quattro donne, da giovani ad anziani, con 23 costumi (il bagnino, calzoncini, canottiere, interi, due pezzi, pareo) | `bagnante_uomo_01`..`04`, `bagnante_donna_01`..`04` in `Personaggi/` | scritto, da provare in gioco | 22/12/2026; `Tools/bagnanti.py`, senza Blender: corpi MakeHuman (CC0) sotto le teste dei passanti (Rocketbox, MIT), 5.700-6.400 triangoli; per chi è lontano `gente_mare.bytes`, 1.200 e 420 triangoli; li mettono `Lidi.cs` e `Bagnanti.cs` |
 | Campagna | Arredi dei campi: fichi d'India, vigne, orti, balle, serra, pannelli solari, casolari (3), pozzo, vasca, menhir, dolmen, specchia, traìno, palo della luce... | `Props/` (28 pezzi) | scritto, da provare in gioco | dicembre 2026; `Tools/modelli/campagna_arredi.py`, 12-1.550 triangoli l'uno |
+| Confine della mappa | Cantiere: cartellone arrugginito, transenne, recinzione, ghiaia, tubi, baracca; cabina elettrica dei pannelli e tre targhe | `cfn_*` (11) | scritto, da provare in gioco | 25/12/2026; `Tools/modelli/confine.py`, 4-560 triangoli l'uno; ditta e nomi inventati |
 | Campagna | Uliveto di nonna Tetta (inventato) | `uliveto_nonna`, `uliveto_bruciato_1`..`3`, `uliveto_ceppo_1`..`2`, `uliveto_cartello` | scritto, da provare in gioco | 22/12/2026; casolare in tufo mezzo crollato in cui si entra, cancello, aia, reti, ulivi bruciati e tagliati, cartello del parco agrivoltaico: 2.400 triangoli il modello, 130-550 gli alberi. Gli ulivi sani e secchi sono quelli della campagna. `Tools/modelli/uliveto_nonna.py` scrive anche la riga del luogo in `world.json` |
 | Casarano | Scalinate e muri di Via Roma, del giardino dell'Immacolata e di Piazza Umberto I | `casarano_scalinate` | scritto, da provare in gioco | rifatto il 23/12/2026, senza Blender (`Tools/modelli/casarano_scalinate.py`): nella prima versione i dislivelli erano quasi il doppio del vero. Sei rampe, muri e parapetti fra i livelli del terreno; 2.871 triangoli. Pianta e quote dal Database Topografico e dalla Carta Tecnica; numero dei gradini, pietra e parapetti stimati, senza foto da terra (`Tools/sorgenti/casarano_via_roma/LEGGIMI.md`) |
 | Ugento | Cattedrale di Santa Maria Assunta | `ugento_cattedrale` | in gioco | rifatta il 23/12/2026 sul rilievo dell'impresa del restauro (pianta, coperture, tre prospetti, sezione), controllato su sei foto; prima versione dello stesso giorno su cinque foto: facciata neoclassica di 20 m in carparo col grande timpano, pronao a quattro colonne ioniche con l'iscrizione, porta di bronzo, stemma del vescovo Bruni, quattro arconi ciechi a sinistra, porta laterale con la scala a destra, tiburio, corpi bassi, retro con le sue finestre, campanile di 32 m con le campane; 57.181 triangoli (14.498 da lontano); stimate le finestre a sinistra del transetto e la scritta piccola sopra la porta; non ancora vista in gioco; fonti in `Tools/sorgenti/ugento_cattedrale` |
@@ -494,7 +495,7 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi **non sono ancora in gioco**. Quindi:
 
 - **Un modello si comincia solo quando il suo paese è in `main`**: prima mancano la via, il terreno e la pianta su cui misurarlo. Fanno eccezione i tre in campagna
-  della seconda tabella, che aspettano solo la mappa allungata (ramo `claude/determined-pascal-1h7y9r`).
+  della seconda tabella: non stanno in un paese, si possono fare già adesso.
 - Nessuno è obbligatorio per far uscire il paese: finché manca, chiese e palazzi ci sono lo stesso, generici.
 - L'ordine dei paesi è quello di `DA_FARE.md`; dentro un paese si parte dalla prima tabella.
 - **Punto** viene da OpenStreetMap o Wikidata: si controlla sulla foto aerea. **Foto** è quante ce ne sono nella categoria del monumento su Wikimedia Commons (contate il
@@ -532,9 +533,9 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Fra Squinzano e Casalabate | **Abbazia di Santa Maria di Cerrate** | 40.458588, 18.115593 | 72 | la più bella di tutte: chiesa romanica col portico, pozzo, masseria. **Non è in un paese**: basta la mappa allungata |
-| Fra Cellino e San Pancrazio | Tempietto di San Miserino | 40.480027, 17.860723 | 1 | piccolo, ottagonale, in campagna. **Non è in un paese**: basta la mappa allungata |
-| Sopra Torre Santa Susanna | Chiesetta di San Pietro a Crepacore | 40.500408, 17.763352 | 2 | bizantina, in campagna. **Non è in un paese**: basta la mappa allungata |
+| Fra Squinzano e Casalabate | **Abbazia di Santa Maria di Cerrate** | 40.458588, 18.115593 | 72 | la più bella di tutte: chiesa romanica col portico, pozzo, masseria. **Non è in un paese**: si può fare già adesso |
+| Fra Cellino e San Pancrazio | Tempietto di San Miserino | 40.480027, 17.860723 | 1 | piccolo, ottagonale, in campagna. **Non è in un paese**: si può fare già adesso |
+| Sopra Torre Santa Susanna | Chiesetta di San Pietro a Crepacore | 40.500408, 17.763352 | 2 | bizantina, in campagna. **Non è in un paese**: si può fare già adesso |
 | Squinzano | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
 | Calimera | Chiesa dell'Immacolata | 40.249944, 18.282599 | 1 |  |
 | Calimera | Chiesetta di San Vito | 40.248293, 18.293233 | da cercare | ha dentro la pietra col buco dove si passa a Pasquetta: buona per una missione |
@@ -553,14 +554,14 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 | Avetrana | Palazzo Torricelli con la Torre dell'Orologio | 40.349839, 17.725831 | 3 | torre e palazzo a 20 m |
 | Avetrana | Palazzo Imperiali | 40.349330, 17.724162 | 1 | a 70 m dal castello |
 
-Con le tre torri a nord (qui sotto, in "Da non fare ancora") sono 45.
+Con le tre torri a nord (Chianca di Lecce, Rinalda e Specchiolla, qui sotto) sono 45.
 
 ### Torri costiere, tutte (chieste dall'utente il 25/12/2026)
 
-L'utente le vuole **tutte**. Nella mappa ce ne stanno 49 ancora esistenti (47 in provincia di Lecce, 2 di Manduria):
+L'utente le vuole **tutte**. Nella mappa ce ne stanno 52 ancora esistenti (50 in provincia di Lecce, 2 di Manduria):
 
 - **15 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace.
-- **34 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle vicine a posti già fatti
+- **37 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle vicine a posti già fatti
   (dell'Orso, del Serpe, dell'Orte, del Pizzo).
 
 Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
@@ -571,6 +572,9 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 
 | Torre | Comune | Punto (lat, lon) | Rudere | Strada | Note |
 |---|---|---|---|---|---|
+| Torre Specchiolla | Squinzano (Casalabate) | 40.506197, 18.115542 | no | 200 m | da quando la mappa arriva a Casalabate; 10 foto nella sua categoria su Wikimedia Commons |
+| Torre Rinalda | Lecce | 40.481986, 18.158801 | sì | 140 m | da quando la mappa arriva a Casalabate; in riva alla spiaggia |
+| Torre Chianca (Lecce) | Lecce | 40.459612, 18.214197 | sì | 180 m | da quando la mappa arriva a Casalabate; non è quella di Porto Cesareo, già fatta: l'id sia diverso, `torrechianca_lecce_torre` |
 | Torre Veneri | Lecce | 40.418786, 18.269206 | no | 350 m |  |
 | Torre Specchia Ruggeri | Vernole | 40.327744, 18.375102 | sì | 170 m |  |
 | Torre dell'Orso | Melendugno | 40.274506, 18.430146 | sì | 160 m | pianta quadrata; vicino alle Due Sorelle, già fatte |
@@ -608,9 +612,7 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 
 Non si fanno, perché nella realtà non ci sono più: San Cataldo, Palascia e Leuca (al loro posto c'è il faro, già nel gioco), Sant'Andrea (al suo posto un faro,
 che nel gioco non c'è), Badisco, Tricase Porto, San Gregorio.
-**Da non fare ancora**: Torre Chianca di Lecce, Torre Rinalda e Torre Specchiolla. Oggi sono fuori dalla mappa, che a nord finisce al parallelo 40.45; l'utente ha
-deciso il 25/12/2026 di allungarla fino a Casalabate (ramo `claude/determined-pascal-1h7y9r`): si fanno dopo.
-Fuori anche tutte quelle del Tarantino da San Pietro in Bevagna in poi (la mappa a ovest finisce al meridiano 17.70) e quelle del Brindisino.
+Fuori dalla mappa restano tutte quelle del Tarantino da San Pietro in Bevagna in poi (la mappa a ovest finisce al meridiano 17.70) e quelle del Brindisino, da Torre San Gennaro in su.
 
 ### Luoghi delle missioni fatti solo con forme semplici
 

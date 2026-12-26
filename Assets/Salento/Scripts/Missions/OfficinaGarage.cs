@@ -199,7 +199,7 @@ namespace Salento.Missions
             }
         }
 
-        static void Sposta(Car car, Vector3 dove, Quaternion verso)
+        internal static void Sposta(Car car, Vector3 dove, Quaternion verso)
         {
             car.transform.SetPositionAndRotation(dove, verso);
             if (car.RigidBody != null)

@@ -217,7 +217,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Via le auto del traffico che intanto passano di lì.</summary>
-        static void Sgombra(Vector3 p, Car tranne)
+        internal static void Sgombra(Vector3 p, Car tranne)
         {
             for (int i = Car.All.Count - 1; i >= 0; i--)
             {

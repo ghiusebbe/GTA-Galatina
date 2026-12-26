@@ -516,6 +516,17 @@ namespace Salento.Missions
             }, dove, battuta));
         }
 
+        /// <summary>Chi ha passato il confine della mappa si ritrova sulla strada, al volante se stava guidando (Core/FuoriMappa.cs).</summary>
+        public void Riporta(string sopra, string titolo, Vector3 dove) => StartCoroutine(Nero(sopra, titolo, 10, () =>
+        {
+            var auto = Ped.Instance.CurrentVehicle;
+            Vector3 p = auto != null ? Rilievo.A(dove) : SalentoWorld.Instance.FindFreeSpot(dove, 0.8f, 60f);
+            var verso = TrafficManager.LungoLaVia(p, Quaternion.identity);
+            if (auto == null) { Sposta(p, verso); return; }
+            MissionManager.Sgombra(p, auto);
+            OfficinaGarage.Sposta(auto, p + Vector3.up * 0.4f, verso);
+        }, dove));
+
         static void Sposta(Vector3 p, Quaternion verso)
         {
             var ped = Ped.Instance;

@@ -266,9 +266,18 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 6. Mondo: cose lasciate a metà
 
+- [ ] **Confine della mappa** (chiesto dall'utente il 25/12/2026: niente montagne finte)
+  - Scritto il 25/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; i 470 tratti di oggi sono stati costruiti fuori da Unity col codice vero, e qualcuno guardato). `World/Confine.cs`, `Core/FuoriMappa.cs`, linea `confine` in `world.json`.
+  - Da guardare, oltre Torre Colimena verso ovest o sopra Casalabate: reti, muri e canali stanno a terra anche in salita, niente alberi in mezzo ai pannelli, nessuno scatto mentre compaiono; non si scavalcano e un'auto lanciata non li passa.
+  - Da provare: superare la linea (col paracadute, o a nuoto lungo la riva) a piedi e in auto: avviso, schermo nero, e ci si ritrova sulla strada; in barca verso il largo e verso nord la virata comincia prima del bordo.
+  - Il cantiere è sulla litoranea, poco sopra Casalabate: cartellone, transenne e recinzione si vedono da lontano, dietro la strada è rotta e non ci si passa in auto.
+- [x] **Mappa allungata a nord fino a Casalabate** (deciso dall'utente il 25/12/2026)
+  - Fatta il 26/12/2026 in una sessione cloud, **non provata in gioco**: il confine passa da 40.44 a 40.52, con un chilometro di campagna oltre. Costa vera fino a sopra Casalabate, litoranea Frigole–Casalabate (8,6 km) e strada Squinzano–Casalabate (3,7 km). Il resto della mappa non si è mosso: confrontato nodo per nodo.
+  - Da guardare: la litoranea nuova corre accanto alla riva senza scalini e finisce al cantiere; la curva stretta poco prima del cantiere; i due bivi sulle strade di Squinzano e di Frigole; sulla mappa grande il nord ha i suoi colori.
+  - A Casalabate per ora c'è solo la costa con la strada: il paese è in lista qui sotto.
 - [ ] **Paesi nuovi: Squinzano e Frigole** (chiesti dall'utente il 26/12/2026)
   - Oggi sono solo nomi di strade: `st_squinzano` (Salice–Squinzano–Trepuzzi) e `st_frigole` (Lecce–Frigole–San Cataldo) ci passano, ma attorno c'è campagna.
-  - Da fare **dopo** la mappa allungata a nord fino a Casalabate (ramo `claude/determined-pascal-1h7y9r`, aspetta le torri di Nardò), perché le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
+  - La mappa allungata c'è (qui sopra). Le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
   - Il posto c'è: in gioco Squinzano è a 3,4 km da Salice e 5,5 da Lecce, Frigole a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
   - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, se a Squinzano ci va la stazione, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
 - [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026, che ha approvato paesi e ordine)
@@ -279,12 +288,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     |---|---|---|---|---|
     | San Pancrazio Salentino | per primi | nord-ovest, il più grande di tutti | 3,5 | `st_avetrana` |
     | Calimera | per primi | fra Lecce, Soleto e San Foca | 3,4 | `st_calimera` |
-    | Cellino San Marco | per primi | a nord di Salice (serve la mappa allungata) | 2,9 | nessuna, va fatta |
+    | Cellino San Marco | per primi | a nord di Salice | 2,9 | nessuna, va fatta |
     | Presicce | per primi | fra Ugento, Tricase e Leuca | 2,9 | `st_presicce` |
     | Ruffano (con Torrepaduli) | per primi | fra Casarano, Maglie e Tricase | 2,2 | `st_supersano` |
     | Borgagne | per primi | fra San Foca e Otranto | 2,2 | `st_borgagne` |
-    | Casalabate | dopo | costa nord (serve la mappa allungata) | 4,8 | `litoranea_casalabate` |
-    | Torre Santa Susanna | dopo | angolo a nord-ovest (serve la mappa allungata) | 6,6 | nessuna, va fatta |
+    | Casalabate | dopo | costa nord | 4,8 | `litoranea_casalabate` |
+    | Torre Santa Susanna | dopo | angolo a nord-ovest | 6,6 | nessuna, va fatta |
     | Monteruga | dopo | fra Salice e Torre Colimena: è un villaggio abbandonato, buono per una missione | 3,6 | `st_monteruga` |
     | Carmiano | dopo | fra Salice, Lecce e Copertino | 2,4 | `st_carmiano` |
     | Poggiardo | dopo | fra Maglie, Otranto e Castro | 2,0 | `sp_maglie_castro` |
@@ -292,7 +301,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     | Taviano | dopo | fra Gallipoli, Casarano e Ugento | 1,8 | `st_taviano` |
     | Avetrana | dopo | sopra Torre Colimena | 1,8 | `st_avetrana` |
   - Se resta voglia: Veglie, Minervino di Lecce, Nociglia, Cannole.
-  - Prima di importarne uno, anche a sud, aspetta che la mappa allungata sia in `main`: tocca gli stessi file (rilievo, strade, minimappa).
+  - Uno per volta e in una sessione sola: ognuno tocca gli stessi file (rilievo, strade, minimappa).
   - Farne pochi per volta e misurare: i paesi passerebbero da 29 a 45, e il tempo di caricamento con quelli aggiunti il 22/12/2026 non è ancora stato provato in gioco.
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.

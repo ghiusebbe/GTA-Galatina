@@ -17,6 +17,7 @@ Attorno ai luoghi in PINETE il bosco è messo a mano: nella mappa accorciata la 
 
 Uso:  python3 Tools/genera_suolo.py      (rilanciarlo dopo aver cambiato costa o paesi in world.json; poi Tools/punte.py)
       python3 Tools/genera_suolo.py --solo-pinete      solo i boschi di PINETE, sul file che c'è già (non scarica niente)
+      python3 Tools/genera_suolo.py --tieni            la mappa è stata allungata: calcola solo i nodi che il file non ha ancora
 Richiede numpy e pillow.
 """
 import json
@@ -186,6 +187,16 @@ def main():
         print(f"{nome}: {100.0 * qui.mean():.1f}% dei nodi")
 
     pinete(mondo, pro, suolo, X, Z)
+    if "--tieni" in sys.argv:
+        with open(os.path.join(RES, "suolo.bytes"), "rb") as f:
+            b = f.read()
+        ax, az, a0, b0, c = struct.unpack("<iifff", b[4:24])
+        i, j = (a0 - x0) / CELLA, (b0 - z0) / CELLA
+        assert c == CELLA and i == int(i) >= 0 and j == int(j) >= 0, "la griglia di prima non combacia con la nuova"
+        i, j = int(i), int(j)
+        prima = np.frombuffer(b[24:], np.uint8).reshape(az, ax)[:nz - j, :nx - i]
+        suolo[j:j + prima.shape[0], i:i + prima.shape[1]] = prima
+        print(f"tenuti {prima.size} nodi di prima, nuovi {suolo.size - prima.size}")
     with open(os.path.join(RES, "suolo.bytes"), "wb") as f:
         f.write(b"SUO1")
         f.write(struct.pack("<iifff", nx, nz, x0, z0, CELLA))

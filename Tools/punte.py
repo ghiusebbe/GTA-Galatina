@@ -78,7 +78,7 @@ def main():
                 if not dentro(q, riva):
                     continue
                 d = dalla_linea(q, riva)
-                classe = ROCCIA if d < p["scoglio"] else MACCHIA if (i * 7 + j * 3) % 5 < 2 else INCOLTO
+                classe = ROCCIA if d < p["scoglio"] else MACCHIA if (round(q[0] / c + 632) * 7 + round(q[1] / c + 680) * 3) % 5 < 2 else INCOLTO    # contate da un punto fisso: se la mappa si allunga le macchie restano lì
                 cambiati += s[j * nx + i] != classe
                 s[j * nx + i] = classe
     print(f"suolo: {cambiati} nodi cambiati")
