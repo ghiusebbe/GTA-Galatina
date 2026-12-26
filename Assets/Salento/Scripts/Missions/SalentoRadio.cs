@@ -10,7 +10,8 @@ namespace Salento.Missions
     /// (<see cref="MissionHUD"/>, Ruota). Radio Grecìa dà le notizie sui capitoli completati.
     /// Ogni stazione suona i brani che trova in Resources/Salento/Radio/&lt;cartella&gt;/ (nome file = "Artista - Titolo");
     /// senza brani va avanti solo col DJ scritto.
-    /// Non disturba mai i dialoghi delle missioni e si posiziona sopra la minimappa (zero sovrapposizioni HUD).
+    /// Non disturba mai i dialoghi delle missioni e si posiziona sopra la minimappa (zero sovrapposizioni HUD);
+    /// col tocco la minimappa è in alto a sinistra e la scritta le sta accanto, crescendo in giù.
     /// </summary>
     public partial class SalentoRadio : MonoBehaviour
     {
@@ -316,12 +317,22 @@ namespace Salento.Missions
             if (PlayerController.UiOpen || PlayerController.CutsceneActive || MissionHUD.IsShowingDialogue || !Hud.Adesso) return;
 
             // sopra il radar: la stazione, e sotto quello che si sente (cresce verso l'alto)
-            float u = Hud.U, x = 60f * u, larga = Mathf.Min(560f * u, Screen.width * 0.5f - 430f * u);
+            float u = Hud.U, x = 60f * u, larga = Mathf.Min(560f * u, Screen.width * 0.5f - 430f * u), cima = 0f;
+            bool tocco = Tocco.Mostra;
+            if (tocco)
+            {
+                // col tocco in basso a sinistra c'è il pollice e il radar è in alto: la scritta sta alla sua destra, sotto pausa e telefono, e cresce
+                // in giù. Sotto il radar no: lì ci sono i pulsanti di visuale e radio (larghi 22 mm dal suo bordo) e subito dopo la leva
+                Tocco.Radar(out Vector2 c, out float lato);
+                x = Mathf.Max(c.x + lato * 0.5f + 14f * u, c.x - lato * 0.5f + 22f * Tocco.Mm);
+                larga = Mathf.Min(560f * u, Screen.width * 0.5f - x);
+                cima = c.y - lato * 0.5f;
+            }
             bool frase = !string.IsNullOrEmpty(m_currentLine) && Time.time < m_lineUntil, nome = Time.time < m_bannerUntil;
             if (!frase && !nome) return;
             float hFrase = frase ? Hud.AltoParagrafo(m_currentLine, larga, 23f * u) : 0f, alto = hFrase + (nome ? 50f * u : 0f);
-            var r = new Rect(x, Screen.height - 392f * u - alto, larga, alto);
-            if (!Hud.Posa(Hud.Posto.Radio, ref r, -1, Screen.height * 0.2f)) return;
+            var r = new Rect(x, tocco ? cima : Screen.height - 392f * u - alto, larga, alto);
+            if (!(tocco ? Hud.Posa(Hud.Posto.Radio, ref r, 1, 0f, Screen.height * 0.5f) : Hud.Posa(Hud.Posto.Radio, ref r, -1, Screen.height * 0.2f))) return;
             if (frase) Hud.Colonna(m_currentLine, x, r.yMax, larga, 23f * u, Hud.Panna);
             if (!nome) return;
             string titolo = Stazioni[m_station].titolo;

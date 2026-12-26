@@ -30,6 +30,7 @@ namespace Salento.Missions
             }
             if (Menu.Comando(KeyCode.Escape, "Chiudi")) m_journal = false;
             if (m_lascia) Menu.Messaggio("Sicuro? Perdi quello che hai fatto in questa missione.");
+            else if (m_schedaDiario == 5 && Tocco.Mostra) Menu.Messaggio(ColTocco);
             Menu.Chiudi();
         }
 
@@ -65,7 +66,7 @@ namespace Salento.Missions
             }
 
             var elenco = new Rect(r.x, r.y, Mathf.Min(470f * u, r.width * 0.44f), r.height);
-            Menu.Elenco(elenco, righe, 50f);
+            Menu.Elenco(elenco, righe, Tocco.Attivo ? 60f : 50f);      // col dito le righe un po' più alte: si scorre strisciando
             bool lascia = false;
             capitolo = -1;
             int riga = 0;
@@ -152,7 +153,7 @@ namespace Salento.Missions
             }
             Menu.ComandoScegli("Scorri");
             if (!Hud.Adesso) return;
-            Menu.Messaggio(Comandi.UsaPad ? "Sono nelle colonne viola" : "Sono nelle colonne viola: si entra con E");
+            Menu.Messaggio(Comandi.UsaPad || Tocco.Attivo ? "Sono nelle colonne viola" : "Sono nelle colonne viola: si entra con E");
         }
 
         void PaginaTamburelli(SalentoSave s, Rect r)
@@ -198,7 +199,7 @@ namespace Salento.Missions
                     foreach (var ren in p.GetComponentsInChildren<Renderer>()) ren.enabled = false;
             }
             Menu.ComandoScegli();
-            Menu.Comando(KeyCode.Return, "Indossa");
+            if (!Tocco.Mostra) Menu.Comando(KeyCode.Return, "Indossa");      // col tocco il vestito si tocca, e questa scritta non si preme
         }
 
         // ------------------------------------------------------------------ numeri e comandi
@@ -241,8 +242,10 @@ namespace Salento.Missions
         };
 
         const string DallaPausa = "dalla pausa";       // il diario sul pad non ha un pulsante suo
+        /// <summary>Sotto la pagina dei comandi, a chi gioca col tocco: lì i comandi sono sullo schermo, la tabella è per chi collega tastiera o pad.</summary>
+        const string ColTocco = "Col tocco: la leva a sinistra, la visuale trascinando il dito, il resto coi pulsanti";
 
-        /// <summary>Tastiera e pad uno accanto all'altro; in chiaro quello che si sta usando.</summary>
+        /// <summary>Tastiera e pad uno accanto all'altro; in chiaro quello che si sta usando (col tocco nessuno dei due).</summary>
         static void PaginaComandi(Rect r)
         {
             if (!Hud.Adesso) return;
@@ -262,7 +265,7 @@ namespace Salento.Missions
             }
             float xPad = r.xMax - pad * 0.5f, xTasti = r.xMax - pad - 18f * u - tasti * 0.5f, testo = xTasti - tasti * 0.5f - 12f * u - r.x;
             Hud.Riga(titolo, r.x, y, 34f * u, Hud.Rosso, 0f, Hud.Mano.Penna);
-            Hud.Riga("Tastiera", xTasti, y, nome, Comandi.UsaPad ? Menu.Tenue : Hud.Tufo, 0.5f);
+            Hud.Riga("Tastiera", xTasti, y, nome, Comandi.UsaPad || Tocco.Attivo ? Menu.Tenue : Hud.Tufo, 0.5f);
             Hud.Riga("Pad", xPad, y, nome, Comandi.UsaPad ? Hud.Tufo : Menu.Tenue, 0.5f);
             y += 12f * u;
             foreach (var (cosa, tasto, tastiera) in righe)

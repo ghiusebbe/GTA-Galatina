@@ -106,6 +106,7 @@ Le altre voci del menu sono in [STRUTTURA.md](Docs/Salento/STRUTTURA.md#menu-sal
 | **Esc** | Pausa e opzioni | Pausa e opzioni |
 
 Funziona anche col pad, Xbox o PlayStation. Tutti i tasti, compresi pad e jet, sono in **[COMANDI.md](Docs/Salento/COMANDI.md)**.
+Una versione per telefono Android, coi comandi a tocco, è in prova e non è ancora stata giocata: [com'è fatta](Docs/Salento/COSA_CE.md#sul-telefono-in-prova-mai-giocato).
 
 ## Per chi ci lavora
 

@@ -42,7 +42,7 @@ Assets/Salento/
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT
-  Scripts/Core/       personaggi, veicoli, barche, armi, polizia, IA, comandi, telecamera, stile PS2, livello Cellulare (Cellulare.cs)
+  Scripts/Core/       personaggi, veicoli, barche, armi, polizia, IA, comandi, telecamera, stile PS2, livello Cellulare (Cellulare.cs), comandi a tocco (Tocco.cs)
   Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, arredi, traffico, pedoni, NavMesh
   Scripts/Missions/   gestore missioni, marcatori, HUD, minimappa, attività, radio, salvataggio
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
@@ -65,6 +65,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   guarda_segnali.py     disegna dall'alto la segnaletica di un punto qualsiasi, per controllarla
   genera_segnali.py     disegna i cartelli stradali, le scritte a terra, le lettere delle targhe e i cartelli d'inizio e fine paese
   validate_salento.py   controlla mappa e missioni
+  compila_csharp.py     compila il C# del gioco senza aprire Unity e dice gli errori, come la Console (sessioni cloud e GitHub); prima librerie_unity.sh
+  librerie_unity.sh     scarica le librerie di Unity e un compilatore per compila_csharp.py (una volta per sessione cloud; niente licenza)
   scrivi_prefab.py      prefab di un monumento senza aprire Unity (sessioni cloud)
   fotocamera_foto.py    misure di un edificio dalle foto, senza errori di prospettiva
   pilota_moto.py        anteprima di chi guida sulle moto: sella, mani sulle manopole, piedi sulle pedane
@@ -143,6 +145,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   terminale_salentobet.py  la macchina del terminale SalentoBet, in Blender: telaio, stampante, biglietto, simboli (Resources/Salento/Hud)
   genera_hud.py         cornici a tamburello del radar e dei menu, lettere in rilievo, quadranti, icone delle armi e dei tasti, figure della missione fallita e compiuta, ruote da 4 a 8 spicchi, archi dei colpi (Resources/Salento/Hud)
   genera_telefono.py    il telefono di Uccio e di Gino: corpo, icone, facce tonde, sfondi (Resources/Salento/Hud)
+  genera_tocco.py       i pulsanti dei comandi a tocco: disco, anello, pomello della leva e un simbolo per pulsante (Resources/Salento/Hud/tocco.png)
   ritratti_telefono.py  (con Blender) fotografa il volto dei personaggi per il telefono
   pettorine.py          (con Blender) dipinge sui vestiti la pettorina dei parcheggiatori e la divisa del vigile
   stemmi_radio.py       i loghi delle stazioni radio, in smalto come gli stemmi delle marche (Resources/Salento/Hud)
@@ -183,7 +186,7 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 | **2. Anteprima mappa nell'editor** / **3. Rimuovi anteprima** | Guarda la mappa senza giocare |
 | **4. Crea eseguibile Windows** | Build del gioco. Si può fare anche senza Unity, dal sito: [PROVE_CLOUD.md](PROVE_CLOUD.md) |
 | **5. Crea pacchetto Android di prova** | Il gioco per telefono, in `Build/Android/SalentoStories.apk`; quanto pesa e che cosa pesa in `Logs/pacchetto_android.txt`. Serve il modulo Android di Unity; senza PC si fa dal sito: [PROVE_CLOUD.md](PROVE_CLOUD.md) |
-| **Prova il livello Cellulare sul PC** | Dal prossimo Play il gioco gira come sul telefono (480 righe, nebbia più vicina, ombre corte): per vedere com'è senza telefono. Si spegne dalla stessa voce |
+| **Prova il livello Cellulare sul PC** | Dal prossimo Play il gioco gira come sul telefono (480 righe, nebbia più vicina, ombre corte) e coi [comandi a tocco](COMANDI.md#sul-telefono-a-tocco) sullo schermo, dove il dito è il mouse: per vedere com'è senza telefono. Tastiera e pad continuano a funzionare. Si spegne dalla stessa voce |
 | **Gym: prova le stanze** | Preme Play dentro le stanze di prova ([GYM.md](GYM.md)). Il Play normale parte sempre nel Salento |
 | **Controllo missioni (circa 4 min)** | Avvia una per una tutte le missioni e segnala quelle che non partono, falliscono da sole o danno errori |
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |
@@ -201,6 +204,10 @@ Le prove automatiche (sistemi, jet e cannone) sono in *Window > General > Test R
 ```bash
 python3 Tools/validate_salento.py        # mappa, missioni, veicoli e personaggi: deve finire con "0 errori"
 python3 Tools/controlla_dialetto.py -a   # dialetto delle battute
+bash Tools/librerie_unity.sh && python3 Tools/compila_csharp.py   # il C# si compila? Dove Unity non c'è (la prima volta scarica le librerie: qualche minuto)
 ```
 
-Girano da soli anche su ogni pull request (`.github/workflows/controlli.yml`).
+Girano da soli su GitHub a ogni pull request e a ogni push su `main` (`.github/workflows/controlli.yml`; si lanciano anche a mano dalla scheda *Actions*).
+Il controllo del C# dice solo se il codice si compila: non apre Unity e non prova il gioco. Per costruire il gioco senza PC ci sono il cloud di Unity
+e, per il pacchetto Android, GitHub stesso (`.github/workflows/pacchetto_android.yml`, a mano): tutti e due in [PROVE_CLOUD.md](PROVE_CLOUD.md).
+Su GitHub serve la licenza gratuita di Unity salvata fra i segreti del repository, e il file della licenza nasce solo su un computer con Unity Hub.

@@ -50,10 +50,16 @@ namespace Salento.Missions
 
             var barra = Qui(tv, 0f, 660f, 0f, 60f);
             Fondo(barra, Buio);
-            if (Bottone(Qui(barra, 20f, 10f, 180f, 40f), "Partita prima", ScuroTasto, Color.white, 17f, Icona.Prima)) CambiaPartita(-1);
-            if (Bottone(Qui(barra, 210f, 10f, 180f, 40f), "Partita dopo", ScuroTasto, Color.white, 17f, Icona.Dopo)) CambiaPartita(1);
-            if (Bottone(Qui(barra, 890f, 10f, 180f, 40f), "Terminale", Bet, Color.white, 17f, Icona.Schedine)) { m_schermo = Schermo.Terminale; m_appenaAperto = true; }
-            if (Bottone(Qui(barra, 1080f, 10f, 180f, 40f), "Chiudi", ScuroTasto, Color.white, 17f, Icona.Esci)) m_schermo = Schermo.Chiuso;
+            // col dito i quattro tasti si prendono per tutta l'altezza della barra, e un po' sopra (Presa)
+            bool InBarra(float x, string testo, Color faccia, Icona icona)
+            {
+                var b = Qui(barra, x, 10f, 180f, 40f);
+                return Bottone(b, testo, faccia, Color.white, 17f, icona, true, Presa(b, 4f, 20f, 4f, 10f));
+            }
+            if (InBarra(20f, "Partita prima", ScuroTasto, Icona.Prima)) CambiaPartita(-1);
+            if (InBarra(210f, "Partita dopo", ScuroTasto, Icona.Dopo)) CambiaPartita(1);
+            if (InBarra(890f, "Terminale", Bet, Icona.Schedine)) { m_schermo = Schermo.Terminale; m_appenaAperto = true; }
+            if (InBarra(1080f, "Chiudi", ScuroTasto, Icona.Esci)) m_schermo = Schermo.Chiuso;
             Menu.Chiudi();
         }
 
@@ -280,7 +286,17 @@ namespace Salento.Missions
             float prog = Progresso(t);
             if (fase != Fase.Scommesse) for (int i = 0; i < NumPartite; i++) if (mie > 0 ? InSchedina(i) : i == s_evidenza) righe++;
             var r = new Rect(Mathf.Round(Screen.width - 300f * u), Mathf.Round(170f * u), Mathf.Round(280f * u), Mathf.Round((40f + (righe > 0 ? 27f * righe + 5f : 0f)) * u));       // sotto i soldi e le stelle
-            if (!Hud.Posa(Hud.Posto.Partite, ref r, 1)) return;
+            // col tocco, se i pulsanti del pollice destro lo spingono fino all'angolo in basso, lì no: sopra c'è il dito. Si riprova alla loro
+            // sinistra, dalla stessa altezza e solo nella metà alta dello schermo (più giù coprirebbe la strada); se non c'è posto nemmeno lì, niente
+            float cima = r.y, fondo = Tocco.Mostra ? Screen.height * 0.8f : float.MaxValue;
+            if (!Hud.Posa(Hud.Posto.Partite, ref r, 1, 0f, fondo))
+            {
+                // solo se è sceso troppo: se il posto c'era, ma per questo fotogramma è di un altro, si aspetta lì senza saltare di qua e di là
+                if (!Tocco.Mostra || Tocco.LargoADestra <= 0f || r.yMax <= fondo) return;
+                r.x = Mathf.Round(Screen.width - Tocco.LargoADestra - 300f * u);
+                r.y = cima;
+                if (r.x < Screen.safeArea.xMin || !Hud.Posa(Hud.Posto.Partite, ref r, 1, 0f, Screen.height * 0.5f)) return;
+            }
             Fondo(r, s_tv, 8f);
             var testa = Qui(r, 0f, 0f, 0f, 40f);
             if (fase != Fase.Diretta || Lampeggia) Fondo(Qui(testa, 12f, 14f, 12f, 12f), Bet, 6f);

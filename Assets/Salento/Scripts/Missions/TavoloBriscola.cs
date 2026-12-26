@@ -229,7 +229,7 @@ namespace Salento.Missions
                 return;
             }
             Sfuma();
-            if (m_siDanno && ConfermaTasto) m_fretta = 3f;      // chi ha fretta manda avanti il mazziere
+            if (m_siDanno && (ConfermaTasto || ToccoOvunque)) m_fretta = 3f;      // chi ha fretta manda avanti il mazziere
             MuoviVoli(Time.deltaTime);
         }
 
@@ -445,18 +445,23 @@ namespace Salento.Missions
             while (true)
             {
                 // tasti, rotella, croce del pad; i numeri vanno dritti alla carta; col mouse basta passarci sopra
-                int passo = Comandi.PassoMenu().x - Rotella(), sotto = Comandi.UsaPad ? -1 : SottoIlPuntatore(mano);
+                // (un dito sulle righe dei tasti non tocca la carta che c'è dietro)
+                int passo = Comandi.PassoMenu().x - Rotella(), sotto = Comandi.UsaPad || SulleRighe ? -1 : SottoIlPuntatore(mano);
                 if (Comandi.Giu(KeyCode.A)) passo = -1; else if (Comandi.Giu(KeyCode.D)) passo = 1;
                 if (passo != 0) m_scelta = Mathf.Clamp(m_scelta + Math.Sign(passo), 0, mano.Count - 1);
                 for (int i = 0; i < mano.Count; i++) if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) m_scelta = i;
                 bool clic = sotto >= 0 && Input.GetMouseButtonDown(0);
+                // col dito non c'è una freccia da passarci sopra: il primo tocco alza la carta e ne dice il nome, il secondo la cala
+                if (clic && Tocco.Attivo && sotto != m_scelta) { clic = false; m_scelta = sotto; puntatore = Input.mousePosition; }
                 if (sotto >= 0 && (clic || (Input.mousePosition - puntatore).sqrMagnitude > 4f)) { m_scelta = sotto; puntatore = Input.mousePosition; }
                 if (m_scelta != mostrata)
                 {
                     if (mostrata >= 0) SalentoAudio.PlayUi("sfiora");
                     mostrata = m_scelta;
                     m_escFino = 0f;
-                    Invito("Cala " + Nome(mano[m_scelta]), TastoConferma, mano.Count < 2 ? null : Comandi.UsaPad ? "Scegli la carta" : "Scegli la carta, anche col mouse");
+                    // col tocco Esc non c'è: la riga per alzarsi si vede da subito
+                    Invito("Cala " + Nome(mano[m_scelta]), TastoConferma,
+                        mano.Count < 2 ? null : Comandi.UsaPad ? "Scegli la carta" : Tocco.Mostra ? "Scegli la carta, anche toccandola" : "Scegli la carta, anche col mouse", Tocco.Mostra);
                 }
                 for (int i = 0; i < mano.Count; i++)
                 {

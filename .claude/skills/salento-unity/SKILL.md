@@ -10,9 +10,15 @@ in `Assets/Salento/Scripts/` (namespace `Salento.*`). Il nucleo di gioco è in `
 con WheelCollider), `PedAI`, `PlayerController` + `FollowCamera`, `Weapons`, `Looks` (aspetto: prefab da
 `Resources/Salento/Persone|Veicoli`, altrimenti primitive). API Unity 6: `linearVelocity`, `FindAnyObjectByType`.
 
-Compila in batch sul PC dell'utente (serve la licenza attiva in Unity Hub; nelle sessioni cloud Unity non c'è, vedi `CLAUDE.md`):
+Compila in batch sul PC dell'utente (serve la licenza attiva in Unity Hub):
 `"/c/Program Files/Unity/Hub/Editor/6000.6.3f1/Editor/Unity.exe" -batchmode -nographics -projectPath <progetto> -quit -logFile <log>`
 poi cerca `error CS` nel log.
+
+Nelle sessioni cloud Unity non c'è, ma il C# si compila lo stesso contro le sue librerie:
+`bash Tools/librerie_unity.sh` (una volta per sessione, qualche minuto: scarica librerie e compilatore in `~/.cache/salento-unity`), poi
+`python3 Tools/compila_csharp.py` (mezzo minuto; deve finire con `C#: 0 errori`). Compila gli script del gioco come nel gioco costruito
+(senza `UNITY_EDITOR`), come li vede l'editor, e quelli di `Scripts/Editor` con le prove automatiche. Dice gli stessi errori della Console;
+non prova niente: quello che hai scritto resta **da provare in Unity**, e va detto. Lo stesso controllo gira su GitHub a ogni push (`controlli.yml`).
 
 ## Mappa del codice
 
@@ -37,6 +43,7 @@ poi cerca `error CS` nel log.
 | `World/Mura.cs` | Mura fra due strati di terreno (`Rilievo.Terrapieno`: due quote sullo stesso bordo), ponti ad archi, porte a volta, rampe, suolo di ogni strato |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
+| `Core/Tocco.cs` | Comandi a tocco (telefono, o prova del livello Cellulare sul PC): leva, visuale trascinata, pulsanti tondi che cambiano col mezzo. Il resto del gioco chiede a `Comandi` come sempre; regole in `armi-e-comandi.md`, sezione "Tocco" |
 | `Core/Cellulare.cs`, `Editor/ImmaginiCellulare.cs`, `Editor/PacchettoAndroid.cs` | Il livello "Cellulare" (acceso da solo su telefono; sul PC dal menu Salento): un numero che sul telefono deve essere più basso (distanze, righe, quante luci) si chiede a `Cellulare`, non con `#if` sparsi. Le immagini più piccole solo su telefono e il pacchetto Android di prova. Mai provato su un telefono: vedi `DA_FARE.md`, "Versione per cellulare" |
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
 | `Missions/MissionScene.Corpo.cs`, `Core/Gesti.cs` | Il corpo di chi sta in scena: gesti di chi parla e di chi ascolta, da `gesti.json`. Un gesto nuovo si aggiunge in `Tools/gesti_rocketbox.py`, che scrive anche lo stato in `Personaggio.controller`; `PersonaAnimator` rifà gli stessi stati dal JSON. All'utente piacciono misurati |

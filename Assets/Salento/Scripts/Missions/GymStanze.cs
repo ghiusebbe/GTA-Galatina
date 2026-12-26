@@ -77,7 +77,8 @@ namespace Salento.Missions
             }
             Metti(new Vector3(0f, 0f, -5f), 2f, "Scegli la stanza", () => Apri(Pagina.Stanze));
             PreparaProve(gym);
-            Di(Comandi.UsaPad ? Comandi.Nome(KeyCode.Tab) + ": scegli la stanza, o rimettila a posto"
+            Di(Tocco.Mostra ? "Tocca il radar: scegli la stanza, o rimettila a posto"       // il radar preme il tasto della mappa, che qui è l'elenco
+                : Comandi.UsaPad ? Comandi.Nome(KeyCode.Tab) + ": scegli la stanza, o rimettila a posto"
                 : Comandi.Nome(tastoStanze) + ": scegli la stanza    " + Comandi.Nome(tastoRimetti) + ": rimetti a posto", Hud.Tufo, 10f);
         }
 

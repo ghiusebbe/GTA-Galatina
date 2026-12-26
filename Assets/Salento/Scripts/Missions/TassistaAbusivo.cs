@@ -564,6 +564,9 @@ namespace Salento.Missions
             if (m_fase == Fase.Corsa) Hud.Umore(m_c.umore, m_barra);
             if (m_fuoriDal > 0f && Time.time - m_fuoriDal > 0.6f)
                 Hud.Avviso(Hud.Posto.Allarme, $"Torna in auto! {Mathf.CeilToInt(Fuori - (Time.time - m_fuoriDal))}", Hud.Rosso, 38f);
+            // col tocco il tasto dei lavori non c'è: a macchina ferma e senza nessuno a bordo il turno si chiude toccando qui
+            else if (Tocco.Mostra && (m_fase == Fase.Cerca || m_fase == Fase.Vero) && m_auto != null && me.CurrentVehicle == m_auto && Mathf.Abs(m_auto.Speed) < 2f)
+                Hud.Invito(SalentoJobs.Instance.jobKey, "Smetti il turno");
         }
 
         string Testo()

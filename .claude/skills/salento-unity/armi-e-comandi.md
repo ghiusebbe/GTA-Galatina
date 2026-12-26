@@ -33,3 +33,26 @@ se l'utente non l'ha chiesto, ma dillo se c'entrano con il difetto.
 - **Pressioni in anticipo**: un comando arrivato un attimo prima che sia valido si tiene per 0,1-0,2 s di tempo di
   gioco (non di orologio: in pausa non deve scadere) e si consuma una volta sola.
 - **Scritte a schermo**: mostra il tasto del dispositivo usato per ultimo (`Comandi.PadInUso`), senza riavvio.
+
+**Tocco** (`Core/Tocco.cs`: telefono, o prova del livello Cellulare sul PC, dove il mouse fa da dito). Scritto senza un telefono in mano:
+finché in `Docs/Salento/DA_FARE.md` c'è scritto "mai provato", non dare per buone misure e posti.
+
+- `Tocco` legge le dita e si presenta a `Comandi` come tasti finti: `Comandi.Giu(KeyCode.F)` è vero anche quando si tocca il pulsante
+  "scendi". Per questo il codice di gioco non chiede mai a `Tocco` "che cosa ha premuto": continua a chiedere a `Comandi`.
+  Una lettura con `Input.GetKey` in mezzo al codice, invece, il tocco non la vede.
+- **Un invito disegnato con `Hud.Invito` o `Hud.InvitoLuogo` si tocca da solo** (ci pensa `Hud`, con `Tocco.Zona`). Una riga di
+  tasti disegnata a mano no: registrala con `Tocco.Zona(rettangolo, tasto)` mentre la disegni (solo in `Repaint`; vale dal fotogramma dopo).
+- **I menu a tutto schermo** (`PlayerController.UiOpen`, `Menu.*`) vanno già col dito: Unity dà a IMGUI il primo dito come mouse.
+  Quello che si tocca mentre si gioca no (il primo dito di solito è sulla leva): lì `Tocco.Zona`, `Tocco.Toccato`, `Tocco.Trascinato`, `Tocco.Pizzico`.
+  Un pannello che non è `UiOpen` e non vuole la leva o la visuale sotto di sé chiama `Tocco.Mio(rettangolo)`.
+- **Un comando nuovo che serve giocando** vuole il suo pulsante in `Tocco.Disponi` (posto in millimetri dal bordo, simbolo nuovo in
+  `Tools/genera_tocco.py` e nell'elenco `Icona`, nello stesso ordine) oppure un invito toccabile. Poi aggiorna la bozza:
+  `python3 Tools/sorgenti/tocco/bozza.py Docs/Salento/hud/tocco`.
+- **Misure in millimetri** (`Tocco.Mm`), non in pixel né in `Hud.U`: un pulsante sotto i 9 mm non si prende. Gli angoli in basso sono dei pollici
+  (deciso dall'utente: sul telefono via tachimetro, nome del paese e del mezzo; il radar sale in alto a sinistra). Un pezzo di HUD
+  nuovo in basso si guarda anche con `Tocco.Mostra` acceso; i pulsanti hanno le loro voci in `Hud.Posto` e vincono loro.
+- `Tocco.Attivo` = si gioca col tocco; `Tocco.Mostra` = i pulsanti si vedono (non con un pad collegato al telefono). Le differenze
+  di comportamento si legano al primo, quello che si disegna al secondo. **Sul PC senza prova Cellulare non deve cambiare niente**:
+  ogni ramo nuovo sta dietro uno dei due.
+- Gas e freno del tocco passano da `Comandi.Pedali`, non da `Comandi.Gas`/`Freno` (che sono i grilletti del pad: anche mira e sparo).
+- Frasi coi tasti (`Comandi.Nome`, `Comandi.Testo`): col tocco diventano "il pulsante"; se la frase non regge, scrivine una per il tocco.

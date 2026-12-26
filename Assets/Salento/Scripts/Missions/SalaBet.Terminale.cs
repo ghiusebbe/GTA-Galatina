@@ -11,6 +11,8 @@ namespace Salento.Missions
     /// tasti delle quote in mezzo, schedina a destra, proprio sopra la stampante da cui esce il biglietto.
     /// Le misure sono in "u": lo schermo del computer è alto 720 u. Pulsanti e scelta con tastiera e pad li gestisce <see cref="Menu"/>.
     /// Ogni cosa ha il suo rettangolo e i messaggi prendono il posto della riga di spiegazione: niente si sovrappone.
+    /// Col tocco (<see cref="Tocco"/>) lo schermo si tocca davvero: sul telefono la macchina intera sta in sette centimetri, quindi i tasti piccoli
+    /// si prendono anche un po' attorno (<see cref="Presa"/>), e in fondo non ci sono i tasti della tastiera.
     /// </summary>
     public partial class SalaBet
     {
@@ -109,10 +111,16 @@ namespace Salento.Missions
         /// <summary>Il bordo azzurro della cosa scelta con frecce, pad o mouse.</summary>
         static void Contorno(Rect r, float raggio) => Fondo(new Rect(r.x - 3f * u, r.y - 3f * u, r.width + 6f * u, r.height + 6f * u), Scelto, raggio + 3f);
 
+        /// <summary>Col dito un tasto piccolo si prende anche attorno, dove non c'è altro da toccare: tante u a sinistra, sopra, a destra e sotto.
+        /// Il disegno non cambia. Con mouse, tastiera e pad resta il rettangolo del tasto.</summary>
+        static Rect Presa(Rect r, float sx, float su, float dx, float giu) =>
+            Tocco.Mostra ? Rect.MinMaxRect(r.x - sx * u, r.y - su * u, r.xMax + dx * u, r.yMax + giu * u) : r;
+
         /// <summary>Un tasto dello schermo a tocco: faccia piena col bordo di sotto più scuro. Vero quando viene premuto.</summary>
-        static bool Bottone(Rect r, string testo, Color faccia, Color scritta, float corpo, Icona? icona = null, bool attivo = true)
+        /// <param name="presa">Dove si prende col dito, se è più di come è disegnato (<see cref="Presa"/>).</param>
+        static bool Bottone(Rect r, string testo, Color faccia, Color scritta, float corpo, Icona? icona = null, bool attivo = true, Rect presa = default)
         {
-            bool premuto = Menu.Tocca(r, true, attivo, out bool scelta);
+            bool premuto = Menu.Tocca(presa.width > 0f ? presa : r, true, attivo, out bool scelta);
             if (!Hud.Adesso) return premuto;
             if (!attivo) { faccia = Color.Lerp(faccia, Vetro, 0.72f); scritta = Color.Lerp(Grigio, Vetro, 0.25f); }
             if (scelta) Contorno(r, 7f);
@@ -301,10 +309,14 @@ namespace Salento.Missions
                 if (prima != null) { x -= Hud.LargaTasto(prima, tasto) + 4f * u; Hud.Tasto(prima, x, y - 1f * u, tasto); }
                 x -= 14f * u;
             }
-            Aiuto(Comandi.Nome(KeyCode.Escape), "Esci");
-            Aiuto(Comandi.UsaPad ? Comandi.Nome(KeyCode.Plus) : "E", "Pagina", Comandi.Nome(KeyCode.Q));
-            Aiuto(Comandi.Nome(KeyCode.Return), "Tocca");
-            Aiuto(Comandi.UsaPad ? "Croce" : "Frecce", "Scegli");
+            // col tocco non c'è niente da ricordare: uscita e pagine sono tasti dello schermo, e tutta la riga resta all'avviso
+            if (!Tocco.Mostra)
+            {
+                Aiuto(Comandi.Nome(KeyCode.Escape), "Esci");
+                Aiuto(Comandi.UsaPad ? Comandi.Nome(KeyCode.Plus) : "E", "Pagina", Comandi.Nome(KeyCode.Q));
+                Aiuto(Comandi.Nome(KeyCode.Return), "Tocca");
+                Aiuto(Comandi.UsaPad ? "Croce" : "Frecce", "Scegli");
+            }
             var bollo = Qui(r, 12f, 4f, 30f, 18f);
             Fondo(bollo, Bet, 9f);
             Scrivi("18+", bollo, 13f, Color.white, TextAnchor.MiddleCenter);
@@ -325,7 +337,8 @@ namespace Salento.Missions
             if (PaginaTasto(r, ref y, "I miei biglietti", Icona.Schedine, m_scheda == Scheda.Schedine, vinte > 0 ? Hud.Numero(vinte) : null, Verde)) Pagina(Scheda.Schedine);
 
             float fine = r.height / u;
-            if (Bottone(Qui(r, 9f, fine - 47f, -9f, 38f), "Esci", ScuroTasto, Color.white, 16f, Icona.Esci)) m_schermo = Schermo.Chiuso;
+            var esci = Qui(r, 9f, fine - 47f, -9f, 38f);
+            if (Bottone(esci, "Esci", ScuroTasto, Color.white, 16f, Icona.Esci, true, Presa(esci, 9f, 5f, 9f, 20f))) m_schermo = Schermo.Chiuso;
             if (!Hud.Adesso) return;
 
             // il conto alla rovescia, grande come nelle sale
@@ -351,7 +364,7 @@ namespace Salento.Missions
         {
             var q = Qui(r, 9f, y, -9f, 46f);
             y += 52f;
-            bool premuto = Menu.Tocca(q, true, true, out bool scelta);
+            bool premuto = Menu.Tocca(Presa(q, 9f, 3f, 9f, 3f), true, true, out bool scelta);
             if (!Hud.Adesso) return premuto;
             if (scelta) Contorno(q, 7f);
             Fondo(q, questa ? Bet : ScuroTasto, 7f);
@@ -389,9 +402,11 @@ namespace Salento.Missions
         {
             m_pagina = Mathf.Clamp(m_pagina, 0, Mathf.Max(0, quante - 1));
             var q = Qui(r, r.width / u - 150f, 0f, 150f, 30f);
-            if (Bottone(Qui(q, 0f, 0f, 40f, 0f), "", Color.white, Inchiostro, 15f, Icona.Prima, m_pagina > 0)) m_pagina--;
+            // col dito le due frecce si prendono anche sopra, di lato e fin dentro il numero della pagina
+            Rect indietro = Qui(q, 0f, 0f, 40f, 0f), avanti = Qui(q, 110f, 0f, 40f, 0f);
+            if (Bottone(indietro, "", Color.white, Inchiostro, 15f, Icona.Prima, m_pagina > 0, Presa(indietro, 20f, 16f, 14f, 4f))) m_pagina--;
             if (Hud.Adesso) Scrivi($"{m_pagina + 1} di {quante}", Qui(q, 42f, 0f, 66f, 0f), 15f, Inchiostro, TextAnchor.MiddleCenter);
-            if (Bottone(Qui(q, 110f, 0f, 40f, 0f), "", Color.white, Inchiostro, 15f, Icona.Dopo, m_pagina < quante - 1)) m_pagina++;
+            if (Bottone(avanti, "", Color.white, Inchiostro, 15f, Icona.Dopo, m_pagina < quante - 1, Presa(avanti, 14f, 16f, 5f, 4f))) m_pagina++;
         }
 
         static void Vuoto(Rect r, Icona icona, string testo)
@@ -479,7 +494,7 @@ namespace Salento.Missions
                     var c = Casella(q, e, 7f, 7f);
                     if (!aperte) { QuotaFerma(c, p, e, prog); continue; }
                     if (i == 0 && e == 0) m_primo = Menu.Prossima;
-                    if (Bottone(c, p.qt[e], mia == e ? Sole : Tasto, Inchiostro, 19f)) { m_stampata = null; Scegli(i, e); }
+                    if (Bottone(c, p.qt[e], mia == e ? Sole : Tasto, Inchiostro, 19f, presa: Presa(c, 2f, 7f, 2f, 7f))) { m_stampata = null; Scegli(i, e); }       // col dito: tutta l'altezza della riga
                 }
             }
             if (!aperte) m_primo = 0;
@@ -618,7 +633,7 @@ namespace Salento.Missions
                 if (i >= n) break;
                 var s = s_schedine[i];
                 var q = Qui(r, 0f, 37f + k * alta, 0f, alta - 6f);
-                bool premuto = Menu.Tocca(q, true, true, out bool scelta);
+                bool premuto = Menu.Tocca(Presa(q, 0f, 3f, 0f, 3f), true, true, out bool scelta);
                 // con le frecce il biglietto si vede subito; col mouse quando lo si tocca
                 if (premuto || (scelta && Hud.Adesso && !q.Contains(Event.current.mousePosition))) m_guarda = i;
                 if (premuto && s.stato == 1 && Sportello) Menu.Scegli(m_riscuoti);
@@ -723,14 +738,16 @@ namespace Salento.Missions
             for (int i = 0; i < s_monete.Length; i++)
             {
                 float w = (LargaColonna - 24f + 5f) / s_monete.Length;
-                if (Bottone(Qui(r, 12f + i * w, basso + 80f, w - 5f, 32f), s_monete[i], Tasto, Inchiostro, 15.5f)) Aggiungi(i);
+                var moneta = Qui(r, 12f + i * w, basso + 80f, w - 5f, 32f);
+                if (Bottone(moneta, s_monete[i], Tasto, Inchiostro, 15.5f, presa: Presa(moneta, 2f, 3f, 2f, 18f))) Aggiungi(i);       // col dito: anche sulla riga della vincita, sotto
             }
             int importo = Mathf.Clamp(m_importo, MinImporto, MaxImporto);
             Voce(r, basso + 117f, 32f, "Vincita possibile", n > 0 ? Hud.Euro(Vincita(importo, quota)) : "-", 26f, Verde);
             bool soldi = Credito >= importo;
             string gioca = !aperte ? "CHIUSO" : n > 0 && !soldi ? "CREDITO BASSO" : "SCOMMETTI " + Hud.Euro(importo);
             if (Bottone(Qui(r, 12f, basso + 152f, -12f, 48f), gioca, Verde, Color.white, 22f, aperte ? (n > 0 && !soldi ? Icona.Soldi : Icona.Stampa) : Icona.Chiuso, aperte && n > 0 && soldi)) Gioca();
-            if (Bottone(Qui(r, 12f, basso + 205f, -12f, 24f), "Svuota", Color.white, Grigio, 14f, Icona.Cestino, n > 0)) m_bozza.Clear();
+            var svuota = Qui(r, 12f, basso + 205f, -12f, 24f);
+            if (Bottone(svuota, "Svuota", Color.white, Grigio, 14f, Icona.Cestino, n > 0, Presa(svuota, 0f, 2f, 0f, 20f))) m_bozza.Clear();
         }
 
         static void Voce(Rect r, float y, float alta, string nome, string valore, float corpo, Color c)
@@ -750,7 +767,8 @@ namespace Salento.Missions
 
         bool Scrive => Time.unscaledTime - m_scritto < 2.5f;
 
-        /// <summary>L'importo: "meno" e "più" ai lati, sinistra e destra con tastiera e pad, oppure i numeri della tastiera.</summary>
+        /// <summary>L'importo: "meno" e "più" ai lati, sinistra e destra con tastiera e pad, oppure i numeri della tastiera.
+        /// Col dito non si scrive: mezza casella toglie e mezza aggiunge, e si prende anche sulla scritta accanto.</summary>
         void Importo(Rect r)
         {
             var e = Event.current;
@@ -764,9 +782,11 @@ namespace Salento.Missions
                 }
                 else if (e.keyCode == KeyCode.Backspace) { m_importo /= 10; m_scritto = Time.unscaledTime; e.Use(); }
             }
-            bool premuto = Menu.Tocca(r, true, true, out bool scelta, true);
+            bool premuto = Menu.Tocca(Presa(r, 60f, 12f, 8f, 3f), true, true, out bool scelta, true);
             int passo = Menu.Lato(scelta);
-            if (premuto && e.type != EventType.Repaint) passo = e.mousePosition.x < r.x + r.width * 0.3f ? -1 : e.mousePosition.x > r.x + r.width * 0.7f ? 1 : 0;
+            if (premuto && e.type != EventType.Repaint)
+                passo = Tocco.Mostra ? (e.mousePosition.x < r.center.x ? -1 : 1)
+                    : e.mousePosition.x < r.x + r.width * 0.3f ? -1 : e.mousePosition.x > r.x + r.width * 0.7f ? 1 : 0;
             if (passo != 0)
             {
                 m_scritto = -9f;
@@ -800,7 +820,8 @@ namespace Salento.Missions
             Scrivi(pronto ? "Scommessa accettata" : "Stampa in corso...", Qui(q, 55f, 8f, -10f, 24f), 19f, Color.white);
             Scrivi(pronto ? "Ritira il biglietto. In bocca al lupo!" : "Non spingere la macchina", Qui(q, 55f, 31f, -10f, 19f), 14f, Color.white, TextAnchor.MiddleLeft, Hud.Mano.Piana);
             int questo = Menu.Prossima;
-            bool preso = Bottone(Qui(r, 0f, 66f, 0f, 38f), "Ritira e gioca ancora", Color.white, Inchiostro, 16f, Icona.Schedine, pronto);
+            var ritira = Qui(r, 0f, 66f, 0f, 38f);
+            bool preso = Bottone(ritira, "Ritira e gioca ancora", Color.white, Inchiostro, 16f, Icona.Schedine, pronto, Presa(ritira, 0f, 4f, 0f, 20f));
             if (!preso && !(da > 9f && Hud.Adesso)) return;     // dopo un po' lo si ritira da soli
             m_stampata = null;
             if (Menu.Scelta == questo) Menu.Scegli(m_primo);

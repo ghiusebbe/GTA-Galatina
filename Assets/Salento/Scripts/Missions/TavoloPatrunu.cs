@@ -270,7 +270,7 @@ namespace Salento.Missions
             }
             if (m_inGioco)      // ci si alza in ogni momento: Esc due volte, e la puntata resta sul tavolo
             {
-                if (ConfermaTasto) m_sicuroFino = 0f;
+                if (ConfermaTasto || ToccoOvunque) m_sicuroFino = 0f;      // col tocco: un dito fuori dalla riga, e si resta
                 if (Comandi.Giu(KeyCode.Escape))
                 {
                     if (Time.time < m_sicuroFino) { Rinuncia(ped); return; }
@@ -279,7 +279,7 @@ namespace Salento.Missions
                 }
             }
             Sfuma();
-            if (m_siDanno && ConfermaTasto) m_fretta = 3.5f;      // chi ha fretta manda avanti il mazziere
+            if (m_siDanno && (ConfermaTasto || ToccoOvunque)) m_fretta = 3.5f;      // chi ha fretta manda avanti il mazziere
             MuoviVoli(Time.deltaTime);
             for (int k = 0; k < Posti; k++) if (m_posa[k] != null) Palpebre(k);
             var g = m_gioco;
@@ -300,6 +300,7 @@ namespace Salento.Missions
         }
 
         protected override string Smetti => "Ti alzi";
+        protected override bool SiAlzaSempre => m_inGioco;      // a serata cominciata ci si alza in ogni momento: col tocco la riga resta
 
         IEnumerator Serata(Ped ped)
         {
@@ -391,6 +392,9 @@ namespace Salento.Missions
 
         static int Passo()
         {
+            // col tocco "<" e ">" li vede già PassoMenu, un passo quando il dito si posa e poi la ripetizione:
+            // letti anche qui sotto, il dito ancora giù al fotogramma dopo darebbe un secondo passo
+            if (Tocco.Attivo) return Math.Sign(Comandi.PassoMenu().x + Rotella());
             if (Comandi.Giu(KeyCode.A)) return -1;
             if (Comandi.Giu(KeyCode.D)) return 1;
             return Math.Sign(Comandi.PassoMenu().x + Rotella());
@@ -833,10 +837,14 @@ namespace Salento.Missions
             int mostrata = -1, portata = -1;
             while (true)
             {
-                int passo = Passo(), sotto = Comandi.UsaPad ? -1 : SottoLaFreccia(g);
+                // un dito sulle righe dei tasti non sceglie chi c'è dietro (lì in basso vorrebbe dire "me lo bevo io")
+                int passo = Passo(), sotto = Comandi.UsaPad || SulleRighe ? -1 : SottoLaFreccia(g);
                 if (passo != 0) { m_scelta = Accanto(g, m_scelta, passo); m_daMouse = false; }
                 bool mossa = (Input.mousePosition - freccia).sqrMagnitude > 4f, clic = sotto >= 0 && Input.GetMouseButtonDown(0);
+                // col dito non c'è una freccia da passarci sopra: il primo tocco guarda quella persona e dice che cosa succede, il secondo decide
+                bool guarda = clic && Tocco.Attivo && sotto != m_scelta;
                 if (sotto >= 0 && (mossa || clic)) { m_scelta = sotto; m_daMouse = true; freccia = Input.mousePosition; }
+                if (guarda) clic = false;
                 if (m_scelta != mostrata)
                 {
                     if (mostrata >= 0) SalentoAudio.PlayUi("sfiora");
@@ -844,7 +852,7 @@ namespace Salento.Missions
                     m_verso = m_scelta;
                     m_sicuroFino = 0f;
                     m_io.Guarda = m_scelta == 0 ? Mondo(new Vector3(0f, Piano, 0f)) : Faccia(m_scelta);
-                    Invito(Domanda(g, m_scelta), TastoConferma, Comandi.UsaPad ? "Scegli chi beve" : "Scegli chi beve, anche col mouse");
+                    Invito(Domanda(g, m_scelta), TastoConferma, Comandi.UsaPad ? "Scegli chi beve" : Tocco.Mostra ? "Scegli chi beve, anche toccandolo" : "Scegli chi beve, anche col mouse");
                 }
                 if (inMano && m_scelta != portata && m_io.Arrivo >= 1f)      // prima lo prende, poi lo porta
                 {
@@ -852,7 +860,8 @@ namespace Salento.Missions
                     Sposta(new[] { vetro }, 0, 0f, 0.42f, 0f, Scavalca(Qui(vetro), Porto(portata)));
                 }
                 if (inMano) Segue(m_io, Vetro(vetro));
-                if ((ConfermaTasto || clic) && !InVolo && (!inMano || m_io.Arrivo >= 1f)) break;
+                // col tocco non subito: la riga che decide compare dove un attimo prima c'era "Avanti", e quel dito era per la battuta di prima
+                if ((ConfermaTasto || clic) && !InVolo && (!inMano || m_io.Arrivo >= 1f) && (!Tocco.Attivo || Time.time - da > 0.35f)) break;
                 if (!detto && Time.time - da > 14f) { detto = true; Dice(Sveglio(g), "aspetta"); }
                 yield return null;
             }
@@ -1093,7 +1102,8 @@ namespace Salento.Missions
         IEnumerator Attesa(float s)
         {
             // alla prima serata si dice che si può andare avanti
-            bool dillo = PrimaVolta && s > 1.5f && m_invito == null;
+            // (col tocco sempre: senza la riga da toccare non ci sarebbe modo)
+            bool dillo = (PrimaVolta || Tocco.Mostra) && s > 1.5f && m_invito == null;
             if (dillo) Invito("Avanti", TastoConferma);
             for (float t = 0f; t < s; t += Time.deltaTime)
             {

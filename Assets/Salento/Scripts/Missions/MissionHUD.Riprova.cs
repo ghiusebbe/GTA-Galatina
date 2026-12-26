@@ -170,7 +170,7 @@ namespace Salento.Missions
             GUI.matrix = m0;
         }
 
-        /// <summary>A un tentativo dopo il primo, nella banda nera in alto: la scena già vista si salta con un tasto.</summary>
+        /// <summary>A un tentativo dopo il primo, nella banda nera in alto: la scena già vista si salta con un tasto. Col tocco la scritta si tocca.</summary>
         void InvitoSalto(float W, float H)
         {
             if (!Hud.Adesso) return;
@@ -179,7 +179,9 @@ namespace Salento.Missions
             const string testo = "Salta la scena";
             float x = W - 40f * u - Hud.LargaRiga(testo, corpo);
             Hud.Riga(testo, x, y + corpo * 0.36f, corpo, Hud.Panna);
-            Hud.Tasto(tasto, x - 12f * u - Hud.LargaTasto(tasto, t), y, t);
+            float xt = x - 12f * u - Hud.LargaTasto(tasto, t);
+            Hud.Tasto(tasto, xt, y, t);
+            Tocco.Zona(Rect.MinMaxRect(xt, y - t * 0.75f, W - 40f * u, y + t * 0.75f), KeyCode.Return);
         }
     }
 }

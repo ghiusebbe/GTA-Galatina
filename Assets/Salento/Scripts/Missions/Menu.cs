@@ -10,6 +10,8 @@ namespace Salento.Missions
     ///
     /// Si usano uguale con tutto: mouse (passare sopra sceglie, il clic conferma, la rotellina scorre), tastiera (frecce o WASD, Invio) e
     /// pad (croce o levetta, A). Q ed E, o LB e RB, cambiano scheda. Esc chiude: lo guarda chi ha aperto il menu.
+    /// Col tocco (<see cref="Tocco"/>) il dito è il clic: schede, voci e tasti in fondo si toccano, un elenco lungo si fa scorrere
+    /// strisciandoci sopra, e una sua riga si preme quando il dito si alza senza essersi mosso.
     ///
     /// Uso, a ogni OnGUI: <c>var r = Menu.Apri(...)</c>, poi <c>Schede</c>, <c>Elenco</c> e <c>Voce</c>, <c>Regola</c>, <c>Bottone</c>, in fondo <c>Comando</c>,
     /// e alla fine <c>Menu.Chiudi()</c>. Una voce restituisce vero quando viene premuta. Niente si sovrappone: ogni cosa sta nel suo
@@ -80,6 +82,8 @@ namespace Salento.Missions
             s_visto = Time.frameCount;
             s_indice = 0;
             if (nuovo) { s_libero = s_fila = false; s_tiene = -1; }
+            s_elenco = false;
+            if (nuovo || e.type == EventType.MouseDown) s_dito = s_ditoGiu = false;       // un dito nuovo: se è di un elenco lo dice Elenco
             if (e.type == EventType.Repaint) s_nuovi.Clear();
             if (nuovo)
             {
@@ -170,7 +174,7 @@ namespace Salento.Missions
                 s_nuovi.Add((r, vede, regola));
                 if (i == s_scelta && s_conferma) { s_conferma = false; premuta = true; }
             }
-            else if (vede && Cliccato(r)) { s_scelta = i; premuta = true; }
+            else if (vede && (Sfiora(r) ? Rilasciato(r) : Cliccato(r))) { s_scelta = i; premuta = true; }
             scelta = i == s_scelta;
             if (!premuta || !attiva) return false;
             SalentoAudio.PlayUi("hit");
@@ -182,6 +186,20 @@ namespace Salento.Missions
             var e = Event.current;
             if (e.type != EventType.MouseDown || e.button != 0 || !r.Contains(e.mousePosition)) return false;
             if (Tocco.Preso) return false;      // quel dito ha già toccato un invito o un pulsante: non preme anche la voce che gli è comparsa sotto
+            e.Use();
+            s_dito = s_ditoGiu = false;         // il dito ha premuto una freccia o una tacca dentro l'elenco: non lo scorre e non preme la riga
+            return true;
+        }
+
+        /// <summary>Col tocco, una cosa dentro l'elenco: non si preme quando il dito si posa (potrebbe voler scorrere), ma quando si alza.</summary>
+        static bool Sfiora(Rect r) => Tocco.Attivo && s_elenco && s_area.Contains(r.center);
+
+        /// <summary>Il dito si è alzato dalla stessa riga su cui si era posato, senza muoversi: vale un clic.</summary>
+        static bool Rilasciato(Rect r)
+        {
+            var e = Event.current;
+            if (e.type != EventType.MouseUp || e.button != 0 || !s_dito || s_ditoMosso || !r.Contains(s_ditoDa) || !r.Contains(e.mousePosition)) return false;
+            s_dito = false;
             e.Use();
             return true;
         }
@@ -327,12 +345,13 @@ namespace Salento.Missions
         public static int Schede(ref Rect r, string[] nomi, int scelta, bool attive = true)
         {
             float u = U, corpo = 27f * u, alto = 44f * u, tasto = 28f * u;
+            bool tasti = !Tocco.Mostra;       // col tocco le schede si toccano e basta: ai lati niente Q ed E, e c'è più posto per i nomi
             string prima = Comandi.Nome(KeyCode.Q), dopo = Comandi.UsaPad ? Comandi.Nome(KeyCode.Plus) : "E";
-            float lp = Hud.LargaTasto(prima, tasto), ld = Hud.LargaTasto(dopo, tasto), somma = 0f;
+            float lp = tasti ? Hud.LargaTasto(prima, tasto) + 10f * u : 0f, ld = tasti ? Hud.LargaTasto(dopo, tasto) + 10f * u : 0f, somma = 0f;
             for (int i = 0; i < nomi.Length; i++) somma += Hud.LargaRiga(nomi[i], corpo);
-            float posto = r.width - lp - ld - 20f * u, spazio = 34f * u, k = Mathf.Min(1f, (posto - spazio * nomi.Length) / somma);
-            float yc = r.y + alto * 0.5f, x = r.x + lp + 10f * u;
-            if (attive) Hud.Tasto(prima, r.x, yc, tasto);
+            float posto = r.width - lp - ld, spazio = 34f * u, k = Mathf.Min(1f, (posto - spazio * nomi.Length) / somma);
+            float yc = r.y + alto * 0.5f, x = r.x + lp;
+            if (attive && tasti) Hud.Tasto(prima, r.x, yc, tasto);
             for (int i = 0; i < nomi.Length; i++)
             {
                 float w = Hud.LargaRiga(nomi[i], corpo * k) + spazio;
@@ -340,10 +359,11 @@ namespace Salento.Missions
                 bool questa = i == scelta, sopra = attive && !Comandi.UsaPad && q.Contains(Event.current.mousePosition);
                 if (questa && Hud.Adesso) Hud.Arrotondato(new Rect(q.x, q.yMax - 5f * u, q.width, 5f * u), Hud.Tufo, 2.5f * u);
                 Hud.Testo(nomi[i], new Rect(q.x, q.y, q.width, q.height - 6f * u), corpo * k, questa ? Hud.Tufo : !attive ? Ferma : sopra ? Color.white : Tenue, TextAnchor.MiddleCenter);
-                if (attive && !questa && Cliccato(q)) { SalentoAudio.PlayUi("hit"); scelta = i; }
+                // col dito si prende anche un po' sopra e sotto il nome: lì non c'è altro da toccare
+                if (attive && !questa && Cliccato(Tocco.Attivo ? Rect.MinMaxRect(q.x, q.y - 12f * u, q.xMax, q.yMax + 14f * u) : q)) { SalentoAudio.PlayUi("hit"); scelta = i; }
                 x += w;
             }
-            if (attive) Hud.Tasto(dopo, x + 10f * u, yc, tasto);
+            if (attive && tasti) Hud.Tasto(dopo, x + 10f * u, yc, tasto);
             if (attive && s_cambia != 0 && Event.current.type == EventType.Repaint)
             {
                 scelta = (scelta + s_cambia + nomi.Length) % nomi.Length;
@@ -361,6 +381,11 @@ namespace Salento.Missions
         static int s_scorri, s_scorriVisto, s_stanno;
         static bool s_trascina;
 
+        // col tocco: il dito posato sulle righe (s_dito), dove, se è ancora giù, se si è mosso, e a che riga stava l'elenco quando si è posato
+        static bool s_elenco, s_dito, s_ditoGiu, s_ditoMosso;
+        static Vector2 s_ditoDa;
+        static int s_ditoScorri;
+
         /// <summary>Prepara un elenco di n righe alte uguali: se non ci stanno tutte scorre, sempre a righe intere.</summary>
         public static void Elenco(Rect area, int n, float alta)
         {
@@ -370,7 +395,33 @@ namespace Salento.Missions
             int massimo = Mathf.Max(0, n - s_stanno);
             if (massimo > 0) area.width -= 22f * u;
             s_area = area; s_alta = alta;
+            s_elenco = true;
             var e = Event.current;
+            if (Tocco.Attivo)
+            {
+                // col dito l'elenco si porta su e giù strisciando sulle righe, sempre a righe intere. Un dito che si muove non preme niente:
+                // la riga si preme in Tocca, quando il dito si alza da dove si era posato
+                if (e.type == EventType.MouseDown && e.button == 0 && area.Contains(e.mousePosition) && !Tocco.Preso)
+                {
+                    s_dito = s_ditoGiu = true;
+                    s_ditoMosso = false;
+                    s_ditoDa = e.mousePosition;
+                    s_ditoScorri = s_scorri;
+                }
+                if (s_ditoGiu && e.type != EventType.Layout && area.Contains(s_ditoDa))
+                {
+                    Vector2 mosso = e.mousePosition - s_ditoDa;
+                    if (mosso.magnitude > 1.5f * Tocco.Mm) s_ditoMosso = true;
+                    if (s_ditoMosso && massimo > 0)
+                    {
+                        int voluta = s_ditoScorri - Mathf.RoundToInt(mosso.y / alta);
+                        s_scorri = Mathf.Clamp(voluta, 0, massimo);
+                        s_ditoScorri += s_scorri - voluta;      // arrivati in cima o in fondo, tornando indietro l'elenco riparte subito
+                    }
+                    // il dito si è alzato (anche fuori dalla finestra, dove il MouseUp non arriva)
+                    if (e.rawType == EventType.MouseUp || (e.type == EventType.Repaint && Input.touchCount == 0 && !Input.GetMouseButton(0))) s_ditoGiu = false;
+                }
+            }
             if (s_segui && s_scelta < s_posti.Count)
             {
                 // la scelta mossa coi tasti resta in vista, con una riga di margine
@@ -392,7 +443,8 @@ namespace Salento.Missions
                     if (scatti != 0) { s_scorri += scatti; s_rotella = 0f; }
                     e.Use();
                 }
-                else if (e.type == EventType.MouseDown && Cliccato(new Rect(barra.x - 8f * u, barra.y, barra.width + 16f * u, barra.height))) s_trascina = true;
+                // col dito la barra si prende anche più in là, nel margine del pannello
+                else if (e.type == EventType.MouseDown && Cliccato(new Rect(barra.x - 8f * u, barra.y, barra.width + (Tocco.Attivo ? 38f : 16f) * u, barra.height))) s_trascina = true;
                 else if (e.type == EventType.MouseUp) s_trascina = false;
                 if (s_trascina) s_scorri = Mathf.RoundToInt((e.mousePosition.y - barra.y) / barra.height * n - s_stanno * 0.5f);
                 s_scorri = Mathf.Clamp(s_scorri, 0, massimo);
@@ -617,11 +669,16 @@ namespace Salento.Missions
                 bool sopra = !Comandi.UsaPad && r.Contains(Event.current.mousePosition);
                 Hud.Testo(testo, new Rect(r.x + t + 9f * u, r.y, w - t - 9f * u, r.height), 23f * u, sopra ? Hud.Tufo : Hud.Panna);
             }
+            // col dito la scritta è bassa: si prende anche attorno, e sotto fin dentro il margine del pannello
+            if (Tocco.Attivo) r = Rect.MinMaxRect(r.x - 12f * u, r.y - 10f * u, r.xMax + 12f * u, r.yMax + 26f * u);
             return Cliccato(r);
         }
 
-        /// <summary>"Frecce" o "Croce": per scegliere.</summary>
-        public static void ComandoScegli(string testo = "Scegli") => Comando(Comandi.UsaPad ? "Croce" : "Frecce", testo);
+        /// <summary>"Frecce" o "Croce": per scegliere. Col tocco non c'è: le voci si toccano, e resta più posto per gli altri.</summary>
+        public static void ComandoScegli(string testo = "Scegli")
+        {
+            if (!Tocco.Mostra) Comando(Comandi.UsaPad ? "Croce" : "Frecce", testo);
+        }
 
         /// <summary>Il tasto che preme la voce scelta; col mouse si può cliccare qui.</summary>
         public static void ComandoConferma(string testo) { if (Comando(KeyCode.Return, testo)) s_premi = true; }

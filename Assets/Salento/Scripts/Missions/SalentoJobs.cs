@@ -26,7 +26,8 @@ namespace Salento.Missions
         enum Fase { Spento, Carico, Consegna, Gara }
         Fase m_fase;
         int m_livello, m_cassette, m_guadagno;
-        float m_scadenza = -1f, m_fuoriDal = -1f, m_salute, m_premutoDa = -1f;
+        float m_scadenza = -1f, m_fuoriDal = -1f, m_salute, m_premutoDa = -1f, m_iniziato;
+        float m_smesso = -10f;                         // quando si è smesso col tasto (per il tocco: vedi OnGUI)
         string m_dest, m_destNome;
         Vector3 m_destPos;
         MissionMarker m_marker;
@@ -72,7 +73,7 @@ namespace Salento.Missions
                 bool puo = me != null && !me.IsDead && mm.ActiveMission == null && !PlayerController.UiOpen;
                 if (!puo) { m_premutoDa = -1f; return; }
                 bool giu = Salento.Core.Comandi.Giu(jobKey);
-                if (Taxi != null && Taxi.InTurno) { if (giu) Taxi.Smetti(); return; }
+                if (Taxi != null && Taxi.InTurno) { if (giu) { Taxi.Smetti(); m_smesso = Time.unscaledTime; } return; }
                 if (m_premutoDa >= 0f)
                 {
                     // a Lecce: tenuto = tassista, un colpo solo = corsa a tempo
@@ -92,7 +93,7 @@ namespace Salento.Missions
             // fine del lavoro: morte, missione, Apetta distrutta, a piedi troppo a lungo, tempo scaduto, tasto L
             if (me == null || me.IsDead) { Finisci("Lavoro finito"); return; }
             if (mm.ActiveMission != null) { Finisci(null); return; }
-            if (Salento.Core.Comandi.Giu(jobKey) && !PlayerController.UiOpen) { Finisci("Hai smesso di lavorare"); return; }
+            if (Salento.Core.Comandi.Giu(jobKey) && !PlayerController.UiOpen) { Finisci("Hai smesso di lavorare"); m_smesso = Time.unscaledTime; return; }
             bool gara = m_fase == Fase.Gara;
             if (gara ? !InAuto(me) : !InApe(me))
             {
@@ -120,6 +121,7 @@ namespace Salento.Missions
         void IniziaGara(SalentoWorld w, Ped me)
         {
             m_livello = 0; m_guadagno = 0; m_dest = null;
+            m_iniziato = Time.time;
             if (!ProssimaTappa(w, me.transform.position)) { Avvisa("Nessun paese abbastanza vicino per una corsa"); return; }
             Avvisa($"Corsa a tempo: arriva a {m_destNome}");
             SalentoAudio.PlayUi("ui_ok");
@@ -172,6 +174,7 @@ namespace Salento.Missions
         void Inizia(SalentoWorld w, Ped me)
         {
             m_livello = 0; m_guadagno = 0; m_cassette = 0;
+            m_iniziato = Time.time;
             if (!VaiA(w, Vicina(w, me.transform.position, m_pasticcerie), Fase.Carico)) { Avvisa("Nessuna pasticceria qui vicino"); m_fase = Fase.Spento; return; }
             m_scadenza = Time.time + 25f + Vector3.Distance(me.transform.position, m_destPos) / 8f;
             Avvisa("Consegne di pasticciotti: vai a caricare");
@@ -307,7 +310,9 @@ namespace Salento.Missions
             else if (m_fase == Fase.Spento)
             {
                 bool gara = InAuto(me) && Mathf.Abs(me.CurrentVehicle.Speed) < 2f;
-                if ((InApe(me) || gara) && mm.ActiveMission == null)
+                // col tocco, appena smesso: l'invito a cominciare tornerebbe dove c'era "Smetti", e un secondo tocco farebbe ripartire un lavoro
+                bool appenaSmesso = Tocco.Mostra && Time.unscaledTime - m_smesso < 1.5f;
+                if ((InApe(me) || gara) && mm.ActiveMission == null && !appenaSmesso)
                 {
                     int record = InApe(me) ? mm.Save.jobBestApe : mm.Save.jobBestGara;
                     if (Taxi != null && Taxi.SiPuo(me)) Hud.Invito(jobKey, "Corsa a tempo <color=#d6c4a0>(tieni premuto: tassista abusivo)</color>");
@@ -325,6 +330,10 @@ namespace Salento.Missions
                 if (string.IsNullOrEmpty(mm.CurrentObjective)) Hud.Obiettivo(obiettivo, metri, gradi, Mathf.Max(0f, m_scadenza - Time.time));
                 if (m_fuoriDal > 0f)
                     Hud.Avviso(Hud.Posto.Allarme, $"Torna {(m_fase == Fase.Gara ? "al volante" : "sull'Apetta")}! {Mathf.CeilToInt(10f - (Time.time - m_fuoriDal))}", Hud.Rosso, 38f);
+                // col tocco il tasto dei lavori non c'è: da fermi si smette toccando qui, dove c'era l'invito a cominciare
+                // (non subito: due tocchi di fila sull'invito non devono cominciare e smettere)
+                else if (Tocco.Mostra && Time.time - m_iniziato > 3f && me.CurrentVehicle != null && Mathf.Abs(me.CurrentVehicle.Speed) < 2f)
+                    Hud.Invito(jobKey, m_fase == Fase.Gara ? "Lascia la corsa" : "Smetti le consegne");
             }
             if (Time.time < m_avvisoFino && !Hud.Avviso(Hud.Posto.Avviso, m_avviso, Color.white, 32f)) m_avvisoFino += Time.deltaTime;   // aspetta il suo posto
         }

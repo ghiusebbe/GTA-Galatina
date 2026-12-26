@@ -1,6 +1,6 @@
 # Comandi
 
-Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [Gym](#gym) · [jet](#jet) · [gamepad](#gamepad)
+Pagina del [README](../../README.md): lì c'è la versione corta. Nel gioco i tasti, tastiera e pad insieme, sono nella scheda *Comandi* della pausa e del diario. Vai a: [tastiera e mouse](#tastiera-e-mouse) · [Gym](#gym) · [jet](#jet) · [telefono a tocco](#sul-telefono-a-tocco) · [gamepad](#gamepad)
 
 ## Tastiera e mouse
 
@@ -49,6 +49,37 @@ In volo la velocità e la quota sono in basso a destra.
 | **Freccia sinistra** / **destra** | | Rollio |
 | **Spazio** o **clic sinistro** (tenuto) | **X** o **A** | Cannone: i colpi vanno dove sta il mirino, dritto davanti al muso. Funziona anche a terra |
 | **F** | **Y** | A terra scendi, in volo ti lanci col paracadute |
+
+## Sul telefono, a tocco
+
+Scritti a dicembre 2026 senza un telefono in mano: il codice si compila, ma **nessuno li ha ancora provati** (che cosa guardare: [DA_FARE.md](DA_FARE.md), "Versione per cellulare").
+Sul PC si vedono con **Salento > Prova il livello Cellulare sul PC**: lì il mouse fa da dito, uno solo. Le due immagini sono disegni fatti con le misure del codice, non foto del gioco.
+
+![A piedi](hud/tocco_a_piedi.jpg)
+![In auto](hud/tocco_in_auto.jpg)
+
+| Dove | Che cosa fa |
+|---|---|
+| **Pollice sinistro**, in basso a sinistra | La leva: nasce dove posi il pollice. A piedi cammini, su auto e barca sterzi, sul jet è la cloche |
+| **Trascinare** sul resto dello schermo | Gira la visuale (quanto in fretta: *Opzioni > Dito*) |
+| **Pulsanti a destra, a piedi** | Spara o colpisci (tenuto) · salta · corri (resta acceso finché ti muovi) · mira (si accende e si spegne; solo con un'arma da fuoco) · accovacciati · sali, quando sei vicino a un mezzo |
+| **Pulsanti a destra, su un mezzo** | Gas · freno e retromarcia · scendi (in volo: paracadute) · freno a mano · clacson · spara dal finestrino con pistola o mitraglietta (tenuto: compare il mirino). Sul jet: il cannone |
+| **In alto, accanto al radar** | Pausa · telefono |
+| **Sotto il radar, su un mezzo** | Cambia visuale · radio: un tocco = stazione dopo, tenuto = ruota |
+| **Il radar** | Apre la mappa grande |
+| **Il disegno dell'arma**, in alto a destra | Un tocco = arma dopo. Tenuto = ruota: scorri il dito verso lo spicchio e alzalo, oppure alza il dito e tocca lo spicchio. *Annulla* in fondo, o un tocco fuori dalla ruota, la chiude |
+| **Le scritte con la manina** ("Sali su...", "Entra", "Inizia la missione", "Paga la sosta"...) | Si toccano. Dove il tasto andava tenuto premuto (comprare un parcheggio, il turno da tassista) si tiene il dito |
+| **Nelle scene** | Il pulsante *avanti*, o un tocco sulla battuta, passa a quella dopo; "Salta la scena" si tocca. Le battute dette mentre giochi passano da sole |
+| **Quattro dita** | Fotogrammi al secondo e memoria, in alto a sinistra |
+
+Sul telefono non si vedono il tachimetro, il nome del paese e del mezzo e le righe dei tasti: lo spazio serve ai pollici. Con un pad Bluetooth collegato i pulsanti spariscono e vale la [tabella del pad](#gamepad).
+
+- **Menu, negozi, diario, pausa**: si toccano le voci. Gli elenchi lunghi si scorrono strisciando il dito; una voce si sceglie quando alzi il dito senza averlo mosso.
+- **Telefono di Uccio**: tocca icone e righe, striscia per scorrere gli elenchi; le due scritte in fondo sono *apri* e *indietro*. Per metterlo via: *indietro* dalla prima pagina, o di nuovo il pulsante del telefono.
+- **Mappa grande**: un dito la sposta, due dita ingrandiscono, un tocco mette il segnaposto e un tocco sullo spillo lo toglie. In basso: *- Zoom +*, *Torna da te*, *Chiudi*. Le righe dell'elenco a destra portano al posto più vicino di quel tipo.
+- **Ai tavoli, alla slot e ai cavalli**: le righe in basso a destra sono pulsanti (*Ti alzi* compreso). Una carta: il primo tocco la alza, il secondo la cala.
+- **Lavori**: per smettere le consegne, una corsa o il turno da tassista fermati: compare la scritta da toccare.
+- **Officina**: un dito trascinato sull'auto gira la telecamera. **Stazione del treno**: il primo tocco su un paese lo mostra, il secondo parte.
 
 ## Gamepad
 

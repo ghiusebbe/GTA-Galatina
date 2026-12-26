@@ -44,7 +44,7 @@ namespace Salento.Core
 
         class Presa
         {
-            public int dito; public Ruolo ruolo; public int pulsante; public KeyCode tasto;
+            public int dito; public Ruolo ruolo; public int pulsante; public KeyCode tasto; public Cosa cosa;
             public Vector2 inizio, qui, passo; public int visto, nato;
         }
 
@@ -57,8 +57,10 @@ namespace Salento.Core
         static Modo s_modo;
         static Vector2 s_leva, s_sguardo;
         static float s_pedali, s_levaFerma;
-        static bool s_fuoco, s_mira, s_corri, s_mezzo, s_invitoSali;
-        static Rect s_destra, s_alto, s_lato;
+        static bool s_fuoco, s_mira, s_corri, s_mezzo;
+        static int s_invitoSali = -10;      // il fotogramma dell'ultimo invito a salire
+        static bool s_cambiati;             // i pulsanti di questo fotogramma non sono quelli di prima
+        static Rect s_destra;
 
         // ------------------------------------------------------------------ quello che legge Comandi
 
@@ -125,12 +127,12 @@ namespace Salento.Core
             return d;
         }
 
-        /// <summary>Due dita che si allargano o si stringono: di quante volte è cambiata la loro distanza in questo fotogramma (1 = ferme, o meno di due dita).</summary>
-        public static float Pizzico => s_pizzico;
-        /// <summary>Il punto in mezzo alle due dita del <see cref="Pizzico"/> (y in giù).</summary>
-        public static Vector2 CentroPizzico => s_centroPizzico;
-        static float s_pizzico = 1f;
-        static Vector2 s_centroPizzico;
+        /// <summary>Hud.Invito sta invitando a premere questo tasto. Per F (salire) compare il pulsante sotto il pollice destro:
+        /// l'invito sta in mezzo allo schermo, dove i pollici non arrivano.</summary>
+        public static void Invitato(KeyCode tasto)
+        {
+            if (tasto == KeyCode.F) s_invitoSali = Time.frameCount;
+        }
 
         /// <summary>In questo fotogramma un dito si è posato dentro r (per quello che si tocca mentre si gioca: lì il clic di IMGUI è del primo dito e basta).</summary>
         public static bool Toccato(Rect r)
@@ -163,6 +165,8 @@ namespace Salento.Core
 
         /// <summary>Quanto schermo prendono i pulsanti in basso a destra, contato dal bordo destro: chi disegna lì si mette prima.</summary>
         public static float LargoADestra => s_destra.width > 0f ? Screen.width - s_destra.xMin : 0f;
+        /// <summary>Il rettangolo che tiene tutti i pulsanti in basso a destra (vuoto se non ce ne sono): le scritte in mezzo allo schermo si scostano (Hud.Mezzo).</summary>
+        public static Rect Ingombro => s_destra;
 
         /// <summary>Dove sta il radar quando si gioca col tocco: in alto a sinistra e più piccolo, perché in basso c'è il pollice.</summary>
         public static void Radar(out Vector2 centro, out float lato)
@@ -184,6 +188,7 @@ namespace Salento.Core
             if (!Attivo) { Molla(); return; }
 
             Disponi();
+            if (s_cambiati) Riprendi();
             Dita();
 
             // quello che le dita tengono giù adesso
@@ -253,8 +258,27 @@ namespace Salento.Core
             return Rect.MinMaxRect(x0, y0, x1, y1);
         }
 
+        /// <summary>
+        /// I pulsanti sono cambiati con un dito giù (si apre la ruota, compare "sali", si sale in auto). Chi tiene un pulsante che c'è ancora
+        /// lo tiene, anche se si è spostato: il gas non si molla perché l'altro pollice ha aperto la radio. Un tasto il cui pulsante è
+        /// sparito resta giù finché il dito non si alza (la ruota della radio si sceglie scorrendo dal suo pulsante). Il resto si lascia.
+        /// </summary>
+        static void Riprendi()
+        {
+            s_cambiati = false;
+            for (int i = 0; i < s_prese.Length; i++)
+            {
+                var p = s_prese[i];
+                if (p.ruolo != Ruolo.Pulsante) continue;
+                int dove = -1;
+                for (int k = 0; k < s_pulsanti.Count && dove < 0; k++) if (s_pulsanti[k].cosa == p.cosa && s_pulsanti[k].tasto == p.tasto) dove = k;
+                if (dove >= 0) p.pulsante = dove;
+                else p.ruolo = p.cosa == Cosa.Tasto && p.tasto != KeyCode.None ? Ruolo.Zona : Ruolo.Menu;
+            }
+        }
+
         /// <summary>Decide il modo e mette in fila i pulsanti di questo fotogramma. Un dito già posato su un pulsante lo tiene per posizione nell'elenco:
-        /// se l'elenco cambia (si sale in auto col dito giù) le prese sui pulsanti si lasciano.</summary>
+        /// se l'elenco cambia ci pensa <see cref="Riprendi"/>.</summary>
         static void Disponi()
         {
             var io = Ped.Instance;
@@ -270,12 +294,12 @@ namespace Salento.Core
             bool mani = !PlayerController.RuotaAperta && !PlayerController.TelefonoAperto;       // se no niente spari, salti, corsa
             bool arma = io != null && Weapons.IsFirearm(io.Weapon);
             bool finestrino = modo == Modo.Auto && Weapons.CanDriveBy(io.Weapon) && !io.CurrentVehicle.ShowsDriver;
-            bool sali = s_invitoSali;
+            bool sali = Time.frameCount - s_invitoSali <= 1;
             int firma = (int)modo | (mani ? 8 : 0) | (arma ? 16 : 0) | (finestrino ? 32 : 0) | (sali ? 64 : 0) | (io != null && io.IsSwimming ? 128 : 0)
                 | (modo == Modo.Jet && !io.CurrentPlane.ATerra ? 256 : 0) | (PlayerController.TelefonoAperto ? 512 : 0);
             if (firma != s_firma || modo != s_modo)
             {
-                for (int i = 0; i < s_prese.Length; i++) if (s_prese[i].ruolo == Ruolo.Pulsante) s_prese[i].ruolo = Ruolo.Menu;
+                s_cambiati = true;
                 if (modo != s_modo) { s_leva = Vector2.zero; for (int i = 0; i < s_prese.Length; i++) if (s_prese[i].ruolo == Ruolo.Leva || s_prese[i].ruolo == Ruolo.Visuale) s_prese[i].ruolo = Ruolo.Menu; }
             }
             s_firma = firma;
@@ -283,7 +307,7 @@ namespace Salento.Core
             s_mezzo = modo == Modo.Auto || modo == Modo.Barca || modo == Modo.Jet;
 
             s_pulsanti.Clear();
-            s_destra = s_alto = s_lato = default;
+            s_destra = default;
             if (modo == Modo.Fermo) return;
 
             // --- in basso a destra, sotto il pollice destro. Col telefono in mano (sta lì) restano gas e freno, più in là
@@ -329,8 +353,6 @@ namespace Salento.Core
             float d = 9f, passo = (d + 1.5f) * Mm, x = c.x + lato * 0.5f + 1f * Mm + d * 0.5f * Mm, y = Cima + (1.5f + d * 0.5f) * Mm;
             Metti(new Vector2(x, y), d, Icona.Pausa, Cosa.Tasto, KeyCode.Pause);
             if (modo != Modo.Jet) Metti(new Vector2(x + passo, y), d, Icona.Telefono, Cosa.Tasto, KeyCode.T, PlayerController.TelefonoAperto);
-            s_alto = Attorno(n, s_pulsanti.Count);
-            n = s_pulsanti.Count;
 
             // --- sotto il radar, sul bordo: radio e visuale, solo su un mezzo
             if (s_mezzo && mani)
@@ -338,7 +360,6 @@ namespace Salento.Core
                 float xl = Sinistra + (2f + d * 0.5f) * Mm, yl = c.y + lato * 0.5f + (1.5f + d * 0.5f) * Mm;
                 Metti(new Vector2(xl, yl), d, Icona.Visuale, Cosa.Tasto, KeyCode.V);
                 if (modo != Modo.Jet) Metti(new Vector2(xl + passo, yl), d, Icona.Radio, Cosa.Tasto, KeyCode.R);
-                s_lato = Attorno(n, s_pulsanti.Count);
             }
         }
         static int s_firma = -1;
@@ -354,15 +375,6 @@ namespace Salento.Core
         static void Dita()
         {
             int quante = Input.touchCount;
-            s_pizzico = 1f;
-            if (quante >= 2)
-            {
-                Touch a = Input.GetTouch(0), b = Input.GetTouch(1);
-                float ora = (a.position - b.position).magnitude, prima = ((a.position - a.deltaPosition) - (b.position - b.deltaPosition)).magnitude;
-                if (prima > 1f && ora > 1f && a.phase != TouchPhase.Began && b.phase != TouchPhase.Began) s_pizzico = ora / prima;
-                Vector2 c = (a.position + b.position) * 0.5f;
-                s_centroPizzico = new Vector2(c.x, Screen.height - c.y);
-            }
             if (quante > 0)
             {
                 for (int i = 0; i < quante; i++)
@@ -404,17 +416,30 @@ namespace Salento.Core
             {
                 p.ruolo = Ruolo.Pulsante; p.pulsante = scelto;
                 var b = s_pulsanti[scelto];
+                p.cosa = b.cosa; p.tasto = b.tasto;
                 if (b.cosa == Cosa.Tasto) s_premuti.Add(b.tasto);
                 else if (b.cosa == Cosa.Mira) s_mira = !s_mira;
                 else if (b.cosa == Cosa.Corri) { s_corri = !s_corri; s_levaFerma = Time.unscaledTime; }
                 return;
             }
-            // 2. un invito disegnato da qualcun altro
+            // 2. un invito disegnato da qualcun altro. Le righe vicine si accavallano (ognuna prende un po' d'aria attorno): vince quella
+            //    col centro più vicino al dito, contando soprattutto l'altezza perché di solito stanno una sotto l'altra.
+            //    Una zona piccola disegnata dentro una grande (una scritta sopra un pannello) vince sempre lei
+            int zona = -1, mia = -1;
+            float distMeglio = 0f;
             for (int i = s_zoneOra.Count - 1; i >= 0; i--)
             {
-                if (!s_zoneOra[i].r.Contains(qui)) continue;
-                if (s_zoneOra[i].tasto == KeyCode.None) return;        // un pezzo che si tocca da sé (Mio): resta Ruolo.Menu
-                p.ruolo = Ruolo.Zona; p.tasto = s_zoneOra[i].tasto;
+                Rect r = s_zoneOra[i].r;
+                if (!r.Contains(qui)) continue;
+                if (s_zoneOra[i].tasto == KeyCode.None) { if (mia < 0) mia = i; continue; }
+                float dist = Mathf.Abs(qui.y - r.center.y) / Mathf.Max(1f, r.height) + 0.25f * Mathf.Abs(qui.x - r.center.x) / Mathf.Max(1f, r.width);
+                bool vince = zona < 0 || Dentro(r, s_zoneOra[zona].r) || (!Dentro(s_zoneOra[zona].r, r) && dist < distMeglio);
+                if (vince) { zona = i; distMeglio = dist; }
+            }
+            if (mia > zona) return;        // un pezzo che si tocca da sé (Mio), disegnato sopra: resta Ruolo.Menu
+            if (zona >= 0)
+            {
+                p.ruolo = Ruolo.Zona; p.tasto = s_zoneOra[zona].tasto;
                 s_premuti.Add(p.tasto);
                 return;
             }
@@ -424,6 +449,14 @@ namespace Salento.Core
             for (int i = 0; i < s_prese.Length; i++) cè |= s_prese[i].ruolo == Ruolo.Leva;
             if (!cè && qui.x < Screen.width * 0.42f && qui.y > Screen.height * 0.32f) { p.ruolo = Ruolo.Leva; s_leva = Vector2.zero; }
             else p.ruolo = Ruolo.Visuale;
+        }
+
+        /// <summary>'piccola' sta tutta dentro 'grande' (con un filo di tolleranza) ed è davvero più piccola.</summary>
+        static bool Dentro(Rect piccola, Rect grande)
+        {
+            const float filo = 2f;
+            return piccola.width * piccola.height < grande.width * grande.height * 0.9f
+                && piccola.xMin >= grande.xMin - filo && piccola.xMax <= grande.xMax + filo && piccola.yMin >= grande.yMin - filo && piccola.yMax <= grande.yMax + filo;
         }
 
         const float LevaMm = 9f;            // quanto si sposta il pollice per andare a fondo corsa
@@ -459,16 +492,9 @@ namespace Salento.Core
         {
             if (!Hud.Adesso || !Mostra) return;
             GUI.depth = -50;
-            // l'invito a salire fa comparire il pulsante sotto il pollice: si guarda quello disegnato in questo fotogramma
-            s_invitoSali = false;
-            for (int i = 0; i < s_zone.Count; i++) s_invitoSali |= s_zone[i].tasto == KeyCode.F;
             if (s_pulsanti.Count == 0) return;
             var foglio = Hud.Immagine("tocco");
             if (foglio == null) return;
-
-            if (s_destra.width > 0f) Hud.Occupa(Hud.Posto.Tasti, s_destra);
-            if (s_alto.width > 0f) Hud.Occupa(Hud.Posto.TastiSu, s_alto);
-            if (s_lato.width > 0f) Hud.Occupa(Hud.Posto.TastiLato, s_lato);
 
             for (int i = 0; i < s_pulsanti.Count; i++)
             {
@@ -476,6 +502,8 @@ namespace Salento.Core
                 bool giu = false;
                 for (int k = 0; k < s_prese.Length; k++) giu |= s_prese[k].ruolo == Ruolo.Pulsante && s_prese[k].pulsante == i;
                 var r = new Rect(b.centro.x - b.raggio, b.centro.y - b.raggio, 2f * b.raggio, 2f * b.raggio);
+                // ognuno tiene il suo posto: scritte e inviti della HUD gli girano attorno invece di finirci sotto
+                if (i <= Hud.Posto.Tasto11 - Hud.Posto.Tasto0) Hud.Occupa(Hud.Posto.Tasto0 + i, r);
                 Casella(foglio, r, Icona.Disco, b.acceso ? new Color(0.86f, 0.55f, 0.16f, 0.62f) : giu ? new Color(1f, 1f, 1f, 0.34f) : new Color(0.05f, 0.04f, 0.03f, 0.42f));
                 Casella(foglio, r, Icona.Anello, new Color(1f, 0.96f, 0.88f, giu || b.acceso ? 0.95f : 0.6f));
                 Casella(foglio, r, b.icona, new Color(1f, 0.97f, 0.9f, giu || b.acceso ? 1f : 0.85f));

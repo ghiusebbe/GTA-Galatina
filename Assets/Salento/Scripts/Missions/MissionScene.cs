@@ -49,6 +49,9 @@ namespace Salento.Missions
         int m_stepIndex;
         /// <summary>A che passo è la missione in corso (0 = il primo).</summary>
         public int Passo => m_stepIndex;
+        /// <summary>La battuta della missione che si sta dicendo adesso, quella che Invio salta. Null se non parla nessuno.
+        /// Col tocco, nelle scene, MissionHUD ne fa un pulsante: le altre scritte (radio, telefonate, passanti) non si saltano.</summary>
+        public DialogueLine BattutaInCorso { get; private set; }
         readonly List<Ped> m_passeggeri = new List<Ped>();
 
         static string Norm(string s)
@@ -199,6 +202,7 @@ namespace Salento.Missions
             {
                 var line = s.lines[n];
                 m_skipRequested = false;
+                BattutaInCorso = null;      // mentre il telefono squilla non c'è ancora niente da saltare
                 if (line.AlTelefono && line.speaker.Contains("(al telefono)") && !squillato)
                 {
                     // prima telefonata della scena: squilla, Uccio (se è fermo a piedi) si porta il telefono all'orecchio
@@ -228,6 +232,7 @@ namespace Salento.Missions
                 if (LiberoDiMuoversi(sp, true) && (cine || sp != player || player.Movement == Vector3.zero)) ParlaColCorpo(sp, line, umore, sp == last);
                 if (cine && LiberoDiMuoversi(ls, false)) AscoltaColCorpo(ls, umore);
 
+                BattutaInCorso = line;
                 onDialogue(line);
                 float d = line.Durata;
                 if (Norm(line.nota).Contains("pausa")) d += 0.8f;
@@ -282,6 +287,7 @@ namespace Salento.Missions
                 if (faccia != null) faccia.Zitto();
                 if (sp != null) last = sp;
             }
+            BattutaInCorso = null;
             if (telefonoInMano && player != null && !player.IsInVehicle) player.Gesto("A piedi");
             // chi sta ancora camminando finisce la strada (al massimo 3 s) con la telecamera ferma sull'ultima inquadratura
             float stop = Time.time + 3f;
@@ -305,6 +311,7 @@ namespace Salento.Missions
             RidaiAndature();
             if (cam != null) cam.fieldOfView = fov;
             PlayerController.CutsceneActive = false;
+            BattutaInCorso = null;
             onDialogueEnd();
         }
 

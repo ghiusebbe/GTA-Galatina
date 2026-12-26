@@ -254,6 +254,13 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ## Giocare
 
+### Sul telefono (in prova, mai giocato)
+
+- Un livello "Cellulare" che si accende da solo su Android: 480 righe, 30 fotogrammi al secondo, nebbia e dettagli più vicini, ombre corte, immagini più piccole.
+- [Comandi a tocco](COMANDI.md#sul-telefono-a-tocco): leva sotto il pollice sinistro, visuale trascinando, pulsanti tondi a destra che cambiano a piedi, in auto, in barca e sul jet. Inviti, menu, telefono, mappa, ruote e tavoli si toccano.
+- Per fare posto ai pollici la HUD cambia: radar in alto a sinistra, niente tachimetro, nome del paese e righe dei tasti, tutto più grande di un quarto. Bozze: [a piedi](hud/tocco_a_piedi.jpg), [in auto](hud/tocco_in_auto.jpg).
+- Scritto senza un telefono in mano: il pacchetto da installare non è ancora stato costruito ([PROVE_CLOUD.md](PROVE_CLOUD.md)).
+
 ### HUD
 
 - All'avvio il logo del gioco compare sopra uno di tre dipinti, a caso: Apetta fra gli ulivi, festa in piazza, Pandora a Porto Selvaggio (`Resources/Salento/Hud/caricamento_1..3.jpg`).

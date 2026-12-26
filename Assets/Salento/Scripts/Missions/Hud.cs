@@ -29,7 +29,9 @@ namespace Salento.Missions
         /// <summary>I pezzi sullo schermo, dal più importante: chi viene dopo si sposta, o aspetta che si liberi il posto.</summary>
         public enum Posto
         {
-            Pannello, Ruota, Tasti, TastiSu, TastiLato, Stato, Stelle, Radar, Strumenti, Telefono, Mirino, Obiettivo, Umore, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
+            Pannello, Ruota,
+            Tasto0, Tasto1, Tasto2, Tasto3, Tasto4, Tasto5, Tasto6, Tasto7, Tasto8, Tasto9, Tasto10, Tasto11,       // i pulsanti dei comandi a tocco, uno per uno (Tocco.cs)
+            Stato, Stelle, Radar, Strumenti, Telefono, Mirino, Obiettivo, Umore, Sottotitoli, Allarme, Cartello, Titolo, Salire, Luogo, Radio, Partite,
             Avviso, Esiti, Logo, NomeMezzo, NomePaese, Comandi, Guida, Misure, Colpo, Colpo2, Colpo3, Colpo4, Frasi, Quanti
         }
 
@@ -87,6 +89,26 @@ namespace Salento.Missions
             }
         }
         static float Fino(Posto chi) => 2f * (s_posti[(int)chi].x - Screen.width * 0.5f - 2f * Aria);
+
+        /// <summary>Il centro di un pezzo largo 'larga' che vorrebbe stare in mezzo allo schermo, fra y e y + alto. Coi comandi a tocco, se a
+        /// quell'altezza ci sono i pulsanti del pollice destro, si scosta a sinistra quanto basta per non finirci sotto: un invito che non
+        /// trova posto non si disegna, e col tocco vorrebbe dire non poterlo premere. Senza tocco è sempre il mezzo dello schermo.</summary>
+        public static float Mezzo(float larga, float y, float alto)
+        {
+            float cx = Screen.width * 0.5f;
+            if (!Tocco.Mostra) return cx;
+            Rect p = Tocco.Ingombro;
+            if (p.width <= 0f || y + alto < p.y - Aria) return cx;
+            return Mathf.Max(Mathf.Min(cx, p.x - Aria - larga * 0.5f), Screen.safeArea.xMin + Aria + larga * 0.5f);
+        }
+
+        /// <summary>Quanto può essere largo quel pezzo: tutto lo schermo, o coi comandi a tocco lo spazio a sinistra dei pulsanti.</summary>
+        public static float LargoLibero(float y, float alto)
+        {
+            if (!Tocco.Mostra) return Screen.width;
+            Rect p = Tocco.Ingombro;
+            return p.width <= 0f || y + alto < p.y - Aria ? Screen.width : p.x - Screen.safeArea.xMin - 2f * Aria;
+        }
 
         // ------------------------------------------------------------------ lettere di tufo
 
@@ -401,11 +423,14 @@ namespace Salento.Missions
 
         static float LargoInvito(KeyCode tasto, string testo, float corpo) => LargaTasto(Comandi.Nome(tasto), corpo * 1.15f) + corpo * 0.42f + LargaRiga(testo, corpo);
 
-        static void Invito(KeyCode tasto, string testo, float cx, float yc, float corpo)
+        static void Invito(KeyCode tasto, string testo, float cx, float yc, float corpo, float largaZona = 0f)
         {
             string nome = Comandi.Nome(tasto);
             float larga = LargoInvito(tasto, testo, corpo), x = cx - larga * 0.5f;
-            Tocco.Zona(new Rect(x, yc - corpo * 0.75f, larga, corpo * 1.5f), tasto);      // col tocco tutto l'invito è un pulsante
+            // col tocco tutto l'invito è un pulsante. Più righe una sotto l'altra si toccano larghe uguali (largaZona): fra due zone
+            // uguali che si accavallano Tocco dà il dito a quella col centro più vicino, e una riga corta non ne ruba a una lunga
+            float lz = Mathf.Max(larga, largaZona);
+            Tocco.Zona(new Rect(cx - lz * 0.5f, yc - corpo * 0.75f, lz, corpo * 1.5f), tasto);
             x += Tasto(nome, x, yc, corpo * 1.15f) + corpo * 0.42f;
             Riga(testo, x, yc + corpo * 0.36f, corpo, Color.white);
         }
@@ -414,10 +439,12 @@ namespace Salento.Missions
         public static void Invito(KeyCode tasto, string testo)
         {
             if (!Adesso || PlayerController.TelefonoAperto) return;      // col telefono in mano la croce del pad sceglie lì
+            Tocco.Invitato(tasto);      // anche se poi l'invito non trova posto: col tocco "sali" ha il suo pulsante
             float u = U, corpo = 33f * u, larga = LargoInvito(tasto, testo, corpo), alto = 48f * u;
-            float troppo = larga / (Screen.width - 780f * u);        // fra il radar e il quadrante
+            float y = Screen.height - 190f * u - alto;
+            float troppo = larga / Mathf.Min(Screen.width - 780f * u, LargoLibero(y, alto));        // fra il radar e il quadrante
             if (troppo > 1f) { corpo /= troppo; larga /= troppo; }
-            var r = new Rect((Screen.width - larga) * 0.5f, Screen.height - 190f * u - alto, larga, alto);
+            var r = new Rect(Mezzo(larga, y, alto) - larga * 0.5f, y, larga, alto);
             if (Posa(Posto.Salire, ref r, -1, Screen.height * 0.3f)) Invito(tasto, testo, r.center.x, r.center.y - 2f * u, corpo);
         }
 
@@ -441,11 +468,12 @@ namespace Salento.Missions
             float hs = AltoParagrafo(sotto, posto, 27f * u), alto = 60f * u + hs + 48f * u * quante;
             float larga = Mathf.Max(LargaRiga(titolo, corpo, Mano.Penna), Mathf.Min(posto, LargaRiga(sotto, 27f * u)));
             for (int i = 0; i < quante; i++) larga = Mathf.Max(larga, LargoInvito(tasti[i], azioni[i], 30f * u));
+            cx = Mezzo(larga, Screen.height * 0.62f - 44f * u, alto);
             var r = new Rect(cx - larga * 0.5f, Screen.height * 0.62f - 44f * u, larga, alto);
             if (!Posa(Posto.Luogo, ref r, -1, Screen.height * 0.3f)) return;
             Riga(titolo, cx, r.y + 44f * u, corpo, colore, 0.5f, Mano.Penna);
             Paragrafo(sotto, cx, r.y + 56f * u, posto, 27f * u, Color.white, true);
-            for (int i = 0; i < quante; i++) Invito(tasti[i], azioni[i], cx, r.y + 60f * u + hs + (24f + 48f * i) * u, 30f * u);
+            for (int i = 0; i < quante; i++) Invito(tasti[i], azioni[i], cx, r.y + 60f * u + hs + (24f + 48f * i) * u, 30f * u, larga);
         }
 
         /// <summary>Una riga in alto, sotto l'obiettivo: avvisi del lavoro, del jet. Falso se per ora non c'è posto.</summary>
@@ -454,9 +482,10 @@ namespace Salento.Missions
             if (!Adesso || string.IsNullOrEmpty(testo)) return true;
             if (s_quando[(int)chi] == Time.frameCount) return false;       // c'è già un altro avviso
             float u = U, posto = Mathf.Min(Screen.width * 0.6f, LargoInMezzo), alto = AltoParagrafo(testo, posto, corpo * u), larga = Mathf.Min(posto, LargaRiga(testo, corpo * u));
-            var r = new Rect((Screen.width - larga) * 0.5f, Screen.height * 0.15f, larga, alto);
+            float cx = Mezzo(larga, Screen.height * 0.15f, alto);
+            var r = new Rect(cx - larga * 0.5f, Screen.height * 0.15f, larga, alto);
             if (!Posa(chi, ref r, 1, 0f, Screen.height * 0.62f)) return false;
-            Paragrafo(testo, Screen.width * 0.5f, r.y, posto, corpo * u, colore, true);
+            Paragrafo(testo, cx, r.y, posto, corpo * u, colore, true);
             return true;
         }
 
@@ -531,6 +560,7 @@ namespace Salento.Missions
             if (!Adesso || string.IsNullOrEmpty(titolo)) return true;
             if (chi == Posto.Titolo && Preso(Posto.Cartello)) return false;         // un titolo alla volta: prima "Arrestato", poi "Missione fallita"
             float u = U, W = Screen.width, cx = W * 0.5f, posto = LargoInMezzo - (Preso(Posto.Stelle) ? 60f * U : 0f);
+            posto = Mathf.Min(posto, LargoLibero(Screen.height * 0.37f, Screen.height * 0.2f));
             bool frase = titolo.Length > 34, premio = !string.IsNullOrEmpty(sotto) && sotto[0] == '+' && sotto.Length < 12;      // una frase intera si legge meglio nel carattere dei sottotitoli
             float cap = 96f * u, penna = 58f * u, hSopra = 0f, hTitolo, larga, sub = Mathf.Min(posto, W * 0.6f);
             if (frase) { larga = Mathf.Min(posto, W * 0.62f); hTitolo = AltoParagrafo(titolo, larga, 46f * u); }
@@ -549,6 +579,7 @@ namespace Salento.Missions
             float hSotto = string.IsNullOrEmpty(sotto) ? 0f : premio ? 66f * u : AltoParagrafo(sotto, sub, 34f * u) + 6f * u;
             if (hSotto > 0f && !premio) larga = Mathf.Max(larga, Mathf.Min(sub, LargaRiga(sotto, 34f * u)));
 
+            cx = Mezzo(larga, Screen.height * 0.37f - cap * 1.2f - hSopra, hSopra + hTitolo + hSotto);
             var r = new Rect(cx - larga * 0.5f, Screen.height * 0.37f - cap * 1.2f - hSopra, larga, hSopra + hTitolo + hSotto);
             if (!Posa(chi, ref r, 1, 0f, Screen.height * 0.82f)) return false;
             Color Con(Color c) { c.a *= alfa; return c; }

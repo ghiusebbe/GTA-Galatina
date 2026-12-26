@@ -28,7 +28,26 @@ namespace Salento.Missions
         protected static bool Ricercato => WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0;
 
         protected static bool ConfermaTasto => Comandi.Giu(KeyCode.Return) || (!Comandi.UsaPad && Comandi.Giu(KeyCode.E));
-        protected static bool Conferma => ConfermaTasto || (!Comandi.UsaPad && Input.GetMouseButtonDown(0));
+        protected bool Conferma => ConfermaTasto || (!Comandi.UsaPad && Clic);
+        /// <summary>Il clic che vale in qualunque punto dello schermo. Col tocco non quello caduto sulle righe dei tasti: lì il dito ha già fatto la sua parte.</summary>
+        protected bool Clic => Input.GetMouseButtonDown(0) && !SulleRighe;
+        /// <summary>Col tocco, dove con la tastiera c'è solo il tasto e nessuna riga da toccare (mandare avanti il mazziere): un dito in qualunque punto.</summary>
+        protected bool ToccoOvunque => Tocco.Mostra && Clic;
+
+        Rect m_righe;                             // col tocco: dove stanno le righe dei tasti, con un po' d'aria attorno
+        int m_righeQuando = -9;                   // il fotogramma in cui si sono disegnate
+
+        /// <summary>Col tocco: il dito sta sulle righe dei tasti (o su un altro pulsante dello schermo). Quello che c'è lì dietro, una carta o una faccia, non lo sceglie.</summary>
+        protected bool SulleRighe
+        {
+            get
+            {
+                if (!Tocco.Attivo) return false;
+                if (Tocco.Preso) return true;
+                Vector3 f = Input.mousePosition;
+                return m_righeQuando >= Time.frameCount - 1 && m_righe.Contains(new Vector2(f.x, Screen.height - f.y));
+            }
+        }
         protected static KeyCode TastoConferma => Comandi.UsaPad ? KeyCode.Return : KeyCode.E;
 
         protected static int Rotella()
@@ -141,48 +160,110 @@ namespace Salento.Missions
         protected string m_sicuro;
         protected float m_sicuroFino;
 
+        /// <summary>Col tocco Esc non c'è: se ci si può alzare anche quando non tocca a chi gioca (il patrunu a serata cominciata),
+        /// la riga per farlo resta sullo schermo tutto il tempo.</summary>
+        protected virtual bool SiAlzaSempre => false;
+
         protected void Zitto() { m_invito = m_scegli = m_scegliSu = null; m_alzarsi = m_puntatore = false; }
 
-        /// <summary>In basso a destra, una riga per comando, finché tocca a chi gioca; se c'è una battuta lunga stanno sopra.</summary>
+        /// <summary>In basso a destra, una riga per comando, finché tocca a chi gioca; se c'è una battuta lunga stanno sopra.
+        /// Col tocco ogni riga è un pulsante: più alte, coi tasti più grandi, e le due frecce per scegliere si toccano una per una.</summary>
         protected void Suggerimenti()
         {
-            bool sicuro = Time.time < m_sicuroFino;
-            if ((m_invito == null && !sicuro) || !PlayerController.Seduto) return;
+            bool sicuro = Time.time < m_sicuroFino, tocco = Tocco.Mostra;
+            bool sempre = tocco && SiAlzaSempre;
+            if ((m_invito == null && !sicuro && !sempre) || !PlayerController.Seduto) return;
+            float u = Hud.U, passo = 50f * u, x = Screen.width - 60f * u, fondo = Screen.height - 60f * u, dallAlto = Screen.height * 0.4f;
+            if (tocco)
+            {
+                passo = Mathf.Max(passo, 8f * Tocco.Mm);
+                // dentro i bordi buoni dello schermo (tacca, angoli tondi); più alte, possono salire di più per far posto a una battuta
+                x = Mathf.Min(x, Screen.safeArea.xMax - 24f * u);
+                fondo = Mathf.Min(fondo, Screen.height - Screen.safeArea.yMin - 24f * u);
+                dallAlto = Screen.height * 0.15f;
+            }
+            string esc = Comandi.Nome(KeyCode.Escape);
             if (sicuro)
             {
-                float yy = 50f * Hud.U, l = LargoRiga(Comandi.Nome(KeyCode.Escape), null, m_sicuro);
-                var dove = new Rect(Screen.width - 60f * Hud.U - l, Screen.height - 60f * Hud.U - yy, l, yy);
-                if (Hud.Posa(Hud.Posto.Comandi, ref dove, -1, Screen.height * 0.4f)) RigaTasto(Comandi.Nome(KeyCode.Escape), null, m_sicuro, dove.xMax, dove.y + yy * 0.5f, 1f);
+                float l = LargoRiga(esc, null, m_sicuro);
+                var dove = new Rect(x - l, fondo - passo, l, passo);
+                if (!Hud.Posa(Hud.Posto.Comandi, ref dove, -1, dallAlto)) return;
+                Righe(dove);
+                RigaTasto(esc, null, m_sicuro, dove.xMax, dove.y + passo * 0.5f, 1f, passo, KeyCode.Escape);
                 return;
             }
-            float u = Hud.U, a = Mathf.Clamp01((Time.time - m_invitoDa) / 0.15f), passo = 50f * u, x = Screen.width - 60f * u;
-            int righe = 1 + (m_scegliSu != null ? 1 : 0) + (m_scegli != null ? 1 : 0) + (m_alzarsi ? 1 : 0);
+            bool invito = m_invito != null, alzarsi = m_alzarsi || sempre;
+            float a = invito ? Mathf.Clamp01((Time.time - m_invitoDa) / 0.15f) : 1f;
+            int righe = (invito ? 1 : 0) + (m_scegliSu != null ? 1 : 0) + (m_scegli != null ? 1 : 0) + (alzarsi ? 1 : 0);
             bool pad = Comandi.UsaPad;
             string t1 = pad ? "Croce" : "A", t2 = pad ? null : "D", su = pad ? "Croce" : "W", giu = pad ? null : "S";
-            string conferma = m_invitoTasto == KeyCode.None ? null : Comandi.Nome(m_invitoTasto), esc = Comandi.Nome(KeyCode.Escape);
-            float largo = LargoRiga(conferma, null, m_invito);
+            if (tocco) { t1 = "<"; t2 = ">"; su = "Freccia su"; giu = "Freccia giù"; }      // col dito: due frecce da toccare
+            string conferma = m_invitoTasto == KeyCode.None ? null : Comandi.Nome(m_invitoTasto);
+            float largo = invito ? LargoRiga(conferma, null, m_invito) : 0f;
             if (m_scegliSu != null) largo = Mathf.Max(largo, LargoRiga(su, giu, m_scegliSu));
             if (m_scegli != null) largo = Mathf.Max(largo, LargoRiga(t1, t2, m_scegli));
-            if (m_alzarsi) largo = Mathf.Max(largo, LargoRiga(esc, null, Smetti));
-            var r = new Rect(x - largo, Screen.height - 60f * u - righe * passo, largo, righe * passo);
-            if (!Hud.Posa(Hud.Posto.Comandi, ref r, -1, Screen.height * 0.4f)) return;
+            if (alzarsi) largo = Mathf.Max(largo, LargoRiga(esc, null, Smetti));
+            var r = new Rect(x - largo, fondo - righe * passo, largo, righe * passo);
+            if (!Hud.Posa(Hud.Posto.Comandi, ref r, -1, dallAlto)) return;
+            Righe(r);
             float yc = r.y + passo * 0.5f;
-            if (m_scegliSu != null) { RigaTasto(su, giu, m_scegliSu, x, yc, a); yc += passo; }
-            if (m_scegli != null) { RigaTasto(t1, t2, m_scegli, x, yc, a); yc += passo; }
-            RigaTasto(conferma, null, m_invito, x, yc, a);
-            if (m_alzarsi) RigaTasto(esc, null, Smetti, x, yc + passo, a);
+            if (m_scegliSu != null) { RigaTasto(su, giu, m_scegliSu, x, yc, a, passo, KeyCode.W, KeyCode.S); yc += passo; }
+            if (m_scegli != null) { RigaTasto(t1, t2, m_scegli, x, yc, a, passo, KeyCode.A, KeyCode.D); yc += passo; }
+            if (invito) { RigaTasto(conferma, null, m_invito, x, yc, a, passo, m_invitoTasto); yc += passo; }
+            if (alzarsi) RigaTasto(esc, null, Smetti, x, yc, a, passo, KeyCode.Escape);
+        }
+
+        /// <summary>Col tocco: si segna dove stanno le righe, fino ai bordi dello schermo. Un dito che cade lì e manca la riga non deve valere come "avanti".</summary>
+        void Righe(Rect r)
+        {
+            if (!Tocco.Mostra) return;
+            m_righe = Rect.MinMaxRect(r.x - 2f * Tocco.Mm, r.y - Tocco.Mm, Screen.width, Screen.height);
+            m_righeQuando = Time.frameCount;
         }
 
         const float Corpo = 32f, AltoTasto = 36f;
-        static float LargoRiga(string t1, string t2, string testo) =>
-            Hud.LargaRiga(testo, Corpo * Hud.U) + (t1 != null ? Hud.LargaTasto(t1, AltoTasto * Hud.U) + 14f * Hud.U : 0f) + (t2 != null ? Hud.LargaTasto(t2, AltoTasto * Hud.U) + 6f * Hud.U : 0f);
 
-        static void RigaTasto(string t1, string t2, string testo, float destra, float yc, float a)
+        // col tocco un tasto è largo quanto un dito, e fra le due frecce c'è più aria
+        static float AltoTastoOra => Tocco.Mostra ? Mathf.Max(AltoTasto * Hud.U, 5f * Tocco.Mm) : AltoTasto * Hud.U;
+        static float FraTasti => Tocco.Mostra ? 2f * Tocco.Mm : 6f * Hud.U;
+        /// <summary>Col tocco le due frecce per scegliere si disegnano come tasti veri: col simbolo "tocca" sarebbero due uguali, e non si capirebbe quale va dove.</summary>
+        static bool? Disegnati(string t2) => t2 != null && Tocco.Mostra ? false : (bool?)null;
+
+        static float LargoRiga(string t1, string t2, string testo)
         {
-            float u = Hud.U, x = destra - LargoRiga(t1, t2, testo);
-            if (t1 != null) x += Hud.Tasto(t1, x, yc, AltoTasto * u, a) + (t2 != null ? 6f : 14f) * u;
-            if (t2 != null) x += Hud.Tasto(t2, x, yc, AltoTasto * u, a) + 14f * u;
+            float alto = AltoTastoOra;
+            bool? pad = Disegnati(t2);
+            return Hud.LargaRiga(testo, Corpo * Hud.U) + (t1 != null ? Hud.LargaTasto(t1, alto, pad) + 14f * Hud.U : 0f) + (t2 != null ? Hud.LargaTasto(t2, alto, pad) + FraTasti : 0f);
+        }
+
+        /// <summary>Una riga: uno o due tasti e la frase, allineata a destra. passo = quanto è alta; k1 e k2 = i tasti veri, per chi tocca.</summary>
+        static void RigaTasto(string t1, string t2, string testo, float destra, float yc, float a, float passo, KeyCode k1, KeyCode k2 = KeyCode.None)
+        {
+            float u = Hud.U, alto = AltoTastoOra, largo = LargoRiga(t1, t2, testo), x = destra - largo;
+            bool? pad = Disegnati(t2);
+            if (Tocco.Mostra && t1 != null)
+            {
+                float aria = 2f * Tocco.Mm, cima = yc - passo * 0.5f;
+                if (t2 == null) Premibile(new Rect(x - aria, cima, largo + 2f * aria, passo), k1);      // un tasto solo: si tocca tutta la riga
+                else
+                {
+                    // due frecce: ognuna il suo pezzo, fino a metà dello spazio che le separa
+                    float mezzo = x + Hud.LargaTasto(t1, alto, pad) + FraTasti * 0.5f;
+                    Premibile(Rect.MinMaxRect(x - aria, cima, mezzo, cima + passo), k1);
+                    Premibile(Rect.MinMaxRect(mezzo, cima, mezzo + FraTasti * 0.5f + Hud.LargaTasto(t2, alto, pad) + aria, cima + passo), k2);
+                }
+            }
+            if (t1 != null) x += Hud.Tasto(t1, x, yc, alto, a, pad) + (t2 != null ? FraTasti : 14f * u);
+            if (t2 != null) x += Hud.Tasto(t2, x, yc, alto, a, pad) + 14f * u;
             Hud.Riga(testo, x, yc + Corpo * 0.36f * u, Corpo * u, new Color(1f, 1f, 1f, a));
+        }
+
+        /// <summary>Un pezzo di riga che si tocca. Tocco.Zona si prende da sé 2 mm in più tutto attorno: qui si tolgono prima,
+        /// così il pezzo è proprio r e due righe vicine non si pestano.</summary>
+        static void Premibile(Rect r, KeyCode tasto)
+        {
+            float aria = 2f * Tocco.Mm, dx = Mathf.Min(aria, r.width * 0.5f - 1f), dy = Mathf.Min(aria, r.height * 0.5f - 1f);
+            Tocco.Zona(new Rect(r.x + dx, r.y + dy, r.width - 2f * dx, r.height - 2f * dy), tasto);
         }
 
         protected void Buio()

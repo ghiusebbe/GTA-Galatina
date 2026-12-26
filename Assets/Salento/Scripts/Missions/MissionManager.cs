@@ -393,7 +393,9 @@ namespace Salento.Missions
                         Save.OwnWeapon(s.weapon);
                         Save.SetEquippedWeapon(s.weapon);
                         var w = Weapons.Get(s.weapon);
-                        string how = w.IsFirearm
+                        string how = Tocco.Mostra       // col tocco non ci sono tasti da nominare: i pulsanti, e il disegno dell'arma in alto
+                            ? (w.IsFirearm ? "Mira e spara coi pulsanti" : "Colpisci col pulsante") + " · Tocca l'arma in alto per cambiarla"
+                            : w.IsFirearm
                             ? "[Click dx] Mira · [Click sx] Spara · [Q / 1-6] Cambia arma"
                             : "[Click sx] Colpisci · [Click dx] Mira · [Q / 1-6] Cambia arma";
                         onBigMessage(w.name, how, "Arma nuova");
@@ -732,6 +734,7 @@ namespace Salento.Missions
             m_running = null;
             if (Save != null) Looks.SetPlayerCharacter(Save.playerModel);   // fuori missione torna chi dice il salvataggio
             if (SalentoActivities.Instance != null) SalentoActivities.Instance.CancelMissionBet();
+            BattutaInCorso = null;
             if (clearDialogue) onDialogueEnd();
             SmettonoTutti();
             if (PlayerController.CutsceneActive)

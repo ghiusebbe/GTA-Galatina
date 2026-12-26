@@ -11,6 +11,7 @@ namespace Salento.Missions
     /// La mappa grande (tasto Tab), a tutto schermo come nei GTA. Lo sfondo lo disegna <see cref="CartaDisegno"/> con i dati
     /// veri: avvicinandosi compaiono vie, case, giardini, alberi, barche. Qui ci sono i comandi (rotellina verso il
     /// puntatore, trascinamento, elenco a destra) e quello che sta sopra: nomi, icone, segnaposto, scala.
+    /// Col tocco: un dito trascina, due ingrandiscono, un tocco mette il segnaposto, e la riga in basso sono pulsanti (Gesti, TastiTocco).
     /// Le icone sono Maki e Temaki (Tools/genera_icone_mappa.py).
     /// </summary>
     public partial class SalentoMinimap
@@ -254,6 +255,11 @@ namespace Salento.Missions
         Vector2? m_viaggio;                 // la mappa sta scorrendo fin qui (voce dell'elenco scelta)
         Vector2 m_giu;                      // dove è stato premuto il mouse
         bool m_premuto, m_trascina;
+        Vector2 m_strada;                   // col tocco: di quanto si è spostato il dito da quando si è posato
+        readonly int[] m_dito = { -1, -1 };             // col tocco: le dita posate sulla mappa, al più due (-1 = nessuno)
+        readonly Vector2[] m_ditoQui = new Vector2[2];  // e dov'erano nel fotogramma prima
+        int m_aperta;                       // il fotogramma in cui si è aperta
+        Vector2? m_toccato;                 // col tocco: l'ultimo punto della mappa toccato, in metri (lì non c'è un puntatore che passa sopra alle cose)
         int m_scelto = -1;                  // la voce scelta nell'elenco
         readonly int[] m_giro = new int[s_gruppi.Length], m_conta = new int[s_gruppi.Length];
 
@@ -263,6 +269,10 @@ namespace Salento.Missions
         float PixelPerMetro => Screen.height / m_vista;
         /// <summary>Il puntatore: il mouse, o il centro dello schermo col pad. In pixel dall'alto a sinistra.</summary>
         static Vector2 Puntatore => Comandi.UsaPad ? new Vector2(Screen.width * 0.5f, Screen.height * 0.5f) : new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
+        /// <summary>Il punto di cui si dicono nome e cartellino: sotto il puntatore. Col tocco è l'ultimo punto toccato; prima, il centro.</summary>
+        Vector2 Indicato => !Tocco.Mostra ? Puntatore : m_toccato.HasValue ? SulloSchermo(m_toccato.Value) : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        /// <summary>Col tocco: da qui in giù c'è la riga dei pulsanti, e un dito posato lì non è per la mappa.</summary>
+        static float FondoMappa => Screen.height - (Bordo + AltaRiga) * Unita - 2f * Tocco.Mm;
         Vector2 Mondo(Vector2 s) => new Vector2(m_bigCenter.x + (s.x - Screen.width * 0.5f) / PixelPerMetro, m_bigCenter.z - (s.y - Screen.height * 0.5f) / PixelPerMetro);
         Vector2 SulloSchermo(Vector2 p) => new Vector2((p.x - m_bigCenter.x) * PixelPerMetro + Screen.width * 0.5f, (m_bigCenter.z - p.y) * PixelPerMetro + Screen.height * 0.5f);
 
@@ -271,7 +281,8 @@ namespace Salento.Missions
             // si apre sul giocatore, con il paese intorno
             m_vista = m_vistaVoluta = VistaApertura;
             if (ped != null) m_bigCenter = new Vector3(ped.transform.position.x, 0f, ped.transform.position.z);
-            m_viaggio = null; m_premuto = m_trascina = false; m_scelto = -1;
+            m_viaggio = null; m_premuto = m_trascina = false; m_scelto = -1; m_toccato = null;
+            m_dito[0] = m_dito[1] = -1; m_aperta = Time.frameCount;
             if (m_fissi == null) PreparaFissi();
             if (m_carta == null) m_carta = new CartaDisegno(SalentoWorld.Instance);
         }
@@ -290,6 +301,7 @@ namespace Salento.Missions
                 m_vistaVoluta = Mathf.Clamp(m_vistaVoluta * Mathf.Pow(1.3f, -(scatti + tenuti)), VistaMinima, VistaMassima);
                 if (scatti != 0f) m_viaggio = null;
             }
+            if (Tocco.Attivo) Gesti();
             float prima = m_vista;
             m_vista = Mathf.Abs(m_vista / m_vistaVoluta - 1f) < 0.002f ? m_vistaVoluta : m_vista * Mathf.Pow(m_vistaVoluta / m_vista, 1f - Mathf.Exp(-14f * dt));
             if (m_vista != prima && !m_viaggio.HasValue)
@@ -332,10 +344,100 @@ namespace Salento.Missions
             m_carta.Aggiorna(new Vector2(m_bigCenter.x, m_bigCenter.z), m_vista, Screen.width, Screen.height, m_percorso.Punti, m_percorso.Versione);
         }
 
+        /// <summary>
+        /// Col tocco: un dito trascina la mappa, due la ingrandiscono attorno al punto che hanno in mezzo (e la trascinano insieme),
+        /// un tocco senza muoversi mette o toglie il segnaposto, un tocco sull'elenco sceglie la voce. Si legge tutto dalle dita, perché
+        /// il clic di sempre ne vede una sola. Contano solo quelle posate sulla mappa da quando è aperta: non il pollice rimasto
+        /// sul gas da prima, non quello che tiene premuto "+" nella riga in basso.
+        /// </summary>
+        void Gesti()
+        {
+            bool due = m_dito[0] >= 0 && m_dito[1] >= 0;        // erano già in due: se ci restano, la distanza fra loro fa lo zoom
+            float prima = (m_ditoQui[0] - m_ditoQui[1]).magnitude;
+            Vector2 mosso = Vector2.zero;
+            int viste = 0;
+
+            void Dito(int id, bool posato, Vector2 qui)
+            {
+                int k = m_dito[0] == id ? 0 : m_dito[1] == id ? 1 : -1;
+                if (k < 0 && posato) k = Posato(id, qui);
+                if (k < 0) return;
+                mosso += qui - m_ditoQui[k];
+                m_ditoQui[k] = qui;
+                viste |= 1 << k;
+            }
+
+            int tocchi = Input.touchCount;
+            for (int i = 0; i < tocchi; i++)
+            {
+                Touch t = Input.GetTouch(i);
+                if (t.phase != TouchPhase.Ended && t.phase != TouchPhase.Canceled)
+                    Dito(t.fingerId, t.phase == TouchPhase.Began, new Vector2(t.position.x, Screen.height - t.position.y));
+            }
+            // sul PC, in prova, il dito è il mouse
+            if (tocchi == 0 && !Application.isMobilePlatform && Input.GetMouseButton(0))
+                Dito(0, Input.GetMouseButtonDown(0), new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y));
+            // chi non si è visto si è alzato (o è sparito senza dirlo: la finestra ha perso il fuoco)
+            for (int k = 0; k < 2; k++) if ((viste & 1 << k) == 0) m_dito[k] = -1;
+
+            if (!m_premuto) return;
+            if (viste == 0)
+            {
+                // tutte le dita su: se nessuna si è mossa era un tocco
+                m_premuto = false;
+                if (m_trascina) return;
+                m_toccato = SegnoSotto(m_giu, out var segno) ? segno.p : Mondo(m_giu);
+                Segna(m_giu);
+                return;
+            }
+
+            // la mappa segue le dita: con due, il punto che hanno in mezzo
+            if (viste == 3) mosso *= 0.5f;
+            m_strada += mosso;
+            float soglia = 1.5f * Tocco.Mm;         // un dito che tocca non sta mai fermo del tutto
+            if (m_strada.sqrMagnitude > soglia * soglia) m_trascina = true;
+            if (!m_trascina) return;
+            if (mosso != Vector2.zero)
+            {
+                m_viaggio = null;
+                m_bigCenter += new Vector3(-mosso.x, 0f, mosso.y) / PixelPerMetro;
+            }
+            float ora = (m_ditoQui[0] - m_ditoQui[1]).magnitude;
+            if (!due || viste != 3 || prima <= 1f || ora <= 1f || ora == prima) return;
+            // subito, senza la rincorsa della rotellina: la mappa deve restare sotto le dita
+            float nuova = Mathf.Clamp(m_vista * prima / ora, VistaMinima, VistaMassima), quanto = (m_vista - nuova) / Screen.height;
+            Vector2 perno = (m_ditoQui[0] + m_ditoQui[1]) * 0.5f;
+            m_bigCenter.x += (perno.x - Screen.width * 0.5f) * quanto;
+            m_bigCenter.z -= (perno.y - Screen.height * 0.5f) * quanto;
+            m_vista = m_vistaVoluta = nuova;
+            m_viaggio = null;
+        }
+
+        /// <summary>Un dito si è appena posato: se è per la mappa prende uno dei due posti (0 o 1), se no -1.</summary>
+        int Posato(int id, Vector2 qui)
+        {
+            // non è per la mappa il dito che l'ha appena aperta dal radar, né quello sulla riga in basso: lì preme un pulsante (Tocco.Zona)
+            if (Time.frameCount == m_aperta || qui.y > FondoMappa) return -1;
+            int voce = VoceSotto(qui);
+            if (voce >= 0) { VaiAlProssimo(voce); return -1; }
+            int k = m_dito[0] < 0 ? 0 : m_dito[1] < 0 ? 1 : -1;
+            if (k < 0) return -1;       // un terzo dito
+            m_dito[k] = id; m_ditoQui[k] = qui;
+            if (m_dito[1 - k] < 0) { m_premuto = true; m_trascina = false; m_giu = qui; m_strada = Vector2.zero; }
+            else m_trascina = true;     // con due dita non è un tocco da segnaposto
+            return k;
+        }
+
         /// <summary>Mouse: clic sull'elenco, clic sulla mappa (segnaposto), trascinamento.</summary>
         void Tocchi(Event e)
         {
             if (e.button != 0) return;
+            if (Tocco.Attivo)
+            {
+                // col tocco si legge tutto dalle dita, che possono essere più d'una, mentre questo clic è solo della prima: Gesti
+                if (e.type == EventType.MouseDown) e.Use();
+                return;
+            }
             if (e.type == EventType.MouseDown)
             {
                 int voce = VoceSotto(e.mousePosition);
@@ -367,7 +469,8 @@ namespace Salento.Missions
             if (Segnaposto.HasValue)
             {
                 var r = Spillo(SulloSchermo(new Vector2(Segnaposto.Value.x, Segnaposto.Value.z)), 30f * Unita);
-                if (new Rect(r.x - 5f, r.y - 5f, r.width + 10f, r.height + 10f).Contains(s))
+                float aria = Tocco.Attivo ? 2.5f * Tocco.Mm : 5f;       // un dito è più largo della punta del mouse
+                if (new Rect(r.x - aria, r.y - aria, r.width + 2f * aria, r.height + 2f * aria).Contains(s))
                 {
                     Segnaposto = null;
                     SalentoAudio.PlayUi("hit");
@@ -731,12 +834,12 @@ namespace Salento.Missions
         bool SegnoSotto(Vector2 s, out Segno segno)
         {
             segno = default;
-            float meglio = float.MaxValue;
+            float meglio = float.MaxValue, aria = Tocco.Attivo ? 1.5f * Tocco.Mm : 5f;
             for (int i = 0; i < m_messi.Count; i++)
             {
                 var r = m_messi[i].r;
                 float d = (r.center - s).magnitude;
-                if (d > r.width * 0.5f + 5f || d >= meglio) continue;
+                if (d > r.width * 0.5f + aria || d >= meglio) continue;
                 meglio = d;
                 segno = m_messi[i].s;
             }
@@ -746,7 +849,8 @@ namespace Salento.Missions
         /// <summary>Il cartellino con nome, tipo e distanza dell'icona sotto il puntatore.</summary>
         void SottoIlPuntatore(float u, Vector2 io)
         {
-            Vector2 q = Puntatore;
+            Vector2 q = Indicato;
+            if (Tocco.Mostra && !m_toccato.HasValue) return;        // col tocco il cartellino è dell'icona toccata
             if (m_trascina && m_premuto || VoceSotto(q) >= 0 || !SegnoSotto(q, out var s)) return;
             float metri = (SulloSchermo(s.p) - io).magnitude / PixelPerMetro;
             string sotto = Ped.Instance == null ? s.sotto : $"{s.sotto} · {(metri < 1000f ? $"{Mathf.Round(metri / 10f) * 10f:0} m" : $"{metri / 1000f:0.0} km")}";
@@ -774,11 +878,26 @@ namespace Salento.Missions
 
         const float RigaElenco = 32f;
 
-        Rect Elenco(float u)
+        int Voci()
         {
             int righe = 0;
             foreach (int n in m_conta) if (n > 0) righe++;
-            float w = 286f * u, h = (righe * RigaElenco + 20f) * u;
+            return righe;
+        }
+
+        /// <summary>Quanto è alta una riga dell'elenco. Col tocco più di sempre, che per un dito è stretta: quanto ci sta fra il legno e la riga in basso.</summary>
+        float AltaVoce(float u, int righe)
+        {
+            float alta = RigaElenco * u;
+            if (!Tocco.Attivo || righe == 0) return alta;
+            float posto = Screen.height - (2f * Bordo + AltaRiga + 48f) * u;
+            return Mathf.Max(alta, Mathf.Min(posto / righe, 5.5f * Tocco.Mm));
+        }
+
+        Rect Elenco(float u)
+        {
+            int righe = Voci();
+            float w = 286f * u, h = righe * AltaVoce(u, righe) + 20f * u;
             return new Rect(Screen.width - w - (Bordo + 14f) * u, (Bordo + 14f) * u, w, h);
         }
 
@@ -787,7 +906,7 @@ namespace Salento.Missions
             float u = Unita;
             var r = Elenco(u);
             if (!r.Contains(p)) return -1;
-            int riga = Mathf.FloorToInt((p.y - r.y - 10f * u) / (RigaElenco * u));
+            int riga = Mathf.FloorToInt((p.y - r.y - 10f * u) / AltaVoce(u, Voci()));
             if (riga < 0) return -1;
             for (int g = 0; g < m_conta.Length; g++) if (m_conta[g] > 0 && riga-- == 0) return g;
             return -1;
@@ -797,8 +916,8 @@ namespace Salento.Missions
         {
             var r = Elenco(u);
             Menu.Targa(r);
-            int sopra = Comandi.UsaPad ? -1 : VoceSotto(Puntatore);
-            float y = r.y + 10f * u, alta = RigaElenco * u;
+            int sopra = Comandi.UsaPad || Tocco.Attivo ? -1 : VoceSotto(Puntatore);      // col tocco niente ci passa sopra
+            float y = r.y + 10f * u, alta = AltaVoce(u, Voci());
             for (int g = 0; g < m_conta.Length; g++)
             {
                 if (m_conta[g] == 0) continue;
@@ -836,12 +955,13 @@ namespace Salento.Missions
             if (Time.unscaledTime > m_prossimoDove)
             {
                 m_prossimoDove = Time.unscaledTime + 0.12f;
-                string dove = Dove(Mondo(Puntatore));
+                string dove = Dove(Mondo(Indicato));
                 if (dove != m_dove) m_dove = dove;
             }
             // i tasti a destra, stretti se non ci stanno; a sinistra il posto sotto il puntatore
             float larghi = TastiInBasso(0f, r, u, false), k = Mathf.Min(1f, r.width * 0.72f / larghi);
-            larghi *= k;
+            if (k < 1f && Tocco.Mostra) larghi = TastiInBasso(0f, r, u * k, false);      // lì gli stacchi sono in millimetri e non si stringono
+            else larghi *= k;
             TastiInBasso(r.xMax - 16f * u - larghi, r, u * k, true);
             Hud.Testo(m_dove, new Rect(r.x + 16f * u, r.y, r.width - larghi - 60f * u, r.height), 26f * u, Hud.Tufo);
 
@@ -863,6 +983,7 @@ namespace Salento.Missions
         /// <summary>I tasti in fila da x, grandi secondo u. Restituisce quanto sono larghi tutti insieme.</summary>
         float TastiInBasso(float x, Rect r, float u, bool disegna)
         {
+            if (Tocco.Mostra) return TastiTocco(x, r, u, disegna);
             var tasti = Comandi.UsaPad ? s_tastiPad : s_tastiMouse;
             float x0 = x, t = 27f * u, corpo = 22f * u;
             for (int i = 0; i < tasti.Length; i++)
@@ -876,6 +997,42 @@ namespace Salento.Missions
                     if (cosa != null) Hud.Testo(cosa, new Rect(x + w + 8f * u, r.y, l + 2f, r.height), corpo, Hud.Panna);
                 }
                 x += w + (cosa != null ? l + 8f * u : 0f) + (i == tasti.Length - 1 ? 0f : cosa != null ? 22f * u : 5f * u);
+            }
+            return x - x0;
+        }
+
+        /// <summary>
+        /// La riga in basso col tocco, dove non ci sono tasti da nominare: quello che si vede si tocca. Meno e più per lo zoom (tenuti,
+        /// come sulla tastiera; con due dita si fa prima), "Torna da te" e "Chiudi". Trascinare e toccare la mappa non hanno bisogno di scritte.
+        /// </summary>
+        float TastiTocco(float x, Rect r, float u, bool disegna)
+        {
+            float x0 = x, t = 27f * u, corpo = 22f * u, spazio = 8f * u;
+            // un pulsante toccato prende 2 mm attorno (Tocco.Zona): staccati così non si pestano
+            float stacco = Mathf.Max(22f * u, 4.5f * Tocco.Mm), aria = 0.5f * Tocco.Mm;
+            float meno = Hud.LargaTasto("-", t, false), piu = Hud.LargaTasto("+", t, false), zoom = Hud.LargaRiga("Zoom", corpo);
+            if (disegna)
+            {
+                // "-" e "+" restano disegnati come tasti: il simbolo del dito non direbbe quale dei due
+                Hud.Tasto("-", x, r.center.y, t, 1f, false);
+                Tocco.Zona(Rect.MinMaxRect(x - aria, r.y, x + meno + aria, r.yMax), KeyCode.Minus);
+                Hud.Testo("Zoom", new Rect(x + meno + spazio, r.y, zoom + 2f, r.height), corpo, Hud.Panna);
+                float xp = x + meno + zoom + 2f * spazio;
+                Hud.Tasto("+", xp, r.center.y, t, 1f, false);
+                Tocco.Zona(Rect.MinMaxRect(xp - aria, r.y, xp + piu + aria, r.yMax), KeyCode.Plus);
+            }
+            x += meno + zoom + piu + 2f * spazio + stacco;
+            for (int i = 0; i < 2; i++)
+            {
+                string cosa = i == 0 ? "Torna da te" : "Chiudi";
+                float w = Hud.LargaTasto("", t), l = Hud.LargaRiga(cosa, corpo);
+                if (disegna)
+                {
+                    Hud.Tasto("", x, r.center.y, t);
+                    Hud.Testo(cosa, new Rect(x + w + spazio, r.y, l + 2f, r.height), corpo, Hud.Panna);
+                    Tocco.Zona(new Rect(x, r.y, w + spazio + l, r.height), i == 0 ? KeyCode.C : bigMapKey);
+                }
+                x += w + spazio + l + (i == 0 ? stacco : 0f);
             }
             return x - x0;
         }

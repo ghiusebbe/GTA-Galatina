@@ -161,7 +161,7 @@ namespace Salento.Missions
             if (spinge < 0.5f || mosso.x * mosso.x + mosso.z * mosso.z > 0.04f) { m.fermoDa = Time.time; m.fermoIn = ped.transform.position; return; }
             if (Time.time - m.fermoDa < 1.5f) return;
             m.fermoDa = Time.time;
-            if (cunicolo && m.p.valore < 1.75f && !ped.IsCrouching) Di("Qui si passa accovacciati (" + Comandi.Nome(KeyCode.C) + ")", Hud.Tufo, 3f);
+            if (cunicolo && m.p.valore < 1.75f && !ped.IsCrouching) Di(Tocco.Mostra ? "Qui si passa accovacciati" : "Qui si passa accovacciati (" + Comandi.Nome(KeyCode.C) + ")", Hud.Tufo, 3f);
             else Esito(m, false, che + Quanto(m.p) + ": non si passa");
         }
 

@@ -13,6 +13,8 @@ namespace Salento.Missions
     /// telefonate delle missioni sale da solo per metà, con la faccia di chi chiama. Regole in Docs/Salento/TELEFONO.md; chi c'è e che cosa
     /// risponde in telefono.json (<see cref="Telefono"/>); che cosa succede dopo in SalentoActivities.Telefono.cs; le immagini le fa
     /// Tools/genera_telefono.py, e le misure in "punti" qui sotto sono le stesse.
+    /// Col tocco (<see cref="Tocco"/>) lo schermo del telefono si tocca davvero: una voce si sceglie col dito, un elenco lungo si trascina,
+    /// e le due scritte in fondo sono pulsanti (<see cref="DitoSulTelefono"/>).
     /// </summary>
     public partial class MissionHUD
     {
@@ -42,6 +44,9 @@ namespace Salento.Missions
 
         bool m_tel, m_telCoda;              // in mano; appena messo via, col pulsante che l'ha chiuso ancora giù
         bool m_telMissione;                 // è salito da solo: chiama qualcuno della missione
+        // Durante quella telefonata il telefono sale a metà, in basso a destra. Coi comandi a tocco no: lì ci sono i pulsanti del
+        // pollice, e il pulsante dello sparo finirebbe sulla faccia di chi chiama. Resta il sottotitolo col nome.
+        bool AMeta => m_telMissione && !Tocco.Mostra;
         bool m_orecchio;                    // sta telefonando da fermo, col telefono all'orecchio
         float m_telSu, m_telDa, m_telVita, m_telRipeti;
         int m_telArma, m_telScelta, m_telPrima;
@@ -59,6 +64,20 @@ namespace Salento.Missions
         int m_lineaSecondi = -1;
         bool m_telAvanti;
         Coroutine m_chiamata;
+
+        // col tocco: i pezzi dello schermo che si toccano, segnati mentre li si disegna, e il dito che c'è sopra
+        const KeyCode DitoTel = KeyCode.F15;        // un tasto che nessuno legge: Tocco lo tiene giù finché resta giù un dito posato sul telefono
+        const int ToccoSi = -1, ToccoNo = -2, ToccoNiente = -3;
+        struct PezzoTel { public Rect r; public int cosa; }     // cosa: il numero della voce, o ToccoSi / ToccoNo per le due scritte in fondo
+        readonly List<PezzoTel> m_pezziTel = new List<PezzoTel>(16);
+        Rect m_telCorpo;                    // tutto il telefono, dov'era nell'ultimo disegno
+        float m_telRigaAlta;                // l'elenco disegnato: quanto è alta una riga in pixel (0 = in questa pagina non c'è) e quante ce ne stanno
+        int m_telStanno;
+        bool m_ditoGiu, m_ditoMosso;
+        int m_ditoSu;
+        Pagina m_ditoPagina;
+        Vector2 m_ditoStrada;
+        float m_ditoScorri;
 
         // ------------------------------------------------------------------ aprire e mettere via
 
@@ -78,12 +97,13 @@ namespace Salento.Missions
             else UsaTelefono();
             if (m_tel) { m_telVita = ped.Health; LeggiOra(ped); }
 
-            bool premuti = Input.GetMouseButton(0) || Input.GetMouseButton(1) || Comandi.PulsanteA || Comandi.Tasto(KeyCode.Backspace);
+            // col tocco il "tasto sinistro" è giù finché c'è un dito qualsiasi sullo schermo, anche quello della leva: lì non si conta
+            bool premuti = (!Tocco.Attivo && (Input.GetMouseButton(0) || Input.GetMouseButton(1))) || Comandi.PulsanteA || Comandi.Tasto(KeyCode.Backspace);
             m_telCoda = m_tel || era || (m_telCoda && premuti);
             PlayerController.TelefonoAperto = m_telCoda;
 
             // sale e scende
-            float meta = m_tel ? Intero : m_telMissione && ped != null && !ped.IsDead && !ped.IsInPlane && !PlayerController.CutsceneActive ? Mezzo : 0f;
+            float meta = m_tel ? Intero : AMeta && ped != null && !ped.IsDead && !ped.IsInPlane && !PlayerController.CutsceneActive ? Mezzo : 0f;
             m_telSu = Mathf.Lerp(m_telSu, meta, 1f - Mathf.Exp(-16f * Time.unscaledDeltaTime));
             if (Mathf.Abs(m_telSu - meta) < 1f) m_telSu = meta;
         }
@@ -101,6 +121,7 @@ namespace Salento.Missions
             m_telVerso = Verso();           // la croce che l'ha aperto è ancora giù: non è un passo
             m_telRipeti = Time.unscaledTime + 0.4f;
             m_nota = m_notaSotto = null;
+            m_ditoGiu = false;
             if (!ped.IsInCraft) { ped.ColTelefono = true; ped.IsCrouching = false; }
             Vai(Pagina.Casa, 0);
             SalentoAudio.PlayUi("hit");
@@ -156,12 +177,15 @@ namespace Salento.Missions
 
         void UsaTelefono()
         {
-            bool clic = Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick;
+            // col tocco ogni dito passa per un clic sinistro, ovunque si posi (anche sulla leva): lì vale solo quello che si tocca sul telefono
+            bool tocco = Tocco.Attivo;
+            bool clic = !tocco && Cursor.lockState == CursorLockMode.Locked && !FollowCamera.SwallowClick;
             var passo = PassoTel();
             float rotella = Input.mouseScrollDelta.y;
             if (Comandi.Giu(phoneKey) || Input.GetKeyDown(KeyCode.Escape)) { ChiudiTelefono(); return; }
-            bool indietro = Comandi.Giu(KeyCode.Backspace) || (clic && Input.GetMouseButtonDown(1));
-            bool scegli = Comandi.Giu(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || (clic && Input.GetMouseButtonDown(0));
+            int dito = tocco ? DitoSulTelefono() : ToccoNiente;
+            bool indietro = Comandi.Giu(KeyCode.Backspace) || (clic && Input.GetMouseButtonDown(1)) || dito == ToccoNo;
+            bool scegli = Comandi.Giu(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || (clic && Input.GetMouseButtonDown(0)) || dito == ToccoSi;
             if (m_pagina == Pagina.Linea)
             {
                 if (indietro || (scegli && m_linea == StatoLinea.Finita)) ChiudiTelefono();
@@ -178,6 +202,62 @@ namespace Salento.Missions
             s = Mathf.Clamp(s, 0, Mathf.Max(0, n - 1));
             if (s != m_telScelta) { m_telScelta = s; SalentoAudio.PlayUi("hit"); }
             if (scegli && n > 0) Scegli(s);
+        }
+
+        /// <summary>
+        /// Col tocco: il dito posato sul telefono. Su una voce la illumina subito e la sceglie quando si alza, se non si è mosso
+        /// (se no, trascinando un elenco, partirebbe la chiamata della riga da cui si è cominciato); trascinato in su o in giù
+        /// fa scorrere l'elenco, una riga alla volta. Dice che cosa fare: ToccoSi (scegli), ToccoNo (indietro) o ToccoNiente.
+        /// </summary>
+        int DitoSulTelefono()
+        {
+            if (Tocco.Giu(DitoTel))
+            {
+                // appena posato: su che cosa
+                m_ditoGiu = true;
+                m_ditoMosso = false;
+                m_ditoStrada = Vector2.zero;
+                m_ditoScorri = 0f;
+                m_ditoPagina = m_pagina;
+                m_ditoSu = ToccoNiente;
+                for (int i = 0; i < m_pezziTel.Count; i++)
+                    if (Tocco.Toccato(m_pezziTel[i].r)) { m_ditoSu = m_pezziTel[i].cosa; break; }
+                if (m_ditoSu >= 0 && m_ditoSu != m_telScelta) { m_telScelta = m_ditoSu; SalentoAudio.PlayUi("hit"); }
+                return ToccoNiente;
+            }
+            if (!m_ditoGiu) return ToccoNiente;
+            if (Tocco.Tenuto(DitoTel))
+            {
+                float aria = 2f * Tocco.Mm;         // la stessa che Tocco.Zona prende attorno al telefono
+                Vector2 d = Tocco.Trascinato(new Rect(m_telCorpo.x - aria, m_telCorpo.y - aria, m_telCorpo.width + 2f * aria, m_telCorpo.height + 2f * aria));
+                m_ditoStrada += d;
+                if (m_ditoStrada.sqrMagnitude > 4f * Tocco.Mm * Tocco.Mm) m_ditoMosso = true;      // più di due millimetri: non è un tocco
+                int n = m_righeTel.Count;
+                if (m_ditoPagina != m_pagina || m_telRigaAlta < 1f || n <= m_telStanno) return ToccoNiente;
+                m_ditoScorri -= d.y;                // il dito va in su, l'elenco va avanti
+                int righe = (int)(m_ditoScorri / m_telRigaAlta);
+                if (righe == 0) return ToccoNiente;
+                m_ditoMosso = true;
+                m_ditoScorri -= righe * m_telRigaAlta;
+                int prima = Mathf.Clamp(m_telPrima + righe, 0, n - m_telStanno);
+                if (prima == m_telPrima) { m_ditoScorri = 0f; return ToccoNiente; }      // in cima o in fondo
+                m_telPrima = prima;
+                m_telScelta = Mathf.Clamp(m_telScelta, prima, prima + m_telStanno - 1);     // la riga scelta resta fra quelle che si vedono
+                SalentoAudio.PlayUi("hit");
+                return ToccoNiente;
+            }
+            // si è alzato
+            m_ditoGiu = false;
+            if (m_ditoMosso || m_ditoPagina != m_pagina || m_ditoSu == ToccoNiente) return ToccoNiente;
+            if (m_ditoSu == ToccoNo) return ToccoNo;
+            if (m_ditoSu >= 0) m_telScelta = m_ditoSu;
+            return ToccoSi;
+        }
+
+        /// <summary>Col tocco: questo pezzo dello schermo del telefono (in punti) si tocca. cosa: il numero della voce, ToccoSi o ToccoNo.</summary>
+        void Toccabile(float x, float y, float w, float h, int cosa)
+        {
+            if (Tocco.Attivo && m_tel) m_pezziTel.Add(new PezzoTel { r = Tel(x, y, w, h), cosa = cosa });
         }
 
         /// <summary>Nella schermata principale: tre icone, e sotto le facce di chi si può chiamare.</summary>
@@ -528,13 +608,18 @@ namespace Salento.Missions
         void DisegnaTelefono(float W, float H, float u)
         {
             if (!Hud.Adesso) return;
+            m_pezziTel.Clear();
+            m_telRigaAlta = 0f;
             m_telK = 1.5f * u;
             // il posto lo prende subito tutto, anche mentre sale: quello che c'era si sposta una volta sola
-            float posto = Mathf.Max(m_telSu, m_tel ? Intero : m_telMissione ? Mezzo : 0f) * m_telK;
+            float posto = Mathf.Max(m_telSu, m_tel ? Intero : AMeta ? Mezzo : 0f) * m_telK;
             if (!Hud.Occupa(Hud.Posto.Telefono, new Rect(W - 378f * u, H - posto, Largo * m_telK, posto))) return;
             float scossa = m_pagina == Pagina.Linea && m_linea == StatoLinea.Squilla ? Mathf.Sin(Time.unscaledTime * 70f) * 1.2f : 0f;
             m_telX = W - 378f * u + (SchermoDa + scossa) * m_telK;
             m_telY = H + (SchermoDa - m_telSu) * m_telK;
+            m_telCorpo = new Rect(m_telX - SchermoDa * m_telK, m_telY - SchermoDa * m_telK, Largo * m_telK, (Intero - 8f) * m_telK);
+            // col tocco, in mano: un dito posato sul telefono è del telefono, non della leva né della visuale
+            if (m_tel) Tocco.Zona(m_telCorpo, DitoTel);
 
             bool gino = Telefono.SonoGino;
             var save = MissionManager.Instance.Save;
@@ -551,7 +636,7 @@ namespace Salento.Missions
                     DisegnaRighe(52f, 34f);
                     Tasti(m_righeTel.Count > 0 ? "Richiama" : null, "Indietro");
                     break;
-                case Pagina.Taxi: Intesta("Dove vai?"); DisegnaRighe(40f, 0f); Tasti("Chiama", "Indietro"); break;
+                case Pagina.Taxi: Intesta("Dove vai?"); DisegnaRighe(Tocco.Mostra ? 52f : 40f, 0f); Tasti("Chiama", "Indietro"); break;     // col dito, righe più alte: sei invece di sette
                 case Pagina.Mimmo:
                     Intesta("Don Mimmo");
                     DisegnaRighe(60f, 42f);
@@ -570,7 +655,7 @@ namespace Salento.Missions
             }
             Segnale(m_pagina != Pagina.Casa);
             var corpo = Hud.Immagine(gino ? "telefono_gino" : "telefono_uccio");
-            if (corpo != null) GUI.DrawTexture(new Rect(m_telX - SchermoDa * m_telK, m_telY - SchermoDa * m_telK, Largo * m_telK, (Intero - 8f) * m_telK), corpo);
+            if (corpo != null) GUI.DrawTexture(m_telCorpo, corpo);
         }
 
         static readonly string[] s_carte = { "telefono_sfondo_1", "telefono_sfondo_2", "telefono_sfondo_3" },
@@ -640,6 +725,14 @@ namespace Salento.Missions
             float k = m_telK, alto = 13f * k, corpo = 12.5f * k, aria = 3f * k, stacco = 12f * k;
             float Largo(string tasto, string testo) => testo == null ? 0f : Hud.LargaTasto(tasto, alto) + aria + Hud.LargaRiga(testo, corpo, Hud.Mano.Piana);
             float tutto = Largo(tastoSi, si) + Largo(tastoNo, no) + (si != null && no != null ? stacco : 0f), x = m_telX + (SchermoLargo * k - tutto) * 0.5f;
+            if (Tocco.Attivo)
+            {
+                // col tocco le due scritte sono pulsanti: ognuna prende la sua parte del fondo del telefono, cornice compresa (una scritta sola, tutto)
+                float fine = SchermoLargo + SchermoDa, su = y - 17f, giu = SchermoAlto + SchermoDa - su;
+                float meta = si == null ? -SchermoDa : no == null ? fine : (x + Largo(tastoSi, si) + stacco * 0.5f - m_telX) / k;
+                if (si != null) Toccabile(-SchermoDa, su, meta + SchermoDa, giu, ToccoSi);
+                if (no != null) Toccabile(meta, su, fine - meta, giu, ToccoNo);
+            }
             void Uno(string tasto, string testo)
             {
                 if (testo == null) return;
@@ -679,6 +772,7 @@ namespace Salento.Missions
                 if (qui) Hud.Arrotondato(Tel(cx - h * 0.5f, 250f - h * 0.5f, h, h), Hud.Tufo, (lato * 0.27f + 3.4f) * m_telK);
                 Piastrella(i, cx, 250f, lato);
                 Dici(s_app[i], cx, 286f, 12.4f, qui ? Hud.Tufo : Hud.Panna, 0.5f, qui ? Hud.Mano.Forte : Hud.Mano.Piana, 62f);
+                Toccabile(cx - 31f, 218f, 62f, 84f, i);         // l'icona col suo nome
             }
             // sotto, chi si può chiamare al volo
             Hud.Arrotondato(Tel(8f, 306f, SchermoLargo - 16f, 76f), new Color(0.10f, 0.066f, 0.05f, 0.62f), 16f * m_telK);
@@ -688,6 +782,7 @@ namespace Salento.Missions
                 float cx = mezzo + (i - (m_righeTel.Count - 1) * 0.5f) * 43f;
                 Tondo(m_righeTel[i].volto, cx, 336f, qui ? 39f : 35f, qui ? Hud.Tufo : s_anello);
                 Dici(m_righeTel[i].nome, cx, 367f, 11.8f, qui ? Hud.Tufo : Hud.Panna, 0.5f, qui ? Hud.Mano.Forte : Hud.Mano.Piana, 43f);
+                Toccabile(cx - 21.5f, 304f, 43f, 80f, i + s_app.Length);
             }
             Tasti(m_telScelta < s_app.Length ? "Apri" : "Chiama", "Metti via");
         }
@@ -700,11 +795,14 @@ namespace Salento.Missions
             const float y0 = 68f, y1 = SchermoAlto - 32f;
             int stanno = Mathf.FloorToInt((y1 - y0) / alta), n = m_righeTel.Count;
             m_telPrima = Mathf.Clamp(m_telPrima, m_telScelta - stanno + 1, m_telScelta);
+            m_telRigaAlta = alta * m_telK;
+            m_telStanno = stanno;
             for (int i = m_telPrima; i < n && i < m_telPrima + stanno; i++)
             {
                 var r = m_righeTel[i];
                 bool qui = i == m_telScelta;
                 float y = y0 + (i - m_telPrima) * alta, x = volto > 0f ? volto + 20f : 16f, fine = SchermoLargo - (n > stanno ? 14f : 10f);
+                Toccabile(-SchermoDa, y - 2f, Largo, alta, i);      // tutta la riga, da un bordo all'altro del telefono
                 if (qui) Hud.Arrotondato(Tel(7f, y, fine - 5f, alta - 4f), Hud.Tufo, Mathf.Min(12f, alta * 0.25f) * m_telK);
                 else if (i > m_telPrima && i != m_telScelta + 1) Hud.Arrotondato(Tel(x, y - 2.3f, fine - x, 0.7f), new Color(0.36f, 0.29f, 0.204f), 0f);
                 Color nome = qui ? s_inchiostro : Hud.Panna, sotto = qui ? new Color32(96, 58, 28, 255) : s_tenue, destra = r.caro ? (qui ? new Color32(176, 34, 22, 255) : Hud.Rosso) : qui ? new Color32(140, 52, 24, 255) : new Color32(214, 176, 104, 255);
@@ -751,6 +849,7 @@ namespace Salento.Missions
                 else if (carta != null) GUI.DrawTextureWithTexCoords(Tel(13f, y + 3.5f, 54f, alta - 10f), carta, new Rect(0f, 0.36f, 1f, (alta - 10f) / 54f * SchermoLargo / SchermoAlto));
                 Dici(nome, icona >= 0 ? 44f : 77f, yc, 16f, colore);
                 if (in_uso) Icona(IcSpunta, SchermoLargo - 24f, yc, 17f, qui ? new Color32(52, 104, 40, 255) : Hud.Verde);
+                Toccabile(-SchermoDa, y - 1.5f, Largo, alta, i);
                 y += alta;
             }
             Titolo("Quando chiamano");
@@ -797,6 +896,7 @@ namespace Salento.Missions
             }
             if (m_linea == StatoLinea.Finita || m_linea == StatoLinea.Muto) { Tasti(null, "Metti via"); return; }
             Piastrella(4, mezzo, 330f, 54f);
+            Toccabile(mezzo - 34f, 296f, 68f, 68f, ToccoNo);        // la cornetta rossa riaggancia
             Tasti(m_linea == StatoLinea.InLinea ? "Avanti" : null, "Riaggancia");
         }
     }

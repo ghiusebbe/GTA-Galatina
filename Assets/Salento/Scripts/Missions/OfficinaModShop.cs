@@ -82,6 +82,8 @@ namespace Salento.Missions
         Color m_paint, m_wheel;
         bool m_doorsOpen;
         float m_openedAt, m_orbit, m_userYaw;
+        Rect m_fuori;                       // lo schermo accanto al pannello: col tocco, lì un dito gira la telecamera
+        float m_ditoFino;                   // fino a quando il giro lento aspetta il dito
         string m_msg;
         float m_msgUntil;
 
@@ -100,6 +102,8 @@ namespace Salento.Missions
             m_openedAt = Time.unscaledTime;
             m_orbit = 205f;
             m_userYaw = 0f;
+            m_fuori = default;
+            m_ditoFino = 0f;
             m_msg = null;
 
             // le elaborazioni già comprate valgono per ogni mezzo che porti in officina
@@ -308,7 +312,15 @@ namespace Salento.Missions
                 Back();
             if (m_car == null) return;
 
-            if (Input.GetMouseButton(1)) m_userYaw += Input.GetAxis("Mouse X") * 4f;
+            // non sul telefono: lì due dita giù valgono per Unity come il tasto destro, e questo giro si sommerebbe a quello del dito
+            if (!Application.isMobilePlatform && Input.GetMouseButton(1)) m_userYaw += Input.GetAxis("Mouse X") * 4f;
+            // col tocco: un dito trascinato accanto al pannello gira attorno all'auto, un giro intero da un bordo all'altro dello schermo
+            float dito = Tocco.Trascinato(m_fuori).x;
+            if (dito != 0f)
+            {
+                m_userYaw += dito * 360f / Mathf.Max(1, Screen.width);
+                m_ditoFino = Time.unscaledTime + 1.5f;
+            }
             UpdateCamera();
         }
 
@@ -472,7 +484,7 @@ namespace Salento.Missions
             FollowCamera.ShowroomTarget = m_car.transform;
             if (m_cat < 0 || m_cats[m_cat].dist <= 0f)
             {
-                if (!Input.GetMouseButton(1)) m_orbit += Time.unscaledDeltaTime * 9f;   // giro lento attorno all'auto
+                if (!Input.GetMouseButton(1) && Time.unscaledTime >= m_ditoFino) m_orbit += Time.unscaledDeltaTime * 9f;   // giro lento attorno all'auto
                 FollowCamera.ShowroomYaw = m_orbit + m_userYaw;
                 FollowCamera.ShowroomPitch = 14f;
                 FollowCamera.ShowroomDist = len * 1.25f + 1.6f;
@@ -499,6 +511,8 @@ namespace Salento.Missions
             // sopra dove sei, sotto cosa guardi: l'auto, o la categoria aperta
             var r = Menu.ApriFianco(m_cat < 0 ? auto : m_cats[m_cat].title, m_cat < 0 ? m_title : auto, 540f, 310f + n * 54f + sotto);
             float riga = Mathf.Min(54f * u, (r.height - sotto * u) / n);
+            m_fuori = Rect.MinMaxRect(r.xMax + 88f * u, 0f, Screen.width, Screen.height);      // oltre il bordo del legno
+            bool tocco = Tocco.Attivo;
             var colori = m_cat < 0 ? null : m_cats[m_cat].kind == Kind.Paint ? SalentoActivities.s_paints : m_cats[m_cat].kind == Kind.Wheels ? SalentoActivities.s_wheelPaints : null;
             int cliccata = -1;
             for (int i = 0; i < n; i++)
@@ -507,11 +521,17 @@ namespace Salento.Missions
                 RowText(i, out string label, out string right, out bool enabled);
                 Menu.DisegnaVoce(q, i == sel, label, null, right, Hud.Tufo, enabled, colori != null ? 26f : 0f);
                 if (colori != null) Menu.Pallino(colori[i].color);
-                if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && q.Contains(Event.current.mousePosition)) cliccata = i;
+                if (tocco)
+                {
+                    // col dito vale anche lo spazio fra una voce e l'altra. Si chiede a Tocco e non al clic, che è solo del primo dito:
+                    // l'altro pollice può stare sull'auto a girarla. Non nel fotogramma in cui l'officina si apre: quel dito ha toccato l'invito
+                    if (Event.current.type == EventType.Repaint && Time.unscaledTime > m_openedAt && Tocco.Toccato(new Rect(q.x, q.y - 2.5f * u, q.width, riga))) cliccata = i;
+                }
+                else if (Event.current.type == EventType.MouseDown && Event.current.button == 0 && q.Contains(Event.current.mousePosition)) cliccata = i;
             }
             bool detto = !string.IsNullOrEmpty(m_msg) && Time.unscaledTime < m_msgUntil;
             Hud.Testo(detto ? m_msg : Description(), new Rect(r.x + 4f * u, r.yMax - (sotto - 12f) * u, r.width - 8f * u, 66f * u), 25f * u, detto ? Hud.Tufo : Menu.Tenue, TextAnchor.UpperLeft, Hud.Mano.Corsivo, true);
-            if (!Salento.Core.Comandi.UsaPad) Hud.Testo("Il tasto destro del mouse gira la telecamera", new Rect(r.x + 4f * u, r.yMax - 38f * u, r.width - 8f * u, 32f * u), 22f * u, Menu.Ferma);
+            if (!Salento.Core.Comandi.UsaPad) Hud.Testo(tocco ? "Col dito sull'auto giri la telecamera" : "Il tasto destro del mouse gira la telecamera", new Rect(r.x + 4f * u, r.yMax - 38f * u, r.width - 8f * u, 32f * u), 22f * u, Menu.Ferma);
 
             // il pannello è stretto: prima i due tasti che servono, le frecce solo se c'è posto
             bool conferma = Menu.Comando(KeyCode.Return, m_cat < 0 ? "Apri" : "Monta"), indietro = Menu.Comando(KeyCode.Escape, m_cat < 0 ? "Esci" : "Indietro");
@@ -519,7 +539,7 @@ namespace Salento.Missions
             // anche col mouse: un clic sceglie, il secondo conferma. In fondo, perché l'elenco può cambiare o l'officina chiudersi
             if (cliccata >= 0)
             {
-                Event.current.Use();
+                if (Event.current.type == EventType.MouseDown) Event.current.Use();
                 if (cliccata != sel) Highlight(cliccata);
                 else Confirm();
             }

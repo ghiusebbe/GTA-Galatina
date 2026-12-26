@@ -454,7 +454,7 @@ namespace Salento.Missions
         static void DisegnaMirino(Ped me, float W, float H, float u)
         {
             if (me == null || me.IsDead || !Weapons.IsFirearm(me.Weapon)) return;
-            bool finestrino = me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && Input.GetMouseButton(1) && !PlayerController.TelefonoAperto && Weapons.CanDriveBy(me.Weapon);
+            bool finestrino = me.IsInVehicle && !me.CurrentVehicle.ShowsDriver && Comandi.MiraDalMezzo && !PlayerController.TelefonoAperto && Weapons.CanDriveBy(me.Weapon);      // tasto destro, o il pulsante dello sparo sullo schermo
             if (!finestrino && (me.IsInCraft || me.IsSwimming)) return;
             if (Hud.Adesso && Hud.Occupa(Hud.Posto.Mirino, new Rect(W * 0.5f - 32f * u, H * 0.5f - 32f * u, 64f * u, 64f * u)))
                 DrawCrosshair(W * 0.5f, H * 0.5f, finestrino || (Comandi.Mira && !PlayerController.TelefonoAperto));
@@ -618,6 +618,8 @@ namespace Salento.Missions
                 var icona = Hud.Arma(me.Weapon);
                 var ri = new Rect(x0 - 184f * u, y - 14f * u, 168f * u, 168f * u);
                 if (icona != null) GUI.DrawTexture(ri, icona, ScaleMode.ScaleToFit, true);
+                // col tocco il disegno dell'arma è il suo pulsante: un tocco passa a quella dopo, tenuto apre la ruota, come Q (in barca e sul jet non si cambia)
+                if (Tocco.Mostra && !me.IsDead && !me.IsInBoat && !me.IsInPlane) Tocco.Zona(ri, weaponKey);
                 if (arma != null && intero)
                     Hud.Riga(arma, ri.center.x, ri.yMax + 20f * u, 24f * u, Con(Hud.Panna, Mathf.Clamp01((m_armaFino - Time.time) / 0.4f)), 0.5f);
             }
@@ -650,10 +652,21 @@ namespace Salento.Missions
         void DrawSubtitle(float W, float H, float giu)
         {
             if (!Hud.Adesso) return;
-            float u = Hud.U;
-            if (m_rigaDi != m_line || m_rigaU != u)
+            float u = Hud.U, t = u;      // t: quanto sono grandi le lettere
+            float cx = W * 0.5f, larga = giu > 0f ? W * 0.66f : Hud.Preso(Hud.Posto.Telefono) ? W - 800f * u : Mathf.Max(W * 0.5f, W - 780f * u);      // in gioco stanno fra il radar e il quadrante, o il telefono
+            if (giu <= 0f && Tocco.Mostra && Tocco.LargoADestra > 0f)
             {
-                m_rigaDi = m_line; m_rigaU = u;
+                // col tocco in basso ci sono i pollici: le battute stanno fra la leva e i pulsanti. Larghe come sempre girerebbero attorno
+                // ai pulsanti uno dopo l'altro fino a metà schermo, e lì non c'è posto: una battuta lunga non si vedrebbe.
+                // Dove lo spazio è poco (schermi 16:9) le lettere tornano grandi come sul PC, se no la battuta diventa una colonna
+                float x1 = W - Tocco.LargoADestra - 14f * u, x0 = Mathf.Min(Screen.safeArea.xMin + 38f * Tocco.Mm, x1 - 300f * u);
+                cx = (x0 + x1) * 0.5f;
+                larga = Mathf.Min(larga, x1 - x0);
+                t *= Mathf.Clamp(larga / (560f * u), 0.8f, 1f);
+            }
+            if (m_rigaDi != m_line || m_rigaU != t)
+            {
+                m_rigaDi = m_line; m_rigaU = t;
                 string chi = m_line.speaker, dove = "";
                 if (m_line.AlTelefono)     // voce che arriva dal telefono o dalla radio: nome azzurro
                 {
@@ -661,16 +674,21 @@ namespace Salento.Missions
                     chi = chi.Replace(" (al telefono)", "").Replace(" (alla radio)", "");
                 }
                 m_rigaTesto = string.IsNullOrEmpty(chi) ? m_line.text
-                    : $"<size={Mathf.RoundToInt(30f * u)}><color={(dove != "" ? "#96cdff" : "#ffdb92")}>{chi}{dove}</color></size>  {m_line.text}";
+                    : $"<size={Mathf.RoundToInt(30f * t)}><color={(dove != "" ? "#96cdff" : "#ffdb92")}>{chi}{dove}</color></size>  {m_line.text}";
             }
-            float cx = W * 0.5f, larga = giu > 0f ? W * 0.66f : Hud.Preso(Hud.Posto.Telefono) ? W - 800f * u : Mathf.Max(W * 0.5f, W - 780f * u);      // in gioco stanno fra il radar e il quadrante, o il telefono
-            float it = string.IsNullOrEmpty(m_line.it) ? 0f : Hud.AltoParagrafo(m_line.it, larga, 28f * u, Hud.Mano.Corsivo) + 2f * u, alto = it + Hud.AltoParagrafo(m_rigaTesto, larga, 36f * u);
-            float vera = Mathf.Min(larga, Mathf.Max(Hud.LargaRiga(m_rigaTesto, 36f * u), Hud.LargaRiga(m_line.it, 28f * u, Hud.Mano.Corsivo)));
+            float it = string.IsNullOrEmpty(m_line.it) ? 0f : Hud.AltoParagrafo(m_line.it, larga, 28f * t, Hud.Mano.Corsivo) + 2f * u, alto = it + Hud.AltoParagrafo(m_rigaTesto, larga, 36f * t);
+            float vera = Mathf.Min(larga, Mathf.Max(Hud.LargaRiga(m_rigaTesto, 36f * t), Hud.LargaRiga(m_line.it, 28f * t, Hud.Mano.Corsivo)));
             var r = new Rect(cx - vera * 0.5f, H - 60f * u + giu - alto, vera, alto);
             if (giu > 0f) Hud.Occupa(Hud.Posto.Sottotitoli, r);
             else if (!Hud.Posa(Hud.Posto.Sottotitoli, ref r, -1, H * 0.4f)) return;
-            Hud.Paragrafo(m_line.it, cx, r.yMax, larga, 28f * u, Hud.Panna, false, Hud.Mano.Corsivo);
-            Hud.Paragrafo(m_rigaTesto, cx, r.yMax - it, larga, 36f * u, Color.white);
+            // col tocco, nelle scene, la battuta di una missione si salta toccandola, come con Invio. Non le altre scritte (radio, telefonate), e non
+            // davanti a un menu: lì Invio sceglie. Mentre si gioca no: la battuta sta dove si posano i pollici, e un dito che voleva la leva o la
+            // visuale la salterebbe senza averla letta (e resterebbe preso dalla battuta, senza sterzare né girare)
+            var mm = MissionManager.Instance;
+            if (Tocco.Mostra && PlayerController.CutsceneActive && mm != null && m_line == mm.BattutaInCorso && !PlayerController.UiOpen && !PlayerController.TelefonoAperto && !PlayerController.Seduto)
+                Tocco.Zona(r, KeyCode.Return);
+            Hud.Paragrafo(m_line.it, cx, r.yMax, larga, 28f * t, Hud.Panna, false, Hud.Mano.Corsivo);
+            Hud.Paragrafo(m_rigaTesto, cx, r.yMax - it, larga, 36f * t, Color.white);
         }
 
         // ------------------------------------------------------------------ logo all'avvio

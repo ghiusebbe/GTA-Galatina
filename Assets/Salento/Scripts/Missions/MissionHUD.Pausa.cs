@@ -96,6 +96,7 @@ namespace Salento.Missions
             if (scheda != m_schedaPausa) m_sicuro = Conferma.Niente;
             bool chiudi = Menu.Comando(KeyCode.Escape, "Riprendi");
             if (m_schedaPausa == 1) Menu.Messaggio(Spiega(Menu.Scelta));
+            else if (m_schedaPausa == 2 && Tocco.Mostra) Menu.Messaggio(ColTocco);
             else if (m_gymNo) Menu.Messaggio("Il gioco non riesce a riaprirsi da solo.");
             else if (m_sicuro != Conferma.Niente)
                 Menu.Messaggio(mm.ActiveMission != null ? "Quello che hai fatto in questa missione si perde." : "Soldi, armi e missioni finite sono già salvati.");
@@ -232,8 +233,8 @@ namespace Salento.Missions
         };
         static readonly string[] s_nitidezze = { "Da PS2", "Normale", "Nitida" };
 
-        static string Spiega(int voce) => voce < s_opzioni.Length ? s_opzioni[voce].spiega
-            : voce == s_opzioni.Length ? "Oppure il gioco in una finestra"
+        static string Spiega(int voce) => voce < s_opzioni.Length ? (Tocco.Attivo && s_opzioni[voce].voce == Opzioni.Voce.Mouse ? "Quanto corre la visuale quando trascini il dito" : s_opzioni[voce].spiega)
+            : voce == s_opzioni.Length ? (Application.isMobilePlatform ? "Sul telefono il gioco è sempre a tutto schermo" : "Oppure il gioco in una finestra")
             : voce == s_opzioni.Length + 1 ? "Più è nitida, più il computer lavora"
             : "Volumi, visuale e nitidezza di quando hai cominciato";
 
@@ -246,12 +247,18 @@ namespace Salento.Missions
 
             Titolo("Suoni", 0, r.y);
             Titolo("Visuale", 1, r.y);
-            for (int i = 0; i < s_opzioni.Length; i++) Opzione(Posto(i / 4, i % 4, titolo), s_opzioni[i]);
+            for (int i = 0; i < s_opzioni.Length; i++)
+            {
+                var o = s_opzioni[i];
+                if (o.voce == Opzioni.Voce.Mouse && Tocco.Attivo) o.nome = "Dito";      // col tocco la visuale la gira il dito, e corre quanto dice questa voce
+                Opzione(Posto(i / 4, i % 4, titolo), o);
+            }
 
             float sotto = titolo + 4f * alta + 10f * u;
             Titolo("Schermo", 0, r.y + sotto);
             bool intero = Screen.fullScreen;
-            if (Menu.Regola(Posto(0, 0, sotto + titolo), "Schermo intero", intero ? "Sì" : "No", true, 290f) != 0) SchermoIntero(!intero);
+            // sul telefono non c'è una finestra: la voce si legge e basta
+            if (Menu.Regola(Posto(0, 0, sotto + titolo), "Schermo intero", intero ? "Sì" : "No", !Application.isMobilePlatform, 290f) != 0) SchermoIntero(!intero);
             Opzione(Posto(1, 0, sotto + titolo), (Opzioni.Voce.Nitidezza, "Immagine", null, s_nitidezze));
             if (Menu.Bottone(Posto(1, 1, sotto + titolo), "Rimetti com'era")) Opzioni.Rimetti();
             if (Hud.Adesso) Hud.Testo("Le scelte restano anche per la prossima volta", Posto(0, 1, sotto + titolo), 24f * u, Menu.Tenue, TextAnchor.MiddleLeft, Hud.Mano.Corsivo);

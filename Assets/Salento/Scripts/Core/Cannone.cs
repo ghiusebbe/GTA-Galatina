@@ -54,7 +54,7 @@ namespace Salento.Core
             Vector3 f = transform.forward, o = transform.TransformPoint(0f, Linea, Muso);
             Mira = Physics.Raycast(o, f, out var h, w.range, ~0, QueryTriggerInteraction.Ignore) ? h.point : o + f * w.range;
             Agganciato = false;
-            float cono = Comandi.PadRecente ? 4f : 2.5f;
+            float cono = Comandi.PadRecente || Tocco.Attivo ? 4f : 2.5f;      // con la leva sullo schermo si mira come col pad, non come col mouse
             var tutti = PedAI.All;
             for (int i = 0; i < tutti.Count; i++)
             {

@@ -158,13 +158,17 @@ namespace Salento.Missions
             {
                 Hud.Arrotondato(tab, new Color32(14, 9, 6, 255), 10f * u);
                 bool gioca = m_simRunning || m_simResolved;
+                // sul telefono tutto è più grande e al tabellone resta una riga sola: la barra del tempo non ci sta, il minuto va accanto ai nomi
+                bool barra = gioca && !(Tocco.Attivo && tab.height < 80f * u);
                 string casa = gioca ? m_simMatchHome : sel.home, fuori = gioca ? m_simMatchAway : sel.away;
-                if (gioca) tab.height -= 34f * u;                    // sotto ci sta il tempo che passa
+                if (barra) tab.height -= 34f * u;                    // sotto ci sta il tempo che passa
                 float mezzo = 200f * u, cap = Mathf.Min(40f * u, tab.height * 0.5f), fianco = (tab.width - mezzo) * 0.5f - 30f * u;
                 Hud.Testo(casa, new Rect(tab.x + 20f * u, tab.y, fianco, tab.height), 30f * u, Hud.Panna, TextAnchor.MiddleRight);
                 Hud.Testo(fuori, new Rect(tab.center.x + mezzo * 0.5f + 10f * u, tab.y, fianco, tab.height), 30f * u, Hud.Azzurro);
                 Hud.Scritta(gioca ? Hud.Numero(m_simHomeGoals) + " - " + Hud.Numero(m_simAwayGoals) : "-", tab.center.x, tab.center.y + cap * 0.5f, cap, Hud.Tufo, 0.5f);
-                if (gioca)
+                if (gioca && !barra)
+                    Hud.Testo(Hud.Numero(Mathf.Clamp(Mathf.FloorToInt(m_simProgress * 90f), 1, 90)) + "'", new Rect(tab.x + 10f * u, tab.y, 66f * u, tab.height), 26f * u, Hud.Tufo, TextAnchor.MiddleRight);
+                if (barra)
                 {
                     var tempo = new Rect(tab.x + 90f * u, tab.yMax + 8f * u, tab.width - 120f * u, 6f * u);
                     Hud.Testo(Hud.Numero(Mathf.Clamp(Mathf.FloorToInt(m_simProgress * 90f), 1, 90)) + "'", new Rect(tab.x + 10f * u, tempo.center.y - 16f * u, 66f * u, 32f * u), 26f * u, Hud.Tufo, TextAnchor.MiddleRight);
@@ -474,6 +478,7 @@ namespace Salento.Missions
         ActivitySpot m_metePer;
         Texture2D m_logoMeta;
         string m_logoMetaId;
+        int m_metaToccata = -1;     // col tocco: il paese toccato una volta (alla seconda si parte)
 
         void PaginaTreno(SalentoSave save, Rect r)
         {
@@ -494,9 +499,13 @@ namespace Salento.Missions
             }
             var elenco = new Rect(r.x, r.y, r.width * 0.46f, r.height);
             Menu.Elenco(elenco, m_mete.Count, 56f);
+            if (Menu.AppenaAperto) m_metaToccata = -1;
             for (int i = 0; i < m_mete.Count; i++)
             {
                 if (!Menu.Voce(i, m_mete[i].dove.town, null, m_mete[i].prezzo, Hud.Tufo)) continue;
+                // col dito non si passa sopra a guardare: il primo tocco fa vedere a destra dove si va e quanto costa,
+                // il secondo parte (come "Compra il biglietto" in fondo, che arriva qui nel passaggio di disegno)
+                if (Tocco.Mostra && !Hud.Adesso && m_metaToccata != i) { m_metaToccata = i; SetStatus("Tocca di nuovo per partire"); continue; }
                 if (!save.TrySpend(Prezzo(m_mete[i].km))) { SetStatus("Non hai abbastanza soldi per il biglietto!"); continue; }
                 Viaggia(qui, m_mete[i].dove);
                 ClosePanel();
