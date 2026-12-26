@@ -1528,10 +1528,10 @@ def f():
     """Tabacchi: lo scudo nero con la barba rossa e la corona."""
     bandiera_(.9, .93)
     oro = pittura("oro", .3, lucido=.6)
-    z = pannello(scudo(.80, .92), pittura("nero", .4, lucido=.4), .022, 0, orlo=metallo("ferro"), largo=.022, alto=.010)
-    figura_("imperial-crown", 0, .270, z, .26, oro)
-    figura_("beard", 0, .075, z, .32, pittura("rosso", .25))
-    piatta("Il Barbarossa", GOTICO, 0, -.130, z, .64, .130, pittura("panna", .2))
+    z = pannello(scudo(.78, .88), pittura("nero", .4, lucido=.4), .022, 0, orlo=metallo("ferro"), largo=.022, alto=.010, y=-.012)
+    figura_("imperial-crown", 0, .300, z, .20, oro)
+    figura_("beard", 0, .055, z, .30, pittura("rosso", .25))
+    piatta("Il Barbarossa", GOTICO, 0, -.128, z, .58, .122, pittura("panna", .2))
     piatta("sali e", GOTICO, 0, -.235, z, None, .072, oro)
     piatta("tabacchi", GOTICO, 0, -.320, z, None, .072, oro)
 

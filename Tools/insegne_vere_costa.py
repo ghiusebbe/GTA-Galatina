@@ -806,7 +806,7 @@ def f():
 
 @insegna("torresangiovanni_talget_beach")
 def f():
-    """Abbigliamento da spiaggia: il pannello a righe degli ombrelloni, col bersaglio che fa da O."""
+    """Abbigliamento da spiaggia: il pannello a righe, e fra le due parole un ombrellone visto dall'alto."""
     strada((3.2, 1.2))
     z = pannello(rett(2.86, 1.00, .02), pittura("bianco", .35, legno=True), .026)
     for k in range(6):
@@ -815,8 +815,10 @@ def f():
     b = pittura("bianco", .2)
     piatta("TARGET", MONT, -.62, .065, z, 1.24, .24, b)
     piatta("BEACH", MONT, .84, .065, z, 1.02, .24, b)
-    for k, (r_, m) in enumerate(((.150, pittura("rosso", .2)), (.110, b), (.070, pittura("rosso", .2)), (.030, b))):
-        sagomato([poligono(50, r_)], .0008, m, z + .001 * k, .0001, .155, .065)
+    for k in range(10):
+        g = [math.radians(36 * k + 3.6 * i) for i in range(11)]
+        sagomato([[(0, 0)] + [((.150 + .012 * math.sin(math.pi * i / 10)) * math.cos(q), (.150 + .012 * math.sin(math.pi * i / 10)) * math.sin(q)) for i, q in enumerate(g)]], .010, pittura("giallo" if k % 2 else "acqua", .1, lucido=.2), z, .002, .155, .065)
+    sagomato([poligono(24, .020)], .016, b, z, .003, .155, .065)
     piatta("moda donna · uomo", MONT, 0, -.170, z, 1.26, .095, pittura("giallo", .2))
 
 
