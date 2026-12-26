@@ -67,8 +67,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Convento degli Agostiniani · San Giorgio con Torre dell'Orologio e Cappella dell'Assunta · Palazzo Marchesale
 
 **Nardò**
-- ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello · Chiesa di Sant'Antonio da Padova · Chiesa del Carmine col portale del convento · Chiesa di San Francesco da Paola
-- 🔨 Santa Chiara
+- ✅ Piazza Salandra (Guglia, Palazzo di Città, Sedile, San Trifone) · Fontana del Toro · San Domenico · Cattedrale · Teatro Comunale · Osanna · Castello · Chiesa di Sant'Antonio da Padova · Chiesa del Carmine col portale del convento · Chiesa di San Francesco da Paola · Chiesa di Santa Chiara
 - ❌ Chiese: Immacolata, Purità, Santa Teresa, Santa Maria degli Angeli, Santa Famiglia, Sacro Cuore
 
 **Noha**
@@ -136,7 +135,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 181 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (34), monumenti ai caduti, pochi altri luoghi e 42 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 182 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (34), monumenti ai caduti, pochi altri luoghi e 42 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -158,7 +157,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa di Santa Chiara, Nardò | `nardo_santa_chiara` | `claude/magical-brown-vntone` | 26/12/2026 |
 
 ## Fatti
 
@@ -260,6 +258,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Nardò | Chiesa di Sant'Antonio da Padova, in Piazza Sant'Antonio | `nardo_santantonio` | in gioco | nuova, 25/12/2026, misurata su tre foto risolte insieme, OpenStreetMap e ortofoto: facciata a due ordini di lesene coi capitelli a volute e foglie, riquadri rosati con le conchiglie, portale a colonnine col cartiglio e la scritta "VNA EX SEPTEM ECCLESIIS", tondo con la croce, finestrone, fastigio a volute con due obelischi e la croce di ferro (17,8 m); a destra il muro a volute col vaso e il fianco sul vicolo, a sinistra la prima campata del convento; navata col tetto di coppi, coro e campanile a vela; sagrato con transenne, palme e due lampioni a quattro luci; prima era una sagoma. 59.745 triangoli, 15.598 da lontano, collisioni 688. Stimati retro, coro e campanile; l'interno non c'è; spostata di 70 cm Via San Giovanni; non ancora vista in gioco; fonti in `Tools/sorgenti/nardo_santantonio/LEGGIMI.md` |
 | Nardò | Chiesa del Carmine e portale del convento, in Largo Fioravante Nanni | `nardo_carmine` | in gioco | nuova, 25/12/2026, misurata su quattro foto e una panoramica risolte insieme, OpenStreetMap, Carta Tecnica e ortofoto: portale del Cinquecento con i due leoni sui piedistalli consumati, colonne scanalate, fregio col toro fra i girali e i putti, Padre Eterno nel timpano, arcone a cassettoni coi tondi, angelo e Annunziata nelle nicchie a conchiglia, archetti a conchiglia sul muro destro, muro alto con la vetrata a colori; accanto l'ala del convento col portale del 1500 e la sua iscrizione, le due logge, i tondi, il cancello aperto e l'androne a volta dove si entra; il palazzo bianco con la mezza colonna d'angolo; navata, terrazze e campanile. Prima erano due sagome. 115.724 triangoli, 24.999 da lontano, collisioni 612. Stimati campanile, fianco sul Corso, finestre alte, retro e fondo dell'androne; l'interno della chiesa non c'è; non ancora vista in gioco; fonti in `Tools/sorgenti/nardo_carmine/LEGGIMI.md` |
 | Nardò | Chiesa di San Francesco da Paola, su Via Roma | `nardo_san_francesco_paola` | in gioco | nuova, 25/12/2026, misurata su una foto di fronte, Carta Tecnica e ortofoto: facciata bianca a due ordini coi capitelli a volute, cornicioni di tegole scure, grandi volute ai lati, timpano a riccioli coi pinnacoli e la croce, finestra mistilinea, cartiglio, portale con lo stemma e i fiori, scalinata tonda di nove gradini coi muretti e il corrimano; dietro navata, transetto, coro e campanile; 61.800 triangoli (24.841 da lontano); non ancora vista in gioco; stimati fianchi, retro e campanile (vedi `Tools/sorgenti/nardo_san_francesco_paola/LEGGIMI.md`) |
+| Nardò | Chiesa di Santa Chiara, su Via Zuccaro | `nardo_santa_chiara` | in gioco | nuova, 26/12/2026, misurata su due foto risolte insieme e sulle ortofoto: facciata di pietra dorata a due ordini alta 20,7 m, capitelli a volute con le foglie a pettine, festoni coi puttini e la frutta, quattro nicchie vuote, due stemmi a cartiglio, portone verde con quarantadue formelle intagliate, finestrone ad arco, cornicioni anneriti a lastre rotte, fastigio curvo con l'oculo e la lapide consumata, un pinnacolo intero e uno rotto; dietro navata col tetto di tegole, campaniletto a vela e presbiterio; 137.900 triangoli (27.800 da lontano); non ancora vista in gioco; stimati fianchi, retro, presbiterio e campaniletto (vedi `Tools/sorgenti/nardo_santa_chiara/LEGGIMI.md`) |
 | Santa Maria di Leuca | Basilica De Finibus Terrae | `leuca_basilica` | in gioco | dicembre 2026; non ancora visto in gioco; corpo dietro e portici del convento semplificati; il 23/12/2026 tolti colonna e muretto ad archi, ora luoghi a parte; il 24/12/2026 muri fino a terra dietro, dove il pendio scende (`.blend` rifatto) |
 | Santa Maria di Leuca | Colonna della Madonna, sul piazzale | `leuca_colonna` | in gioco | nuovo, 23/12/2026, senza Blender (`Tools/modelli/leuca_monumenti.py`): piedistallo con gli stemmi, fusto a rocchi, capitello a foglie e volute, Madonna di marmo; 19.178 triangoli; retro stimato (vedi `Tools/sorgenti/leuca_monumenti/LEGGIMI.md`); non ancora visto in gioco |
 | Santa Maria di Leuca | Portico del piazzale | `leuca_porticato` | in gioco | nuovo, 23/12/2026, stesso script: 14 archi dritti e 8 in curva, si passa sotto; 12.224 triangoli; il 23/12/2026 spostati di circa un metro gli archi in curva (ora i pilastri cadono dove li mostra la foto aerea) e rifatti gli stemmi, più piccoli e del colore del muro; uno è preso dalla foto, gli altri stimati; non ancora visto in gioco |

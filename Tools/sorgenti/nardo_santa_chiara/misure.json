@@ -1,0 +1,28 @@
+{
+  "modello": {"scala": 1.0, "origine": [0, -5.0], "asse": [1, 0]},
+  "foto": {
+    "destra": {"file": "f/01.jpg", "lato": [1280, 1707], "occhio": [1.65, 0.12], "intera": true, "camera": [0.9343, -0.4807, -0.71865, 0.03071, -10.25728, 1.66226, 8.14884, 0.00079, 0.00011]},
+    "sinistra": {"file": "f/00.jpg", "lato": [1280, 1707], "occhio": [1.65, 0.12], "intera": true, "camera": [1.25155, -0.44017, -0.97323, 0.02477, -15.32749, 1.75846, 7.59654, -0.00086, 4e-05]}
+  },
+  "punti": {
+    "collarino alto, spigolo": {"xzd": [6.28, 14.6, 0.07], "tol": [0.02, 2, 0.1], "destra": [[456, 205], [1056, 662]], "sinistra": [[545, 201], null]},
+    "cornice alta, spigolo": {"xzd": [6.7, 16.5, 0.5], "tol": [0.4, 2, 0.4], "destra": [[464, 57], [1071, 582]], "sinistra": [[556, 13], [1038, 629]]},
+    "cornice bassa, spigolo": {"xzd": [6.83, 10.0, 0.75], "tol": [0.4, 2, 0.4], "destra": [[393, 416], [1151, 895]], "sinistra": [[538, 508], [1100, 1000]]},
+    "collarino basso, spigolo": {"xzd": [6.27, 7.25, 0.19], "tol": [0.3, 2, 0.12], "destra": [[371, 718], [1131, 1057]], "sinistra": [[501, 837], null]},
+    "finestra, piede della mostra": {"xzd": [1.19, 11, 0.06], "tol": [0.4, 2, 0.08], "destra": [[766, 641], [886, 716]], "sinistra": [null, null]},
+    "porta, vano in alto": {"xzd": [1.15, 4.47, 0.08], "tol": [0.3, 1.5, 0.1], "destra": [[787, 1160], null], "sinistra": [[811, 1300], null]},
+    "davanzale nicchia bassa, fuori": {"xzd": [5.21, 3.11, 0.1], "tol": [0.4, 1, 0.15], "destra": [[407, 1246], [1131, 1357]], "sinistra": [[547, 1397], null]},
+    "davanzale nicchia bassa, dentro": {"xzd": [3.7, 3.11, 0.1], "tol": [0.4, 1, 0.15], "destra": [[571, 1267], [1068, 1351]], "sinistra": [[662, 1419], null]},
+    "ottagono, centro": {"xzd": [4.4, 2.46, 0.0], "tol": [0.4, 1, 0.06], "destra": [[490, 1351], [1101, 1415]], "sinistra": [[596, 1506], null]},
+    "attico, spigolo della cornice": {"xzd": [4.07, 20.2, 0.25], "tol": [0.4, 3, 0.3], "destra": [[623, 70], [951, 374]], "sinistra": [[684, 10], [950, 382]]},
+    "attico, attacco dell'arco": {"xzd": [2.34, 19.4, 0.4], "tol": [0.4, 3, 0.3], "destra": [[724, 162], [907, 339]], "sinistra": [[765, 126], [920, 342]]},
+    "lesena alta interna, collarino fuori": {"xzd": [3.9, 14.6, 0.05], "tol": [0.5, 2, 0.08], "destra": [[635, 328], [966, 600]], "sinistra": [[685, 345], [951, 650]]},
+    "lesena alta interna, collarino dentro": {"xzd": [2.5, 14.6, 0.05], "tol": [0.5, 2, 0.08], "destra": [[700, 381], [914, 553]], "sinistra": [[740, 408], [906, 605]]},
+    "lesena bassa interna, collarino fuori": {"xzd": [3.3, 7.25, 0.06], "tol": [0.5, 2, 0.08], "destra": [[597, 827], null], "sinistra": [[668, 941], null]},
+    "lesena bassa interna, collarino dentro": {"xzd": [2.03, 7.25, 0.06], "tol": [0.5, 2, 0.08], "destra": [[720, 881], null], "sinistra": [[757, 976], null]},
+    "cappello nicchia bassa, fuori": {"xzd": [5.3, 5.9, 0.3], "tol": [0.5, 1, 0.25], "destra": [[438, 887], [1107, 1140]], "sinistra": [[559, 1017], null]},
+    "cappello nicchia bassa, dentro": {"xzd": [3.6, 5.9, 0.3], "tol": [0.5, 1, 0.25], "destra": [[598, 967], [1036, 1111]], "sinistra": [[674, 1072], null]},
+    "nicchia bassa, chiave": {"xzd": [4.45, 5.3, 0.0], "tol": [0.4, 1, 0.06], "destra": [[505, 984], [1074, 1171]], "sinistra": [[602, 1119], null]},
+    "ripiano": {"xzd": [1.15, 0.28, -0.35], "tol": [0.1, 0.01, 0.2], "destra": [null, [921, 1648]], "sinistra": [null, null]}
+  }
+}

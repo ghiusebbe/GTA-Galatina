@@ -22,7 +22,7 @@ Il mondo è generato da dati: `Assets/Salento/Resources/Salento/world.json` (cos
 - `heading` ruota il luogo: la facciata guarda a **0 = sud, 90 = ovest, 180 = nord, 270 = est**.
 - **Case della mappa dentro un modello** (un loggiato murato, una vetrata coperta): il gioco toglie una casa solo se il suo centro
   cade nella `clearArea`, quindi un isolato grande resta intero. Allarga la `clearArea` fino al retro dei volumi del modello (30 cm
-  meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea (anche i pezzi a L). Accorciare
+  meno della loro profondità) e lancia `python3 Tools/stacca_case.py <id luogo>`: divide le case lungo quella linea (anche i pezzi a L). Una facciata più larga della sua navata copre il capo delle case accanto, e il loro cornicione ne buca lo spigolo: `--strisce` toglie anche quei pezzetti. Accorciare
   solo le sagome non basta: nel vuoto il gioco rimette case generate. Se il punto del luogo cade in un cortile (castello di Castro) il gioco non toglie
   niente: la `clearArea` ci vuole sempre, con la pianta intera del modello (senza, `riempi_isolati.py` lo prende per un vuoto: è successo alla Cappella di San Paolo). Dopo `stacca_case.py` rilancia `altezze_ctr.py` e `terrapieni.py` del paese.
 - `lastricato`: contorno (come `clearArea`) del piazzale di pietra o cemento che sta **nel modello** di un luogo fuori dai paesi: lì le auto non alzano
@@ -274,7 +274,7 @@ B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"     # sul PC non
 "$B" -b --python Tools/ferrovia.py                                  # poi: via case e doppioni da binari e stazioni
 "$B" -b --python Tools/riempi_isolati.py -- <id paese>             # poi: le case vere che mancano ancora
 "$B" -b --python Tools/altezze_ctr.py -- <id paese>                # poi: altezza vera casa per casa (dopo, a Gallipoli e Otranto: terrapieni.py)
-python3 Tools/stacca_case.py nardo_piazza nardo_santantonio nardo_carmine   # solo Nardò (a Lecce: lecce_duomo; a Otranto: otranto_cattedrale), poi: case divise dietro la piazza
+python3 Tools/stacca_case.py --strisce nardo_santa_chiara; python3 Tools/stacca_case.py nardo_piazza nardo_santantonio nardo_carmine nardo_san_francesco_paola   # solo Nardò (a Lecce: lecce_duomo; a Otranto: otranto_cattedrale), poi: case divise dietro la piazza
 python3 Tools/altezze_foto.py <id paese>                          # poi, se il paese è in Tools/sorgenti/altezze_foto.json (Lecce): altezze misurate su foto, dove la carta dà a un isolato intero quella del palazzo più alto
 python3 Tools/fondi_aerea.py <id paese>                             # poi: asfalto o pietra dal colore della foto aerea
 python3 Tools/viabilita.py <id paese>                               # poi: sensi unici, cartelli, strisce e semafori veri
