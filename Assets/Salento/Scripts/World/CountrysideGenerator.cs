@@ -140,7 +140,7 @@ namespace Salento.World
                 Vector3 pp = new Vector3(pajara.x, 0, pajara.y);
                 bool conPajara = !punto && !campo.seminativo && R() < 0.015f && pajare.Count > 0 && campo.mezzoU > 25f && campo.mezzoV > 20f
                     && bordoContrada(pajara) > 9f && Suolo.Classe(pp.x, pp.z) == Suolo.Coltura && world.IsOnLand(pp)
-                    && !world.IsInsideAnyTown(pajara, 30f) && !world.IsInsidePoiClearance(pajara, 8f) && world.DistanceToNearestRoad(pajara, out _) > 12f;
+                    && !world.IsInsideAnyTown(pajara, 30f) && !world.IsInsidePoiClearance(pajara, 8f) && !Confine.Occupato(pajara, 8f) && world.DistanceToNearestRoad(pajara, out _) > 12f;
                 if (conPajara) props.Add(pajare[n % pajare.Count], cs.At(pp), cd.At(pp), pp, R() * 360f, 1f);
 
                 // le file seguono il campo e lo riempiono da un confine all'altro
@@ -196,7 +196,7 @@ namespace Salento.World
                         Vector3 tp = new Vector3(tp2.x, 0, tp2.y);
                         if (!world.IsOnLand(tp) || (vicinoPaese && world.IsInsideAnyTown(tp2, 30f)) || (vicinoLuogo && world.IsInsidePoiClearance(tp2, 4f))) continue;
                         float strada = vicinoStrada ? world.DistanceToNearestRoad(tp2, out _) : 999f;
-                        if (strada < 6f || Spiagge.Asciutta(tp2.x, tp2.y)) continue;
+                        if (strada < 6f || Spiagge.Asciutta(tp2.x, tp2.y) || Confine.Occupato(tp2, 3f)) continue;
                         string nome = scelta[(n + copia) % scelta.Count];
                         // da lontano (e via dalla strada) uno su tre: il campo resta leggibile senza disegnare tutti gli alberi
                         props.AddInstanced(nome, tp, r * 360f, Vector3.one * scala, strada < 35f || n % 3 == 0 ? 900f : 450f);

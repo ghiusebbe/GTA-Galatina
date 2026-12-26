@@ -345,6 +345,7 @@ namespace Salento.Missions
                     Vector3 p = SalentoWorld.Instance.FindFreeSpot(StepPosition(s), 2.6f);
                     var v = Car.Create(s.model, p, Quaternion.Euler(0, s.heading, 0));
                     v.chiusaAChiave = s.locked;
+                    v.nonRubata = true;
                     Tag(s.tag, v.gameObject, s.mustSurvive);
                     return null;
                 }

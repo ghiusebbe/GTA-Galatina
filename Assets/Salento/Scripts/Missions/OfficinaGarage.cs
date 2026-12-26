@@ -23,7 +23,7 @@ namespace Salento.Missions
         bool m_riarmo;          // appena usciti: per rientrare bisogna prima allontanarsi
         Transform m_avvolgi, m_interno;
         Car m_auto;
-        string m_titolo;
+        string m_titolo, m_id;
         static float s_nero;
         /// <summary>Lo schermo è nero, o quasi: si sta entrando o uscendo.</summary>
         public static bool Buio => s_nero > 0f;
@@ -36,6 +36,7 @@ namespace Salento.Missions
             go.transform.SetParent(world.BuildParent, false);
             go.transform.SetPositionAndRotation(Rilievo.A(p), Quaternion.LookRotation(fuori));
             var g = go.AddComponent<OfficinaGarage>();
+            g.m_id = poi.id;
             g.m_titolo = string.IsNullOrEmpty(poi.signTitolo) ? poi.name : "Officina " + poi.signTitolo;
             var lib = OsmTownBuilder.Lib(mats);
 
@@ -169,6 +170,18 @@ namespace Salento.Missions
                     Sposta(m_auto, m_interno.position + Vector3.up * 0.35f, m_interno.rotation);
                     m_aperta = 0f;
                     Serranda(0f, 0f);
+                    var lista = AutoSuCommissione.Instance;
+                    if (lista != null && m_id == AutoSuCommissione.Officina && lista.LaPrende(m_auto))
+                    {
+                        // è una di quelle che cerca Don Mimmo: l'auto resta dentro, chi guidava si ritrova in strada coi soldi
+                        ped.ExitVehicle();
+                        InStrada(ped, Rilievo.A(transform.position + transform.forward * 4.5f));
+                        ped.transform.rotation = transform.rotation;
+                        lista.Consegna(m_auto);
+                        m_auto = null;
+                        m_stato = Stato.Fuori;
+                        break;
+                    }
                     if (SalentoActivities.Instance != null) SalentoActivities.Instance.ApriOfficina(m_titolo, m_auto);
                     m_t = Time.unscaledTime;
                     m_stato = Stato.Dentro;
@@ -184,13 +197,7 @@ namespace Salento.Missions
                     // di nuovo in strada, col muso in fuori; chi è sceso dall'auto là sotto torna su anche lui
                     Vector3 strada = Rilievo.A(transform.position + transform.forward * 6.5f);
                     if (m_auto != null) Sposta(m_auto, strada + Vector3.up * 0.35f, transform.rotation);
-                    if (ped != null && !ped.IsInVehicle)
-                    {
-                        var cc = ped.GetComponent<CharacterController>();
-                        if (cc != null) cc.enabled = false;
-                        ped.transform.position = Rilievo.A(strada + transform.right * 2.2f) + Vector3.up * 0.1f;
-                        if (cc != null) cc.enabled = true;
-                    }
+                    if (ped != null && !ped.IsInVehicle) InStrada(ped, Rilievo.A(strada + transform.right * 2.2f));
                     m_auto = null;
                     m_aperta = 1f;
                     m_riarmo = true;
@@ -199,7 +206,15 @@ namespace Salento.Missions
             }
         }
 
-        static void Sposta(Car car, Vector3 dove, Quaternion verso)
+        static void InStrada(Ped ped, Vector3 dove)
+        {
+            var cc = ped.GetComponent<CharacterController>();
+            if (cc != null) cc.enabled = false;
+            ped.transform.position = dove + Vector3.up * 0.1f;
+            if (cc != null) cc.enabled = true;
+        }
+
+        internal static void Sposta(Car car, Vector3 dove, Quaternion verso)
         {
             car.transform.SetPositionAndRotation(dove, verso);
             if (car.RigidBody != null)

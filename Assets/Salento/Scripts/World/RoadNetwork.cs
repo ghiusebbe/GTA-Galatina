@@ -130,7 +130,7 @@ namespace Salento.World
             foreach (var piece in world.DrivablePieces)
             {
                 var road = piece.road;
-                var line = piece.line;
+                var line = Confine.FinoAlCantiere(road, piece.line);      // oltre i lavori in corso non ci va nessuno
                 if (line == null || line.Count < 2) continue;
                 if (road.kind == "superstrada")
                 {

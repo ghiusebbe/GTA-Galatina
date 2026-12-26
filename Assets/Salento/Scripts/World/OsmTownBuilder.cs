@@ -2367,7 +2367,7 @@ namespace Salento.World
         /// <summary>Recinzione di ferro: sbarre ritagliate dalla texture (un metro per il lungo, tutta l'altezza in verticale) che si vedono dalle
         /// due parti, il corrente in cima e un paletto ogni 2,5 m. Ci si sbatte contro come prima.</summary>
         /// <param name="c">centro della base, a terra</param><param name="d">direzione</param>
-        static void Cancellata(MeshBuilder sbarre, MeshBuilder ferro, Vector3 c, Vector3 d, float lungo, float alto)
+        internal static void Cancellata(MeshBuilder sbarre, MeshBuilder ferro, Vector3 c, Vector3 d, float lungo, float alto)
         {
             int n = Mathf.Max(1, Mathf.RoundToInt(lungo / 2.5f));
             float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, passo = lungo / n;

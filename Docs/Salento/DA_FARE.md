@@ -83,6 +83,8 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione (prima versione fatta, qui sotto), tassista abusivo, guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
+    giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
   - Fatto il 14/12/2026 (`Ferrovia.cs`, tracciato in `genera_minimappa.py`, dati in `Tools/sorgenti/ferrovia.json`): 16 stazioni, 76 km di binario, curve da 110 m di raggio in su. Dieci paesi allargati per farci stare la ferrovia vera. Dove una strada incrocia i binari si fa come nella realtà (OpenStreetMap): 30 passaggi a livello, 9 sottopassi, 8 cavalcavia. Provato in gioco il viaggio Galatina–Casarano, le stazioni di Galatina, Soleto, Melpignano e Casarano, e un campione di incroci.
@@ -93,6 +95,9 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - 22/12/2026, sessione cloud, **non provato in gioco**: stazione vera di Lecce al posto di quella uguale per tutti (`Tools/modelli/stazione_lecce.py`, misure prese da foto e foto aerea). Fabbricato di 159 m con l'orologio, atrio aperto dalle due parti, pensilina di ferro sul binario 1, due banchine a isola col tetto di cemento e una terza con la tettoia azzurra; due binari spostati di 1-2 m, perché quelli di OpenStreetMap correvano dentro le banchine vere. Da guardare: si attraversa l'atrio dal piazzale al binario 1 senza inciampare negli scalini, il punto per prendere il treno (sul binario 1, vicino alla porta), non si passa attraverso colonne e pilastri, il treno fermo non tocca la pensilina, l'atrio non è troppo buio di giorno e di notte si accendono le luci, i pezzi piccoli (cornici, cartelli) che spariscono da lontano, fluidità.
   - 22/12/2026, sessione cloud, **non provato in gioco**: stazioni di Tuglie, Salice Salentino e Aradeo, le ultime tre che mancavano fra i paesi che ce l'hanno nella realtà (19 stazioni, 84 km di binario). Tuglie e Salice al posto vero, col quartiere della stazione aggiunto dai dati veri (`lobi` e `lobiModerni` in `world.json`); ad Aradeo quella vera sta a 2,4 km dal centro, quindi binario e stazione sono al bordo di ponente. La linea Galatone–Casarano ora passa da Aradeo e Tuglie, Salice è un ramo che parte da Lecce; le altre tratte non si sono mosse. Rifatte le stradine Tuglie–Sannicola (esce da Via Guglielmo Marconi) e Salice–Squinzano. Biglietteria con tre paesi per riga. Da guardare: le tre stazioni e i loro piazzali, i due sottopassi di Tuglie (Via Savoia e Via dei Mille), i passaggi a livello di Tuglie e Salice, il bivio dei binari vicino a Galatone, il pannello del biglietto.
   - 22/12/2026, sessione cloud, **non compilato né provato in gioco**: il biglietto si compra anche col pad, come negli altri pannelli (`PadMenu`); col pad il pulsante di uscita dei pannelli dice B/Cerchio invece di Esc.
+  - 26/12/2026, sessione cloud, **non provato in gioco**: confrontata con la carta della Regione, alla rete mancavano tre tratti, ora fatti (111 km di binario): Squinzano verso Brindisi e Salice verso Manduria, che escono dalla mappa, e la Gallipoli–Casarano, che passa accanto a Taviano. Quattro passaggi a livello nuovi (due appena fuori Gallipoli, due sulla strada di Taviano) e tre ponti (due della SS274, uno della Casarano–Gallipoli). Al confine i binari hanno un tronchino, la recinzione arancione e mucchi di ghiaia (`Confine.cs`). Il treno si prende come prima: le stazioni sono le stesse. Il codice è compilato con le librerie di Unity, senza Editor.
+  - Da guardare: i due tronchini al confine (non si deve poter passare), i due passaggi a livello vicini all'uscita di Gallipoli, i due ponti vicini alla SS274 (uno dopo l'altro sugli stessi binari), il bivio dei binari a Casarano.
+  - Diversi dal vero apposta: la linea da Galatina arriva a Galatone invece che a Nardò, e Leuca ha una stazione che non c'è.
   - Manca: guardare le altre 15 stazioni, guidare sui passaggi a livello, treni che si muovono, rigiocare le missioni a tempo.
 - [ ] **Economia**: i soldi comprano cose desiderabili (auto, modifiche in officina, case nei paesi, vestiti)
   - Provata il 14/12/2026 l'officina alla GTA (`OfficinaModShop`): riparazione, 8 vernici, 4 cerchi, alettoni, minigonne, presa d'aria, 3 livelli di motore, assetto e rinforzo: tutte le voci si comprano e i conti tornano. La telecamera ora gira dal lato libero se ha un muro vicino. Manca: provarla guidando con le modifiche montate; l'insegna "Don Mimmo" si legge al contrario vista da un lato.
@@ -174,6 +179,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] Inseguiti in auto: ambra quando colpiscono la carrozzeria, rosso quando colpiscono Uccio.
     - [ ] Pugni, investimento, esplosione vicina, caduta (solo i bordi, senza arco), avieri che sparano al jet.
     - [ ] Quanto è forte il rosso ai bordi, di giorno e di notte.
+  - **Auto su commissione**, prima versione: 26/12/2026, chiesto "comincia dalle auto su commissione". Fatto dal cloud, **da provare in Unity**: `ListaAuto.cs` (che cosa chiede e quanto paga), `AutoSuCommissione.cs` (le auto in strada, il furto, la consegna), la pagina di Don Mimmo in `MissionHUD.Telefono.cs`, `auto_commissione.json`. Fuori da Unity il giro completo è stato provato col codice vero e 24 liste diverse, con un mondo finto fatto delle vie vere.
+    - [ ] Dopo *Cavallo de ritornu* compare l'avviso, e sul telefono Don Mimmo ha la lista.
+    - [ ] L'auto parcheggiata si trova nella sua via, accostata bene e mai comparsa sotto gli occhi; la freccia sta sopra quella giusta.
+    - [ ] Quella che gira passa davvero, entro un minuto o due che si è in paese.
+    - [ ] L'antifurto non dà fastidio; con un passante vicino arriva la stella, senza no.
+    - [ ] Sotto la serranda di Galatina: schermo nero, l'auto sparisce, ci si ritrova in piedi davanti all'officina coi soldi. Con le stelle si apre il menu di sempre.
+    - [ ] Prezzi: una lista intera all'inizio rende sui 700 €, dalla quarta in poi sui 2.300 €. Se è troppo o troppo poco si cambia `auto_commissione.json`.
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
     - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.
@@ -270,33 +282,46 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 6. Mondo: cose lasciate a metà
 
-- [ ] **Paesi nuovi: Squinzano e Frigole** (chiesti dall'utente il 26/12/2026)
-  - Oggi sono solo nomi di strade: `st_squinzano` (Salice–Squinzano–Trepuzzi) e `st_frigole` (Lecce–Frigole–San Cataldo) ci passano, ma attorno c'è campagna.
-  - Da fare **dopo** la mappa allungata a nord fino a Casalabate (ramo `claude/determined-pascal-1h7y9r`, aspetta le torri di Nardò), perché le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
-  - Il posto c'è: in gioco Squinzano è a 3,4 km da Salice e 5,5 da Lecce, Frigole a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
-  - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, se a Squinzano ci va la stazione, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
+- [ ] **Confine della mappa** (chiesto dall'utente il 25/12/2026: niente montagne finte)
+  - Scritto il 25/12/2026 in una sessione cloud, **non provato in gioco** (il C# compila; i 470 tratti di oggi sono stati costruiti fuori da Unity col codice vero, e qualcuno guardato). `World/Confine.cs`, `Core/FuoriMappa.cs`, linea `confine` in `world.json`.
+  - Da guardare, oltre Torre Colimena verso ovest o sopra Casalabate: reti, muri e canali stanno a terra anche in salita, niente alberi in mezzo ai pannelli, nessuno scatto mentre compaiono; non si scavalcano e un'auto lanciata non li passa.
+  - Da provare: superare la linea (col paracadute, o a nuoto lungo la riva) a piedi e in auto: avviso, schermo nero, e ci si ritrova sulla strada; in barca verso il largo e verso nord la virata comincia prima del bordo.
+  - Il cantiere è sulla litoranea, poco sopra Casalabate: cartellone, transenne e recinzione si vedono da lontano, dietro la strada è rotta e non ci si passa in auto.
+- [x] **Mappa allungata a nord fino a Casalabate** (deciso dall'utente il 25/12/2026)
+  - Fatta il 26/12/2026 in una sessione cloud, **non provata in gioco**: il confine passa da 40.44 a 40.52, con un chilometro di campagna oltre. Costa vera fino a sopra Casalabate, litoranea Frigole–Casalabate (8,6 km) e strada Squinzano–Casalabate (3,7 km). Il resto della mappa non si è mosso: confrontato nodo per nodo.
+  - Da guardare: la litoranea nuova corre accanto alla riva senza scalini e finisce al cantiere; la curva stretta poco prima del cantiere; i due bivi sulle strade di Squinzano e di Frigole; sulla mappa grande il nord ha i suoi colori.
+  - A Casalabate per ora c'è solo la costa con la strada: il paese è in lista qui sotto.
+- [x] **Paese nuovo: Squinzano** (chiesto dall'utente il 26/12/2026)
+  - Fatto il 26/12/2026 in una sessione cloud, **non provato in gioco**: vie, 2.029 case con le altezze della carta, quote misurate, 89 locali, sensi unici e semafori, stazione al posto vero (la ventesima) con la linea per Lecce, logo d'ingresso. La strada da Salice entra da Via Campi, quella per Casalabate parte da Via Casalabate, ed è nuova quella per Trepuzzi, che passa sopra la ferrovia.
+  - Da guardare: la stazione e il suo piazzale; il sottopasso di Via Armando Diaz sotto i binari, vicino alla stazione; il ponte della strada per Trepuzzi; le facciate delle chiese; il logo all'ingresso; fluidità.
+  - Le chiese sono ancora quelle generiche: le tre vere da fare sono in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
+- [ ] **Paese nuovo: Frigole** (chiesto dall'utente il 26/12/2026)
+  - Oggi è solo un nome di strada: `st_frigole` (Lecce–Frigole–San Cataldo) ci passa, ma attorno c'è campagna.
+  - La litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese: col paese, bivi e strade vanno rifatti per arrivare al suo bordo.
+  - Il posto c'è: in gioco Frigole è a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
+  - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
 - [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026, che ha approvato paesi e ordine)
-  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano e Frigole diventano 148, coi sei "per primi" 85, con tutti 32.
+  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano (fatto) e Frigole diventano 148, coi sei "per primi" 85, con tutti 32.
   - Tutti posti veri. I km sono quelli del gioco, dal centro del paese al bordo di quello più vicino che c'è oggi. Dove c'è una strada, passa già di lì (entro 300 m dal centro): va collegata al bordo del paese.
 
     | Paese | Quando | Che vuoto riempie | km | Strada che ci passa |
     |---|---|---|---|---|
     | San Pancrazio Salentino | per primi | nord-ovest, il più grande di tutti | 3,5 | `st_avetrana` |
     | Calimera | per primi | fra Lecce, Soleto e San Foca | 3,4 | `st_calimera` |
-    | Cellino San Marco | per primi | a nord di Salice (serve la mappa allungata) | 2,9 | nessuna, va fatta |
+    | Cellino San Marco | per primi | a nord di Salice | 2,9 | nessuna, va fatta |
     | Presicce | per primi | fra Ugento, Tricase e Leuca | 2,9 | `st_presicce` |
     | Ruffano (con Torrepaduli) | per primi | fra Casarano, Maglie e Tricase | 2,2 | `st_supersano` |
     | Borgagne | per primi | fra San Foca e Otranto | 2,2 | `st_borgagne` |
-    | Casalabate | dopo | costa nord (serve la mappa allungata) | 4,8 | `litoranea_casalabate` |
-    | Torre Santa Susanna | dopo | angolo a nord-ovest (serve la mappa allungata) | 6,6 | nessuna, va fatta |
+    | Casalabate | dopo | costa nord | 4,8 | `litoranea_casalabate` |
+    | Torre Santa Susanna | dopo | angolo a nord-ovest | 6,6 | nessuna, va fatta |
     | Monteruga | dopo | fra Salice e Torre Colimena: è un villaggio abbandonato, buono per una missione | 3,6 | `st_monteruga` |
     | Carmiano | dopo | fra Salice, Lecce e Copertino | 2,4 | `st_carmiano` |
     | Poggiardo | dopo | fra Maglie, Otranto e Castro | 2,0 | `sp_maglie_castro` |
     | Acaya | dopo | fra Lecce, San Cataldo e San Foca: piccolo, con mura e castello | 1,9 | `st_acaya` |
-    | Taviano | dopo | fra Gallipoli, Casarano e Ugento | 1,8 | `st_taviano` |
+    | Taviano | dopo | fra Gallipoli, Casarano e Ugento; i binari passano già lì accanto | 1,8 | `st_taviano` |
     | Avetrana | dopo | sopra Torre Colimena | 1,8 | `st_avetrana` |
   - Se resta voglia: Veglie, Minervino di Lecce, Nociglia, Cannole.
-  - Prima di importarne uno, anche a sud, aspetta che la mappa allungata sia in `main`: tocca gli stessi file (rilievo, strade, minimappa).
+  - Uno per volta e in una sessione sola: ognuno tocca gli stessi file (rilievo, strade, minimappa).
   - Farne pochi per volta e misurare: i paesi passerebbero da 29 a 45, e il tempo di caricamento con quelli aggiunti il 22/12/2026 non è ancora stato provato in gioco.
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
@@ -671,6 +696,12 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Da guardare, Uccio: fermo per strada una decina di secondi (si muove appena, e se lo fai camminare o saltare parte subito); con la pistola in mano torna a gambe larghe e la mira va dritta, non di lato; dopo una rissa si rilassa in tre secondi; in una scena la pistola sparisce e alla fine torna in mano.
   - Da guardare, passanti: gruppetti di due o tre sul marciapiede, uno di fronte all'altro, che non si toccano e non stanno in mezzo alla strada; un passante che ne ferma un altro; uno sparo vicino li fa scappare tutti; la frase sopra la testa è di chi sta parlando.
   - Da guardare in spiaggia: chi sta in piedi, a braccia conserte o parla ha la stessa posa da lontano e da vicino.
+- [ ] **Passanti nuovi e corpi diversi**: le facce erano 23 e i corpi tutti uguali; gli anziani sembravano giovani coi capelli bianchi
+  - Scritti il 26/12/2026 in una sessione cloud, **non provati in gioco** (il C# compila con le librerie di Unity 2021; modelli e corpi guardati in Blender, fermi e in cammino). Diciotto facce nuove, sei anziani con la testa di modelli che sono vecchi davvero (`Tools/anziani.py`; prima erano facce giovani invecchiate, bocciate: «non sembrano umani»), sette corporature (`corporature` in `personaggi.json`, `Core/Corpo.cs`, `Tools/corporature.py`). La prima volta Unity reimporta tutti i personaggi: ci mette un po'.
+  - Da guardare per prima cosa: nella Gym, Camerino, pannello dei gesti, in fondo «Corpo: ...». Se non cambia niente, Unity non ha preso le forme `Corpo_*`. Poi: la pancia, rifatta più piccola e distribuita anche su petto, fianchi e schiena (al massimo sporge 5 cm, prima quasi 10), con luce e pieghe a posto (niente macchie nere), mani che non entrano nei fianchi di chi è grosso, anche mentre cammina.
+  - Da guardare in un paese: gli anziani si riconoscono come tali, e da vicino non si vede la giuntura fra testa e collo; quando parlano le labbra si muovono poco (dentro la bocca non c'è niente); gonna e ginocchia di chi cammina (con il corpo grosso può spuntare un puntino di pelle all'orlo); fotogrammi al secondo con la via piena.
+  - Difetto di prima: `carabiniere_03` ha un lembo di pelle del collo sopra colletto e cravatta.
+  - Idee: la stessa cura per chi nelle secondarie è anziano ma ha la faccia di un quarantenne (cummare Ndata, mesciu Chiccu, donna Cesira) e per nonna Tetta.
 - [ ] **La gente sulle spiagge**: non c'era nessuno steso o in acqua
   - Scritta il 22/12/2026 in una sessione cloud, **non provata in gioco** (il C# compila; i 9.100 posti sono stati calcolati col codice vero e guardati fuori da Unity a Torre Lapillo, Pescoluse e Otranto). `GenteMare.cs`: chi c'è, dove e a che ora; `Lidi.cs` sceglie i posti; `Bagnanti.cs`: da lontano figure leggere unite in una mesh ogni venti metri, i 18 più vicini diventano persone vere; `Bagnante.cs`: la posa osso per osso (`pose_mare.json`), il respiro, e come si alza e scappa. Otto corpi e 23 costumi (`Tools/bagnanti.py`), frasi nella categoria `spiaggia`.
   - Da guardare: Torre Lapillo o Pescoluse verso le 11 e di notte; il cambio fra figura leggera e persona vera a circa 26 m (stessa posa, stesso costume, niente salti); chi sta su lettini, sdraio, sgabelli e torretta è appoggiato bene; uno sparo in mezzo agli ombrelloni; passare in auto sulla sabbia; chi nuota e chi passeggia sulla riva; fotogrammi al secondo in un lido pieno; materiali e texture dei bagnanti in Console.

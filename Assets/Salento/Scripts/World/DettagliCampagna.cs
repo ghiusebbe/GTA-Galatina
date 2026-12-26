@@ -195,6 +195,7 @@ namespace Salento.World
                 var p = new Vector3(x, 0, z);
                 var p2 = new Vector2(x, z);
                 if (!m_world.IsOnLand(p) || (vicinoStrada && m_world.DistanceToNearestRoad(p2, out _) < (paese ? 4.5f : 7f)) || (vicinoLuogo && m_world.IsInsidePoiClearance(p2, 2f))) continue;
+                if (tipo != Tipo.Ciuffo && Confine.Occupato(p2, 0.5f)) continue;      // cespugli e massi in mezzo a pannelli, muri e canali
                 if (paese && tipo != Tipo.Ciuffo && !Rilievo.StessoPiano(x, z, Rilievo.Strato(x, z), scala)) continue;   // sul filo di un muro
                 p.y = Rilievo.Quota(x, z);
                 // sulla sabbia niente, sulla duna ciuffi d'erba e cuscini bassi (Spiagge.cs), alla quota della duna

@@ -1,5 +1,5 @@
 {
-  "note": "Il telefono: chi c'è in rubrica e che cosa risponde. Regole in Docs/Salento/TELEFONO.md, codice in Missions/Telefono.cs. 'fa' = consiglio, auto, taxi, ripara. da / sparisce / torna / gratisDa = id di missioni compiute. Nelle battute: {io} è chi gioca, {chi} chi lo cerca, {dove} il paese scelto per il taxi.",
+  "note": "Il telefono: chi c'è in rubrica e che cosa risponde. Regole in Docs/Salento/TELEFONO.md, codice in Missions/Telefono.cs. 'fa' = consiglio, auto, taxi, ripara. da / sparisce / torna / gratisDa = id di missioni compiute. Nelle battute: {io} è chi gioca, {chi} chi lo cerca, {dove} il paese scelto per il taxi. 'lista' = la missione dopo cui c'è anche la lista delle auto da portargli (auto_commissione.json); 'cheLista' = che cosa c'è scritto allora in rubrica; 'consegna', 'rovinata' e 'lista_finita' le dice di persona, in officina.",
   "facce": [
     { "chi": "Nonna Tetta", "faccia": "nonna_tetta" },
     { "chi": "Gino", "faccia": "gino" },
@@ -160,6 +160,8 @@
       "da": "c1_02_pasticciotti",
       "sparisce": "c3_02_lassatu_pe_muertu",
       "torna": "c4_04_ura_de_chiusura",
+      "lista": "c1_04_cavallo_de_ritornu",
+      "cheLista": "Ripara, e cerca tre auto",
       "risposte": [
         { "quando": "normale", "righe": [
           { "speaker": "Don Mimmo (al telefono)", "text": "Ce l'ài fattu, a sta machina?", "it": "Che le hai fatto, a questa macchina?" },
@@ -183,6 +185,18 @@
         ] },
         { "quando": "qui", "righe": [
           { "speaker": "Don Mimmo (al telefono)", "text": "{io}, stau quai.", "it": "{io}, sono qui." }
+        ] },
+        { "quando": "consegna", "righe": [
+          { "speaker": "Don Mimmo", "text": "Tie nu m'ài purtatu nienti. E iu nu t'aggiu vistu.", "it": "Tu non mi hai portato niente. E io non ti ho visto." }
+        ] },
+        { "quando": "consegna", "righe": [
+          { "speaker": "Don Mimmo", "text": "Beddhra. Crai matina nu la canusce mancu lu patrunu.", "it": "Bella. Domani mattina non la riconosce neanche il padrone." }
+        ] },
+        { "quando": "rovinata", "righe": [
+          { "speaker": "Don Mimmo", "text": "Me l'ài purtata a piezzi. A piezzi te pacu.", "it": "Me l'hai portata a pezzi. A pezzi ti pago." }
+        ] },
+        { "quando": "lista_finita", "righe": [
+          { "speaker": "Don Mimmo", "text": "Tutte e tre. Quistu ete lu pensieru meu. Mo' scrivu l'addhre.", "it": "Tutte e tre. Questo è un pensiero da parte mia. Adesso scrivo le altre." }
         ] }
       ]
     }

@@ -8,7 +8,7 @@ namespace Salento.Core
     /// Randomizzazione deterministica e leggera (zero nuovi Materiali, solo MaterialPropertyBlock)
     /// per dare varietà visiva e comportamentale a pedoni, guidatori e comparse sullo stesso rig UAL di Uccio:
     /// - tinte naturali su vestiti, pelle e capelli;
-    /// - micro-variazione altezza e corporatura (piedi sempre a Y=0);
+    /// - micro-variazione altezza e larghezza (piedi sempre a Y=0), e la corporatura (magro, con la pancia, grosso... vedi Corpo.cs);
     /// - moltiplicatore velocità di passo;
     /// - accessori opzionali modulari (prefab in Resources/Salento/Accessori/ o leggeri procedurali) su ossa UAL.
     /// </summary>
@@ -60,21 +60,22 @@ namespace Salento.Core
         /// Applica la personalizzazione (fissa per eroi, casuale per folla/comparse) all'oggetto "Aspetto".
         /// Restituisce il profilo applicato (utile per regolare velocità di camminata e animazione su Ped).
         /// </summary>
-        public static AppliedProfile Apply(Transform aspect, int model, CharacterEntry entry, CrowdArchetype archetype, int seed)
+        public static AppliedProfile Apply(Transform aspect, int model, CharacterEntry entry, CrowdArchetype archetype, int seed, bool donna = false)
         {
             var profile = new AppliedProfile
             {
                 heightScale = 1f,
                 widthScale = 1f,
                 speedScale = 1f,
-                archetypeId = archetype?.id ?? entry?.archetipo ?? "paese"
+                archetypeId = archetype?.id ?? entry?.archetipo ?? "paese",
+                donna = donna
             };
             if (aspect == null || model == 0) return profile; // il protagonista mantiene sempre il suo aspetto esatto
 
             uint rng = Hash((uint)seed ^ (uint)(model * 2654435761u));
             bool randomize = entry == null || entry.randomizza;
 
-            // 1) Altezza e corporatura
+            // 1) Altezza e larghezza
             if (entry != null && !randomize)
             {
                 profile.heightScale = entry.altezza > 0.5f ? entry.altezza : 1f;
@@ -139,7 +140,16 @@ namespace Salento.Core
 
             // 4) Come cammina (per ultimo: così colori e accessori di ognuno restano quelli di prima)
             profile.andatura = entry != null && !string.IsNullOrEmpty(entry.andatura) ? entry.andatura
-                             : randomize ? PescaAndatura(archetype?.andature, ref rng) : null;
+                             : randomize ? Pesca(archetype?.andature, ref rng) : null;
+
+            // 5) La corporatura (dopo l'andatura, sempre per non cambiare chi c'era già)
+            var corpo = CharacterCatalog.GetCorporatura(entry != null && !string.IsNullOrEmpty(entry.corporatura) ? entry.corporatura
+                                                        : randomize ? Pesca(archetype?.corporature, ref rng) : null);
+            if (corpo != null)
+            {
+                Corpo.Metti(aspect, corpo, new Vector4(NextFloat(ref rng), NextFloat(ref rng), NextFloat(ref rng), NextFloat(ref rng)));
+                if (!donna && randomize && Andature.Trova(profile.andatura) == null) profile.andatura = Pesca(corpo.andature, ref rng);
+            }
 
             return profile;
         }
@@ -306,7 +316,7 @@ namespace Salento.Core
             return null;
         }
 
-        static string PescaAndatura(List<AndaturaPeso> lista, ref uint rng)
+        static string Pesca(List<AndaturaPeso> lista, ref uint rng)
         {
             int tot = 0;
             if (lista != null) foreach (var a in lista) tot += a.peso;

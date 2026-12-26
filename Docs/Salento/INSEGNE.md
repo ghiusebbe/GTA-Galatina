@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**487 negozi su 2727 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**493 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -29,6 +29,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Soleto | 8 | 30 |
 | Ugento | 7 | 69 |
 | San Foca | 7 | 51 |
+| Squinzano | 6 | 89 |
 | Castro | 6 | 48 |
 | Salice Salentino | 6 | 37 |
 | Corsano | 6 | 29 |
@@ -103,39 +104,40 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `Tools/sorgenti/insegne/catene.json`; le sedi si contano da sole.
 
-**72 fatte su 72**, che coprono 202 negozi su 202.
+**72 fatte su 73**, che coprono 208 negozi su 210.
 
 | Catena | Sedi | Dove | Insegna |
 |---|---:|---|---|
-| DAK | 7 | Galatina, Sogliano Cavour, Cutrofiano, Maglie, Lecce, Copertino, Aradeo | fatta |
+| DAK | 8 | Galatina, Sogliano Cavour, Cutrofiano, Maglie, Lecce, Copertino, Aradeo, Squinzano | fatta |
+| Conat City | 6 | Lecce, Nardò, Galatone, Casarano, Aradeo, Squinzano | fatta |
 | Cooop | 6 | Cutrofiano, Lecce, Galatone, Ugento, Tricase, Tuglie | fatta |
 | Mardinucci | 6 | Maglie, Gallipoli, Casarano, Torre San Giovanni, Tricase, Otranto | fatta |
 | Benettone | 5 | Lecce ×2, Copertino, Nardò, Tricase | fatta |
-| Conat City | 5 | Lecce, Nardò, Galatone, Casarano, Aradeo | fatta |
 | Mondadoro | 5 | Lecce, Copertino, Nardò, Casarano, Tricase | fatta |
+| Plimigi | 5 | Maglie, Lecce, Ugento, Tricase, Squinzano | fatta |
 | Vodafon | 5 | Lecce, Copertino, Casarano, Tricase, Otranto | fatta |
+| Acqua & Shampoo | 4 | Galatina, Lecce, Nardò, Squinzano | fatta |
 | Blums | 4 | Maglie, Lecce, Copertino, Tricase | fatta |
 | Calzetonia | 4 | Maglie, Lecce, Nardò, Tricase | fatta |
 | De Lucie | 4 | Maglie, Lecce ×3 | fatta |
+| Eurospan | 4 | Galatina, Nardò, Aradeo, Squinzano | fatta |
 | Max&go. | 4 | Maglie, Lecce, Nardò, Tricase | fatta |
-| Plimigi | 4 | Maglie, Lecce, Ugento, Tricase | fatta |
 | Terraveccia | 4 | Maglie, Casarano, Tricase, Otranto | fatta |
 | Tum | 4 | Maglie, Lecce, Copertino, Tricase | fatta |
 | UVS | 4 | Galatina, Maglie, Nardò, Casarano | fatta |
 | Vento Quattro | 4 | Galatina, Lecce, Copertino, Tricase | fatta |
 | A&U | 3 | Melpignano, Corsano, Castro | fatta |
-| Acqua & Shampoo | 3 | Galatina, Lecce, Nardò | fatta |
 | Bijonto | 3 | Lecce, Gallipoli, Otranto | fatta |
 | Camomirra | 3 | Maglie, Lecce, Casarano | fatta |
 | Carapace | 3 | Galatina, Maglie, Tricase | fatta |
 | Corlù 1980 | 3 | Lecce, Tricase, Otranto | fatta |
 | Decollo | 3 | Maglie, Lecce, Casarano | fatta |
-| Eurospan | 3 | Galatina, Nardò, Aradeo | fatta |
 | Intimissimo | 3 | Maglie, Lecce, Tricase | fatta |
 | Mardinucci Laboratory | 3 | Lecce, Gallipoli, Santa Maria di Leuca | fatta |
 | Piazza Italica | 3 | Copertino, Nardò, Casarano | fatta |
 | Rahu | 3 | Maglie, Lecce ×2 | fatta |
 | Sommy Bono | 3 | Maglie, Lecce, Nardò | fatta |
+| Tarry Weijl | 3 | Maglie, Tricase, Squinzano | fatta |
 | Ultima Edicola | 3 | Cutrofiano, Copertino, Torre San Giovanni | fatta |
 | UVS Kids | 3 | Copertino, Galatone, Tricase | fatta |
 | 301mila | 2 | Lecce, Otranto | fatta |
@@ -163,6 +165,7 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Me | 2 | Cutrofiano, Aradeo | fatta |
 | Mister Amburgo | 2 | Copertino, Nardò | fatta |
 | Mumatti Gioielli | 2 | Maglie, Otranto | fatta |
+| Original Marinai | 2 | Tricase, Squinzano | **da fare** |
 | Orobella | 2 | Galatina, Tricase | fatta |
 | Posto Fisso | 2 | Lecce, Otranto | fatta |
 | Prima Ballerina | 2 | Lecce, Tricase | fatta |
@@ -172,7 +175,6 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Salmoilaghi & Viganò | 2 | Lecce ×2 | fatta |
 | San Carlino | 2 | Lecce ×2 | fatta |
 | Solbino | 2 | Maglie, Tricase | fatta |
-| Tarry Weijl | 2 | Maglie, Tricase | fatta |
 | Tezenys | 2 | Lecce, Tricase | fatta |
 | Thesie | 2 | Maglie, Otranto | fatta |
 | Vento | 2 | Galatina, Copertino | fatta |
@@ -180,7 +182,7 @@ Una catena ha un disegno solo, copiato in tutte le sue sedi. L'elenco sta in `To
 | Wicom Cosmetics | 2 | Lecce, Nardò | fatta |
 | Yamamai | 2 | Lecce, Otranto | fatta |
 
-**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase); Carrefur Express (Corigliano d'Otranto); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Original Marinai (Tricase); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie).
+**Marchi di franchising con una sede sola nel gioco**: Acdion (Tricase); Adidos Originals (Lecce); Berska (Lecce); Beta (Tricase); Carrefur Express (Corigliano d'Otranto); Erena Mirò (Lecce); Euronix (Tricase); Falconeli (Lecce); Foot Docker (Lecce); Geix (Casarano); Giocoleria (Lecce); Giunti al Puntino (Lecce); Goldenboint (Lecce); Guttelidge (Lecce); Kika Milano (Lecce); La Feltrinello (Lecce); Lacosde (Lecce); Lebi's (Lecce); Lindl (Ugento); Lio Jo (Lecce); Luisa Spagnori (Lecce); Max Mala (Lecce); McRonald's (Lecce); Modivi (Lecce); Napabijri (Otranto); Penna Market (Nardò); Pimko (Lecce); Putea Verde (Tricase); Sdefanel (Lecce); Sephola (Lecce); Súper Omega (Casarano); Thon (Lecce); Tigotò (Tricase); Timbelland (Lecce); Todos (Nardò); Twimset Milano (Lecce); Under Colors of Benettone (Lecce); Uniaureo (Nardò); Vecchio West (Lecce); Weekend Max Mala (Lecce); Yves Rochar (Lecce); Zaro (Lecce); Zerododici of Benettone (Maglie).
 
 ## Le prossime da fare
 
@@ -206,6 +208,7 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Soleto**: Estetica Schin, Pasticceria Sinon, Osteria Cibarius, Caffè Pipol Is Mi, Bar Il Rococò, Pizzeria Lo Spigolo
 - **Ugento**: Ristorante Barone, Ristorante L'Arte del Mangiare... in Cattedrale, Parrucchiere Patti Chiari, Tabacchi Peluche, Tabacchi Numero 3, Gelateria Il Meteorite
 - **San Foca**: Edicola Da Rida, Pub Birrette, Trattoria Cuncetta, Ristorante Boulangerie, Alimentari Lu Capasieddhu, Panificio Bontà del Salento
+- **Squinzano**: Parrucchiere Alla Moda, Parrucchiere Taglio Netto, Bar Pasticceria Bar Grande, Elettronica Energia Più, Barbiere Marco Ricci, Pasticceria Gelateria Golosia
 - **Castro**: Rosticceria 366, Panificio Varpan, Enoteca Crosta, Bar La Chianchetta, Caffè Caffetterie Mardinucci, Caffè Plaza Cafe
 - **Salice Salentino**: Rosticceria La Cucina, Elettronica Disinfolab, Caffè Silver, Macelleria Lu Turcinieddhu, Tabacchi La Pipa Corta, Barbiere Pilu e Contrapilu
 - **Corsano**: Caffè Del Viale, Paninoteca Mecciccio's, Estetica Biuti & Stail, Regali Arte Regalata, Elettronica Hi Tech, Bar Marcellino

@@ -44,7 +44,7 @@ namespace Salento.Missions
             public int arma;
             public List<int> armi;                // quelle che si avevano già
             // il mezzo con cui il giocatore era arrivato
-            public bool conMezzo, aBordo;
+            public bool conMezzo, aBordo, nonRubata;
             public Car mezzo;
             public Vector3 mezzoP;
             public Quaternion mezzoR;
@@ -89,6 +89,7 @@ namespace Salento.Missions
                 i.mezzoP = car.transform.position;
                 i.mezzoR = car.transform.rotation;
                 i.modello = car.Model;
+                i.nonRubata = car.nonRubata;
                 i.motore = car.TurboLevel; i.rinforzo = car.ArmorLevel; i.assetto = car.HandlingLevel;
                 i.tinta = car.CurrentPaint; i.cerchi = car.CurrentWheelPaint;
             }
@@ -205,6 +206,7 @@ namespace Salento.Missions
                 return;
             }
             car = Car.Create(i.modello, i.mezzoP, i.mezzoR);
+            car.nonRubata = i.nonRubata;
             if (i.motore > 0 || i.rinforzo > 0 || i.assetto > 0)
             {
                 car.ApplyTuning(i.motore, i.rinforzo, i.assetto);
@@ -217,7 +219,7 @@ namespace Salento.Missions
         }
 
         /// <summary>Via le auto del traffico che intanto passano di lì.</summary>
-        static void Sgombra(Vector3 p, Car tranne)
+        internal static void Sgombra(Vector3 p, Car tranne)
         {
             for (int i = Car.All.Count - 1; i >= 0; i--)
             {

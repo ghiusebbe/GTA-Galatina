@@ -392,5 +392,24 @@ def main(arg):
                 fp.write(testo)
 
 
+@logo
+def squinzano():
+    """Ottone lucido come gli strumenti della sua banda, sul blu della divisa cogli alamari d'oro."""
+    t = Tela(W, H)
+    disegno(t, "grancassa", 262, 742, 400)
+    disegno(t, "cornetta", 2112, 684, 345)
+    m = scritta("SQUINZANO", "AbrilFatface.ttf", 1185, 560, 1590, spazio=.035, grasso=7, tira=1.30)
+    base = corpo(t, m, 19, 24, "#0c1a44")
+    stoffa = sfuma([(0, "#2f55b4"), (1, "#1b3580")], 430, 700) * (.92 + .16 * rumore(H, W, 5, 7, 2))[..., None]
+    t.metti(base, luce(stoffa, rilievo(base, "tondo", 13, .9, 2), .56, .56, .12))
+    filo = stringi(base, 4) & ~stringi(base, 9)
+    t.metti(filo, luce(tinto("#f2c14a"), rilievo(filo, "tondo", 3, .8, 1), .62, .5, .4) * (.80 + .20 * np.sign(np.sin((t.X + t.Y) / 5.)))[..., None])
+    t.metti(allarga(m, 3), tinto((.10, .06, .03)))
+    n = rilievo(m, "tondo", 17, .85, 2.2)
+    f = metallo(t, n, ORO, .44, 3, .08, .06)
+    t.metti(m, np.clip(f * 1.10 + pacchia(t, 440, 690) * .16, 0, 1))
+    return t
+
+
 if __name__ == "__main__":
     main(sys.argv[1:])

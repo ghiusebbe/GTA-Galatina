@@ -190,6 +190,9 @@ con `"landmark": "stazione"`, col binario 12 m dietro la facciata.
 traccia solo le tratte che mancano, le altre non si muovono, e una tratta tolta da `ferrovia.json` sparisce coi suoi cavalcavia. I capi del
 binario devono uscire dal cerchio verso fuori, non correre lungo il bordo. Una stradina che finisce sul binario nuovo va tolta da
 `strade.json` prima di lanciarlo (si ritraccia da sola, e con `"esce"` si sceglie un'altra via).
+**Una tratta nuova fra paesi che hanno già la stazione** basta scriverla in `tratte`. `passa` (`"da-a"`: punti lat, lon) la fa andare dove va quella vera; `oltre` è
+il posto dove una linea esce dalla mappa (poco prima del confine, poi in fondo alla campagna che si vede di là) e in `tratte` si usa come un paese: lì il gioco mette
+un tronchino (`Confine.LineaInterrotta`). Il percorso vero si guarda nel DBT della Regione, strato 47. Per ritentare rimetti lo `strade.json` di prima.
 Binari di servizio: quelli importati da OSM, tranne dove `ferrovia.json` ha uno scalo in `scali` (Lecce: binari, banchine rialzate,
 arredi, sottopassaggi da togliere). `python3 Tools/ferrovia.py [paese ...]` li mette nei paesi e aggiunge un `paraurti` in fondo a
 ogni binario morto. I binari di servizio stanno a terra: devono finire prima delle salite verso i ponti (lo controlla il validatore).
@@ -206,6 +209,17 @@ L'aspetto del binario (disegni e pezzi 3D) lo fa `Tools/modelli/binario.py`, con
 rilanciato solo se cambiano i paesi collegati da una strada: completa quello che manca). Quanto è murata una strada: `muretti` (0-1) in `world.json`; l'utente
 vuole che la maggior parte abbia i bordi e che alcune restino aperte. Per aprire un passaggio in un punto preciso (una spiaggia): `"varchi": [lat, lon, metri]` nella strada.
 Rilanciare `genera_minimappa.py` non sposta le strade già tracciate (vedi sotto).
+
+## Confine della mappa
+
+`confine` in `world.json` = la linea fin dove si va sulla terra (dal mare a nord-est verso ovest e poi verso sud: la mappa resta a sinistra; i due capi in mare).
+Oltre, la terra si vede e basta: tienine un chilometro di gioco, così la foschia copre il bordo. Reti, muri e canali li mette `Confine.cs` da solo. Una strada che
+passa la linea finisce in un cantiere, al massimo una volta (lo controlla il validatore); lì `bordi_strade.py` lascia aperti i bordi da solo, per il cartellone.
+
+**Allungare la mappa**: sposta `OVEST` e `NORD` in `costa_osm.py` (un chilometro di gioco oltre il nuovo `confine`), poi in ordine:
+`costa_osm.py --allunga` (aggiunge solo i pezzi nuovi, la costa di prima non si muove), `confine` e strade nuove in `world.json`, `genera_suolo.py --tieni`
+(tiene il suolo di prima), `punte.py`, `genera_minimappa.py --solo-strade`, `genera_rilievo.py`, poi i passi 3 in poi di "Aggiungere una strada" e `segnali_strade.py`.
+Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cresciuta: deve dire "luoghi col terreno cambiato: 0".
 
 ## Aggiungere una strada fra i paesi
 
