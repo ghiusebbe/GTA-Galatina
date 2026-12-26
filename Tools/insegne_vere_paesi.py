@@ -504,7 +504,7 @@ def f():
     strada((3.2, 1.3))
     leg = vero("dark_wood", 1.7, 0, luce=1.1, lucido=.2)
     a = max(margine([[(-1.44, -.40), (-1.28, -.50), (1.28, -.50), (1.44, -.40), (1.38, 0), (1.44, .40), (1.28, .50), (-1.28, .50), (-1.44, .40), (-1.38, 0)]], 0, .02), key=len)
-    inciso(a, [("Il Menestrello", GOTICO, .16, .100, 1.90, .31, None)], leg, liscio(col("rosso"), .5, .2, .2), 0, 0, .010, .050, .010)
+    inciso(a, [("Il Menestrello", GOTICO, .16, .100, 1.96, .32, None)], leg, liscio(col("crema"), .5, .2, .2), 0, 0, .010, .050, .010)
     figura_("banjo", -1.12, .04, .0604, .52, pittura("oro", .25), gradi=0)
     piatta("bombette · carne alla brace", GOTICO, .18, -.270, .0604, 1.84, .140, pittura("oro", .25))
 
@@ -518,7 +518,7 @@ def f():
     z2 = pannello(rett(.60, .60, .06), n, .001, z, smusso=.0003, x=-1.06)
     figura_("airplane-departure", -1.06, 0, z2, .46, plastica("giallo"))
     piatta("Decollo", OVERPASS, -.62, .085, z, 1.52, .32, n, ancora="s", grasso=.004)
-    piatta("moda donna · uomo", OVERPASS, -.61, -.225, z, 1.24, .118, n, ancora="s")
+    piatta("moda donna ·  uomo", OVERPASS, -.61, -.225, z, 1.28, .118, n, ancora="s")
     sagomato([spostata([(-.13, -.030), (.02, -.030), (.02, -.095), (.15, 0), (.02, .095), (.02, .030), (-.13, .030)], 1.22, .03, 40)], .0008, n, z, .0001)
 
 
@@ -538,10 +538,10 @@ def f():
     """Abbigliamento: tre cartellini del prezzo, storti e di tre colori, uno sull'altro."""
     strada((3.2, 1.3))
     n, b = plastica("nero", .5), plastica("bianco", .5)
-    for t, x, y, w, h_, g, c, m, a in (("COSTA", -.55, .200, 1.70, .52, 4, "limone", n, .34), ("POCO", .58, -.06, 1.62, .54, -4, "rosso", b, .36)):
+    for t, x, y, w, h_, g, c, m, a in (("COSTA", -.55, .230, 1.70, .52, 4, "limone", n, .32), ("POCO", .62, -.10, 1.62, .52, -4, "rosso", b, .36)):
         z = pannello(etichetta(w, h_, .20), pittura(c, .05, lucido=.2, sporco=.15), .010, .012 + .014 * (x > 0), smusso=.002, x=x, y=y, gradi=g)
         sagomato([spostata([(px - w / 2 + .10, py) for px, py in poligono(24, .034)], x, y, g)], .0008, n, z, .0001)
-        piatta(t, KNEWAVE, x + .10, y, z, w - .50, a, m, gradi=g)
+        piatta(t, KNEWAVE, x + (.10 if x > 0 else -.02), y, z, w - (.50 if x > 0 else .62), a, m, gradi=g)
     z = pannello(rett(1.46, .20, .02), pittura("bianco", .05, lucido=.2), .008, .012, smusso=.002, x=-.46, y=-.40, gradi=2)
     piatta("moda donna · uomo", KNEWAVE, -.46, -.40, z, 1.24, .125, n, gradi=2)
 
@@ -688,16 +688,16 @@ def f():
     strada((3.2, 1.1))
     r = random.Random(5)
     ver = [pittura(c, .3, lucido=.3) for c in ("bosco", "verde", "oliva", "salvia")]
-    for k in range(34):
-        x = -1.38 + .0836 * k
+    for k in range(56):
+        x = -1.38 + .0502 * k
         y = -.16 + r.uniform(-.06, .06)
         l_ = r.uniform(.34, .58)
         g = r.uniform(-28, 28)
         fo = [(0, 0), (.045, l_ * .35), (.030, l_ * .75), (0, l_), (-.030, l_ * .75), (-.045, l_ * .35)]
-        sagomato([spostata(curva(fo, True), x, y, g)], .006, ver[k % 4], .008 + .006 * (k % 3), .002)
+        sagomato([spostata(curva(fo, True), max(-1.34, min(1.34, x)), y, g)], .004, ver[k % 4], .004 + .0005 * ((k * 17) % 56), .0015)
     z = pannello(rett(2.84, .56, .04), pittura("bianco", .3, lucido=.4), .018, .034, y=-.20)
     piatta("Piante e Petali", LOBSTER, -.46, -.120, z, 1.62, .23, pittura("bosco", .15))
-    piatta("L'Orchidea", GREAT, .88, -.120, z, .92, .23, pittura("fucsia", .15), grasso=.005)
+    piatta("L'Orchidea", PARISIENNE, .90, -.115, z, .92, .23, plastica("fucsia", .5), grasso=.005)
     piatta("fiori · piante", FREDOKA, 0, -.375, z, .92, .110, pittura("bosco", .15))
 
 
@@ -810,7 +810,7 @@ def f():
     piatta("EST CAFÈ", STAAT, -.30, .120, z, 1.86, .40, n, spazio=.02)
     z2 = pannello(poligono(60, .30), ros, .001, z, smusso=.0003, x=1.0, y=.07)
     piatta("3", STAAT, 1.0, .07, z2, None, .38, pittura("panna", .3))
-    piatta("caffè · cornetti · pasticciotti", STAAT, 0, -.325, z, 2.10, .125, n, spazio=.04)
+    piatta("caffè · cornetti · pasticciotti", STAAT, 0, -.325, z, 2.10, .125, plastica("nero", .5), spazio=.04)
 
 
 @insegna("copertino_ovestcafe_tre")
