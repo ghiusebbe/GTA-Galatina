@@ -31,7 +31,7 @@ namespace Salento.Missions
     }
 
     /// <summary>Un'azione in una scena: who/target = tag (o "Uccio"); act = cammina, corri, guarda, colpisci, calcia, spara,
-    /// arma, sale, scende, oppure uno stato animato (Fuma, Telefono, Braccia, Gesticola, Guarda, Riparati, Atterrato...).</summary>
+    /// arma, sale, scende, andatura, oppure uno stato animato (Fuma, Telefono, Braccia, Gesticola, Guarda, Riparati, Atterrato...).</summary>
     [Serializable]
     public class SceneAction
     {
@@ -42,6 +42,8 @@ namespace Salento.Missions
         public string poi;
         public Vector2 offset;
         public int weapon = -1;
+        /// <summary>Come cammina e sta fermo fino alla fine della scena: un id di andature.json (con qualunque act, o da sola con act "andatura").</summary>
+        public string andatura;
     }
 
     /// <summary>Chi è chi nelle scene: il nome che compare in "speaker" e il tag del personaggio.</summary>
@@ -78,6 +80,8 @@ namespace Salento.Missions
         public int weapon = -1;
         /// <summary>Per spawnPeds: "hostile" (attaccano), "ally" (ti seguono), "idle" (stanno fermi).</summary>
         public string behaviour = "idle";
+        /// <summary>Per spawnPeds: come camminano e stanno fermi (id di andature.json). Vuoto = quello di personaggi.json.</summary>
+        public string andatura;
         /// <summary>Se true e il personaggio/veicolo con questo tag viene distrutto, la missione fallisce.</summary>
         public bool mustSurvive;
         /// <summary>Per spawnVehicle: chiuso a chiave, ci si sale solo dal passo enterVehicle con lo stesso tag in poi.</summary>

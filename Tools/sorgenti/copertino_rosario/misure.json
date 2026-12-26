@@ -1,0 +1,213 @@
+{
+ "note": "x lungo la facciata (0 = asse del portale, positivo a destra di chi guarda), d verso la strada (0 = filo del muro di mattoni). Una foto sola, di tre quarti da sinistra: la macchina è stata ricostruita insieme alle misure (scarto 0,94 pixel, stessa soluzione da molte partenze diverse); la scala viene dalla larghezza della facciata sulla foto aerea e dalla cima del campanile sulla carta tecnica (21,48 m). Errore stimato 5 cm sulla facciata e sul campanile, 10-15 cm sulle sporgenze piccole e sul calvario. Quote del modello = altezza sul selciato davanti alla porta +0.044 m.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   -5.0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "v1": {
+   "file": "rosario_copertino.jpg",
+   "lato": [
+    800,
+    1131
+   ],
+   "focale": 1.10076,
+   "camera": [
+    1.10076,
+    -0.00232,
+    -0.84269,
+    0.00181,
+    -26.45182,
+    1.81659,
+    14.13431,
+    0.50277,
+    0.01555
+   ]
+  }
+ },
+ "punti": {
+  "cornicione basso, spigolo sinistro": {
+   "xzd": [
+    -10.764,
+    8.348,
+    0.448
+   ],
+   "v1": [
+    422.0,
+    694.0
+   ]
+  },
+  "cornicione basso, spigolo destro": {
+   "xzd": [
+    10.764,
+    8.348,
+    0.448
+   ],
+   "v1": [
+    760.0,
+    814.0
+   ]
+  },
+  "cornicione alto, spigolo sinistro": {
+   "xzd": [
+    -5.918,
+    15.074,
+    0.563
+   ],
+   "v1": [
+    543.3,
+    491.0
+   ]
+  },
+  "cornicione alto, spigolo destro": {
+   "xzd": [
+    5.918,
+    15.074,
+    0.563
+   ],
+   "v1": [
+    716.0,
+    619.3
+   ]
+  },
+  "colmo del frontone": {
+   "xzd": [
+    0.0,
+    17.349,
+    0.513
+   ],
+   "v1": [
+    638.3,
+    496.0
+   ]
+  },
+  "piede sinistro": {
+   "xzd": [
+    -10.63,
+    -0.018,
+    0.313
+   ],
+   "v1": [
+    421.2,
+    1046.8
+   ]
+  },
+  "piede destro": {
+   "xzd": [
+    10.63,
+    0.025,
+    0.313
+   ],
+   "v1": [
+    754.8,
+    1013.2
+   ]
+  },
+  "piede lesena sinistra": {
+   "xzd": [
+    -5.648,
+    0.01,
+    0.313
+   ],
+   "v1": [
+    533.2,
+    1034.0
+   ]
+  },
+  "campanile, prima cornice davanti": {
+   "xzd": [
+    -14.998,
+    8.289,
+    -0.101
+   ],
+   "v1": [
+    267.5,
+    652.2
+   ]
+  },
+  "campanile, prima cornice dietro": {
+   "xzd": [
+    -14.998,
+    8.289,
+    -4.68
+   ],
+   "v1": [
+    145,
+    700.5
+   ]
+  },
+  "campanile, seconda cornice davanti a sinistra": {
+   "xzd": [
+    -14.856,
+    15.659,
+    -0.242
+   ],
+   "v1": [
+    268,
+    301
+   ]
+  },
+  "campanile, seconda cornice davanti a destra": {
+   "xzd": [
+    -10.208,
+    15.659,
+    -0.242
+   ],
+   "v1": [
+    415.8,
+    408.8
+   ]
+  },
+  "campanile, seconda cornice dietro": {
+   "xzd": [
+    -14.856,
+    15.659,
+    -4.89
+   ],
+   "v1": [
+    146,
+    399
+   ]
+  },
+  "campanile, cornice alta davanti a sinistra": {
+   "xzd": [
+    -14.519,
+    20.815,
+    -0.579
+   ],
+   "v1": [
+    272,
+    78
+   ]
+  },
+  "campanile, cornice alta davanti a destra": {
+   "xzd": [
+    -10.545,
+    20.815,
+    -0.579
+   ],
+   "v1": [
+    398.5,
+    199
+   ]
+  },
+  "campanile, cornice alta dietro": {
+   "xzd": [
+    -14.519,
+    20.815,
+    -4.553
+   ],
+   "v1": [
+    166,
+    185.8
+   ]
+  }
+ }
+}

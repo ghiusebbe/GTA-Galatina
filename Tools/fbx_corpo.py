@@ -61,7 +61,8 @@ class Fbx:
         b = open(percorso, "rb").read()
         if not b.startswith(b"Kaydara FBX Binary"):
             raise SystemExit(f"{percorso}: non è un FBX (segnaposto di Git LFS? git lfs pull --include=...)")
-        assert struct.unpack("<I", b[23:27])[0] < 7500
+        self.nuovo = struct.unpack("<I", b[23:27])[0] >= 7500        # dal 7.5 le posizioni sono a 64 bit: si legge, non si riscrive
+        capo, vuoto = ("<QQQB", 25) if self.nuovo else ("<IIIB", 13)
 
         def prop(o):
             t = chr(b[o]); o += 1
@@ -74,10 +75,10 @@ class Fbx:
             return (t, Arr(t, b[o + 12:o + 12 + c], n, e)), o + 12 + c
 
         def nodo(o):
-            fine, quante, _, ln = struct.unpack_from("<IIIB", b, o)
+            fine, quante, _, ln = struct.unpack_from(capo, b, o)
             if fine == 0:
-                return None, o + 13
-            o += 13
+                return None, o + vuoto
+            o += vuoto
             nome = b[o:o + ln].decode(); o += ln
             pr, fi, chiuso = [], [], False
             for _ in range(quante):
@@ -104,6 +105,7 @@ class Fbx:
         return next(x for x in self.radici if x.nome == nome)
 
     def salva(self, percorso):
+        assert not self.nuovo, "gli FBX dal 7.5 in su qui si leggono soltanto"
         o = bytearray(self.testa)
 
         def nodo(n):

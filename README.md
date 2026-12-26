@@ -124,7 +124,7 @@ Non usa file di altri giochi.
 
 - **Mappa**: © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), Regione Puglia – SIT Puglia, Copernicus DEM.
 - **Veicoli**: in gran parte di [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) e altri autori su Sketchfab (CC-BY 4.0), modificati; alcuni sono nostri.
-- **Personaggi**: Microsoft Rocketbox (MIT), Quaternius, MakeHuman e Scitizia People (CC0).
+- **Personaggi**: Microsoft Rocketbox (MIT), Quaternius, MakeHuman e Scitizia People (CC0); camminate da "The 100STYLE Dataset" di Ian Mason (CC BY 4.0), modificate.
 - **Monumenti**: nostri, fatti con Blender. **Arredi e suoli**: in gran parte Poly Haven (CC0).
 
 L'elenco completo, con tutti gli autori e i link, è in **[CREDITI.md](Docs/Salento/CREDITI.md)**.

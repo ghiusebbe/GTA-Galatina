@@ -12,6 +12,7 @@ Controlla i dati del Salento senza aprire Unity:
 
 Uso:  python3 Tools/validate_salento.py
 """
+import glob
 import json
 import math
 import os
@@ -262,6 +263,49 @@ def main():
     if world.get("startPoi") not in pois:
         errors.append(f"startPoi '{world.get('startPoi')}' inesistente")
 
+    # --- andature.json: ogni andatura ha le sue clip e una velocità possibile (Core/Andature.cs, Tools/andature_100style.py)
+    andature = {"normale"}
+    try:
+        for a in json.load(open(os.path.join(ROOT, "andature.json"), encoding="utf-8"))["andature"]:
+            if a["id"] in andature:
+                errors.append(f"andature.json: '{a['id']}' è doppia")
+            andature.add(a["id"])
+            for k in ("fermo", "passo", "corsa", "parla"):
+                if (k in a or k in ("fermo", "passo")) and not os.path.exists(os.path.join(ROOT, "Personaggi", "Clip", f"{a.get(k)}.anim")):
+                    errors.append(f"andature.json: '{a['id']}' non ha la clip '{k}' in Personaggi/Clip")
+            if not 0.2 <= a["velocita"] <= 3 or ("corsa" in a) != ("velocitaCorsa" in a) or a.get("velocitaCorsa", 9) <= a["velocita"]:
+                errors.append(f"andature.json: '{a['id']}' ha una velocità che non torna")
+    except (OSError, KeyError, json.JSONDecodeError) as e:
+        errors.append(f"andature.json non si legge ({e!r})")
+
+    # --- gesti.json: ogni gesto dei dialoghi ha la clip e lo stato nel controller (Core/Gesti.cs, Tools/gesti_rocketbox.py)
+    with open(os.path.join(ROOT, "Personaggi", "Personaggio.controller"), encoding="utf-8") as fh:
+        controller = fh.read()
+    stati = set(re.findall(r"\nAnimatorState:\n(?:  .*\n)*?  m_Name: (.+)\n", controller))
+    clip = set()
+    for f in glob.glob(os.path.join(ROOT, "Personaggi", "Clip", "*.anim.meta")):
+        clip |= set(re.findall(r"^guid: (\w+)", open(f, encoding="utf-8").read(), re.M))
+    for pezzo in controller.split("\n--- "):
+        for g in re.findall(r"m_Motion: \{fileID: 7400000, guid: (\w+)", pezzo):
+            if g not in clip:
+                errors.append(f"Personaggio.controller: '{re.search('m_Name: (.*)', pezzo).group(1)}' usa una clip che in Personaggi/Clip non c'è")
+    try:
+        gesti = json.load(open(os.path.join(ROOT, "gesti.json"), encoding="utf-8"))["gesti"]
+        for g in gesti:
+            if g["id"] not in stati and g["chi"] != "fermo":
+                errors.append(f"gesti.json: '{g['id']}' non è uno stato di Personaggio.controller (rilancia Tools/gesti_rocketbox.py --controller)")
+            if not os.path.exists(os.path.join(ROOT, "Personaggi", "Clip", g["clip"] + ".anim")):
+                errors.append(f"gesti.json: '{g['id']}' non ha la clip '{g['clip']}' in Personaggi/Clip")
+            if g["chi"] not in ("parla", "ascolta", "mossa", "attesa", "posa", "fermo") or (g["chi"] != "posa" and (g["chi"] in ("mossa", "attesa")) != ("durata" in g)):
+                errors.append(f"gesti.json: '{g['id']}' ha 'chi' o 'durata' che non tornano")
+        for chi, umore in (("parla", None), ("ascolta", None), ("mossa", "si"), ("mossa", "no"), ("mossa", "boh"), ("attesa", None), ("fermo", None)):
+            for lei in (False, True):
+                if not any(g["chi"] == chi and g.get("umore") == umore and g["id"].endswith("_lei") == lei for g in gesti):
+                    errors.append(f"gesti.json: nessun gesto '{chi}' {umore or 'normale'} per {'le donne' if lei else 'gli uomini'}")
+    except (OSError, KeyError, json.JSONDecodeError) as e:
+        errors.append(f"gesti.json non si legge ({e!r})")
+    azioni = stati | {"andatura", "cammina", "corri", "guarda", "colpisci", "calcia", "spara", "arma", "sale", "scende"}
+
     # --- missioni
     mdir = os.path.join(ROOT, "missions")
     missions = {}
@@ -340,6 +384,8 @@ def main():
                 errors.append(f"{at}: tag '{s.get('tag')}' usato dopo il suo 'despawn' (non esiste più)")
             elif t in ("enterVehicle", "killAll", "escape", "despawn", "attack") and s.get("tag") not in tags:
                 errors.append(f"{at}: tag '{s.get('tag')}' usato prima di essere creato")
+            if s.get("andatura") and (t != "spawnPeds" or s["andatura"] not in andature):
+                errors.append(f"{at}: andatura '{s['andatura']}' che non è in andature.json, o su un passo che non è spawnPeds")
             if s.get("locked"):
                 dopo = m.get("steps", [])[i + 1:]
                 apre = next((k for k, x in enumerate(dopo) if x.get("type") == "enterVehicle" and x.get("tag") == s.get("tag")), None)
@@ -372,6 +418,12 @@ def main():
                             errors.append(f"{at}: azione '{a.get('act')}' con {k} '{v}' prima che il tag esista")
                     if a.get("poi") and a["poi"] not in pois and a["poi"] not in towns:
                         errors.append(f"{at}: azione con poi '{a['poi']}' inesistente")
+                    if a.get("act") not in azioni:
+                        errors.append(f"{at}: azione '{a.get('act')}' che non esiste: né un'azione né uno stato di Personaggio.controller")
+                    if a.get("andatura") and a["andatura"] not in andature:
+                        errors.append(f"{at}: azione con andatura '{a['andatura']}' che non è in andature.json")
+                    if a.get("act") == "andatura" and not a.get("andatura"):
+                        errors.append(f"{at}: azione 'andatura' senza dire quale")
         if timer_at:
             warnings.append(f"{timer_at}: il timer resta acceso fino alla fine della missione (manca 'clearTimer')")
 
@@ -526,6 +578,14 @@ def main():
             res = o.get("risorsa") or f"Salento/Personaggi/{o.get('id', '')}"
             if not resource_exists(res):
                 errors.append(f"personaggi.json: outfit giocatore '{o.get('id')}' punta a risorsa mancante '{res}'")
+
+        for dove, a in ([(f"archetipo '{x.get('id')}'", y.get("id")) for x in cdata.get("archetipi", []) for y in x.get("andature", [])]
+                        + [(f"personaggio '{x.get('id')}'", x["andatura"]) for x in cdata.get("personaggi", []) if x.get("andatura")]):
+            if a not in andature:
+                errors.append(f"personaggi.json: {dove} ha andatura '{a}' che non è in andature.json")
+        for x in cdata.get("archetipi", []):
+            if any(y.get("peso", 1) < 0 for y in x.get("andature", [])):
+                errors.append(f"personaggi.json: archetipo '{x.get('id')}' ha un'andatura con peso negativo")
 
         for c in cdata.get("personaggi", []):
             cm = c.get("model")

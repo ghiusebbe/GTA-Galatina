@@ -26,8 +26,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Monumento alle vittime in mare (servono foto)
 
 **Copertino**
-- ✅ Castello · Basilica (chiesa madre) · Santuario di San Giuseppe · Monumento ai Caduti
-- 🔨 Chiesa della Beata Vergine del Rosario
+- ✅ Castello · Basilica (chiesa madre) · Santuario di San Giuseppe · Chiesa della Beata Vergine del Rosario · Monumento ai Caduti
 - ❌ Porta di San Giuseppe · Chiese: San Giuseppe Patriarca, Santa Chiara
 
 **Corigliano d'Otranto**
@@ -49,8 +48,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Annunziata (Santa Lucia), Madonna Odigitria
 
 **Gallipoli**
-- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Santa Cristina · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
-- 🔨 Chiesa del Sacro Cuore
+- ✅ Castello e Rivellino · Cattedrale di Sant'Agata · San Francesco d'Assisi · Purità · Canneto · San Giuseppe e Buona Morte · Santa Maria degli Angeli · San Domenico al Rosario · Crocifisso · Immacolata · Santa Cristina · Sacro Cuore · Fontana Greca · Ponte del Seicento · Mercato del pesce · Ristorante Malechiaro · Palazzo di Vetro · Monumento ai Caduti
 - ❌ Chiese: Anime, Santi Medici · Palazzo Grumesi · Monumento ai Caduti del Mare (servono foto)
 
 **Lecce**
@@ -79,6 +77,10 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Castello · Cattedrale · San Pietro · Torre dell'Orologio · Faro di Punta Palascia · Cava di bauxite · Monumento agli Eroi e ai Martiri
 - ❌ Palazzo Lopez · Chiese: Santa Maria dei Martiri, Madonna dell'Altomare, Santa Maria del Passo, Sant'Antonio
 
+**Porto Cesareo**
+- ✅ Torre Cesarea · Sulla costa, fuori dal paese: Torre Lapillo, Torre Chianca, ruderi di Torre Castiglione
+- ❌ Cappelle: Madonna del Perpetuo Soccorso, Santa Cesarea · Municipio
+
 **Salice Salentino**
 - ✅ Chiesa Madre
 - ❌ Chiesa dell'Immacolata · Monumento ai Caduti (servono foto)
@@ -102,8 +104,16 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Chiese: Sant'Antonio, Madonna del Curato, Santi Medici · Statua "L'Emigrante" (servono foto)
 
 **Mare e campagna**
-- ✅ Porto Cesareo: Torre Cesarea · San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta · Galatina: Cementificio
+- ✅ San Cataldo: Faro, Molo di Adriano · San Foca: Torre · Roca: Grotta della Poesia, Torre · Torre dell'Orso: Due Sorelle · Torre Colimena: Torre · Torre San Giovanni: Faro · Santa Maria al Bagno: Quattro Colonne · Torre Santa Caterina · Masseria Li Ragni · Uliveto di nonna Tetta · Cava di pietra delle missioni · Porto Selvaggio: pineta e caletta · Galatina: Cementificio
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
+
+**Torri costiere** (tabella con i punti in "Da fare")
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto
+- 🔨 Nardò: Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace
+- ❌ Le altre 34 della costa fra Torre Veneri e Torre delle Saline
+
+**Paesi nuovi, non ancora in gioco** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`)
+- ❌ 22 per primi e 20 in più: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -126,7 +136,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 171 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano monumenti ai caduti e pochi altri luoghi: vedi "Da fare" |
+| Luoghi | 178 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (37), monumenti ai caduti, pochi altri luoghi e 42 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -148,8 +158,9 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Chiesa della Beata Vergine del Rosario, Copertino | `copertino_rosario` | `claude/magical-brown-vntone` | 25/12/2026 |
-| Chiesa del Sacro Cuore, Gallipoli | `gallipoli_sacro_cuore` | `claude/magical-brown-vntone` | 25/12/2026 |
+| Torre Inserraglio (Nardò) | `torreinserraglio_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
+| Torre Sant'Isidoro (Nardò) | `torresantisidoro_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
+| Torre Squillace (Nardò) | `torresquillace_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 
 ## Fatti
 
@@ -177,6 +188,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Copertino | Castello | `copertino_castello` | in gioco | |
 | Copertino | Basilica di Santa Maria ad Nives (chiesa madre) | `copertino_basilica` | in gioco | scelta dall'utente il 24/12/2026 fra due versioni (l'altra sta nel commit `c5ef769e`); nuova, 24/12/2026, misurata su cinque foto, sulla sagoma della mappa e sulla Carta Tecnica: campanile di 35 m con le colonne a coppie, portale rinascimentale coi due leoni e la Madonna, facciata a capanna col portale di bronzo, contrafforti e finestroni a pera, sagrato con tre gradini e vasi; 109.591 triangoli (24.986 da lontano). Abside, fianco sud e facce nascoste del campanile stimati. Non ancora vista in gioco |
 | Copertino | Santuario di San Giuseppe da Copertino | `copertino_san_giuseppe` | in gioco | scelta dall'utente il 24/12/2026 fra due versioni (l'altra sta nel commit `c28894c5`); nuovo, 24/12/2026, misurato su due foto, sulla sagoma della mappa e sulla Carta Tecnica: facciata curva a due ordini con lesene e capitelli, portale bianco con finestra, nicchie, volute, guglie, stemma e croce; dietro il tiburio a otto lati, i contrafforti, l'abside a cupola e le terrazze; 58.884 triangoli (25.000 da lontano). Fianchi e retro stimati. Non ancora visto in gioco |
+| Copertino | Chiesa della Beata Vergine del Rosario, su Via Magistrato Mariano | `copertino_rosario` | in gioco | nuova, 25/12/2026, misurata su una foto di tre quarti, Carta Tecnica e ortofoto: facciata di mattoni rossi e pietra a due ordini, rosoni traforati, portale coi mezzi frontoni curvi e la statuetta, finestrone a grata con l'arco di foglie, frontone rosa e croce di ferro; campanile di mattoni con l'orologio, due campane e il parapetto a croci; calvario di marmo nel recinto di ferro; dietro navate, transetto e cupola bassa; 87.900 triangoli (22.300 da lontano); non ancora vista in gioco; stimati fianco destro e retro (vedi `Tools/sorgenti/copertino_rosario/LEGGIMI.md`) |
 | Lecce | Basilica di Santa Croce | `lecce_santa_croce` | in gioco | facciata rifatta a dicembre 2026 sul modello che c'era (corpo e cupola tenuti); 178.266 triangoli, il più pesante; versione nuova non ancora vista in gioco; stimati retro e cupola (vedi `Tools/sorgenti/lecce_santa_croce/LEGGIMI.md`) |
 | Lecce | Porta Napoli | `lecce_porta_napoli` | in gioco | |
 | Lecce | Porta Rudiae | `lecce_porta_rudiae` | in gioco | nuova, 24/12/2026, sulle misure di un rilievo pubblicato, su foto e ortofoto: Sant'Oronzo in cima con Sant'Irene e San Domenico, i busti dei fondatori leggendari, le iscrizioni, il lato verso Via Libertini; le auto ci passano sotto. 31 mila triangoli, 2.900 da lontano. Stimati la terrazza e le vesti dei busti. Non ancora vista in gioco |
@@ -227,6 +239,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Gallipoli | Oratorio dell'Immacolata Concezione, Via Raymondo Alessandro Pasca | `gallipoli_immacolata` | in gioco | nuovo, 25/12/2026, misurato su una panoramica, OpenStreetMap, Carta Tecnica e ortofoto: facciata ocra e azzurra con due porte a timpano, finestrone con la stella a sei punte, lesene coi capitelli a foglie (quello di destra ha perso la tinta), cornicione scrostato coi coppi, fastigio a volute con la croce di pietra; muretto del cortile, tre aiuole di piante grasse, panettoni e cartello; 34.775 triangoli, 24.983 da lontano, 416 di collisione; fianchi, retro, tetto e muro dietro il pannello del giubileo stimati; panettoni spostati sul bordo della strada; non provato in gioco |
 | Gallipoli | Cappella di Santa Cristina, sulla banchina del porto | `gallipoli_santa_cristina` | in gioco | nuova, 25/12/2026, misurata su una foto (scarto medio 1,3 pixel), OpenStreetMap, Carta Tecnica e ortofoto: scatola bianca col muro di facciata dritto più alto del tetto di coppi, cimasa di tufo, pilastrino con la corona di foglie sopra una base a volute, frontoncino consumato, porta di legno coi quadrifogli, due palle di pietra agli spigoli, leggio con la targa; 7.526 triangoli, 2.329 da lontano, 92 di collisione; fianco destro, retro e colmo del tetto stimati; i due gradini fra piazza e banchina non ci sono; stradina della banchina stretta a 4,6 m; non provata in gioco |
 | Gallipoli | Santuario di Santa Maria del Canneto | `gallipoli_canneto` | in gioco | nuovo, 24/12/2026, misurato su tre foto risolte insieme (scarti di 3-4 pixel su 1.920), DBT e ortofoto: loggia color ocra con tre archi, capitelli e ghiere scolpite, cancelli di ferro, volte, portale di pietra scura col timpano spezzato, facciata alta col medaglione dipinto e la croce, campanile di carparo, case bianche attorno e gradinata; prima era una sagoma. 33.926 triangoli, 8.951 da lontano, collisioni 552. Stimati il retro, i lati delle case bianche e i tetti bassi; targhe e cartello senza parole; porte chiuse; non ancora visto in gioco; fonti in `Tools/sorgenti/gallipoli_canneto` |
+| Gallipoli | Chiesa del Sacro Cuore, su Piazza Tellini | `gallipoli_sacro_cuore` | in gioco | nuova, 25/12/2026, misurata su una foto di fronte, Carta Tecnica e ortofoto: quattro pilastri a coste alti fino a 25 metri, tre portali a triangolo coi gradoni, mosaico del Sacro Cuore, rosone traforato, campanile con l'orologio, ala del convento con le trifore e il portico; davanti il cortile con la cancellata, gli ulivi, la siepe e le panchine; 79.600 triangoli (24.800 da lontano); non ancora vista in gioco; stimati fianchi, retro e metà sinistra del convento (vedi `Tools/sorgenti/gallipoli_sacro_cuore/LEGGIMI.md`) |
 | Castro | Castello Aragonese | `castro_castello` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte alla quota della strada); non ancora visto in gioco |
 | Castro | Cattedrale dell'Annunziata | `castro_cattedrale` | in gioco | dicembre 2026; rivisto il 24/12/2026 (porte e gradini alla quota della strada); non ancora visto in gioco |
 | Castro | Torre Capanne e mura | `castro_torrione` | in gioco | dicembre 2026; rivisto il 24/12/2026 (base e terrazzo sul terreno vero); non ancora visto in gioco; vasi con gazanie CC0 |
@@ -277,6 +290,11 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Otranto | Torre dell'Orologio | `otranto_torre_orologio` | in gioco | nuova, 24/12/2026, misurata su tre foto risolte insieme (scarti di 1-2 pixel), OpenStreetMap, Carta Tecnica e ortofoto: torre del 1799 larga 3,1 m e alta 18, lesene lisce, porticina, stemma, finestra ad arco ribassato, quadrante verde coi numeri romani, vela con volute e due campane; a sinistra la casetta con la terrazza, la ringhiera coi vasi e gli sportelli della cabina elettrica; 12.483 triangoli (6.126 da lontano); fianco nord e retro stimati; non ancora vista in gioco |
 | Otranto | Monumento agli Eroi e ai Martiri, sul lungomare | `otranto_eroi` | in gioco | nuovo, 24/12/2026, misurato su due foto risolte insieme e sulle ortofoto: gradoni quadrati di 6,5 m, dado col giro di scudi e foglie di bronzo, fascia di rilievi (teschi di bue col festone, battaglia del 1480, martiri), piedistallo con la dedica e, a 10 metri d'altezza, la figura di bronzo coronata con la croce, la spada e la bandiera; 75.159 triangoli (24.995 da lontano, collisioni 132); stimati il retro e i due lati della fascia (vedi `Tools/sorgenti/otranto_eroi/LEGGIMI.md`); al posto della statua generica; non ancora visto in gioco |
 | Porto Cesareo | Torre Cesarea | `portocesareo_torre` | in gioco | dicembre 2026 |
+| Porto Cesareo | Torre Lapillo, sulla costa a nord | `torrelapillo_torre` | in gioco | nuova, 25/12/2026, misurata su due foto con la fotocamera ricostruita, rilievi e ortofoto: torre del 1568 coi beccatelli, le caditoie e i merli consumati, scalone su tre archi che si sale fino alla porta, piazzale di chianche col muretto di pietrame, prati, vasi e panchine; 57.115 triangoli (9.672 da lontano); non ancora vista in gioco; stimati i lati sud ed est (vedi `Tools/sorgenti/torrelapillo_torre/LEGGIMI.md`) |
+| Porto Cesareo | Torre Chianca, sulla punta di Scala di Furno | `torrechianca_torre` | in gioco | nuova, 25/12/2026, misurata allo stesso modo su due foto e sulle ortofoto: piede a scarpa, parapetto alto coi cordoni tondi, tre caditoie per lato, porta larga a terra, staccionata di legno, panchine e pannello; 27.617 triangoli (10.067 da lontano); non ancora vista in gioco; stimati i lati sud ed est (vedi `Tools/sorgenti/torrechianca_torre/LEGGIMI.md`) |
+| Porto Cesareo | Ruderi di Torre Castiglione | `torrecastiglione_torre` | in gioco | nuovi, 25/12/2026, pianta dalle ortofoto e aspetto da una foto sola da nord: il cumulo di pietre del crollo coi mozziconi dei muri attorno a una conca di terra, il sentierino fra due file di massi, erba e cespugli; 54.587 triangoli (20.448 da lontano); non ancora visti in gioco; stimate le facce dei muri che la foto non mostra (vedi `Tools/sorgenti/torrecastiglione_torre/LEGGIMI.md`) |
+| Nardò | Torre Uluzzo, sopra la baia, nel parco di Porto Selvaggio | `torreuluzzo_torre` | in gioco | nuova, 26/12/2026, misurata su quattro foto dal drone risolte insieme e su un prospetto: la torre mezza crollata del 1568 col blocco pieno di sotto, il piano alto pieno di macerie ed erba, il dente di nord a dieci metri, le caditoie rimaste, le due grotte alla base, il mucchio del crollo e il muretto a secco; 97.369 triangoli (20.359 da lontano, collisioni 1.904); la costa attorno è quella vera, 28 metri sopra il mare; non ancora vista in gioco; stimati l'interno e il fondo delle grotte (vedi `Tools/sorgenti/torreuluzzo_torre/LEGGIMI.md`) |
+| Nardò | Torre dell'Alto (Santa Maria dell'Alto), sopra Porto Selvaggio | `torrealto_torre` | in gioco | nuova, 26/12/2026, dai prospetti in scala di un rilievo laser, controllata su una foto e su tre foto aeree: la torre quadrata del 1568-69 in cima alla scogliera, col doppio zoccolo, la scarpa, il cordone, beccatelli e caditoie, la torretta, lo scalone di tre rampe su tre archi dove si sale davvero; 63.664 triangoli (20.798 da lontano, collisioni 1.995) più 180 pini d'Aleppo; 36 metri sopra il mare su una punta sua; non ancora vista in gioco; stimati il colore degli altri tre lati e le cose sul terrazzo (vedi `Tools/sorgenti/torrealto_torre/LEGGIMI.md`) |
 | San Cataldo | Faro di San Cataldo | `sancataldo_faro` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto e delle ortofoto: torre ottagonale bianca del 1897 (lanterna a 24,4 m dalla strada), casa dei fanalisti con cornicione e persiane, due scale, casotto con loggia, cortile rialzato, recinto scrostato, casottino; 13.375 triangoli (9.453 da lontano, collisioni 416); di notte la luce è fissa: 2 s accesa, 3 spenta; stimati cancello, porte dei casotti e profondità della loggia (vedi `Tools/sorgenti/sancataldo_faro/LEGGIMI.md`); non ancora visto in gioco |
 | San Cataldo | Molo di Adriano | `sancataldo_molo` | in gioco | nuovo, 24/12/2026, sul rilievo in scala di uno studio del 2019 posato sulle ortofoto: 67 metri di molo romano dal giardino al mare, quattro filari di blocchi coi giunti veri e i vuoti al loro posto, nucleo di pietre e malta rosata coi solchi, catene in fondo, blocchi forati delle gru, resto della bitta di marmo, massi caduti e cortina che continua sott'acqua; ci si cammina sopra; 81.657 triangoli (19.622 da lontano, collisioni 1.500); la riva lì attorno è tornata spiaggia; stimati colori e lato di levante (vedi `Tools/sorgenti/sancataldo_molo/LEGGIMI.md`); non ancora visto in gioco |
 | Torre San Giovanni | Faro a scacchi | `torresangiovanni_faro` | in gioco | dicembre 2026; di notte la luce è fissa: 2 s accesa, 2 spenta |
@@ -453,16 +471,150 @@ I personaggi e i veicoli che mancano sono nelle loro sezioni, qui sopra.
 | Galatina | Santa Caterina: rifare la facciata senza foto incollate | solo se l'utente lo chiede |
 | Ugento | Statua "L'Emigrante" | oggi una statua generica; cercate foto il 24/12/2026 senza trovarne: ne serve una dell'utente |
 
+### Porto Cesareo, chiesti dall'utente il 25/12/2026
+
+| Luogo proposto | Note |
+|---|---|
+| Cappelle della Madonna del Perpetuo Soccorso e di Santa Cesarea | 50 m a nord della Torre Cesarea; oggi edifici generici, a dicembre non si erano trovate foto: riprovare, o chiederle all'utente |
+| Municipio | oggi edificio generico, al posto giusto |
+
 ### Scelti in più il 23/12/2026
 
 Finiti il 24/12/2026: sono tutti nella tabella dei luoghi, l'ultimo è Santo Stefano a Soleto.
 
-Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Abbazia di Cerrate, Chiesa dei Diavoli a Tricase.
+Scartati per ora, senza una categoria di foto trovata: Porta Alfonsina a Otranto (c'è già nelle mura), Chiesa dei Diavoli a Tricase.
+L'Abbazia di Cerrate era qui, ma le foto ci sono (72): è in "Monumenti dei paesi nuovi".
 Il Centopietre di Patù ha 51 foto, ma quasi tutte dell'interno.
 
 ### Edifici importanti ancora generici negli altri paesi
 
 Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
+
+### Monumenti dei paesi nuovi (chiesti dall'utente il 26/12/2026)
+
+I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi **non sono ancora in gioco**. Quindi:
+
+- **Un modello si comincia solo quando il suo paese è in `main`**: prima mancano la via, il terreno e la pianta su cui misurarlo. Fanno eccezione i tre in campagna
+  della seconda tabella, che aspettano solo la mappa allungata (ramo `claude/determined-pascal-1h7y9r`).
+- Nessuno è obbligatorio per far uscire il paese: finché manca, chiese e palazzi ci sono lo stesso, generici.
+- L'ordine dei paesi è quello di `DA_FARE.md`; dentro un paese si parte dalla prima tabella.
+- **Punto** viene da OpenStreetMap o Wikidata: si controlla sulla foto aerea. **Foto** è quante ce ne sono nella categoria del monumento su Wikimedia Commons (contate il
+  26/12/2026; 1 = almeno una, spesso è l'unica). "Da cercare" = nessuna categoria sua. Con una foto sola si cerca altro prima di cominciare, o si chiede all'utente.
+- Stazioni di Squinzano, San Pancrazio, Carmiano, Poggiardo, Taviano e Presicce: niente da modellare, usano quella uguale per tutti.
+
+**Per primi: 22**
+
+| Paese | Luogo | Punto (lat, lon) | Foto | Note |
+|---|---|---|---|---|
+| Squinzano | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
+| Squinzano | Santuario della Santissima Annunziata | 40.440983, 18.045625 | da cercare | 44 foto nella categoria del paese |
+| Frigole | Chiesa | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
+| San Pancrazio Salentino | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
+| Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
+| Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | da cercare | a 90 m dalla chiesa; 15 foto nella categoria del paese |
+| Cellino San Marco | Chiesa dei Santi Marco e Caterina | 40.472027, 17.965932 | 1 |  |
+| Presicce | Chiesa Madre di Sant'Andrea | 39.898547, 18.261524 | 9 |  |
+| Presicce | Colonna di Sant'Andrea | 39.898408, 18.261171 | da cercare | davanti alla chiesa, probabile che si veda in quelle foto; con le statue delle quattro Virtù: skill `salento-monumenti-statue` |
+| Ruffano | Chiesa Madre della Natività | 39.985342, 18.247655 | 4 | una loggia la lega al Castello Brancaccio, qui sotto: guardarli insieme |
+| Ruffano (Torrepaduli) | Santuario di San Rocco | 39.988561, 18.253099 | 4 | è quello della notte della pizzica scherma: buono per una missione |
+| Borgagne | Castello | 40.239429, 18.376679 | 1 |  |
+| Casalabate | Casa dell'Abate | 40.497934, 18.123057 | da cercare | il punto è solo su OpenStreetMap: controllare sulla foto aerea che cosa è rimasto |
+| Torre Santa Susanna | Castello | 40.466556, 17.739841 | 1 | oggi è un albergo: nel gioco solo "Castello", senza il nome vero |
+| Monteruga | Villaggio abbandonato: chiesa, piazza e case attorno | 40.354729, 17.842247 | 1 | un modello solo, in rovina; case, scuola e piazza ci sono ancora |
+| Carmiano | Chiesa matrice dell'Assunta | 40.344548, 18.045796 | da cercare | 8 foto nella categoria del paese |
+| Poggiardo | Chiesa Matrice di San Salvatore | 40.053099, 18.377608 | da cercare | 57 foto nella categoria del paese |
+| Acaya | Castello | 40.333512, 18.296093 | 32 |  |
+| Acaya | Porta con la statua di Sant'Oronzo e mura | da cercare | da cercare | 11 foto nella categoria del borgo; le mura vogliono anche `terrapieni.json` |
+| Taviano | Chiesa di San Martino | 39.982311, 18.087677 | 1 |  |
+| Avetrana | Castello col torrione | 40.349941, 17.724318 | 9 |  |
+| Avetrana | Porta San Biagio | 40.350872, 17.726000 | da cercare | 17 foto nella categoria del paese |
+
+**In più, se c'è voglia: 20**
+
+| Paese | Luogo | Punto (lat, lon) | Foto | Note |
+|---|---|---|---|---|
+| Fra Squinzano e Casalabate | **Abbazia di Santa Maria di Cerrate** | 40.458588, 18.115593 | 72 | la più bella di tutte: chiesa romanica col portico, pozzo, masseria. **Non è in un paese**: basta la mappa allungata |
+| Fra Cellino e San Pancrazio | Tempietto di San Miserino | 40.480027, 17.860723 | 1 | piccolo, ottagonale, in campagna. **Non è in un paese**: basta la mappa allungata |
+| Sopra Torre Santa Susanna | Chiesetta di San Pietro a Crepacore | 40.500408, 17.763352 | 2 | bizantina, in campagna. **Non è in un paese**: basta la mappa allungata |
+| Squinzano | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
+| Calimera | Chiesa dell'Immacolata | 40.249944, 18.282599 | 1 |  |
+| Calimera | Chiesetta di San Vito | 40.248293, 18.293233 | da cercare | ha dentro la pietra col buco dove si passa a Pasquetta: buona per una missione |
+| Calimera | Stele greca nei giardini pubblici | 40.253870, 18.275902 | da cercare | piccola, regalata da Atene; il punto è quello dei giardini |
+| Presicce | Palazzo Ducale | 39.898675, 18.260763 | 1 | a 70 m dalla Chiesa Madre |
+| Presicce | Castello di Acquarica | 39.906253, 18.249984 | 4 | quasi 1,3 km dalla piazza: serve un raggio largo o un lobo |
+| Ruffano | Castello Brancaccio | 39.985234, 18.247631 | 1 | con la loggia che passa sopra il vicolo |
+| Ruffano | Porta Terra e Porta Mare | 39.985770, 18.246702 e 39.984920, 18.246958 | 8 e 2 | le due porte del borgo |
+| Ruffano | Torre dell'orologio | 39.985240, 18.247135 | 4 |  |
+| Ruffano | Vittoria Alata | 39.983751, 18.247532 | 4 | statua: skill `salento-monumenti-statue` |
+| Borgagne | Chiesa della Presentazione del Signore | 40.238773, 18.374896 | 3 | su OpenStreetMap si chiama Sant'Antonio |
+| Torre Santa Susanna | Chiesa Madre e Colonna di Santa Susanna | 40.464518, 17.739794 | da cercare | la colonna è a 110 m, in un altro punto (40.463824, 17.740677); 8 foto nella categoria del paese |
+| Poggiardo (Vaste) | Palazzo Baronale e Chiesa Madre di Vaste | 40.047404, 18.387376 | 2 e 2 | oltre 1 km da Poggiardo: serve un lobo |
+| Acaya | Chiesa di Santa Maria della Neve e Torre dell'orologio | 40.334764, 18.297046 | da cercare | la torre è a 40 m dalla chiesa |
+| Avetrana | Chiesa di San Giovanni Battista | 40.350327, 17.725607 | 13 |  |
+| Avetrana | Palazzo Torricelli con la Torre dell'Orologio | 40.349839, 17.725831 | 3 | torre e palazzo a 20 m |
+| Avetrana | Palazzo Imperiali | 40.349330, 17.724162 | 1 | a 70 m dal castello |
+
+Con le tre torri a nord (qui sotto, in "Da non fare ancora") sono 45.
+
+### Torri costiere, tutte (chieste dall'utente il 25/12/2026)
+
+L'utente le vuole **tutte**. Nella mappa ce ne stanno 49 ancora esistenti (47 in provincia di Lecce, 2 di Manduria):
+
+- **12 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto.
+- **37 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle vicine a posti già fatti
+  (dell'Orso, del Serpe, dell'Orte, del Pizzo).
+
+Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
+[Wikipedia](https://en.wikipedia.org/wiki/Coastal_towers_in_Salento), punti e "Rudere" da OpenStreetMap, che può sbagliare: lo stato vero si guarda
+sulle foto, e dove restano ruderi si fanno i ruderi, non la torre intera. Nessuna ha ancora il luogo in `world.json`: va aggiunto prima del modello (skill `salento-mondo`).
+"Strada" è la distanza in gioco dalla strada fra i paesi più vicina: oltre i 400 m di solito serve una stradina o un sentiero.
+Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una punta che nella mappa accorciata diventa uno spuntone, la riva vera si mette con `Tools/punte.py`.
+
+| Torre | Comune | Punto (lat, lon) | Rudere | Strada | Note |
+|---|---|---|---|---|---|
+| Torre Veneri | Lecce | 40.418786, 18.269206 | no | 350 m |  |
+| Torre Specchia Ruggeri | Vernole | 40.327744, 18.375102 | sì | 170 m |  |
+| Torre dell'Orso | Melendugno | 40.274506, 18.430146 | sì | 160 m | pianta quadrata; vicino alle Due Sorelle, già fatte |
+| Torre Fiumicelli | Otranto | 40.224901, 18.464368 | sì | 200 m |  |
+| Torre Santo Stefano | Otranto | 40.183301, 18.473148 | sì | 170 m | pianta quadrata |
+| Torre del Serpe | Otranto | 40.141877, 18.505249 | sì | 830 m |  |
+| Torre dell'Orte | Otranto | 40.137721, 18.509492 | no | 680 m | vicino alla cava di bauxite, già fatta |
+| Torre Sant'Emiliano | Otranto | 40.090681, 18.496449 | sì | 560 m | pianta tonda |
+| Torre Minervino | Santa Cesarea Terme | 40.066087, 18.479829 | no | 980 m | pianta tonda |
+| Torre Specchia di Guardia | Santa Cesarea Terme | 40.044868, 18.470795 | sì | 930 m |  |
+| Torre Santa Cesarea | Santa Cesarea Terme | 40.037339, 18.457431 | sì | 640 m | pianta tonda |
+| Torre Miggiano | Santa Cesarea Terme | 40.030439, 18.450070 | sì | 520 m | pianta tonda |
+| Torre Diso | Castro | 39.997261, 18.417700 | sì | 80 m | appena fuori dal paese |
+| Torre Capo Lupo | Diso (Marittima) | 39.985664, 18.408314 | sì | 60 m | pianta tonda |
+| Torre di Andrano (Porto di Ripa) | Andrano | 39.964207, 18.404801 | sì | 140 m | pianta tonda |
+| Torre del Sasso | Tricase | 39.953337, 18.398092 | sì | 20 m | quasi sulla litoranea: controllare lo spazio |
+| Torre Palane | Tricase (Marina Serra) | 39.912750, 18.394212 | no | 90 m | pianta quadrata |
+| Torre Nasparo | Tiggiano | 39.901074, 18.391272 | no | 90 m |  |
+| Torre Specchia Grande | Corsano | 39.879577, 18.394869 | no | 370 m | pianta tonda |
+| Torre del Ricco | Corsano | 39.867460, 18.393826 | sì | 500 m |  |
+| Torre di Porto Novaglie | Gagliano del Capo | 39.859431, 18.391773 | sì | 500 m |  |
+| Torre Montelungo | Gagliano del Capo | 39.816174, 18.388025 | ? | 490 m | punto solo da Wikivoyage, OpenStreetMap non ce l'ha: cercarla sulla foto aerea |
+| Torre dell'Omomorto | Castrignano del Capo (Leuca) | 39.793894, 18.351202 | no | 350 m | appena fuori dal cerchio di Leuca |
+| Torre Marchiello | Castrignano del Capo | 39.795939, 18.334335 | sì | 150 m | Wikivoyage la mette 380 m più in là: controllare sulla foto aerea |
+| Torre Vado | Morciano di Leuca | 39.830419, 18.276798 | no | 170 m | pianta tonda |
+| Torre Pali | Salve | 39.837685, 18.209267 | sì | 180 m | pianta tonda, in acqua davanti alla spiaggia: controllare che il gioco non la sposti a terra |
+| Torre Mozza | Ugento | 39.858232, 18.164809 | sì | 130 m | pianta tonda |
+| Torre Sinfono | Alliste | 39.918319, 18.070741 | no | 100 m |  |
+| Torre Suda | Racale | 39.949811, 18.031845 | no | 170 m |  |
+| Torre del Pizzo | Gallipoli | 39.996707, 17.999139 | no | 40 m | ci arriva già la sterrata di Punta Pizzo |
+| Torre San Giovanni la Pedata | Gallipoli | 40.047708, 18.002927 | no | 190 m |  |
+| Torre Sabea | Gallipoli | 40.079857, 18.008454 | no | 220 m |  |
+| Torre dell'Alto Lido | Gallipoli | 40.115774, 18.006386 | no | 430 m |  |
+| Torre Inserraglio | Nardò | 40.185255, 17.925839 | no | 170 m |  |
+| Torre Sant'Isidoro | Nardò | 40.217076, 17.922103 | no | 230 m | pianta quadrata |
+| Torre Squillace | Nardò | 40.235206, 17.909978 | no | 240 m | pianta quadrata |
+| Torre delle Saline | Manduria | 40.301208, 17.726823 | no | 650 m | serviva alle saline, non alla difesa; vicino al bordo ovest della mappa; Wikivoyage la mette 570 m più in là: controllare sulla foto aerea |
+
+Non si fanno, perché nella realtà non ci sono più: San Cataldo, Palascia e Leuca (al loro posto c'è il faro, già nel gioco), Sant'Andrea (al suo posto un faro,
+che nel gioco non c'è), Badisco, Tricase Porto, San Gregorio.
+**Da non fare ancora**: Torre Chianca di Lecce, Torre Rinalda e Torre Specchiolla. Oggi sono fuori dalla mappa, che a nord finisce al parallelo 40.45; l'utente ha
+deciso il 25/12/2026 di allungarla fino a Casalabate (ramo `claude/determined-pascal-1h7y9r`): si fanno dopo.
+Fuori anche tutte quelle del Tarantino da San Pietro in Bevagna in poi (la mappa a ovest finisce al meridiano 17.70) e quelle del Brindisino.
 
 ### Luoghi delle missioni fatti solo con forme semplici
 

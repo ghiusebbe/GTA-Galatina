@@ -164,6 +164,7 @@ namespace Salento.Core
                 chosen = p;
             }
             if (chosen == null) return;
+            chosen = chosen.GetComponent<SalentoWalker>().Chiacchiera?.ChiParla(4.2f) ?? chosen;   // in un gruppetto la frase è di chi sta parlando
 
             string line = PickContextualLine(player, chosen.GetComponent<Bagnante>() != null);
             if (!string.IsNullOrEmpty(line))

@@ -23,7 +23,7 @@ namespace Salento.World
         Quaternion[] m_rot;
         Vector3[] m_pos;
         int m_petto = -1, m_collo = -1, m_testa = -1;
-        float m_peso, m_vita, m_auto, m_fase;
+        float m_peso, m_vita, m_auto, m_fase, m_turno;
         bool m_inPiedi, m_mosso, m_paura;
 
         /// <summary>null se il modello non c'è: allora resta la figura leggera.</summary>
@@ -96,8 +96,8 @@ namespace Salento.World
 
         void Start()
         {
-            if (m_posto.posa == GenteMare.Posa.Parla) m_ped.IsTalking = true;
-            else if (m_posto.posa == GenteMare.Posa.Braccia) m_ped.Gesto("Braccia");
+            m_ped.IsTalking = m_posto.posa == GenteMare.Posa.Parla && Random.value < 0.5f;
+            if (m_posto.posa == GenteMare.Posa.Braccia) m_ped.Gesto("Braccia");
         }
 
         void Update()
@@ -114,6 +114,15 @@ namespace Salento.World
             if (paura && !m_paura) m_ped.Gesto("Sorpreso");      // dietro al banco non si scappa
             m_paura = paura;
             if (m_posto.via != null) Cammina();
+            if (m_posto.posa == GenteMare.Posa.Parla && !paura && Time.time >= m_turno) Chiacchiera();
+        }
+
+        /// <summary>Un po' parla e un po' ascolta. Ognuno per conto suo: chi sta in cerchio in spiaggia è fatto a uno a uno.</summary>
+        void Chiacchiera()
+        {
+            m_ped.IsTalking = !m_ped.IsTalking;
+            m_turno = Time.time + Random.Range(3f, 7f);
+            m_ped.Gesto((m_ped.IsTalking ? Gesti.Scegli("parla", "", m_ped.Donna) : Gesti.ComeAscolta(m_ped)) ?? "A piedi", 0f, 0.35f);
         }
 
         /// <summary>Segue un punto che gli sta un metro e mezzo davanti lungo la via.</summary>

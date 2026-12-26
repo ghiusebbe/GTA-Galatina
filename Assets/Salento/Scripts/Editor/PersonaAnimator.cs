@@ -159,6 +159,15 @@ namespace Salento.EditorTools
                 return null;
             }
 
+            AnimationClip DeiGesti(string id)
+            {
+                var g = Salento.Core.Gesti.Trova(id);
+                var c = g != null ? AssetDatabase.LoadAssetAtPath<AnimationClip>(HeroClips + g.clip + ".anim") : null;
+                if (c != null) return c;
+                Debug.LogWarning("[Salento] Manca la clip del gesto " + id);
+                return null;
+            }
+
             // 2. AvatarMask per UpperBody (busto, braccia, collo, testa)
             var upperMask = BuildUpperBodyMask();
 
@@ -167,6 +176,7 @@ namespace Salento.EditorTools
             var ac = AnimatorController.CreateAnimatorControllerAtPath(HeroController);
 
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ac.AddParameter("Guardia", AnimatorControllerParameterType.Float);
             ac.AddParameter("CycleOffset", AnimatorControllerParameterType.Float);
             ac.AddParameter("InCar", AnimatorControllerParameterType.Bool);
             ac.AddParameter("OnMoto", AnimatorControllerParameterType.Bool);
@@ -194,7 +204,13 @@ namespace Salento.EditorTools
             var walk = Get("Walk_Loop", "Idle_Loop");
             var jog = Get("Jog_Fwd_Loop", "Walk_Loop");
             var sprint = Get("Sprint_Loop", "Jog_Fwd_Loop");
-            tree.AddChild(idle, 0f);
+            // da fermo: rilassato, o in guardia (Idle_Loop) per chi ha un'arma in pugno o si batte. La mira è fatta sulla guardia: sulle altre gambe punterebbe di lato
+            var fermo = tree.CreateBlendTreeChild(0f);
+            fermo.name = "Fermo";
+            fermo.blendParameter = "Guardia";
+            fermo.useAutomaticThresholds = false;
+            fermo.AddChild(DeiGesti("Fermo") ?? idle, 0f);
+            fermo.AddChild(idle, 1f);
             tree.AddChild(walk, 1.6f);
             tree.AddChild(jog, 3.2f);
             tree.AddChild(sprint, 5.5f);
@@ -323,6 +339,26 @@ namespace Salento.EditorTools
             Colpo("Entra", "Entra_Auto", drive, 0.95f);
             Colpo("SaleMoto", "Sale_Moto", moto, 0.95f);
             Colpo("Atterrato", "Hit_Knockback", Colpo("Rialzati", "LayToIdle", move, 0.9f) ?? move, 0.97f);
+
+            // I gesti (gesti.json): le clip non vengono da un FBX, le scrive Tools/gesti_rocketbox.py, che fa al controller queste stesse cose
+            foreach (var g in Salento.Core.Gesti.Tutti)
+            {
+                if (g.chi == "fermo") continue;                       // è già dentro "A piedi"
+                var c = DeiGesti(g.id);
+                if (c == null) continue;
+                if (g.chi == "posa")                                  // lo stato c'è già: stessa posa, su gambe normali
+                {
+                    foreach (var figlio in sm.states) if (figlio.state.name == g.id) figlio.state.motion = c;
+                    continue;
+                }
+                var st = State(sm, g.id, c);
+                if (g.Mossa) { ExitTo(st, move, 0.9f, 0.15f); continue; }
+                if (g.chi == "attesa") ExitTo(st, move, 1f - 0.3f / g.durata, 0.3f);
+                var t = st.AddTransition(move);
+                t.hasExitTime = false; t.duration = 0.25f;
+                t.AddCondition(AnimatorConditionMode.Greater, 0.25f, "Speed");
+                Go(st, drive, "InCar", true, 0.12f);
+            }
 
             // --- LAYER 1: UPPER BODY (mira, sparo, pugno, hit, interazione senza fermare le gambe!) ---
             var upperLayer = new AnimatorControllerLayer
