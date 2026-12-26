@@ -13,6 +13,7 @@ namespace Salento.Core
     {
         SkinnedMeshRenderer m_smr;
         readonly Dictionary<string, int> m_idx = new Dictionary<string, int>();
+        int m_forme;            // quante sono del viso: dopo ci sono quelle del corpo (Corpo.cs), che qui non si toccano
         float[] m_w, m_target;
         Ped m_ped;
 
@@ -64,7 +65,9 @@ namespace Salento.Core
                 var m = r.sharedMesh;
                 if (m == null || m.blendShapeCount == 0) continue;
                 m_smr = r;
-                for (int i = 0; i < m.blendShapeCount; i++)
+                m_forme = m.blendShapeCount;
+                while (m_forme > 0 && Corpo.Forma(m.GetBlendShapeName(m_forme - 1))) m_forme--;
+                for (int i = 0; i < m_forme; i++)
                 {
                     string n = m.GetBlendShapeName(i);
                     int dot = n.LastIndexOf('.');   // Unity può chiamarle "uccio.AA_VI_10_aa"
@@ -72,8 +75,8 @@ namespace Salento.Core
                     string key = n.Length >= 8 && n.StartsWith("AA_VI") ? n.Substring(0, 8) : n.Length >= 5 ? n.Substring(0, 5) : n;
                     m_idx[key] = i;
                 }
-                m_w = new float[m.blendShapeCount];
-                m_target = new float[m.blendShapeCount];
+                m_w = new float[m_forme];
+                m_target = new float[m_forme];
                 break;
             }
             m_ped = GetComponent<Ped>();

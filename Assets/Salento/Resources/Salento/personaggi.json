@@ -82,11 +82,21 @@
     { "model": 1032, "id": "vitu", "nome": "Vitu", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_07", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false },
     { "model": 1033, "id": "gigi", "nome": "Gigi", "archetipo": "giovane", "risorsa": "Salento/Personaggi/folla_uomo_02", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false, "andatura": "spallate" }
   ],
+  "corporature": [
+    { "id": "normale",   "nome": "normale",         "pancia": [0, 18], "magro": [0, 20] },
+    { "id": "magro",     "nome": "magro",           "magro": [50, 100] },
+    { "id": "pancetta",  "nome": "con la pancetta", "pancia": [30, 60] },
+    { "id": "panciuto",  "nome": "panciuto",        "pancia": [70, 100], "grosso": [0, 20], "andature": [{ "id": "normale", "peso": 2 }, { "id": "robusto", "peso": 1 }] },
+    { "id": "robusto",   "nome": "robusto",         "grosso": [35, 60], "muscoli": [0, 40] },
+    { "id": "grosso",    "nome": "grosso",          "grosso": [70, 100], "pancia": [0, 15], "andature": [{ "id": "normale", "peso": 1 }, { "id": "robusto", "peso": 1 }] },
+    { "id": "muscoloso", "nome": "muscoloso",       "muscoli": [60, 100] }
+  ],
   "archetipi": [
     {
       "id": "paese",
       "peso": 10,
       "andature": [{ "id": "normale", "peso": 9 }, { "id": "tasche", "peso": 2 }, { "id": "manidietro", "peso": 1 }, { "id": "telefono", "peso": 1 }, { "id": "fretta", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 8 }, { "id": "magro", "peso": 3 }, { "id": "pancetta", "peso": 4 }, { "id": "panciuto", "peso": 2 }, { "id": "robusto", "peso": 2 }, { "id": "grosso", "peso": 1 }, { "id": "muscoloso", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_uomo_01",
         "Salento/Personaggi/folla_uomo_02",
@@ -104,7 +114,17 @@
         "Salento/Personaggi/folla_donna_05",
         "Salento/Personaggi/folla_donna_06",
         "Salento/Personaggi/folla_anziano_01",
-        "Salento/Personaggi/pescatore_01"
+        "Salento/Personaggi/pescatore_01",
+        "Salento/Personaggi/folla_uomo_10",
+        "Salento/Personaggi/folla_uomo_11",
+        "Salento/Personaggi/folla_uomo_12",
+        "Salento/Personaggi/folla_uomo_13",
+        "Salento/Personaggi/folla_uomo_14",
+        "Salento/Personaggi/folla_uomo_15",
+        "Salento/Personaggi/folla_donna_12",
+        "Salento/Personaggi/folla_donna_15",
+        "Salento/Personaggi/folla_anziana_01",
+        "Salento/Personaggi/pescatore_02"
       ],
       "scalaMin": 0.93,
       "scalaMax": 1.06,
@@ -119,6 +139,7 @@
       "id": "giovane",
       "peso": 8,
       "andature": [{ "id": "normale", "peso": 6 }, { "id": "tasche", "peso": 2 }, { "id": "telefono", "peso": 2 }, { "id": "spavaldo", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 8 }, { "id": "magro", "peso": 4 }, { "id": "pancetta", "peso": 1 }, { "id": "robusto", "peso": 1 }, { "id": "muscoloso", "peso": 3 }],
       "risorse": [
         "Salento/Personaggi/folla_uomo_02",
         "Salento/Personaggi/folla_uomo_05",
@@ -129,7 +150,12 @@
         "Salento/Personaggi/folla_donna_02",
         "Salento/Personaggi/folla_donna_04",
         "Salento/Personaggi/folla_donna_05",
-        "Salento/Personaggi/folla_donna_09"
+        "Salento/Personaggi/folla_donna_09",
+        "Salento/Personaggi/folla_uomo_12",
+        "Salento/Personaggi/folla_uomo_13",
+        "Salento/Personaggi/folla_uomo_14",
+        "Salento/Personaggi/folla_donna_12",
+        "Salento/Personaggi/folla_donna_15"
       ],
       "scalaMin": 0.94,
       "scalaMax": 1.06,
@@ -144,11 +170,12 @@
       "id": "anziano",
       "peso": 5,
       "andature": [{ "id": "manidietro", "peso": 5 }, { "id": "vecchio", "peso": 3 }, { "id": "normale", "peso": 2 }, { "id": "zoppo", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 5 }, { "id": "magro", "peso": 4 }, { "id": "pancetta", "peso": 4 }, { "id": "robusto", "peso": 2 }],
       "risorse": [
-        "Salento/Personaggi/folla_anziano_01",
-        "Salento/Personaggi/folla_uomo_01",
-        "Salento/Personaggi/folla_uomo_03",
-        "Salento/Personaggi/folla_elegante_01"
+        "Salento/Personaggi/folla_anziano_02",
+        "Salento/Personaggi/folla_anziano_03",
+        "Salento/Personaggi/folla_anziano_04",
+        "Salento/Personaggi/pescatore_01"
       ],
       "scalaMin": 0.90,
       "scalaMax": 0.99,
@@ -163,10 +190,11 @@
       "id": "anziana",
       "peso": 4,
       "andature": [{ "id": "normale", "peso": 5 }, { "id": "vecchio", "peso": 3 }],
+      "corporature": [{ "id": "normale", "peso": 3 }, { "id": "magro", "peso": 3 }, { "id": "pancetta", "peso": 3 }, { "id": "robusto", "peso": 3 }, { "id": "grosso", "peso": 1 }],
       "risorse": [
-        "Salento/Personaggi/folla_anziana_01",
-        "Salento/Personaggi/folla_donna_03",
-        "Salento/Personaggi/folla_donna_07"
+        "Salento/Personaggi/folla_anziana_02",
+        "Salento/Personaggi/folla_anziana_03",
+        "Salento/Personaggi/folla_anziana_04"
       ],
       "scalaMin": 0.88,
       "scalaMax": 0.96,
@@ -181,6 +209,7 @@
       "id": "donna",
       "peso": 7,
       "andature": [{ "id": "normale", "peso": 9 }, { "id": "telefono", "peso": 2 }, { "id": "fretta", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 8 }, { "id": "magro", "peso": 3 }, { "id": "pancetta", "peso": 2 }, { "id": "robusto", "peso": 2 }, { "id": "grosso", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_donna_01",
         "Salento/Personaggi/folla_donna_02",
@@ -192,7 +221,12 @@
         "Salento/Personaggi/folla_donna_08",
         "Salento/Personaggi/folla_donna_09",
         "Salento/Personaggi/folla_donna_10",
-        "Salento/Personaggi/folla_donna_11"
+        "Salento/Personaggi/folla_donna_11",
+        "Salento/Personaggi/folla_donna_12",
+        "Salento/Personaggi/folla_donna_13",
+        "Salento/Personaggi/folla_donna_14",
+        "Salento/Personaggi/folla_donna_15",
+        "Salento/Personaggi/folla_anziana_01"
       ],
       "scalaMin": 0.91,
       "scalaMax": 1.01,
@@ -207,11 +241,15 @@
       "id": "pescatore",
       "peso": 3,
       "andature": [{ "id": "normale", "peso": 4 }, { "id": "tasche", "peso": 2 }, { "id": "robusto", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 3 }, { "id": "pancetta", "peso": 3 }, { "id": "panciuto", "peso": 2 }, { "id": "robusto", "peso": 2 }, { "id": "grosso", "peso": 1 }, { "id": "muscoloso", "peso": 2 }],
       "risorse": [
         "Salento/Personaggi/pescatore_01",
         "Salento/Personaggi/folla_uomo_01",
         "Salento/Personaggi/folla_uomo_03",
-        "Salento/Personaggi/folla_anziano_01"
+        "Salento/Personaggi/folla_anziano_01",
+        "Salento/Personaggi/pescatore_02",
+        "Salento/Personaggi/folla_uomo_10",
+        "Salento/Personaggi/folla_uomo_15"
       ],
       "scalaMin": 0.95,
       "scalaMax": 1.04,
@@ -226,12 +264,16 @@
       "id": "turista",
       "peso": 4,
       "andature": [{ "id": "normale", "peso": 4 }, { "id": "turista", "peso": 3 }, { "id": "felice", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 5 }, { "id": "magro", "peso": 1 }, { "id": "pancetta", "peso": 2 }, { "id": "robusto", "peso": 1 }, { "id": "grosso", "peso": 1 }],
       "risorse": [
         "Salento/Personaggi/folla_donna_02",
         "Salento/Personaggi/folla_donna_06",
         "Salento/Personaggi/folla_donna_11",
         "Salento/Personaggi/folla_uomo_02",
-        "Salento/Personaggi/folla_uomo_07"
+        "Salento/Personaggi/folla_uomo_07",
+        "Salento/Personaggi/folla_uomo_11",
+        "Salento/Personaggi/folla_uomo_14",
+        "Salento/Personaggi/folla_donna_12"
       ],
       "scalaMin": 0.93,
       "scalaMax": 1.07,
@@ -246,11 +288,16 @@
       "id": "elegante",
       "peso": 2,
       "andature": [{ "id": "normale", "peso": 4 }, { "id": "fiero", "peso": 2 }, { "id": "telefono", "peso": 2 }, { "id": "fretta", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 5 }, { "id": "magro", "peso": 1 }, { "id": "pancetta", "peso": 3 }],
       "risorse": [
         "Salento/Personaggi/folla_elegante_01",
         "Salento/Personaggi/folla_donna_10",
         "Salento/Personaggi/folla_donna_06",
-        "Salento/Personaggi/carrozzo"
+        "Salento/Personaggi/carrozzo",
+        "Salento/Personaggi/folla_elegante_02",
+        "Salento/Personaggi/folla_anziano_04",
+        "Salento/Personaggi/folla_donna_13",
+        "Salento/Personaggi/folla_donna_14"
       ],
       "scalaMin": 0.96,
       "scalaMax": 1.05,
@@ -265,6 +312,7 @@
       "id": "scagnozzo",
       "peso": 0,
       "andature": [{ "id": "normale", "peso": 2 }, { "id": "robusto", "peso": 3 }, { "id": "spallate", "peso": 2 }, { "id": "spavaldo", "peso": 2 }, { "id": "tasche", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 2 }, { "id": "panciuto", "peso": 1 }, { "id": "robusto", "peso": 2 }, { "id": "grosso", "peso": 2 }, { "id": "muscoloso", "peso": 3 }],
       "risorse": [
         "Salento/Personaggi/scagnozzo_01",
         "Salento/Personaggi/scagnozzo_02",
@@ -286,6 +334,7 @@
       "id": "carabiniere",
       "peso": 0,
       "andature": [{ "id": "normale", "peso": 2 }, { "id": "fiero", "peso": 2 }, { "id": "manidietro", "peso": 1 }],
+      "corporature": [{ "id": "normale", "peso": 6 }, { "id": "magro", "peso": 1 }, { "id": "pancetta", "peso": 2 }, { "id": "muscoloso", "peso": 2 }],
       "risorse": [
         "Salento/Personaggi/carabiniere_01",
         "Salento/Personaggi/carabiniere_02",
@@ -306,6 +355,7 @@
       "id": "aviere",
       "peso": 0,
       "andature": [{ "id": "normale", "peso": 2 }, { "id": "fiero", "peso": 3 }],
+      "corporature": [{ "id": "normale", "peso": 4 }, { "id": "magro", "peso": 1 }, { "id": "muscoloso", "peso": 2 }],
       "risorse": [
         "Salento/Personaggi/carabiniere_01",
         "Salento/Personaggi/carabiniere_02",

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Salento.Core;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -35,7 +36,7 @@ namespace Salento.EditorTools
         /// servono solo per estrarre in Personaggi/Clip quelle che uccio.fbx non ha.</summary>
         const string AnimLibrary = "Assets/Salento/Animazioni/animazioni.fbx";
 
-        public override uint GetVersion() => 13;
+        public override uint GetVersion() => 14;
 
         void OnPreprocessModel()
         {
@@ -47,6 +48,66 @@ namespace Salento.EditorTools
             // 330 MB in tutto). Senza, restano solo i vertici che si muovono davvero; la bocca si muove uguale.
             if (assetPath.StartsWith(Heroes))
                 ((ModelImporter)assetImporter).importBlendShapeNormals = ModelImporterNormals.None;
+        }
+
+        void OnPostprocessModel(GameObject modello)
+        {
+            if (!assetPath.StartsWith(Heroes)) return;
+            foreach (var r in modello.GetComponentsInChildren<SkinnedMeshRenderer>(true)) LuceSulCorpo(r.sharedMesh);
+        }
+
+        /// <summary>
+        /// Le forme arrivano senza normali (vedi sopra). Per la bocca va bene, ma una pancia di dieci centimetri resterebbe in luce come se fosse
+        /// piatta: alle sole forme del corpo (Tools/corporature.py) si rifanno qui. Ogni normale gira quanto gira la superficie, così le pieghe restano.
+        /// </summary>
+        static void LuceSulCorpo(Mesh mesh)
+        {
+            int quante = mesh != null ? mesh.blendShapeCount : 0;
+            if (quante == 0 || !Corpo.Forma(mesh.GetBlendShapeName(quante - 1))) return;
+            Vector3[] v = mesh.vertices, n = mesh.normals;
+            if (n.Length != v.Length) return;
+            // dove finisce una texture i vertici sono doppi: contano come uno, se no si vedrebbe la cucitura
+            var punti = new Dictionary<Vector3, int>();
+            var punto = new int[v.Length];
+            for (int i = 0; i < v.Length; i++)
+                if (!punti.TryGetValue(v[i], out punto[i])) { punto[i] = punti.Count; punti.Add(v[i], punto[i]); }
+            var facce = mesh.triangles;
+
+            Vector3[] Superficie(Vector3[] p)
+            {
+                var s = new Vector3[punti.Count];
+                for (int i = 0; i < facce.Length; i += 3)
+                {
+                    int a = facce[i], b = facce[i + 1], c = facce[i + 2];
+                    Vector3 f = Vector3.Cross(p[b] - p[a], p[c] - p[a]);       // lunga quanto è grande la faccia: le piccole contano meno
+                    s[punto[a]] += f; s[punto[b]] += f; s[punto[c]] += f;
+                }
+                return s;
+            }
+
+            var prima = Superficie(v);
+            var forme = new List<(string nome, float peso, Vector3[] dove, Vector3[] luce)>();
+            for (int s = 0; s < quante; s++)
+                for (int k = 0; k < mesh.GetBlendShapeFrameCount(s); k++)
+                {
+                    var dove = new Vector3[v.Length];
+                    mesh.GetBlendShapeFrameVertices(s, k, dove, null, null);
+                    Vector3[] luce = null;
+                    if (Corpo.Forma(mesh.GetBlendShapeName(s)))
+                    {
+                        var dopo = Superficie(v.Select((p, i) => p + dove[i]).ToArray());
+                        luce = new Vector3[v.Length];
+                        for (int i = 0; i < v.Length; i++)
+                        {
+                            Vector3 a = prima[punto[i]].normalized, b = dopo[punto[i]].normalized;
+                            if (a == Vector3.zero || b == Vector3.zero || Vector3.Angle(a, b) < 0.5f) continue;
+                            luce[i] = Quaternion.FromToRotation(a, b) * n[i] - n[i];
+                        }
+                    }
+                    forme.Add((mesh.GetBlendShapeName(s), mesh.GetBlendShapeFrameWeight(s, k), dove, luce));
+                }
+            mesh.ClearBlendShapes();
+            foreach (var f in forme) mesh.AddBlendShapeFrame(f.nome, f.peso, f.dove, f.luce, null);
         }
 
         void OnPreprocessTexture()

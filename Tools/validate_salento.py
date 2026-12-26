@@ -624,6 +624,34 @@ def main():
             if any(y.get("peso", 1) < 0 for y in x.get("andature", [])):
                 errors.append(f"personaggi.json: archetipo '{x.get('id')}' ha un'andatura con peso negativo")
 
+        # corporature: le forme del corpo le scrive Tools/corporature.py dentro gli FBX; chi rifà un modello le perde, e se ne accorge qui
+        corpi = set()
+        for k in cdata.get("corporature", []):
+            if k.get("id") in corpi or not k.get("id") or not k.get("nome"):
+                errors.append(f"personaggi.json: corporatura '{k.get('id')}' doppia, o senza id o nome")
+            corpi.add(k.get("id"))
+            for f in ("pancia", "grosso", "magro", "muscoli"):
+                v = k.get(f, [0, 0])
+                if len(v) != 2 or not 0 <= v[0] <= v[1] <= 100:
+                    errors.append(f"personaggi.json: corporatura '{k.get('id')}', '{f}' vuole due numeri fra 0 e 100, il primo più piccolo")
+            for y in k.get("andature", []):
+                if y.get("id") not in andature or y.get("peso", 1) < 0:
+                    errors.append(f"personaggi.json: corporatura '{k.get('id')}' ha un'andatura che non torna: '{y.get('id')}'")
+        for x in cdata.get("archetipi", []):
+            for y in x.get("corporature", []):
+                if y.get("id") not in corpi or y.get("peso", 1) < 0:
+                    errors.append(f"personaggi.json: archetipo '{x.get('id')}' ha una corporatura che non torna: '{y.get('id')}'")
+        for x in cdata.get("personaggi", []):
+            if x.get("corporatura") and x["corporatura"] not in corpi:
+                errors.append(f"personaggi.json: personaggio '{x.get('id')}' ha una corporatura che non c'è: '{x['corporatura']}'")
+        for r in sorted({r for x in cdata.get("archetipi", []) if x.get("corporature") for r in x.get("risorse", [])}):
+            fbx = os.path.join(RES_ROOT, *r.split("/")) + ".fbx"
+            if not r.split("/")[-1].startswith(("folla_", "pescatore_", "scagnozzo_", "carabiniere_")) or not os.path.exists(fbx) or os.path.getsize(fbx) < 1000:
+                continue                                                            # un segnaposto di Git LFS non si può guardare
+            with open(fbx, "rb") as fh:
+                if b"Corpo_Pancia" not in fh.read():
+                    errors.append(f"personaggi.json: {r.split('/')[-1]}.fbx non ha le forme del corpo: rilancia Tools/corporature.py")
+
         for c in cdata.get("personaggi", []):
             cm = c.get("model")
             if cm in seen_c:
