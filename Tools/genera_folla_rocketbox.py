@@ -13,7 +13,7 @@ Uso:
       --rocketbox <cartella_Microsoft-Rocketbox> \
       --ual <AnimationLibrary_Godot_Standard.glb> \
       [--ricetta Modelli/personaggi/folla_salento.json] \
-      [--solo zio_cosimo,ninetta] \
+      [--solo zio_cosimo,ninetta] [--fuori <cartella di prova>] \
       [--con-anim] [--dry-run]
 """
 import argparse
@@ -96,6 +96,7 @@ def main():
     ap.add_argument("--con-anim", action="store_true", help="Includi animazioni NLA nell'FBX (default: --solo-mesh)")
     ap.add_argument("--dry-run", action="store_true", help="Controlla percorsi senza esportare")
     ap.add_argument("--viso", action="store_true", help="Testa da *_facial.fbx: bocca e espressioni animate (componente Faccia)")
+    ap.add_argument("--fuori", default=OUT_DIR, help="Cartella d'uscita, per le prove (default: quella del gioco)")
     args = ap.parse_args(argv)
 
     try:
@@ -110,7 +111,7 @@ def main():
     wanted = {x.strip() for x in args.solo.split(",") if x.strip()} if args.solo else None
 
     ual_path = resolve_lfs_if_needed(args.ual)
-    os.makedirs(OUT_DIR, exist_ok=True)
+    os.makedirs(args.fuori, exist_ok=True)
     ok, skipped = 0, 0
 
     with tempfile.TemporaryDirectory(prefix="salento_rb_") as tmp:
@@ -132,7 +133,7 @@ def main():
                 skipped += 1
                 continue
 
-            out_fbx = os.path.join(OUT_DIR, f"{cid}.fbx")
+            out_fbx = os.path.join(args.fuori, f"{cid}.fbx")
             if args.dry_run:
                 print(f"[OK] {cid}: {entry['testa']} + {entry['corpo']} -> {out_fbx}")
                 ok += 1
@@ -150,9 +151,10 @@ def main():
             if entry.get("spalline"):   # divise dei carabinieri: controspalline in cima alla spalla
                 subprocess.run([blender_exe, "-b", tmp_blend, "--python-exit-code", "1", "--python",
                                 os.path.join(TOOLS_DIR, "carabinieri_spalline.py")], check=True)
-            if entry.get("trucco"):   # personaggi della storia: eta', capelli, colori dei vestiti, cappello
+            if entry.get("trucco") or entry.get("aspetto"):   # eta', capelli, colori dei vestiti, cappello ("aspetto": tutto nella ricetta)
                 subprocess.run([blender_exe, "-b", tmp_blend, "--python-exit-code", "1", "--python",
-                                os.path.join(TOOLS_DIR, "personaggi_trucco.py"), "--", cid], check=True)
+                                os.path.join(TOOLS_DIR, "personaggi_trucco.py"), "--", cid], check=True,
+                               env={**os.environ, "SALENTO_RICETTA": os.path.abspath(args.ricetta)})
             rig_cmd = [
                 blender_exe, "-b", tmp_blend, "--python", os.path.join(TOOLS_DIR, "rig_ual.py"),
                 "--", ual_path, out_fbx
@@ -165,8 +167,15 @@ def main():
                 rig_cmd += ["--tex-size", str(entry["texSize"])]
 
             subprocess.run(rig_cmd, check=True)
+            if entry.get("aspetto"):   # rilievi e riflessi dei passanti il gioco li usa a 256: inutile tenerli grandi
+                tex = os.path.splitext(out_fbx)[0] + "_tex"
+                for f in sorted(os.listdir(tex)):
+                    if f.endswith(("_normal.png", "_specular.png")):
+                        im = bpy.data.images.load(os.path.join(tex, f)); im.scale(256, 256); im.save(); bpy.data.images.remove(im)
             ok += 1
             print(f"[FATTO] {cid} -> {out_fbx}")
+            if entry.get("vecchio") is not None:
+                print(f"[MANCA] {cid} e' ancora giovane: ora python3 Tools/invecchia.py ... {cid}, poi Tools/corporature.py ... {cid}")
 
     print(f"\nCompletato: {ok} personaggi pronti, {skipped} saltati.")
     if not args.dry_run and ok > 0:

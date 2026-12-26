@@ -8,7 +8,7 @@ namespace Salento.Missions
 {
     /// <summary>
     /// La Gym: il camerino. Tutti i personaggi di personaggi.json in fila, un manichino per ogni vestito di Uccio, e i bottoni: vestirsi, giocare con
-    /// Gino, far fare a tutti lo stesso gesto (anche quelli dei dialoghi) o la stessa camminata, cambiare l'ora e il tempo.
+    /// Gino, far fare a tutti lo stesso gesto (anche quelli dei dialoghi) o la stessa camminata, dare a tutti lo stesso corpo, cambiare l'ora e il tempo.
     /// </summary>
     public partial class GymStanze
     {
@@ -155,6 +155,16 @@ namespace Salento.Missions
             }
         }
 
+        /// <summary>Tutti con quella corporatura, al massimo che può uscire (null = ognuno la sua). Cambia solo chi ha le forme del corpo: passanti, scagnozzi, carabinieri.</summary>
+        void TuttiColCorpo(Corporatura c)
+        {
+            foreach (var p in m_persone)
+            {
+                var aspetto = p.ped != null ? p.ped.transform.Find("Aspetto") : null;
+                if (c == null) Corpo.Torna(aspetto); else Corpo.Metti(aspetto, c, Vector4.one, false);
+            }
+        }
+
         void FermaCammino()
         {
             m_camminanoFino = -1f;
@@ -181,22 +191,27 @@ namespace Salento.Missions
 
         void PaginaGesti()
         {
-            var r = Menu.Apri("gym gesti", 0, "Gesti e andature", "Lo fanno tutti insieme", 760f, 820f, int.MinValue);
+            var r = Menu.Apri("gym gesti", 0, "Gesti, andature e corpi", "Lo fanno tutti insieme", 760f, 820f, int.MinValue);
             var andature = Andature.Tutte;
+            var corpi = CharacterCatalog.Corporature;
             var discorsi = s_discorsi ??= Gesti.Tutti.Where(g => !g.DiDonna && g.chi != "posa" && g.chi != "fermo").ToArray();
             int primaAndatura = s_gesti.Length + 1;                   // prima c'è "ognuno la sua"
             int primoDiscorso = primaAndatura + andature.Count;
-            Menu.Elenco(r, primoDiscorso + discorsi.Length, 60f);
+            int primoCorpo = primoDiscorso + discorsi.Length + 1;     // prima c'è "ognuno il suo"
+            Menu.Elenco(r, primoCorpo + corpi.Count, 60f);
             int scelto = -1;
             for (int i = 0; i < s_gesti.Length; i++) if (Menu.Voce(i, s_gesti[i].nome, null, null, Hud.Panna)) scelto = i;
             if (Menu.Voce(s_gesti.Length, "Camminano: ognuno come sa", null, null, Hud.Panna)) scelto = s_gesti.Length;
             for (int i = 0; i < andature.Count; i++) if (Menu.Voce(primaAndatura + i, "Camminano: " + andature[i].nome, null, null, Hud.Panna)) scelto = primaAndatura + i;
             for (int i = 0; i < discorsi.Length; i++) if (Menu.Voce(primoDiscorso + i, (discorsi[i].chi == "attesa" ? "Mentre aspettano: " : "Nei dialoghi: ") + discorsi[i].nome, null, null, Hud.Panna)) scelto = primoDiscorso + i;
+            if (Menu.Voce(primoCorpo - 1, "Corpo: ognuno il suo", null, null, Hud.Panna)) scelto = primoCorpo - 1;
+            for (int i = 0; i < corpi.Count; i++) if (Menu.Voce(primoCorpo + i, "Corpo: " + corpi[i].nome, null, null, Hud.Panna)) scelto = primoCorpo + i;
             Menu.ComandoScegli();
             Menu.ComandoConferma("Fallo fare");
             if (Menu.Comando(KeyCode.Escape, "Chiudi")) m_pagina = Pagina.Niente;
             Menu.Chiudi();
-            if (scelto >= primoDiscorso) TuttiFanno(discorsi[scelto - primoDiscorso].id);
+            if (scelto >= primoCorpo - 1) { m_pagina = Pagina.Niente; TuttiColCorpo(scelto >= primoCorpo ? corpi[scelto - primoCorpo] : null); }
+            else if (scelto >= primoDiscorso) TuttiFanno(discorsi[scelto - primoDiscorso].id);
             else if (scelto >= primaAndatura) TuttiCamminano(false, andature[scelto - primaAndatura]);
             else if (scelto == s_gesti.Length) TuttiCamminano(true, null);
             else if (scelto >= 0) TuttiFanno(s_gesti[scelto].stato);

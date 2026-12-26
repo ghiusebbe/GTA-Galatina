@@ -6,12 +6,15 @@
 # ridipinge i PNG del personaggio già nel gioco. Parte da quelli puliti: se sono già truccati, prima vanno ripresi da git.
 # Le teste Rocketbox hanno tutte lo stesso disegno UV: le coordinate del viso qui sotto (su 1024, dall'alto a sinistra)
 # valgono per tutte: occhi (440,290) e (584,290), naso (512,365), bocca (512,413).
-import bpy, bmesh, sys, math, os
+# Un passante non ha bisogno di codice: la sua voce in Modelli/personaggi/folla_salento.json ha "aspetto" (vedi passante() qui sotto).
+import bpy, bmesh, json, sys, math, os
 import numpy as np
 from mathutils import Vector
 
 a = sys.argv[sys.argv.index("--") + 1:]
 chi = a[0]
+RICETTA = os.environ.get("SALENTO_RICETTA") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Modelli", "personaggi", "folla_salento.json")
+VOCE = next((p for p in json.load(open(RICETTA, encoding="utf-8"))["personaggi"] if p["id"] == chi), {})
 GIOCO = "--gioco" in a[1:]
 if GIOCO:
     qui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Salento", "Resources", "Salento", "Personaggi")
@@ -29,13 +32,14 @@ class Tex:
     def __init__(self, mat, tipo):
         m = next(m for m in C.data.materials if mat in m.name.lower())
         self.im = next(n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image and tipo in n.image.filepath_raw.lower())
+        if VOCE.get("aspetto") and self.im.size[0] > 1024: self.im.scale(1024, 1024)   # un passante finisce comunque a 512
         w, h = self.im.size
-        self.px = np.array(self.im.pixels[:], np.float32).reshape(h, w, 4)[::-1].copy()
+        px = np.empty(w * h * 4, np.float32); self.im.pixels.foreach_get(px); self.px = px.reshape(h, w, 4)[::-1].copy()
         self.n = w; self.k = w / 1024
         self.rgb = self.px[..., :3]
 
     def salva(self):
-        self.im.pixels = np.clip(self.px, 0, 1)[::-1].ravel()
+        self.im.pixels.foreach_set(np.ascontiguousarray(np.clip(self.px, 0, 1)[::-1], np.float32).ravel()); self.im.update()
         if GIOCO:
             self.im.filepath_raw = os.path.join(FUORI, bpy.path.basename(self.im.filepath_raw)); self.im.file_format = "PNG"; self.im.save(); return
         self.im.pack()
@@ -97,6 +101,27 @@ def maschera(t, scegli, mat, margine=3):
     for _ in range(margine):   # oltre il bordo dell'isola, se no la cucitura mostra il colore vecchio
         M = np.maximum.reduce([M, np.roll(M, 1, 0), np.roll(M, -1, 0), np.roll(M, 1, 1), np.roll(M, -1, 1)])
     return M
+
+
+def isole(mat):
+    """I pezzi della texture (isole UV) di un materiale, dal più grande: (facce, centro nel mondo, ingombro nel mondo, centro nella texture su 1024)."""
+    uv = C.data.uv_layers.active.data; padre = {}
+    def capo(i):
+        while padre.setdefault(i, i) != i: padre[i] = padre[padre[i]]; i = padre[i]
+        return i
+    facce = [f for f in C.data.polygons if mat in C.data.materials[f.material_index].name.lower()]
+    punto = lambda l, v: (v, round(uv[l].uv.x, 4), round(uv[l].uv.y, 4))
+    for f in facce:
+        k = [punto(l, v) for l, v in zip(f.loop_indices, f.vertices)]
+        for q in k[1:]: padre[capo(q)] = capo(k[0])
+    gruppi = {}
+    for f in facce: gruppi.setdefault(capo(punto(f.loop_indices[0], f.vertices[0])), []).append(f)
+    R = []
+    for g in gruppi.values():
+        P = np.array([MW @ C.data.vertices[v].co for f in g for v in f.vertices]); a_ = np.array([max(f.area, 1e-12) for f in g])
+        U = np.array([(uv[l].uv.x % 1 * 1024, (1 - uv[l].uv.y % 1) * 1024) for f in g for l in f.loop_indices])
+        R.append(({f.index for f in g}, (np.array([MW @ f.center for f in g]) * a_[:, None]).sum(0) / a_.sum(), np.ptp(P, 0), U.mean(0)))
+    return sorted(R, key=lambda r: -len(r[0]))
 
 
 def attaccatura(t, mat, alto):
@@ -199,6 +224,7 @@ def peli(t, zona, quanti, lungo, colore, piega, largo=0.6):
 def tinta(rgb, colore, peso, contrasto=1.0, luce=None):
     """Stoffa di un altro colore: tiene trama e pieghe (la luminosità), cambia il colore medio."""
     L = lum(rgb); w = peso > 0.5
+    if not w.any() and luce is None: return
     media = float(L[w].mean()) if luce is None else luce
     nuovo = np.clip((L / max(media, 1e-3)) ** contrasto, 0, 2.2)[..., None] * np.asarray(colore, np.float32)
     rgb[:] = rgb * (1 - peso[..., None]) + np.clip(nuovo, 0, 1) * peso[..., None]
@@ -316,7 +342,140 @@ def grigi(t, m, quanto, tono):
     t.rgb[:] = t.rgb * (1 - w[..., None]) + nuovo * w[..., None]
 
 
-if chi == "don_toto":
+def bianchi(t, m, luce):
+    """Capelli bianchi: resta la trama dei fili, col fondo quasi pari (se no chioma e ciocche si staccano con una riga)."""
+    dove = np.clip(m, 1e-3, 1); L = lum(t.rgb); fondo = sfoca(L * dove, 6 * t.k) / sfoca(dove, 6 * t.k); fili = L / np.maximum(fondo, 0.03) - 1
+    g = np.clip(luce + 0.12 * (fondo - 0.2) + 0.20 * np.clip(fili, -1, 1.6) + 0.10 * (rumore(t.n, 26 * t.k) - 0.5), 0.25, 0.92)
+    mescola(t.rgb, g[..., None] * np.array([1.0, 0.972, 0.925], np.float32), m * 0.97)
+
+
+def rientra(vicino=0.02, sotto=0.008):
+    """Testa e corpo di due modelli diversi: il petto che viene con la testa può bucare il vestito dell'altro. Dove sta a filo della stoffa va sotto di qualche millimetro."""
+    from mathutils.bvhtree import BVHTree
+    me = C.data; quale = [("body" in m.name.lower(), "head" in m.name.lower()) for m in me.materials]
+    P = [MW @ v.co for v in me.vertices]; alto = max(p.z for p in P)
+    del_corpo = [p for p in me.polygons if quale[p.material_index][0]]; suoi = {i for p in del_corpo for i in p.vertices}
+    albero = BVHTree.FromPolygons(P, [tuple(p.vertices) for p in del_corpo]); giro = MW.to_3x3(); indietro = giro.inverted(); mossi = {}
+    for i in {i for p in me.polygons if quale[p.material_index][1] for i in p.vertices} - suoi:
+        if P[i].z > alto - 0.28: continue                                        # dal collo in su non si tocca niente
+        dove, n, _, d = albero.find_nearest(P[i], vicino)
+        if dove is None or n.dot((giro @ me.vertices[i].normal).normalized()) < 0.5: continue      # l'interno del colletto guarda dall'altra parte
+        esce = (P[i] - dove).dot(n)
+        if esce > -sotto: mossi[i] = indietro @ (n * -(esce + sotto))
+    forme = [k.data for k in me.shape_keys.key_blocks] if me.shape_keys else []
+    for i, s in mossi.items():
+        me.vertices[i].co += s
+        for f in forme: f[i].co += s
+    print("rientrati:", len(mossi), "vertici")
+
+
+def passante(A):
+    """Un passante dai soli dati della ricetta ("aspetto"), tutto facoltativo:
+        eta       da 0 a 1: rughe, macchie, occhiaie
+        capelli   {"bianchi": luce 0,4-0,7} oppure {"colore": [r, g, b]}; con "contorno" (punti su 1024) per chi li ha chiari quasi come la pelle;
+                  "ciuffi": 0 toglie le ciocche trasparenti sciolte (una crocchia in ordine)
+        barba     quanto è bianca, da 0 a 1 (per chi l'ha già)
+        pelle     quanto scurirla (abbronzatura), da 0 a 0,3;  spenta: quanto toglierle colore, da 0 a 0,5
+        rientra   da quanti metri il petto della testa va spinto sotto i vestiti (0,02): di meno, se il collo resta con una fossetta
+        liscia    riquadri [x0, y0, x1, y1] della texture della testa (su 1024) da riempire coi colori sopra e sotto: una collana, un'ombra
+        occhi     [r, g, b]
+        vestiti   una lista di pezzi. "z": [da, a] = i pezzi di stoffa col centro a quell'altezza da terra, in metri; fra questi "da": [r, g, b] prende
+                  solo le parti di quel colore ("raggio" = quanto simili, 0,25), "chiaro"/"scuro" solo quelle più chiare o più scure di così, "nudo": true anche la pelle (calze).
+                  Che cosa farne: "colore": [r, g, b] (con "contrasto"), "canali": [2, 1, 0] (scambia i colori: un quadro rosso diventa blu),
+                  "satura": 0-1 (spegne), "fiori": [r, g, b]
+    Le mani e le altre parti nude prendono da sole il colore del collo, se testa e corpo sono di due modelli diversi."""
+    guancia = np.median(testa.rgb[int(350 * testa.k):int(400 * testa.k), int(400 * testa.k):int(430 * testa.k)].reshape(-1, 3), 0); chiara = float(lum(guancia))
+    L = lum(testa.rgb); crocchia = np.zeros(X.shape, np.float32)
+    orecchie = np.maximum(ellisse(testa, 250, 360, 50, 66, .1), ellisse(testa, 774, 360, 50, 66, .1)) * (1 - (L < 0.42 * chiara) * (Y < 346))      # sopra l'orecchio può esserci una ciocca
+    viso = np.maximum(ellisse(testa, 512, 350, 150, 135, .1), orecchie)
+    dietro = [i for i in isole("head")[1:] if i[3][0] > 520 and i[3][1] > 640]                            # crocchia o coda: isole a parte, in basso a destra
+    if dietro: insieme = set().union(*(i[0] for i in dietro)); crocchia = maschera(testa, lambda c, n, i: i in insieme, "head")
+    C_ = A.get("capelli", {})
+    if "contorno" in C_:
+        dentro = np.zeros(X.shape, bool); K = C_["contorno"]
+        for (x0, y0), (x1, y1) in zip(K, K[1:] + K[:1]):
+            if y0 != y1: dentro ^= ((Y > min(y0, y1)) & (Y <= max(y0, y1))) & (X < x0 + (Y - y0) * (x1 - x0) / (y1 - y0))
+        capelli = (Y < K[0][1]) & ~dentro; largo = 5
+    else: capelli = ((L < 0.62 * chiara) & (viso < .5) & (Y < 500)) | ((Y < 120) & (VOCE.get("vecchio") is not None)); largo = 3      # la riga in mezzo ai capelli sembra pelle
+    capelli = np.maximum(sfoca(capelli.astype(np.float32), largo * testa.k), crocchia)
+    ciocche = None
+    if C_ and any("opacity" in m.name.lower() for m in C.data.materials):
+        ciocche = Tex("opacity", "color"); ciglia = [i for i in isole("opacity") if max(i[2]) < 0.045]
+        insieme = set().union(*(i[0] for i in ciglia)) if ciglia else set(); vere = 1 - maschera(ciocche, lambda c, n, i: i in insieme, "opacity", 5)
+    for t, m in [(testa, capelli)] + ([(ciocche, vere)] if ciocche else []):
+        if "bianchi" in C_: bianchi(t, m, C_["bianchi"])
+        if "colore" in C_: tinta(t.rgb, C_["colore"], m * 0.92, 1.0)
+    if ciocche:
+        if "bianchi" in C_: ciocche.px[..., 3] *= sfoca(1 - 0.75 * attaccatura(ciocche, "opacity", 0.018) * vere, 3 * ciocche.k)
+        ciocche.px[..., 3] *= 1 - vere * (1 - C_.get("ciuffi", 1))
+        ciocche.salva()
+    p = pelle_viso(testa) * (1 - capelli)
+    if A.get("barba"):
+        dove = np.clip(ellisse(testa, 512, 430, 200, 110, .25) - ellisse(testa, 512, 325, 125, 70, .24), 0, 1) * gradino(Y, 350, 385) * (1 - ellisse(testa, 512, 415, 52, 11, .3))
+        peli_ = dove * gradino(-L, -0.75 * chiara, -0.45 * chiara)
+        g = np.clip(0.42 + 1.1 * (L - sfoca(L, 5 * testa.k)) + 0.55 * (L - 0.2), 0.2, 0.85)[..., None] * np.array([1.0, 0.97, 0.92], np.float32)
+        mescola(testa.rgb, g, np.clip(peli_ * 1.3, 0, 1) * A["barba"])
+        mescola(testa.rgb, (0.74, 0.71, 0.67), np.clip(sfoca((rng.random((testa.n, testa.n)) > 0.90).astype(np.float32), 1) * 4.2, 0, 1) * dove * 0.40 * A["barba"])
+    if VOCE.get("vecchio") is not None: p = np.maximum(p, gradino(Y, 560, 600) * (1 - gradino(Y, 752, 760)) * (np.abs(X - 512) < 330) * (1 - capelli))       # fino in fondo al collo
+    if A.get("spenta"): mescola(testa.rgb, lum(testa.rgb)[..., None] * np.array([1.05, 1.0, 0.94], np.float32), p * A["spenta"])
+    if A.get("pelle"): testa.rgb[:] *= 1 - p[..., None] * A["pelle"] * np.array([0.78, 1.0, 1.14], np.float32)
+    for x0, y0, x1, y1 in A.get("liscia", []):                                   # una collana dipinta, una macchia: si riempie da sopra a sotto
+        m = ((X > x0) & (X < x1) & (Y > y0) & (Y < y1)).astype(np.float32); i, j = int(y0 * testa.k) - 2, int(y1 * testa.k) + 2; u = np.clip((Y - y0) / (y1 - y0), 0, 1)[..., None]
+        sopra, sotto = (np.repeat(sfoca(testa.rgb, 3)[w:w + 1], testa.n, 0) for w in (i, j)); m = sfoca(m, 3 * testa.k)[..., None]; testa.rgb[:] = testa.rgb * (1 - m) + (sopra * (1 - u) + sotto * u) * m
+    collo = np.median(testa.rgb[(Y > 545) & (Y < 610) & (X > 400) & (X < 624)], 0)
+    q = A.get("eta", 0)
+    if q:
+        vero = VOCE.get("vecchio") is not None                                     # le rughe vere le mette dopo Tools/invecchia.py: qui solo colore
+        if not vero: eta(testa, testa_n, q)
+        else:
+            r = Rughe(testa)                                                     # del collo la pelle di MakeHuman non ha pieghe
+            r.solco([(430, 502), (470, 514), (512, 517), (554, 514), (594, 502)], 3.0, 0.34 * q, specchio=False); r.solco([(410, 536), (470, 551), (512, 554), (554, 551), (614, 536)], 2.8, 0.34 * q, specchio=False)
+            r.solco([(425, 578), (470, 590), (512, 592), (554, 590), (599, 578)], 2.4, 0.22 * q, specchio=False); r.solco([(488, 540), (482, 590), (490, 640)], 5.0, 0.20 * q); r.applica(testa_n)
+        macchie(testa, (340, 200, 690, 480), int(26 * q), 0.13 * q)
+        fondi = np.maximum(ellisse(testa, 440, 314, 36, 15, .7), ellisse(testa, 584, 314, 36, 15, .7)) + .5 * np.maximum(ellisse(testa, 418, 392, 34, 44, .9), ellisse(testa, 606, 392, 34, 44, .9))
+        testa.rgb[:] *= 1 - q * fondi[..., None] * np.array([0.10, 0.15, 0.12], np.float32)
+        if q > .6:
+            r = Rughe(testa)
+            if not vero: r.solco([(410, 268), (436, 258), (466, 266)], 2.6, 0.30 * q); r.solco([(428, 378), (418, 404), (420, 440)], 5.5, 0.17 * q); r.solco([(470, 452), (490, 459), (512, 461), (534, 459), (554, 452)], 2.6, 0.30 * q, specchio=False)
+            r.solco([(462, 520), (458, 580), (466, 640)], 7.0, 0.17 * q); r.applica(testa_n)
+            g = rng.random((testa.n, testa.n), np.float32) - 0.5; fine = np.stack([sfoca(g, 1), sfoca(np.roll(g, 7, 0), 2)], -1); fine = fine / (fine.std((0, 1)) + 1e-6)
+            testa.rgb[:] *= 1 - (p * 0.016 * q)[..., None] * (fine[..., :1] + fine[..., 1:]) * np.array([1.0, 1.25, 1.35], np.float32); testa_n.rgb[..., :2] += p[..., None] * 0.010 * q * fine
+            labbra = ellisse(testa, 512, 415, 54, 22, .25) * gradino(testa.rgb[..., 0] - testa.rgb[..., 1], 0.18, 0.30); tinta(testa.rgb, (0.62, 0.40, 0.33), labbra * 0.7, 0.8)
+            for s in (1, -1):                                                    # sopracciglia che si spengono
+                arco = ellisse(testa, 512 + s * 72, 254, 60, 14, .5) * gradino(-lum(testa.rgb), -0.52, -0.28); mescola(testa.rgb, (0.60, 0.53, 0.46), np.clip(arco, 0, 1) * 0.72 * q)
+    if A.get("occhi"):
+        d = np.hypot(X - 269, Y - 954); tinta(testa.rgb, A["occhi"], (1 - gradino(d, 13, 18)) * (lum(testa.rgb) > 0.06), 0.8)
+    mani = pelle_mani(corpo); BX, BY = griglia(corpo); prima = corpo.rgb.copy(); Lc = lum(prima); tocca = np.zeros(Lc.shape, np.float32)
+    si = lambda m: (sfoca(m.astype(np.float32), 2) > .5).astype(np.float32)
+    nudo = si((prima[..., 0] - prima[..., 2] > 0.13) & (Lc > 0.40) & (prima[..., 0] > 1.12 * prima[..., 1])); pezzi = isole("body") if A.get("vestiti") else []
+    for v in A.get("vestiti", []):
+        scelti = set().union(set(), *(i[0] for i in pezzi if v["z"][0] < i[1][2] < v["z"][1]))
+        # il colore esce un bel po' dai bordi del pezzo (da lontano la texture si rimpicciolisce e ai bordi si vedrebbe quello vecchio), ma non sui pezzi vicini
+        m = maschera(corpo, lambda c, n, i: i in scelti, "body", 14) * (1 - maschera(corpo, lambda c, n, i: i not in scelti, "body", 1)) * (1 - np.clip(mani * 1.5, 0, 1))
+        if "chiaro" in v: m = m * si(Lc > v["chiaro"])
+        if "scuro" in v: m = m * si(Lc < v["scuro"])
+        if "da" in v:
+            da = np.asarray(v["da"], np.float32); m = m * si((np.abs(prima / np.maximum(prima.sum(2, keepdims=True), 1e-3) - da / da.sum()).sum(2) < v.get("raggio", 0.25)) & (Lc > 0.02))
+        elif not v.get("nudo"): m = m * (1 - nudo)
+        tocca = np.maximum(tocca, m)
+        if "canali" in v: corpo.rgb[:] = corpo.rgb * (1 - m[..., None]) + corpo.rgb[..., v["canali"]] * m[..., None]
+        if "colore" in v: tinta(corpo.rgb, v["colore"], m, v.get("contrasto", 1.0))
+        if "satura" in v: mescola(corpo.rgb, lum(corpo.rgb)[..., None] * np.array([1.02, 1.0, 0.96], np.float32), m * (1 - v["satura"]))
+        if "fiori" in v:
+            for r_, dx in ((0, 0.0), (1, 0.5)):
+                gx, gy = (BX / 13.0 + dx) % 1 - .5, (BY / 13.0 + r_ * 0.5) % 1 - .5; d = np.hypot(gx, gy) * 13.0
+                mescola(corpo.rgb, v["fiori"], ((d < 1.9 + 0.55 * np.cos(5 * np.arctan2(gy, gx))) * m).astype(np.float32) * (0.75 if r_ == 0 else 0.45))
+    m = np.maximum(mani, nudo) * (1 - tocca)
+    if VOCE.get("testa") != VOCE.get("corpo"): tinta(corpo.rgb, collo * 0.97, m, 0.9)
+    elif A.get("pelle"): corpo.rgb[:] *= 1 - m[..., None] * A["pelle"] * np.array([0.78, 1.0, 1.14], np.float32)
+    corpo.salva()
+
+
+if VOCE.get("aspetto"):
+    passante(VOCE["aspetto"])
+    if VOCE["testa"] != VOCE["corpo"]: rientra(VOCE["aspetto"].get("rientra", 0.02))
+
+elif chi == "don_toto":
     # contadino dell'Arneo, oltre i settanta: cotto dal sole, baffi e barba bianchi, gilet di lana sulla camicia, cappello di paglia
     p = pelle_viso(testa)
     testa.rgb[:] *= 1 - p[..., None] * np.array([0.20, 0.255, 0.29], np.float32)
@@ -461,11 +620,6 @@ elif chi == "nonna_tetta":
     if lum(testa.rgb)[capelli > 0.9].mean() > 0.4: raise SystemExit("è già truccata: prima riprendi da git le texture di partenza")
     p = pelle_viso(testa) * (1 - capelli)
 
-    def bianchi(t, m, luce):
-        """Capelli bianchi: resta la trama dei fili, col fondo quasi pari (se no chioma e ciocche si staccano con una riga)."""
-        dove = np.clip(m, 1e-3, 1); L = lum(t.rgb); fondo = sfoca(L * dove, 6 * t.k) / sfoca(dove, 6 * t.k); fili = L / np.maximum(fondo, 0.03) - 1
-        g = np.clip(luce + 0.12 * (fondo - 0.2) + 0.20 * np.clip(fili, -1, 1.6) + 0.10 * (rumore(t.n, 26 * t.k) - 0.5), 0.25, 0.92)
-        mescola(t.rgb, g[..., None] * np.array([1.0, 0.972, 0.925], np.float32), m * 0.97)
     bianchi(testa, capelli, 0.66)
     ciocche = Tex("opacity", "color"); cx_, cy_ = griglia(ciocche)
     ciglia = ((cx_ < 290) & (cy_ > 750)).astype(np.float32)                      # in basso a sinistra ci sono le ciglia: restano scure

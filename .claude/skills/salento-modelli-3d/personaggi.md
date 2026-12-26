@@ -23,6 +23,15 @@ Blender 5 con MPFB c'è solo sul PC dell'utente (vedi "Ambiente" in `SKILL.md`).
 **Personaggio della storia con testa o vestiti già visti**: `Tools/genera_folla_rocketbox.py --viso --solo <id>` con `"trucco": true` nella ricetta
 (`Modelli/personaggi/folla_salento.json`) passa da `Tools/personaggi_trucco.py`, che dipinge rughe, capelli grigi, baffi e colori dei vestiti
 e può aggiungere un cappello. Le teste Rocketbox hanno lo stesso disegno UV: le rughe valgono per tutte. Servono Rocketbox e `uccio.fbx` (`git lfs pull`), non Unity.
+
+**Passante nuovo**: una voce in `folla_salento.json` con `testa`, `corpo` (possono essere di due modelli diversi) e `"aspetto"`, senza codice: età, capelli, pelle, occhi, colori
+e fantasie dei vestiti (elenco nel docstring di `passante` in `personaggi_trucco.py`). Poi il nome fra le `risorse` di un archetipo in `personaggi.json`. L'ordine è:
+1. `genera_folla_rocketbox.py --viso --solo <id>` (Blender e clone di Rocketbox, fuori dal progetto).
+2. Se la voce ha `"vecchio"`: `python3 Tools/invecchia.py ... <id>`. **Un anziano non è un giovane coi capelli bianchi e le rughe dipinte** (bocciato dall'utente):
+   deve cambiare la forma, cioè guance, palpebre, labbra, collo, spalle, vita, e poi scarpe e gonna. Alle donne le sopracciglia scure e gli angoli della bocca in giù fanno una faccia maschile e arrabbiata.
+3. `python3 Tools/corporature.py ... <id>`: rifare un modello cancella le forme `Corpo_*`; se manca questo passo lo segnala il validatore.
+
+Le facce di Rocketbox all'utente piacciono più di quelle di MakeHuman: da MakeHuman si prende solo la **differenza** (giovane e vecchio, magro e grosso), mai la persona.
 - Medical_Male_03 è la stessa faccia di Male_Adult_14 (zio Cosimo) coi baffi: non usarla per un altro personaggio.
 - Nelle anteprime Blender collega la trasparenza al colore: rimettila sull'uscita Alpha, se no gli occhiali sembrano da sole.
 

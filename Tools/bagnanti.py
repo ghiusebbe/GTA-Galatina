@@ -674,6 +674,8 @@ class Vestito:
     def __init__(self, L, voce):
         self.id, self.da, sesso, forma, taglio, self.abiti = voce
         self.c = c = Corpo(os.path.join(PERSONAGGI, self.da + ".fbx"))
+        from corporature import togli                       # qui e non in cima: corporature.py usa già questo file
+        togli(c)                                            # il corpo cambia: le forme fatte per quello vestito non valgono più
         self.pl, ossa, self.B = sulle_ossa(L, c, sesso, forma)
         pl, B = self.pl, self.B
         B["ossa"] = ossa
