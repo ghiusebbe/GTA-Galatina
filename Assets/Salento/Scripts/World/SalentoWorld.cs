@@ -212,7 +212,7 @@ namespace Salento.World
             if (DistanceToNearestRoad(q, out var road) <= 0.3f && road != null) return road.kind == "sterrata" ? Fondo.Terra : Fondo.Duro;
             if (SullAcqua(p, out _)) return Fondo.Duro;
             if (SullaSabbia(p)) return IsOnTownRoad(q) ? Fondo.Duro : Fondo.Sabbia;      // un lungomare
-            if (IsInsideAnyTown(q) || Aeroporto.Dentro(p)) return Fondo.Duro;
+            if (IsInsideAnyTown(q) || Aeroporto.Dentro(p) || PistaGuerra.Dura(q)) return Fondo.Duro;
             // il lastricato del paese continua un po' oltre il suo cerchio
             foreach (var suolo in Pavimenti.Values)
                 if (suolo.Lastricato(q)) return Fondo.Duro;

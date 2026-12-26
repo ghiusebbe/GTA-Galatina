@@ -911,6 +911,7 @@ namespace Salento.Missions
             }
             if (world.DistanceToNearestRoad(p, out var strada) < vicino && strada != null) return strada.name;
             if (Aeroporto.Dentro(q)) return "Aeroporto militare di Galatina";
+            if (PistaGuerra.Sopra(p)) return "Vecchia pista dei bombardieri";
             return world.IsOnLand(q) ? "Campagna salentina" : p.x < 2500f ? "Mar Ionio" : "Mare Adriatico";
         }
     }

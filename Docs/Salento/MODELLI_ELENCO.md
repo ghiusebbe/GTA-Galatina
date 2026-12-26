@@ -112,7 +112,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Le altre 32 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
-- ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca e 33 minori: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
+- ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca, 33 minori e 7 in più per San Pancrazio: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
 - ✅ Stazione dei treni, treno e binari · Interno della sala slot e dell'officina · Barche e porti · Spiagge e bagnanti · Campi, ulivi, muretti a secco, pajare · Pezzi di case, chiese e condomini · Semafori, lampioni, panchine
@@ -135,7 +135,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 188 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (32), monumenti ai caduti, pochi altri luoghi e 104 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 190 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (32), monumenti ai caduti, pochi altri luoghi e 111 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -341,6 +341,8 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Litoranea di San Foca | Grotta della Poesia a Roca Vecchia, con la Poesia Piccola e la Madonna | `roca_poesia` | in gioco | nuova, 24/12/2026, da Carta Tecnica, ortofoto e foto: promontorio di 160 per 220 m scavato in un volume pieno; vasca col mare vero, volte, massi, scaletta nella roccia, canale a nuoto verso il largo, pozzo della Poesia Piccola col muretto a secco, ombrelloni e cespugli. 52 mila triangoli, 25 mila da lontano, 9.351 di collisioni; prefab scritto senza Unity, non ancora vista in gioco; stimate le volte e il fondo (vedi `Tools/sorgenti/roca_poesia/LEGGIMI.md`) |
 | Litoranea di San Foca | Torre di Roca Vecchia (di Maradico), del 1568, sul suo isolotto | `roca_torre` | in gioco | nuova, 24/12/2026, insieme alla Grotta: torre mezza crollata con la stanza a volta aperta e la finestrella, vasche della cava, casamatta; ci si arriva a nuoto e si sale dalla lingua bassa a nord-est. 22 mila triangoli, 11 mila da lontano, 3.253 di collisioni; non ancora vista in gioco; stimati altezza e crolli |
 | Torre dell'Orso, litoranea | Faraglioni delle Due Sorelle | `due_sorelle` | in gioco | nuovi, 24/12/2026, scolpiti sulle sagome di tre foto con la fotocamera ricostruita e sui contorni della Carta Tecnica: i due scogli alti circa 11 m con la torretta, gli sbalzi e i cespugli in cima, il masso incastrato in mezzo e il terzo scoglio com'è rimasto dopo il crollo; al loro posto vero, in mare davanti alla scogliera. 22 mila triangoli, 11 mila da lontano, 2.416 di collisioni; prefab scritto senza Unity, non ancora visti in gioco; stimati il lato verso il largo e il terzo scoglio (vedi `Tools/sorgenti/due_sorelle/LEGGIMI.md`) |
+| Vicino a San Pancrazio | La vecchia pista dei bombardieri, 1943-45 | `sanpancrazio_pista` | in gioco | nuova, 26/12/2026, non è un modello: la disegna `World/PistaGuerra.cs` da `pista_guerra.json`, scritto da `Tools/pista_guerra.py` leggendo le ortofoto 2023 della Regione lastra per lastra. 1.300 metri per 50, tutta intera e in piano: 5.288 lastre di cemento da 3,66 m (12 piedi), buone, con le erbacce, spaccate o rattoppate d'asfalto come dall'alto, il raccordo a sud-est, ciuffi d'erba e lentischi nei giunti; larghezza delle lastre e disegno delle crepe stimati; non ancora vista in gioco |
+| Vicino a San Pancrazio | I due bunker della pista | `sanpancrazio_bunker` | in gioco | nuovi, 26/12/2026: casematte di cemento da pochi soldati, a 20 m l'una dall'altra come sono davvero, una stretta con l'ingresso a gomito e una con gli angoli smussati; feritoie a gradini, segni delle assi, soletta rotta coi ferri fuori; si entra in tutte e due. Pianta e verso dalle ortofoto, altezza (2,3 m), feritoie e porte stimate: foto da terra non se ne trovano. Spostati di 220 m sulla mappa accorciata, accanto alla stradina della pista. 2.798 triangoli, 1.206 di collisioni; prefab scritto senza Unity, non ancora visti in gioco |
 | Fra Taviano e Racale | Castelforte, il castello sulla collina | `taviano_castelforte` | in gioco | nuovo, 26/12/2026, misurato su quattro foto risolte insieme, ortofoto, Carta Tecnica e DBT: torre merlata di 15 m dal giardino e 18 dalla valle, con la torretta traforata in cima, loggia ad arcate verso la valle, balconi su mensole, garitte tonde, ala bassa con la terrazza e nove monofore, scala esterna, giardino coi muri e il padiglioncino; il pendio attorno è quello vero, ci si arriva da una stradina di 450 m. 20.094 triangoli, 11.886 da lontano. Non si entra. Stimati i lati che nelle foto sono coperti dagli alberi e le stanze (vedi `Tools/sorgenti/taviano_castelforte/LEGGIMI.md`). Non ancora visto in gioco |
 | Otranto, strada di Punta Palascia | Cava di bauxite col laghetto | `otranto_bauxite` | in gioco | nuova, 24/12/2026, da Carta Tecnica, ortofoto e foto: conca di 340 per 220 m a misura vera, terra rossa coi solchi della pioggia, parete a costoni, vene ocra e bianche, laghetto verde a quota sua dove si nuota, canneto, lecci e pini, due viottoli fino all'acqua; ci si arriva con una sterrata nuova. 51 mila triangoli, 25 mila da lontano, 9.000 di collisioni; prefab scritto senza Unity, non ancora vista in gioco; spostata più a sud del vero perché lì la mappa è accorciata; stimati il fondo del lago e i solchi (vedi `Tools/sorgenti/otranto_bauxite/LEGGIMI.md`) |
 | Campagna | Cementificio di Galatina, in gioco "Colacalce" (nome inventato) | `galatina_cementificio` | in gioco | nuovo, 25/12/2026, lo stabilimento intero a grandezza naturale (715 per 700 m) sulla provinciale per Corigliano: torre di preriscaldo col camino bianco e rosso di 100 m, forno rotante, silos, mulini, nastri, officine, uffici col nome di siepe sul prato, capannoni a mezzogiorno; pianta dalla carta e dall'ortofoto, altezze da carta e foto; 57 mila triangoli, 16 materiali; non si entra negli edifici; non ancora visto in gioco; stimati diametro e quota del forno e i lati a mezzogiorno; note in `Tools/sorgenti/galatina_cementificio/LEGGIMI.md` |
@@ -522,7 +524,7 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
 | Squinzano (**in gioco**) | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
 | Squinzano (**in gioco**) | Santuario della Santissima Annunziata | 40.440983, 18.045625 | 1 | nella categoria del paese 44 foto, ma una ventina sono scattate dallo spazio |
 | Frigole (**in gioco**) | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
-| San Pancrazio Salentino (**in gioco**) | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
+| San Pancrazio Salentino (**in gioco**) | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 | la chiesa madre (1869-72), in pietra del posto: sei lesene, timpano, cupola a tamburo dietro. Facciata intera e interno nelle [foto di Terra dei Messapi](https://www.terradeimessapi.it/en/?p=175) |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
 | Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | 1 | a 90 m dalla chiesa; 15 foto nella categoria del paese |
 | Cellino San Marco | Chiesa dei Santi Marco e Caterina | 40.472027, 17.965932 | 1 |  |
@@ -581,8 +583,8 @@ L'utente ha chiesto altri modelli per gli stessi paesi. Prima quelli in campagna
 | Fra Taviano e Racale | Chiesa di Santa Marina | da cercare | 1 | del 1704, con grandi arcate sulla facciata e un affresco ancora visibile: fra le più belle. Metà è nel comune di Racale, quindi quasi di sicuro fuori dal paese |
 | Squinzano (**in gioco**) | Chiesa di Santa Maria delle Grazie col convento | 40.439241, 18.038187 | 6 | chiesa del Cinquecento, chiostro, piazzale davanti |
 | Squinzano (**in gioco**) | Monumento ai Caduti | 40.438109, 18.040437 | da cercare | pista da ricontrollare: l'Italia con le ali e il figlio caduto, di Maccagnani, 1928; punto da controllare; skill `salento-monumenti-statue` |
-| San Pancrazio Salentino (**in gioco**) | Castello arcivescovile | 40.417147, 17.838052 | 1 | palazzo lungo con la scala esterna, su una piazzetta; punto da controllare |
-| San Pancrazio Salentino (**in gioco**) | Municipio | 40.418351, 17.839115 | 1 | rosso con le cornici bianche e l'orologio in cima |
+| San Pancrazio Salentino (**in gioco**) | Castello arcivescovile | 40.417830, 17.838030 | 1 | palazzo lungo con la scala esterna e la loggetta a due archi, su una piazzetta di Via Castello, attaccato a Sant'Antonio. Nato nel 1221, rifatto nel Cinquecento e nell'Ottocento. **Punto corretto** il 26/12/2026 (quello di prima era 75 m più a sud); foto della facciata nella [scheda di Burgenwelt](https://www.burgenwelt.org/italien/arcivescovile/burgenwelt-arcivescovile-italien.pdf) |
+| San Pancrazio Salentino (**in gioco**) | Municipio | 40.418351, 17.839115 | 1 | del 1883, rosso con le cornici bianche e l'orologio in cima; su un muro c'è la targa per gli aviatori americani della base |
 | Calimera | Monumento ai Caduti | 40.252710, 18.279364 | da cercare | pista da ricontrollare: Vittoria di bronzo di Antonio Bortone; skill `salento-monumenti-statue` |
 | Presicce | Cappella degli Arditi | da cercare | 1 | piccola, con una facciata barocca carica di rilievi; forse 39.899564, 18.260381 |
 | Presicce | Casa Turrita (Torre di San Vincenzo) | da cercare | 1 | casa-torre di metà Cinquecento col portale ad arco |
@@ -610,16 +612,16 @@ Chiesette, monumenti ai caduti e posti con poche notizie: si fanno se passa un'a
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Vicino a San Pancrazio | Grotta dell'Angelo | 40.411514, 17.812489 | 1 | scavata nella roccia. **Non è in un paese** |
-| Vicino a San Pancrazio | Santuario di Sant'Antonio alla Macchia | da cercare | da cercare | quello della focara del 17 gennaio; il punto su OpenStreetMap (40.442969, 17.814876) cade su un capannone. **Non è in un paese** |
+| Vicino a San Pancrazio | Grotta dell'Angelo | 40.411514, 17.812489 | 1 | tomba antica diventata chiesa: una buca nella roccia con due ingressi e un pilastro in mezzo, affreschi dentro. **Non è in un paese**, ma nella mappa accorciata cade sulle case: va spostata di 140 m verso ponente (resta a 24 m dalla strada di Avetrana) |
+| Vicino a San Pancrazio | Santuario di Sant'Antonio alla Macchia | 40.442970, 17.814800 | 1 | quello della focara del 17 gennaio, del 1867, in mezzo a una pineta. Facciata piccola in tufo con la stella, tre pinnacoli e una vetrata; il «capannone» della foto aerea è la tettoia dei pellegrini, accanto. Il punto della facciata va preso sulla foto. **Non è in un paese**: si può fare già adesso, ma vuole una stradina (la strada più vicina è a 1,3 km) |
 | Vicino a Calimera | Chiesa di San Biagio | 40.253550, 18.307410 | da cercare | medievale, mezza sotto terra. **Non è in un paese** |
 | Squinzano (**in gioco**) | Chiesa del Crocifisso | da cercare | 1 | facciata tonda in alto, giardinetto accanto |
 | Squinzano (**in gioco**) | Chiesa di San Giuseppe | 40.435500, 18.042453 | 1 | a 44 m dalla chiesa madre |
 | Squinzano (**in gioco**) | Villa Cleopazzo | 40.433522, 18.037263 | da cercare | oggi biblioteca comunale |
 | Frigole | Masseria Libertini | da cercare | da cercare | nella piazza del borgo |
 | Frigole | Idrovore della bonifica | da cercare | da cercare | il punto di Wikidata cade in un allevamento di pesci |
-| San Pancrazio Salentino (**in gioco**) | Monumento ai Caduti | 40.416754, 17.839227 | da cercare |  |
-| San Pancrazio Salentino (**in gioco**) | Cappella della Santissima Annunziata | 40.419190, 17.838674 | da cercare |  |
+| San Pancrazio Salentino (**in gioco**) | Monumento ai Caduti | 40.416754, 17.839227 | da cercare | su una base tonda, nell'angolo a ponente di Piazza Unità d'Italia (si vede dall'alto) |
+| San Pancrazio Salentino (**in gioco**) | Cappella della Santissima Annunziata | 40.419190, 17.838674 | 1 | del Cinquecento, allargata nel 1886: facciata nuda a capanna con tre pinnacoli, portale col timpano spezzato e una finestra sopra. Foto nella [scheda di Brindisiweb](https://www.brindisiweb.it/assets/imgbw/provincia/doc/sanpancrazio_chiese.pdf) |
 | Calimera | Cappella di Sant'Antonio | 40.251692, 18.279651 | 1 | stretta, fra le case |
 | Calimera | Cappella del Carmine | 40.252877, 18.279026 | 1 | la foto è solo dell'interno |
 | Calimera | Chiesa del Crocifisso | 40.250654, 18.280688 | 1 |  |
@@ -644,8 +646,23 @@ Chiesette, monumenti ai caduti e posti con poche notizie: si fanno se passa un'a
 | Avetrana | Monumento ai Caduti | 40.348430, 17.726291 | da cercare |  |
 | Avetrana | Chiesa del Sacro Cuore | 40.346471, 17.726290 | 1 |  |
 
+**Terza ricerca (26/12/2026), solo San Pancrazio Salentino: 9, ne restano 7**
+
+Chiesta dall'utente. Dal più importante. La pista di guerra e i due bunker sono fatti (tabella "Fatti"). Il paese è in gioco, quindi si possono cominciare tutti. «Cade sulle case» = fuori dai paesi la mappa è accorciata, e il posto
+vero finirebbe dentro il paese: si mette il suo punto vero e un `offset` in `world.json`.
+
+| Paese | Luogo | Punto (lat, lon) | Foto | Note |
+|---|---|---|---|---|
+| San Pancrazio Salentino (**in gioco**) | Chiesa di Sant'Antonio da Padova | 40.417853, 17.838553 | da cercare | la più vecchia del paese (1551, su una dell'anno Mille): facciata squadrata, portale del Cinquecento fuori centro con una nicchia sopra, finestrelle strette sul lato sinistro. Va fatta **insieme al castello**, che le sta attaccato |
+| San Pancrazio Salentino (**in gioco**) | Chiesa di San Giuseppe Lavoratore | 40.418865, 17.827502 | 1 | moderna (2000), a ventaglio: campanile quadrato a sinistra con le finestre a scala, portico basso su quattro colonne, mosaico sul portone, palme. foto e descrizione nella scheda di Brindisiweb |
+| San Pancrazio Salentino (**in gioco**) | Municipio vecchio, detto la Torre | da cercare | 1 | prima dell'Ottocento. OpenStreetMap segna una torre a 40.417143, 17.838047, ma dall'alto non si riconosce: serve una foto o l'utente |
+| Vicino a San Pancrazio | Masseria Caragnuli | 40.432806, 17.818987 | da cercare | abbandonata, a corte chiusa col muro di cinta e le case sul lato di levante. **Non è in un paese**, ma cade sulle case: va spostata di 180 m a nord-ovest |
+| San Pancrazio Salentino (**in gioco**) | Cappella Mater Misericordiae | 40.417853, 17.837013 | 1 | del 1980, in Via Castello: carparo a vista, cancellata bassa e un grande bassorilievo di bronzo verde con la Madonna. foto e descrizione nella scheda di Brindisiweb |
+| Vicino a San Pancrazio | Li Castelli | 40.417394, 17.862066 | da cercare | resti di un villaggio messapico: dall'alto si vedono solo muretti bassi in un campo. **Non è in un paese**: va spostato di 200 m verso levante |
+| Vicino a San Pancrazio | Cappella sulla strada per Salice | 40.414026, 17.857084 | da cercare | quadrata, 7 metri, senza nome. **Non è in un paese**: va spostata di 350 m lungo la strada |
+
 **Pezzi ripetuti che servirebbero** (oggi non ci sono): torre dell'acquedotto, quella alta di cemento all'ingresso dei paesi (OpenStreetMap ne segna a San Pancrazio, Cellino, Squinzano, Avetrana,
-Carmiano e Monteruga: un modello solo per tutte); ciminiera di vecchio opificio (Ruffano, Squinzano); a Calimera il lampione a forma di trozzella, il vaso messapico. Il dolmen Placa di Calimera
+Carmiano e Monteruga: un modello solo per tutte; quella di San Pancrazio, 40.416307, 17.842737, si vede bene dall'alto: vasca tonda su colonne con gli anelli); ciminiera di vecchio opificio (Ruffano, Squinzano); a Calimera il lampione a forma di trozzella, il vaso messapico. Il dolmen Placa di Calimera
 (40.258519, 18.309311) e il menhir Manfio di Ruffano non vogliono un modello: si posano quelli che ci sono già.
 
 Da non fare: statue e busti di persone vere, cantine e tenute con un marchio, chiese moderne.

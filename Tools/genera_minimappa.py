@@ -309,7 +309,7 @@ def main():
     # luoghi con un modello o con uno spiazzo loro (cava, masseria, Porto Selvaggio): la strada ci arriva accanto
     # (l'aeroporto è troppo lungo per un cerchio: le strade gli girano attorno seguendo la sua sagoma e finiscono ai cancelli)
     for p in w["pois"]:
-        if p.get("landmark") == "aeroporto":
+        if p.get("landmark") in ("aeroporto", "pista"):
             sagoma = [(pois[p["id"]][0] + x, pois[p["id"]][1] + z) for x, z in (map(float, v.split(",")) for v in p["clearArea"].split(";"))]
             ax, az = min(q[0] for q in sagoma), min(q[1] for q in sagoma)
             im = Image.new("L", (int((max(q[0] for q in sagoma) - ax) / 2) + 6, int((max(q[1] for q in sagoma) - az) / 2) + 6))
@@ -1218,6 +1218,16 @@ def main():
                 d.polygon(tp([v for c in angoli for v in c]), fill=C["Hangar"], outline=C["HangarOrlo"] if bordi else None)
             for v in base["reti"]:
                 d.line(tp(v["p"]), fill=C["Rete"], width=max(1, largo(3)), joint="curve")
+
+        for p in w["pois"]:                                      # la pista di guerra di San Pancrazio (Tools/pista_guerra.py)
+            if p.get("landmark") == "pista":
+                x, z = pois[p["id"]]
+                pg = json.load(open(os.path.join(RES, "pista_guerra.json"), encoding="utf-8"))
+                sn, cs = math.sin(math.radians(pg["rotta"])), math.cos(math.radians(pg["rotta"]))
+                for f_, riga in enumerate(pg["righe"]):
+                    for tratto in re.finditer(r"[0-4]+", riga):
+                        q_ = [(pg["v0"] + (f_ + a) * pg["lato"], pg["u0"] + b * pg["lato"]) for a, b in ((0, tratto.start()), (1.02, tratto.start()), (1.02, tratto.end()), (0, tratto.end()))]
+                        d.polygon([px(x + v * sn + u * cs, z + v * cs - u * sn) for v, u in q_], fill=C["Cemento"])
 
         for p in w["pois"]:                                      # laghetti (World/Laghi.cs)
             if p.get("lago"):
