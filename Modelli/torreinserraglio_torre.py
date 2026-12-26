@@ -122,9 +122,9 @@ def casa():
         it.vano(CNORD, *v, zero, -0.50, m.MO, m.BU)
     # fascia e cornice, interrotte dove la fascia incontra il foro di nord
     prof = lambda z0, z1, s: [(0.0, z0 - 0.02), (s, z0 + 0.02), (s, z1 - 0.03), (0.0, z1)]
-    corsa(m.CI, [(XC, 2.32), (XC, D1), (-XC, D1), (-XC, D0)], prof(*ZF, 0.055), -0.12)
-    corsa(m.CI, [(XC, D0 + 0.02), (XC, 1.47)], prof(*ZF, 0.055), -0.12)
-    corsa(m.CI, [(XC, D0), (XC, D1), (-XC, D1), (-XC, D0)], prof(*ZC, 0.075), -0.12)
+    corsa(m.CI, [(-XC, D0), (-XC, D1), (XC, D1), (XC, 2.32)], prof(*ZF, 0.055), -0.12)
+    corsa(m.CI, [(XC, 1.47), (XC, D0 + 0.02)], prof(*ZF, 0.055), -0.12)
+    corsa(m.CI, [(-XC, D0), (-XC, D1), (XC, D1), (XC, D0)], prof(*ZC, 0.075), -0.12)
     kit.frame[:] = FRONTE                                  # zoccolo e lesene d'angolo della facciata
     for x0, x1 in ((-XC - 0.045, -0.92), (0.82, XC + 0.045)):
         wedge(m.SC, x0, x1, [(-0.05, GIU), (0.05, GIU), (0.05, 0.93), (0.0, 0.98), (-0.05, 0.98)])
