@@ -1,0 +1,106 @@
+{
+ "_note": "x a destra di chi guarda la rottura, z dal piazzale, d verso chi guarda; 0 = centro della torre. Quattro foto da terra risolte insieme coi quattro spigoli, i corsi delle pietre, l'orizzonte del mare e quattordici punti in comune; la quinta (tramontana) agganciata dopo. La scala viene dalla foto aerea (base di 11,2 m). Scarto di solito sotto i 10 cm sul muro. Le foto sono elencate in LEGGIMI.md e non stanno nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "ponente_mezzogiorno": {
+   "file": "00.jpg",
+   "lato": [
+    1920,
+    1285
+   ],
+   "camera": [
+    0.7674,
+    -0.2435,
+    -0.4231,
+    -0.0218,
+    -12.0461,
+    1.7068,
+    25.7844,
+    0.001,
+    0.006
+   ]
+  },
+  "ponente": {
+   "file": "12.jpg",
+   "lato": [
+    1920,
+    1440
+   ],
+   "camera": [
+    1.0351,
+    -0.2089,
+    -1.002,
+    0.0033,
+    -16.7296,
+    1.7266,
+    10.6582,
+    -0.0012,
+    0.0002
+   ]
+  },
+  "mezzogiorno_lontano": {
+   "file": "11.jpg",
+   "lato": [
+    1920,
+    1440
+   ],
+   "camera": [
+    2.3155,
+    -0.0825,
+    -0.2668,
+    -0.0064,
+    -19.161,
+    -9.7475,
+    114.258,
+    0.0,
+    -0.0004
+   ]
+  },
+  "levante_tramontana": {
+   "file": "01.jpg",
+   "lato": [
+    1920,
+    1280
+   ],
+   "camera": [
+    1.0433,
+    -0.2076,
+    2.5418,
+    0.007,
+    17.8947,
+    0.7814,
+    -27.742,
+    -0.0034,
+    0.0681
+   ]
+  },
+  "tramontana": {
+   "file": "17.jpg",
+   "lato": [
+    1920,
+    885
+   ],
+   "camera": [
+    0.7306,
+    0.1517,
+    -2.9709,
+    0.0112,
+    25.5013,
+    6.1732,
+    -89.0967,
+    -0.0105,
+    -0.0123
+   ]
+  }
+ }
+}

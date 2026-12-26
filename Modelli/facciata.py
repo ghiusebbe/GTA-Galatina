@@ -117,6 +117,138 @@ def cornice(mat, pl, prof, dietro=-0.25, tol=0.045):
     scultura._LONTANO.append((mat, v, f + [list(range(n)), list(range((len(pl) - 1) * n, len(pl) * n))[::-1]]))
 
 
+def linea(rotti, coda, inizio=0.0):
+    """pianta della metà destra come funzione della sporgenza o: rotti = [(x, d prima, d dopo)] i gradini delle lesene, coda(o) = come finisce."""
+    def f(o):
+        p = [(inizio, o)]
+        for x, a, b in rotti:
+            q = x - o if b > a else x + o
+            p += [(q, a + o), (q, b + o)]
+        return p + coda(o)
+    return f
+
+
+def tutta(f, o=0.0):
+    """pianta intera, da sinistra a destra di chi guarda."""
+    p = f(o)[1:]
+    return [(-x, d) for x, d in p[::-1]] + p
+
+
+def modana(mat, f, prof, lati=None, ricca=True, tol=0.03):
+    """modanatura lungo una pianta f(o) di linea(), con le risvolte giuste sulle lesene: prof = [(sporgenza, z)] dal basso in alto. lati = None tutta la
+    facciata, altrimenti i lati da fare, con f che comincia dal suo inizio. ricca = il doppio "_fini" da vicino e il profilo snellito da lontano."""
+    def fa(pr, s):
+        linee = [tutta(f, o) if s is None else lato(f(o), s) for o, _ in pr]
+        fondo = [(x * 0.985, d - 0.12) for x, d in (tutta(f) if s is None else lato(f(0.0), s))]
+        g = [(li, z) for li, (_, z) in zip(linee, pr)] + [(fondo, pr[-1][1]), (fondo, pr[0][1])]
+        n, m = len(g), len(fondo)
+        v = [kit.P(g[j][0][i][0], g[j][1], g[j][0][i][1]) for i in range(m) for j in range(n)]
+        q = [[i * n + j, (i + 1) * n + j, (i + 1) * n + (j + 1) % n, i * n + (j + 1) % n] for i in range(m - 1) for j in range(n)]
+        return v, q + [list(range(n)), list(range((m - 1) * n, m * n))[::-1]]
+    for s in (None,) if lati is None else lati:
+        kit.add(fini(mat) if ricca else mat, *fa(prof, s))
+        if ricca:
+            scultura._LONTANO.append((mat, *fa(snello(prof, tol), s)))
+
+
+def centina(mat, prof, f, zc, r, zr, n=20, ricca=True, tol=0.03):
+    """cornice orizzontale che in mezzo si alza ad arco (fastigi, cappelli delle finestre): l'arco ha centro (0, zc) e raggio r alla quota zr del profilo, e
+    parte da dove incontra il tratto diritto, a ogni altezza al punto suo. f(o) = pianta della metà destra dal primo punto dopo l'arco in poi; l'arco sta alla
+    sporgenza del primo punto di f."""
+    def fa(pr, n):
+        righe = []
+        for o, z in list(pr) + [(-0.12, pr[-1][1]), (-0.12, pr[0][1])]:
+            q, p = r + z - zr, f(o)
+            a0, d = math.asin(max(-1.0, min(1.0, (z - zc) / q))), p[0][1]
+            m = [(q * math.cos(a), zc + q * math.sin(a), d) for a in (math.pi / 2 + (a0 - math.pi / 2) * k / n for k in range(n + 1))] + [(x, z, e) for x, e in p]
+            righe.append([(-x, h, e) for x, h, e in m[::-1]][:-1] + m)
+        k, m = len(righe), len(righe[0])
+        v = [kit.P(*righe[j][i]) for i in range(m) for j in range(k)]
+        q = [[i * k + j, (i + 1) * k + j, (i + 1) * k + (j + 1) % k, i * k + (j + 1) % k] for i in range(m - 1) for j in range(k)]
+        return v, q + [list(range(k)), list(range((m - 1) * k, m * k))[::-1]]
+    kit.add(fini(mat) if ricca else mat, *fa(prof, n))
+    if ricca:
+        scultura._LONTANO.append((mat, *fa(snello(prof, tol), max(5, n // 2))))
+
+
+def dadi_arco(mat, zc, r0, r1, a0, a1, passo, pieno, d0, d1):
+    """dentelli lungo un arco di centro (0, zc), fra i raggi r0 e r1 e gli angoli a0 e a1."""
+    n = max(1, round((a1 - a0) * (r0 + r1) / 2 / passo))
+    for i in range(n):
+        a, w = a0 + (a1 - a0) * (i + 0.5) / n, (a1 - a0) / n * pieno / 2
+        prisma(mat, [(q * math.cos(b), zc + q * math.sin(b)) for q, b in ((r0, a + w), (r0, a - w), (r1, a - w), (r1, a + w))], d0, d1)
+
+
+def rilievo(mat, nome, tris, x, z, d, k=1.0, s=1, giro=0.0, inc=0.0, kz=None):
+    """scultura vista da vicino (nome = funzione che la fa con scolpisci e le dà il nome sigla + il suo) e la sua copia da circa tris triangoli per il modello
+    lontano (0 = da lontano sparisce)."""
+    prima = set(scultura._SCULTURE)
+    pezzo = nome()
+    chiave = _FATTE.setdefault(nome, next(iter(set(scultura._SCULTURE) - prima), None))
+    scultura.posa(fini(mat), pezzo, x, z, d, k, s, kz, giro, inc)
+    if tris:
+        scultura.posa("_lontano", scultura.leggera(chiave, tris), x, z, d, k, s, kz, giro, inc)
+        v, q = kit.parts.pop("_lontano")
+        scultura._LONTANO.append((mat, v, q if s < 0 else [g[::-1] for g in q]))
+
+
+def _guscio(nome, davanti, dietro):
+    """due reti di punti uguali (righe di (x, z, d)), davanti e dietro, chiuse sugli orli; voltate in fuori e ricordate per nome come fa scolpisci()."""
+    m, r, v = len(davanti[0]), 2 * len(davanti[0]), [p for a, b in zip(davanti, dietro) for p in a + b]
+    f, b = [], r * (len(davanti) - 1)
+    for i in range(0, b, r):
+        j = i + r
+        f += [[i + k, i + k + 1, j + k + 1, j + k] for k in range(m - 1)] + [[i + m + k + 1, i + m + k, j + m + k, j + m + k + 1] for k in range(m - 1)]
+        f += [[i + m, i, j, j + m], [i + m - 1, i + r - 1, j + r - 1, j + m - 1]]
+    f += [[k + 1, k, m + k, m + k + 1] for k in range(m - 1)] + [[b + k, b + k + 1, b + m + k + 1, b + m + k] for k in range(m - 1)]
+    q = [np.array((x, d, z)) for x, z, d in v]
+    if sum(np.dot(q[c[0]], np.cross(q[c[1]], q[c[2]])) + np.dot(q[c[0]], np.cross(q[c[2]], q[c[3]])) for c in f) < 0:
+        f = [c[::-1] for c in f]
+    scultura._SCULTURE[nome] = (v, f)
+    return scultura._SCULTURE[nome]
+
+
+def acanto(nome, giro, coste=5, alto=0.012, spesso=0.018, cade=0.0):
+    """foglia a coste che segue un percorso, per capitelli e mensole: giro = [(z, d, mezza larghezza)] dal gambo alla punta, coste fitte alte `alto`; cade =
+    quanto gli orli stanno più bassi del nervo. Pochi triangoli e solchi netti, che con scolpisci() si perdono. Rende (vertici, facce) come scolpisci()."""
+    if nome in scultura._SCULTURE:
+        return scultura._SCULTURE[nome]
+    g, su, giu = [np.array(q[:2], float) for q in giro], [], []
+    for i, (z, d, w) in enumerate(giro):
+        t = g[min(i + 1, len(g) - 1)] - g[max(i - 1, 0)]
+        nz, nd = -t[1] / (np.linalg.norm(t) or 1), t[0] / (np.linalg.norm(t) or 1)
+        uu = [(k, -1 + k / coste) for k in range(2 * coste + 1)]
+        hh = [(alto if k % 2 else 0.0) - 0.9 * alto * u * u for k, u in uu]
+        su.append([(u * w, z + nz * h - cade * u * u, d + nd * h) for (_, u), h in zip(uu, hh)])
+        giu.append([(u * w * 0.97, z - nz * (spesso + h) - cade * u * u, d - nd * (spesso + h)) for (_, u), h in zip(uu, hh)])    # le coste anche dietro: è quello che si vede dove si arriccia
+    return _guscio(nome, su, giu)
+
+
+def drappo(nome, sopra, sotto, pieghe=5, alto=0.016, grosso=0.09, passi=12):
+    """panno raccolto a festone: sopra e sotto = i due orli [(x, z)] da un capo all'altro, pieghe per il lungo alte `alto`, gonfio in mezzo di `grosso`."""
+    if nome in scultura._SCULTURE:
+        return scultura._SCULTURE[nome]
+    a, b, su, giu = _a_passi(sopra, passi), _a_passi(sotto, passi), [], []
+    for i in range(passi + 1):
+        g = grosso * (0.45 + 0.55 * math.sin(math.pi * i / passi))
+        uu = [(k, k / (2 * pieghe)) for k in range(2 * pieghe + 1)]
+        p = [(a[i][0] + (b[i][0] - a[i][0]) * u, a[i][1] + (b[i][1] - a[i][1]) * u) for _, u in uu]
+        su.append([(x, z, 0.012 + g * math.sin(math.pi * (0.10 + 0.80 * u)) ** 0.8 + (alto if k % 2 else -0.3 * alto)) for (x, z), (k, u) in zip(p, uu)])
+        giu.append([(x, z, -0.02) for x, z in p])
+    return _guscio(nome, su, giu)
+
+
+def _a_passi(p, n):
+    """n + 1 punti a passo uguale sulla linea morbida che passa per p."""
+    from statue import curva
+    q = [np.array(k) for k in curva(p, 0.02)]
+    l = np.concatenate([[0], np.cumsum([np.linalg.norm(y - x) for x, y in zip(q, q[1:])])])
+    return [tuple(np.interp(l[-1] * i / n, l, [k[j] for k in q]) for j in range(2)) for i in range(n + 1)]
+
+
+_FATTE = {}
+
+
 def crosta(mat, dentro, fuori):
     """guscio chiuso fra due griglie uguali di punti (x, z, d)."""
     n, m = len(dentro[0]), len(dentro)

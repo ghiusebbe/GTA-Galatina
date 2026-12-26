@@ -1,0 +1,70 @@
+{
+ "_note": "x a destra di chi guarda la facciata di maestro, z da terra, d verso chi guarda; 0 = centro della torre. Tre foto da terra risolte insieme con gli spigoli, il cordone, l'orizzonte del mare e undici buchi del muro visti da due foto. La scala viene dalla foto aerea (15,1 m di lato sotto il cordone). Scarto di solito sotto i 5 cm sul muro. Le foto sono elencate in LEGGIMI.md e non stanno nel progetto.",
+ "modello": {
+  "scala": 1.0,
+  "origine": [
+   0,
+   0
+  ],
+  "asse": [
+   1,
+   0
+  ]
+ },
+ "foto": {
+  "cortile_mezzogiorno": {
+   "file": "02.jpg",
+   "lato": [
+    1920,
+    1285
+   ],
+   "camera": [
+    0.735,
+    -0.1054,
+    2.4719,
+    0.0118,
+    18.7204,
+    1.3453,
+    -21.043,
+    0.0003,
+    0.0003
+   ]
+  },
+  "maestro": {
+   "file": "03.jpg",
+   "lato": [
+    1920,
+    1280
+   ],
+   "camera": [
+    1.0124,
+    -0.202,
+    -0.4353,
+    -0.0108,
+    -9.538,
+    0.2503,
+    23.1165,
+    -0.0001,
+    0.0002
+   ]
+  },
+  "ponente": {
+   "file": "14.jpg",
+   "lato": [
+    1920,
+    1440
+   ],
+   "camera": [
+    2.1484,
+    -0.0353,
+    0.8206,
+    0.0062,
+    41.202,
+    1.0777,
+    38.7631,
+    -0.0,
+    0.0002
+   ]
+  }
+ }
+}
