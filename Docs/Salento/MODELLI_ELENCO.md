@@ -492,7 +492,7 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 ### Monumenti dei paesi nuovi (chiesti dall'utente il 26/12/2026)
 
-I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi **non sono ancora in gioco**. Quindi:
+I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squinzano è in gioco** (26/12/2026), gli altri **non ancora**. Quindi:
 
 - **Un modello si comincia solo quando il suo paese è in `main`**: prima mancano la via, il terreno e la pianta su cui misurarlo. Fanno eccezione i tre in campagna
   della seconda tabella: non stanno in un paese, si possono fare già adesso.
@@ -506,8 +506,8 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Squinzano | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
-| Squinzano | Santuario della Santissima Annunziata | 40.440983, 18.045625 | da cercare | 44 foto nella categoria del paese |
+| Squinzano (**in gioco**) | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
+| Squinzano (**in gioco**) | Santuario della Santissima Annunziata | 40.440983, 18.045625 | da cercare | 44 foto nella categoria del paese |
 | Frigole | Chiesa | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
 | San Pancrazio Salentino | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
@@ -536,7 +536,7 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 | Fra Squinzano e Casalabate | **Abbazia di Santa Maria di Cerrate** | 40.458588, 18.115593 | 72 | la più bella di tutte: chiesa romanica col portico, pozzo, masseria. **Non è in un paese**: si può fare già adesso |
 | Fra Cellino e San Pancrazio | Tempietto di San Miserino | 40.480027, 17.860723 | 1 | piccolo, ottagonale, in campagna. **Non è in un paese**: si può fare già adesso |
 | Sopra Torre Santa Susanna | Chiesetta di San Pietro a Crepacore | 40.500408, 17.763352 | 2 | bizantina, in campagna. **Non è in un paese**: si può fare già adesso |
-| Squinzano | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
+| Squinzano (**in gioco**) | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
 | Calimera | Chiesa dell'Immacolata | 40.249944, 18.282599 | 1 |  |
 | Calimera | Chiesetta di San Vito | 40.248293, 18.293233 | da cercare | ha dentro la pietra col buco dove si passa a Pasquetta: buona per una missione |
 | Calimera | Stele greca nei giardini pubblici | 40.253870, 18.275902 | da cercare | piccola, regalata da Atene; il punto è quello dei giardini |

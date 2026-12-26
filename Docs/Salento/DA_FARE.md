@@ -275,13 +275,17 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Fatta il 26/12/2026 in una sessione cloud, **non provata in gioco**: il confine passa da 40.44 a 40.52, con un chilometro di campagna oltre. Costa vera fino a sopra Casalabate, litoranea Frigole–Casalabate (8,6 km) e strada Squinzano–Casalabate (3,7 km). Il resto della mappa non si è mosso: confrontato nodo per nodo.
   - Da guardare: la litoranea nuova corre accanto alla riva senza scalini e finisce al cantiere; la curva stretta poco prima del cantiere; i due bivi sulle strade di Squinzano e di Frigole; sulla mappa grande il nord ha i suoi colori.
   - A Casalabate per ora c'è solo la costa con la strada: il paese è in lista qui sotto.
-- [ ] **Paesi nuovi: Squinzano e Frigole** (chiesti dall'utente il 26/12/2026)
-  - Oggi sono solo nomi di strade: `st_squinzano` (Salice–Squinzano–Trepuzzi) e `st_frigole` (Lecce–Frigole–San Cataldo) ci passano, ma attorno c'è campagna.
-  - La mappa allungata c'è (qui sopra). Le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
-  - Il posto c'è: in gioco Squinzano è a 3,4 km da Salice e 5,5 da Lecce, Frigole a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
-  - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, se a Squinzano ci va la stazione, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
+- [x] **Paese nuovo: Squinzano** (chiesto dall'utente il 26/12/2026)
+  - Fatto il 26/12/2026 in una sessione cloud, **non provato in gioco**: vie, 2.029 case con le altezze della carta, quote misurate, 89 locali, sensi unici e semafori, stazione al posto vero (la ventesima) con la linea per Lecce, logo d'ingresso. La strada da Salice entra da Via Campi, quella per Casalabate parte da Via Casalabate, ed è nuova quella per Trepuzzi, che passa sopra la ferrovia.
+  - Da guardare: la stazione e il suo piazzale; il sottopasso di Via Armando Diaz sotto i binari, vicino alla stazione; il ponte della strada per Trepuzzi; le facciate delle chiese; il logo all'ingresso; fluidità.
+  - Le chiese sono ancora quelle generiche: le tre vere da fare sono in [MODELLI_ELENCO.md](MODELLI_ELENCO.md).
+- [ ] **Paese nuovo: Frigole** (chiesto dall'utente il 26/12/2026)
+  - Oggi è solo un nome di strada: `st_frigole` (Lecce–Frigole–San Cataldo) ci passa, ma attorno c'è campagna.
+  - La litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese: col paese, bivi e strade vanno rifatti per arrivare al suo bordo.
+  - Il posto c'è: in gioco Frigole è a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
+  - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
 - [ ] **Paesi nuovi nelle zone troppo vuote** (chiesto dall'utente il 26/12/2026, che ha approvato paesi e ordine)
-  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano e Frigole diventano 148, coi sei "per primi" 85, con tutti 32.
+  - Misurato con la mappa già allungata a nord: 166 km² di terra su 496 stanno a più di 2 km dal bordo del paese più vicino. Con Squinzano (fatto) e Frigole diventano 148, coi sei "per primi" 85, con tutti 32.
   - Tutti posti veri. I km sono quelli del gioco, dal centro del paese al bordo di quello più vicino che c'è oggi. Dove c'è una strada, passa già di lì (entro 300 m dal centro): va collegata al bordo del paese.
 
     | Paese | Quando | Che vuoto riempie | km | Strada che ci passa |
