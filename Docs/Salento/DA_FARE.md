@@ -280,6 +280,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     { "id": "st_casalabate", "name": "Strada Squinzano–Casalabate", "kind": "provinciale", "muretti": 0.4, "width": 6, "towns": [], "da": "st_squinzano", "passa": [40.4455, 18.0700, 40.4590, 18.1100, 40.4760, 18.1190], "a": "litoranea_casalabate", "verso": [40.4887, 18.1228] }
     ```
   - Dopo: `COSA_CE.md`, la voce qui sopra sul cantiere, e in `MODELLI_ELENCO.md` le tre torri del nord diventano da fare. Avvisare l'altra sessione che i file del terreno sono di nuovo liberi.
+- [ ] **Paesi nuovi: Squinzano e Frigole** (chiesti dall'utente il 26/12/2026)
+  - Oggi sono solo nomi di strade: `st_squinzano` (Salice–Squinzano–Trepuzzi) e `st_frigole` (Lecce–Frigole–San Cataldo) ci passano, ma attorno c'è campagna.
+  - Da fare **dopo** la mappa allungata a nord, perché le due strade nuove partono proprio da lì: la litoranea per Casalabate si stacca a circa 200 m dal centro di Frigole, quindi dentro il paese. Quando ci sono i paesi, bivi e strade vanno rifatti per arrivare al loro bordo.
+  - Il posto c'è: in gioco Squinzano è a 3,4 km da Salice e 5,5 da Lecce, Frigole a 2,8 km da San Cataldo e 3,8 da Lecce (misure da centro a centro).
+  - Come: "Importare un paese da OpenStreetMap" nella skill `salento-mondo`, vie, case, negozi e quote comprese. Da guardare prima: quanto è grande il raggio che serve, se a Squinzano ci va la stazione, e se Frigole ha bisogno della riva vera (`porti.py`) o resta nell'entroterra.
 
 - [ ] **Chiesette che mancano**: OpenStreetMap le segna con un punto solo, nel gioco al loro posto c'è un isolato di case. Trovate il 14/12/2026 con le foto aeree: Galatina (Santa Rita, San Pantaleone), Nardò (San Giuseppe, San Giovanni Battista), Lecce (San Filippo Smaldone, Trinità dei Pellegrini), Otranto (Immacolata). Di Galatina manca anche la conferma della facciata delle chiese minori: da chiedere all'utente.
 - [ ] **Muretti dei campi**: prima erano solo dipinti sul terreno, piatti da vicino
