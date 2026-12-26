@@ -182,6 +182,7 @@ namespace Salento.Missions
                 player.Movement = Vector3.zero;
                 player.Heading = Vector3.zero;
                 player.IsRunOn = false;
+                MetteViaLArma(player, s.lines);
                 // l'IA resta ferma per tutta la scena (PedAI.Update esce subito): chi stava correndo o mirando si ferma qui,
                 // prima delle battute, così i "cammina" e i "corri" della scena valgono ancora
                 foreach (var ia in PedAI.All)
@@ -266,7 +267,7 @@ namespace Salento.Missions
                 {
                     if (cenno != null && Time.time > cennoA)
                     {
-                        if (LiberoDiMuoversi(ls, false)) FaiMossa(ls, Gesti.Scegli("mossa", cenno, ls.Donna), ComeAscolta(ls, ""));
+                        if (LiberoDiMuoversi(ls, false)) FaiMossa(ls, Gesti.Scegli("mossa", cenno, ls.Donna), Gesti.ComeAscolta(ls));
                         cenno = null;
                     }
                     SeguiGesti();
@@ -409,10 +410,12 @@ namespace Salento.Missions
                     if (t != null) StartCoroutine(Hit(p, t, a.act == "calcia" ? "Calcio" : "Gancio"));
                     break;
                 case "spara":
+                    p.ArmaVia = false;
                     if (a.weapon > 0) p.Weapon = a.weapon;
                     p.Fire(t != null ? t.transform.position + Vector3.up * t.AltezzaMira - (p.transform.position + Vector3.up * p.AltezzaArma) : p.transform.forward + Vector3.up * 0.8f);
                     break;
                 case "arma":
+                    p.ArmaVia = false;
                     p.Weapon = a.weapon;
                     break;
                 case "sale":

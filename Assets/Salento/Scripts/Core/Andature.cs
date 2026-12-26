@@ -9,7 +9,7 @@ namespace Salento.Core
     public class Andatura
     {
         public string id, nome;
-        /// <summary>Le clip che prendono il posto di Idle_Loop, Walk_Loop, Jog/Sprint e Idle_Talking_Loop (vuoto = resta quella di sempre).</summary>
+        /// <summary>Le clip che prendono il posto di Gesto_Fermo_Loop, Walk_Loop, Jog/Sprint e Gesto_Parla_Loop (vuoto = resta quella di sempre).</summary>
         public string fermo, passo, corsa, parla;
         /// <summary>Metri al secondo a cui la clip va senza che i piedi pattinino.</summary>
         public float velocita = 1.6f, velocitaCorsa;
@@ -33,7 +33,8 @@ namespace Salento.Core
 
     /// <summary>
     /// Le andature di andature.json (le scrive Tools/andature_100style.py dal dataset 100STYLE). Ogni andatura è il controller di tutti
-    /// con tre o quattro clip cambiate: uno solo per andatura, lo condividono tutti quelli che camminano così.
+    /// con tre o quattro clip cambiate: uno solo per andatura, lo condividono tutti quelli che camminano così. Le donne senza un'andatura
+    /// hanno il loro, con la loro posa ferma. La posa di guardia (Idle_Loop, vedi Ped.InGuardia) non cambia mai: su quella è fatta la mira.
     /// </summary>
     public static class Andature
     {
@@ -79,43 +80,45 @@ namespace Salento.Core
 
         /// <summary>Mette sull'Animator il controller di quell'andatura. Falso se non serve o se il modello non usa il controller di tutti.
         /// Cambiare con uno che ha la stessa base non fa ripartire la macchina a stati.</summary>
-        public static bool Metti(Animator anim, Andatura a)
+        public static bool Metti(Animator anim, Andatura a, bool donna)
         {
             if (anim == null) return false;
             if (s_base == null) s_base = Resources.Load<RuntimeAnimatorController>("Salento/Personaggi/Personaggio");
             var ora = anim.runtimeAnimatorController;
             if (s_base == null || (ora != s_base && !s_controller.ContainsValue(ora as AnimatorOverrideController))) return false;
-            RuntimeAnimatorController nuovo = a != null ? Controller(a) : s_base;
+            bool lei = donna && (a == null || string.IsNullOrEmpty(a.fermo));
+            RuntimeAnimatorController nuovo = a != null || lei ? Controller(a, lei) : s_base;
             if (ora == nuovo) return false;
             anim.runtimeAnimatorController = nuovo;
             return true;
         }
 
-        static AnimatorOverrideController Controller(Andatura a)
+        static AnimatorOverrideController Controller(Andatura a, bool lei)
         {
-            if (s_controller.TryGetValue(a.id, out var c) && c != null) return c;
-            c = new AnimatorOverrideController(s_base) { name = "Andatura " + a.id };
+            string id = (a != null ? a.id : "normale") + (lei ? Gesti.Lei : "");
+            if (s_controller.TryGetValue(id, out var c) && c != null) return c;
+            c = new AnimatorOverrideController(s_base) { name = "Andatura " + id };
             var coppie = new List<KeyValuePair<AnimationClip, AnimationClip>>();
             c.GetOverrides(coppie);
             for (int i = 0; i < coppie.Count; i++)
             {
-                var clip = Clip(coppie[i].Key != null ? coppie[i].Key.name : null, a);
+                var clip = Clip(coppie[i].Key != null ? coppie[i].Key.name : null, a, lei);
                 if (clip != null) coppie[i] = new KeyValuePair<AnimationClip, AnimationClip>(coppie[i].Key, clip);
             }
             c.ApplyOverrides(coppie);
-            return s_controller[a.id] = c;
+            return s_controller[id] = c;
         }
 
-        static AnimationClip Clip(string vecchia, Andatura a)
+        static AnimationClip Clip(string vecchia, Andatura a, bool lei)
         {
             string nuova;
             switch (vecchia)
             {
-                case "Idle_Loop": nuova = a.fermo; break;
-                case "Walk_Loop": nuova = a.passo; break;
+                case "Gesto_Fermo_Loop": nuova = lei ? "Gesto_Fermo_lei_Loop" : a?.fermo; break;
+                case "Walk_Loop": nuova = a?.passo; break;
                 case "Jog_Fwd_Loop":
-                case "Sprint_Loop": nuova = a.HaCorsa ? a.corsa : null; break;
-                case "Idle_Talking_Loop": nuova = a.parla; break;
+                case "Sprint_Loop": nuova = a != null && a.HaCorsa ? a.corsa : null; break;
+                case "Gesto_Parla_Loop": nuova = a?.parla; break;
                 default: return null;
             }
             return string.IsNullOrEmpty(nuova) ? null : Resources.Load<AnimationClip>("Salento/Personaggi/Clip/" + nuova);

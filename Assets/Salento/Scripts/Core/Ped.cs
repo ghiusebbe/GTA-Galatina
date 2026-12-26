@@ -45,8 +45,10 @@ namespace Salento.Core
         public Andatura Andatura
         {
             get => m_andatura;
-            set { m_andatura = value; if (Andature.Metti(m_anim, value)) RidaiParametri(); }
+            set { m_andatura = value; if (Andature.Metti(m_anim, value, Donna)) RidaiParametri(); }
         }
+        /// <summary>Ha una posa ferma tutta sua, e la tiene anche quando ascolta o aspetta.</summary>
+        public bool FermoAModoSuo => m_andatura != null && !string.IsNullOrEmpty(m_andatura.fermo);
         /// <summary>Quanto è più svelto o più lento degli altri: vale per la clip, e quindi anche per i metri che fa.</summary>
         float Ritmo => Model != 0 ? Mathf.Clamp(walkSpeed / 1.6f, 0.85f, 1.15f) : 1f;
         readonly HashSet<int> m_animParams = new HashSet<int>();
@@ -60,6 +62,7 @@ namespace Salento.Core
         int m_corner;
 
         static readonly int P_Speed = Animator.StringToHash("Speed");
+        static readonly int P_Guardia = Animator.StringToHash("Guardia");
         static readonly int P_CycleOffset = Animator.StringToHash("CycleOffset");
         static readonly int P_InCar = Animator.StringToHash("InCar");
         static readonly int P_OnMoto = Animator.StringToHash("OnMoto");
@@ -217,7 +220,7 @@ namespace Salento.Core
                 foreach (var p in m_anim.parameters) m_animParams.Add(p.nameHash);
                 if (m_cycleOffset <= 0f) m_cycleOffset = Random.value;
                 if (Model != 0) m_anim.speed = Ritmo;
-                Andature.Metti(m_anim, m_andatura);
+                Andature.Metti(m_anim, m_andatura, Donna);
                 RidaiParametri();
             }
             m_visualWeapon = -1;
@@ -260,6 +263,47 @@ namespace Salento.Core
             m_anim.CrossFadeInFixedTime(stato, dissolvenza, 0);
         }
 
+        const float Rilassa = 3f;          // secondi in guardia dopo l'ultimo colpo dato o preso
+        float m_guardiaFino, m_attesaDa;
+        string m_attesa;
+
+        /// <summary>Chi si batte sta in guardia: gambe larghe e bacino di tre quarti, come vogliono le clip di mira e di pugni. Dopo un po' si rilassa.</summary>
+        public void InGuardia() => m_guardiaFino = Time.time + Rilassa;
+
+        /// <summary>Ha un'arma da fuoco in pugno: le braccia sono sue, i gesti non si vedrebbero.</summary>
+        public bool Armato => Weapons.IsFirearm(Weapon) && !ManiLibere;
+
+        /// <summary>L'arma in tasca finché dura una scena.</summary>
+        public bool ArmaVia;
+        bool ManiLibere => m_colTelefono || ArmaVia;
+
+        /// <summary>Chi sta fermo senza far niente ogni tanto sposta il peso o si guarda intorno; appena ha altro da fare smette.</summary>
+        void Attende(bool tranquillo)
+        {
+            if (!tranquillo || m_anim == null || !m_anim.isActiveAndEnabled)
+            {
+                m_attesaDa = Time.time + Random.Range(5f, 10f);
+                if (m_attesa == null) return;
+                int hash = Animator.StringToHash(m_attesa);
+                m_attesa = null;
+                if (m_anim != null && m_anim.isActiveAndEnabled && (m_anim.GetNextAnimatorStateInfo(0).shortNameHash == hash
+                    || (m_anim.GetCurrentAnimatorStateInfo(0).shortNameHash == hash && !m_anim.IsInTransition(0))))
+                    m_anim.CrossFadeInFixedTime("A piedi", m_vy > 0.5f ? 0.05f : 0.15f, 0);
+                return;
+            }
+            if (m_attesaDa <= 0f) m_attesaDa = Time.time + Random.Range(2f, 10f);     // appena nato: non tutti insieme
+            if (Time.time < m_attesaDa) return;
+            m_attesaDa = Time.time + 1f;
+            if (m_anim.IsInTransition(0) || m_anim.GetCurrentAnimatorStateInfo(0).shortNameHash != S_Piedi) return;   // sta facendo un gesto
+            string g = Gesti.Scegli("attesa", "", Donna, m_ultimaAttesa);
+            if (g == null || !m_anim.HasState(0, Animator.StringToHash(g))) return;
+            m_attesa = m_ultimaAttesa = g;
+            m_attesaDa = Time.time + Gesti.Trova(g).durata + Random.Range(5f, 12f);
+            m_anim.CrossFadeInFixedTime(g, 0.35f, 0);
+        }
+        string m_ultimaAttesa;
+        static readonly int S_Piedi = Animator.StringToHash("A piedi");
+
         /// <summary>Buttato a terra (mazzata, calcio, tirato giù dall'auto): cade e si rialza.</summary>
         public void Abbatti()
         {
@@ -298,7 +342,7 @@ namespace Salento.Core
 
         public void SyncWeaponVisual()
         {
-            int desired = (IsSwimming || IsInCraft || m_colTelefono) ? 0 : Weapon;
+            int desired = (IsSwimming || IsInCraft || ManiLibere) ? 0 : Weapon;
             if (m_visualWeapon == desired) return;
             m_visualWeapon = desired;
             Weapons.AttachVisual(transform, desired);
@@ -331,6 +375,7 @@ namespace Salento.Core
 
             if (inSea)
             {
+                Attende(false);
                 ChiudiParacadute();
                 IsSwimming = true;
                 IsTalking = false;
@@ -372,7 +417,7 @@ namespace Salento.Core
             }
 
             IsSwimming = false;
-            bool armed = Weapons.IsFirearm(Weapon) && !m_colTelefono;
+            bool armed = Armato;
             bool aiming = Heading.sqrMagnitude > 0.01f && armed;
             float speed = move.sqrMagnitude < 0.01f ? 0f
                 : IsCrouching ? walkSpeed * 0.95f
@@ -425,6 +470,9 @@ namespace Salento.Core
                 SetAnimBool(P_Armed, armed);
                 SetAnimBool(P_Crouch, IsCrouching);
                 SetAnimBool(P_Talking, IsTalking && speed < 0.1f);
+                bool guardia = armed || aiming || Time.time < m_guardiaFino;
+                if (m_animParams.Contains(P_Guardia)) m_anim.SetFloat(P_Guardia, guardia ? 1f : 0f, 0.1f, Time.deltaTime);
+                Attende(speed < 0.1f && !guardia && !IsCrouching && !IsTalking && !stunned && m_vy < 0.5f && m_airTime < 0.25f && !m_colTelefono && !FermoAModoSuo);
             }
         }
 
@@ -506,7 +554,7 @@ namespace Salento.Core
         public void Damage(float amount, Ped attacker, Vector3? da = null)
         {
             if (IsDead) return;
-            if (attacker != null && attacker != this) LastAttacker = attacker;
+            if (attacker != null && attacker != this) { LastAttacker = attacker; InGuardia(); }
             if (this == Instance && (da.HasValue || (attacker != null && attacker != this))) Colpito?.Invoke(amount, da ?? attacker.transform.position, false);
             Health -= amount;
             m_ultimoDanno = Time.time;
@@ -577,6 +625,7 @@ namespace Salento.Core
                 // pugni: jab, diretto, calcio; mazza: mazzata con tutto il corpo. Calcio e mazza buttano a terra
                 if (Time.time - m_ultimoColpo > 1.2f) m_punchCombo = 0;   // la serie jab-diretto-calcio riparte se ci si ferma
                 m_ultimoColpo = Time.time;
+                InGuardia();
                 bool heavy = Weapon == 336 || m_punchCombo == 2;
                 if (Weapon == 336) Gesto("Mazzata", 0.45f);
                 else if (m_punchCombo == 2) Gesto("Calcio", 0.5f);

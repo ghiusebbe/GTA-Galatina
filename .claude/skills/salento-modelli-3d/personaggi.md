@@ -106,4 +106,7 @@ Nota: i personaggi MPFB escono a circa 16k triangoli, sopra il budget scritto qu
 - Circa 200 riprese (parlare, ascoltare, annuire, stare fermi, sedersi) con le dita, MIT. Vanno su uno scheletro Biped: i nostri corpi vengono da lì, quindi il passaggio è esatto. Il deposito non va nel repo.
 - Uno nuovo: una voce in `GESTI`, `--solo <id>`, poi `Tools/anteprima_andature.py ... --clip` di fronte e di lato, su un uomo, su uno grosso e su una donna. `"=NomeClip"` prende il busto di una clip nostra e lo mette sulle gambe normali.
 - **Provali dentro una scena, in due, uno di fronte all'altro**: da soli sembravano tutti buoni; in scena si è visto che la nonna si raddrizzava a ogni battuta, che dopo un cenno si tornava a gambe larghe e che la mano si alzava a battuta finita.
+- **Tutte le pose di Quaternius stanno sulla guardia da pugile** (`Idle_Loop`: piedi a mezzo metro, bacino girato di 13°): telefono, braccia conserte, sigaretta... Per chi sta tranquillo il busto si prende con `=` e le gambe da Rocketbox; la guardia resta a chi mira o fa a pugni.
+- Le riprese `*_idle_*` cominciano e finiscono ferme, coi piedi piantati: buone per chi aspetta (`chi: attesa`). `chi: posa` cambia solo la clip di uno stato che il controller ha già.
+- Se cambiano `Fermo`, `Discorre1` o `Braccia`, rilancia `Tools/bagnanti.py --lontani`: le figure lontane in spiaggia hanno le stesse pose.
 - Le battute durano 2-4 secondi: il giro di chi parla comincia appena prima che la mano si alzi (lo fa lo script).

@@ -38,7 +38,7 @@ namespace Salento.Missions
 
         bool LiberoDiMuoversi(Ped p, bool parla)
         {
-            if (p == null || p.IsDead || p.IsInCraft || p.ATerra || p.IsSwimming || m_passeggeri.Contains(p)) return false;
+            if (p == null || p.IsDead || p.IsInCraft || p.ATerra || p.IsSwimming || p.Armato || m_passeggeri.Contains(p)) return false;
             if (m_sceneWalk.ContainsKey(p) || m_sceneAgisce.Contains(p)) return false;
             return !m_scenePosa.TryGetValue(p, out var posa) || (parla && !ParlaInPosa(posa));
         }
@@ -78,8 +78,15 @@ namespace Salento.Missions
             p.Gesto("A piedi", 0f, Dissolvenza);
         }
 
+        /// <summary>Con la pistola in pugno non si gesticola: per la scena Uccio la mette in tasca, se fra quelli che parlano nessuno è armato.</summary>
+        void MetteViaLArma(Ped p, List<DialogueLine> battute)
+        {
+            if (p != null) p.ArmaVia = !battute.Exists(l => { var q = SpeakerPed(l.speaker); return q != null && q != p && !q.IsDead && q.Armato; });
+        }
+
         void SmettonoTutti()
         {
+            if (m_playerPed != null) m_playerPed.ArmaVia = false;
             foreach (var p in m_sceneGesto.Keys.ToList()) SmettiGesto(p);
             DimenticaGesti();
         }
@@ -121,12 +128,8 @@ namespace Salento.Missions
             if (g != null && g.umore == "triste") return;             // resta a testa bassa
             string tono = umore == "arrabbiato" ? "arrabbiato" : "";
             if (g != null && g.chi == "ascolta" && (g.umore ?? "") == tono) return;
-            FaiGesto(p, ComeAscolta(p, tono, prima));
+            FaiGesto(p, Gesti.ComeAscolta(p, tono, prima));
         }
-
-        /// <summary>Chi ha un modo suo di stare fermo (il vecchio un po' curvo, don Totò con le mani dietro) ascolta così: null.</summary>
-        static string ComeAscolta(Ped p, string tono, string prima = null) =>
-            tono == "" && p.Andatura != null && !string.IsNullOrEmpty(p.Andatura.fermo) ? null : Gesti.Scegli("ascolta", tono, p.Donna, prima);
 
         /// <summary>A metà battuta chi ascolta fa sì con la testa, una volta su tre. Se poi risponde "no", lo dice prima con la testa.</summary>
         string CennoDiChiAscolta(DialogueLine line, string umore, Ped ls, DialogueLine dopo)

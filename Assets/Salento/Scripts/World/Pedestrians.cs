@@ -6,7 +6,7 @@ namespace Salento.World
 {
     /// <summary>
     /// Gente per strada nei paesi: nasce sui marciapiedi delle vie vere attorno al giocatore,
-    /// passeggia da un punto all'altro (percorso sulla NavMesh), si ferma a chiacchierare, scappa se colpita.
+    /// passeggia da un punto all'altro (percorso sulla NavMesh), si ferma a chiacchierare in due o tre (Chiacchiera.cs), scappa se colpita.
     /// Il numero "model" sceglie l'aspetto (vedi Core/Looks.cs).
     /// </summary>
     public class PedestrianManager : MonoBehaviour
@@ -19,7 +19,10 @@ namespace Salento.World
                                 69, 72, 76, 88, 89, 93, 94, 95, 98, 128, 129, 130, 131, 132, 133, 141, 150, 151, 157, 158, 159,
                                 160, 161, 196, 197, 198, 199, 206, 210, 211, 214, 215, 216, 218, 219, 224, 225, 226, 231, 232, 233 };
 
-        readonly List<SalentoWalker> m_peds = new List<SalentoWalker>();
+        readonly List<SalentoWalker> m_peds = new List<SalentoWalker>(), m_insieme = new List<SalentoWalker>();
+        /// <summary>I passanti che ci sono adesso; vuota se non c'è chi li crea.</summary>
+        public static List<SalentoWalker> Passanti => s_instance != null ? s_instance.m_peds : s_nessuno;
+        static readonly List<SalentoWalker> s_nessuno = new List<SalentoWalker>();
         readonly System.Random m_rng = new System.Random(77);
         float m_next;
         static PedestrianManager s_instance;
@@ -96,16 +99,27 @@ namespace Salento.World
                 Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
                 Vector3 pos = Rilievo.A(sw.pos + side * (sw.halfWidth + 1.1f));
                 if (IsVisible(pos) && d < 35f) continue;
-                if (!world.IsOnLand(pos)) continue;
-                if (Physics.CheckCapsule(pos + Vector3.up * 0.5f, pos + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                if (!Posto(world, pos)) continue;
+                // uno su cinque sta già parlando con qualcuno, in due o ogni tanto in tre
+                int quanti = m_rng.NextDouble() >= 0.2 ? 1 : m_rng.NextDouble() < 0.25 ? 3 : 2;
+                if (m_peds.Count + quanti > maxPeds) quanti = 1;
+                for (int k = 0; k < quanti && quanti > 1; k++)
+                    if (!Posto(world, Rilievo.A(Chiacchiera.Posto(pos, sw.dir, k, quanti)))) quanti = 1;
                 try
                 {
-                    int pedModel = CharacterCatalog.PickPedestrianModel(m_rng, models);
-                    var ped = Ped.Spawn(pedModel, pos + Vector3.up * 0.3f,   // sopra il marciapiede rialzato
-                        Quaternion.LookRotation(sw.dir));
-                    var walker = ped.gameObject.AddComponent<SalentoWalker>();
-                    walker.Init(ped, m_rng.Next());
-                    m_peds.Add(walker);
+                    m_insieme.Clear();
+                    for (int k = 0; k < quanti; k++)
+                    {
+                        Vector3 q = quanti > 1 ? Rilievo.A(Chiacchiera.Posto(pos, sw.dir, k, quanti)) : pos;
+                        int pedModel = CharacterCatalog.PickPedestrianModel(m_rng, models);
+                        var ped = Ped.Spawn(pedModel, q + Vector3.up * 0.3f,   // sopra il marciapiede rialzato
+                            Quaternion.LookRotation(quanti > 1 ? new Vector3(pos.x - q.x, 0f, pos.z - q.z) : sw.dir));
+                        var walker = ped.gameObject.AddComponent<SalentoWalker>();
+                        walker.Init(ped, m_rng.Next());
+                        m_peds.Add(walker);
+                        m_insieme.Add(walker);
+                    }
+                    if (quanti > 1) Chiacchiera.Insieme(m_insieme, pos);
                     spawnBudget--;
                 }
                 catch (System.Exception e)
@@ -115,6 +129,10 @@ namespace Salento.World
                 }
             }
         }
+
+        /// <summary>Ci sta una persona in piedi?</summary>
+        static bool Posto(SalentoWorld world, Vector3 p) =>
+            world.IsOnLand(p) && !Physics.CheckCapsule(p + Vector3.up * 0.5f, p + Vector3.up * 1.6f, 0.4f, ~0, QueryTriggerInteraction.Ignore);
 
         static bool IsVisible(Vector3 p)
         {
@@ -132,7 +150,14 @@ namespace Salento.World
         System.Random m_rng;
         Vector3? m_dest;
         float m_pauseUntil, m_giveUpAt, m_fleeUntil, m_nextCarCheck, m_lastNearMissAt, m_coverUntil;
-        static readonly string[] s_pose = { "Telefono", "Braccia", "Fuma", "Gesticola" };
+        static readonly string[] s_pose = { "Telefono", "Braccia", "Fuma" };
+        Vector3 m_lungo;        // da che parte va il marciapiede verso cui cammina
+        public Ped Ped => m_ped;
+        /// <summary>Con chi sta parlando; null se va per i fatti suoi.</summary>
+        public Chiacchiera Chiacchiera;
+        /// <summary>Cammina senza fretta: se qualcuno lo chiama si ferma.</summary>
+        public bool Libero => enabled && m_ped != null && Chiacchiera == null && !InFuga && Time.time >= m_pauseUntil && Time.time >= m_coverUntil
+            && !m_ped.IsDead && !m_ped.IsInCraft && !m_ped.ATerra && !m_ped.IsSwimming;
         static float s_lastFight;
         float m_lastHealth;
 
@@ -149,6 +174,7 @@ namespace Salento.World
         /// <summary>Fa scappare il pedone da una minaccia (es. spari nelle vicinanze).</summary>
         public void PanicFrom(Vector3 threatPos, float duration = 11f)
         {
+            Chiacchiera?.Lascia(this);
             m_fleeUntil = Mathf.Max(m_fleeUntil, Time.time + duration);
             m_pauseUntil = 0f;
             Vector3 away = transform.position - threatPos;
@@ -187,6 +213,7 @@ namespace Salento.World
                 if (p == null || p == a || p == b || p.IsDead || p.IsInVehicle) continue;
                 var w = p.GetComponent<SalentoWalker>();
                 if (w == null || !w.enabled || Time.time < w.m_fleeUntil || Flat(p.transform.position - pos).magnitude > 14f || w.m_rng.NextDouble() > 0.6) continue;
+                w.Chiacchiera?.Lascia(w);
                 w.m_pauseUntil = Time.time + 5f + (float)w.m_rng.NextDouble() * 5f;
                 w.m_dest = null;
                 w.Stand();
@@ -248,6 +275,12 @@ namespace Salento.World
 
             bool fleeing = Time.time < m_fleeUntil;
 
+            if (Chiacchiera != null)
+            {
+                if (!fleeing) { Chiacchiera.Segui(this); return; }
+                Chiacchiera.Lascia(this);
+            }
+
             if (!fleeing && Time.time < m_pauseUntil)
             {
                 Stand();
@@ -258,14 +291,15 @@ namespace Salento.World
             {
                 if (m_dest != null && !fleeing && m_rng.NextDouble() < 0.35)
                 {
-                    // si ferma un po' (a guardare una vetrina o a chiacchierare)
+                    // si ferma un po': se passa qualcuno che conosce ci parla, se no telefono, braccia conserte, sigaretta, o guarda in giro
+                    bool arrivato = Flat(m_dest.Value - transform.position).magnitude < 1.5f;
                     m_pauseUntil = Time.time + 3f + (float)m_rng.NextDouble() * 6f;
                     double r = m_rng.NextDouble();
-                    m_ped.IsTalking = r < 0.4;
+                    m_ped.IsTalking = false;
                     m_dest = null;
                     Stand();
-                    // gli altri: telefono, braccia conserte, sigaretta, o a gesti (la mano a pigna)
-                    if (r >= 0.4 && r < 0.9) m_ped.Gesto(s_pose[m_rng.Next(s_pose.Length)]);
+                    if (r < 0.5 && arrivato && Chiacchiera.Incontra(this, PedestrianManager.Passanti, m_lungo)) return;
+                    if (r < 0.8) m_ped.Gesto(s_pose[m_rng.Next(s_pose.Length)]);
                     return;
                 }
                 PickDestination();
@@ -279,7 +313,14 @@ namespace Salento.World
             m_ped.Heading = Vector3.zero;
         }
 
-        void Stand()
+        /// <summary>Finito di parlare: un attimo, e si rimette in cammino.</summary>
+        public void Riparte(float fra)
+        {
+            m_dest = null;
+            m_pauseUntil = Time.time + fra;
+        }
+
+        public void Stand()
         {
             m_ped.IsWalkOn = false;
             m_ped.IsRunOn = false;
@@ -290,6 +331,7 @@ namespace Salento.World
         {
             var net = TrafficManager.Network;
             Vector3 here = transform.position;
+            m_lungo = Vector3.zero;
             var local = PedestrianManager.LocalSidewalks;
             if (net != null && local.Count > 0)
             {
@@ -300,6 +342,7 @@ namespace Salento.World
                     if (d < 12f || d > 70f) continue;
                     Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * (m_rng.NextDouble() < 0.5 ? -1f : 1f);
                     m_dest = Rilievo.A(sw.pos + side * (sw.halfWidth + 1.1f));
+                    m_lungo = Flat(sw.dir);
                     m_giveUpAt = Time.time + 45f;
                     return;
                 }

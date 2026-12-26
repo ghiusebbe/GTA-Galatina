@@ -12,6 +12,7 @@ Controlla i dati del Salento senza aprire Unity:
 
 Uso:  python3 Tools/validate_salento.py
 """
+import glob
 import json
 import math
 import os
@@ -279,17 +280,25 @@ def main():
 
     # --- gesti.json: ogni gesto dei dialoghi ha la clip e lo stato nel controller (Core/Gesti.cs, Tools/gesti_rocketbox.py)
     with open(os.path.join(ROOT, "Personaggi", "Personaggio.controller"), encoding="utf-8") as fh:
-        stati = set(re.findall(r"\nAnimatorState:\n(?:  .*\n)*?  m_Name: (.+)\n", fh.read()))
+        controller = fh.read()
+    stati = set(re.findall(r"\nAnimatorState:\n(?:  .*\n)*?  m_Name: (.+)\n", controller))
+    clip = set()
+    for f in glob.glob(os.path.join(ROOT, "Personaggi", "Clip", "*.anim.meta")):
+        clip |= set(re.findall(r"^guid: (\w+)", open(f, encoding="utf-8").read(), re.M))
+    for pezzo in controller.split("\n--- "):
+        for g in re.findall(r"m_Motion: \{fileID: 7400000, guid: (\w+)", pezzo):
+            if g not in clip:
+                errors.append(f"Personaggio.controller: '{re.search('m_Name: (.*)', pezzo).group(1)}' usa una clip che in Personaggi/Clip non c'è")
     try:
         gesti = json.load(open(os.path.join(ROOT, "gesti.json"), encoding="utf-8"))["gesti"]
         for g in gesti:
-            if g["id"] not in stati:
+            if g["id"] not in stati and g["chi"] != "fermo":
                 errors.append(f"gesti.json: '{g['id']}' non è uno stato di Personaggio.controller (rilancia Tools/gesti_rocketbox.py --controller)")
             if not os.path.exists(os.path.join(ROOT, "Personaggi", "Clip", g["clip"] + ".anim")):
                 errors.append(f"gesti.json: '{g['id']}' non ha la clip '{g['clip']}' in Personaggi/Clip")
-            if g["chi"] not in ("parla", "ascolta", "mossa") or (g["chi"] == "mossa") != ("durata" in g):
+            if g["chi"] not in ("parla", "ascolta", "mossa", "attesa", "posa", "fermo") or (g["chi"] != "posa" and (g["chi"] in ("mossa", "attesa")) != ("durata" in g)):
                 errors.append(f"gesti.json: '{g['id']}' ha 'chi' o 'durata' che non tornano")
-        for chi, umore in (("parla", None), ("ascolta", None), ("mossa", "si"), ("mossa", "no"), ("mossa", "boh")):
+        for chi, umore in (("parla", None), ("ascolta", None), ("mossa", "si"), ("mossa", "no"), ("mossa", "boh"), ("attesa", None), ("fermo", None)):
             for lei in (False, True):
                 if not any(g["chi"] == chi and g.get("umore") == umore and g["id"].endswith("_lei") == lei for g in gesti):
                     errors.append(f"gesti.json: nessun gesto '{chi}' {umore or 'normale'} per {'le donne' if lei else 'gli uomini'}")

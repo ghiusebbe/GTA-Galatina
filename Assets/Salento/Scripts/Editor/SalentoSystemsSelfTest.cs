@@ -74,10 +74,10 @@ namespace Salento.EditorTools
 
                     var paramNames = new HashSet<string>();
                     foreach (var p in ac.parameters) paramNames.Add(p.name);
-                    string[] requiredParams = { "Speed", "CycleOffset", "InCar", "OnMoto", "Talking", "Crouch", "Swimming", "Dead", "Aim", "Armed", "PunchIndex", "Shoot", "Punch", "Hit", "Interact" };
+                    string[] requiredParams = { "Speed", "CycleOffset", "InCar", "OnMoto", "Talking", "Crouch", "Swimming", "Dead", "Aim", "Armed", "PunchIndex", "Shoot", "Punch", "Hit", "Interact", "Guardia" };
                     bool allParams = true;
                     foreach (var rp in requiredParams) if (!paramNames.Contains(rp)) allParams = false;
-                    Check(allParams, "Tutti i 15 parametri Animator presenti", $"trovati={paramNames.Count}");
+                    Check(allParams, "Tutti i 16 parametri Animator presenti", $"trovati={paramNames.Count}");
                 }
 
                 var sharedClips = Resources.LoadAll<AnimationClip>("Salento/Personaggi/Clip");

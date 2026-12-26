@@ -116,6 +116,7 @@ chi parla gesticola, chi ascolta si gira, sposta il peso e ogni tanto annuisce. 
 di quell'umore, chi ascolta fa uno degli `Ascolta` (teso se l'altro è arrabbiato) e una volta su tre fa sì con la testa. Una battuta che comincia con «Sine», «No» o «Boh» si dice anche con la testa.
 Anche questi si possono chiedere come `act`: `Discorre1`...`5`, `Protesta`, `Accusa`, `Agitato`, `Supplica`, `Abbattuto`, `Manineicapelli`, `Ridacchia`, `Ascolta1`...`3`, `AscoltaTeso`,
 `Annuisce1`, `Annuisce2`, `Nega1`, `Scrolla1`, `Stupito`; le donne fanno da sole la loro versione. Chi sta in una posa chiesta da un'azione la tiene mentre ascolta; quando parla tiene solo telefono, sigaretta e riparo.
+Chi ha un'arma da fuoco in pugno non gesticola. Uccio (o Gino) la mette via da solo per tutta la scena, se nessun altro di quelli che parlano è armato; con le azioni `arma` e `spara` la riprende.
 
 **Andature** (`Resources/Salento/andature.json`): `vecchio`, `manidietro`, `tasche`, `robusto`, `spavaldo`, `spallate`, `fiero`, `marcia`, `prete`, `turista`,
 `telefono`, `fretta`, `arrabbiato`, `triste`, `felice`, `zoppo`, `inseguito` (si guarda alle spalle), `ubriaco`, `furtivo`, e `normale` (come tutti).

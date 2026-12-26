@@ -183,7 +183,7 @@ namespace Salento.Missions
         {
             var r = Menu.Apri("gym gesti", 0, "Gesti e andature", "Lo fanno tutti insieme", 760f, 820f, int.MinValue);
             var andature = Andature.Tutte;
-            var discorsi = s_discorsi ??= Gesti.Tutti.Where(g => !g.DiDonna).ToArray();
+            var discorsi = s_discorsi ??= Gesti.Tutti.Where(g => !g.DiDonna && g.chi != "posa" && g.chi != "fermo").ToArray();
             int primaAndatura = s_gesti.Length + 1;                   // prima c'è "ognuno la sua"
             int primoDiscorso = primaAndatura + andature.Count;
             Menu.Elenco(r, primoDiscorso + discorsi.Length, 60f);
@@ -191,7 +191,7 @@ namespace Salento.Missions
             for (int i = 0; i < s_gesti.Length; i++) if (Menu.Voce(i, s_gesti[i].nome, null, null, Hud.Panna)) scelto = i;
             if (Menu.Voce(s_gesti.Length, "Camminano: ognuno come sa", null, null, Hud.Panna)) scelto = s_gesti.Length;
             for (int i = 0; i < andature.Count; i++) if (Menu.Voce(primaAndatura + i, "Camminano: " + andature[i].nome, null, null, Hud.Panna)) scelto = primaAndatura + i;
-            for (int i = 0; i < discorsi.Length; i++) if (Menu.Voce(primoDiscorso + i, "Nei dialoghi: " + discorsi[i].nome, null, null, Hud.Panna)) scelto = primoDiscorso + i;
+            for (int i = 0; i < discorsi.Length; i++) if (Menu.Voce(primoDiscorso + i, (discorsi[i].chi == "attesa" ? "Mentre aspettano: " : "Nei dialoghi: ") + discorsi[i].nome, null, null, Hud.Panna)) scelto = primoDiscorso + i;
             Menu.ComandoScegli();
             Menu.ComandoConferma("Fallo fare");
             if (Menu.Comando(KeyCode.Escape, "Chiudi")) m_pagina = Pagina.Niente;
