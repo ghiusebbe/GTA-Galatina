@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Torre del Sasso, Tricase | `torredelsasso_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 
 ## Fatti
 
