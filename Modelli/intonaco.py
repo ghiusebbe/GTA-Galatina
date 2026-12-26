@@ -31,8 +31,9 @@ def texture(nome, sotto, quanto, seme, n=256, chiazze=260, fuga=0.0, corsi=8, pe
     return roccia.immagine(nome, t * (1 - 0.42 * np.clip(ombra, 0, 1) + 0.10 * luce)[..., None], os.path.join(kit.HERE, "textures"))
 
 
-def eroso(nome, seme, n=256, buche=0.16, forza=0.42, corsi=10, fuga=0.10, macchie=0.022, chiaro=0.12):
-    """muro di pietra tenera mangiata dal vento: buchi fitti e scuri con l'orlo chiaro, i corsi dei conci che si indovinano appena."""
+def eroso(nome, seme, n=256, buche=0.16, forza=0.42, corsi=10, fuga=0.10, macchie=0.022, chiaro=0.12, tono=0.0):
+    """muro di pietra tenera mangiata dal vento: buchi fitti e scuri con l'orlo chiaro, i corsi dei conci che si indovinano appena.
+    tono = quanto un concio è più chiaro o più scuro del vicino."""
     rng = np.random.default_rng(seme)
     a = 0.9 * roccia.nuvole(rng, n, 7) + 0.30 * roccia.nuvole(rng, n, 40) + 0.45 * roccia.nuvole(rng, n, 2.0)
     s = np.clip((np.quantile(a, buche) - a) * 2.2 + 0.35, 0, 1)
@@ -42,8 +43,12 @@ def eroso(nome, seme, n=256, buche=0.16, forza=0.42, corsi=10, fuga=0.10, macchi
     storto = (1.2 * roccia.nuvole(rng, n, 120)).astype(int)
     riga = (((y + storto) * corsi % n) < corsi * 1.6) | ((((x + (corso % 2) * (n // 12) + corso * 31) * 6) % n < 9))
     riga = riga & (roccia.nuvole(rng, n, 90) > -0.3)
+    tinte = 1.0
+    if tono:
+        chi = np.random.default_rng(seme + 5000).uniform(-tono, tono, (corsi, 6))
+        tinte = 1 + chi[((y + storto) * corsi // n) % corsi, ((x + (corso % 2) * (n // 12) + corso * 31) * 6 // n) % 6]
     t = np.array(kit.COLORS[nome]) * (1 + macchie * roccia.nuvole(rng, n, 2400) + 0.05 * roccia.nuvole(rng, n, 26) + rng.normal(0, 0.025, (n, n)))[..., None]
-    return roccia.immagine(nome, t * (1 - forza * s + chiaro * orlo - fuga * riga)[..., None], os.path.join(kit.HERE, "textures"))
+    return roccia.immagine(nome, t * ((1 - forza * s + chiaro * orlo - fuga * riga) * tinte)[..., None], os.path.join(kit.HERE, "textures"))
 
 
 def rumore(seme, lu, lz=None, n=5):
@@ -70,9 +75,16 @@ def colonne(sx, dx, z0, z1, vani, passo):
     return np.array(zz), np.array(righe)
 
 
-def pelle(telaio, sx, dx, z0, z1, esce, scelta, campi=(), vani=(), passo=0.55, onda=0.014, seme=1):
+def pelle(telaio, sx, dx, z0, z1, esce, scelta, campi=(), vani=(), passo=0.55, onda=0.014, seme=1, lontano=None):
     """la pelle di una faccia. sx, dx = u dei due spigoli alla quota z; esce(z) = sporgenza dal piano del telaio; vani = [(u0, u1, z0, z1)].
-    campi = funzioni s(u, z): il muro si taglia dove s = 0; scelta(u, z) rende i materiali (vettori) e deve cambiare solo lì."""
+    campi = funzioni s(u, z): il muro si taglia dove s = 0; scelta(u, z) rende i materiali (vettori) e deve cambiare solo lì.
+    lontano = passo della versione da lontano, più rada: i suoi materiali vanno poi in ob["lod1_via"]."""
+    if lontano:
+        _pelle(telaio, sx, dx, z0, z1, esce, scelta, campi, vani, lontano, onda, seme, pt.lontano)
+    _pelle(telaio, sx, dx, z0, z1, esce, scelta, campi, vani, passo, onda, seme, pt.posa)
+
+
+def _pelle(telaio, sx, dx, z0, z1, esce, scelta, campi, vani, passo, onda, seme, metti):
     zz, U = colonne(sx, dx, z0, z1, vani, passo)
     nr, nc = U.shape
     v = np.stack([U.ravel(), np.repeat(zz, nc), np.zeros(nr * nc)], 1)
@@ -98,7 +110,7 @@ def pelle(telaio, sx, dx, z0, z1, esce, scelta, campi=(), vani=(), passo=0.55, o
     prima, kit.frame[:] = kit.frame[:], telaio
     p = np.array([kit.P(*q) for q in np.stack([u, z, d], 1).tolist()])
     kit.frame[:] = prima
-    pt.posa(p, t, mat)
+    metti(p, t, mat)
 
 
 def quadro(mat, a, b, c, e):
