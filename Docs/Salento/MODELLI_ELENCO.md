@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Tutti (negozi) | `negozio_tabacchi_interno`, `negozio_alimentari_interno` | `claude/vigilant-brown-6ofn38` | 26/12/2026 |
 
 ## Fatti
 
