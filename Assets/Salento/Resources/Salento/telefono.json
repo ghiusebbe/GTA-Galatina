@@ -195,6 +195,9 @@
         { "quando": "rovinata", "righe": [
           { "speaker": "Don Mimmo", "text": "Me l'ài purtata a piezzi. A piezzi te pacu.", "it": "Me l'hai portata a pezzi. A pezzi ti pago." }
         ] },
+        { "quando": "lista_mancante", "righe": [
+          { "speaker": "Don Mimmo", "text": "Nu suntu rriate tutte. E lu pensieru nu rria mancu iddhru.", "it": "Non sono arrivate tutte. E il pensiero non arriva neanche lui." }
+        ] },
         { "quando": "lista_finita", "righe": [
           { "speaker": "Don Mimmo", "text": "Tutte e tre. Quistu ete lu pensieru meu. Mo' scrivu l'addhre.", "it": "Tutte e tre. Questo è un pensiero da parte mia. Adesso scrivo le altre." }
         ] }

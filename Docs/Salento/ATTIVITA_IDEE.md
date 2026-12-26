@@ -7,17 +7,15 @@ Quando una voce si comincia, lo stato va in [DA_FARE.md](DA_FARE.md); quando è 
 
 ## Scelte dall'utente (26/12/2026)
 
-L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16 è nel gioco nella prima versione, le altre non sono cominciate.** L'ordine è proposto, dalla più veloce da
+L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16 è nel gioco, da provare in Unity; le altre non sono cominciate.** L'ordine è proposto, dalla più veloce da
 giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dove c'è scritto *proposta* l'utente non si è ancora espresso.
 
-- [ ] **16. Auto su commissione** (poco lavoro): Don Mimmo dà una lista di mezzi da rubare e da portare interi.
-  - **Fatta la prima versione il 26/12/2026** (tre mezzi, una consegna, il prezzo che cala coi danni), da provare in Unity: [DA_FARE.md](DA_FARE.md). Com'è: [COSA_CE.md](COSA_CE.md).
-    **Resta** la scelta alla consegna: il cavallo di ritorno col padrone, l'appuntamento e la quarantena.
+- [x] **16. Auto su commissione** (poco lavoro): Don Mimmo dà una lista di mezzi da rubare e da portare interi.
+  - **Fatta il 26/12/2026** in due parti (la lista, poi il cavallo di ritorno con la quarantena), da provare in Unity: [DA_FARE.md](DA_FARE.md). Com'è: [COSA_CE.md](COSA_CE.md).
   - Come si gioca: chiami Don Mimmo, ti dice marca, modello e la zona dove gira. La trovi, la rubi, semini i carabinieri e la consegni. Ogni botta abbassa il prezzo.
   - Alla consegna scegli: a Don Mimmo per i ricambi (meno soldi, subito) o il **cavallo di ritorno**: chiami il padrone e gliela rivendi (più soldi, ma all'appuntamento può
     esserci chi non ti aspetti). Da `CRONACA.md`: la telefonata fatta dal proprio cellulare, l'auto lasciata "in quarantena" qualche giorno per vedere se ha il localizzatore.
   - C'è già: il furto con le stelle (`WantedSystem.NotifyCarStolen`), 75 veicoli in `veicoli.json`, i danni (`Car.Health`), Don Mimmo in rubrica (oggi ripara e basta).
-  - Manca: la scena dello scambio.
   - Da non ripetere: le missioni *Cavallo di ritorno* e *L'Alfa Remo di Don Mimmo* usano già il tema. La lista si apre dopo la prima.
 - [ ] **17. Tassista abusivo** (poco lavoro): turisti ubriachi, spose in ritardo, emigranti alla stazione.
   - Come si gioca: su un'auto qualsiasi cominci il turno, qualcuno alza la mano, sale e dice dove. La paga dipende da quanto corri; la mancia da quanto lo spaventi: c'è chi

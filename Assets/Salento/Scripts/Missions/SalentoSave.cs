@@ -37,6 +37,10 @@ namespace Salento.Missions
         // auto su commissione: la lista di Don Mimmo che si sta facendo, quante ne sono finite, auto portate e soldi presi
         public List<AutoCercata> listaAuto = new List<AutoCercata>();
         public int listeAuto, autoPortate, autoGuadagno;
+        // cavallo di ritorno: auto ridate ai padroni, l'ultimo padrone capitato, l'auto nascosta in campagna
+        public int autoRese;
+        public string ultimoPadrone;
+        public AutoNascosta nascosta = new AutoNascosta();
         public string uccioOutfit = "uccio";
         /// <summary>Con chi si gioca fuori dalle missioni: 0 = Uccio, 7 = Gino (dopo il finale).</summary>
         public int playerModel;

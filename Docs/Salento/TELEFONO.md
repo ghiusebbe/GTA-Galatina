@@ -77,6 +77,7 @@ Oggi i primi quattro rispondono così:
 - **Gino** lascia la Pandora sul bordo della strada più vicina, segnata sulla mappa. **Don Mimmo** ripara l'auto in cui sei o la più vicina, entro 25 metri; passa mezz'ora.
 - **Il taxi** lascia in mezzo al paese scelto, e l'orologio va avanti di quanto dura il viaggio.
 - **La lista di Don Mimmo** ([com'è](hud/lista_don_mimmo.jpg)): dalla rubrica si apre la sua pagina, con la riparazione e i tre mezzi che cerca. Scegliendone uno la mappa segna la via, o il paese se è uno che gira.
+- **Il padrone** ([com'è](hud/cavallo_di_ritorno.jpg)): con un'auto della lista appena rubata sta in cima alla rubrica. Dalla sua pagina lo si chiama, o si nasconde l'auto. Poi la stessa riga segna sulla mappa l'appuntamento o l'auto nascosta. Chi sono i padroni, che cosa dicono e quanto pagano: `Resources/Salento/cavallo_di_ritorno.json`.
 - Se sono con te in missione te lo dicono: «Uccio, stau quai».
 
 **Il Ragioniere** non è mai in rubrica: è un «numero privato». Chiama lui, e non si può richiamare.
