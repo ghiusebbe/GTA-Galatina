@@ -20,9 +20,9 @@
     { "model": 906, "id": "sposa",         "nome": "Marilena (la sposa)",       "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_donna_08", "fallbackRisorsa": "Salento/Personaggi/folla_donna_10", "altezza": 0.97, "randomizza": false, "texture": "Salento/Personaggi/sposa_tex" },
     { "model": 907, "id": "sposo",         "nome": "Giuanni (lo sposo)",        "archetipo": "elegante",   "risorsa": "Salento/Personaggi/folla_elegante_01", "fallbackRisorsa": "Salento/Personaggi/uccio_elegante", "altezza": 1.00, "randomizza": false },
     { "model": 908, "id": "testimone",     "nome": "Compare Rafele",            "archetipo": "paese",      "risorsa": "Salento/Personaggi/folla_uomo_03", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 1.00, "randomizza": false },
-    { "model": 909, "id": "suocera",       "nome": "Donna Cesira",              "archetipo": "anziana",    "risorsa": "Salento/Personaggi/folla_donna_07", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.96, "randomizza": false, "andatura": "fiero" },
-    { "model": 910, "id": "comare",        "nome": "Cummare Ndata",             "archetipo": "anziana",    "risorsa": "Salento/Personaggi/folla_anziana_01", "fallbackRisorsa": "Salento/Personaggi/folla_donna_07", "altezza": 0.93, "randomizza": false },
-    { "model": 911, "id": "mesciu_chiccu", "nome": "Mesciu Chiccu",             "archetipo": "anziano",    "risorsa": "Salento/Personaggi/folla_anziano_01", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_01", "altezza": 0.96, "randomizza": false, "andatura": "vecchio" },
+    { "model": 909, "id": "suocera",       "nome": "Donna Cesira",              "archetipo": "anziana",    "risorsa": "Salento/Personaggi/donna_cesira", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_01", "altezza": 0.96, "randomizza": false, "andatura": "fiero" },
+    { "model": 910, "id": "comare",        "nome": "Cummare Ndata",             "archetipo": "anziana",    "risorsa": "Salento/Personaggi/cummare_ndata", "fallbackRisorsa": "Salento/Personaggi/folla_anziana_03", "altezza": 0.93, "randomizza": false },
+    { "model": 911, "id": "mesciu_chiccu", "nome": "Mesciu Chiccu",             "archetipo": "anziano",    "risorsa": "Salento/Personaggi/mesciu_chiccu", "fallbackRisorsa": "Salento/Personaggi/folla_anziano_01", "altezza": 0.96, "randomizza": false, "andatura": "vecchio" },
     { "model": 912, "id": "mesciu_tore",     "nome": "Mesciu Tore",               "archetipo": "anziano",    "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu", "altezza": 0.97, "randomizza": false, "andatura": "manidietro", "texture": "Salento/Personaggi/calzolaio_tore_tex" },
     { "model": 913, "id": "mesciu_carminu",  "nome": "Mesciu Carminu",            "archetipo": "anziano",    "risorsa": "Salento/Personaggi/pescatore_01", "fallbackRisorsa": "Salento/Personaggi/mesciu_ninu", "altezza": 0.97, "randomizza": false, "texture": "Salento/Personaggi/calzolaio_carminu_tex" },
     { "model": 914, "id": "damianu",         "nome": "Damianu",                   "archetipo": "giovane",    "risorsa": "Salento/Personaggi/folla_uomo_08", "fallbackRisorsa": "Salento/Personaggi/folla_uomo_02", "altezza": 1.00, "randomizza": false, "andatura": "tasche" },
@@ -398,7 +398,7 @@
       "tinteVestiti": ["#FFFFFF"], "tintePelle": ["#FFFFFF"]
     }
   ],
-  "donne": ["folla_donna_", "folla_anziana_", "bagnante_donna_", "mamma_nzina", "commissaria", "ninetta", "nonna_tetta"],
+  "donne": ["folla_donna_", "folla_anziana_", "bagnante_donna_", "mamma_nzina", "commissaria", "ninetta", "nonna_tetta", "donna_cesira", "cummare_ndata"],
   "folla": {
     "preferisciUal": true,
     "modelliPedoni": [
