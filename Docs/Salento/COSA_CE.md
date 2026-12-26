@@ -341,6 +341,8 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Auto su commissione**: dopo *Cavallo di ritorno* Don Mimmo manda sul telefono una [lista di tre mezzi](hud/lista_don_mimmo.jpg) da rubare, con paese, via e prezzo.
   - Due sono parcheggiati nella loro via e hanno l'antifurto: se qualcuno ti vede, prendi una stella. Il terzo gira per il paese, guidato da qualcuno. Da vicino una freccia dice qual è; vale qualunque mezzo rubato di quel modello.
   - Si porta sotto la serranda dell'officina di Galatina, senza carabinieri dietro. Ogni botta abbassa il prezzo, che si legge in alto mentre guidi. A lista finita c'è un premio e ne arriva un'altra, con mezzi più cari in paesi più lontani.
+  - Oppure il [**cavallo di ritorno**](hud/cavallo_di_ritorno.jpg): appena rubata, in rubrica c'è il numero del padrone. Lo chiami, fissate in campagna e gliela rivendi al doppio, ma la lista resta senza premio. All'appuntamento c'è chi paga, chi si è portato i carabinieri e chi i cugini con la mazza: si capisce da come parla al telefono, e arrivando da che cosa c'è attorno.
+  - Le auto care hanno spesso il **localizzatore**, e allora i carabinieri ci sono sempre. Per saperlo si nasconde l'auto in campagna e si va via: dopo otto ore di gioco o l'hanno trovata, o è pulita e il padrone paga ancora di più.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 

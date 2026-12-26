@@ -83,7 +83,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
   - Le consegne con l'Ape c'erano già (`SalentoJobs`).
   - Fatto il 14/12/2026, le corse a tempo tra paesi: su ogni mezzo che non sia l'Ape, **L** fa partire una tappa fino a un paese a 1,2-6 km; a ogni arrivo paga e ne parte un'altra. Provato partenza, arrivo, paga e tappa successiva; **il tempo concesso è una stima** (51 km/h di media in linea d'aria nella prova, forse troppo largo).
   - Manca: guidare qualche tappa e tarare il tempo; avversari; pesca; raccolta delle olive.
-  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione (prima versione fatta, qui sotto), tassista abusivo, guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
+  - **Le prossime, scelte dall'utente il 26/12/2026**: auto su commissione (fatta, qui sotto), tassista abusivo, guerra dei parcheggi, rapine ai negozi con la maschera o senza. Come si
     giocano, che cosa c'è già e che cosa manca: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md#scelte-dallutente-26122026), voci 16-19.
   - Idee in ordine, coi posti sulla mappa e il confronto con GTA 6: [ATTIVITA_IDEE.md](ATTIVITA_IDEE.md).
 - [ ] **Treni**: stazioni e binari nei paesi, col treno si va da un paese all'altro pagando
@@ -186,6 +186,15 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - [ ] L'antifurto non dà fastidio; con un passante vicino arriva la stella, senza no.
     - [ ] Sotto la serranda di Galatina: schermo nero, l'auto sparisce, ci si ritrova in piedi davanti all'officina coi soldi. Con le stelle si apre il menu di sempre.
     - [ ] Prezzi: una lista intera all'inizio rende sui 700 €, dalla quarta in poi sui 2.300 €. Se è troppo o troppo poco si cambia `auto_commissione.json`.
+  - **Cavallo di ritorno**, la seconda parte: 26/12/2026, chiesto "vai avanti col cavallo di ritorno". Fatto dal cloud, **da provare in Unity**: `Padroni.cs` (chi sono, quanto pagano, il localizzatore), `CavalloDiRitorno.cs` (appuntamento, scambio, quarantena), la pagina del padrone in `MissionHUD.Telefono.cs`, `cavallo_di_ritorno.json`, otto padroni in `personaggi.json` (920-927). Fuori da Unity i tre finali, le rotture e la quarantena sono stati provati col codice vero e le strade vere.
+    - [ ] Rubata un'auto della lista, dopo l'antifurto arriva l'avviso e in cima alla rubrica c'è il padrone.
+    - [ ] Il padrone aspetta sul ciglio della strada, non dentro un muretto né in mezzo alla corsia, guarda chi arriva e muove bocca e mani quando parla.
+    - [ ] Chi paga: va a piedi fino all'auto, sale e se ne va guidando senza incastrarsi.
+    - [ ] Carabinieri: la Gazzella ferma più avanti si vede prima di scendere; dopo le battute arrivano due stelle e si riesce a scappare.
+    - [ ] Cugini: si vedono da lontano, attaccano solo dopo le battute, e stenderli non dà stelle.
+    - [ ] Quarantena: l'auto resta dov'era, dopo otto ore arriva l'avviso (circa undici minuti veri, meno col taxi), e si ritrova anche dopo aver chiuso e riaperto il gioco.
+    - [ ] Prezzi: il padrone paga il doppio di Don Mimmo, due volte e mezza dopo la quarantena. Numeri in `cavallo_di_ritorno.json`.
+    - [ ] Idee per dopo: chiamare dal proprio telefono dovrebbe avere un prezzo (nella cronaca li prendono così).
   - **Telefono**, prima parte: 24/12/2026, chiesto "mettilo nel gioco". Fatto dal cloud, **da provare in Unity**: `MissionHUD.Telefono.cs` (lo schermo), `SalentoActivities.Telefono.cs` (Pandora, taxi, riparazione), `Telefono.cs` e `telefono.json` (contatti e risposte), `Core/Telefonino.cs` (la mano). Fuori da Unity il codice vero è stato provato regola per regola e su circa 480 schermate a caso, senza sovrapposizioni; la mano è provata in Blender. Come funziona e che cosa viene dopo: [TELEFONO.md](TELEFONO.md).
     - [ ] Aprirlo da fermo e camminando: il braccio sale piano, il telefono sta nella mano e la testa guarda in giù; l'arma sparisce e poi torna.
     - [ ] Guidare col telefono aperto: si legge, e la croce del pad non cambia radio né suona il clacson.
