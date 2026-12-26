@@ -19,6 +19,9 @@ namespace Salento.World
 
         public static RoadNetwork Network { get; private set; }
 
+        /// <summary>Il prossimo mezzo che nasce nel traffico è questo, poi torna a 0 (AutoSuCommissione: l'auto cercata deve passare davvero).</summary>
+        public static int Chiesto;
+
         readonly List<TrafficDriver> m_cars = new List<TrafficDriver>();
         readonly System.Random m_rng = new System.Random(4242);
         float m_nextCheck;
@@ -52,7 +55,7 @@ namespace Salento.World
             }
 
             // nuove auto, una per volta, fuori dallo sguardo
-            if (m_cars.Count < maxCars)
+            if (m_cars.Count < maxCars + (Chiesto > 0 ? 1 : 0))
                 TrySpawn(focus);
         }
 
@@ -75,7 +78,7 @@ namespace Salento.World
                 // Car.Create alza già di 0.3 m: niente salto di un metro all'arrivo
                 Vector3 pos = Rilievo.A(node.pos + right * VehicleAI.Corsia(edge));
                 if (!SalentoWorld.Instance.IsOnLand(pos)) continue;
-                int model = VehicleCatalog.RandomParkedModel(m_rng, 410);
+                int model = Chiesto > 0 ? Chiesto : VehicleCatalog.RandomParkedModel(m_rng, 410);
                 if (!FitsAt(model, pos, Quaternion.LookRotation(dir))) continue;
 
                 try
@@ -89,6 +92,7 @@ namespace Salento.World
                     var td = v.gameObject.AddComponent<TrafficDriver>();
                     td.Init(net, from, edge.to, driver, VehicleAI.DriverProfile.Random(m_rng), m_rng.Next());
                     m_cars.Add(td);
+                    Chiesto = 0;
                 }
                 catch (System.Exception e)
                 {
@@ -105,7 +109,7 @@ namespace Salento.World
             m_cars.Clear();
         }
 
-        void OnDestroy() => Network = null;   // statica: non deve sopravvivere al mondo che l'ha costruita
+        void OnDestroy() { Network = null; Chiesto = 0; }   // statica: non deve sopravvivere al mondo che l'ha costruita
 
         /// <summary>C'è posto per questo modello (bus e camion sono ben più lunghi di un'utilitaria)?</summary>
         public static bool FitsAt(int model, Vector3 pos, Quaternion rot)

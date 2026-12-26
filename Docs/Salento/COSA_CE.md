@@ -13,12 +13,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Generata a runtime da `world.json`.
 - **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
-- **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
-- **29 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino... con le marine di San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
+- **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai; le due linee del treno per Brindisi e Manduria si vedono proseguire oltre la recinzione, ma lì c'è un tronchino. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
+- **30 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano... con le marine di San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
 - **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa: da sopra Casalabate a Frigole, San Cataldo, Otranto, Leuca, Gallipoli e Porto Cesareo.
-- **51 stradine di campagna** dove passano quelle vere (Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
-- **Ferrovia** con 19 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre.
+- **52 stradine di campagna** dove passano quelle vere (Trepuzzi, Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
+- **Ferrovia** con 20 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre. Il giro è quello delle linee vere, comprese la Gallipoli–Casarano che passa accanto a Taviano e le due che escono dalla mappa.
 - **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno. A Otranto la tangenziale passa su due viadotti alti più di 20 metri, coi piloni nella valle e le stradine sotto.
 - **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.
 - **Uliveti**, anche quelli seccati dalla Xylella. Quello di nonna Tetta è mezzo sano e mezzo secco, con l'aia, le reti per la raccolta e il casolare crollato in cui si entra. Poi pini, lecci, palme e pajare.
@@ -38,10 +38,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Paesi reali
 
-- Tutti i 29 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
-- Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (31.000 corpi di fabbrica misurati).
+- Tutti i 30 paesi hanno vie, piazze, parchi, binari ed edifici presi da OpenStreetMap.
+- Sagome degli edifici dal DBT Puglia e altezza vera casa per casa dalla Carta Tecnica Regionale (36.000 corpi di fabbrica misurati).
 - Isolati veri tutti al loro posto, anche al bordo del paese.
 - Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
+- Squinzano, a nord di Lecce, è l'ultima fermata prima di Brindisi: la stazione col suo piazzale, il centro storico attorno a Piazza San Nicola, il viale largo di Piazza Vittoria e, oltre i binari, il Santuario dell'Annunziata. Via Diaz passa sotto la ferrovia, come nella realtà.
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
 - Gallipoli vecchia c'è tutta: l'isola intera sul suo pianoro, chiusa dalle mura a picco sul porto e sulla spiaggia della Purità. La piazza del castello sta in alto e la banchina delle barche sette metri più sotto; dal ponte si scende a piedi, per due scalinate, al parcheggio e al mercato del pesce. Nella città nuova piazza Malta e il lungomare Marconi stanno sopra il loro muro, col mare davanti.
@@ -170,7 +171,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 ### Locali
 
-- ~2.700 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
+- ~2.800 attività vere nella loro posizione, con il nome storpiato (es. "Keys" → "Bar Chiavi", "Conad" → "Conat") e un'insegna originale, non il logo vero.
 - Bar, pizzerie, ristoranti, pub, gelaterie e panifici ci sono in tutti i paesi: 28 a Galatone, 138 a Nardò, 77 a Casarano. Anche gli altri negozi (alimentari, macellerie, tabacchi, parrucchieri, abbigliamento, ferramenta...): Tuglie ne ha 45 in tutto, Aradeo 82, Copertino 109. I nomi sono storpiati uno per uno (Dolce Vita → La Vita Amara, La Fenice → La Pernice).
 - A Galatina hanno un'insegna tutta loro 71 negozi, quasi tutte a forma di qualcosa: la matita della cartoleria, la tartaruga-valigia della pelletteria, la balla di paglia con l'ago, il sipario del teatro, le lettere infilate nello spiedo della rosticceria. Dieci sporgono dal muro.
 - Negli altri paesi hanno un'insegna tutta loro 392 locali, catene comprese: quelli vicini ai punti delle missioni a Lecce, Gallipoli, Otranto, Maglie e Nardò, e almeno due in ogni altro paese.
@@ -254,7 +255,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. I pulsanti del pad, il mouse e le frecce sono icone, qui e in tutti i menu; cambiano da sole se passi dalla tastiera al pad. Il diario è su **J**.
 - Tenendo premuto il tasto delle armi (**Q**, L1 sul pad) si apre la [ruota delle armi](hud/ruota_armi.jpg): il tamburello diviso a spicchi, uno per arma, e il gioco va al rallentatore. Si sceglie con la levetta o col mouse e si prende lasciando il tasto. In mezzo ci sono danno, gittata e velocità; di quelle che non hai c'è l'impronta, e quanto costano in ferramenta. Un tocco cambia arma come prima.
 - Quando ti colpiscono, attorno al mirino un [arco rosso](hud/colpi.jpg) punta verso chi è stato e lo segue mentre ti giri; i bordi dello schermo si fanno rossi da quel lato, di più se il colpo è forte. Se il colpo l'ha preso l'auto (o il jet) l'arco è color ambra.
-- Il [telefono](hud/telefono.jpg) (**T**, croce sinistra sul pad) sale in basso a destra e il gioco va avanti: si cammina e si guida, ma non si corre e non si spara. In rubrica ci sono nonna Tetta (segna sulla mappa la prossima missione), Gino (porta una Pandora dove sei), il taxi (ti porta in un altro paese) e Don Mimmo (ripara l'auto dov'è); chi c'è cambia con la storia. Dentro anche le ultime chiamate, la suoneria e lo sfondo. Come funziona e che cosa manca: [TELEFONO.md](TELEFONO.md).
+- Il [telefono](hud/telefono.jpg) (**T**, croce sinistra sul pad) sale in basso a destra e il gioco va avanti: si cammina e si guida, ma non si corre e non si spara. In rubrica ci sono nonna Tetta (segna sulla mappa la prossima missione), Gino (porta una Pandora dove sei), il taxi (ti porta in un altro paese) e Don Mimmo (ripara l'auto dov'è, e più avanti cerca auto da rubare); chi c'è cambia con la storia. Dentro anche le ultime chiamate, la suoneria e lo sfondo. Come funziona e che cosa manca: [TELEFONO.md](TELEFONO.md).
 - Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
 
@@ -336,6 +337,9 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
 - A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).
 - Corse a tempo tra paesi (**L** su auto e moto).
+- **Auto su commissione**: dopo *Cavallo di ritorno* Don Mimmo manda sul telefono una [lista di tre mezzi](hud/lista_don_mimmo.jpg) da rubare, con paese, via e prezzo.
+  - Due sono parcheggiati nella loro via e hanno l'antifurto: se qualcuno ti vede, prendi una stella. Il terzo gira per il paese, guidato da qualcuno. Da vicino una freccia dice qual è; vale qualunque mezzo rubato di quel modello.
+  - Si porta sotto la serranda dell'officina di Galatina, senza carabinieri dietro. Ogni botta abbassa il prezzo, che si legge in alto mentre guidi. A lista finita c'è un premio e ne arriva un'altra, con mezzi più cari in paesi più lontani.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 

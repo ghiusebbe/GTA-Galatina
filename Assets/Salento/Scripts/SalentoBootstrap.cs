@@ -39,6 +39,7 @@ namespace Salento
             go.AddComponent<TavoloPatrunu>();
             go.AddComponent<Sbornia>();
             go.AddComponent<SalentoJobs>();
+            go.AddComponent<AutoSuCommissione>();
             go.AddComponent<SalentoRadio>();
             go.AddComponent<SalentoAudio>();
             go.AddComponent<SalentoChatter>();
@@ -470,32 +471,41 @@ namespace Salento
             {
                 foreach (var sw in net.sidewalks)
                 {
-                    if (sw.halfWidth < 2.8f || sw.via.sosta != 0 || sw.via.stalli > 0f) continue;   // divieto di sosta, o posti già dipinti (punto 1)
+                    if (!SiParcheggia(sw.halfWidth, sw.via)) continue;
                     if (world.FuoriPaese(town, sw.pos) > town.radius * -0.15f) continue;
                     bool ce = centro(sw.pos);
                     for (int lato = -1; lato <= 1; lato += 2)
                     {
                         if (rng.NextDouble() > (ce ? 0.22 : 0.5)) continue;
-                        Vector3 side = Vector3.Cross(Vector3.up, sw.dir) * lato;
                         bool doppia = !ce && sw.halfWidth >= 4.5f && rng.NextDouble() < 0.04;
-                        Vector3 p = sw.pos + sw.dir * 6f + side * (sw.halfWidth - (doppia ? 2.9f : 0.55f));
-                        if (!world.IsOnLand(p) || world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) continue;
-                        // mai a ridosso di un incrocio: il bordo di una via lì è la carreggiata dell'altra, e il traffico ci sbatte
-                        bool incrocio = false;
-                        foreach (int id in net.Near(p, 14f))
-                        {
-                            Vector3 dn = net.nodes[id].pos - p; dn.y = 0f;   // in piano: col rilievo i punti hanno una quota
-                            if (net.nodes[id].IsIntersection && dn.sqrMagnitude < 14f * 14f) { incrocio = true; break; }
-                        }
-                        if (incrocio) continue;
-                        posti.Add(new Posto { p = Rilievo.A(p), r = Quaternion.LookRotation((sw.via.senso != 0 ? sw.via.senso > 0 : lato > 0) ? sw.dir : -sw.dir), centro = ce });
+                        if (Accostata(world, sw, lato, doppia ? 2.9f : 0.55f, out var p, out var r)) posti.Add(new Posto { p = p, r = r, centro = ce });
                     }
                 }
             }
             return posti;
         }
 
-        static bool IsFreeSpot(Vector3 p, Quaternion rot, out bool suolo)
+        /// <summary>Lungo questa via si parcheggia: è larga abbastanza, senza divieto di sosta e senza posti già dipinti.</summary>
+        internal static bool SiParcheggia(float mezzaLarga, OsmWay via) => mezzaLarga >= 2.8f && via.sosta == 0 && via.stalli <= 0f;
+
+        /// <summary>Il posto accostato a un lato della via, a 'dentro' metri dal bordo. Falso se lì non si può: mare, un luogo, un incrocio.</summary>
+        internal static bool Accostata(SalentoWorld world, (Vector3 pos, Vector3 dir, float halfWidth, OsmWay via) sw, int lato, float dentro, out Vector3 p, out Quaternion r)
+        {
+            var net = TrafficManager.Network;
+            p = sw.pos + sw.dir * 6f + Vector3.Cross(Vector3.up, sw.dir) * lato * (sw.halfWidth - dentro);
+            r = Quaternion.LookRotation((sw.via.senso != 0 ? sw.via.senso > 0 : lato > 0) ? sw.dir : -sw.dir);
+            if (!world.IsOnLand(p) || world.IsInsidePoiClearance(new Vector2(p.x, p.z), 3f)) return false;
+            // mai a ridosso di un incrocio: il bordo di una via lì è la carreggiata dell'altra, e il traffico ci sbatte
+            foreach (int id in net.Near(p, 14f))
+            {
+                Vector3 dn = net.nodes[id].pos - p; dn.y = 0f;   // in piano: col rilievo i punti hanno una quota
+                if (net.nodes[id].IsIntersection && dn.sqrMagnitude < 14f * 14f) return false;
+            }
+            p = Rilievo.A(p);
+            return true;
+        }
+
+        internal static bool IsFreeSpot(Vector3 p, Quaternion rot, out bool suolo)
         {
             // libero se, guardando dall'alto, il primo oggetto colpito è il terreno e non c'è niente attorno
             // (le zone invisibili dei luoghi e delle missioni non contano: sono trigger)

@@ -153,8 +153,9 @@ def confine(world):
     for r in json.load(open(os.path.join(ROOT, "strade.json"), encoding="utf-8"))["roads"]:
         lato = [point_in_poly(dentro, x, z) for x, z in zip(r["points"][::2], r["points"][1::2])]
         passi = sum(a != b for a, b in zip(lato, lato[1:]))
-        if passi > 1 or not any(lato):
-            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo una: lì ci va il cantiere)")
+        massimo = 2 if r["id"] == "ferrovia" and not lato[0] and not lato[-1] else 1      # una linea può uscire dai due capi (Brindisi e Manduria)
+        if passi > massimo or not any(lato):
+            errors.append(f"strade.json: {r['id']} attraversa il confine della mappa {passi} volte (al massimo {massimo}: lì ci va il cantiere)")
 
 
 def main():
@@ -544,6 +545,8 @@ def main():
                               "destra [x, y, z], o sei se la sinistra (x negativa) è diversa")
             if v.get("tipo") == "moto" and ped is None:
                 warnings.append(f"veicoli.json: la moto {vm} non ha 'pedane': chi guida terrà i piedi fuori posto")
+            if not isinstance(v.get("valore", 0), int) or v.get("valore", 0) < 0:
+                errors.append(f"veicoli.json: model {vm} ha 'valore' sbagliato: euro interi, senza segno")
             if not isinstance(v.get("gambe", 0), (int, float)) or not 0 <= v.get("gambe", 0) <= 40:
                 errors.append(f"veicoli.json: model {vm} ha 'gambe' sbagliato: gradi da 0 a 40")
         veh_count = len(seen_v)
@@ -897,6 +900,27 @@ def main():
     if da_rifare:
         warnings.append("veicoli rifatti senza la versione da lontano: blender -b --python Tools/veicoli_lontani.py -- " + " ".join(da_rifare))
 
+    # --- auto_commissione.json: la lista di Don Mimmo deve trovare sempre tre auto diverse, anche tolte le tre dell'ultima volta (Missions/ListaAuto.cs)
+    try:
+        lista = json.load(open(os.path.join(ROOT, "auto_commissione.json"), encoding="utf-8"))
+        valori_classi = {c["id"]: c.get("valore", 0) for c in vdata.get("classi", [])}
+        prezzi = [v.get("valore") or valori_classi.get(v.get("classe"), 0) for v in vdata.get("veicoli", []) if v.get("peso", 0) > 0]
+        for campo in ("paesi", "premio", "premioMassimo", "rottame"):
+            if not lista.get(campo, 0) > 0:
+                errors.append(f"auto_commissione.json: '{campo}' manca o non è positivo")
+        if lista["paesi"] < 3 or not lista["liste"]:
+            errors.append("auto_commissione.json: servono almeno tre paesi e una lista")
+        for n, l in enumerate(lista["liste"], 1):
+            if len(l["da"]) != 3 or len(l["a"]) != 3:
+                errors.append(f"auto_commissione.json: la lista {n} vuole tre prezzi in 'da' e tre in 'a'")
+                continue
+            for da, a in zip(l["da"], l["a"]):
+                quante = sum(1 for p in prezzi if p > 0 and da <= p <= a)
+                if quante < 6:
+                    errors.append(f"auto_commissione.json, lista {n}: fra {da} e {a} euro ci sono solo {quante} mezzi in giro, ne servono almeno 6")
+    except (OSError, KeyError, TypeError, json.JSONDecodeError) as e:
+        errors.append(f"auto_commissione.json non si legge ({e!r})")
+
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:
         tel = json.load(open(os.path.join(ROOT, "telefono.json"), encoding="utf-8"))
@@ -913,7 +937,7 @@ def main():
             chi = f"telefono.json: contatto '{c['id']}'"
             if not facce.get(c["nome"]):
                 errors.append(f"{chi} senza faccia in 'facce'")
-            for campo in ("da", "sparisce", "torna", "gratisDa"):
+            for campo in ("da", "sparisce", "torna", "gratisDa", "lista"):
                 if c.get(campo) and c[campo] not in missions:
                     errors.append(f"{chi}: '{campo}' è la missione '{c[campo]}', che non esiste")
             if c.get("torna") and not c.get("sparisce"):
@@ -922,14 +946,19 @@ def main():
                 errors.append(f"{chi}: 'fa' è '{c.get('fa')}' (ci sono: {', '.join(servono)})")
                 continue
             ha, vuole = {r.get("quando") for r in c["risposte"]}, set(servono[c["fa"]].split())
+            di_persona = {"consegna", "rovinata", "lista_finita"} if c.get("lista") else set()      # in officina, quando gli si porta un'auto
+            vuole |= di_persona
+            if c.get("lista") and not c.get("cheLista"):
+                errors.append(f"{chi}: 'lista' senza 'cheLista'")
             for q in sorted(vuole - ha):
                 errors.append(f"{chi}: manca la risposta per '{q}'")
             for q in sorted(map(str, ha - vuole)):
                 errors.append(f"{chi}: la risposta '{q}' non capita mai")
             for r in c["risposte"]:
                 for l in r.get("righe") or [{}]:
-                    if not l.get("text") or l.get("speaker") not in ("{io}", c["nome"] + " (al telefono)"):
-                        errors.append(f"{chi}, '{r.get('quando')}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{c['nome']} (al telefono)'")
+                    voce = c["nome"] + ("" if r.get("quando") in di_persona else " (al telefono)")
+                    if not l.get("text") or l.get("speaker") not in ("{io}", voce):
+                        errors.append(f"{chi}, '{r.get('quando')}': ogni riga vuole 'text' e chi parla: '{{io}}' o '{voce}'")
         for fn, m in missions.values():
             for passo in m.get("steps", []):
                 for l in passo.get("lines") or []:

@@ -26,6 +26,9 @@ Panoramax, Pietre della Memoria, Catalogo dei beni culturali, siti dei Comuni e 
 - **Commons**: l'originale può rispondere 429 ("use thumbnail sizes") mentre la miniatura da 1280 si scarica subito.
 - `rete.comuni-italiani.it` ha la pagina solo per Galatina: per gli altri paesi dà 404.
 
+**Nei paesi nuovi**: Squinzano (già in gioco) e, quando ci saranno, San Pancrazio, Calimera, Cellino, Borgagne, Poggiardo, Taviano, Avetrana, più il Bersagliere di Torrepaduli e la Vittoria Alata di Ruffano.
+Punti e piste in `Docs/Salento/MODELLI_ELENCO.md`, "Monumenti dei paesi nuovi". Si cominciano quando il paese è in `main`.
+
 ## Altri, oltre ai caduti
 
 | Che cosa | OSM | Nota |
