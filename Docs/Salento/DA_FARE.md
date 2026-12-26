@@ -273,6 +273,13 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 
 ## 5. Tecnica
 
+- [ ] **Versione per cellulare** (chiesta dall'utente il 26/12/2026; ramo `prova-cellulare`, scritto in una sessione cloud: **mai compilato né provato in Unity**, controllate solo sintassi ed esistenza dei comandi sulla guida di Unity 6000.6)
+  - Da dove si parte: 3,5-4,4 GB di memoria e 10 milioni di triangoli a Lecce; un telefono medio regge 1,5-2 GB e meno di mezzo milione. Comandi a tocco: non ci sono (un pad Bluetooth dovrebbe andare).
+  - **Fatto, primo passo**: livello "Cellulare" (`Core/Cellulare.cs` e livello di qualità con lo stesso nome), acceso da solo su telefono: mondo a 480 righe, 30 fotogrammi al secondo, nebbia a 600 m invece di 900, dettagli delle case fino a 200 m invece di 320, ombre dure e corte (25 m), tre lampioni veri invece di sei e senza ombra. Immagini più piccole solo su telefono (`Editor/ImmaginiCellulare.cs`): carte dei paesi a 1024 e texture del mondo a 512, a tavolino da 350 a 245 MB. Menu **Salento > 5. Crea pacchetto Android di prova** e **Prova il livello Cellulare sul PC**. F3 mostra anche la memoria.
+  - **Prima prova, dal sito di Unity o dal PC** ([PROVE_CLOUD.md](PROVE_CLOUD.md)): costruire il pacchetto, installarlo, e segnare che cosa dicono i numeri in alto a sinistra (fotogrammi e memoria) all'avvio, a Galatina e a Lecce; se si chiude da solo, dove. Il peso è nel log, dopo `[Costruzione] peso`.
+  - Da guardare sul PC col livello Cellulare acceso: la nebbia più vicina, i dettagli delle case che compaiono a 200 m, le ombre dure, le vie di notte con tre lampioni, i fari delle auto di notte (le luci vere per oggetto scendono da tre a due).
+  - Scartato dopo averlo misurato: leggere i dati dei paesi solo quando ci si avvicina. Tutti e 32 tengono circa 30 MB, e li usano traffico, mappa grande e barche: troppo rischio per poco.
+  - **Dopo, coi numeri del telefono in mano**: comandi a tocco; dieta della geometria (case più semplici, monumenti con la versione da lontano anche da vicino, auto leggere già a 15 m, meno traffico e passanti); paesi caricati a quartieri, che è anche il rimedio alla memoria degli script qui sotto. È la strada del primo Fortnite per telefoni: stesso mondo, pezzi lontani fusi e semplificati, texture a 512, 30 fotogrammi al secondo.
 - [ ] **Memoria degli script**: 1,3 GB riservati dalla generazione del mondo e mai restituiti; su cellulare è il problema numero uno
 - [x] **Controllo partita a Unity appena aperto**: rifatto il 13 dicembre 2026, OK con 3483 MB (soglia 5500). I 5700 MB di prima erano l'editor aperto da molte partite
 - [ ] **Shader del terreno su cellulare**: è diventato pesante, va misurato su un telefono

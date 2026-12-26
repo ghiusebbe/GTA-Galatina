@@ -292,7 +292,7 @@ namespace Salento.World
         readonly string m_name;
         /// <summary>Balconi, persiane, cornicioni: la telecamera li disegna solo da vicino (vedi SalentoBootstrap).</summary>
         public const int LayerDettagli = 30;
-        public const float DistanzaDettagli = 320f;
+        public static float DistanzaDettagli => Salento.Core.Cellulare.Dettagli;   // 320 m; sul telefono 200
 
         // ---- case da lontano: misurato a Lecce il 13/12/2026, 149 materiali = 1700 pezzetti da 50 triangoli nel campo visivo.
         /// <summary>Se vero, per ogni zona nasce anche un pezzo unico a tinte piatte che oltre DistanzaDettagli prende

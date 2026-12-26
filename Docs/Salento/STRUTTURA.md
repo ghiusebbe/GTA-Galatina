@@ -40,7 +40,7 @@ Assets/Salento/
   Resources/Salento/Pubblicita/       ← cartelloni (generati da Tools/genera_pubblicita.py)
   Resources/Salento/Landmarks/        ← modelli 3D dei monumenti (<id del luogo>.prefab)
   Resources/Salento/Veicoli/, Personaggi/, Persone/ ← veicoli (Modelli/veicoli.py) e personaggi CC0/MIT
-  Scripts/Core/       personaggi, veicoli, barche, armi, polizia, IA, comandi, telecamera, stile PS2
+  Scripts/Core/       personaggi, veicoli, barche, armi, polizia, IA, comandi, telecamera, stile PS2, livello Cellulare (Cellulare.cs)
   Scripts/World/      generatori: terra e mare, paesi, campagna, monumenti, arredi, traffico, pedoni, NavMesh
   Scripts/Missions/   gestore missioni, marcatori, HUD, minimappa, attività, radio, salvataggio
   Scripts/Geo/        lettura di world.json e proiezione delle coordinate
@@ -178,6 +178,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
 |---|---|
 | **2. Anteprima mappa nell'editor** / **3. Rimuovi anteprima** | Guarda la mappa senza giocare |
 | **4. Crea eseguibile Windows** | Build del gioco. Si può fare anche senza Unity, dal sito: [PROVE_CLOUD.md](PROVE_CLOUD.md) |
+| **5. Crea pacchetto Android di prova** | Il gioco per telefono, in `Build/Android/SalentoStories.apk`; quanto pesa e che cosa pesa in `Logs/pacchetto_android.txt`. Serve il modulo Android di Unity; senza PC si fa dal sito: [PROVE_CLOUD.md](PROVE_CLOUD.md) |
+| **Prova il livello Cellulare sul PC** | Dal prossimo Play il gioco gira come sul telefono (480 righe, nebbia più vicina, ombre corte): per vedere com'è senza telefono. Si spegne dalla stessa voce |
 | **Gym: prova le stanze** | Preme Play dentro le stanze di prova ([GYM.md](GYM.md)). Il Play normale parte sempre nel Salento |
 | **Controllo missioni (circa 4 min)** | Avvia una per una tutte le missioni e segnala quelle che non partono, falliscono da sole o danno errori |
 | **Foto dei luoghi delle missioni (in Play)** | Fogli 4×4 con le foto di tutti i posti usati dalle missioni |

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Salento.Core
 {
     /// <summary>
-    /// F3 mostra in alto a sinistra i fotogrammi al secondo (media e momento peggiore degli ultimi 2 secondi).
+    /// F3 mostra in alto a sinistra i fotogrammi al secondo (media e momento peggiore degli ultimi 2 secondi) e la memoria.
     /// Giro() porta Uccio su punti fissi della mappa, misura ognuno per 8 secondi e scrive i numeri in Logs/misure_fps.txt
     /// (lo lancia il menu Salento > Giro di misura): serve a confrontare prima e dopo un cambiamento.
     /// </summary>
@@ -36,11 +36,31 @@ namespace Salento.Core
         string m_testo = "";
         GUIStyle m_stile;
 
-        void Awake() => Instance = this;
+        // memoria: quella che il sistema conta al gioco (su telefono è il numero che decide se viene chiuso) e quella degli script
+        Unity.Profiling.ProfilerRecorder m_memoria, m_script;
+
+        void Awake()
+        {
+            Instance = this;
+            // sul telefono non c'è F3, e finché è una prova i numeri servono: si vedono subito. Quattro dita sullo schermo li tolgono e li rimettono
+            m_visibile = Application.isMobilePlatform;
+        }
+
+        void OnEnable()
+        {
+            m_memoria = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "System Used Memory");
+            m_script = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Reserved Memory");
+        }
+
+        void OnDisable()
+        {
+            m_memoria.Dispose();
+            m_script.Dispose();
+        }
 
         void Update()
         {
-            if (Comandi.Giu(KeyCode.F3)) m_visibile = !m_visibile;
+            if (Comandi.Giu(KeyCode.F3) || (Input.touchCount == 4 && Input.GetTouch(3).phase == TouchPhase.Began)) m_visibile = !m_visibile;
             m_ultimi[m_n++ % m_ultimi.Length] = Time.unscaledDeltaTime;
             if (!m_visibile || Time.unscaledTime < m_prossimo) return;
             m_prossimo = Time.unscaledTime + 0.5f;
@@ -53,14 +73,19 @@ namespace Salento.Core
                 somma += d; peggio = Mathf.Max(peggio, d); quanti++;
             }
             if (quanti > 0) m_testo = $"{quanti / somma:0} fps   ({somma / quanti * 1000f:0.0} ms, peggiore {peggio * 1000f:0} ms)";
+            if (m_memoria.Valid && m_memoria.LastValue > 0)
+                m_testo += $"   memoria {m_memoria.LastValue >> 20} MB" + (m_script.Valid ? $" (script {m_script.LastValue >> 20})" : "");
+            if (Cellulare.Attivo) m_testo += "   Cellulare";
         }
 
         void OnGUI()
         {
             if (!m_visibile && !InGiro) return;
-            if (m_stile == null) m_stile = new GUIStyle(GUI.skin.label) { fontSize = 16, fontStyle = FontStyle.Bold };
-            var r = new Rect(12, 8, 520, 26);
-            r.width = m_stile.CalcSize(new GUIContent(m_testo)).x;
+            // sul telefono lo schermo è piccolo e fitto: lettere più grandi
+            if (m_stile == null)
+                m_stile = new GUIStyle(GUI.skin.label) { fontSize = Application.isMobilePlatform ? Mathf.RoundToInt(28f * Missions.Hud.U) : 16, fontStyle = FontStyle.Bold };
+            var misura = m_stile.CalcSize(new GUIContent(m_testo));
+            var r = new Rect(12, 8, misura.x, Mathf.Max(26f, misura.y));
             if (!Missions.Hud.Posa(Missions.Hud.Posto.Misure, ref r, 1)) return;
             GUI.color = Color.black; GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), m_testo, m_stile);
             GUI.color = Color.white; GUI.Label(r, m_testo, m_stile);
@@ -114,7 +139,7 @@ namespace Salento.Core
             var mondo = Salento.World.SalentoWorld.Instance;
             var righe = new List<string>();
             var psx = Camera.main != null ? Camera.main.GetComponent<PsxLook>() : null;
-            righe.Add($"--- {System.DateTime.Now:yyyy-MM-dd HH:mm}  schermo {Screen.width}x{Screen.height}  PS2 {(psx != null && psx.enabled ? psx.Righe + " righe, bordi x" + psx.bordi : "spento")}");
+            righe.Add($"--- {System.DateTime.Now:yyyy-MM-dd HH:mm}  schermo {Screen.width}x{Screen.height}  PS2 {(psx != null && psx.enabled ? psx.Righe + " righe, bordi x" + psx.bordi : "spento")}{(Cellulare.Attivo ? "  livello Cellulare" : "")}");
             var tempi = new List<float>();
             yield return Arrivo(mondo, righe, tempi);
             for (int k = 0; k < Punti.Length; k++)

@@ -262,7 +262,7 @@ namespace Salento.World
 
             float fogDensity = 1f - scirocco * 0.30f - cloudy * 0.18f - storm * 0.45f;
             RenderSettings.fogStartDistance = Mathf.Lerp(40f, 140f, day) * fogDensity;
-            RenderSettings.fogEndDistance = Mathf.Lerp(360f, 900f, day) * fogDensity;
+            RenderSettings.fogEndDistance = Mathf.Lerp(360f, 900f, day) * fogDensity * Salento.Core.Cellulare.Vista;
 
             if (cam != null)
             {

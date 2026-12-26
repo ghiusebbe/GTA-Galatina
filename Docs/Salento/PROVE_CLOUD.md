@@ -46,6 +46,32 @@ Il resto si lascia com'è. Salva.
 4. Se compare "PC protetto da Windows": **Ulteriori informazioni > Esegui comunque**. Succede perché il gioco non ha una firma a pagamento.
 5. Per la Gym: **Esc** (pausa), poi **Gym: le stanze di prova** e **Sì, vai**. Il gioco si chiude e si riapre lì.
 
+## Il pacchetto per telefono Android
+
+Preparato il 26/12/2026, **mai costruito**. Serve a una cosa sola: vedere se il gioco parte su un telefono e leggere quanta memoria usa.
+I comandi a tocco non ci sono ancora: per muoversi serve un pad Bluetooth; i menu si toccano col dito.
+
+Un secondo target nello stesso progetto, come `Gioco` ma con:
+
+| Voce | Valore |
+|---|---|
+| Piattaforma | Android |
+| Target name | `Telefono` |
+| Branch | `prova-cellulare` finché non è in `main` |
+| Bundle ID | `com.SalentoStories.SalentoStories` |
+| Credentials | **Auto Generated Debug Keystore** (la firma di prova: basta per installarlo, non per il negozio; [guida](https://docs.unity.com/en-us/build-automation/sign-build-artifacts/sign-an-android-application)) |
+| Auto-build | **spento** |
+
+1. **Configurations > Build** accanto a `Telefono`. Sarà più lunga di quella per Windows: Unity rifà tutte le immagini nel formato dei telefoni.
+   Vale lo stesso limite: se dopo due ore e mezza non ha finito, fermala.
+2. Quando è verde, apri il sito **dal telefono**: **Build history > tre puntini > Download**. Si scarica un file `.apk`.
+3. Toccalo per installarlo. Android chiede il permesso di installare app da quella sorgente (il browser o File): dallo solo per questa volta.
+4. Aprilo. In alto a sinistra ci sono fotogrammi al secondo e memoria; quattro dita sullo schermo li tolgono e li rimettono.
+5. Che cosa segnare: i due numeri appena parte, a Galatina e arrivando a Lecce; se si chiude da solo, dopo quanto e dove.
+   Nel log della costruzione, dopo la riga `[Costruzione] peso`, c'è quanto pesa ogni cartella.
+
+Dal PC, con il modulo Android installato, la stessa cosa la fa **Salento > 5. Crea pacchetto Android di prova**.
+
 ## Se va male
 
 - **La costruzione è rossa**: in *Build history* scarica il log e mandalo a Claude. Contano le righe con `error` e quelle che cominciano con `[Costruzione]`.

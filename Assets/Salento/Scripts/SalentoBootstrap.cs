@@ -112,7 +112,13 @@ namespace Salento
             cam.layerCullDistances = distanze;
             cam.layerCullSpherical = true;
             cam.gameObject.AddComponent<FollowCamera>();
-            cam.gameObject.AddComponent<PsxLook>();
+            var psx = cam.gameObject.AddComponent<PsxLook>();
+            if (Cellulare.Attivo)
+            {
+                psx.height = Cellulare.Righe;
+                psx.bordi = Cellulare.Bordi;
+                cam.allowHDR = false;   // l'immagine a colori larghi pesa il doppio e qui non serve
+            }
             cam.gameObject.AddComponent<Misure>();
 
             if (RenderSettings.sun == null)

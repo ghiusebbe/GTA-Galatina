@@ -12,7 +12,7 @@ namespace Salento.World
     /// </summary>
     public class Lampioni : MonoBehaviour
     {
-        const int Luci = 6;
+        static int Luci => Salento.Core.Cellulare.Lampioni;   // 6; sul telefono 3
         const float RaggioLuce = 13f;     // fin dove arriva la luce di un lampione (muri di fronte e piani alti compresi)
         const int Mappa = 1024;           // pixel per lato della mappa di luce
         const float Metro = 0.5f;         // metri per pixel: la mappa copre 512 x 512 m intorno alla telecamera
@@ -169,7 +169,8 @@ namespace Salento.World
                 l.range = 9f;
                 l.color = new Color(1f, 0.76f, 0.46f);
                 l.renderMode = LightRenderMode.ForcePixel;
-                l.shadows = i < 1 ? LightShadows.Soft : LightShadows.None;
+                // sul telefono niente ombre dai lampioni: quelle di una luce a cono costano un disegno in più di tutto quello che illumina
+                l.shadows = i < 1 && !Salento.Core.Cellulare.Attivo ? LightShadows.Soft : LightShadows.None;
                 l.shadowStrength = 0.8f;
                 l.enabled = false;
                 m_luci[i] = l;

@@ -37,6 +37,7 @@ poi cerca `error CS` nel log.
 | `World/Mura.cs` | Mura fra due strati di terreno (`Rilievo.Terrapieno`: due quote sullo stesso bordo), ponti ad archi, porte a volta, rampe, suolo di ogni strato |
 | `World/MeshBuilder.cs` | `MeshBatcher`: unisce la geometria per materiale in pezzi da ≤ 60.000 vertici |
 | `World/SalentoMaterials.cs` | Tavolozza e materiali (la stessa che usano i modelli Blender in `Modelli/kit.py`) |
+| `Core/Cellulare.cs`, `Editor/ImmaginiCellulare.cs`, `Editor/PacchettoAndroid.cs` | Il livello "Cellulare" (acceso da solo su telefono; sul PC dal menu Salento): un numero che sul telefono deve essere più basso (distanze, righe, quante luci) si chiede a `Cellulare`, non con `#if` sparsi. Le immagini più piccole solo su telefono e il pacchetto Android di prova. Mai provato su un telefono: vedi `DA_FARE.md`, "Versione per cellulare" |
 | `Core/AutoLontana.cs` | Veicoli oltre i 40 m: un pezzo e un materiale solo (`Tools/veicoli_lontani.py`), con `LODGroup` |
 | `Missions/MissionScene.Corpo.cs`, `Core/Gesti.cs` | Il corpo di chi sta in scena: gesti di chi parla e di chi ascolta, da `gesti.json`. Un gesto nuovo si aggiunge in `Tools/gesti_rocketbox.py`, che scrive anche lo stato in `Personaggio.controller`; `PersonaAnimator` rifà gli stessi stati dal JSON. All'utente piacciono misurati |
 | `World/Chiacchiera.cs` | Due o tre passanti che parlano fra loro: posti, turni, cenni, saluto. Non è un oggetto in scena: la fanno andare avanti i `SalentoWalker` che ci stanno dentro. Chi porta via un passante (fuga, riparo, rissa) chiama prima `Lascia` |

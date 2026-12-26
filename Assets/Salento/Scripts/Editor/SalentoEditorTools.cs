@@ -8,7 +8,7 @@ namespace Salento.EditorTools
 {
     public static class SalentoEditorTools
     {
-        const string SalentoScene = "Assets/Scenes/Salento.unity";
+        internal const string SalentoScene = "Assets/Scenes/Salento.unity";
 
         /// <summary>
         /// Crea Assets/Scenes/Salento.unity (vuota: mondo, giocatore, telecamera e sole li crea SalentoBootstrap)
@@ -59,6 +59,15 @@ namespace Salento.EditorTools
         [MenuItem("Salento/4. Crea eseguibile Windows")]
         public static void BuildWindows()
         {
+            PreparaPacchetto();
+            var report = BuildPipeline.BuildPlayer(new[] { SalentoScene }, "Build/SalentoStories.exe",
+                BuildTarget.StandaloneWindows64, BuildOptions.None);
+            Debug.Log("[Salento] Build: " + report.summary.result + ", errori: " + report.summary.totalErrors);
+        }
+
+        /// <summary>Quello che serve prima di ogni pacchetto, Windows o Android: scena, animazioni, shader cercati per nome.</summary>
+        internal static void PreparaPacchetto()
+        {
             CreateScene();
             PersonaAnimator.Build();
             // shader che il codice cerca per nome (Shader.Find): senza questo nella build mancherebbero
@@ -74,9 +83,6 @@ namespace Salento.EditorTools
                 list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = sh;
             }
             gs.ApplyModifiedPropertiesWithoutUndo();
-            var report = BuildPipeline.BuildPlayer(new[] { SalentoScene }, "Build/SalentoStories.exe",
-                BuildTarget.StandaloneWindows64, BuildOptions.None);
-            Debug.Log("[Salento] Build: " + report.summary.result + ", errori: " + report.summary.totalErrors);
         }
 
         [MenuItem("Salento/Azzera salvataggio")]
