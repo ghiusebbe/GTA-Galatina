@@ -1,16 +1,21 @@
-name: Controlli dei dati
+name: Controlli
 
-# Validatore dei dati di gioco e controllo del dialetto: solo libreria standard di Python, pochi secondi.
+# Due controlli che non hanno bisogno di Unity acceso né della licenza:
+#   dati    validatore dei dati di gioco e controllo del dialetto (solo libreria standard di Python, pochi secondi)
+#   csharp  il codice C# si compila, contro le librerie vere di Unity (un minuto; la prima volta le scarica, poi restano in cache)
+# Si lancia anche a mano: scheda Actions, "Controlli", "Run workflow".
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, prova-cellulare]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   dati:
+    name: Dati e dialetto
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4   # senza LFS: i controlli leggono solo JSON e testo
@@ -21,3 +26,41 @@ jobs:
         run: python3 Tools/validate_salento.py
       - name: Dialetto (missioni e passanti)
         run: python3 Tools/controlla_dialetto.py -a
+
+  csharp:
+    name: Il C# si compila
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4   # senza LFS: servono solo gli script
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4   # dentro c'è il compilatore (Roslyn)
+        with:
+          dotnet-version: "8.0.x"
+      - name: Che Unity usa il progetto
+        id: unity
+        run: |
+          echo "versione=$(sed -n 's/^m_EditorVersion: //p' ProjectSettings/ProjectVersion.txt)" >> "$GITHUB_OUTPUT"
+          echo "revisione=$(sed -n 's/^m_EditorVersionWithRevision: .*(\(.*\))/\1/p' ProjectSettings/ProjectVersion.txt)" >> "$GITHUB_OUTPUT"
+      - name: Librerie di Unity già scaricate?
+        id: librerie
+        uses: actions/cache@v4
+        with:
+          path: unity-librerie
+          key: unity-librerie-${{ steps.unity.outputs.versione }}-1
+      # Dal pacchetto di Unity per Linux (4 GB) si tengono solo le librerie contro cui si compila (150 MB): niente
+      # installazione, Unity non viene mai avviato e la licenza non serve. Succede solo quando cambia la versione di Unity.
+      - name: Librerie di Unity (solo la prima volta)
+        if: steps.librerie.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p unity-librerie
+          curl -sSL --retry 3 "https://download.unity3d.com/download_unity/${{ steps.unity.outputs.revisione }}/LinuxEditorInstaller/Unity-${{ steps.unity.outputs.versione }}.tar.xz" \
+            | tar -xJ -C unity-librerie --wildcards \
+                'Editor/Data/Managed/*' \
+                'Editor/Data/UnityReferenceAssemblies/*' \
+                'Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.test-framework/*' \
+                'Editor/Data/Resources/PackageManager/BuiltInPackages/com.unity.ext.nunit/*'
+          du -sh unity-librerie
+      - name: Compila gli script del gioco e dell'editor
+        run: python3 Tools/compila_csharp.py --unity unity-librerie/Editor/Data

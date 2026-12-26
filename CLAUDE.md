@@ -28,7 +28,7 @@ Controlla una volta, all'inizio: `command -v blender python3`.
 |---|---|---|
 | Python | Non c'è: gli script si lanciano con Blender (`"$B" -b --python <script> -- <argomenti>`) | `python3`, con numpy e pillow |
 | Blender 4.4 | `B="/c/Program Files/Blender Foundation/Blender 4.4/blender.exe"` | `B=blender`, se l'ambiente del progetto lo installa; se manca, dillo invece di scaricarlo ogni volta |
-| Unity 6000.6.3f1 | Installato; compilazione in batch (vedi `salento-unity`) | Non c'è. Con gli strumenti UnityMCP usa quelli (`read_console`, `run_tests`...); se rispondono "No Unity Editor instances found" l'editor non è collegato: di' che non hai compilato né provato |
+| Unity 6000.6.3f1 | Installato; compilazione in batch (vedi `salento-unity`) | Non c'è. Con gli strumenti UnityMCP usa quelli (`read_console`, `run_tests`...); se rispondono "No Unity Editor instances found" l'editor non è collegato: il C# si compila lo stesso (qui sotto), ma di' che non hai provato niente in Unity |
 | File pesanti (`.blend`, `.fbx`, `.glb`, `.bin`) | Presenti | Segnaposto Git LFS da 130 byte: `git lfs pull --include="<percorso>"` solo per quelli che servono |
 
 ## Controlli prima di dire "fatto"
@@ -39,8 +39,9 @@ python3 Tools/controlla_dialetto.py -a   # dialetto: "0 errori"; gli avvisi si g
 ```
 
 Sul PC dell'utente gli stessi con `"$B" -b --python-exit-code 1 --python Tools/<script>.py` (argomenti dopo `--`).
-Girano da soli anche su ogni pull request (`.github/workflows/controlli.yml`).
-Per il codice C#: compila, o di' chiaramente che non hai potuto compilare.
+Girano da soli, col controllo del C#, su ogni pull request e a ogni push su `main` (`.github/workflows/controlli.yml`).
+Per il codice C#: compila, o di' chiaramente che non hai potuto compilare. Nelle sessioni cloud:
+`bash Tools/librerie_unity.sh` (una volta, qualche minuto) e poi `python3 Tools/compila_csharp.py`: "C#: 0 errori".
 
 ## Regole fisse
 

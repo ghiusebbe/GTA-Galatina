@@ -9,11 +9,15 @@ Tre passate, come fa Unity:
   editor   gli stessi script visti dall'editor, poi quelli di Scripts/Editor (menu Salento, importatori)
   prove    il file delle prove automatiche (se si riesce a compilare il pacchetto delle prove di Unity)
 
-Uso:
+Uso, in una sessione cloud (Linux, senza Unity):
+  bash Tools/librerie_unity.sh           una volta per sessione: scarica librerie e compilatore in ~/.cache/salento-unity (qualche minuto)
+  python3 Tools/compila_csharp.py        mezzo minuto
+
+Altrove:
   python3 Tools/compila_csharp.py --unity <cartella Editor/Data di Unity> [--csc <csc.dll>] [--dotnet <dotnet>]
 
-Senza --csc cerca il compilatore dentro il dotnet installato (dotnet --list-sdks).
-Come procurarsi la cartella di Unity su Linux, senza installarlo: vedi .github/workflows/controlli.yml, lavoro "csharp".
+Senza --csc cerca il compilatore dentro il dotnet installato (dotnet --list-sdks), poi fra quello che ha scaricato librerie_unity.sh.
+Lo stesso controllo gira su GitHub a ogni push: .github/workflows/controlli.yml, lavoro "csharp".
 Esce con 1 se c'è almeno un errore.
 """
 import argparse
@@ -86,8 +90,13 @@ def compila(nome, csc, file, riferimenti, definiti, uscita, extra=()):
     return [corto(r) for r in errori], [corto(r) for r in avvisi]
 
 
-def trova_csc(args):
-    dotnet = args.dotnet or "dotnet"
+CASA = os.path.join(os.path.expanduser("~"), ".cache", "salento-unity")      # dove scarica Tools/librerie_unity.sh
+
+
+def trova_csc(args, dati):
+    import shutil
+    suo = os.path.join(dati, "NetCoreRuntime", "dotnet")          # il dotnet che Unity si porta dietro
+    dotnet = args.dotnet or ("dotnet" if shutil.which("dotnet") else suo if os.path.exists(suo) else "dotnet")
     if args.csc:
         return [dotnet, args.csc]
     try:
@@ -100,12 +109,15 @@ def trova_csc(args):
             p = os.path.join(m.group(2), m.group(1), "Roslyn", "bincore", "csc.dll")
             if os.path.exists(p):
                 return [dotnet, p]
-    sys.exit("Non trovo il compilatore: installa dotnet oppure passa --csc <csc.dll>")
+    scaricato = os.path.join(CASA, "roslyn", "tasks", "netcore", "bincore", "csc.dll")
+    if os.path.exists(scaricato):
+        return [dotnet, scaricato]
+    sys.exit("Non trovo il compilatore: lancia Tools/librerie_unity.sh, installa dotnet oppure passa --csc <csc.dll>")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--unity", required=True, help="la cartella Editor/Data di Unity")
+    ap.add_argument("--unity", default=os.path.join(CASA, "Editor", "Data"), help="la cartella Editor/Data di Unity (se manca: quella di Tools/librerie_unity.sh)")
     ap.add_argument("--csc", help="csc.dll di Roslyn (se manca: quello del dotnet installato)")
     ap.add_argument("--dotnet", help="l'eseguibile dotnet (se manca: quello nel PATH)")
     ap.add_argument("--avvisi", action="store_true", help="scrive anche gli avvisi (API superate e simili)")
@@ -115,9 +127,9 @@ def main():
     moduli = os.path.join(dati, "Managed", "UnityEngine")
     api = os.path.join(dati, "UnityReferenceAssemblies", "unity-4.8-api")
     if not os.path.isdir(moduli) or not os.path.isdir(api):
-        sys.exit("In %s non ci sono le librerie di Unity (Managed/UnityEngine, UnityReferenceAssemblies)" % dati)
+        sys.exit("In %s non ci sono le librerie di Unity (Managed/UnityEngine, UnityReferenceAssemblies): lancia prima Tools/librerie_unity.sh" % dati)
     os.environ.setdefault("DOTNET_ROLL_FORWARD", "Major")     # il compilatore può essere più vecchio del dotnet che lo fa girare
-    csc = trova_csc(args)
+    csc = trova_csc(args, dati)
 
     base = sorted(glob.glob(os.path.join(api, "*.dll")) + glob.glob(os.path.join(api, "Facades", "*.dll")))
     motore = sorted(glob.glob(os.path.join(moduli, "UnityEngine*.dll")))
