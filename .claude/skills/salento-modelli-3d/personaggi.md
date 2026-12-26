@@ -36,6 +36,8 @@ e fantasie dei vestiti (elenco nel docstring di `passante` in `personaggi_trucco
    Gli occhiali fusi col viso (`"occhiali": true`) si tolgono e si rifanno: tenerli rovina la texture. Dopo ogni rifacimento guarda il peso di `*_head_color.png`: 5 KB vuol dire texture nera.
 3. `python3 Tools/corporature.py ... <id>`: rifare un modello cancella le forme `Corpo_*`; se manca questo passo lo segnala il validatore.
    La pancia l'utente la vuole **proporzionata**: poco in fuori (5 cm al massimo) e un po' su petto, fianchi e schiena. Si giudica di profilo, al massimo di quello che `personaggi.json` permette, non solo da davanti.
+   Le proporzioni del grasso non si fanno a occhio: `VERE` in `corporature.py` dice di quanti centimetri cresce ogni parte in una persona vera (ANSUR II, NHANES), e `tara` porta il corpo
+   a quelle misure. Il grasso solo su pancia e fianchi, con collo, braccia e polpacci da magro, l'utente l'ha fatto rifare.
 
 Le facce di Rocketbox all'utente piacciono più di quelle di MakeHuman: da MakeHuman si prende solo la **differenza** (giovane e vecchio, magro e grosso), mai la persona.
 - Medical_Male_03 è la stessa faccia di Male_Adult_14 (zio Cosimo) coi baffi: non usarla per un altro personaggio.

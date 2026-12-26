@@ -1,5 +1,5 @@
 {
-  "_note": "Altezze misurate su foto, lette da Tools/altezze_foto.py. dentro = punti dentro la casa da correggere; zona = la parte che cambia; tutto in metri dal centro del paese (x = est, y = nord).",
+  "_note": "Altezze misurate su foto, lette da Tools/altezze_foto.py. dentro = punti dentro la casa da correggere; zona = la parte che cambia; tutto in metri dal centro del paese (x = est, y = nord). Senza zona: case = [x, y, altezza] di tante case intere, almeno = [m², altezza] minima di quelle che la carta non misura.",
   "voci": [
     {
       "paese": "lecce",
@@ -14,6 +14,19 @@
       "zona": [[43.0, 264.9], [43.2, 266.3], [56.6, 269.0], [57.3, 266.2], [60.5, 267.0], [62.2, 259.2], [46.8, 259.7], [43.9, 262.7]],
       "altezza": 9.5,
       "perche": "La casa bassa attaccata al fianco sud del Municipio era alta 15,3 m come il palazzo. Nella foto di fronte (Tools/sorgenti/maglie_municipio), con la fotocamera ricostruita, il suo muro annerito finisce fra 9 e 10 m; a 15 m nella foto c'è già il cielo."
+    },
+    {
+      "paese": "frigole",
+      "case": [[-121.1, -302.2, 5.8], [-403.5, -25.2, 5.8], [-730.6, -292.1, 5.8], [-280.3, -98.2, 5.8], [107.2, 236.1, 5.8], [-494.3, -320.8, 5.7], [-777.2, 337.2, 5.2], [-740.6, -263.0, 5.2], [-822.2, -198.6, 5.8], [-711.2, 127.9, 5.2], [-177.4, -502.6, 5.2], [-437.6, -345.0, 5.8], [-590.5, -390.0, 5.8], [168.4, -314.1, 5.2], [-423.7, -319.8, 5.8], [-402.1, -318.4, 5.8], [77.0, -380.9, 5.8], [-457.7, -371.5, 4.5], [31.8, -903.9, 5.8], [-80.7, 199.7, 5.2], [-2.0, -675.3, 5.8], [-334.6, -114.4, 5.8], [-149.8, 315.9, 5.8], [-879.6, -108.2, 5.8], [84.5, 251.1, 5.2], [10.9, 514.8, 5.8], [-564.5, -348.2, 3.9], [-747.4, 335.5, 5.8], [-411.3, 0.7, 5.2], [-493.2, -440.4, 5.8], [-115.3, 265.3, 5.8], [-31.0, 195.9, 5.8], [-80.2, -559.0, 5.2], [-500, -402, 5.8], [-584, -394, 5.8], [-215, 153, 3.9], [-659, -392, 3.9], [-545.5, -454, 5.7], [-503, -475, 5.8]],
+      "almeno": [45, 3.5],
+      "perche": "I fogli 496151 e 496152 della Carta Tecnica non hanno né gronde né piedi, e lì il DBT dà quote intere, sbagliate di un piano (gli edifici di Piazzetta Bertacchi alti 2,7 m). Misurate sulle ombre della foto aerea 2019: sulle case a est, dove la carta c'è, l'ombra verso nord-ovest è 0,58 m per metro d'altezza. Le case a un piano di Frigole stanno sui 3,5 m."
+    },
+    {
+      "paese": "frigole",
+      "dentro": [[-481, -415]],
+      "zona": [[-495.2, -409.7], [-486.9, -429.5], [-463.0, -420.5], [-471.2, -400.2]],
+      "altezza": 10,
+      "perche": "Il corpo grande accanto alla chiesa: la sua facciata, nella foto 2019, sporge il doppio di quella degli edifici da 5,8 m."
     }
   ]
 }

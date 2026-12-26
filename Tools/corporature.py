@@ -10,6 +10,9 @@ si prende solo la differenza fra un corpo medio e uno di un'altra corporatura, t
 spostamento, portato sui vestiti, entra nell'FBX come forma "Corpo_*" accanto alle espressioni del viso, e il gioco la dosa da 0 a 100 persona
 per persona (campo "corporature" di personaggi.json, CharacterRandomizer). Rilanciarlo riscrive le forme, non le somma.
 
+La pancia e il grosso sono tarati su persone misurate davvero (VERE, qui sotto): da MakeHuman viene il disegno, dalle misure quanto cresce ogni
+parte. Prima il grasso stava solo su pancia e fianchi, con spalle, braccia, polpacci e collo da magro.
+
 Fermi: occhi, fronte, capelli, mani e scarpe. Le guance, la mascella e il collo seguono il corpo.
 """
 import argparse
@@ -30,17 +33,27 @@ MEDIO = dict(anni=.5, muscoli=.5, peso=.5)
 # nome della forma: per uomo e donna, il corpo (vedi Libreria.umano) e quanto calcare la differenza dal corpo medio (busto, braccia, gambe).
 # L'ultimo numero sono i centimetri di guancia in più o in meno
 FORME = {
-    "Corpo_Pancia": ((dict(anni=.6, muscoli=.45, peso=.80, altro={"stomach/stomach-pregnant-incr": .30, "torso/measure-waist-circ-incr": .45,
-                                                                  "torso/measure-hips-circ-incr": .2}), (1.15, 1.5, 1.4), .5),
-                     (dict(anni=.6, muscoli=.45, peso=.80, altro={"stomach/stomach-pregnant-incr": .18, "torso/measure-waist-circ-incr": .45,
-                                                                  "torso/measure-hips-circ-incr": .15}), (1.15, 1.5, 1.4), .4)),
-    "Corpo_Grosso": ((dict(anni=.55, muscoli=.55, peso=1.0, altro={"stomach/stomach-pregnant-incr": .12, "torso/measure-waist-circ-incr": .8,
-                                                                   "torso/measure-hips-circ-incr": .4, "neck/neck-double-incr": 1}), (1.4, 2.6, 2.6), 1.15),
-                     (dict(anni=.55, muscoli=.5, peso=1.0, seno=.62, altro={"stomach/stomach-pregnant-incr": .06, "torso/measure-waist-circ-incr": .8,
-                                                                            "torso/measure-hips-circ-incr": .2, "buttocks/buttocks-volume-decr": .5,
-                                                                            "neck/neck-double-incr": 1}), (1.35, 2.2, 1.8), .75)),
+    "Corpo_Pancia": ((dict(anni=.6, muscoli=.45, peso=.80, altro={"stomach/stomach-pregnant-incr": .30, "torso/measure-waist-circ-incr": .45}), (1, 1, 1), .5),
+                     (dict(anni=.6, muscoli=.45, peso=.80, altro={"stomach/stomach-pregnant-incr": .18, "torso/measure-waist-circ-incr": .45}), (1, 1, 1), .4)),
+    "Corpo_Grosso": ((dict(anni=.55, muscoli=.55, peso=1.0, altro={"stomach/stomach-pregnant-incr": .12, "torso/measure-waist-circ-incr": .5,
+                                                                   "neck/neck-double-incr": 1}), (1, 1, 1), 1.15),
+                     (dict(anni=.55, muscoli=.5, peso=1.0, seno=.62, altro={"stomach/stomach-pregnant-incr": .06, "torso/measure-waist-circ-incr": .5,
+                                                                            "neck/neck-double-incr": 1}), (1, 1, 1), 1.0)),
     "Corpo_Magro": ((dict(muscoli=.35, peso=.0), (1.3, 1.3, 1.5), -.6), (dict(muscoli=.35, peso=.0, seno=.4), (1.2, 1.2, 1.4), -.45)),
     "Corpo_Muscoli": ((dict(muscoli=1.0, peso=.62, altro={"torso/torso-vshape-incr": .5}), (1.6, 1.7, 1.5), .2), (dict(muscoli=.9, peso=.52), (1.4, 1.6, 1.5), 0)),
+}
+# Quanto cresce una persona vera, in centimetri: uomo e donna. Busto: larghezza e profondità; il resto: circonferenza. Dalle 6.068 persone di
+# ANSUR II (misure dell'esercito americano, 2012) e, per vita, fianchi e braccia, dalle 6.558 di NHANES 2017-2020, che danno gli stessi numeri.
+# Grosso: da un indice di massa corporea di 24 a uno di 36. Pancia: chi ha solo la pancia (indice attorno a 28 e vita molto più profonda di chi pesa uguale).
+VERE = {
+    "Corpo_Grosso": (dict(petto=(7.5, 6.4), vita=(8.9, 9.1), fianchi=(5.6, 6.8), collo=6.0, spalla=10., braccio=8.0, avambraccio=4.7, polso=1.5,
+                          coscia=14.7, coscia_bassa=7.6, polpaccio=6.8, caviglia=2.7),
+                     dict(petto=(7.0, 7.4), vita=(8.4, 9.4), fianchi=(6.9, 7.6), collo=4.7, spalla=9.0, braccio=8.7, avambraccio=4.4, polso=1.2,
+                          coscia=15.0, coscia_bassa=9.0, polpaccio=6.5, caviglia=1.9)),
+    "Corpo_Pancia": (dict(petto=(2.9, 3.1), vita=(5.0, 6.8), fianchi=(1.8, 2.8), collo=2.2, spalla=2.2, braccio=1.5, avambraccio=.8, polso=.3,
+                          coscia=4.1, coscia_bassa=2.1, polpaccio=1.4, caviglia=.3),
+                     dict(petto=(3.3, 3.2), vita=(5.8, 6.8), fianchi=(2.5, 3.1), collo=1.7, spalla=3.0, braccio=2.7, avambraccio=1.1, polso=.2,
+                          coscia=4.8, coscia_bassa=1.5, polpaccio=.6, caviglia=0)),
 }
 GRUPPI = [("spine", "hips", "neck", "head", "shoulder"), ("arm.L", "hand.L"), ("arm.R", "hand.R"), ("thigh.L", "shin.L", "foot.L", "toe.L"),
           ("thigh.R", "shin.R", "foot.R", "toe.R")]
@@ -56,12 +69,100 @@ def donna(nome):
     return any(k in nome for k in ("donna", "anziana"))
 
 
+def fetta(v, t, y):
+    """I punti dove il piano orizzontale y taglia i triangoli t."""
+    d, r = v[:, 1] - y, []
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        k = d[t[:, a]] * d[t[:, b]] < 0
+        i, j = t[k, a], t[k, b]
+        r.append(v[i] + (v[j] - v[i]) * (d[i] / (d[i] - d[j]))[:, None])
+    return np.concatenate(r)
+
+
+def misura(v, t, y):
+    """Larghezza e profondità del busto all'altezza y."""
+    return np.ptp(fetta(v, t, y)[:, [0, 2]], axis=0)
+
+
+def tara(c, p, g, collo, d, vere):
+    """Lo spostamento d del corpo nudo p corretto perché ogni parte cresca quanto in "vere". Il disegno (dove cade la pancia, le pieghe) resta
+    quello di MakeHuman; g sono i suoi gruppi di ossa, collo il peso dell'osso del collo."""
+    c.posa()
+    v, d = p.v, d.copy()
+    # passando sui vestiti lo spostamento si media coi punti vicini, e un braccio, che è sottile, ne perde quasi metà: si misura già passato
+    K = np.concatenate([w for _, w in medie(v, g, v, g)])
+    o = lambda n: np.array(c.osso("DEF-" + n))
+    # braccia, gambe e collo: attorno all'osso, tanto raggio in più quanto ne chiede la circonferenza (s: 0 all'attaccatura, 1 al gomito, 2 al polso)
+    arti = [(g[:, 1 + k], ("upper_arm" + S, "forearm" + S, "hand" + S), [(0, "spalla"), (.12, "spalla"), (.5, "braccio"), (1.28, "avambraccio"), (1.9, "polso")])
+            for k, S in enumerate((".L", ".R"))]
+    arti += [(g[:, 3 + k], ("thigh" + S, "shin" + S, "foot" + S), [(0, "coscia"), (.35, "coscia"), (.8, "coscia_bassa"), (1.3, "polpaccio"), (1.9, "caviglia")])
+             for k, S in enumerate((".L", ".R"))]
+    arti.append((collo, ("neck", "head"), [(0, "collo"), (1, "collo")]))
+    anca, ascella = o("thigh.L")[1], o("upper_arm.L")[1] - .10
+    alto = gradino(v[:, 1], anca - .17, anca - .05)               # quassù la coscia è già fianco
+    for peso, ossa, stazioni in arti:
+        nodi = [o(n) for n in ossa]
+        s, fuori = np.zeros(len(v)), np.zeros_like(v)
+        for k, (a, b) in enumerate(zip(nodi, nodi[1:])):
+            asse = (b - a) / np.linalg.norm(b - a)
+            u = (v - a) @ asse / np.linalg.norm(b - a)
+            qui = (u > 0) | (k == 0)                             # l'ultimo osso che lo contiene
+            r = v - a - ((v - a) @ asse)[:, None] * asse
+            s[qui], fuori[qui] = (k + np.clip(u, 0, 1))[qui], (r / np.maximum(np.linalg.norm(r, axis=1), 1e-6)[:, None])[qui]
+        dove = np.linspace(0, len(nodi) - 1, 7 * (len(nodi) - 1))
+        w = np.exp(-(s[None] - dove[:, None]) ** 2 / (2 * .10 ** 2)) * np.where(peso > .6, peso, 0)
+        vuole = np.interp(s, [x[0] for x in stazioni], [vere[x[1]] / 200 / np.pi for x in stazioni])
+        for _ in range(5):
+            media = (w @ ((K @ d) * fuori).sum(1)) / np.maximum(w.sum(1), 1e-6)
+            d += fuori * ((vuole - np.interp(s, dove, media)) * peso * ((1 - alto) if ossa[0].startswith("thigh") else 1))[:, None]
+    # il busto: larghezza e profondità a tre altezze, e fra l'una e l'altra si passa piano
+    y = np.array([anca - .03, anca + .16, ascella - .03])
+    t = p.t[((g[:, 1] + g[:, 2]) < .35)[p.t].all(1)]
+    prima = np.array([misura(v, t, k) for k in y])
+    centro = np.array([np.ptp(fetta(v, t, k)[:, 2]) / 2 + fetta(v, t, k)[:, 2].min() for k in y])
+    cerca = np.array([vere[k] for k in ("fianchi", "vita", "petto")]) / 100
+    busto = np.clip(g[:, 0] - collo + (g[:, 3] + g[:, 4]) * alto, 0, 1)
+    spalle, cima = o("upper_arm.L")[1], o("neck")[1]
+    nodi_y = np.r_[y[0] - .16, y, spalle, cima + .02]
+    lungo = lambda x: np.stack([liscio(v[:, 1], nodi_y, np.r_[x[0, j], x[:, j], .55 * x[2, j], .15 * x[2, j]]) for j in (0, 1)], 1)
+    ora = np.array([misura(v + K @ d, t, k) for k in y]) - prima
+    molt = np.clip(cerca / np.maximum(ora, 1e-3), .35, 1.6)
+    d0 = d.copy()
+    resto = np.zeros((3, 2))
+    mezza = np.stack([np.interp(v[:, 1], y, prima[:, j]) / 2 for j in (0, 1)], 1)
+    q = np.clip(np.stack([v[:, 0], v[:, 2] - np.interp(v[:, 1], y, centro)], 1) / mezza, -1, 1)
+    for _ in range(12):
+        x = d0.copy()
+        x[:, [0, 2]] = d0[:, [0, 2]] * (1 + (lungo(molt) - 1) * busto[:, None]) + q * lungo(resto) / 2 * busto[:, None]
+        resto += (cerca - (np.array([misura(v + K @ x, t, k) for k in y]) - prima)) * .8
+    return x
+
+
+def liscio(x, nodi, valori):
+    """Da un valore all'altro senza spigoli."""
+    i = np.clip(np.searchsorted(nodi, x) - 1, 0, len(nodi) - 2)
+    u = np.clip((x - nodi[i]) / (nodi[i + 1] - nodi[i]), 0, 1)
+    u = u * u * (3 - 2 * u)
+    return valori[i] * (1 - u) + valori[i + 1] * u
+
+
 def campo(L, c, nome):
     """Il corpo medio sulle ossa di c: punti, gruppi di ossa e, per ogni forma, lo spostamento di ogni punto (posa a T, spazio Unity)."""
     sesso, i = ("female", 1) if donna(nome) else ("male", 0)
     p, nomi = sulle_ossa(L, c, sesso, MEDIO)[:2]
     g = np.array([p.w[:, [k for k, n in enumerate(nomi) if any(x in OSSA[n] for x in G)]].sum(1) for G in GRUPPI]).T
-    return p.v, g, {f: (sulle_ossa(L, c, sesso, v[i][0])[0].v - p.v, *v[i][1:]) for f, v in FORME.items()}
+    D = {f: (sulle_ossa(L, c, sesso, v[i][0])[0].v - p.v, *v[i][1:]) for f, v in FORME.items()}
+    collo = p.w[:, nomi.index("neck_01")]
+    return p.v, g, {f: (tara(c, p, g, collo, x[0], VERE[f][i]), *x[1:], VERE[f][i]["collo"]) if f in VERE else x for f, x in D.items()}
+
+
+def medie(V, g, P, G):
+    """Quanto conta ogni punto P del corpo nudo per ogni punto V dei vestiti: i vicini, e solo quelli dello stesso arto. A pezzi di 512."""
+    for a in range(0, len(V), 512):
+        d2 = ((V[a:a + 512, None] - P[None]) ** 2).sum(2)
+        vicino = np.sqrt(d2.min(1))[:, None]
+        w = np.exp(-(np.sqrt(d2) - vicino) ** 2 / (2 * LARGO ** 2)) * (g[a:a + 512] @ G.T + 1e-4) ** 2
+        yield a, w / w.sum(1)[:, None]
 
 
 def forme(c, P, G, D):
@@ -83,18 +184,21 @@ def forme(c, P, G, D):
     gote = gradino(viso, .3, .8) * gradino(alto, -.142, -.070) * (1 - gradino(alto, -.055, -.008)) * gradino(np.abs(V[:, 0]), .020, .046) * gradino(avanti, -.025, .030)
     gola = gradino(viso, .1, .5) * (1 - gradino(alto, -.122, -.104)) * gradino(alto, -.19, -.15) * gradino(avanti, -.01, .04) * (1 - gradino(avanti, .095, .115))
     pieno = np.c_[gote * np.sign(V[:, 0]), -.75 * gola, .25 * gote]
+    # il collo sta fra una testa ferma e un busto che cresce: si ingrossa da sé, sotto la mascella, fino alla misura
+    nuca = c.osso("DEF-neck")
+    asse = (testa - nuca) / np.linalg.norm(testa - nuca)
+    raggio = V - nuca - ((V - nuca) @ asse)[:, None] * asse
+    raggio /= np.maximum(np.linalg.norm(raggio, axis=1), 1e-6)[:, None]
+    collo = gradino(c.pesi("neck", "head"), .25, .75) * (1 - gradino(alto, -.120, -.060)) * (1 - gradino(avanti, .060, .095))
     fuori = {f: np.zeros_like(V) for f in D}
-    for a in range(0, len(V), 512):
-        q = V[a:a + 512]
-        d2 = ((q[:, None] - P[None]) ** 2).sum(2)
-        vicino = np.sqrt(d2.min(1))[:, None]
-        w = np.exp(-(np.sqrt(d2) - vicino) ** 2 / (2 * LARGO ** 2)) * (g[a:a + 512] @ G.T + 1e-4) ** 2
-        w /= w.sum(1)[:, None]
+    for a, w in medie(V, g, P, G):
         for f in D:
             fuori[f][a:a + 512] = w @ D[f][0]
     for f in fuori:
         busto, br, ga = D[f][1]
         x = fuori[f] * ((busto + (br - busto) * braccia + (ga - busto) * gambe) * (1 - fermo))[:, None] + pieno * D[f][2] * .01
+        if len(D[f]) > 3:
+            x += raggio * (collo * np.maximum(D[f][3] / 200 / np.pi - (x * raggio).sum(1), 0))[:, None]
         gamba = np.maximum(g[:, 3], g[:, 4]) > .6              # le cosce non passano dall'altra parte
         lato = np.sign(V[:, 0])
         x[gamba, 0] = np.where((V[gamba, 0] + x[gamba, 0]) * lato[gamba] < np.minimum(np.abs(V[gamba, 0]), .006),

@@ -411,5 +411,38 @@ def squinzano():
     return t
 
 
+@logo
+def frigole():
+    """Canne palustri legate con lo spago, sull'acqua verde dei canali: il borgo nato bonificando la palude di Acquatina."""
+    t = Tela(W, H)
+    disegno(t, "mazzesorde", 330, 770, 480)
+    disegno(t, "folaga", 2095, 772, 350, specchio=True)
+    r = np.random.default_rng(31)
+    m = scritta("FRIGOLE", "LilitaOne.ttf", 1165, 562, 1400, spazio=.045, grasso=6, tira=1.12)
+    base = corpo(t, m, 17, 26, "#0b3a3c")
+    t.metti(base, luce(sfuma([(0, "#2f8f86"), (1, "#176063")], 420, 710) * (.88 + .24 * rumore(H, W, 26, 41, 3))[..., None], rilievo(base, "tondo", 12, .9, 2), .54, .60, .3))
+    t.metti(allarga(m, 3), tinto((.10, .07, .03)))
+    passo, onda = 25., (rumore(H, W, 190, 42, 2) - .5) * 26                              # le canne, dritte ma non troppo
+    u = (t.X + onda + t.Y * .035) / passo
+    quale, dentro = np.floor(u).astype(int), (u % 1) * 2 - 1
+    tinte = np.stack([rgb(e) for e in ("#e3c56c", "#d2ad55", "#c9b863", "#ecd488", "#b99a48", "#d9c06a")])[r.integers(0, 6, 400)] * r.uniform(.90, 1.06, 400)[:, None]
+    c = tinte[quale % 400] * (.90 + .20 * rumore(H, W, 9, 43, 3))[..., None]
+    nodo = np.abs((t.Y + r.uniform(0, 150, 400)[quale % 400]) % 150 - 75) < 3.2          # i nodi, uno ogni tanto su ogni canna
+    c = np.where(nodo[..., None], c * .70, c)
+    n = rilievo(m, "tondo", 15, .75, 2.)
+    n[..., 0] += dentro * .45
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    f = luce(c, n, .56, .66, .20, 18) * (1 - .36 * np.clip(np.abs(dentro) - .72, 0, 1) / .28)[..., None]
+    for y in (478, 652):                                                                 # due giri di spago
+        v = t.Y - y - 5 * np.sin(t.X / 170.)
+        giro = m & (np.abs(v) < 17)
+        f = np.where((m & (np.abs(v - 5) < 23))[..., None], f * .55, f)
+        ns = np.dstack([np.zeros((H, W)), v / 17 * .7, np.ones((H, W))]).astype(np.float32)
+        ns /= np.linalg.norm(ns, axis=2, keepdims=True)
+        f = np.where(giro[..., None], luce(tinto("#b5653a"), ns, .50, .62, .1) * (.72 + .28 * np.clip(np.sin((t.X + v * 1.3) / 3.6) * 1.6, -1, 1))[..., None], f)
+    t.metti(m, np.clip(f, 0, 1))
+    return t
+
+
 if __name__ == "__main__":
     main(sys.argv[1:])

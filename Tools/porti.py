@@ -10,6 +10,7 @@ Scrive in towns/<paese>.json:
   costa      la linea di costa vera a pezzi, col tipo: scoglio, spiaggia, banchina, massi (terra a sinistra)
   cemento, sabbia  suoli di moli e spiagge, a tratti di riga come maskRuns; scogliere: i pennelli di massi che non sono terra; pontili: linee con la larghezza
   barche     quelle ormeggiate [modello, x, y, verso, scala]; guidabili: i posti di quelle che si possono prendere
+  aSecco     quelle tirate a terra sui travetti [modello, x, y, verso, scala, metri dal suolo alla linea d'acqua]
   fanali     [x, y, 0 rosso / 1 verde]
 Dentro un "porto" (sorgenti/porti.json) la riva riparata diventa banchina, quella che guarda il mare aperto massi.
 Il gioco costruisce la riva con World/Riva.cs e il porto con World/Porti.cs. Va lanciato dopo osm_to_salento.py, che la
@@ -250,7 +251,7 @@ class Paese:
             if any(x0 <= x <= x1 and y0 <= y <= y1 and dentro(x, y, p) for p, x0, x1, y0, y1 in tondi):
                 sab[r, c] = True
                 continue
-            if not vicino[r, c]:
+            if not vicino[r, c] or any(dentro(x, y, z) for z in self.S.get("argini", [])):
                 continue
             b = muro.distanza(x, y)
             if b < 22 or not largo[r, c] and min(b, massi.distanza(x, y)) < 120 or (b < 60 and massi.distanza(x, y) < 25 and any(dentro(x, y, z) for z in porto)):
@@ -373,7 +374,31 @@ class Paese:
         messe = self.barche[len(self.guida):]
         self.d["barcheModelli"] = NOMI
         self.d["barche"] = [v for n, x, y, h, s, _, _ in messe for v in (NOMI.index(n), round(x, 1), round(y, 1), round(h), round(s, 2))]
+        self.a_secco()
         self.d["guidabili"] = [{"kind": g[0], "x": g[1], "y": g[2], "heading": g[3]} for g in self.guida]
+
+    def a_secco(self):
+        """Le barche nei piazzali (d'inverno, o in attesa della gru): in fila, ognuna sui suoi due travetti."""
+        chiglia = {}
+        for n in NOMI:
+            pezzi = json.load(open(os.path.join(RES, "Props", n + ".json"), encoding="utf-8"))["parts"]
+            chiglia[n] = -min(min(p["v"][1::3]) for p in pezzi)
+        fuori, file = [], self.S.get("aSecco", [])
+        for f in file:
+            q, resto = [tuple(p) for p in f["riga"]], 0.0
+            for a, b in zip(q, q[1:]):
+                l, s = math.dist(a, b), resto
+                while s <= l:
+                    x, y = (a[i] + (b[i] - a[i]) * s / l + self.rng.uniform(-.25, .25) for i in (0, 1))
+                    n, sc = self.scegli(self.rng.uniform(5.0, 6.6))
+                    largo = lambda k: (BARCHE[n][1] * sc + BARCHE[NOMI[fuori[k]]][1] * fuori[k + 4]) / 2 + .3
+                    if "vela" not in n and self.terra(x, y) and all(math.hypot(x - fuori[k + 1], y - fuori[k + 2]) > largo(k) for k in range(0, len(fuori), 6)):
+                        fuori += [NOMI.index(n), round(x, 1), round(y, 1), round(f["verso"] + self.rng.uniform(-4, 4)) % 360, round(sc, 2), round(chiglia[n] * sc + .3, 2)]
+                    s += f.get("passo", 2.8) + self.rng.uniform(-.1, .25)
+                resto = s - l
+        self.d.pop("aSecco", None)
+        if file:
+            self.d["aSecco"] = fuori
 
     def fanali(self):
         f = [(p, t.get("seamark:light:colour", "")) for t, p in self.punti if any(dentro(*p, z) for z in self.S.get("porto", [])) and t.get("seamark:type") in ("light_minor", "beacon_lateral") and self.vicino(p, -5) and "lighthouse" not in t.values()]

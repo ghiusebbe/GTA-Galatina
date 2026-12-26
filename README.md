@@ -17,7 +17,7 @@
 **Salento Stories** è un gioco nello stile dei GTA per PlayStation 2, fatto con Unity 6. Paesi, strade, coste e monumenti
 sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in lavorazione: per ora si prova aprendo il progetto in Unity.
 
-- **30 paesi** con le vie e le case vere
+- **31 paesi** con le vie e le case vere
 - **63 missioni**: 24 della storia e 39 nei paesi
 - **75 veicoli**, dall'Apetta ai pullman
 - **2.800 locali** al loro posto, col nome storpiato
@@ -27,7 +27,7 @@ sono quelli veri; la storia, le persone e le marche sono inventate. È ancora in
 
 **Tutto il Salento, da Lecce a Leuca.** Fra i paesi le distanze sono circa un terzo di quelle vere, dentro i paesi le misure sono reali.
 
-![La mappa del gioco con i 30 paesi, le superstrade, la ferrovia e la base aerea](Docs/Salento/minimappa.png)
+![La mappa del gioco con i 31 paesi, le superstrade, la ferrovia e la base aerea](Docs/Salento/minimappa.png)
 
 **I monumenti sono modellati sul vero**, misurati da foto e carte. Nel Castello Carlo V di Lecce si entra: cortile, fossato e spalti; nell'anfiteatro romano si scende fino all'arena. Qui il Duomo di Maglie, con un Cinquino e un'Apetta davanti.
 

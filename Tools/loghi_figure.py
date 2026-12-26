@@ -608,6 +608,51 @@ def cornetta():
     scatta("cornetta")
 
 
+@figura
+def mazzesorde():
+    """Un ciuffo di mazzesorde (le "salsicce" marroni della palude) coi piedi nell'acqua del canale."""
+    scena(9)
+    gambo, foglia, foglia2 = (materiale(tinta(a), 0, .6, tinta(b), (4, 4, 9), .2, .1) for a, b in (("#a9a24a", "#7d7a32"), ("#7f9a3c", "#5d7a2c"), ("#a8b552", "#7f9036")))
+    velluto = materiale(tinta("#8a4b22"), 0, .95, tinta("#5e2f13"), (14, 14, 14), .3, .4)
+    pozza(1.02, .55, seme=4)
+    for x, y, h, dx, g in ((-.10, .02, 2.55, -.10, 1.0), (.30, .12, 2.15, .26, .9), (-.46, .10, 1.92, -.34, .88), (.06, -.18, 1.62, .10, .80)):
+        cima = Vector((x + dx, y, h))
+        p = [Vector((x, y, 0)).lerp(cima, k / 6) + Vector((-dx * .35 * math.sin(math.pi * k / 6), 0, 0)) for k in range(7)]
+        tubo([tuple(q) for q in p], .030, gambo)
+        d = (p[-1] - p[-2]).normalized()
+        tubo([tuple(cima + d * z) for z in (-.02, .04, .10, .50 * g, .56 * g, .60 * g)], [.05, .115, .135, .135, .105, .035], velluto)
+        tubo([tuple(cima + d * z) for z in (.58 * g, .84 * g)], [.030, .008], gambo)
+    for x, y, h, dx, m in ((-.30, -.10, 1.75, -.62, foglia), (.18, -.16, 1.95, .52, foglia), (-.02, .16, 2.35, .16, foglia2), (.42, 0, 1.35, .60, foglia2),
+                           (-.55, .02, 1.25, -.50, foglia2), (-.18, .14, 2.20, -.34, foglia2), (.02, -.26, 1.15, -.20, foglia), (.26, -.24, 1.05, .30, foglia)):
+        q = []                                                                           # una lama che si piega in fuori: larga di fronte, sottile di lato
+        for k in range(11):
+            u = k / 10
+            q.append((x + dx * u * u, y, h * (u - .16 * u ** 4), .080 * (1 - u ** 3) + .004))
+        mesh([(a + s * l, b + p, c) for a, b, c, l in q for s, p in ((-1, 0), (0, -.022), (1, 0), (0, .022))],
+             [(4 * k + i, 4 * k + (i + 1) % 4, 4 * k + 4 + (i + 1) % 4, 4 * k + 4 + i) for k in range(10) for i in range(4)], m)
+    scatta("mazzesorde")
+
+
+@figura
+def folaga():
+    """La folaga di Acquatina: nera e tonda, becco e fronte bianchi, occhio rosso, a galla nel canale."""
+    scena(9, 0)
+    nero, grigio = materiale(tinta("#3a4048"), 0, .55, tinta("#23272e"), (3, 3, 3), .2, .15), materiale(tinta("#5b636d"), 0, .6, tinta("#3c434c"), (3, 3, 3), .2, .15)
+    bianco, rosso, buio = materiale(tinta("#fbf5e6"), 0, .3, sporco=.02), materiale(tinta("#d8281e"), 0, .15, sporco=0), materiale(tinta("#0c0c0e"), 0, .1, sporco=0)
+    pozza(1.55, .72, z=-.02, seme=2)
+    palla(.10, 0, .42, .80, nero, (1.22, .78, .66), schiaccia=None)
+    palla(.30, -.40, .52, .52, grigio, (1.35, .42, .66))                                 # l'ala chiusa
+    palla(.92, 0, .66, .30, nero, (1.35, .75, .62))                                      # la coda all'insù
+    tubo([(-.55, 0, .55), (-.72, 0, .85), (-.74, 0, 1.15), (-.74, 0, 1.32)], [.36, .27, .23, .24], nero)
+    palla(-.78, 0, 1.40, .34, nero, (1.08, .92, .96))
+    tubo([(-1.00, 0, 1.36), (-1.20, 0, 1.31), (-1.42, 0, 1.23)], [.135, .095, .015], bianco)
+    palla(-1.035, 0, 1.47, .165, bianco, (.62, .70, 1.25))                                # lo scudo bianco sulla fronte
+    palla(-.90, -.285, 1.46, .066, rosso)
+    palla(-.915, -.338, 1.463, .032, buio)
+    palla(-.935, -.362, 1.485, .012, bianco)
+    scatta("folaga")
+
+
 if __name__ == "__main__":
     os.makedirs(USCITA, exist_ok=True)
     chieste = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else []
