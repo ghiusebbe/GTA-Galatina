@@ -469,7 +469,7 @@ def f():
     z = pannello(a, ros, .050, .010, smusso=.020)
     for y, x0, x1 in ((-.180, -1.18, 1.16), (-.255, -1.02, .92)):
         tubo([(x0, y, z), (0, y - .015, z + .004), (x1, y + .03, z)], .011, cr)
-    scritta("Coffee Spid", YESTER, 0, .085, z, 2.06, .35, cr, d=.016, grasso=.008, smusso=.005)
+    scritta("Coffee Spid", YESTER, 0, .095, z, 2.20, .38, liscio(col("panna"), .12, .9, .05), d=.014, grasso=.008, smusso=.004)
     piatta("colazioni · centrifugati", RIGHTEOUS, .0, -.335, z, 1.10, .080, plastica("panna"))
 
 
@@ -521,7 +521,7 @@ def f():
 def f():
     """Souvenir: lettere sul muro, e l'acqua di plexiglas azzurro che ne copre la metà."""
     strada((3.2, 1.2))
-    scritta("ALTA MAREA", BOWLBY, 0, .100, 0, 2.70, .34, plastica("rosso"), d=.045)
+    scritta("ALTA MAREA", BOWLBY, 0, .245, 0, 2.76, .36, plastica("rosso"), d=.045)
     xs = [-1.46 + 2.92 * k / 70 for k in range(71)]
     f_ = lambda x, q=0: .075 + .035 * math.sin(6.2 * x + q)
     sagomato([[(-1.46, -.46), (1.46, -.46)] + [(x, f_(x)) for x in xs[::-1]]], .012, plexi((.16, .55, .75), .62), .055, .004)
@@ -535,7 +535,7 @@ def f():
     strada((3.2, 1.2))
     n, g_, b = pittura("nero", .3, lucido=.5), pittura("giallo", .35, lucido=.5), pittura("bianco", .35, lucido=.5)
     z = pannello(rett(2.36, .58, .03), b, .014, .010, filo=n, dentro=.022, spesso=.010, x=.24, y=-.02)
-    piatta("CAPOLINEA", OVERPASS, .38, .060, z, 1.84, .23, n)
+    piatta("CAPOLINEA", OVERPASS, .42, .060, z, 1.74, .22, n)
     piatta("cucina di mare", OVERPASS, .38, -.185, z, .98, .100, n)
     z = pannello(poligono(80, .47), g_, .014, .026, filo=n, dentro=.028, spesso=.022, x=-.98)
     figura_("double-fish", -.98, .100, z, .40, n)
@@ -579,20 +579,20 @@ def f():
     br, m = metallo("bronzo", .3, .3, .6), marmo((.78, .75, .70))
     for k in range(13):
         g = math.radians(-28 + 236 * k / 12)
-        p = [(-.96 + q * math.cos(g + .20 * math.sin(q * 26 + k)), -.04 + q * math.sin(g + .20 * math.sin(q * 26 + k)), .040) for q in (.30, .36, .42, .48, .54, .60)]
+        p = [(-1.0 + q * math.cos(g + .20 * math.sin(q * 26 + k)), -.04 + q * math.sin(g + .20 * math.sin(q * 26 + k)), .040) for q in (.30, .35, .40, .45, .50, .54)]
         tubo(p, .019, br)
         O.borchia(p[-1][0], p[-1][1], .038, .030, br)
-    sagomato([poligono(90, .36)], .050, m, .012, .012, -.96, -.04)
-    figura_("comb", -.96, -.04, .0626, .34, br, d=.005)
-    scritta("La Gorgone", CINZEL, .52, .070, 0, 1.86, .24, br, d=.022, stacco=.012, peso=800)
-    piatta("taglio · colore · piega", CINZEL, .52, -.200, .0008, 1.60, .115, plastica("marrone"), peso=800)
+    sagomato([poligono(90, .36)], .050, m, .012, .012, -1.0, -.04)
+    figura_("comb", -1.0, -.04, .0626, .34, br, d=.005)
+    scritta("La Gorgone", CINZEL, .60, .070, 0, 1.72, .25, plastica("cacao"), d=.022, stacco=.012, peso=900)
+    piatta("taglio · colore · piega", CINZEL, .60, -.200, .0008, 1.62, .115, plastica("marrone"), peso=800)
 
 
 @insegna("leuca_federe")
 def f():
     """Trattoria: la tovaglia ricamata, col bordo a festone e la cifra a punto croce."""
     strada((3.2, 1.3))
-    li, blu = vero("rough_linen", .22, tinge=(.86, .84, .78), forza=.95, luce=1.4, sporco=.15), plastica("azzurro", .7, 0)
+    li, blu = vero("rough_linen", .22, tinge=(.86, .84, .78), forza=.95, luce=2.1, sporco=.15), plastica("azzurro", .7, 0)
     z = pannello(smerlata(2.76, 1.00, .058, .004), li, .012, .010, smusso=.004)
     b = rett(2.62, .88, .01)
     cuciti(b + b[:1], blu, z, .040, .0045)
@@ -731,9 +731,9 @@ def f():
     sagomato([[(-1.43, -.54), (.10, -.54), (-.50, .54), (-1.43, .54)]], .0008, pittura("rosso", .4, lucido=.2), z, .0001)
     figura_("bull-horns", -.92, .02, z + .001, .74, pittura("nero", .3))
     n, ros = pittura("nero", .3), pittura("rosso", .3)
-    piatta("OLÈ", BOWLBY, .56, .190, z + .001, 1.20, .42, ros)
-    piatta("DEL MAR", BOWLBY, .52, -.160, z + .001, 1.42, .23, n)
-    piatta("colazioni · aperitivi", RIGHTEOUS, .48, -.410, z + .001, 1.46, .112, n)
+    piatta("OLÈ", BOWLBY, .64, .190, z + .001, 1.20, .42, ros)
+    piatta("DEL MAR", BOWLBY, .70, -.160, z + .001, 1.34, .22, n)
+    piatta("colazioni · aperitivi", RIGHTEOUS, .77, -.410, z + .001, 1.20, .108, n)
 
 
 @insegna("torresangiovanni_maggiu")

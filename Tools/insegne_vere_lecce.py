@@ -318,7 +318,7 @@ def f():
 def f():
     """Bar degli artisti: la tela bianca con tre pennellate, e il nome dipinto sopra."""
     strada((3.2, 1.3))
-    z = pannello(rett(2.72, 1.04, .004), vero("rough_linen", .30, tinge=(.88, .85, .78), forza=.95, luce=1.35, sporco=.15), .045, .008, smusso=.004)
+    z = pannello(rett(2.72, 1.04, .004), vero("rough_linen", .30, tinge=(.88, .85, .78), forza=.95, luce=1.95, sporco=.15), .045, .008, smusso=.004)
     r = random.Random(4)
     for k, (c, y, x0, x1, g) in enumerate((("giallo", .20, -1.12, .72, .17), ("azzurro", -.02, -.80, 1.14, .19), ("rosso", -.24, -1.05, .30, .15))):
         su = [(x0 + (x1 - x0) * i / 40, y + .030 * math.sin(i * .16 + k) + g / 2 + r.uniform(-.008, .008)) for i in range(41)]
@@ -347,7 +347,7 @@ def f():
     strada((3.2, 1.4))
     ros, blu = sbiadito(col("rosso"), (.80, .74, .60), .22), sbiadito(col("blu"), (.80, .74, .60), .22)
     a = curva([(-1.30, -.52), (0, -.55), (1.30, -.52), (1.40, -.40), (1.36, 0), (1.40, .38), (1.32, .53), (0, .50), (-1.32, .53), (-1.40, .38), (-1.36, 0), (-1.40, -.40)], True)
-    z = pannello(a, vero("rough_linen", .24, tinge=(.80, .72, .55), forza=.9, luce=1.35, sporco=.3), .050, .006, smusso=.022)
+    z = pannello(a, vero("rough_linen", .24, tinge=(.80, .72, .55), forza=.9, luce=1.9, sporco=.3), .050, .006, smusso=.022)
     cuciti([(-1.28, .455), (0, .435), (1.28, .455)], plastica("rosso", .7, 0), z)
     for x in (-1.02, 1.02):
         figura_("wheat", x, -.03, z, .20, blu, alt=.44)

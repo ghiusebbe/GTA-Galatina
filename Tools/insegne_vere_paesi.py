@@ -1104,7 +1104,7 @@ def f():
 def f():
     """Materassi: trapunta capitonné color panna coi bottoni, e il nome in ottone vero."""
     strada((3.2, 1.3))
-    o_, st = metallo("ottone", .2, .1, .25), vero("rough_linen", .20, tinge=(.72, .66, .56), forza=.95, luce=1.3, sporco=.15)
+    o_, st = metallo("ottone", .2, .1, .25), vero("rough_linen", .20, tinge=(.72, .66, .56), forza=.95, luce=1.8, sporco=.15)
     scatola(2.88, 1.06, .020, st, 0, 0, .008, .006)
     r_ = .18
     for i in range(-8, 9):
