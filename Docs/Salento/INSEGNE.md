@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**668 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**669 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -18,8 +18,8 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Casarano | 31 | 158 |
 | Otranto | 30 | 158 |
 | Gallipoli | 24 | 103 |
+| Aradeo | 22 | 82 |
 | Cutrofiano | 21 | 84 |
-| Aradeo | 21 | 82 |
 | Corigliano d'Otranto | 19 | 41 |
 | Galatone | 18 | 84 |
 | Tuglie | 18 | 45 |
@@ -60,9 +60,9 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 
 **Gallipoli** (21): Bar Blanc Cafe & Living Bottega, Bar Cannedo, Caffè Gran Caffè Dello Sport, Caffè Il Girone dei Golosi, Caffè Porta Terra, Caffè Pozzo Greco, Pasticceria Antico Ingrosso Pasticceria Bar, Pescheria Da Erio, Pescheria Scanijadu, Regali La Perla, Regali Largo Castello, Ristorante Aperitivi di Frutti di Mare, Ristorante Il Cortile D'Angiò, Ristorante La Lampara (sporge dal muro), Ristorante La Navicella, Ristorante La Paranza, Ristorante La Penisola, Ristorante Mela, Ristorante Pesce Fresco da Amletu, Ristorante Seno del Canneto, Trattoria Pizzeria La Briciola.
 
-**Cutrofiano** (17): Abbigliamento I Frutti del Sarto, Bar Commercialista, Bar Fabbrichetta, Bar Smaile, Caffè 71 Metri Quadri, Caffè Saracinesca, Cappelleria Doretta 1906, Elettronica Offline, Erboristeria Il Cardo, Frutta e verdura Virgola Frutta, Pizzeria Mastica Pizza, Regali Casa del Fischio, Ristorante Grigio Chiaro, Ristorante Pesce Fatto e Fritto, Ristorante Scimmia Food, Rosticceria Temperino, Tabacchi La Cinquina.
+**Aradeo** (18): Bar Anno Uno, Bar Santa Pazienza, Caffè Palmeto, Cicli e Ricicli, Elettronica Digita Tu, Elettronica Il Muro, Elettronica Telecomando, Frutta Lu Ficurinniu, Ottica Lungimirante, Panificio Arcivescovo, Panificio La Puccia Carda, Parrucchiera La Permanente, Parrucchiere Brrr Cool, Pescheria Fisc Market, Profumeria L'Immaginario, Profumeria Micio's, Tabacchi Fumu Persu, Tabacchi La Miccia.
 
-**Aradeo** (17): Bar Anno Uno, Bar Santa Pazienza, Caffè Palmeto, Cicli e Ricicli, Elettronica Digita Tu, Elettronica Il Muro, Elettronica Telecomando, Frutta Lu Ficurinniu, Ottica Lungimirante, Panificio Arcivescovo, Panificio La Puccia Carda, Parrucchiera La Permanente, Parrucchiere Brrr Cool, Pescheria Fisc Market, Profumeria L'Immaginario, Profumeria Micio's, Tabacchi Fumu Persu.
+**Cutrofiano** (17): Abbigliamento I Frutti del Sarto, Bar Commercialista, Bar Fabbrichetta, Bar Smaile, Caffè 71 Metri Quadri, Caffè Saracinesca, Cappelleria Doretta 1906, Elettronica Offline, Erboristeria Il Cardo, Frutta e verdura Virgola Frutta, Pizzeria Mastica Pizza, Regali Casa del Fischio, Ristorante Grigio Chiaro, Ristorante Pesce Fatto e Fritto, Ristorante Scimmia Food, Rosticceria Temperino, Tabacchi La Cinquina.
 
 **Corigliano d'Otranto** (19): Abbigliamento Coccole a Righe, Abbigliamento Store 58, Bar Il Fossato, Bar Il Sipario, Caffè Dell'Archetto, Caffè Kili Cafè, Estetica Miriamì, Gioielleria De Mattinis, Lavanderia Lavi Tu, Libreria Pagina Strappata, Osteria Mieru Miu, Ottica Riflessi Lenti, Regali Malumore, Ristorante Kòriandolo, Ristorante Olo Kilo, Ristorante Pipels, Ristorante Promemoria Food, Ristorante Sinfonia, Tabacchi L'Accendino (sporge dal muro).
 
@@ -199,8 +199,8 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **Casarano**: Ristorante La Locanda di Totò, Trattoria Corte Iv, Ristorante Valente Ristorante del Salentu, Ristorante Malaho, Pizzeria Da Nonno Pino, Trattoria Lu Casteddhru
 - **Otranto**: Regali Artigianato Salentino, Abbigliamento Cheaky Pas, Ristorante Il Maniero, Ristorante Blu Bar, Ristorante Marinero, Abbigliamento Rhjs
 - **Gallipoli**: Ristorante Marea, Trattoria Gusto di Mare, Rosticceria Mojnò, Osteria Trattoria Molo Antico, Osteria Del Vico, Ristorante Focaccia Olio e Fantasia
-- **Cutrofiano**: Gioielleria Erre Gioielli, Bar Da Pippino, Calzature Mercato della Scarpa, Estetica Ninfea, Telefonia Bassotto, Boutique Franchina Blanca
 - **Aradeo**: Estetica Kiarissima, Gioielleria Brindisino, Giocattoli Scarafone, Abbigliamento Vetrina dei Sonni, Parrucchiere Tagliati X Tutto, Giocattoli L'Erba del Vicino
+- **Cutrofiano**: Gioielleria Erre Gioielli, Bar Da Pippino, Calzature Mercato della Scarpa, Estetica Ninfea, Telefonia Bassotto, Boutique Franchina Blanca
 - **Corigliano d'Otranto**: Trattoria La Botteghina, Caffè Smania, Ottica Scaletta, Ristorante Esdia, Bar Lucs, Trattoria Osteria del Brav'uomo
 - **Galatone**: Abbigliamento Visconte Store, Lavanderia Tulipano, Estetica Giannette, Panificio Lu Furnaru, Bomboniere L'Angolo Umano, Casalinghi Biondo
 - **Tuglie**: Parrucchiere Luxi, Abbigliamento Fate e Malefatte, Pizzeria La Sfilata, Forno Santu Pane, Orologeria In Ritardo, Estetica Schianto
