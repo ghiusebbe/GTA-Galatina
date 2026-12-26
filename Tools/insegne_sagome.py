@@ -183,6 +183,31 @@ def raccorda(punti, r, n=6):
     return out + [punti[-1]]
 
 
+# --- materie e pezzi che tornano
+def granuloso(chiaro, scuro_, grana=14, rilievo=.004, ruvido=.85):
+    """Terra, farina, spezie: due toni mescolati a chiazze, opachi e un po' ruvidi."""
+    t = O.Nodi("granuloso")
+    n = t.rumore(grana, 6)
+    t.rilievo(n, rilievo, .6)
+    return t.fine(t.mescola(t.fra(n, .38, .62), chiaro, scuro_), ruvido, 0, .1)
+
+
+def corda_(c=(.66, .52, .32)):
+    return vero("rough_linen", .07, tinge=c, forza=.75, luce=1.3)
+
+
+def anello(a, b, spesso, n=48):
+    """Un cerchio (o un ovale) vuoto: da dare a sagomato."""
+    return [ovale(a, b, n), ovale(a - spesso, b - spesso, n)[::-1]]
+
+
+def tornio_x(profilo, mat, x, y, z, piatto=1., n=60):
+    """Un pezzo di tornio coricato: profilo [(raggio, lungo la x)]; piatto: quanto sporge rispetto a quanto è alto."""
+    o = O.tornito(profilo, mat, x, y, z, n=n)
+    o.rotation_euler, o.scale = (0, 0, -math.pi / 2), (1, 1, piatto)
+    return o
+
+
 # --- montaggi
 def pannello(anello, mat, d=.03, z=.010, orlo=None, largo=.045, alto=.014, filo=None, dentro=.075, spesso=.010, smusso=.004, x=0., y=0., gradi=0.):
     """Una lastra di qualsiasi forma. orlo: materiale di un bordo rialzato; filo: materiale di un filetto dipinto a `dentro` dal bordo. Restituisce la quota della faccia."""

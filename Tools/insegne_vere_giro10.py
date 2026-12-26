@@ -12,23 +12,6 @@ from insegne_officina import *  # noqa: E402,F403
 from insegne_sagome import *  # noqa: E402,F403
 
 
-def granuloso(chiaro, scuro_, grana=14, rilievo=.004, ruvido=.85):
-    """Terra, farina, spezie: due toni mescolati a chiazze, opachi e un po' ruvidi."""
-    t = O.Nodi("granuloso")
-    n = t.rumore(grana, 6)
-    t.rilievo(n, rilievo, .6)
-    return t.fine(t.mescola(t.fra(n, .38, .62), chiaro, scuro_), ruvido, 0, .1)
-
-
-def corda_(c=(.66, .52, .32)):
-    return vero("rough_linen", .07, tinge=c, forza=.75, luce=1.3)
-
-
-def anello(a, b, spesso, n=48):
-    """Un cerchio (o un ovale) vuoto: da dare a sagomato."""
-    return [ovale(a, b, n), ovale(a - spesso, b - spesso, n)[::-1]]
-
-
 def rosa_(x, y, r, z, tinte, giro=0.):
     """Una rosa di lamiera a strati: cinque petali tondi per giro, sempre più piccoli."""
     for k, c in enumerate(tinte):
