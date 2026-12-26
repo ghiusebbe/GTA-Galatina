@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Prove e controlli delle insegne fatte in Blender (insegne_vere*.py; insegne_galatina.py e insegne_paesi.py hanno i disegni di prima), prima di metterle nel gioco.
 
-  python3 Tools/insegne_prove.py disegna  <cartella> [--prova] <id...>   quattro Blender insieme; alla fine <cartella>/foglio.png
+  python3 Tools/insegne_prove.py disegna  <cartella> [--prova] <id...>   quattro Blender insieme; alla fine <cartella>/foglio.png,
+                                                                         e «TAGLIATA» per quelle che toccano il bordo dell'immagine
   python3 Tools/insegne_prove.py foglio   <cartella> <file.png> <id...>  le insegne affiancate; con --piccole alla grandezza che hanno in gioco (250 px)
   python3 Tools/insegne_prove.py schegge  <id...>                        spigoli che schizzano fuori dal contorno (smusso su punte troppo strette)
   python3 Tools/insegne_prove.py muri     <id...>                        muro libero ai lati del negozio e altezza della facciata
@@ -81,6 +82,10 @@ def foglio(cartella, uscita, *ids):
             d.text((x + 6, y + h - 14), "MANCA " + n, fill=(160, 20, 20))
             continue
         g = Image.open(f).convert("RGBA")
+        t, (gw, gh) = g.getchannel("A"), g.size
+        if not n.endswith("_bandiera") and max(sum(t.crop(b).histogram()[200:]) / m for b, m in (
+                ((0, 0, gw, 1), gw), ((0, gh - 1, gw, gh), gw), ((0, 0, 1, gh), gh), ((gw - 1, 0, gw, gh), gh))) > .015:
+            print("TAGLIATA dal bordo della tela:", n)
         k = (w - 12) / g.width if not n.endswith("_bandiera") else (h - 22) / g.height
         k = min(k, (h - 6) / g.height)
         g = g.resize((round(g.width * k), round(g.height * k)), Image.LANCZOS)

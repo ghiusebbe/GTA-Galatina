@@ -1,6 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
-È il metodo per ogni insegna nuova. Attrezzi in `Tools/insegne_officina.py`, una funzione per insegna in `Tools/insegne_vere.py`, 50 già fatte da guardare e da cui copiare i pezzi.
+È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
+Una funzione per insegna in `Tools/insegne_vere.py` (le nuove vanno qui) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 401 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)
@@ -57,6 +58,22 @@ def f():
 | Supporti pronti | `quadro` (cornice a gola), `cassonetto_`, `listelli`, `ondulata`, `tendone`, `persiana`, `led`, `neon` |
 | Minuteria | `bullone`, `borchia`, `catena`, `tubo`, `ricciolo`, `lampada`, `cuciti`, `bulbi`, `tornito` |
 
+### Le scorciatoie di `insegne_sagome.py`
+
+Con 351 insegne da rifare insieme queste hanno ridotto il lavoro a un terzo. Restituiscono la quota `z` su cui si scrive.
+
+| Serve | Attrezzo |
+|---|---|
+| Colori con un nome (`"bordeaux"`, `"salvia"`, `"notte"`...) | `pittura(colore, usura, legno=)`, `plastica`, `luce`, `stoffa(colore, metri)`; elenco in `COLORI` |
+| Sagome centrate in zero | `ovale(a, b, esp=)` (sotto 1 si squadra), `arcata`, `lunetta`, `scavata`, `smussata`, `cartiglio`, `scudo`, `nastro`, `etichetta`, `freccia`, `onda`, `rotta`, `scoppio`, `smerlata`, `fusa(...)` per unirne più d'una |
+| Pannello montato, con bordo e filetto | `pannello(sagoma, materiale, spessore, z, orlo=, filo=, x=, y=, gradi=)` |
+| Pannello acceso | `luminosa(sagoma, colore, telaio, ...)`; rettangolare con la cornice: `cassonetto_` |
+| Scritta o figura piatta, a colore pieno | `piatta`, `figura_(nome di un svg in Tools/sorgenti/insegne, x, y, z, largo, materiale)` |
+| Lettere a scatola con la faccia accesa, neon | `scatolate`, `scritta_neon`, `neon_figura` |
+| A bandiera | `bandiera_(larga, alta)`, prima riga al posto di `strada` |
+
+Il telo largo 3,2 è la tela, non l'insegna: tenersi entro x ±1,48. L'altezza di tela 1,2 lascia y ±0,56.
+
 ## Errori già fatti
 
 | Si vede | Rimedio |
@@ -69,6 +86,12 @@ def f():
 | Una scritta scura su cuoio o legno scuro sparisce | oro o crema |
 | Display con le lettere rotte | `led` usa un carattere a puntini 5×7: testo tutto maiuscolo, senza accenti |
 | Legno con la vena in piedi | `gradi=90` |
+| `piatta(...)` con larghezza **e** altezza: le lettere si schiacciano | è voluto fino al 15%; oltre, togliere una delle due (`None`) |
+| Una lettera ornata e il resto della parola con un buco in mezzo (F avola) | la maiuscola a parte va avvicinata a occhio, misurando sulla prova |
+| Scritta verde o rossa scura su legno rossiccio | crema, sempre |
+| Fiori, lettere o cerchi tagliati di netto in alto | escono dalla tela: `disegna` lo dice da sé («TAGLIATA»); abbassare tutto o allargare la tela |
+| Due figure alla stessa quota che si accavallano: buchi neri | distanziarle, o `z + .002` alla seconda |
+| Il nome storpiato va bene, ma colori e figura sono quelli della marca vera (supermercato in rosso, bersaglio) | cambiare colori e figura: niente loghi quasi veri |
 | Alone grigio attorno a un cassonetto di giorno | `alone` .03-.05; solo neon, led e luce dietro vanno oltre .5 |
 
 ## Il giro
@@ -76,9 +99,9 @@ def f():
 ```bash
 python3 Tools/insegne_materiali.py                                      # la prima volta in una sessione cloud: 25 MB, restano fuori dal repository
 python3 Tools/insegne_prove.py muri <id...>
-python3 Tools/insegne_prove.py disegna <scratchpad>/prova --prova <id...>    # una quindicina alla volta: un minuto
+python3 Tools/insegne_prove.py disegna <scratchpad>/prova --prova <id...>    # una trentina alla volta: 2-3 minuti, in sottofondo
 python3 Tools/insegne_prove.py schegge <id...>                               # mezzo minuto
-python3 Tools/insegne_prove.py disegna <scratchpad>/finali <id...>           # in sottofondo
+python3 Tools/insegne_prove.py disegna <scratchpad>/finali <id...>           # in sottofondo: 20-25 s l'una
 python3 Tools/insegne_installa.py <scratchpad>/finali <id...>
 ```
 

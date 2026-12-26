@@ -1,7 +1,7 @@
 # Fare insegne tutte diverse (nomi, idee, misure)
 
 > Da dicembre 2026 le insegne nuove si costruiscono come dice **`insegne-vere.md`**. Di questa pagina valgono sempre nomi (0), catene e misure (2); le sezioni 3 e 4
-> servono per correggere quelle di prima.
+> parlano dei disegni di prima (`insegne_galatina.py`, `insegne_paesi.py`), non più nel gioco.
 
 Nato quando l'utente, davanti a 54 insegne pulite e leggibili, ha detto due volte «ci vorrebbe più varietà di stile». Erano tutte lo stesso
 disegno: rettangolo con cornice, figura a sinistra, nome a destra, motto sotto. Cambiare colori, legno e caratteri **non conta**: da lontano si
@@ -142,7 +142,7 @@ Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna un
 ```bash
 python3 Tools/insegne_elenco.py <paese> 6                                   # che cosa conviene fare
 python3 Tools/insegne_prove.py muri <id...>                                 # quanto può essere alta, se può sporgere
-#   scrivi le funzioni in Tools/insegne_paesi.py (a Galatina insegne_galatina.py), una trentina alla volta
+#   scrivi le funzioni in Tools/insegne_vere.py, una trentina alla volta
 python3 Tools/insegne_prove.py disegna <scratchpad>/prova --prova <id...>   # 10 s l'una: guarda foglio.png TUTTO INSIEME
 #   correggi, e rifai solo quelle corrette, finché il foglio non ha difetti
 python3 Tools/insegne_prove.py schegge <id...>                              # deve dire "nessuna scheggia"

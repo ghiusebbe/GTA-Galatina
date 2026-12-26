@@ -251,7 +251,11 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Svista (Copertino) è di plexiglas e lascia vedere il muro: che la scritta si legga;
     - Varpan (Castro) e Pasta Eleuca (Leuca): il muro lì è alto 3,9 m, l'insegna può arrivare al tetto;
     - la frangia del Monsignore (Nardò) e le catenelle di Putea del Piccolo Artigiano (Lecce): sono fili sottili, da lontano possono tremolare;
-    - se accanto a queste quelle di prima (in rilievo) stonano: si possono rifare allo stesso modo.
+  - Ottavo giro, 26/12/2026: rifatte col metodo nuovo **tutte le altre**, 351 disegni (65 a Galatina, 61 a Lecce, 84 nelle marine e nel Capo, 141 nei paesi dell'interno; con le catene circa 440 negozi). Restano com'erano le sei fatte con Nano Banana. **Non provate in gioco**: quello che c'è da guardare scritto sopra per i giri di prima non vale più (i disegni sono cambiati), vale questo:
+    - che siano alte giuste e non finiscano sotto un balcone o contro la tenda;
+    - quelle senza fondo, sul colore di quella casa;
+    - di giorno i neon e i cassonetti accesi: che non sembrino troppo forti accanto alle altre;
+    - i fili sottili (catenelle, corde, frange): da lontano possono tremolare.
   - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
