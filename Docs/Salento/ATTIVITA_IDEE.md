@@ -46,6 +46,9 @@ giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dov
   - Manca: almeno un interno piccolo da riusare con arredi diversi (tabacchi, alimentari), la cassiera che alza le mani, la maschera su Uccio, le telefonate **ricevute** fuori
     dalle missioni, i negozi che si ricordano di te.
   - Prima versione: un tabacchi a Galatina, il passamontagna, la telefonata della nonna.
+  - **A che punto è (26/12/2026, lavoro fermo)**: ci sono i due interni, `negozio_tabacchi_interno` e `negozio_alimentari_interno` (`Tools/modelli/negozio.py`, disegni in
+    `negozio_texture.py`), **non ancora collegati al gioco**: nei negozi non si entra. L'alimentari è da riesportare dopo gli ultimi ritocchi; `negozio_cassetto` (il cassetto della
+    cassa) e `negozio_mazzetta` (i soldi sul banco) sono nello script ma non esportati né guardati. Manca tutto il codice: stanza, cassiera, passanti alla vetrina, maschera, nonna.
 
 **Che cosa le unisce**: soldi che entrano ogni giorno e gente che si ricorda di te. Vanno scritte una volta sola, nel salvataggio, quando si fa la prima che ne ha bisogno (la 18 e la 19).
 
