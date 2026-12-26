@@ -17,6 +17,7 @@ MDIR = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "missions
 FRASI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "frasi_salento.json")
 BRISCOLA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "briscola.json")
 PATRUNU = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "patrunu.json")
+CAVALLO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "cavallo_di_ritorno.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 
 # (regex, messaggio): valgono per tutto il dialetto
@@ -148,6 +149,13 @@ def main():
         for f in d["facce"]:        # come la nonna chiama chi ti cerca
             if f.get("dice"):
                 stampa("telefono:facce", "Nonna Tetta", f["dice"], controlla(f["dice"], "galatina", avvisi))
+
+    if os.path.exists(CAVALLO):
+        d = json.load(open(CAVALLO, encoding="utf-8"))
+        for p in d["padroni"]:      # i padroni delle auto rubate: Galatina e dintorni, o italiano
+            battute("cavallo_di_ritorno:" + p["id"], p["telefono"] + p["incontro"] + p.get("dopo", []))
+        for s in d["satellite"]:
+            battute("cavallo_di_ritorno:satellite", s["righe"])
 
     if os.path.exists(FRASI):
         d = json.load(open(FRASI, encoding="utf-8"))

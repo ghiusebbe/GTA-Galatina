@@ -72,7 +72,7 @@ La trama completa, finale compreso, è in [STORIA.md](Docs/Salento/STORIA.md).
 - A nord di Galatina c'è la base aerea: se entri scatta l'allarme, ma dentro ci sono i jet da rubare.
 
 **Nel tempo libero**
-- Sala scommesse, bar con la briscola, cantine col patrunu (e l'ubriacatura), officina per modificare l'auto, taglie, auto da rubare su commissione e corse a tempo fra i paesi.
+- Sala scommesse, bar con la briscola, cantine col patrunu (e l'ubriacatura), officina per modificare l'auto, taglie, auto da rubare su commissione (o da rivendere al padrone) e corse a tempo fra i paesi.
 - Consegne di pasticciotti con l'Apetta e 10 Tamburelli della Taranta da trovare.
 - Quattro radio in auto, dalle notizie di Ninetta al reggae salentino.
 
