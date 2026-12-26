@@ -302,7 +302,7 @@ def f():
     strada((3.2, 1.3))
     z = pannello(rett(2.90, 1.08, .003), pittura("terracotta", .12, lucido=.1, sporco=.2), .040, .010, smusso=.002)
     a = [[(x, y * 1.75) for x, y in b] for b in lettere(testo="CAMPOBASSO", font=ARCHIVO, larg=2.80, alt=.44, tondo=.0008)]
-    sagomato(dentro([spostata(b, 0, -.352) for b in a], rett(2.90, 1.08, .003)), .0010, pittura("cipria", .05, lucido=.1), z, .0002)
+    sagomato(dentro([spostata(b, 0, -.328) for b in a], rett(2.90, 1.08, .003)), .0010, pittura("cipria", .05, lucido=.1), z, .0002)
     piatta("moda donna · uomo", MONT, -1.38, .440, z, None, .100, pittura("cipria", .05), ancora="s", peso=600)
 
 
