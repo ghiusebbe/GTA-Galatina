@@ -152,6 +152,37 @@ def spostata(anello, x, y, gradi=0.):
     return [(x + px * c - py * s, y + px * s + py * c) for px, py in anello]
 
 
+# --- lavorare una sagoma
+def fitto(a, passo=.03):
+    """La stessa sagoma con un punto ogni `passo`: così si può piegare senza spigoli."""
+    out = []
+    for p, q in zip(a, a[1:] + a[:1]):
+        n = max(1, int(math.dist(p, q) / passo))
+        out += [(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n)]
+    return out
+
+
+def dentro(anelli, contorno):
+    """Solo la parte delle sagome che sta dentro il contorno."""
+    return margine(anelli, 0, .0008, unione=True, dentro=contorno)
+
+
+def goccia(x, y, lungo, largo, gradi):
+    """Una foglia (o un petalo, o una fiamma): parte da x, y e va nella direzione data."""
+    meta = [(lungo * t, largo / 2 * math.sin(math.pi * t ** .8)) for t in (k / 8 for k in range(9))]
+    return spostata(meta + [(a, -b) for a, b in meta[-2:0:-1]], x, y, gradi)
+
+
+def raccorda(punti, r, n=6):
+    """Una spezzata con gli angoli tondi, come un tubo piegato."""
+    out = [punti[0]]
+    for a, b, c in zip(punti, punti[1:], punti[2:]):
+        u, w = (tuple((q[i] - b[i]) / math.dist(q, b) for i in (0, 1)) for q in (a, c))
+        p, s = (b[0] + u[0] * r, b[1] + u[1] * r), (b[0] + w[0] * r, b[1] + w[1] * r)
+        out += [tuple((1 - t) ** 2 * p[i] + 2 * t * (1 - t) * b[i] + t * t * s[i] for i in (0, 1)) for t in (k / n for k in range(n + 1))]
+    return out + [punti[-1]]
+
+
 # --- montaggi
 def pannello(anello, mat, d=.03, z=.010, orlo=None, largo=.045, alto=.014, filo=None, dentro=.075, spesso=.010, smusso=.004, x=0., y=0., gradi=0.):
     """Una lastra di qualsiasi forma. orlo: materiale di un bordo rialzato; filo: materiale di un filetto dipinto a `dentro` dal bordo. Restituisce la quota della faccia."""
