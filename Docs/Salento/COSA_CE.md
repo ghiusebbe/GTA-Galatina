@@ -187,7 +187,9 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Sulla mappa ci sono icone per missioni, attività, tamburelli, stazioni e monumenti, con un elenco cliccabile che ti porta alla più vicina.
 - **Traffico** con auto guidate dall'IA sulle strade vere e **pedoni** che passeggiano sui marciapiedi dei paesi.
 - I passanti commentano in dialetto quello che succede (il tempo, la sera, la tua macchina) e protestano se li sfiori o li urti con l'auto.
-- I passanti sono persone vere come i protagonisti (Microsoft Rocketbox, 23 facce diverse, con la faccia animata), e fra loro non girano più copie dei personaggi della storia.
+- I passanti sono persone vere come i protagonisti (Microsoft Rocketbox, 41 facce diverse, con la faccia animata), e fra loro non girano più copie dei personaggi della storia.
+- Sei sono **anziani veri**, con facce da ottant'anni e il corpo curvo: la vedova in nero con la crocchia, la nonna col foulard a fiori, quella col golf lilla, il contadino con la coppola e i baffi bianchi, uno in camicia e cravatta, uno col golf a rombi.
+- La stessa faccia non ha sempre lo stesso **corpo**: magro, con la pancetta, panciuto, robusto, grosso, muscoloso. Vale anche per scagnozzi e carabinieri.
 - In spiaggia i bagnanti stanno stesi, seduti o in acqua, parlano del mare in dialetto, e se si spara o gli arriva addosso un'auto si alzano e scappano.
 - I passanti derubati non spariscono sotto gli occhi.
 - Di sera si accendono le luci delle vie, una ogni 12 metri circa: pali e lanterne a muro si alternano (nei vicoli dove il palo non ci sta e davanti ai portoni, lanterna a muro).
@@ -253,7 +255,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - I tasti da usare compaiono per qualche secondo quando cambi situazione (a piedi, in auto, in barca, a nuoto, in volo) e poi spariscono. I pulsanti del pad, il mouse e le frecce sono icone, qui e in tutti i menu; cambiano da sole se passi dalla tastiera al pad. Il diario è su **J**.
 - Tenendo premuto il tasto delle armi (**Q**, L1 sul pad) si apre la [ruota delle armi](hud/ruota_armi.jpg): il tamburello diviso a spicchi, uno per arma, e il gioco va al rallentatore. Si sceglie con la levetta o col mouse e si prende lasciando il tasto. In mezzo ci sono danno, gittata e velocità; di quelle che non hai c'è l'impronta, e quanto costano in ferramenta. Un tocco cambia arma come prima.
 - Quando ti colpiscono, attorno al mirino un [arco rosso](hud/colpi.jpg) punta verso chi è stato e lo segue mentre ti giri; i bordi dello schermo si fanno rossi da quel lato, di più se il colpo è forte. Se il colpo l'ha preso l'auto (o il jet) l'arco è color ambra.
-- Il [telefono](hud/telefono.jpg) (**T**, croce sinistra sul pad) sale in basso a destra e il gioco va avanti: si cammina e si guida, ma non si corre e non si spara. In rubrica ci sono nonna Tetta (segna sulla mappa la prossima missione), Gino (porta una Pandora dove sei), il taxi (ti porta in un altro paese) e Don Mimmo (ripara l'auto dov'è); chi c'è cambia con la storia. Dentro anche le ultime chiamate, la suoneria e lo sfondo. Come funziona e che cosa manca: [TELEFONO.md](TELEFONO.md).
+- Il [telefono](hud/telefono.jpg) (**T**, croce sinistra sul pad) sale in basso a destra e il gioco va avanti: si cammina e si guida, ma non si corre e non si spara. In rubrica ci sono nonna Tetta (segna sulla mappa la prossima missione), Gino (porta una Pandora dove sei), il taxi (ti porta in un altro paese) e Don Mimmo (ripara l'auto dov'è, e più avanti cerca auto da rubare); chi c'è cambia con la storia. Dentro anche le ultime chiamate, la suoneria e lo sfondo. Come funziona e che cosa manca: [TELEFONO.md](TELEFONO.md).
 - Niente si copre: ogni scritta cerca un posto libero, e se non c'è aspetta il suo turno (il nome del paese dopo il dialogo, un titolo dopo l'altro). Con diario, mappa o negozi aperti il resto della HUD aspetta.
 - Come si vede: [a piedi](hud/a_piedi.jpg), [inseguiti di notte](hud/in_auto.jpg), [a missione finita](hud/missione_compiuta.jpg), [tutto insieme](hud/tutto_insieme.jpg).
 
@@ -335,6 +337,9 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Treno**, nelle stazioni: si sceglie il paese, si paga il biglietto (4 € più 70 centesimi al chilometro) e si arriva, con l'orologio avanti del tempo del viaggio.
 - A piedi l'officina ripara e noleggia; le modifiche si fanno entrando con l'auto (dentro c'è un'officina vera: ponte a due colonne, banchi, gomme, fusti d'olio, il calendario del ricambista e in fondo l'insegna dell'officina).
 - Corse a tempo tra paesi (**L** su auto e moto).
+- **Auto su commissione**: dopo *Cavallo di ritorno* Don Mimmo manda sul telefono una [lista di tre mezzi](hud/lista_don_mimmo.jpg) da rubare, con paese, via e prezzo.
+  - Due sono parcheggiati nella loro via e hanno l'antifurto: se qualcuno ti vede, prendi una stella. Il terzo gira per il paese, guidato da qualcuno. Da vicino una freccia dice qual è; vale qualunque mezzo rubato di quel modello.
+  - Si porta sotto la serranda dell'officina di Galatina, senza carabinieri dietro. Ogni botta abbassa il prezzo, che si legge in alto mentre guidi. A lista finita c'è un premio e ne arriva un'altra, con mezzi più cari in paesi più lontani.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 

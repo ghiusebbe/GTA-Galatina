@@ -9,6 +9,7 @@ namespace Salento.Missions
     {
         public string id;
         public string tipo;
+        public int valore;    // quanti euro la paga Don Mimmo se è sana (ListaAuto); 0 = non la vuole
         public float[] size;
         public float[] seat;
         public float mass;
@@ -31,6 +32,7 @@ namespace Salento.Missions
         public int peso;
         public string tipo;   // auto (se vuoto), moto, ape, furgone, camion, bus, trattore
         public string classe; // profilo fisico in "classi" (es. utilitaria, berlina, sportiva, supercar...)
+        public int valore;    // come quello della classe, per i mezzi che valgono di più o di meno
         public string targa;  // tipo di targa in targhe.json; se vuoto la moderna (da moto per moto e Ape)
 
         // override fisici opzionali sul singolo veicolo (> 0 sovrascrive la classe)
@@ -119,6 +121,26 @@ namespace Salento.Missions
         {
             Load();
             return s_byModel.TryGetValue(model, out var v) ? v.DisplayName : null;
+        }
+
+        /// <summary>Quanti euro vale per Don Mimmo, sana; 0 se non la vuole.</summary>
+        public static int Valore(int model)
+        {
+            var v = GetEntry(model);
+            return v == null ? 0 : v.valore > 0 ? v.valore : GetClassSpec(v.classe)?.valore ?? 0;
+        }
+
+        /// <summary>I mezzi che si vedono in giro e valgono fra 'da' e 'a' euro.</summary>
+        public static List<int> InVendita(int da, int a)
+        {
+            Load();
+            var quali = new List<int>();
+            foreach (var v in s_parked)
+            {
+                int euro = Valore(v.model);
+                if (euro > 0 && euro >= da && euro <= a) quali.Add(v.model);
+            }
+            return quali;
         }
 
         /// <summary>Modello a caso per le auto parcheggiate, secondo i pesi del file (più Pandora e Apette che Maserotti).</summary>

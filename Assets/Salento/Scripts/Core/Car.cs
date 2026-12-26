@@ -44,6 +44,8 @@ namespace Salento.Core
         public bool Stride => Mathf.Abs(Speed) > 6f && (IsDrifting || handBrake || (accelerator < -0.5f && Speed > 8f));
         /// <summary>Chiusa a chiave da una missione ("locked"): il giocatore non ci sale finché non arriva il suo "enterVehicle".</summary>
         [System.NonSerialized] public bool chiusaAChiave;
+        /// <summary>Noleggiata, prestata o data da una missione: Don Mimmo non la compra (AutoSuCommissione).</summary>
+        [System.NonSerialized] public bool nonRubata;
         float m_explodeAt = -1f, m_nextCrashDamage;
         Ped m_lastAttacker;
         CarParts m_parts;   // sportelli, vetri, paraurti: solo sui modelli che li hanno

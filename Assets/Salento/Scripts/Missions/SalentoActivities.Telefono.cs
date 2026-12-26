@@ -36,6 +36,7 @@ namespace Salento.Missions
             if (m_pandora != null && m_pandora.Driver == null && !TrafficManager.InVista(m_pandora.transform.position)) Destroy(m_pandora.gameObject);
             m_pandora = Car.Create(ModelloPandora, p, r);
             m_pandora.Paint(s_rossoPandora);
+            m_pandora.nonRubata = true;
             if (SalentoMinimap.Instance != null) SalentoMinimap.Instance.Segna(p);
             SalentoAudio.PlayUi("horn");        // un colpo di clacson: è arrivata
         }

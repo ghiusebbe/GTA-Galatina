@@ -772,7 +772,7 @@ namespace Salento.Missions
                 Hud.InvitoLuogo(NearbySpot.title, Hud.Tufo, sub, interactKey, "Entra");
             }
 
-            bool lavoro = SalentoJobs.Instance != null && SalentoJobs.Instance.Target.HasValue;       // l'obiettivo del lavoro prende il posto della taglia
+            bool lavoro = SalentoJobs.Meta.HasValue;       // l'obiettivo del lavoro prende il posto della taglia
             if (m_activeBounty >= 0 && !PlayerController.UiOpen && !lavoro && mm.ActiveMission == null)
             {
                 int alive = CountAliveBountyTargets();
