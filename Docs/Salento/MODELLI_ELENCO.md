@@ -108,8 +108,8 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ❌ Torre Palombaro · Santa Maria al Bagno: Beata Vergine Assunta · Torre Colimena: Chiesa dell'Annunciazione
 
 **Torri costiere** (tabella con i punti in "Da fare")
-- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano
-- ❌ Le altre 32 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
+- ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano · Torre del Sasso
+- ❌ Le altre 31 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
 **Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora c'è Squinzano)
 - ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca e 33 minori: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
@@ -135,7 +135,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 
 | Che cosa | Ci sono | Mancano |
 |---|---|---|
-| Luoghi | 188 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (32), monumenti ai caduti, pochi altri luoghi e 104 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
+| Luoghi | 189 modelli propri sulla mappa | ogni paese ha almeno un modello suo; finiti i luoghi famosi scelti in più e gli edifici importanti; restano le torri costiere (31), monumenti ai caduti, pochi altri luoghi e 104 monumenti dei paesi nuovi, quando ci saranno: vedi "Da fare" |
 | Pezzi ripetuti (case, chiese, strade, campagna, porti, spiagge) | 575 in `Props/`, compresi 15 dei luoghi qui sopra | niente di urgente |
 | Personaggi | tutti quelli delle missioni hanno un corpo | nessuno |
 | Veicoli | 75 su 75 hanno un modello vero: 26 nostri, 49 da Sketchfab | nessuno |
@@ -157,7 +157,6 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
-| Torre del Sasso, Tricase | `torredelsasso_torre` | `claude/magical-brown-vntone` | 26/12/2026 |
 
 ## Fatti
 
@@ -300,6 +299,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 | Otranto | Torre del Serpe, il rudere tondo dello stemma sul ciglio della scogliera a sud della città | `torreserpe_torre` | in gioco | nuova, 26/12/2026, da cinque foto risolte insieme e una dal drone: la canna aperta sul davanti coi bordi rotti, la pietra antica a corsi e il restauro liscio, i buchi dei ponteggi, la finestra che guarda il mare, la base larga e panciuta col rovo e i sassi caduti; attorno il prato coi fiori gialli e i sentieri di terra rossa; 117.558 triangoli (9.747 da lontano, collisioni 1.046); non ancora vista in gioco; stimati la scala (dalla foto aerea) e il fondo del pozzo (vedi `Tools/sorgenti/torreserpe_torre/LEGGIMI.md`) |
 | Otranto | Torre dell'Orte, il fortino quadrato e basso sul pianoro sopra la baia dell'Orte | `torreorte_torre` | in gioco | nuova, 26/12/2026, da tre foto risolte insieme e tre foto aeree: i quattro muri a scarpa di conci regolari col cordone in cima, i buchi e le pietre cadute uno per uno, la frana allo spigolo di tramontana, la colata d'edera, i solchi del vento allo spigolo di mezzogiorno, i cespugli secchi che pendono, la porta rinforzata col cemento; attorno la stalla bassa, il cancello, il recinto coi quattro pilastri e i muretti a secco; 233.101 triangoli (21.748 da lontano, collisioni 1.262); non ancora vista in gioco; stimati la scala (dalla foto aerea) e il lato di levante (vedi `Tools/sorgenti/torreorte_torre/LEGGIMI.md`) |
 | Otranto | Torre Sant'Emiliano, il rudere tondo sulla rupe fra Punta Palascia e Porto Badisco | `torresantemiliano_torre` | in gioco | nuova, 26/12/2026, dal rilievo in scala 1:100 di una tesi di laurea e da tre foto aeree: la scarpa di pietrame, la breccia in alto col cespuglio e la stanza buia, la cavità in basso, il parapetto caduto col mucchio di pietre e l'erba secca; pietra scoperta, intonaco, rappezzi, fori e ciuffi stanno ai posti veri; attorno il carso bianco, i massi della rupe, il pannello e il sentiero dalla sterrata nuova; 232.343 triangoli (30.782 da lontano, collisioni 3.375); non ancora vista in gioco; stimati la profondità della cavità, la stanza dentro, le rocce e le piante attorno (vedi `Tools/sorgenti/torresantemiliano_torre/LEGGIMI.md`) |
+| Tricase | Torre del Sasso, il rudere quadrato sul ciglio della Serra, sopra la litoranea | `torredelsasso_torre` | in gioco | nuova, 26/12/2026, dalla pianta e dai quattro prospetti in scala di una tesi di laurea e dalla carta regionale: il lato di tramontana con la breccia e la finestrella ad arco, i due fianchi rotti, la parete della stanza, il crollo di pietre con l'erba secca e il buco della volta col fico; pietra scoperta, cantonali, intonaco e fori stanno ai posti veri; attorno il ciglio di roccia bianca, la macchia e il sentiero dalla sterrata nuova; 282.245 triangoli da vicino, 36.338 da lontano, 5.168 per le collisioni; non ancora vista in gioco; stimati lo spessore di alcune rotture, la forma del mucchio, rocce e piante attorno; la stanza di sotto non è fatta (vedi `Tools/sorgenti/torredelsasso_torre/LEGGIMI.md`) |
 | Torre dell'Orso, litoranea | Torre dell'Orso, il rudere quadrato sulla punta a nord della baia | `torredellorso_torre` | in gioco | nuova, 26/12/2026, da cinque foto risolte e tre foto aeree: la base larga a scarpa coi blocchi consumati a cuscino, la stanza con la volta tagliata dal crollo e i due giri di conci dell'arco, la finestra che guarda il mare, la nicchia nel parapetto, i canali delle caditoie sul lato del mare; attorno il lastricato, il lampione a due globi, il cartello marrone e lo scoglio col prato; 178.070 triangoli (15.521 da lontano, collisioni 1.408); non ancora vista in gioco; stimati la scala (dalla foto aerea) e il pavimento della stanza (vedi `Tools/sorgenti/torredellorso_torre/LEGGIMI.md`) |
 | San Cataldo | Faro di San Cataldo | `sancataldo_faro` | in gioco | nuovo, 23/12/2026, sulle misure di cinque foto e delle ortofoto: torre ottagonale bianca del 1897 (lanterna a 24,4 m dalla strada), casa dei fanalisti con cornicione e persiane, due scale, casotto con loggia, cortile rialzato, recinto scrostato, casottino; 13.375 triangoli (9.453 da lontano, collisioni 416); di notte la luce è fissa: 2 s accesa, 3 spenta; stimati cancello, porte dei casotti e profondità della loggia (vedi `Tools/sorgenti/sancataldo_faro/LEGGIMI.md`); non ancora visto in gioco |
 | San Cataldo | Molo di Adriano | `sancataldo_molo` | in gioco | nuovo, 24/12/2026, sul rilievo in scala di uno studio del 2019 posato sulle ortofoto: 67 metri di molo romano dal giardino al mare, quattro filari di blocchi coi giunti veri e i vuoti al loro posto, nucleo di pietre e malta rosata coi solchi, catene in fondo, blocchi forati delle gru, resto della bitta di marmo, massi caduti e cortina che continua sott'acqua; ci si cammina sopra; 81.657 triangoli (19.622 da lontano, collisioni 1.500); la riva lì attorno è tornata spiaggia; stimati colori e lato di levante (vedi `Tools/sorgenti/sancataldo_molo/LEGGIMI.md`); non ancora visto in gioco |
@@ -654,9 +654,9 @@ Con le tre torri a nord (Chianca di Lecce, Rinalda e Specchiolla, qui sotto) son
 
 L'utente le vuole **tutte**. Nella mappa ce ne stanno 52 ancora esistenti (50 in provincia di Lecce, 2 di Manduria):
 
-- **20 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano.
-- **32 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Le prime da fare, proposta: quelle che hanno il rilievo in scala
-  nella tesi di Loris Palese, la stessa delle torri del Pizzo e Sant'Emiliano (del Sasso: <https://webthesis.biblio.polito.it/15043/>). La tesi ha anche il rilievo del faro di Torre San Giovanni, già in gioco: utile se si rifà.
+- **21 fatte**: Torre Colimena, Torre Lapillo, Torre Chianca (Porto Cesareo), Torre Castiglione, Torre Cesarea, Santa Caterina, Quattro Colonne (Torre del Fiume), Torre San Giovanni (il faro), Roca Vecchia, San Foca, Torre Uluzzo, Torre dell'Alto, Torre Inserraglio, Torre Sant'Isidoro, Torre Squillace, Torre del Serpe, Torre dell'Orso, Torre dell'Orte, Torre del Pizzo, Torre Sant'Emiliano, Torre del Sasso.
+- **31 da fare**, nella tabella, in ordine lungo la costa: giù per l'Adriatico fino a Leuca, poi su per lo Ionio. Quelle col rilievo in scala nella tesi
+  di Loris Palese (Pizzo, Sant'Emiliano e Sasso) sono fatte: <https://webthesis.biblio.polito.it/15043/>. La tesi ha anche il rilievo del faro di Torre San Giovanni, già in gioco: utile se si rifà.
 
 Elenco e forma da [Wikivoyage](https://it.wikivoyage.org/wiki/Torri_costiere_del_Salento) e
 [Wikipedia](https://en.wikipedia.org/wiki/Coastal_towers_in_Salento), punti e "Rudere" da OpenStreetMap, che può sbagliare: lo stato vero si guarda
@@ -680,7 +680,6 @@ Per una torre quadrata si parte da `Modelli/torri_cesareo.py`; se sta su una pun
 | Torre Diso | Castro | 39.997261, 18.417700 | sì | 80 m | appena fuori dal paese |
 | Torre Capo Lupo | Diso (Marittima) | 39.985664, 18.408314 | sì | 60 m | pianta tonda |
 | Torre di Andrano (Porto di Ripa) | Andrano | 39.964207, 18.404801 | sì | 140 m | pianta tonda |
-| Torre del Sasso | Tricase | 39.953337, 18.398092 | sì | 20 m | quasi sulla litoranea: controllare lo spazio |
 | Torre Palane | Tricase (Marina Serra) | 39.912750, 18.394212 | no | 90 m | pianta quadrata |
 | Torre Nasparo | Tiggiano | 39.901074, 18.391272 | no | 90 m |  |
 | Torre Specchia Grande | Corsano | 39.879577, 18.394869 | no | 370 m | pianta tonda |

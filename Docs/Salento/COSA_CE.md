@@ -17,7 +17,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **31 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino, Squinzano... con le marine di Frigole, San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
 - **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa: da sopra Casalabate a Frigole, San Cataldo, Otranto, Leuca, Gallipoli e Porto Cesareo.
-- **56 stradine di campagna** dove passano quelle vere (Trepuzzi, Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
+- **57 stradine di campagna** dove passano quelle vere (Trepuzzi, Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
 - **Ferrovia** con 20 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre. Il giro è quello delle linee vere, comprese la Gallipoli–Casarano che passa accanto a Taviano e le due che escono dalla mappa.
 - **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno. A Otranto la tangenziale passa su due viadotti alti più di 20 metri, coi piloni nella valle e le stradine sotto.
 - **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.
@@ -134,6 +134,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   della scogliera. Dalla finestra si vede il mare.
   Lungo la stessa sterrata, sul pianoro, c'è la **Torre dell'Orte**: un fortino quadrato, largo e basso, coi cespugli che pendono dai muri, la stalla addossata e il vecchio recinto.
 - Più a sud, fra Punta Palascia e Porto Badisco, una sterrata lascia la litoranea e finisce a pochi passi dalla **Torre Sant'Emiliano**: tonda, di pietra, squarciata in alto e scavata alla base, sul ciglio della rupe.
+- Sul ciglio della Serra, sopra la litoranea fra Castro e Tricase Porto, una sterrata e un sentiero arrivano alla **Torre del Sasso**: quadrata, mezza crollata, con la finestrella ad arco da cui si vede il cielo. Sul mucchio di pietre si sale a piedi.
 - A sud di Gallipoli, sulla sterrata di Punta Pizzo, c'è la **Torre del Pizzo**: tonda, bianca di calce e tutta scrostata, con la scala che le gira attorno e si può salire fino alla porta verde.
 - Fra Taviano e Racale una stradina sale a **Castelforte**, il castello abbandonato sulla collina: torre merlata, logge sulla pianura, scala di pietra e giardino selvatico. Si gira tutto attorno, dentro non si entra.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
