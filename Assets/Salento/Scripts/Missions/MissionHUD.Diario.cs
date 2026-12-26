@@ -216,6 +216,7 @@ namespace Salento.Missions
             Dato("Serate a patrunu", $"{s.patrunuPlayed}, vinte {s.patrunuWon}", Hud.Panna);
             Dato("Bilancio del patrunu", Hud.Bilancio(s.totalPatrunuProfit), s.totalPatrunuProfit >= 0 ? Hud.Verde : Hud.Rosso);
             Dato("Mieru bevuto", $"{s.bicchieriMieru} {(s.bicchieriMieru == 1 ? "bicchiere" : "bicchieri")}, {s.sbornie} {(s.sbornie == 1 ? "sbornia" : "sbornie")}", Hud.Panna);
+            Dato("Auto portate a Don Mimmo", s.autoPortate == 0 ? "0" : $"{s.autoPortate}, {Hud.Euro(s.autoGuadagno)}", Hud.Panna);
             Dato("Taglie riscosse", Hud.Numero(s.bountiesCompleted), Hud.Panna);
             Dato("Pasticciotti mangiati", Hud.Numero(s.pasticciottiEaten), Hud.Panna);
             Dato("Auto: motore", $"livello {s.carTurboLevel} di 3", Hud.Tufo);

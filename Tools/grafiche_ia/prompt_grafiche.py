@@ -259,6 +259,10 @@ PAESI = [
      "la scritta \"CORSANO\" su una sola riga, in lettere di roccia grigia di scogliera spaccata, con il sale bianco dentro le crepe "
      "e un bordo blu notte da contrabbandieri. A sinistra un sacco di juta aperto pieno di sale grosso; a destra una vecchia "
      "lanterna accesa appoggiata su uno scoglio, con la luce disegnata piena."),
+    ("squinzano", "Squinzano",
+     "la scritta \"SQUINZANO\" su una sola riga, in lettere d'ottone lucido come gli strumenti della banda del paese, sul panno blu "
+     "della divisa con un cordoncino d'oro lungo il bordo. A sinistra una grancassa coi cerchi rossi e la mazza; a destra una "
+     "cornetta d'ottone che suona verso l'alto, con un garofano rosso infilato fra i tubi."),
 ]
 
 

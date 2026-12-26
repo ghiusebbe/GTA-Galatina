@@ -111,7 +111,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace
 - ❌ Le altre 37 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
-**Paesi nuovi, non ancora in gioco** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`)
+**Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora c'è Squinzano)
 - ❌ 22 per primi, 20 in più, 30 scelti nella seconda ricerca e 33 minori: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
@@ -395,7 +395,7 @@ File in `Assets/Salento/Resources/Salento/Personaggi/`, elenco in `personaggi.js
 | Personaggi della storia con un corpo loro | 15: `don_toto`, `mamma_nzina`, `commissaria`, `mesciu_ninu`, `zio_cosimo`, `nonna_tetta`, `ninetta`, `padre_vito`, `don_mimmo`, `gino`, `spada`, `carrozzo`, `greco`, `scarpone`, `pescatore_01` |
 | Scagnozzi e ladri | 3: `scagnozzo_01`, `scagnozzo_02`, `scagnozzo_03` |
 | Carabinieri | 5: `carabiniere_01`..`05`; gli avieri sono gli stessi con la mimetica |
-| Passanti | 23: `folla_uomo_01`..`09`, `folla_donna_01`..`11`, `folla_anziano_01`, `folla_anziana_01`, `folla_elegante_01`; sei di loro recitano nella secondaria di Tuglie, e la sposa è `folla_donna_08` col vestito bianco (`sposa_tex`, `Tools/sposa_vestito.py`) |
+| Passanti | 41: `folla_uomo_01`..`15`, `folla_donna_01`..`15`, `folla_anziano_01`..`04`, `folla_anziana_01`..`04`, `folla_elegante_01`..`02`, `pescatore_02`; i sei anziani da `02` a `04` hanno la testa di modelli che sono vecchi davvero, su corpi Rocketbox (`Tools/anziani.py`, rifatti il 26/12/2026); tutti, come scagnozzi e carabinieri, hanno quattro forme del corpo (`Tools/corporature.py`); diciotto facce e i corpi sono del 26/12/2026, da vedere in gioco; sei di loro recitano nella secondaria di Tuglie, e la sposa è `folla_donna_08` col vestito bianco (`sposa_tex`, `Tools/sposa_vestito.py`) |
 | Banda del paese | 4: `bandista_01`..`04`, dai carabinieri senza fondina, radio e pistola (`Tools/banda_personaggi.py`), con la divisa bordeaux e gli alamari d'oro (`bandista_tex`); il capobanda è `bandista_04` in bianco (`capubanda_tex`). Scritti il 24/12/2026, da provare in gioco. Nella stessa missione di Casarano i due calzolai gemelli sono `pescatore_01` coi vestiti cambiati (`calzolaio_tore_tex`, `calzolaio_carminu_tex`, `Tools/casarano_vestiti.py`) |
 
 Gli ultimi fatti:
@@ -492,7 +492,7 @@ Finiti tutti il 24/12/2026: l'ultimo era il Teatro Politeama Greco di Lecce.
 
 ### Monumenti dei paesi nuovi (chiesti dall'utente il 26/12/2026)
 
-I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi **non sono ancora in gioco**. Quindi:
+I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squinzano è in gioco** (26/12/2026), gli altri **non ancora**. Quindi:
 
 - **Un modello si comincia solo quando il suo paese è in `main`**: prima mancano la via, il terreno e la pianta su cui misurarlo. Fanno eccezione quelli in campagna
   ("Non è in un paese" nelle note): si possono fare già adesso.
@@ -506,8 +506,8 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
-| Squinzano | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
-| Squinzano | Santuario della Santissima Annunziata | 40.440983, 18.045625 | 1 | nella categoria del paese 44 foto, ma una ventina sono scattate dallo spazio |
+| Squinzano (**in gioco**) | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
+| Squinzano (**in gioco**) | Santuario della Santissima Annunziata | 40.440983, 18.045625 | 1 | nella categoria del paese 44 foto, ma una ventina sono scattate dallo spazio |
 | Frigole | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
 | San Pancrazio Salentino | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
@@ -536,7 +536,7 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi": oggi *
 | Fra Squinzano e Casalabate | **Abbazia di Santa Maria di Cerrate** | 40.458588, 18.115593 | 72 | la più bella di tutte: chiesa romanica col portico, pozzo, masseria. **Non è in un paese**: si può fare già adesso |
 | Fra Cellino e San Pancrazio | Tempietto di San Miserino | 40.480027, 17.860723 | 1 | piccolo, ottagonale, in campagna. **Non è in un paese**: si può fare già adesso |
 | Sopra Torre Santa Susanna | Chiesetta di San Pietro a Crepacore | 40.500408, 17.763352 | 2 | bizantina, in campagna. **Non è in un paese**: si può fare già adesso |
-| Squinzano | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
+| Squinzano (**in gioco**) | Chiesa di Mater Domini | 40.433960, 18.049670 | 1 |  |
 | Calimera | Chiesa dell'Immacolata | 40.249944, 18.282599 | 1 |  |
 | Calimera | Chiesetta di San Vito | 40.248293, 18.293233 | 1 | ha dentro la pietra col buco dove si passa a Pasquetta: buona per una missione |
 | Calimera | Stele greca nei giardini pubblici | 40.253870, 18.275902 | 1 | piccola, regalata da Atene; il punto è quello dei giardini |
@@ -562,13 +562,13 @@ L'utente ha chiesto altri modelli per gli stessi paesi. Prima quelli in campagna
 | Paese | Luogo | Punto (lat, lon) | Foto | Note |
 |---|---|---|---|---|
 | Fra Taviano e Racale | Castelforte | 39.980485, 18.057742 | 1 | torre merlata da fiaba su una collina, abbandonata, a picco sulla pianura: buona per una missione. **Non è in un paese**: si può fare già adesso, con una stradina di 440 m |
-| Fra Squinzano e Trepuzzi | Convento di Sant'Elia | 40.422868, 18.026270 | 1 | dei cappuccini (1575), col chiostro; vuoto e spoglio. **Non è in un paese**: si può fare già adesso, la strada è a 60 m |
-| Sopra Ruffano | Chiesa della Madonna della Serra e torre d'avvistamento | 40.001979, 18.235028 | 21 e 2 | in cima alla collina, col panorama. La torre è lì vicino ma il suo punto è da cercare: quello della foto cade in un uliveto. **Non è in un paese**: si può fare già adesso, la strada è a 220 m |
-| Sopra Vaste | Cripta dei Santi Stefani | 40.058857, 18.397100 | 1 | chiesa scavata nel tufo, tre ingressi ad arco (XI secolo). **Non è in un paese**: si può fare già adesso, ma vuole 630 m di stradina e una parete di roccia |
-| Vicino ad Acquarica | Masseria di Celsorizzo: torre e colombaia | 39.909414, 18.240322 | da cercare | la colombaia è del 1550; a 200 m la chiesetta della Madonna dei Panetti, con due absidi (39.911273, 18.240886). **Non è in un paese**: si può fare già adesso, la strada è a 600 m |
+| Fra Squinzano e Trepuzzi | Convento di Sant'Elia | 40.422868, 18.026270 | 1 | dei cappuccini (1575), col chiostro; vuoto e spoglio. **Non è in un paese**: si può fare già adesso, la strada è a 115 m; ma nella mappa accorciata cade sul bordo di Squinzano (raggio 800): il punto va spostato in fuori di un centinaio di metri |
+| Sopra Ruffano | Chiesa della Madonna della Serra e torre d'avvistamento | 40.001979, 18.235028 | 21 e 2 | in cima alla collina, col panorama. La torre è lì vicino ma il suo punto è da cercare: quello della foto cade in un uliveto. **Non è in un paese**: si può fare già adesso, la strada è a 220 m; resta fuori da Ruffano se il suo raggio è sotto i 700 m |
+| Sopra Vaste | Cripta dei Santi Stefani | 40.058857, 18.397100 | 1 | chiesa scavata nel tufo, tre ingressi ad arco (XI secolo). **Non è in un paese**: si può fare già adesso, ma vuole 630 m di stradina e una parete di roccia; resta fuori da Poggiardo se il suo raggio è sotto i 650 m |
+| Vicino ad Acquarica | Masseria di Celsorizzo: torre e colombaia | 39.909414, 18.240322 | da cercare | la colombaia è del 1550; a 200 m la chiesetta della Madonna dei Panetti, con due absidi (39.911273, 18.240886). **Non è in un paese**: si può fare già adesso, la strada è a 630 m; resta fuori da Presicce se il suo raggio è sotto i 750 m e Acquarica non diventa un lobo |
 | Fra Taviano e Racale | Chiesa di Santa Marina | da cercare | 1 | del 1704, con grandi arcate sulla facciata e un affresco ancora visibile: fra le più belle. Metà è nel comune di Racale, quindi quasi di sicuro fuori dal paese |
-| Squinzano | Chiesa di Santa Maria delle Grazie col convento | 40.439241, 18.038187 | 6 | chiesa del Cinquecento, chiostro, piazzale davanti |
-| Squinzano | Monumento ai Caduti | 40.438109, 18.040437 | da cercare | pista da ricontrollare: l'Italia con le ali e il figlio caduto, di Maccagnani, 1928; punto da controllare; skill `salento-monumenti-statue` |
+| Squinzano (**in gioco**) | Chiesa di Santa Maria delle Grazie col convento | 40.439241, 18.038187 | 6 | chiesa del Cinquecento, chiostro, piazzale davanti |
+| Squinzano (**in gioco**) | Monumento ai Caduti | 40.438109, 18.040437 | da cercare | pista da ricontrollare: l'Italia con le ali e il figlio caduto, di Maccagnani, 1928; punto da controllare; skill `salento-monumenti-statue` |
 | San Pancrazio Salentino | Castello arcivescovile | 40.417147, 17.838052 | 1 | palazzo lungo con la scala esterna, su una piazzetta; punto da controllare |
 | San Pancrazio Salentino | Municipio | 40.418351, 17.839115 | 1 | rosso con le cornici bianche e l'orologio in cima |
 | Calimera | Monumento ai Caduti | 40.252710, 18.279364 | da cercare | pista da ricontrollare: Vittoria di bronzo di Antonio Bortone; skill `salento-monumenti-statue` |
@@ -601,9 +601,9 @@ Chiesette, monumenti ai caduti e posti con poche notizie: si fanno se passa un'a
 | Vicino a San Pancrazio | Grotta dell'Angelo | 40.411514, 17.812489 | 1 | scavata nella roccia. **Non è in un paese** |
 | Vicino a San Pancrazio | Santuario di Sant'Antonio alla Macchia | da cercare | da cercare | quello della focara del 17 gennaio; il punto su OpenStreetMap (40.442969, 17.814876) cade su un capannone. **Non è in un paese** |
 | Vicino a Calimera | Chiesa di San Biagio | 40.253550, 18.307410 | da cercare | medievale, mezza sotto terra. **Non è in un paese** |
-| Squinzano | Chiesa del Crocifisso | da cercare | 1 | facciata tonda in alto, giardinetto accanto |
-| Squinzano | Chiesa di San Giuseppe | 40.435500, 18.042453 | 1 | a 44 m dalla chiesa madre |
-| Squinzano | Villa Cleopazzo | 40.433522, 18.037263 | da cercare | oggi biblioteca comunale |
+| Squinzano (**in gioco**) | Chiesa del Crocifisso | da cercare | 1 | facciata tonda in alto, giardinetto accanto |
+| Squinzano (**in gioco**) | Chiesa di San Giuseppe | 40.435500, 18.042453 | 1 | a 44 m dalla chiesa madre |
+| Squinzano (**in gioco**) | Villa Cleopazzo | 40.433522, 18.037263 | da cercare | oggi biblioteca comunale |
 | Frigole | Masseria Libertini | da cercare | da cercare | nella piazza del borgo |
 | Frigole | Idrovore della bonifica | da cercare | da cercare | il punto di Wikidata cade in un allevamento di pesci |
 | San Pancrazio Salentino | Monumento ai Caduti | 40.416754, 17.839227 | da cercare |  |

@@ -15,7 +15,7 @@ Assets/Salento/
   Resources/Salento/suolo.bytes       ← uso del suolo (generato da Tools/genera_suolo.py)
   Resources/Salento/negozi.json       ← i locali (generato da Tools/genera_negozi.py)
   Resources/Salento/veicoli.json      ← nomi dei veicoli e quanto spesso compaiono parcheggiati
-  Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni e folla
+  Resources/Salento/personaggi.json   ← protagonista, vestiti, personaggi delle missioni, folla e corporature
   Resources/Salento/andature.json     ← i modi di camminare: clip e velocità vere (generato da Tools/andature_100style.py; chi li usa è scritto in personaggi.json)
   Resources/Salento/gesti.json        ← i gesti: chi parla, chi ascolta, cenni, come si sta fermi e in posa (generato da Tools/gesti_rocketbox.py)
   Resources/Salento/facciate.json     ← texture delle facciate delle case comuni
@@ -29,6 +29,7 @@ Assets/Salento/
   Resources/Salento/cavalli.json      ← la corsa dei cavalli: nomi, quote, colori delle casacche, puntate (le figure le fa Tools/corsa_cavalli.py)
   Resources/Salento/radio.json        ← le stazioni radio: nome, genere, logo (Hud/<logo>.png, se manca la ruota scrive il nome), cartella dei brani in Radio/, chi parla. Da 3 a 7: "spenta" la aggiunge il gioco
   Resources/Salento/telefono.json     ← il telefono: chi c'è in rubrica e da quando, prezzi, che cosa risponde, facce di chi chiama
+  Resources/Salento/auto_commissione.json ← le auto che cerca Don Mimmo: fra che prezzi, in quanti paesi, premi (quanto vale ogni mezzo: "valore" in veicoli.json)
   Resources/Salento/PsxPost.shader    ← l'effetto immagine in stile PS2
   Resources/Salento/Hud/              ← icone delle armi e dei tasti, figure della missione fallita e compiuta, caratteri, radar e quadranti della HUD, cornice dei menu, ruote delle armi e della radio, telefono con facce e sfondi, logo e dipinti d'avvio (crediti in LEGGIMI.md)
   Resources/Salento/Props/            ← arredi e oggetti ripetuti in JSON leggero (alberi, vetrine, serrande, interno dell'officina)
@@ -117,6 +118,8 @@ Docs/Salento/          storia, missioni, modelli, stile, modding, workflow, road
   modelli/palazzi.py    facciate, insegne e pezzi dei condomini (balconi, tende, panni, condizionatori...), senza Blender: li monta World/OsmTownBuilder.Palazzi.cs
   andature_100style.py  i modi di camminare e di stare fermi dal dataset 100STYLE, senza Blender: li scarica, sceglie il giro migliore, li porta sul nostro scheletro e scrive clip e andature.json
   gesti_rocketbox.py    i gesti dei dialoghi e il modo di stare fermi dalle animazioni di Microsoft Rocketbox, senza Blender: sceglie il pezzo più calmo, scrive clip, gesti.json e gli stati di Personaggio.controller
+  corporature.py        le corporature di passanti, scagnozzi e carabinieri, senza Blender: la differenza fra due corpi MakeHuman portata sui vestiti come forma dell'FBX (Corpo_*); si rilancia dopo aver rifatto un passante
+  anziani.py            gli anziani dei passanti, in Blender: la testa di un modello vecchio davvero (Sketchfab, voci "teste" di folla_salento.json) fusa col collo di un corpo Rocketbox, corpo da anziano, scarpe basse, gonna più lunga; dopo genera_folla_rocketbox.py e prima di corporature.py
   anteprima_andature.py li fa vedere coi personaggi del gioco, con Blender: foglio di pose o video, col pavimento che scorre alla velocità vera
   bagnanti.py           la gente in costume delle spiagge, senza Blender: corpi MakeHuman (corpo_makehuman.py) sullo scheletro e sotto le teste dei passanti (fbx_corpo.py), pose da mare e figure leggere per chi è lontano
   altezze_dbt.py        sagome degli edifici e una prima altezza per isolato dal DBT Puglia (cache in Tools/dbt_cache)

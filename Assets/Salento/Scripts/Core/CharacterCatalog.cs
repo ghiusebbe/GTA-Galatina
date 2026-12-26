@@ -30,9 +30,11 @@ namespace Salento.Core
         public string texture;
         /// <summary>Come cammina e come sta fermo: un id di andature.json. Vuoto: se è "randomizza" pesca dall'archetipo, se no cammina come tutti.</summary>
         public string andatura;
+        /// <summary>Un id di "corporature". Vuoto: se è "randomizza" pesca dall'archetipo, se no resta il corpo del modello.</summary>
+        public string corporatura;
     }
 
-    /// <summary>Un'andatura con quanto spesso esce ("normale" = come tutti).</summary>
+    /// <summary>Un'andatura o una corporatura con quanto spesso esce ("normale" = come tutti).</summary>
     [Serializable]
     public class AndaturaPeso
     {
@@ -55,6 +57,7 @@ namespace Salento.Core
         public List<string> tinteVestiti = new List<string>();
         public List<string> tintePelle = new List<string>();
         public List<AndaturaPeso> andature = new List<AndaturaPeso>();
+        public List<AndaturaPeso> corporature = new List<AndaturaPeso>();
     }
 
     [Serializable]
@@ -71,6 +74,7 @@ namespace Salento.Core
         public List<PlayerOutfitEntry> outfitsGiocatore = new List<PlayerOutfitEntry>();
         public List<CharacterEntry> personaggi = new List<CharacterEntry>();
         public List<CrowdArchetype> archetipi = new List<CrowdArchetype>();
+        public List<Corporatura> corporature = new List<Corporatura>();
         public CrowdSettings folla = new CrowdSettings();
         /// <summary>Come cominciano i nomi dei modelli di donna.</summary>
         public List<string> donne = new List<string>();
@@ -112,6 +116,19 @@ namespace Salento.Core
             string nome = risorsa.Substring(risorsa.LastIndexOf('/') + 1);
             foreach (var d in s_data.donne) if (nome.StartsWith(d, StringComparison.Ordinal)) return true;
             return false;
+        }
+
+        /// <summary>Le corporature che ci sono, nell'ordine del file.</summary>
+        public static IReadOnlyList<Corporatura> Corporature
+        {
+            get { EnsureLoaded(); return s_data.corporature; }
+        }
+
+        /// <summary>null se l'id è vuoto o non c'è.</summary>
+        public static Corporatura GetCorporatura(string id)
+        {
+            if (!string.IsNullOrEmpty(id)) foreach (var c in Corporature) if (c.id == id) return c;
+            return null;
         }
 
         static void EnsureLoaded()

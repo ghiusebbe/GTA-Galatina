@@ -20,7 +20,7 @@ Uso:  python3 Tools/genera_minimappa.py      (rilanciarlo dopo aver cambiato wor
       python3 Tools/genera_minimappa.py --solo-strade        (solo strade.json, mezzo minuto)
 
 Le strade già in strade.json restano come sono, muretti compresi: si tracciano solo quelle che mancano (strade_nuove.py).
-Così anche la ferrovia: un paese nuovo in sorgenti/ferrovia.json fa tracciare solo le tratte che gli mancano.
+Così anche la ferrovia: un paese o una tratta nuova in sorgenti/ferrovia.json fa tracciare solo quello che manca.
 Per rifarne una, toglila da strade.json. Con --da-capo si ritracciano tutte, anche la ferrovia e le superstrade: sposta
 strade già provate, quindi solo se serve davvero. Dopo una strada nuova: genera_rilievo.py, bordi_veri.py,
 bordi_strade.py, genera_cartelli.py, di nuovo questo per i riquadri e di nuovo bordi_strade.py.
@@ -595,6 +595,8 @@ def main():
     ferro = json.load(open(os.path.join(HERE, "sorgenti", "ferrovia.json"), encoding="utf-8")) if any(r["kind"] == "ferrovia" for r in w["roads"]) else {"binari": {}}
     scali = {t: s for t, s in ferro.get("scali", {}).items() if isinstance(s, dict) and s.get("fabbricato")}
     binari = {t: [(tc[t][0] + x, tc[t][1] + z) for x, z in zip(b["punti"][::2], b["punti"][1::2])] for t, b in ferro["binari"].items()}
+    # dove una linea vera esce dalla mappa: due punti (lat, lon), poco prima del confine e in fondo alla campagna che si vede di là
+    oltre = {t: [to_world(*v[:2]), to_world(*v[2:])] for t, v in ferro.get("oltre", {}).items()}
     fuori_binari = []
     for t, l in binari.items():
         for l_ in (l, l[::-1]):
@@ -738,7 +740,7 @@ def main():
         veri = []
         for lat, lon, tipo, classe in json.load(open(os.path.join(sorgenti, "incroci_ferrovia.json"), encoding="utf-8"))["incroci"]:
             veri.append((lat, lon, tipo, classe))
-        dentro_ = binari
+        dentro_ = {**binari, **oltre}
 
         # fasce attorno alle strade: attraversarle costa, corrervi dentro no; svincoli e cavalcavia sono vietati
         PX = 5
@@ -860,9 +862,9 @@ def main():
             fatta = pronte.get(frozenset(x.split(":")[0] for x in (ta, tb)))
             # "paese:0" o "paese:1": da quale capo del binario si parte; senza, quello più vicino
             (ta, ka), (tb, kb) = ((x.split(":") + [""])[:2] for x in (ta, tb))
-            scelta = lambda t, k: [dentro_[t][-int(k)]] if k else [dentro_[t][0], dentro_[t][-1]]
+            scelta = lambda t, k: [dentro_[t][-int(k)]] if k else [dentro_[t][0]] if t in oltre else [dentro_[t][0], dentro_[t][-1]]
             capi = [(a, b) for a in scelta(ta, ka) for b in scelta(tb, kb)
-                    if all(math.dist(c, tc[t]) > towns[t]["radius"] - 30 for c, t in ((a, ta), (b, tb)))]
+                    if all(t in oltre or math.dist(c, tc[t]) > towns[t]["radius"] - 30 for c, t in ((a, ta), (b, tb)))]
             ga, gb = (fatta[0], fatta[-1]) if fatta else min(capi, key=lambda c: math.dist(*c))
             def fuori_(g, t):                                    # si esce dritti dal paese, nella direzione del binario
                 l = dentro_[t] if g == dentro_[t][-1] else dentro_[t][::-1]
@@ -891,18 +893,23 @@ def main():
                 tondo_ = (P(c)[0] - 14, P(c)[1] - 14, P(c)[0] + 14, P(c)[1] + 14)
                 vietato_.paste(vietato.crop(tuple(int(v) for v in tondo_)), tuple(int(v) for v in tondo_[:2]))
             aV = np.asarray(vietato_)
-            via = giro(ea, eb, 25, 10, lambda p: (40 if legge(aV, p) else 0) + (6 if legge(aF, p) else 0)) or giro(ea, eb, 25, 6)
+            passa = [to_world(*v) for v in ferro.get("passa", {}).get(f"{ta}-{tb}", [])]      # dove passa la linea vera, se da sola tirerebbe dritto
+            tappe, pezzo = [ea] + passa + [eb], [ea]
+            for a_, b_ in zip(tappe, tappe[1:]):
+                via = giro(a_, b_, 25, 10, lambda p: (40 if legge(aV, p) else 0) + (6 if legge(aF, p) else 0)) or giro(a_, b_, 25, 6)
+                if via is None:
+                    break
+                via, i = [a_] + via + [b_], 0
+                while i < len(via) - 1:
+                    j = len(via) - 1
+                    while j > i + 1 and not libero(via[i], via[j]):
+                        j -= max(1, (j - i) // 12)
+                    j = max(j, i + 1)
+                    pezzo.append(via[j])
+                    i = j
             if via is None:
                 print(f"  ATTENZIONE: ferrovia {ta}-{tb} senza percorso")
                 continue
-            via, pezzo, i = [ea] + via + [eb], [ea], 0
-            while i < len(via) - 1:
-                j = len(via) - 1
-                while j > i + 1 and not libero(via[i], via[j]):
-                    j -= max(1, (j - i) // 12)
-                j = max(j, i + 1)
-                pezzo.append(via[j])
-                i = j
             pezzo = da_treno(curve_larghe([ga] + pezzo + [gb], lambda p, q: libero(p, q, True)), ta, tb)
             posati.append(pezzo)
             print(f"  ferrovia {ta}-{tb}: {lunga(pezzo):.0f} m")
@@ -1021,8 +1028,14 @@ def main():
         binari_ = {t for t, l in binari.items()}
         linee_ = [s for s in vecchie if s["id"] == "ferrovia"]
         fermate = {t for t in binari_ for s in linee_ for p in s["line"] if math.dist(p, binari[t][0]) < 0.02}
-        if linee_ and binari_ - fermate:                         # un paese nuovo in ferrovia.json: solo le tratte che mancano
-            print("  ferrovia: paesi nuovi", ", ".join(sorted(binari_ - fermate)))
+        capi_ = {tuple(round(v, 2) for v in c): t for t, l in {**binari, **oltre}.items() for c in (l[0], l[-1])}
+        fatte = set()
+        for s in linee_:
+            soste = [capi_[q] for q in (tuple(round(v, 2) for v in p) for p in s["line"]) if q in capi_]
+            fatte |= {frozenset(c) for c in zip(soste, soste[1:])}
+        mancano = [c for c in ferro.get("tratte", []) if frozenset(x.split(":")[0] for x in c) not in fatte]
+        if linee_ and (binari_ - fermate or mancano):            # un paese o una tratta nuova in ferrovia.json: solo quello che manca
+            print("  ferrovia: mancano", ", ".join("-".join(x.split(":")[0] for x in c) for c in mancano))
             strade_ = [s for s in vecchie if s["id"] != "ferrovia"]
             ferrovia(linee_)
             vecchie = strade_

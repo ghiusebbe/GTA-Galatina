@@ -7,7 +7,7 @@ namespace Salento.World
     /// <summary>
     /// Dove finisce la mappa sulla terra ferma, senza montagne finte: la campagna continua, ma lungo la linea "confine" di
     /// world.json corrono recinzioni di campi fotovoltaici, muri a secco alti, muri di masseria e canali col canneto, uno dopo
-    /// l'altro; dove una strada attraversa la linea c'è un cantiere che non finisce mai. Le reti esistono solo attorno alla
+    /// l'altro; dove una strada attraversa la linea c'è un cantiere che non finisce mai, e i binari finiscono a un tronchino. Le reti esistono solo attorno alla
     /// camera, sempre uguali. Chi passa lo stesso lo riporta indietro Core/FuoriMappa.cs; le barche virano da sole (Core/Boat.cs).
     /// I pezzi del cantiere li fa Tools/modelli/confine.py.
     /// </summary>
@@ -609,6 +609,7 @@ namespace Salento.World
         {
             var v = t.varco;
             float R() => (float)rng.NextDouble();
+            bool binario = v.strada.kind == "ferrovia";
             float yaw = Mathf.Atan2(v.dir.x, v.dir.y) * Mathf.Rad2Deg, mezza = v.larga * 0.5f;
             Vector3 z = Su(v.dir), x = new Vector3(z.z, 0f, -z.x);      // z = fuori dalla mappa, x = a destra di chi arriva
             Vector3 P(float destra, float avanti) => Su(v.p) + x * destra + z * avanti;
@@ -620,6 +621,7 @@ namespace Salento.World
             for (int k = 0; k < n; k++)
                 Posa("cfn_pannello", Su(t.a + t.d * (v.t - v.mezza + lungo * (k + 0.5f) / n) + t.n * (k % 2 * 0.1f)), filo + (R() - 0.5f) * 5f);
             Urto(Su(t.a + t.d * (v.t - v.mezza - 0.2f)), Su(t.a + t.d * (v.t + v.mezza + 0.2f)));
+            if (binario) { LineaInterrotta(P, yaw, rng); return; }
 
             // davanti: transenne, poi i blocchi di cemento per tutta la larghezza
             int file = Mathf.Max(1, Mathf.RoundToInt(v.larga / 2.6f));
@@ -640,6 +642,25 @@ namespace Salento.World
             {
                 float avanti = 1.5f + 75f * R() * R(), destra = (R() * 2f - 1f) * (mezza + 1f);
                 m_lib.AddInstanced(R() < 0.35f ? "erba_fiorita" : "erba_secca", P(destra, avanti), R() * 360f, Vector3.one * (0.35f + R() * 0.6f), 160f, false);
+            }
+        }
+
+        /// <summary>I binari proseguono, ma il treno no: un tronchino messo di traverso alla linea e, dietro la recinzione, i mucchi
+        /// di pietrisco mai stesi e l'erba fra le traversine. P: x = a destra, y = avanti, dal punto dove i binari tagliano il confine.</summary>
+        void LineaInterrotta(Punto P, float yaw, System.Random rng)
+        {
+            float R() => (float)rng.NextDouble();
+            Vector3 fine = P(0f, -5f);
+            Ferrovia.Paraurti(m_qui.mesh, m_mats, fine, yaw);
+            Scatola(Rilievo.Su(P(0f, -6.6f) + Vector3.up * 0.65f), Quaternion.Euler(0f, yaw, 0f), new Vector3(2.5f, 1.3f, 0.5f));
+            Posa("cfn_transenna", P(-3.1f, -5.6f), yaw - 12f);
+            Posa("cfn_ghiaia", P(4.2f, 7f), yaw + 25f);
+            Posa("cfn_ghiaia", P(-0.4f, 13f), yaw + 80f);
+            Posa("cfn_baracca", P(-7f, 17f), yaw + 8f);
+            for (int k = 0; k < 90; k++)
+            {
+                float avanti = 1.2f + 75f * R() * R(), destra = (R() * 2f - 1f) * 2.6f;
+                m_lib.AddInstanced(R() < 0.35f ? "erba_fiorita" : "erba_secca", P(destra, avanti), R() * 360f, Vector3.one * (0.35f + R() * 0.5f), 160f, false);
             }
         }
 

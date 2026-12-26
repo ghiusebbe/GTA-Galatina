@@ -1711,6 +1711,16 @@ Logo del paese "Corsano": la scritta "CORSANO" su una sola riga, in lettere di r
 Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse e in rilievo, contorno scuro spesso, disegno curato ma leggibile anche piccolo. I due disegnini stanno attaccati alle lettere, più piccoli del nome, e non le coprono. Il logo occupa quasi tutta la larghezza dell'immagine, con un po' di verde su ogni lato. Vista di fronte, niente persone, nessun marchio reale. Nessun'altra scritta oltre al nome, copiato lettera per lettera. Sfondo verde pieno #00FF00 tutto intorno e dentro i buchi delle lettere: bordo netto, niente ombre, bagliori o sfumature sul verde.
 ```
 
+### L11 · Logo Squinzano
+
+Misura: `--logo 1024 --forte → Resources/Salento/Loghi/squinzano.png`
+
+```
+Formato 21:9, orizzontale.
+Logo del paese "Squinzano": la scritta "SQUINZANO" su una sola riga, in lettere d'ottone lucido come gli strumenti della banda del paese, sul panno blu della divisa con un cordoncino d'oro lungo il bordo. A sinistra una grancassa coi cerchi rossi e la mazza; a destra una cornetta d'ottone che suona verso l'alto, con un garofano rosso infilato fra i tubi.
+Logo del nome di un paese per un videogioco open world anni 2000: lettere spesse e in rilievo, contorno scuro spesso, disegno curato ma leggibile anche piccolo. I due disegnini stanno attaccati alle lettere, più piccoli del nome, e non le coprono. Il logo occupa quasi tutta la larghezza dell'immagine, con un po' di verde su ogni lato. Vista di fronte, niente persone, nessun marchio reale. Nessun'altra scritta oltre al nome, copiato lettera per lettera. Sfondo verde pieno #00FF00 tutto intorno e dentro i buchi delle lettere: bordo netto, niente ombre, bagliori o sfumature sul verde.
+```
+
 ## V · Grafiche di un veicolo solo
 
 Targhette e adesivi che stanno su un mezzo solo. Sul modello il posto c'è già: quando arriva l'immagine Claude la monta.

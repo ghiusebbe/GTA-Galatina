@@ -2,8 +2,52 @@
 
 Idee nate il 23/12/2026 confrontando la nostra mappa con quella di GTA 6. **Niente di questo è ancora fatto**, salvo dove è scritto.
 L'utente vuole prima di tutto qualcosa **da vero action-adventure** (23/12/2026): il cuore sono le voci 1-6, le altre sono contorno.
-Ha tolto i tuffi: non riproporli. Non ha ancora scelto da quale voce partire; la proposta è un covo solo, fatto bene.
+Ha tolto i tuffi: non riproporli. Il 26/12/2026 ha scelto quattro voci nuove, [qui sotto](#scelte-dallutente-26122026): si comincia da quelle.
 Quando una voce si comincia, lo stato va in [DA_FARE.md](DA_FARE.md); quando è nel gioco, in [COSA_CE.md](COSA_CE.md).
+
+## Scelte dall'utente (26/12/2026)
+
+L'utente ha scelto queste quattro fra dodici proposte: vengono **prima** delle altre idee. **La 16 è nel gioco nella prima versione, le altre non sono cominciate.** L'ordine è proposto, dalla più veloce da
+giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dove c'è scritto *proposta* l'utente non si è ancora espresso.
+
+- [ ] **16. Auto su commissione** (poco lavoro): Don Mimmo dà una lista di mezzi da rubare e da portare interi.
+  - **Fatta la prima versione il 26/12/2026** (tre mezzi, una consegna, il prezzo che cala coi danni), da provare in Unity: [DA_FARE.md](DA_FARE.md). Com'è: [COSA_CE.md](COSA_CE.md).
+    **Resta** la scelta alla consegna: il cavallo di ritorno col padrone, l'appuntamento e la quarantena.
+  - Come si gioca: chiami Don Mimmo, ti dice marca, modello e la zona dove gira. La trovi, la rubi, semini i carabinieri e la consegni. Ogni botta abbassa il prezzo.
+  - Alla consegna scegli: a Don Mimmo per i ricambi (meno soldi, subito) o il **cavallo di ritorno**: chiami il padrone e gliela rivendi (più soldi, ma all'appuntamento può
+    esserci chi non ti aspetti). Da `CRONACA.md`: la telefonata fatta dal proprio cellulare, l'auto lasciata "in quarantena" qualche giorno per vedere se ha il localizzatore.
+  - C'è già: il furto con le stelle (`WantedSystem.NotifyCarStolen`), 75 veicoli in `veicoli.json`, i danni (`Car.Health`), Don Mimmo in rubrica (oggi ripara e basta).
+  - Manca: la scena dello scambio.
+  - Da non ripetere: le missioni *Cavallo di ritorno* e *L'Alfa Remo di Don Mimmo* usano già il tema. La lista si apre dopo la prima.
+- [ ] **17. Tassista abusivo** (poco lavoro): turisti ubriachi, spose in ritardo, emigranti alla stazione.
+  - Come si gioca: su un'auto qualsiasi cominci il turno, qualcuno alza la mano, sale e dice dove. La paga dipende da quanto corri; la mancia da quanto lo spaventi: c'è chi
+    vuole correre e chi vomita sui sedili. Ogni cliente ha due o tre battute.
+  - C'è già: il lavoro a livelli col tempo (`SalentoJobs`), chi sale e scende dall'auto nelle missioni (`Imbarca`, `Sbarca` in `MissionManager`), le stazioni.
+  - Manca: clienti fuori dalle missioni, l'indice di spavento (urti, derapate, contromano), le battute per tipo di cliente, un tasto: con **L** in auto oggi parte la corsa a tempo.
+  - *Proposta*: il tassista vero, che sul telefono c'è già, si offende e ti viene a cercare; la missione *Taxi barocco* resta la strada onesta.
+  - Prima versione: Lecce, tre tipi di cliente, una corsa dopo l'altra.
+- [ ] **18. La guerra dei parcheggi** (lavoro medio): d'estate ogni spiaggia ha il suo parcheggiatore abusivo.
+  - Come si gioca: arrivi, c'è uno con la pettorina che ti chiede cinque euro. Paghi, lo cacci o te lo compri. Ci metti uno dei tuoi e incassi ogni giorno, di più
+    quando la spiaggia è piena. Ogni tanto il vecchio padrone torna con gli amici, o passano i vigili.
+  - C'è già: i parcheggi veri coi posti dipinti (Gallipoli 25, Santa Maria al Bagno 13, Leuca 10, San Foca 8, Porto Cesareo 6), i bagnanti che cambiano con l'ora e il tempo
+    (`GenteMare.Quanti`), le risse.
+  - Manca: di chi è ogni parcheggio (salvato, e segnato sulla mappa grande), l'incasso che matura da solo, l'attacco da respingere, chi paga se l'auto la lasci tu.
+  - Si lega a *Il dazio* (il lido di Junior e il suo parcheggio) e a `CRONACA.md` («Il pizzo sugli abusivi», con lo sconto nei giorni fiacchi). Niente fatti o persone vere riconoscibili.
+  - Prima versione: tre parcheggi a Gallipoli.
+- [ ] **19. Rapine ai negozi, con la maschera o senza** (lavoro medio): entri, punti l'arma e la cassa si apre.
+  - **Deciso dall'utente**: **senza maschera** ti riconoscono (la cassiera conosce tua nonna, che poi ti telefona); **con la maschera** niente di tutto questo: nessuno ti riconosce
+    e nessuna battuta su di te, solo la rapina.
+  - Come si gioca: più a lungo minacci più soldi escono, ma più è facile che qualcuno chiami i carabinieri.
+  - *Proposte*: senza maschera quel negozio per qualche giorno non ti serve, e nonna Tetta prima si scandalizza e poi vuole sapere quanto c'era in cassa; con la maschera
+    addosso per strada la gente si allarma, quindi si mette all'ultimo e si toglie presto.
+  - Maschere, *proposta*: il passamontagna dal ferramenta e una maschera di carnevale in cartapesta, leccese. Mai santi (`STORIA.md`, rispetto per le tradizioni).
+  - C'è già: 2.727 negozi, quasi tutti solo facciata; il modo di entrare in una stanza (`SalaSlotInterno`); un oggetto attaccato alla testa (gli occhiali della folla in
+    `CharacterRandomizer`); la nonna in rubrica con le sue risposte.
+  - Manca: almeno un interno piccolo da riusare con arredi diversi (tabacchi, alimentari), la cassiera che alza le mani, la maschera su Uccio, le telefonate **ricevute** fuori
+    dalle missioni, i negozi che si ricordano di te.
+  - Prima versione: un tabacchi a Galatina, il passamontagna, la telefonata della nonna.
+
+**Che cosa le unisce**: soldi che entrano ogni giorno e gente che si ricorda di te. Vanno scritte una volta sola, nel salvataggio, quando si fa la prima che ne ha bisogno (la 18 e la 19).
 
 ## Il cuore: action-adventure
 
@@ -73,6 +117,9 @@ Lavoro grosso:
 
 ## Altre idee
 
+- Proposte all'utente il 26/12/2026 insieme alle quattro scelte, né scelte né scartate: la controra (paese chiuso nel primo pomeriggio), scirocco e tramontana che decidono su quale costa
+  si sta bene, «a ci appartieni?» (la fama paese per paese), i muretti a secco da riparare, l'uliveto della nonna da ripiantare, la frisa da bagnare, l'impero (le attività di Scrascia
+  che rendono soldi), i fuochi d'artificio come arma.
 - Bocce e calcio balilla nei bar, al posto di golf, droni e basket di GTA 6, che col Salento c'entrano poco.
 - Una missione secondaria in ognuno dei sette paesi vuoti (Tuglie e Casarano ce l'hanno dal 24/12/2026).
 
