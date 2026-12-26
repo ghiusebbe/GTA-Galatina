@@ -474,14 +474,13 @@ def f():
 @insegna("lecce_tum")
 def f():
     """Telefonia: tre tamburi accesi che battono, uno più forte dell'altro."""
-    strada((3.2, 1.3), alone=.06)
+    strada((3.2, 1.44), alone=.06)
     for l_, x, r_, c in (("T", -.98, .34, "azzurro"), ("U", -.16, .42, "azzurro"), ("M", .86, .54, "azzurro")):
-        z = luminosa(poligono(90, r_), c, plastica("bianco"), .10, .75, bordo=.030, x=x, y=.03)
+        z = luminosa(poligono(90, r_), c, plastica("bianco"), .10, .75, bordo=.030, x=x, y=.14)
         for k in (.90, .80):
-            sagomato([poligono(90, r_ * k), poligono(90, r_ * k - .008)], .0008, plastica("celeste"), z, .0001, x, .03)
-        piatta(l_, BOWLBY, x, .03, z, None, r_ * .82, plastica("bianco"))
-    piatta("telefonia", FREDOKA, -1.36, -.42, .0008, .66, .125, plastica("blu"), ancora="s")
-    piatta("internet", FREDOKA, -1.36, -.56, .0008, .58, .115, plastica("blu"), ancora="s")
+            sagomato([poligono(90, r_ * k), poligono(90, r_ * k - .008)], .0008, plastica("celeste"), z, .0001, x, .14)
+        piatta(l_, BOWLBY, x, .14, z, None, r_ * .82, plastica("bianco"))
+    piatta("telefonia · internet", FREDOKA, -.62, -.545, .0008, 1.46, .140, plastica("blu"))
 
 
 @insegna("lecce_sommy_bono")
@@ -521,13 +520,13 @@ def f():
     """Prodotti tipici: il tagliere d'ulivo, col manico e il buco, marchiato a fuoco."""
     strada((3.2, 1.2))
     a = fusa(spostata(rett(2.30, .92, .10), -.27, 0), spostata(rett(.70, .24, .11), 1.10, 0), tondo=.06)
-    legno_, buio = vero("oak_veneer_01", 1.1, 0, luce=.95, sporco=.35), sbiadito((.060, .024, .010), (.34, .20, .09), .10)
+    legno_, buio = vero("oak_veneer_01", 1.1, 0, luce=1.35, sporco=.35), sbiadito((.022, .009, .004), (.34, .20, .09), .04)
     sagomato([a, spostata(poligono(30, .055), 1.30, 0)[::-1]], .045, legno_, .010, .012)
     z = .0556
     sagomato([spostata(rett(2.14, .76, .06), -.27, 0), spostata(rett(2.115, .735, .05), -.27, 0)], .0008, buio, z, .0001)
-    piatta("Golosità", LOBSTER, -.27, .120, z, 1.56, .34, buio)
-    piatta("del Salentu", LOBSTER, .04, -.125, z, .96, .17, buio)
-    piatta("prodotti tipici", RYE, -.27, -.295, z, 1.00, .090, buio)
+    piatta("Golosità", LOBSTER, -.27, .170, z, 1.50, .32, buio)
+    piatta("del Salentu", LOBSTER, .06, -.080, z, 1.06, .18, buio)
+    piatta("prodotti tipici", FREDOKA, -.27, -.275, z, 1.04, .100, buio)
 
 
 @insegna("lecce_rebirth34")
@@ -547,8 +546,8 @@ def f():
     oro = metallo("oro", .3, .1, .4)
     z = pannello(rett(2.86, .56, .02), pittura("blu", .4, legno=True), .028, .010, filo=oro, dentro=.030, spesso=.008, y=-.28)
     for s in (-1, 1):
-        piatta("SAN" if s < 0 else "CARLINO", CINZEL, -1.0 if s < 0 else .88, -.225, z, .56 if s < 0 else 1.02, .20, oro, peso=900)
-        piatta("pizze · rustici" if s < 0 else "panzerotti", FREDOKA, -.90 if s < 0 else .88, -.430, z, .84 if s < 0 else .72, .095, pittura("crema", .2))
+        piatta("SAN" if s < 0 else "CARLINO", CINZEL, -.90 if s < 0 else .91, -.215, z, .58 if s < 0 else .92, .20, pittura("giallo", .2), peso=900)
+        piatta("pizze · rustici" if s < 0 else "panzerotti", FREDOKA, -.90 if s < 0 else .88, -.430, z, .86 if s < 0 else .78, .100, pittura("crema", .2))
     z = pannello(arcata(.74, .86, .28), pittura("celeste", .35, lucido=.4), .055, .010, orlo=oro, largo=.040, alto=.018, y=-.10)
     n = pittura("cacao", .15)
     figura_("sitting-dog", 0, -.150, z, .42, n)
@@ -610,8 +609,8 @@ def f():
     for k, l_ in enumerate("301MILA"):
         x = -1.08 + .36 * k
         rosso_ = k > 2
-        o = tornito([(.0, -.165), (.36, -.165), (.36, .165), (.0, .165)], liscio(col("bianco") if not rosso_ else col("rosso"), .4, .3, .2), x, .08, -.285, "X", 90)
-        piatta(l_, OSWALD, x, .08 + (.035 if k == 6 else 0), .0765, None, .33, plastica("nero" if not rosso_ else "bianco", .4), peso=700)
+        scatola(.345, .67, .030, liscio(col("rosso" if rosso_ else "panna"), .4, .3, .2), x, .08, .021, .010)
+        piatta(l_, OSWALD, x, .08 + (.035 if k == 5 else 0), .0518, None, .33, plastica("nero" if not rosso_ else "bianco", .4), peso=700)
     piatta("cucina salentina", OSWALD, 0, -.500, .0008, 1.16, .115, plastica("nero"), spazio=.06, peso=600)
 
 
@@ -623,9 +622,9 @@ def f():
     z = pannello(rett(2.86, 1.00, .01), pittura("terracotta", .55, lucido=.05, ruvido=.7, sporco=.5), .018, .012)
     for w, h_, x, y in ((2.70, .024, 0, .415), (2.70, .024, 0, -.415), (.024, .85, -1.34, 0), (.024, .85, 1.34, 0), (2.70, .016, 0, .275), (2.70, .016, 0, -.275), (.016, .55, .86, 0), (.48, .016, 1.10, 0)):
         scatola(w, h_, .0008, b, x, y, z, 0)
-    piatta("TEZENYS", RACING, -.24, .0, z, 1.92, .30, b)
+    piatta("TEZENYS", RACING, -.24, .075, z, 1.92, .28, b)
     sagomato([poligono(50, .080)], .040, liscio((.70, .85, .06), .8, .05, .1), z, .036, 1.10, .13)
-    piatta("moda donna · uomo", RACING, -.24, -.345, z, 1.10, .090, b)
+    piatta("moda donna · uomo", RACING, -.24, -.175, z, 1.30, .100, b)
 
 
 @insegna("lecce_habaianas")
@@ -650,7 +649,8 @@ def f():
     for i in range(8):
         for j in range(8):
             scatola(.119, .119, .030, (legno1, legno2)[(i + j) % 2], -1.38 + .12 * i, -.42 + .12 * j, .010, .002)
-    scritta("64", MONT, -.96, 0, .041, .78, .46, plastica("rosso", .3, .5), d=.030)
+    pannello(poligono(70, .41), plastica("panna", .3, .5), .008, .0405, smusso=.003, x=-.96)
+    scritta("64", MONT, -.96, 0, .050, .60, .36, plastica("rosso", .3, .5), d=.022)
     z = pannello(rett(1.86, .96, .004), liscio(col("ardesia"), .55, .1, .3), .022, .010, smusso=.002, x=.50)
     piatta("osteria", JOSEFINO, -.30, .215, z, 1.02, None, plastica("bianco"), ancora="s")
     piatta("contemporanea", JOSEFINO, -.30, -.040, z, 1.58, None, plastica("bianco"), ancora="s")
@@ -728,7 +728,7 @@ def f():
     z = pannello(nastro(2.44, .44, .0, .12), raso, .020, .024, smusso=.008, y=-.08)
     p = lambda x, y: (x, y + .12 * (1 - (2 * x / 2.44) ** 2) - .10)
     piatta("Prima Ballerina", PARISIENNE, 0, .015, z, 2.06, .31, plastica("panna"), piega=p, grasso=.006)
-    figura_("ballerina-shoes", 0, .440, .0008, .32, plastica("carminio"), d=.004)
+    figura_("ballerina-shoes", 0, .415, .0008, .27, plastica("carminio"), d=.004)
     piatta("scarpe · borse", PLAYFAIR, 0, -.470, .0008, .96, .105, plastica("carminio"))
 
 
@@ -743,7 +743,7 @@ def f():
     z = pannello(rett(2.10, .60, .03), vero("brown_leather", .5, tinge=(.50, .24, .09), forza=.5, luce=1.5), .012, z)
     b = rett(2.02, .52, .02)
     cuciti(b + b[:1], plastica("panna", .7, 0), z)
-    buio = plastica("cacao", .8, 0)
+    buio = plastica("crema", .7, 0)
     piatta("ALCOT", ALFA, 0, .060, z, 1.42, .28, buio, spazio=.08)
     piatta("moda donna · uomo", ALFA, 0, -.170, z, 1.30, .092, buio)
     for x in (-1.24, 1.24):
@@ -787,7 +787,7 @@ def f():
     for k in range(14):
         x = -1.30 + .20 * k
         sagomato([[(max(-1.35, x - .10), -.45), (min(1.35, x), -.45), (min(1.35, x + .10), -.32), (max(-1.35, x), -.32)]], .0008, n, z + .0008, .0001)
-    piatta("AW", STAAT, -1.02, .095, z, None, .56, n)
+    piatta("AW", STAAT, -.99, .095, z, .66, .52, n)
     piatta("OFFICINA", STAAT, .34, .165, z, 1.78, .36, n, spazio=.02)
     piatta("moda donna · uomo", STAAT, .34, -.150, z, 1.50, .120, n, spazio=.05)
     for x in (-1.36, 1.36):
@@ -864,11 +864,12 @@ def f():
         sagomato([[(x, p(x)) for x in qs] + [(b_, .59), (a, .59)]], .010, (ros, gia, ros)[i], .030, .002)
     z = .0412
     for x in (-.92, .92):
-        figura_("lion", x, .06, z, .56, oro)
+        figura_("lion", x, .425, z, .30, oro)
     piatta("AL", META, 0, .400, z, None, .140, plastica("carminio"))
     scatola(2.76, .37, .004, stoffa("nero", .22), 0, .075, z + .0012, .001)
     piatta("FANFULLA", META, 0, .080, z + .0056, 2.30, .23, oro)
-    piatta("cucina salentina", META, 0, -.260, z, .84, .080, plastica("carminio"))
+    piatta("cucina", META, 0, -.225, z, None, .110, plastica("carminio"), grasso=.003)
+    piatta("salentina", META, 0, -.355, z, None, .110, plastica("carminio"), grasso=.003)
 
 
 @insegna("lecce_pulred_pork")
@@ -901,7 +902,7 @@ def f():
     figura_("skull-crossed-bones", -.86, .02, z, .82, b)
     piatta("JOLLY", SANCREEK, .46, .220, z, 1.24, .30, b)
     piatta("ROGER", SANCREEK, .46, -.115, z, 1.30, .30, b)
-    piatta("caffè · aperitivi", SANCREEK, .46, -.370, z, 1.06, .100, sbiadito(col("rosso"), col("nero"), .15))
+    piatta("caffè · aperitivi", SANCREEK, .46, -.370, z, 1.06, .100, sbiadito(col("giallo"), col("nero"), .15))
     for x in (-1.32, 0, 1.30):
         O.borchia(x, .48, z, .018, metallo("ottone"))
 
