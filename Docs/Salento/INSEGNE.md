@@ -2,7 +2,7 @@
 
 Scritto da `Tools/insegne_elenco.py`, non modificare a mano: si rifà da solo quando si installa un'insegna.
 
-**469 negozi su 2816 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
+**469 negozi su 2826 hanno l'insegna disegnata.** Gli altri hanno il pannello semplice che compone il gioco (colore, nome, icona):
 va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quelle dei locali più in vista.
 
 ![Tutte le insegne disegnate](anteprime/insegne.jpg)
@@ -39,6 +39,7 @@ va bene così, un'immagine ciascuno peserebbe più di 300 MB. Si disegnano quell
 | Torre Colimena | 5 | 9 |
 | Santa Maria al Bagno | 4 | 49 |
 | Noha | 3 | 3 |
+| Frigole | - | 10 |
 
 ## Già fatte
 
@@ -217,3 +218,4 @@ che non ce l'hanno, dal più vicino a una missione o a un monumento.
 - **San Cataldo**: Bar Ivonne, Bar Pasticceria Ibone, Macelleria Tarandini, Ristorante La Filiale al Mare, Pizzeria Il Pescatorino, Pasticceria Plebea
 - **Torre Colimena**: Ristorante Da Luciu, Ristorante La Scogliera, Ristorante Sài, Bar Principe Sole
 - **Santa Maria al Bagno**: Ristorante Larillò, Ristorante Santa Feliciona, Ristorante Pinsa Cri, Caffè La Caffetteria, Gelateria Invidia, Caffè Not Only Vino
+- **Frigole**: Ristorante Da Ronzinu, Pub Brasserie Racor, Caffè Uno Caffè, Alimentari Vecchi Sapori della Bonifica, Edicola Non Solo Giornali, Friggitoria Fratelli Lupelli

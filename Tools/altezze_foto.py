@@ -6,7 +6,8 @@ La carta dà una gronda per ogni corpo, ma non tutti i corpi ne hanno una: un is
 diventa alto dappertutto. Accanto a Santa Maria della Grazia, a Lecce, due casette di 10,5 m diventavano di 19 e coprivano la chiesa.
 Le correzioni stanno in Tools/sorgenti/altezze_foto.json: paese, un punto dentro la casa (metri dal centro del paese), la zona che
 cambia, l'altezza vera e come è stata misurata. La parte di casa dentro la zona viene staccata e prende l'altezza nuova;
-i lati del taglio diventano muri fra due case (`comuni`), come in stacca_case.py.
+i lati del taglio diventano muri fra due case (`comuni`), come in stacca_case.py. Dove la carta non ha proprio le altezze (Frigole a
+ovest) una voce sola ne ha tante: vedi in_blocco().
 
 Si può rilanciare quante volte si vuole: chi ha già l'altezza giusta non si tocca. Va rilanciato dopo altezze_ctr.py, che riscrive le
 case; poi genera_negozi.py --senza-insegne --fermi e genera_minimappa.py --paesi <paese>.
@@ -21,6 +22,8 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, QUI)
 from altezze_dbt import SPECIALI, area, dentro  # noqa: E402
 from stacca_case import RES, antiorario, casa, meno  # noqa: E402
+
+CAPANNI = {"shed", "hut", "greenhouse", "garage", "garages", "roof", "carport", "cabin", "container"}   # questi restano bassi
 
 
 def alta(b, h):
@@ -52,6 +55,22 @@ def correggi(case, voce):
     return out, fatte
 
 
+def in_blocco(case, voce):
+    """Tante case in una volta: "case" = [x, y, altezza] di un punto dentro ognuna; "almeno" = [m², altezza]: le case più grandi di così
+    che la carta non misura ("gronda" manca) non stanno più basse. Rende quante cambiate."""
+    fatte = 0
+    for b in case:
+        if b["kind"] in SPECIALI or "gronda" in b:
+            continue
+        p = [tuple(q) for q in zip(b["points"][::2], b["points"][1::2])]
+        h = next((h for x, y, h in voce.get("case", ()) if dentro((x, y), p)), b["height"])
+        if "almeno" in voce and abs(area(p)) >= voce["almeno"][0] and b["kind"] not in CAPANNI:
+            h = max(h, voce["almeno"][1])
+        fatte += abs(h - b["height"]) > 0.05
+        b["height"] = h
+    return fatte
+
+
 def main(paesi):
     voci = json.load(open(os.path.join(QUI, "sorgenti", "altezze_foto.json"), encoding="utf-8"))["voci"]
     for paese in sorted({v["paese"] for v in voci}):
@@ -63,7 +82,10 @@ def main(paesi):
         if json.dumps(d, ensure_ascii=False, separators=(",", ":")) != testo.strip():
             sys.exit(f"{f}: formato inatteso, non lo riscrivo")
         for v in (v for v in voci if v["paese"] == paese):
-            d["buildings"], n = correggi(d["buildings"], v)
+            if "zona" in v:
+                d["buildings"], n = correggi(d["buildings"], v)
+            else:
+                n = in_blocco(d["buildings"], v)
             quante += n
         if quante:
             open(f, "w", encoding="utf-8", newline="").write(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + testo[len(testo.rstrip()):])
