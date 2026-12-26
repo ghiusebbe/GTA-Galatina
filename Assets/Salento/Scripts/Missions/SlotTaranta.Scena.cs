@@ -268,10 +268,7 @@ namespace Salento.Missions
         IEnumerator Tira(Macchina m, PosaCarte mano, bool io)
         {
             if (mano != null)
-            {
-                mano.DalVentaglio = 0f;
                 for (float t = 0f; t < 1f && mano != null; t += Time.deltaTime / 0.38f) { mano.Destra = Presa(m); mano.Tende = t; yield return null; }
-            }
             Suona(m, "leva", io ? 0.9f : 0.5f);
             for (float t = 0f; t < 1f; t += Time.deltaTime / 0.26f)
             {

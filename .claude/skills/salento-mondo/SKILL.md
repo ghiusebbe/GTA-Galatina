@@ -160,6 +160,8 @@ In `world.json` e nei paesi le coordinate restano in pianta: la quota la mette i
   Vale anche fuori dai paesi (`portoselvaggio`): `--largo 6` prende 150 metri per parte, e con `terrenoVero` il rilievo lì non cambia.
 - **Punta di costa fuori dai paesi** (le torri di Porto Cesareo): accorciata e semplificata diventerebbe uno spuntone largo pochi metri. La riva vera a misura reale sta in
   `Tools/sorgenti/punte.json` e la mette `python3 Tools/punte.py` (costa e suoli); va rilanciato dopo `costa_osm.py` e dopo `genera_suolo.py`, che la cancellano, e prima di `genera_rilievo.py`.
+  Dove la costa è alta, `parete` dà l'altezza della scogliera punto per punto (Torre dell'Alto). Dopo `genera_rilievo.py` **sempre** `python3 Tools/luoghi_mossi.py`: dice quali luoghi già fatti hanno
+  cambiato terreno. Un promontorio può finire davanti a un modello vicino (stava per interrare la caletta di Porto Selvaggio), e una punta lunga quanto non deve sposta le scogliere fino a Castro (vedi `_note` in `punte.json`).
   Il luogo vuole `"terrenoVero": true` e una `spianata` con `"netta": true`, che si applica per ultima e non viene tirata giù dal mare vicino.
 - **Bosco attorno a un luogo fuori dai paesi**: `PINETE` in `Tools/genera_suolo.py`, poi `python3 Tools/genera_suolo.py --solo-pinete` (non scarica niente). In `suolo.bytes`
   il mare ha la stessa classe della terra (0): chi cambia le classi a mano deve togliere l'acqua con la linea di costa.
