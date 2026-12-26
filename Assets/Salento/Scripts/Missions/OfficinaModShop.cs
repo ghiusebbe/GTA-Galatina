@@ -49,7 +49,7 @@ namespace Salento.Missions
         float m_msgUntil;
 
         public bool Active => m_car != null;
-        /// <summary>Auto di servizio (carabinieri, polizia, vigili del fuoco, taxi): si ripara e basta.</summary>
+        /// <summary>Mezzo di servizio (carabinieri, polizia, vigili del fuoco, ambulanza, taxi): si ripara e basta.</summary>
         bool Vietata => CatalogoOfficina.Vietata(m_car.Model);
 
         public void Open(string shopTitle, Car car, SalentoSave save)
@@ -68,7 +68,7 @@ namespace Salento.Missions
             m_msg = null;
 
             // le elaborazioni già comprate valgono per ogni mezzo che porti in officina
-            if (Vietata) Say("È un'auto di servizio: qui si ripara e basta.");
+            if (Vietata) Say("È un mezzo di servizio: qui si ripara e basta.");
             else if (car.TurboLevel < save.carTurboLevel || car.ArmorLevel < save.carArmorLevel || car.HandlingLevel < save.carHandlingLevel)
             {
                 ApplyTuning();
@@ -263,7 +263,7 @@ namespace Salento.Missions
                     case Kind.Wheels: return "La finitura dei cerchi: la vedi addosso prima di pagare.";
                     case Kind.Performance: return "Motore, assetto e carrozzeria: valgono per tutti i mezzi che porti qui.";
                     case Kind.Doors: return "Per guardare gli interni.";
-                    case Kind.Exit: return Vietata ? "Carabinieri, Polizia, Vigili del Fuoco e taxi: Don Mimmo li ripara e basta." : "Torni in strada con le modifiche pagate.";
+                    case Kind.Exit: return Vietata ? "I mezzi di servizio Don Mimmo li ripara e basta." : "Torni in strada con le modifiche pagate.";
                     default: return "Scorri i pezzi: quello evidenziato si vede subito sull'auto.";
                 }
             }

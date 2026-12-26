@@ -923,8 +923,8 @@ def main():
         auto, da_rifare = modifiche_veicoli.elenco(), []
         with open(os.path.join(ROOT, "veicoli.json"), encoding="utf-8") as f:
             for v in json.load(f)["veicoli"]:
-                if (v.get("marca") in ("Carabinieri", "Polizia", "Vigili del Fuoco", "Taxi")) != (v["model"] in cat["vietate"]):
-                    errors.append(f"modifiche.json: 'vietate' deve avere le auto di carabinieri, polizia, vigili del fuoco e taxi, e solo quelle: guarda la {v['model']}")
+                if (v.get("marca") in ("Carabinieri", "Polizia", "Vigili del Fuoco", "Ambulanza", "Taxi")) != (v["model"] in cat["vietate"]):
+                    errors.append(f"modifiche.json: 'vietate' deve avere i mezzi di carabinieri, polizia, vigili del fuoco, ambulanza e taxi, e solo quelli: guarda la {v['model']}")
         for f in os.listdir(modifiche_veicoli.USCITA):
             if f.endswith(".bytes") and f != "cerchi.bytes" and f[:-6] not in auto:
                 warnings.append(f"VeicoliModifiche/{f}: quest'auto non si modifica, il file non serve")

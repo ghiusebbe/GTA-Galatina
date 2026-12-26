@@ -310,7 +310,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Motori a vista che escono dal cofano (compressore, V8, trombette, turbina), dietro sulle auto col motore dietro; il Cinquino gira col cofano aperto.
   - Sette fra alettoni, visiere e veneziane, prese d'aria, labbro, fanaliera, bullbar, scarichi laterali e ciminiere, minigonne, passaruota larghi, pedane.
   - Strisce, tricolore, fiamme, fascia da rally col 73, sette cerchi da verniciare, portapacchi con la roba del mare, neon sotto la scocca, l'impianto da festa sull'Apetta.
-  - Le auto di carabinieri, polizia e vigili del fuoco e i taxi si riparano e basta.
+  - Le auto di carabinieri, polizia e vigili del fuoco, l'ambulanza e i taxi si riparano e basta.
 - In mare si nuota e si guidano gozzi e motoscafi.
 
 ### Aeroporto militare

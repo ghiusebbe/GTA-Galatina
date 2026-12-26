@@ -52,7 +52,7 @@ namespace Salento.Core
         public static Categoria[] Categorie { get { Leggi(); return s_dati.categorie; } }
         public static Pezzo[] Pezzi { get { Leggi(); return s_dati.pezzi; } }
 
-        /// <summary>Auto di carabinieri, polizia, vigili del fuoco e taxi: in officina si riparano e basta, niente pezzi, vernice o elaborazioni.</summary>
+        /// <summary>Mezzi di servizio (carabinieri, polizia, vigili del fuoco, ambulanza, taxi): in officina si riparano e basta, niente pezzi, vernice o elaborazioni.</summary>
         public static bool Vietata(int model)
         {
             Leggi();
