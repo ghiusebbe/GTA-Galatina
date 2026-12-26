@@ -131,6 +131,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - **Porto Selvaggio**: si lascia l'auto al parcheggio sotto il portale di legno e si scende a piedi nella pineta. C'è la radura coi tavoli, il giro dei pini, il belvedere con la panca sul mare e una scalinata di tronchi (92 gradini) che porta alla caletta di ciottoli con la sorgente fredda. Le frecce di legno dicono dove andare. I pini sono pini d'Aleppo, storti dal vento, e il bosco continua tutt'attorno.
 - Subito a sud di Otranto, in fondo a una sterrata che esce da Via Orte, **Torre del Serpe**: il rudere tondo dello stemma della città, aperto a metà, sul ciglio
   della scogliera. Dalla finestra si vede il mare.
+  Lungo la stessa sterrata, sul pianoro, c'è la **Torre dell'Orte**: un fortino quadrato, largo e basso, coi cespugli che pendono dai muri, la stalla addossata e il vecchio recinto.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
 - Fra Cutrofiano e Melpignano c'è la **Cava di pietra** delle missioni: gradoni di tufo segato su cui si sale a piedi, tre gallerie, la vecchia gru e i fusti che non dovrebbero esserci. Si entra dal cancello o dal passaggio laterale.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
