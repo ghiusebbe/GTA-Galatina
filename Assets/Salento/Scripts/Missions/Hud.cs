@@ -410,19 +410,31 @@ namespace Salento.Missions
             if (Posa(Posto.Salire, ref r, -1, Screen.height * 0.3f)) Invito(tasto, testo, r.center.x, r.center.y - 2f * u, corpo);
         }
 
+        static readonly KeyCode[] s_unTasto = new KeyCode[1];
+        static readonly string[] s_unaAzione = new string[1];
+
         /// <summary>L'invito davanti a un luogo o a chi dà una missione: titolo, che cosa è, e il tasto.</summary>
         public static void InvitoLuogo(string titolo, Color colore, string sotto, KeyCode tasto, string azione)
+        {
+            s_unTasto[0] = tasto;
+            s_unaAzione[0] = azione;
+            InvitoLuogo(titolo, colore, sotto, s_unTasto, s_unaAzione, 1);
+        }
+
+        /// <summary>Lo stesso, quando si può fare più di una cosa: una riga per tasto.</summary>
+        public static void InvitoLuogo(string titolo, Color colore, string sotto, KeyCode[] tasti, string[] azioni, int quante)
         {
             if (!Adesso || PlayerController.TelefonoAperto) return;
             float u = U, posto = 700f * u, cx = Screen.width * 0.5f;
             float corpo = 40f * u * Mathf.Min(1f, posto / Mathf.Max(1f, LargaRiga(titolo, 40f * u, Mano.Penna)));
-            float hs = AltoParagrafo(sotto, posto, 27f * u), alto = 60f * u + hs + 48f * u;
-            float larga = Mathf.Max(LargaRiga(titolo, corpo, Mano.Penna), Mathf.Min(posto, LargaRiga(sotto, 27f * u)), LargoInvito(tasto, azione, 30f * u));
+            float hs = AltoParagrafo(sotto, posto, 27f * u), alto = 60f * u + hs + 48f * u * quante;
+            float larga = Mathf.Max(LargaRiga(titolo, corpo, Mano.Penna), Mathf.Min(posto, LargaRiga(sotto, 27f * u)));
+            for (int i = 0; i < quante; i++) larga = Mathf.Max(larga, LargoInvito(tasti[i], azioni[i], 30f * u));
             var r = new Rect(cx - larga * 0.5f, Screen.height * 0.62f - 44f * u, larga, alto);
             if (!Posa(Posto.Luogo, ref r, -1, Screen.height * 0.3f)) return;
             Riga(titolo, cx, r.y + 44f * u, corpo, colore, 0.5f, Mano.Penna);
             Paragrafo(sotto, cx, r.y + 56f * u, posto, 27f * u, Color.white, true);
-            Invito(tasto, azione, cx, r.y + 60f * u + hs + 24f * u, 30f * u);
+            for (int i = 0; i < quante; i++) Invito(tasti[i], azioni[i], cx, r.y + 60f * u + hs + (24f + 48f * i) * u, 30f * u);
         }
 
         /// <summary>Una riga in alto, sotto l'obiettivo: avvisi del lavoro, del jet. Falso se per ora non c'è posto.</summary>

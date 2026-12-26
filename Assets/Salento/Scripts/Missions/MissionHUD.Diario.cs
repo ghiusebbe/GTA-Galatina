@@ -206,7 +206,7 @@ namespace Salento.Missions
         static void PaginaNumeri(SalentoSave s, Rect r)
         {
             if (!Hud.Adesso) return;
-            float u = Hud.U, alta = Mathf.Min(54f * u, r.height / 14f);
+            float u = Hud.U, alta = Mathf.Min(54f * u, r.height / 15f);
             var riga = new Rect(r.x, r.y, r.width, alta);
             void Dato(string nome, string valore, Color colore) { Menu.Dato(riga, nome, valore, colore); riga.y += alta; }
             Dato("Giocate in sala slot", $"{s.betsPlaced}, vinte {s.betsWon}", Hud.Panna);
@@ -218,6 +218,8 @@ namespace Salento.Missions
             Dato("Mieru bevuto", $"{s.bicchieriMieru} {(s.bicchieriMieru == 1 ? "bicchiere" : "bicchieri")}, {s.sbornie} {(s.sbornie == 1 ? "sbornia" : "sbornie")}", Hud.Panna);
             Dato("Auto portate a Don Mimmo", s.autoPortate == 0 ? "0" : $"{s.autoPortate}, {Hud.Euro(s.autoGuadagno)}", Hud.Panna);
             Dato("Clienti da tassista abusivo", s.taxiClienti == 0 ? "0" : $"{s.taxiClienti}, {Hud.Euro(s.taxiGuadagno)}", Hud.Panna);
+            int miei = Parcheggi.Miei(s);
+            Dato("Parcheggi", $"{miei} su {Parcheggi.R.parcheggi.Count}" + (s.parcheggiIncasso > 0 ? $", {Hud.Euro(s.parcheggiIncasso)} ritirati" : ""), miei > 0 ? Hud.Verde : Hud.Panna);
             Dato("Taglie riscosse", Hud.Numero(s.bountiesCompleted), Hud.Panna);
             Dato("Pasticciotti mangiati", Hud.Numero(s.pasticciottiEaten), Hud.Panna);
             Dato("Auto: motore", $"livello {s.carTurboLevel} di 3", Hud.Tufo);

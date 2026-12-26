@@ -25,14 +25,15 @@ giocare. Quello che c'è già è stato controllato nel codice il 26/12/2026; dov
   - Manca: clienti fuori dalle missioni, l'indice di spavento (urti, derapate, contromano), le battute per tipo di cliente, un tasto: con **L** in auto oggi parte la corsa a tempo.
   - *Proposta*: il tassista vero, che sul telefono c'è già, si offende e ti viene a cercare; la missione *Taxi barocco* resta la strada onesta.
   - Prima versione: Lecce, tre tipi di cliente, una corsa dopo l'altra.
-- [ ] **18. La guerra dei parcheggi** (lavoro medio): d'estate ogni spiaggia ha il suo parcheggiatore abusivo.
+- [x] **18. La guerra dei parcheggi** (lavoro medio): d'estate ogni spiaggia ha il suo parcheggiatore abusivo.
+  - **Fatta il 26/12/2026** (tre parcheggi a Gallipoli: stazione, lungomare, porto), da provare in Unity: [DA_FARE.md](DA_FARE.md). Com'è: [COSA_CE.md](COSA_CE.md).
   - Come si gioca: arrivi, c'è uno con la pettorina che ti chiede cinque euro. Paghi, lo cacci o te lo compri. Ci metti uno dei tuoi e incassi ogni giorno, di più
     quando la spiaggia è piena. Ogni tanto il vecchio padrone torna con gli amici, o passano i vigili.
   - C'è già: i parcheggi veri coi posti dipinti (Gallipoli 25, Santa Maria al Bagno 13, Leuca 10, San Foca 8, Porto Cesareo 6), i bagnanti che cambiano con l'ora e il tempo
     (`GenteMare.Quanti`), le risse.
-  - Manca: di chi è ogni parcheggio (salvato, e segnato sulla mappa grande), l'incasso che matura da solo, l'attacco da respingere, chi paga se l'auto la lasci tu.
+  - Mancava, e adesso c'è: di chi è ogni parcheggio (salvato, e segnato sulla mappa grande), l'incasso che matura da solo, l'attacco da respingere, chi paga se l'auto la lasci tu.
   - Si lega a *Il dazio* (il lido di Junior e il suo parcheggio) e a `CRONACA.md` («Il pizzo sugli abusivi», con lo sconto nei giorni fiacchi). Niente fatti o persone vere riconoscibili.
-  - Prima versione: tre parcheggi a Gallipoli.
+  - *Per dopo*: gli altri paesi di mare; il pizzo sugli abusivi della cronaca, con qualcuno che vuole la sua parte su quello che incassi.
 - [ ] **19. Rapine ai negozi, con la maschera o senza** (lavoro medio): entri, punti l'arma e la cassa si apre.
   - **Deciso dall'utente**: **senza maschera** ti riconoscono (la cassiera conosce tua nonna, che poi ti telefona); **con la maschera** niente di tutto questo: nessuno ti riconosce
     e nessuna battuta su di te, solo la rapina.

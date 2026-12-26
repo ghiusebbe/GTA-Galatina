@@ -685,7 +685,7 @@ def main():
     #     Prima delle strade, così ci arrivano già alla quota giusta, e di nuovo dopo: dentro non resta un centimetro di dislivello
     campi_volo = []
     for poi in mondo["pois"]:
-        if poi.get("landmark") == "aeroporto":
+        if poi.get("landmark") in ("aeroporto", "pista"):       # e la pista di guerra di San Pancrazio, col raccordo corto: il paese è vicino
             x, z = luogo(poi)
             giro = [(x + float(a), z + float(b)) for a, b in (v.split(",") for v in poi["clearArea"].split(";"))]
             d = np.full(h.shape, 1e9)
@@ -697,11 +697,11 @@ def main():
             d = np.where(np.array(im, dtype=bool), 0.0, d)
             q = round(float(np.median(h[d == 0])), 1)
             print(f"{poi['id']}: in piano a {q:.1f} m (prima da {h[d == 0].min():.1f} a {h[d == 0].max():.1f})")
-            campi_volo.append((d, q))
+            campi_volo.append((d, q, 190.0 if poi["landmark"] == "aeroporto" else 120.0))
 
     def spiana_basi(h, sfuma):
-        for d, q in campi_volo:
-            w = 1.0 - smoothstep(38.0, sfuma, d)        # 38 m: tutte le celle da 25 m che toccano la base
+        for d, q, largo in campi_volo:
+            w = 1.0 - smoothstep(38.0, min(sfuma, largo), d)        # 38 m: tutte le celle da 25 m che toccano la base
             h = h * (1 - w) + q * w
         return h
 

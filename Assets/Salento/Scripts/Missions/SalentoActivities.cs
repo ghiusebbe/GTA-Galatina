@@ -379,7 +379,7 @@ namespace Salento.Missions
                     cand = null;
                 else if (cand != null && (ped.IsInBoat || ped.IsInPlane))
                     cand = null;
-                if (TavoloBriscola.Vicino || TavoloPatrunu.Vicino) cand = null;       // accanto a un tavolo da gioco il tasto serve a sedersi
+                if (TavoloBriscola.Vicino || TavoloPatrunu.Vicino || GuerraParcheggi.Vicino) cand = null;       // accanto a un tavolo da gioco il tasto serve a sedersi, col parcheggiatore a pagare
 
                 NearbySpot = cand;
                 if (NearbySpot != null && Salento.Core.Comandi.Giu(interactKey) && NearbySpot.type == ActivityType.Garage

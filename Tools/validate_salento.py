@@ -30,7 +30,7 @@ RES_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Asset
 HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$")
 STEP_TYPES = {"dialogue", "goto", "deliver", "spawnVehicle", "enterVehicle", "spawnPeds", "killAll", "protect",
               "escape", "wait", "timer", "clearTimer", "setHour", "giveWeapon", "despawn", "attack", "message", "bet", "heal", "chase", "playAs", "incendio", "fuochiArtificio", "scoppio"}
-LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione", "aeroporto",
+LANDMARKS = {"", None, "insegna", "negozio", "piazza", "chiesa", "basilica", "cappella", "guglia", "castello", "faro", "stazione", "aeroporto", "pista",
              "pasticceria", "bar", "palazzo", "casa", "mercato", "frantoio", "fornace", "masseria", "porto",
              "cava", "pineta", "quercia", "giardino", "porta"}
 
@@ -1014,6 +1014,65 @@ def main():
                     errors.append(f"tassista.json, tassista '{scena}': ogni riga vuole 'text' e chi parla: '{{io}}' o 'Il tassista'")
     except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
         errors.append(f"tassista.json non si legge ({e!r})")
+
+    # --- parcheggi.json: la guerra dei parcheggi (Missions/Parcheggi.cs, Missions/GuerraParcheggi.cs)
+    try:
+        guerra = json.load(open(os.path.join(ROOT, "parcheggi.json"), encoding="utf-8"))
+        gente = {p["model"] for p in json.load(open(os.path.join(ROOT, "personaggi.json"), encoding="utf-8-sig"))["personaggi"]}
+        dati = json.load(open(os.path.join(ROOT, "towns", guerra["citta"] + ".json"), encoding="utf-8"))
+        aree = [list(zip(a["points"][::2], a["points"][1::2])) for a in dati["areas"] if a.get("kind") == "parcheggio"]
+
+        def contiene(bordo, p):
+            dentro = False
+            for (x1, y1), (x2, y2) in zip(bordo, bordo[1:] + bordo[:1]):
+                if (y1 > p[1]) != (y2 > p[1]) and p[0] < (x2 - x1) * (p[1] - y1) / (y2 - y1) + x1:
+                    dentro = not dentro
+            return dentro
+
+        for campo in ("prezzo", "valido", "premio", "marsupio", "respiro"):
+            if not guerra.get(campo, 0) > 0:
+                errors.append(f"parcheggi.json: '{campo}' manca o è zero")
+        for campo in ("primo", "cacciato", "comprato"):
+            if len(guerra[campo]) != 2 or not 0 < guerra[campo][0] <= guerra[campo][1]:
+                errors.append(f"parcheggi.json: '{campo}' vuole due ore, dalla più corta alla più lunga")
+        if not 0 < guerra["graffio"] < 0.5 or not 0 <= guerra["vigili"] <= 100 or not 0 <= guerra["apre"] < guerra["chiude"] <= 32:
+            errors.append("parcheggi.json: 'graffio', 'vigili' o gli orari non vanno bene")
+        visti, nomi = set(), set()
+        for p in guerra["parcheggi"]:
+            chi = f"parcheggi.json: '{p.get('id')}'"
+            if not p.get("id") or p["id"] in visti or not p.get("nome") or not p.get("al"):
+                errors.append(f"{chi}: 'id' c'è due volte, o mancano 'nome' e 'al'")
+            visti.add(p.get("id"))
+            if not any(contiene(b, p["dentro"]) for b in aree):
+                errors.append(f"{chi}: il punto 'dentro' non cade in nessun parcheggio di {guerra['citta']}")
+            if math.dist(p["dentro"], p["posto"]) > 160:
+                errors.append(f"{chi}: 'posto' è a più di 160 m dal parcheggio")
+            if abs(sum(p["gente"]) - 1) > 0.01 or not p["alOra"] > 0 or not p["compra"] > 0:
+                errors.append(f"{chi}: 'gente' deve fare 1 in tutto, 'alOra' e 'compra' più di zero")
+            for di, frasi, scene in (("padrone", "guida basta botta nonpaga", "chiede paga vento vendi nosordi caccia perde torna"),
+                                     ("mio", "guida basta botta tieni", "ecco vuoto attacco salvo perso vigili controllo")):
+                q = p[di]
+                if not q.get("nome") or q["nome"] in nomi or q.get("model") not in gente or q.get("borghese", q["model"]) not in gente:
+                    errors.append(f"{chi}, '{di}': il nome manca o c'è due volte, o il personaggio non esiste")
+                nomi.add(q.get("nome"))
+                for quando in frasi.split():
+                    if not q.get(quando) or any(not isinstance(s, str) or not 0 < len(s) <= 70 for s in q[quando]):
+                        errors.append(f"{chi}, '{di}': '{quando}' vuole almeno una frase, e nel fumetto ci stanno 70 caratteri")
+                for quando in scene.split():
+                    ammessi = ("{io}", "{lui}") + (("Il vigile",) if quando == "controllo" else ())
+                    for l in q.get(quando) or [{}]:
+                        if not l.get("text") or l.get("speaker") not in ammessi:
+                            errors.append(f"{chi}, '{di}', '{quando}': ogni riga vuole 'text' e chi parla: {', '.join(ammessi)}")
+            if not p["padrone"].get("amici") or any(a.get("arma") not in (0, 336) for a in p["padrone"]["amici"]):
+                errors.append(f"{chi}: servono gli 'amici', coi pugni (0) o con la mazza (336)")
+            if len(p["padrone"]["perde"]) != 1 or len(p["padrone"]["torna"]) != 1:
+                errors.append(f"{chi}: 'perde' e 'torna' le dice andando o arrivando, una riga sola")
+            if "{prezzo}" not in " ".join(l["text"] for l in p["padrone"]["vendi"]):
+                errors.append(f"{chi}: comprando si deve dire {{prezzo}}")
+        if guerra["vigile"]["model"] not in gente or not any("{sacca}" in l["text"] for l in guerra["vigile"]["prende"]):
+            errors.append("parcheggi.json: il vigile non esiste, o non dice quanto prende ({sacca})")
+    except (OSError, KeyError, TypeError, ValueError, IndexError, json.JSONDecodeError) as e:
+        errors.append(f"parcheggi.json non si legge ({e!r})")
 
     # --- telefono.json: chi c'è in rubrica, che cosa risponde e la faccia di chi chiama (Missions/Telefono.cs)
     try:

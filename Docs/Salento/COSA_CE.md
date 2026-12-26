@@ -44,6 +44,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Larghezza vera delle vie, marciapiedi rialzati con cordolo, alberi, arredi, aree verdi e muri di cinta in tufo al loro posto.
 - Squinzano, a nord di Lecce, è l'ultima fermata prima di Brindisi: la stazione col suo piazzale, il centro storico attorno a Piazza San Nicola, il viale largo di Piazza Vittoria e, oltre i binari, il Santuario dell'Annunziata. Via Diaz passa sotto la ferrovia, come nella realtà.
 - San Pancrazio Salentino, nell'angolo a nord-ovest che prima era tutto campagna: Piazza Umberto Primo con la chiesa madre, il corso dritto fino a Via Taranto, i quartieri fitti di case basse e, oltre la ferrovia per Manduria, la parte nuova. Ci si arriva da Salice in auto o in treno, e da lì parte la strada per Avetrana e Torre Colimena.
+- Appena fuori San Pancrazio, in fondo a una stradina che parte da Via San Donaci, c'è la **vecchia pista dei bombardieri** della guerra: 1.300 metri di lastre di cemento spaccate, con l'erba nei giunti e i cespugli ai bordi, tutta dritta e in piano. Ci si corre in auto e ci si può atterrare col jet. All'inizio ci sono i **due bunker** di guardia, e si entra.
 - Frigole, il borgo di bonifica a nord-est di Lecce: le case basse attorno alla chiesa di Santa Maria Goretti, la pineta, i campi, la spiaggia coi lidi e il porticciolo. Dietro il ponte ci sono la darsena, il canale fino al bacino di Acquatina e il piazzale con un centinaio di barche tirate a secco, messe in fila come nella foto aerea.
 - Ogni paese si costruisce quando ti avvicini e si smonta quando ti allontani.
 - Nei paesi di mare c'è la costa vera, che scende in acqua con scogli, spiagge, banchine e massi, e i porti hanno pontili, fanali e più di 2.000 barche ormeggiate dove stanno nella realtà.
@@ -138,7 +139,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 - Sul ciglio della Serra, sopra la litoranea fra Castro e Tricase Porto, una sterrata e un sentiero arrivano alla **Torre del Sasso**: quadrata, mezza crollata, con la finestrella ad arco da cui si vede il cielo. Sul mucchio di pietre si sale a piedi.
 - Sotto la litoranea ionica, a ponente di Leuca, una sterrata a tornante scende fino a **Torre Vado**: tonda, intonacata, con le finestre ad arco e i merli, dentro un cortile col muro merlato e i fichi d'India.
 - A sud di Gallipoli, sulla sterrata di Punta Pizzo, c'è la **Torre del Pizzo**: tonda, bianca di calce e tutta scrostata, con la scala che le gira attorno e si può salire fino alla porta verde.
-- Fra Taviano e Racale una stradina sale a **Castelforte**, il castello abbandonato sulla collina: torre merlata, logge sulla pianura, scala di pietra e giardino selvatico. Si gira tutto attorno, dentro non si entra.
+- Fra Taviano e Racale una stradina sale a **Castelforte**, il castello abbandonato sulla collina: torre merlata, logge sulla pianura, scala di pietra e giardino selvatico. Poco più in là, nel cortile, spunta la **guglia gotica**: sottile, alta quasi 30 metri, con la loggetta, le garitte appese e le maioliche in cima. Si gira tutto attorno, dentro non si entra.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
 - Fra Cutrofiano e Melpignano c'è la **Cava di pietra** delle missioni: gradoni di tufo segato su cui si sale a piedi, tre gallerie, la vecchia gru e i fusti che non dovrebbero esserci. Si entra dal cancello o dal passaggio laterale.
 - A Punta Palascia c'è il faro vero, sul punto più a est d'Italia, con la casa dei fanalisti, il cortile e la scogliera.
@@ -360,6 +361,12 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   - Una barra dice come sta: gli ubriachi vomitano sui sedili se fai le curve forte, le spose si innervosiscono se vai piano, gli emigranti si spaventano per le botte e il contromano. Se si riempie, scende e non paga; al terzo perso il turno finisce.
   - Paga di più chi arriva presto, e la mancia dipende dalla barra. Dieci clienti in un turno danno un premio.
   - Dopo tre clienti può arrivare **quello con la licenza**, col taxi bianco: o lo semini, o ti fermi e litigate. Poi al telefono il taxi di Lecce se lo ricorda.
+- [**Guerra dei parcheggi**](hud/guerra_parcheggi.jpg), a Gallipoli: alla stazione, sul lungomare e al porto c'è un abusivo con la pettorina, l'ombrellone e la sdraio. Lu Capustazione, lu Manager e lu Capitanu.
+  - Arrivi in auto e ti guida a un posto libero, con la mano alzata. Quando scendi viene a chiederti **5 €**, che valgono mezza giornata. Se non paghi, all'auto succede qualcosa mentre non guardi, e la colpa è del vento.
+  - Te lo puoi **comprare** (400, 700 o 1.000 €) o **cacciare**: allora chiama gli amici, da due a quattro, qualcuno con la mazza.
+  - Poi il posto è tuo e ci metti Gigi, Vitu o Pippi, che incassano da soli: di più quando la spiaggia e i locali sono pieni, poco col temporale, niente di notte. I soldi si vanno a ritirare, e nel marsupio ce ne stanno 260.
+  - Ogni tanto ti **chiamano**: o è tornato il vecchio padrone con gli amici, e se non arrivi in tempo si riprende tutto; o sta passando **il vigile**, e i soldi vanno presi prima che li sequestri lui. Chi è stato pagato torna più tardi di chi è stato cacciato.
+  - Sulla mappa grande e sul radar c'è una P: grigia è loro, verde è tua, rossa lampeggiante c'è da correre. Presi tutti e tre c'è un premio.
 - Lavoro ripetibile: consegne di pasticciotti con l'Apetta (**L**), sempre più lontane a ogni livello.
 - Da collezionare: i 10 Tamburelli della Taranta.
 

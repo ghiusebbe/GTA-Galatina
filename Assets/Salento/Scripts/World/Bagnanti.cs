@@ -130,15 +130,17 @@ namespace Salento.World
         {
             var a = SalentoAtmosphere.Instance;
             if (a == null) return o.soglia < 0.8f;
-            float tempo = a.CurrentWeather switch
-            {
-                SalentoAtmosphere.Weather.TemporaleEstivo => 0f,
-                SalentoAtmosphere.Weather.Nuvoloso => 0.55f,
-                SalentoAtmosphere.Weather.Scirocco => 0.8f,
-                _ => 1f,
-            };
-            return o.soglia < GenteMare.Quanti(a.Hours, tempo, o.bar);
+            return o.soglia < GenteMare.Quanti(a.Hours, Tempo(a.CurrentWeather), o.bar);
         }
+
+        /// <summary>Quanta voglia di mare fa il tempo: 1 sereno, 0 temporale.</summary>
+        internal static float Tempo(SalentoAtmosphere.Weather tempo) => tempo switch
+        {
+            SalentoAtmosphere.Weather.TemporaleEstivo => 0f,
+            SalentoAtmosphere.Weather.Nuvoloso => 0.55f,
+            SalentoAtmosphere.Weather.Scirocco => 0.8f,
+            _ => 1f,
+        };
 
         /// <summary>Chi deve arrivare o andarsene lo fa quando non lo si guarda.</summary>
         bool Aggiorna(GenteMare.Posto o)
