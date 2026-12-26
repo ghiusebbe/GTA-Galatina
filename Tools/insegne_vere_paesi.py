@@ -1693,17 +1693,17 @@ def f():
 
 @insegna("tuglie_cooop")
 def f():
-    """Supermercato: tre O come tre anelli accesi incatenati, rossi, fra la C e la P."""
+    """Supermercato: tre O come tre anelli accesi incatenati, azzurri e uno giallo, fra la C e la P."""
     strada((3.2, 1.1), alone=.05)
     z = cassonetto_(2.92, .90, col("bianco"), metallo("alluminio"), 0, 0, forza=.92, tubi_=3)
-    ros = plastica("rosso")
-    piatta("c", COMFORTAA, -1.10, .080, z, None, .38, ros, grasso=.014)
+    blu = plastica("blu")
+    piatta("c", COMFORTAA, -1.10, .080, z, None, .38, blu, grasso=.014)
     for k in range(3):
-        sagomato([poligono(80, .235), poligono(80, .160)], .0008, plastica(("rosso", "arancio", "rosso")[k]), z + .001 * (k % 2), .0001, -.62 + .37 * k, .080)
-    piatta("p", COMFORTAA, .62, .020, z, None, .50, ros, grasso=.014)
+        sagomato([poligono(80, .235), poligono(80, .160)], .0008, plastica(("azzurro", "giallo", "azzurro")[k]), z + .001 * (k % 2), .0001, -.62 + .37 * k, .080)
+    piatta("p", COMFORTAA, .62, .020, z, None, .50, blu, grasso=.014)
     for t, y in (("spesa", .215), ("di tutti", .065), ("i giorni", -.085)):
         piatta(t, COMFORTAA, .88, y, z, None, .115, plastica("nero"), ancora="s")
-    scatola(2.70, .035, .0008, plastica("verde"), 0, -.310, z, 0)
+    scatola(2.70, .035, .0008, plastica("giallo"), 0, -.310, z, 0)
 
 
 @insegna("tuglie_il_calendario")
@@ -1822,14 +1822,14 @@ def f():
 
 @insegna("melpignano_a_u")
 def f():
-    """Supermercato: due cassonetti quadrati e la & in mezzo, blu e rossi."""
+    """Supermercato: due cassonetti quadrati e la & in mezzo, verde e arancio."""
     strada((3.2, 1.2), alone=.05)
-    for t, x, c in (("A", -1.08, "blu"), ("U", .10, "rosso")):
+    for t, x, c in (("A", -1.08, "verde"), ("U", .10, "arancio")):
         z = luminosa(rett(.76, .80, .08), c, metallo("alluminio"), .13, .80, bordo=.024, x=x, y=.03)
         piatta(t, ARCHIVO, x, .03, z, None, .50, plastica("bianco"))
     piatta("&", ARCHIVO, -.49, .03, .0008, None, .30, plastica("nero"))
     for t, y in (("spesa", .230), ("di tutti", .035), ("i giorni", -.160)):
-        piatta(t, ARCHIVO, .62, y, .0008, None, .155, plastica("blu"), ancora="s")
+        piatta(t, ARCHIVO, .62, y, .0008, None, .155, plastica("bosco"), ancora="s")
 
 
 @insegna("salice_capostazione_bandiera")
@@ -1838,7 +1838,7 @@ def f():
     bandiera_(.9, 1.0)
     b = pittura("bianco", .3, lucido=.6)
     leg = vero("dark_wood", .5)
-    scatola(.075, .30, .030, leg, 0, -.340, 0, .008)
+    scatola(.075, .30, .012, leg, 0, -.340, 0, .004)
     z = pannello(poligono(90, .400), b, .018, .010, y=.085)
     sagomato([poligono(90, .355)], .0008, pittura("verde", .3, lucido=.6), z, .0001, 0, .085)
     piatta("CAPO", STAAT, 0, .215, z + .001, None, .165, b, spazio=.04)
@@ -1866,9 +1866,9 @@ def f():
     strada((3.2, 1.3))
     r = random.Random(14)
     lett, buio = "ALEGNACÒTTA", sbiadito((.08, .030, .012), (.50, .32, .16), .10)
-    x = -1.39
+    x = -1.445
     for k, l_ in enumerate(lett):
-        q = .137 if k not in (0, 6) else .146
+        q = .131 if k not in (0, 6) else .140
         x += q * .96
         y = .17 + (.030 if k % 2 else -.030)
         a = [(q * (1 + r.uniform(-.035, .035)) * math.cos(2 * math.pi * i / 22), q * 1.18 * (1 + r.uniform(-.035, .035)) * math.sin(2 * math.pi * i / 22)) for i in range(22)]
@@ -2029,13 +2029,13 @@ def f():
     """Forno: tavola di noce col nome in oro e le spighe che fanno da corona, da ditta antica."""
     strada((3.2, 1.3))
     oro = metallo("oro", .3, .15, .4)
-    z = quadro(2.88, 1.10, vero("smoked_walnut_veneer", 1.8, 0, luce=1.05, lucido=.3), vero("dark_wood", 1.6, 90, luce=.9), largo=.85, filo=oro)
+    z = quadro(2.88, 1.10, vero("smoked_walnut_veneer", 1.8, 0, luce=.34, lucido=.3), vero("dark_wood", 1.6, 90, luce=.9), largo=.85, filo=oro)
     for s in (-1, 1):
         for g in (18, 52):
             a = lettere(figura="wheat", larg=.16, alt=.32, tondo=.0008)
             sagomato([spostata(q, s * (1.02 + (.04 if g > 40 else 0)), .02 + (-.14 if g > 40 else .06), -s * g) for q in a], .0008, oro, z, .0001)
-    piatta("FILONE", CINZEL, 0, .200, z, 1.30, .195, oro, peso=900, spazio=.08)
-    piatta("VITTORIO", CINZEL, 0, -.050, z, 1.56, .195, oro, peso=900, spazio=.08)
+    piatta("FILONE", CINZEL, 0, .200, z, 1.30, .195, pittura("giallo", .1), peso=900, spazio=.08)
+    piatta("VITTORIO", CINZEL, 0, -.050, z, 1.56, .195, pittura("giallo", .1), peso=900, spazio=.08)
     piatta("puccia · pizzi · friselle", GREAT, 0, -.290, z, 1.36, .165, pittura("crema", .1), grasso=.003)
 
 
@@ -2060,7 +2060,7 @@ def f():
     z = quadro(2.90, 1.18, vero("plastered_wall", 1.4, tinge=(.10, .16, .18), forza=.9, luce=1.1), oro, largo=1.25)
     b = pittura("panna", .15)
     piatta("Cornice", DAFOE, .52, .030, z, 1.36, .36, b)
-    piatta("cocktail · aperitivi", PLAYFAIR, .52, -.260, z, 1.20, .110, oro)
+    piatta("cocktail · aperitivi", PLAYFAIR, .52, -.260, z, 1.24, .115, b)
     figura_("martini", -.80, .0, z, .36, oro)
 
 
