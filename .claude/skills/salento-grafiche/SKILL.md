@@ -68,6 +68,7 @@ aggiunta a `STEMMI`. Ordine: `cornice` → `smalto` → `crepe`/`graffi` → fig
 Copiare il file **non basta perché si veda**: serve un veicolo con quella `marca` in `veicoli.json` e la sua posizione in
 `stemmi_veicoli.json` (`Tools/posa_stemmi.py -- <numero>`). Sulle moto va sul serbatoio, solo per i modelli elencati in `SERBATOIO`:
 per una moto nuova guarda il modello di fianco, scegli `f` e `u` in mezzo al serbatoio e rilancia; lo script si ferma se esce dal bordo.
+Il quad non ha fianchi lisci: il suo sta sul pannello davanti (`MUSO`).
 
 **Logo di un paese**: una funzione con `@logo` in `Tools/loghi_paesi.py`, col nome uguale all'id in `world.json` (o della frazione); soggetto nella sezione L
 di `PROMPT_GRAFICHE.md`. Ordine: disegnini (`disegno`) → `corpo` (contorno scuro, spessore, base) → bordo → faccia delle lettere. Regole prese da quelli

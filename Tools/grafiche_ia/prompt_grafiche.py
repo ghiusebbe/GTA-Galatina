@@ -287,6 +287,10 @@ VEICOLI = [
      "Stemma di una marca di veicoli coreana inventata, marca \"Chia\": ovale orizzontale di plastica nera lucida con bordo "
      "cromato e, al centro, un seme tondo cromato che germoglia con due foglioline; sotto, dentro l'ovale, la parola \"Chia\" "
      "in lettere cromate minuscole e tonde, con la C maiuscola, scritta intera e ben leggibile." + NO_VERO + CROMO),
+    ("Stemma Gilerra, Gilerra Saturnu", "1:1", "gilerra",
+     "Stemma di una marca di moto italiana inventata, marca \"Gilerra\": un ferro di cavallo cromato coi buchi dei chiodi fa da "
+     "cornice a un campo di smalto rosso con una grande G color crema; sotto, una targhetta rossa col bordo cromato e la scritta "
+     "\"GILERRA\" in lettere cromate." + NO_VERO + CROMO),
 ]
 
 

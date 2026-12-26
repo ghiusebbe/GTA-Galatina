@@ -6,7 +6,7 @@ smalto lucido con piccole crepe, figure e lettere in rilievo dello stesso metall
 Scrive Tools/grafiche_ia/marche/<marca>.png (256 px sul lato lungo, sfondo trasparente) e la copia in
 Assets/Salento/Resources/Salento/Marche/.
 
-Uso:  python3 Tools/stemmi.py [marca...]            tutte, o solo quelle scritte (ducatti pegio reno gip vulva)
+Uso:  python3 Tools/stemmi.py [marca...]            tutte, o solo quelle scritte (ducatti pegio reno gip vulva aprilla cagivo moto_guzzo quaddo gilerra chia)
       python3 Tools/stemmi.py --prova <cartella> [marca...]   a 768 px in un'altra cartella, senza toccare il gioco
 Serve: pip install numpy pillow scipy
 Uno stemma nuovo è una funzione in fondo al file col nome della marca, aggiunta a STEMMI. Metodo: skill salento-grafiche.
@@ -338,7 +338,174 @@ def gip():
     return t
 
 
-STEMMI = {f.__name__: f for f in (ducatti, pegio, reno, vulva, gip)}
+def aprilla():
+    t = Tela(1560, 1000)
+    q, b = 150, 36                                                                         # targhetta inclinata, da moto da corsa
+    i = cornice(t, liscia(t.poli([(q + 20, b), (1530, b), (1540 - q, 1000 - b), (30, 1000 - b)]), 16), 48)
+    t.metti(i, smalto(t, i, (.90, .885, .85), 4, .30, .05))
+    crepe(t, i, 180, 4, .28)
+    graffi(t, i, forza=.15)
+    cx, rosso, nero = 780, (.74, .075, .065), (.085, .085, .09)
+    for s in (1, -1):                                                                      # le due ali, dietro alla lettera
+        o = np.asarray(Image.fromarray((t.figura("ala", 530, 425, 335) * 255).astype(np.uint8)))[:, ::s] > 127
+        pezzo(t, allarga(o, 10), 9)
+        t.metti(o, smalto(t, o, nero, 5, .1, .20), contatto=.3)
+    a = liscia(t.testo("A", 470, cx, 400, peso=None, carattere="ArchivoBlack.ttf"), 3)
+    pezzo(t, allarga(a, 17), 12)
+    luce = .22 * np.clip(rilievo(a, "gonfio", 34, .8, 4) @ RIFLESSO, 0, 1)**12
+    t.metti(a, smalto(t, a, rosso, 6, .22, .06) + luce[..., None], contatto=.35)
+    x = allarga(t.testo("APRILLA", 760, cx - 26, 800, .16, 700), 3)
+    t.metti(x, smalto(t, x, nero, 7, .1, .10), (2, 3, 3, .35), .25)
+    return t
+
+
+def cagivo():
+    t = Tela(1400, 1400)
+    cx, rosso, scuro = 700, (.74, .085, .07), (.13, .035, .03)
+    i = cornice(t, np.abs((t.X - cx) / 685)**4 + np.abs((t.Y - 700) / 685)**4 <= 1)        # quadrato morbido
+    t.metti(i, smalto(t, i, (.90, .87, .79), 4, .30, .05))
+    crepe(t, i, 180, 6, .28)
+    graffi(t, i, forza=.15)
+    ovale = lambda x, y, a, b: t.ovale(cx + x, y, a, b) | t.ovale(cx - x, y, a, b)
+    # l'ippopotamo di fronte: testa, orecchie, il muso largo, narici, occhi, i due denti
+    muso = np.abs((t.X - cx) / 372)**2.6 + np.abs((t.Y - 720) / 215)**2.6 <= 1
+    testa = liscia(t.poli([(cx - 205, 235), (cx + 205, 235), (cx + 285, 640), (cx - 285, 640)]), 34)
+    orecchie = ovale(228, 225, 78, 88)
+    tutto = liscia(muso | testa | orecchie, 7)
+    pezzo(t, allarga(tutto, 15), 12)
+
+    def rossa(m, larg, seme):
+        n = rilievo(m, "gonfio", larg, .85, 5)
+        t.metti(m, smalto(t, m, rosso, seme, .30, .05) * (.72 + .40 * np.clip(n @ LUCE, 0, 1))[..., None] + (.24 * np.clip(n @ RIFLESSO, 0, 1)**14)[..., None], contatto=.5)
+    rossa(orecchie, 40, 5)
+    t.metti(ovale(232, 228, 40, 48), tinta(t, scuro))
+    rossa(testa, 70, 6)
+    denti = t.rett(cx - 118, 935, 74, 100, 18) | t.rett(cx + 118, 935, 74, 100, 18)
+    t.metti(allarga(denti, 9), tinta(t, scuro), contatto=.3)
+    t.metti(denti, smalto(t, denti, (.95, .92, .84), 8, .2, .05))
+    t.metti(allarga(muso, 9), tinta(t, scuro))
+    rossa(muso, 95, 7)
+    t.metti(ovale(150, 645, 50, 36), tinta(t, scuro), contatto=.2)
+    t.metti(ovale(150, 425, 58, 58), smalto(t, muso, (.95, .93, .87), 8, .0, .0), contatto=.35)
+    t.metti(ovale(140, 432, 31, 34), tinta(t, (.05, .04, .04)))
+    t.metti(ovale(148, 420, 10, 10), tinta(t, (.95, .95, .95)))
+    x = allarga(t.testo("CAGIVO", 690, cx, 1130, .13, 700), 3)
+    t.metti(x, smalto(t, x, scuro, 9, .1, .10), (2, 3, 3, .35), .25)
+    return t
+
+
+def moto_guzzo():
+    t = Tela(1700, 1130)
+    cx = 850
+    ali = np.zeros((t.H, t.W), bool)
+    for s in (1, -1):
+        ali |= (np.asarray(Image.fromarray((t.figura("ala", 700, 432, 372) * 255).astype(np.uint8)))[:, ::s] > 127)
+    gufo = allarga(t.figura("gufo", 500, cx, 440), 3)
+    dietro = liscia(allarga(gufo, 60), 6) & ~allarga(~allarga(gufo, 60), 42) | allarga(gufo, 16)      # la sagoma piena del gufo
+    targa = t.rett(cx, 930, 1230, 235, 46)
+    fondo = liscia(allarga(ali, 24) | allarga(dietro, 14) | targa, 9)
+    pezzo(t, fondo, 14, ORO, piano=.30)                                                     # bordo d'oro, poi smalto nero, poi le figure
+    dentro = stringi(fondo, 13)
+    t.metti(dentro, smalto(t, dentro, (.085, .08, .085), 4, .2, .18), contatto=.4)
+    crepe(t, dentro, 170, 5)
+    pezzo(t, ali, 26, ORO, .85, "gonfio", 4)
+    t.metti(dietro, smalto(t, dietro, (.10, .085, .08), 5, .2, .12), (4, 8, 9, .6), .5)
+    pezzo(t, gufo, 17, ORO, .85, "tondo", 3)
+    occhi = t.ovale(cx - 118, 312, 40, 40) | t.ovale(cx + 118, 312, 40, 40)
+    t.metti(occhi, smalto(t, occhi, (.80, .10, .07), 7, .3, .2), contatto=.4)
+    pezzo(t, allarga(targa, -1) & stringi(targa, 13), 12, ORO, piano=.44)
+    campo = stringi(targa, 28)
+    t.metti(campo, smalto(t, campo, (.085, .08, .085), 6, .25, .18), contatto=.4)
+    pezzo(t, allarga(t.testo("MOTO GUZZO", 1040, cx, 930, .10, 600), 2), 12, ORO, piano=.52)
+    graffi(t, fondo, 30, 6)
+    return t
+
+
+def quaddo():
+    t = Tela(1400, 1400)
+    c, arancio = 700, (.93, .40, .06)
+    i = cornice(t, t.rett(c, c, 1380, 1380, 170), 44)
+    t.metti(i, smalto(t, i, (.80, .72, .54), 4, .28, .06))
+    crepe(t, i, 180, 7, .28)
+    for k, (x, y) in enumerate(((372, 330), (1028, 330), (372, 1070), (1028, 1070))):
+        a, r = np.arctan2(t.Y - y, t.X - x), np.hypot(t.X - x, t.Y - y)
+        gomma = liscia(r < 236 + 13 * np.clip(np.cos(a * 22 + .3) * 5, -1, 1), 2)            # tasselli da fango
+        n = rilievo(gomma & (r > 128), "tondo", 46, .8, 3)
+        t.metti(gomma, smalto(t, gomma, (.115, .11, .11), 5 + k, .1, .03) * (.55 + .75 * np.clip(n @ LUCE, 0, 1))[..., None], (7, 11, 9, .5), .5)
+        solchi = gomma & (r > 196) & (np.cos(a * 22 + .3) < -.35)
+        t.metti(solchi, tinta(t, (.045, .04, .04)))
+        cerchio = r < 134
+        pezzo(t, cerchio, 16, seme=6 + k, ombra=None)
+        for g in range(5):                                                                  # i cinque fori del cerchione
+            b = 2 * math.pi * g / 5 - math.pi / 2
+            t.metti(t.ovale(x + 78 * math.cos(b), y + 78 * math.sin(b), 27, 27), tinta(t, (.07, .065, .07)), contatto=.3)
+        pezzo(t, t.ovale(x, y, 32, 32), 13, seme=9 + k)
+    fascia = t.rett(c, c, 1290, 270, 30)
+    pezzo(t, allarga(fascia, 11) & i, 9, ombra=(0, 8, 8, .5))
+    t.metti(fascia, smalto(t, fascia, (.095, .095, .10), 5, .25, .16), contatto=.3)
+    x = allarga(t.testo("QUADDO", 1040, c, c, .05, None, "Bungee.ttf"), 1)
+    luce = .20 * np.clip(rilievo(x, "tondo", 16, .9, 3) @ RIFLESSO, 0, 1)**12
+    t.metti(x, smalto(t, x, arancio, 8, .16, .05) + luce[..., None], (5, 8, 6, .5), .4)
+    graffi(t, i, 60, 7, .16)
+    return t
+
+
+def gilerra():
+    t = Tela(1300, 1500)
+    cx, rosso = 650, (.62, .065, .055)
+    # il ferro di cavallo fa da cornice: un arco largo che si stringe verso i talloni
+    y = np.clip((t.Y - 640) / 605, -1, 1)
+    fuori = 600 * np.where(y < 0, np.sqrt(np.clip(1 - y * y, 0, 1)), 1 - .20 * y**2)
+    grosso = 168 - 26 * np.clip(y, 0, 1)
+    dentro_y = np.clip((t.Y - 640) / 440, -1, 9)
+    dentro = np.where(y < 0, 432 * np.sqrt(np.clip(1 - dentro_y**2, 0, 1)), fuori - grosso)
+    d = np.abs(t.X - cx)
+    ferro = liscia((d <= fuori) & (d >= dentro) & (t.Y > 20) & (t.Y < 1240), 7)
+    campo = liscia((d < fuori - 20) & (t.Y > 60) & (t.Y < 1230), 5)
+    t.metti(campo, smalto(t, campo & ~ferro, rosso, 4, .34, .12))
+    crepe(t, campo & ~ferro, 170, 5)
+    pezzo(t, ferro, 40, forza=.9, morbido=7, piano=.40)
+    solco = allarga(ferro, 0) & stringi(ferro, 52) & (t.Y < 1130)                            # la scanalatura coi buchi dei chiodi
+    t.metti(solco, metallo(t, rilievo(solco, "incavo", 12, .8, 3), piano=.20, seme=6))
+    for g in (-112, -80, -50, -20, 20, 50, 80, 112):
+        a = math.radians(g)
+        x0, y0 = (516 * math.sin(a), 640 - 522 * math.cos(a)) if abs(g) < 90 else (math.copysign(508, g), 850)
+        buco = liscia(t.rett(cx + x0, y0, 46, 46, 8), 2)
+        t.metti(buco, tinta(t, (.05, .045, .05)), contatto=.4)
+    g = liscia(t.testo("G", 500, cx - 4, 655, peso=None, carattere="AlfaSlabOne.ttf"), 2)
+    pezzo(t, allarga(g, 13), 11)
+    t.metti(g, smalto(t, g, (.92, .87, .74), 7, .2, .05), contatto=.3)
+    targa = t.rett(cx, 1225, 1230, 300, 56)
+    c = cornice(t, targa, 38, 3)
+    t._ombra(c, 0, 0, 6, .4)
+    t.metti(c, smalto(t, c, rosso, 6, .30, .10))
+    crepe(t, c, 150, 8)
+    pezzo(t, allarga(t.testo("GILERRA", 930, cx, 1225, .10, 600), 2), 13, piano=.48)
+    graffi(t, ferro | targa, 40, 5)
+    return t
+
+
+def chia():
+    t = Tela(1500, 960)
+    cx = 750
+    i = cornice(t, t.ovale(cx, 480, 740, 470), 50)
+    t.metti(i, smalto(t, i, (.07, .07, .075), 5, .2, .26))
+    graffi(t, i, 34, 4)
+    # il seme che germoglia: chicco tondo, gambo, due foglioline
+    T = np.linspace(0, 1, 40)
+    pezzo(t, t.poli([(cx - 15, 400), (cx + 15, 400), (cx + 11, 235), (cx - 11, 235)]), 13)
+    for s, l, g in ((1, 300, 24), (-1, 270, 28)):
+        a = math.radians(g)
+        su = [(l * u, 104 * math.sin(math.pi * u**.8)) for u in T]
+        giu = [(l * u, -52 * math.sin(math.pi * u**.9)) for u in T]
+        P = lambda u, v: (cx + s * (u * math.cos(a) - v * math.sin(a)), 262 - u * math.sin(a) - v * math.cos(a))
+        pezzo(t, liscia(t.poli([P(*q) for q in su + giu[::-1]]), 2), 34, forza=.8, tipo="scalpello", morbido=4)
+    pezzo(t, t.ovale(cx, 452, 128, 112), 100, forza=1., tipo="gonfio", morbido=6)
+    pezzo(t, allarga(t.testo("Chia", 560, cx, 716, .03, None, "Comfortaa-Bold.ttf"), 8), 16, piano=.50)
+    return t
+
+
+STEMMI = {f.__name__: f for f in (ducatti, pegio, reno, vulva, gip, aprilla, cagivo, moto_guzzo, quaddo, gilerra, chia)}
 
 if __name__ == "__main__":
     arg, cartelle, lato = sys.argv[1:], USCITE, 256

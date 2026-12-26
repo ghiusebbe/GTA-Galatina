@@ -6,6 +6,8 @@ Bianco = figura, nero = vuoto. Lo script le trasforma in rilievo.
 |---|---|---|---|
 | `giglio.png` (Renò) | [fleur-de-lys](https://game-icons.net/1x1/delapouite/fleur-de-lys.html) | Delapouite | CC BY 3.0 |
 | `cervo.png` (Vulva) | [stag-head](https://game-icons.net/1x1/lorc/stag-head.html) | Lorc | CC BY 3.0 |
+| `ala.png` (Aprilla, Moto Guzzo) | [feathered-wing](https://game-icons.net/1x1/lorc/feathered-wing.html) | Lorc | CC BY 3.0 |
+| `gufo.png` (Moto Guzzo) | [owl](https://game-icons.net/1x1/lorc/owl.html) | Lorc | CC BY 3.0 |
 
 `dodo.png` (69° Stormo, `Tools/stemma_stormo.py`) invece è a colori, già ritagliato: è la tavola 24 di *Extinct Birds* di
 W. Rothschild (1907), dipinta da F. W. Frohawk nel 1905, di pubblico dominio, dalla copia di

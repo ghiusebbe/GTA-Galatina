@@ -9,7 +9,7 @@ Le misure sono nel sistema delle ruote, uguale in Blender e in Unity:
   pitch = inclinazione della superficie in gradi (0 = verticale, positivo = guarda verso l'alto),
   su = nome del pezzo colpito (lo stemma gli va attaccato, così si stacca con il paraurti).
 Stemma e scritta girano attorno alle targhe di targhe_veicoli.json: prima Tools/posa_targhe.py, poi questo.
-Sulle moto lo stemma va sui due fianchi del serbatoio (SERBATOIO, voce "lati"): l è verso la destra di chi guida e
+Sulle moto lo stemma va sui due fianchi del serbatoio (SERBATOIO, voce "lati"), sul quad davanti (MUSO): l è verso la destra di chi guida e
 al posto del pitch c'è la normale intera (nf, nu, nl), perché il serbatoio piega anche in avanti e indietro.
 
 Uso (con dei numeri rifà solo quelli e lascia gli altri come sono: serve dove gli FBX sono segnaposto di Git LFS):
@@ -52,7 +52,11 @@ QUOTE = {"437": {"ant": 0.575}, "431": {"ant": 0.63}, "531": {"ant": 0.585, "lat
 
 
 # Stemma sui fianchi del serbatoio delle moto: centro (f, u dal centro delle ruote) e lato, scelti guardando il modello di fianco.
-SERBATOIO = {"461": {"f": 0.08, "u": 0.527, "lato": 0.11}, "521": {"f": -0.04, "u": 0.545, "lato": 0.095}}
+SERBATOIO = {"461": {"f": 0.08, "u": 0.527, "lato": 0.11}, "521": {"f": -0.04, "u": 0.545, "lato": 0.095},
+             "468": {"f": 0.06, "u": 0.525, "lato": 0.115}, "522": {"f": 0.06, "u": 0.565, "lato": 0.10}, "581": {"f": 0.03, "u": 0.49, "lato": 0.10},
+             "463": {"f": 0.07, "u": 0.475, "lato": 0.13}, "586": {"f": 0.0, "u": 0.50, "lato": 0.13}, "523": {"f": 0.045, "u": 0.495, "lato": 0.10}}
+# Il quad non ha serbatoio: lo stemma sta davanti, sul pannello fra le due sbarre. Nel gioco è una voce "lati" con la normale in avanti.
+MUSO = {"471": {"u": 0.33, "lato": 0.13}}
 
 
 def bbox(o):
@@ -78,8 +82,8 @@ def spara(dg, orig, dirz):
     return None
 
 
-def misura_moto(path, s):
-    """I due fianchi del serbatoio: il piano che segue meglio la carrozzeria sotto lo stemma, appoggiato sul punto più in fuori."""
+def assi_moto(path):
+    """Apre il modello: centro delle ruote, avanti, destra di chi guida, scena per i raggi."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.fbx(filepath=path)
     ob = {o.name: o for o in bpy.data.objects}
@@ -88,8 +92,22 @@ def misura_moto(path, s):
     fwd, up = (w[0] + w[1] - w[2] - w[3]) / 2, Vector((0, 0, 1))
     fwd.z = 0
     fwd.normalize()
-    destra = fwd.cross(up)
-    dg, lati = bpy.context.evaluated_depsgraph_get(), []
+    return c, fwd, up, fwd.cross(up), bpy.context.evaluated_depsgraph_get()
+
+
+def piano(path, colpi):
+    """Il piano z = ka*a + kb*b + k0 che segue i punti colpiti, appoggiato su quello più in fuori."""
+    if len(colpi) < 50:
+        raise SystemExit(f"{path}: lo stemma esce dalla carrozzeria ({len(colpi)} punti su 63)")
+    a, b, z = (np.array(x) for x in zip(*colpi))
+    (ka, kb, k0), *_ = np.linalg.lstsq(np.column_stack([a, b, np.ones_like(a)]), z, rcond=None)
+    return ka, kb, k0 + (z - (ka * a + kb * b + k0)).max()
+
+
+def misura_moto(path, s):
+    """I due fianchi del serbatoio: il piano che segue meglio la carrozzeria sotto lo stemma, appoggiato sul punto più in fuori."""
+    c, fwd, up, destra, dg = assi_moto(path)
+    lati = []
     for verso in (1, -1):
         fuori, colpi = destra * verso, []
         for i in range(-4, 5):
@@ -98,15 +116,26 @@ def misura_moto(path, s):
                 hit = spara(dg, c + fwd * a + up * b + fuori * 3, -fuori)
                 if hit and hit[2].name == "Scocca":
                     colpi.append((a, b, (hit[0] - c).dot(fuori)))
-        if len(colpi) < 50:
-            raise SystemExit(f"{path}: lo stemma esce dal serbatoio ({len(colpi)} punti su 63)")
-        a, b, l = (np.array(x) for x in zip(*colpi))
-        (kf, ku, k0), *_ = np.linalg.lstsq(np.column_stack([a, b, np.ones_like(a)]), l, rcond=None)
-        k0 += (l - (kf * a + ku * b + k0)).max()
+        kf, ku, k0 = piano(path, colpi)
         n = Vector((-kf, -ku, 1.0)).normalized()
         lati.append({"f": s["f"], "u": s["u"], "l": round(float(kf * s["f"] + ku * s["u"] + k0) * verso, 4),
                      "nf": round(n.x, 4), "nu": round(n.y, 4), "nl": round(n.z * verso, 4), "lato": s["lato"], "su": "Scocca"})
     return {"lati": lati}
+
+
+def misura_muso(path, s):
+    """Lo stemma davanti, in mezzo: per il quad."""
+    c, fwd, up, destra, dg = assi_moto(path)
+    colpi = []
+    for i in range(-4, 5):
+        for j in range(-3, 4):
+            a, b = i * s["lato"] / 9, s["u"] + j * s["lato"] / 7
+            hit = spara(dg, c + destra * a + up * b + fwd * 3, -fwd)
+            if hit and hit[2].name == "Scocca":
+                colpi.append((a, b, (hit[0] - c).dot(fwd)))
+    _, ku, k0 = piano(path, colpi)
+    n = Vector((1.0, -ku, 0.0)).normalized()
+    return {"lati": [{"f": round(float(ku * s["u"] + k0), 4), "u": s["u"], "l": 0.0, "nf": round(n.x, 4), "nu": round(n.y, 4), "nl": 0.0, "lato": s["lato"], "su": "Scocca"}]}
 
 
 def leggi_targhe():
@@ -205,7 +234,7 @@ def misura(path, targhe):
 
 
 def main():
-    # moto e quad: la coda è troppo stretta e c'è già la targa, niente scritta; lo stemma solo su quelle di SERBATOIO
+    # moto e quad: la coda è troppo stretta e c'è già la targa, niente scritta; lo stemma solo su quelle di SERBATOIO e MUSO
     with open(os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "veicoli.json"), encoding="utf-8") as f:
         moto = {str(v["model"]) for v in json.load(f)["veicoli"] if v.get("tipo") == "moto"}
     targhe = leggi_targhe()
@@ -216,9 +245,9 @@ def main():
             res = [r for r in json.load(f)["veicoli"] if str(r["model"]) not in chiesti]
     for path in sorted(glob.glob(os.path.join(VEICOLI, "*.fbx"))):
         n = os.path.splitext(os.path.basename(path))[0]
-        if not n.isdigit() or (n in moto and n not in SERBATOIO) or os.path.getsize(path) < 1000 or (chiesti and n not in chiesti):
+        if not n.isdigit() or (n in moto and n not in SERBATOIO and n not in MUSO) or os.path.getsize(path) < 1000 or (chiesti and n not in chiesti):
             continue
-        m = misura_moto(path, SERBATOIO[n]) if n in SERBATOIO else misura(path, targhe)
+        m = misura_moto(path, SERBATOIO[n]) if n in SERBATOIO else misura_muso(path, MUSO[n]) if n in MUSO else misura(path, targhe)
         if m:
             m["model"] = int(n)
             res.append(m)

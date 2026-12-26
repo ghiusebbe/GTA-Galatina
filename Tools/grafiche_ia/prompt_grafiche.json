@@ -1382,5 +1382,13 @@
   "formato": "1:1",
   "misura": "--logo 256 → Resources/Salento/Marche/chia.png",
   "prompt": "Formato 1:1, quadrato.\nStemma di una marca di veicoli coreana inventata, marca \"Chia\": ovale orizzontale di plastica nera lucida con bordo cromato e, al centro, un seme tondo cromato che germoglia con due foglioline; sotto, dentro l'ovale, la parola \"Chia\" in lettere cromate minuscole e tonde, con la C maiuscola, scritta intera e ben leggibile. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
+ },
+ {
+  "codice": "V5",
+  "sezione": "Grafiche di un veicolo solo",
+  "nome": "Stemma Gilerra, Gilerra Saturnu",
+  "formato": "1:1",
+  "misura": "--logo 256 → Resources/Salento/Marche/gilerra.png",
+  "prompt": "Formato 1:1, quadrato.\nStemma di una marca di moto italiana inventata, marca \"Gilerra\": un ferro di cavallo cromato coi buchi dei chiodi fa da cornice a un campo di smalto rosso con una grande G color crema; sotto, una targhetta rossa col bordo cromato e la scritta \"GILERRA\" in lettere cromate. Non deve somigliare al logo vero della marca a cui si ispira. Il metallo riflette solo grigi, bianco e un cielo chiaro: nessun riflesso o alone verde sui bordi e sul cromo.\nImmagine vista perfettamente di fronte, piatta, che riempie tutta l'inquadratura. Niente persone, niente prospettiva. Aspetto da foto vera, materiali realistici, un po' rovinata dal sole del Sud Italia. Nessun marchio reale. Sfondo verde pieno #00FF00 tutto intorno all'oggetto."
  }
 ]
