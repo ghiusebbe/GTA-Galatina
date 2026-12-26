@@ -1,4 +1,4 @@
-# Il gioco nel cloud di Unity (senza installare Unity)
+# Il gioco costruito nel cloud (senza installare Unity)
 
 Unity Build Automation scarica il progetto da GitHub, lo costruisce con l'Unity vero e dà uno zip col gioco da aprire sul PC Windows.
 Si comanda dal sito, anche dal telefono. Le voci in inglese vengono dalla guida ufficiale letta il 25/12/2026
@@ -48,8 +48,11 @@ Il resto si lascia com'è. Salva.
 
 ## Il pacchetto per telefono Android
 
-Preparato il 26/12/2026, **mai costruito**. Serve a una cosa sola: vedere se il gioco parte su un telefono e leggere quanta memoria usa.
-I comandi a tocco non ci sono ancora: per muoversi serve un pad Bluetooth; i menu si toccano col dito.
+Preparato il 26/12/2026, **mai costruito**. Serve a vedere se il gioco parte su un telefono, a leggere quanta memoria usa e a provare
+i [comandi a tocco](COMANDI.md#sul-telefono-a-tocco), scritti senza un telefono in mano. Con un pad Bluetooth i pulsanti sullo schermo spariscono.
+
+Ci sono due strade. Questa, dal sito di Unity, si fa tutta dal telefono ma ha 200 minuti al mese, e non sappiamo se bastano.
+L'altra, [da GitHub](#il-pacchetto-android-da-github), non ha limiti di tempo ma chiede una volta un computer per cinque minuti.
 
 Un secondo target nello stesso progetto, come `Gioco` ma con:
 
@@ -71,6 +74,35 @@ Un secondo target nello stesso progetto, come `Gioco` ma con:
    Nel log della costruzione, dopo la riga `[Costruzione] peso`, c'è quanto pesa ogni cartella.
 
 Dal PC, con il modulo Android installato, la stessa cosa la fa **Salento > 5. Crea pacchetto Android di prova**.
+
+## Il pacchetto Android da GitHub
+
+Preparato il 26/12/2026, **mai costruito** (`.github/workflows/pacchetto_android.yml`, con [GameCI](https://game.ci), che è gratuito). Le macchine di GitHub
+costruiscono il gioco con l'Unity vero: per un repository pubblico come questo non si paga e non ci sono minuti da contare.
+
+Serve la licenza gratuita di Unity salvata fra i "segreti" del repository. Il file della licenza nasce solo su un computer con Unity Hub:
+dal telefono non si può. Va bene un computer qualsiasi, anche non tuo, e Unity non va installato.
+
+**Una volta sola**
+
+1. Sul computer: installa [Unity Hub](https://unity.com/download), entra col tuo account, poi **Preferences > Licenses > Add > Get a free personal license**.
+2. Trova il file `Unity_lic.ulf`: su Windows in `C:\ProgramData\Unity\` (la cartella è nascosta: incolla il percorso nella barra di Esplora file),
+   su Mac in `/Library/Application Support/Unity/`. Aprilo col Blocco note e copia tutto il testo.
+3. Su GitHub, anche dal telefono: il repository, **Settings > Secrets and variables > Actions > New repository secret**. Tre segreti:
+   `UNITY_LICENSE` (il testo copiato), `UNITY_EMAIL` e `UNITY_PASSWORD` (quelli del tuo account Unity).
+4. Se il computer non è tuo, alla fine esci dall'account in Unity Hub.
+
+I segreti non li può leggere nessuno, nemmeno Claude: li usa solo la macchina che costruisce. **Non incollarli mai in una chat.**
+
+**Costruire**
+
+1. Finché il lavoro è nel ramo `prova-cellulare`, chiedi a Claude di lanciare la costruzione. Quando sarà in `main`: scheda **Actions > Pacchetto Android > Run workflow**.
+2. La prima volta è lunga (Unity importa tutto il progetto e rifà le immagini nel formato dei telefoni): quanto, non lo sappiamo ancora. Il limite è cinque ore e mezza.
+   Dalla seconda dovrebbe riprendere da dove era arrivata.
+3. Quando è verde, apri la pagina della costruzione **dal telefono** (nel browser, entrato in GitHub): in fondo, **Artifacts > SalentoStories-apk**.
+   È uno zip: aprilo con l'app File e tocca il file `.apk` per installarlo. Poi come ai punti 3-5 qui sopra.
+
+Senza i tre segreti la costruzione non parte e lo scrive. I file pesanti (2,7 GB) li scarica una volta e li tiene: GitHub ne regala 10 GB al mese.
 
 ## Se va male
 

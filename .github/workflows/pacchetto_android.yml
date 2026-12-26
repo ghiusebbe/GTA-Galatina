@@ -1,0 +1,98 @@
+name: Pacchetto Android
+
+# Costruisce il gioco per telefono Android (.apk) con l'Unity vero, sulle macchine di GitHub: gratis, perché il repository è pubblico.
+# Si lancia solo a mano. Serve la licenza di Unity (quella gratuita) salvata fra i segreti del repository: come si fa è in
+# Docs/Salento/PROVE_CLOUD.md, "Il pacchetto Android da GitHub". Senza licenza non costruisce niente e lo dice.
+on:
+  workflow_dispatch:
+  push:       # solo quando cambia questo file: serve a GitHub per conoscerlo anche fuori da main; senza licenza finisce in pochi secondi
+    branches: [prova-cellulare]
+    paths: [.github/workflows/pacchetto_android.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pacchetto-android
+  cancel-in-progress: false
+
+jobs:
+  licenza:
+    name: C'è la licenza di Unity?
+    runs-on: ubuntu-latest
+    outputs:
+      presente: ${{ steps.guarda.outputs.presente }}
+    steps:
+      - id: guarda
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "presente=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "presente=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Manca la licenza di Unity::Niente pacchetto: mancano i segreti UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD. Vedi Docs/Salento/PROVE_CLOUD.md."
+          fi
+
+  apk:
+    name: Costruisce l'apk
+    needs: licenza
+    if: needs.licenza.outputs.presente == 'true' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      # la macchina di GitHub ha poco disco libero, e Unity per Android con il progetto ne vuole una trentina di GB
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+          large-packages: false
+          swap-storage: false
+
+      - uses: actions/checkout@v4
+
+      # File pesanti (modelli, immagini: 2,7 GB). Tenuti in cache, perché GitHub ne regala 10 GB di scaricamento al mese.
+      - name: Elenco dei file pesanti
+        run: git lfs ls-files -l | cut -d' ' -f1 | sort > .lfs-elenco
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-elenco') }}
+          restore-keys: lfs-
+      - name: File pesanti
+        run: |
+          git lfs pull
+          rm .lfs-elenco
+
+      # Quello che Unity prepara importando il progetto: dalla seconda volta non lo rifà da capo.
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ github.sha }}
+          restore-keys: Library-Android-
+
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          unityVersion: auto
+          buildName: SalentoStories
+          buildsPath: build
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+
+      - name: Quanto pesa
+        run: ls -la build/Android/ && du -sh build/Android/*.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SalentoStories-apk
+          path: build/Android/*.apk
+          retention-days: 30
+          compression-level: 0     # un apk è già compresso
+          if-no-files-found: error
