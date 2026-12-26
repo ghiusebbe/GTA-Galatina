@@ -1,17 +1,18 @@
 """
-Gli anziani dei passanti: la testa di un modello che è vecchio davvero, attaccata a un corpo Rocketbox. Gira in Blender.
+Gli anziani (passanti e personaggi): la testa di un modello che è vecchio davvero, attaccata a un corpo Rocketbox. Gira in Blender.
 
     blender -b --python-exit-code 1 --python Tools/anziani.py -- --scaricati <cartella> --mpfb <mpfb.zip> --assets <makehuman_system_assets_cc0.zip>
             [--ricetta <prova.json>] [--cartella <prove>] [id ...]
 
-Senza id: tutte le voci della ricetta con "vecchio" (Modelli/personaggi/folla_salento.json). L'ordine è Tools/genera_folla_rocketbox.py, questo, e
-per ultimo Tools/corporature.py. In <scaricati> ogni testa ha la sua cartella col nome che ha in "teste" della ricetta, e dentro lo scene.gltf di
-Sketchfab ("fonte"). Provati e scartati dall'utente: i capelli bianchi su una faccia giovane («sembrano giovani coi capelli bianchi e basta») e la
-faccia giovane deformata coi tratti di un vecchio MakeHuman («non sembrano umani»).
+Senza id: tutte le voci della ricetta con "vecchio" (Modelli/personaggi/folla_salento.json). L'ordine è Tools/genera_folla_rocketbox.py, questo, e per
+ultimo, solo per i passanti, Tools/corporature.py. In <scaricati> ogni testa ha la sua cartella col nome che ha in "teste" della ricetta, e dentro lo
+scene.gltf di Sketchfab ("fonte"). Provati e scartati dall'utente: i capelli bianchi su una faccia giovane («sembrano giovani coi capelli bianchi e
+basta») e la faccia giovane deformata coi tratti di un vecchio MakeHuman («non sembrano umani»).
 
 Come funziona: la testa scaricata si mette sugli occhi e sulla bocca di quella Rocketbox; il suo collo si fonde in una superficie sola col petto
 Rocketbox (che sta giusto nei vestiti), si alleggerisce e le due texture si cuociono in una, sfumate. Pesi ed espressioni del viso si portano da
-quella Rocketbox. Il corpo diventa quello di un anziano (MakeHuman, CC0) con le regole di Tools/corporature.py. Una voce "vecchio" ha:
+quella Rocketbox; la bocca, che in questi modelli è solo disegnata, si taglia lungo la riga delle labbra e dentro ci vanno il buio e i denti. Il corpo
+diventa quello di un anziano (MakeHuman, CC0) con le regole di Tools/corporature.py. Una voce "vecchio" ha:
     testa   quale di "teste"                                        corpo   quanto invecchia il corpo (1; 0 = resta com'è)
     tacco   altezza a cui abbassare i tacchi, in metri              gonna   quanto allungare la gonna (1 = com'è)
     fondo   fin dove si tiene il petto sotto il taglio, in metri (chi ha la giacca chiusa: 0.085)
@@ -20,7 +21,7 @@ quella Rocketbox. Il corpo diventa quello di un anziano (MakeHuman, CC0) con le 
 da davanti; si leggono su una foto con la griglia):
     occhi, naso, bocca, mento   [x, z] (gli occhi e gli angoli della bocca sono due: sinistra e destra di chi guarda)
     taglio      [davanti, dietro]: sotto si butta via          capelli   sotto questa altezza non ci sono più capelli, solo collo
-    gira        di quanti gradi va girata perché guardi avanti (-y di Blender)
+    gira        di quanti gradi va girata perché guardi avanti (-y di Blender): un numero, o [di fianco, di lato, avanti] per chi è in posa
     foulard     vero se la testa è coperta fino al collo: sotto l'orlo comincia il collo nostro
     via         riquadri [x0, x1, z0, z1] da buttare: nodi, colletti, borse
     scala       quanto è grande rispetto alla testa Rocketbox (1)      sposta   ritocco del posto, in metri
@@ -29,6 +30,9 @@ da davanti; si leggono su una foto con la griglia):
     triangoli   della testa (3000)
     pelle       per quanto si moltiplica il colore [1, 1, 1]            uniforme   0-1, quanto togliere le chiazze larghe
     bianchi     quanto sono chiari i capelli da sbiancare              stoffa     da quanto un colore lontano dalla pelle è un vestito (.30)
+    occhiali    vero se li porta: si tolgono dalla faccia (la pelle sotto si ricostruisce) e si rifanno sullo stesso contorno, attaccati alla testa
+    largo       quanto lontano dal collo Rocketbox una cosa è un vestito da buttare, in metri (.013; di più per una faccia larga)
+    sfuma       per i capelli corti: in quanti metri, sulla nuca, diventano pelle (0 = taglio netto)
     distendi    {forma del viso: quanto}: ferma la faccia in un'espressione più calma
 """
 import argparse
@@ -41,7 +45,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -51,7 +55,8 @@ from fbx_corpo import PERSONAGGI, Arr, Corpo                          # noqa: E4
 
 RICETTA = os.path.join(QUI, "..", "Modelli", "personaggi", "folla_salento.json")
 SEGNO = b" + anziani.py"
-TRIANGOLI, LATO = 3000, 512
+TRIANGOLI, LATO, MARGINE = 3000, 512, .03
+INTERNO, DENTI = np.array([.20, .07, .06]), np.array([.74, .69, .60])
 # il corpo di chi ha ottant'anni, in MakeHuman: spalle, seno, vita
 CORPO = {"female": (dict(anni=1., muscoli=.35, peso=.62, seno=.62, altro={"stomach/stomach-pregnant-decr": .55, "torso/measure-waist-circ-incr": .4, "torso/torso-vshape-decr": .4}), (1.25, 1.2, 1.2)),
          "male": (dict(anni=1., muscoli=.35, peso=.55, altro={"stomach/stomach-pregnant-decr": .30, "torso/measure-waist-circ-incr": .25, "torso/torso-vshape-decr": .5}), (1.2, 1.2, 1.2))}
@@ -276,8 +281,9 @@ def carica(file, gira=0):
     for o in list(bpy.context.scene.objects):
         if o != A:
             bpy.data.objects.remove(o)
-    g = math.radians(gira)
-    v = punti_di(A) @ np.array([[math.cos(g), math.sin(g), 0], [-math.sin(g), math.cos(g), 0], [0, 0, 1]])
+    v = punti_di(A)
+    for g, asse in zip(np.atleast_1d(gira), "ZYX"):
+        v = v @ np.array(Matrix.Rotation(math.radians(g), 3, asse)).T
     lo, hi = v.min(0), v.max(0)
     v = (v - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]) / (hi[2] - lo[2])
     A.data.vertices.foreach_set("co", v.astype(np.float32).ravel())
@@ -376,7 +382,7 @@ def buchi(bm):
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
 
 
-def fondi(A, P, V, D, taglio, capelli, fondo, sporge):
+def fondi(A, P, V, D, taglio, capelli, fondo, sporge, occhiali=None):
     """Una superficie sola: la testa scaricata sopra, il collo e il petto Rocketbox sotto (fin dove si vede: fondo, in metri sotto il taglio)."""
     c, v, morbido = P.c, a_blender(V), not D.get("foulard")
     pelle = c.t[P.viso]
@@ -389,7 +395,7 @@ def fondi(A, P, V, D, taglio, capelli, fondo, sporge):
     via = (q[:, 2] < piano) | sporge
     for i in np.where(~via & (q[:, 2] < capelli))[0]:                      # vestiti attorno al collo
         p, n, _, d = vicino.find_nearest(Vector(q[i]))
-        if (Vector(q[i]) - p).dot(n) > .013:
+        if (Vector(q[i]) - p).dot(n) > D.get("largo", .013):
             via[i] = True
     bm = bmesh.new()
     bm.from_mesh(A.data)
@@ -433,7 +439,7 @@ def fondi(A, P, V, D, taglio, capelli, fondo, sporge):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bm.to_mesh(o.data)
         bm.free()
-    solo(B, N)
+    solo(B, N, *([occhiali.togli(B)] if occhiali else []))
     bpy.ops.object.join()
     # chi è fatto di pezzi staccati (cappello, orecchie) ha gallerie strette in cui la texture non si stende: si gonfia, si salda e si sgonfia
     for gonfia in ([D["salda"], -D["salda"]] if D.get("salda") else [0]):
@@ -489,9 +495,29 @@ def alleggerisci(B, triangoli):
     d = B.modifiers.new("d", "DECIMATE")
     d.ratio, d.use_collapse_triangulate = triangoli / sum(len(p.vertices) - 2 for p in B.data.polygons), True
     bpy.ops.object.modifier_apply(modifier="d")
+    # i lembi piegati (due facce sugli stessi tre punti) e i pezzetti staccati bloccano la stesura della texture: via
+    bm = bmesh.new()
+    bm.from_mesh(B.data)
+    uguali = {}
+    for f in bm.faces:
+        uguali.setdefault(frozenset(f.verts), []).append(f)
+    bmesh.ops.delete(bm, geom=[f for g in uguali.values() if len(g) > 1 for f in g], context="FACES")
+    resto, pezzi = set(bm.faces), []
+    while resto:
+        coda = [resto.pop()]
+        pezzi.append(coda)
+        for f in coda:
+            vicine = {k for e in f.edges for k in e.link_faces if k in resto}
+            resto -= vicine
+            coda.extend(vicine)
+    pezzi.sort(key=len, reverse=True)
+    bmesh.ops.delete(bm, geom=[f for p in pezzi[1:] for f in p], context="FACES")
+    bmesh.ops.delete(bm, geom=[x for x in bm.verts if not x.link_faces], context="VERTS")
+    bm.to_mesh(B.data)
+    bm.free()
 
 
-def stendi(B, coperta=None):
+def stendi(B, coperta=None, modo="ANGLE_BASED"):
     """Una cucitura sola, dietro, dalla cima al petto. Con un foulard (coperta: la testa scaricata) anche l'orlo, e collo e sottogola fanno un
     pezzo a parte: torna quali facce sono del pezzo grande."""
     me = B.data
@@ -548,7 +574,10 @@ def stendi(B, coperta=None):
     solo(B)
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=.01)
+    if modo == "ANGLE_BASED":
+        bpy.ops.uv.unwrap(method=modo, margin=.01)
+    else:
+        bpy.ops.uv.unwrap(method=modo, margin=.01, no_flip=True, iterations=40)
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.ops.object.shade_smooth()
     u = np.empty(len(me.loops) * 2, np.float32)
@@ -580,6 +609,14 @@ def ingrandisci(B, u, li, v, viso, grande):
         x = fuori
     B.data.uv_layers[0].data.foreach_set("uv", x.astype(np.float32).ravel())
     return x
+
+
+def largo_del_viso(uv, li, v, viso):
+    """Quanta parte della texture ha il viso (entro 5 cm dal naso, davanti)."""
+    t, q = uv.reshape(-1, 3, 2), v[li].reshape(-1, 3, 3).mean(1)
+    a, b = t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+    vicini = (np.linalg.norm((q - viso)[:, [0, 2]], axis=1) < .05) & (q[:, 1] < viso[1] + .04)
+    return np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])[vicini].sum() / 2
 
 
 def cuoci(B, da, lato, tipo="EMIT", raggio=.008, lontano=.022, galleggia=False):
@@ -626,7 +663,7 @@ def mezza(a):
     return a.reshape(n, 2, n, 2, -1).mean((1, 3))
 
 
-def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella):
+def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella, occhiali=None):
     """Il colore della testa scaricata e, sotto, la pelle del petto Rocketbox portata allo stesso tono."""
     nome = next(n for n in P.c.mat if "head" in n)
     nuovo = mezza(cuoci(B, A, LATO * 2))[..., :3] * np.array(D.get("pelle", (1, 1, 1)))
@@ -651,6 +688,9 @@ def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella):
     x, y, z = p[..., 0], p[..., 1], p[..., 2]
     ok = np.isfinite(z)
     x, y, z = (np.nan_to_num(k, nan=-9.) for k in (x, y, z))
+    if occhiali:
+        k = occhiali.dipingi(p, ok, nuovo, c_e)[..., None]
+        N = N * (1 - k) + np.array([.5, .5, 1.]) * k
     piano = taglio[0] + (taglio[1] - taglio[0]) * np.clip((y - estremi[0]) / (estremi[1] - estremi[0]), 0, 1)
     # il tono del collo suo, appena sopra il taglio e davanti
     fascia = ok & (c_e > .9) & (z > piano + .012) & (z < piano + .035) & (y < estremi[1] - .03)
@@ -683,6 +723,8 @@ def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella):
     pulito = 1 - np.clip(sfoca((resti & (z < capelli) & ok).astype(float), 2) * 3, 0, 1)
     su = gradino(z, piano + .002, piano + .020) * np.clip(c_e * 1.5 - .5, 0, 1) * np.where(z < capelli, pulito, 1)
     su = np.where(z > capelli, np.clip(c_e * 3, 0, 1), sfoca(su, 2))
+    if D.get("sfuma"):
+        su = np.where(y > naso[1] + .09, su * gradino(z + .004 * np.sin(x * 900) * np.sin(x * 370), piano + .002, piano + D["sfuma"]), su)
     vuoti = ok & (c_e < .34) & (z > capelli)
     if D.get("foulard"):
         su, vuoti = np.clip(c_e * 1.5 - .5, 0, 1), ok & (c_e < .34) & (petto.sum(2) < .15)
@@ -701,7 +743,11 @@ def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella):
         if nuca.any():
             col = np.where(sfoca(vuoti.astype(float), 1.5)[..., None] > .3, np.median(nuovo[nuca], 0), col)
             vuoti[:] = False
-    scrivi_png(os.path.join(cartella, nome + "_color.png"), allarga(col, ok & ~vuoti))
+    col = allarga(col, ok & ~vuoti)
+    for i, tinta in enumerate((occhiali.tinta if occhiali else tono, INTERNO, DENTI)):       # tre quadretti in fondo a sinistra: montatura, bocca, denti
+        k = LATO * MARGINE
+        col[-int(k * .95):, round(i * k):round((i + 1) * k), :3] = tinta
+    scrivi_png(os.path.join(cartella, nome + "_color.png"), col)
     piatta = np.array([.5, .5, 1.])
     N = piatta + (N - piatta) * (su * .7)[..., None]
     scrivi_png(os.path.join(cartella, nome + "_normal.png"), mezza(allarga(N, ok)))
@@ -713,6 +759,371 @@ def texture(A, B, P, V, D, taglio, estremi, capelli, naso, mento, cartella):
     for m in vecchi:
         A.data.materials.append(m)
     return tono
+
+
+def il_piu_vicino(A, q):
+    """Il colore di A nel punto più vicino a ognuno dei q, e quanto è lontano."""
+    me = A.data
+    me.calc_loop_triangles()
+    T, Lo = np.array([x.vertices[:] for x in me.loop_triangles]), np.array([x.loops[:] for x in me.loop_triangles])
+    materiale = np.array([x.material_index for x in me.loop_triangles])
+    v = punti_di(A)
+    u = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers[0].data.foreach_get("uv", u)
+    u = u.reshape(-1, 2)
+    immagini = []
+    for m in me.materials:
+        im = next(x for x in m.node_tree.nodes if x.type == "EMISSION").inputs[0].links[0].from_node.image
+        a = np.empty(im.size[0] * im.size[1] * 4, np.float32)
+        im.pixels.foreach_get(a)
+        immagini.append(a.reshape(im.size[1], im.size[0], 4))
+    albero = BVHTree.FromPolygons([tuple(x) for x in v], [tuple(int(i) for i in t) for t in T])
+    colori, lontani = np.zeros((len(q), 3)), np.ones(len(q))
+    for i, x in enumerate(q):
+        p, _, t, lontani[i] = albero.find_nearest(Vector(x))
+        a, b, c = v[T[t]]
+        w = np.linalg.lstsq(np.stack([b - a, c - a], 1), np.array(p) - a, rcond=None)[0]
+        uv = u[Lo[t]].T @ np.array([1 - w.sum(), *w])
+        im = immagini[materiale[t]]
+        colori[i] = im[int(np.clip(uv[1] % 1 * im.shape[0], 0, im.shape[0] - 1)), int(np.clip(uv[0] % 1 * im.shape[1], 0, im.shape[1] - 1)), :3]
+    return colori, lontani
+
+
+def riempi(a, buco):
+    """I quadretti di "buco" presi da quelli attorno, senza gradini (come una membrana tesa)."""
+    a = np.array(a, float)
+    a = a if a.ndim == 3 else a[..., None]
+    for passo in (16, 8, 4, 2, 1):                                           # prima da lontano, poi si rifinisce
+        if passo == 16:
+            pieno, k = np.where(buco[..., None], 0, a), (~buco).astype(float)
+            r = 2
+            fatto = k > 0
+            while not fatto.all():
+                m = sfoca(pieno, r) / np.maximum(sfoca(k, r), 1e-9)[..., None]
+                ora = ~fatto & (sfoca(k, r) > 1e-3)
+                a[ora], fatto, r = m[ora], fatto | ora, r * 2
+        for _ in range(120):
+            b = np.pad(a, ((passo, passo), (passo, passo), (0, 0)), mode="edge")
+            a[buco] = ((b[2 * passo:, passo:-passo] + b[:-2 * passo, passo:-passo] + b[passo:-passo, 2 * passo:] + b[passo:-passo, :-2 * passo]) / 4)[buco]
+    return a.squeeze()
+
+
+class Occhiali:
+    """Gli occhiali del modello scaricato: dove sono, che pelle c'è sotto, e quelli nuovi. Si guarda da davanti, a quadretti di mezzo millimetro."""
+    P, L, H = .0005, 160, 80
+
+    def __init__(self, A, occhi, pelle):
+        self.c = (occhi[0] + occhi[1]) / 2
+        X, Z = np.meshgrid(np.arange(-self.L, self.L + 1) * self.P + self.c[0], np.arange(-self.H, self.H + 1) * self.P + self.c[2])
+        A.data.calc_loop_triangles()
+        albero = BVHTree.FromPolygons([tuple(x) for x in punti_di(A)], [tuple(t.vertices) for t in A.data.loop_triangles])
+        colpi = [albero.ray_cast(Vector((x, -5, z)), Vector((0, 1, 0)))[0] for x, z in zip(X.ravel(), Z.ravel())]
+        preso = np.array([k is not None for k in colpi])
+        q = np.array([k if k is not None else (0, self.c[1] + .10, 0) for k in colpi], float)
+        col = np.zeros((len(q), 3))
+        col[preso] = il_piu_vicino(A, q[preso])[0] * pelle
+        fondo, col = q[:, 1].reshape(X.shape), col.reshape(*X.shape, 3)
+        # le lenti: dall'occhio in fuori, finché non c'è lo scalino della montatura
+        self.lenti = [self.lente(fondo, *self.quadretto(o)) for o in occhi]
+        buchi_ = self.lenti[0] | self.lenti[1]
+        orlo = self.largo(buchi_, .0065) & ~self.stretto(buchi_, .0005)
+        (_, x0), (_, x1) = (np.argwhere(l).max(0) if i == 0 else np.argwhere(l).min(0) for i, l in enumerate(self.lenti))
+        zz = np.argwhere(buchi_)[:, 0]
+        alto, basso = zz.max(), zz.min()
+        orlo[int(alto - .55 * (alto - basso)):alto + 9, x0:x1] = True                   # il ponte
+        fuori = np.zeros_like(orlo)                                                      # gli angoli, da dove partono le stanghette
+        fuori[int(alto - .45 * (alto - basso)):alto + 12, :np.argwhere(self.lenti[0])[:, 1].min()] = True
+        fuori[int(alto - .45 * (alto - basso)):alto + 12, np.argwhere(self.lenti[1])[:, 1].max():] = True
+        orlo |= fuori & (np.abs(X - self.c[0]) < .074)
+        self.orlo, self.davanti = orlo, fondo
+        self.sotto = riempi(fondo, orlo)
+        lum = col.mean(2)
+        segno = lum < .55 * np.median(lum[buchi_])
+        sporco = orlo | (segno & self.largo(~buchi_, .0015))
+        self.via = self.largo(sporco, .0005)
+        self.colore = riempi(col, self.via)
+        scuri = col[orlo & segno]
+        self.tinta = np.median(scuri, 0) if len(scuri) else np.array([.08, .06, .06])
+        self.X, self.Z = X, Z
+
+    def quadretto(self, p):
+        r = np.round(np.stack([(np.asarray(p)[..., 2] - self.c[2]) / self.P + self.H, (np.asarray(p)[..., 0] - self.c[0]) / self.P + self.L], -1)).astype(int)
+        return np.clip(r, 0, [2 * self.H, 2 * self.L]).tolist() if r.ndim == 1 else np.clip(r, 0, [2 * self.H, 2 * self.L])
+
+    def largo(self, m, quanto):
+        """La macchia allargata di tot metri."""
+        r = int(round(quanto / self.P))
+        e = np.pad(m, r)
+        n = np.zeros_like(m)
+        for dz in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                if dz * dz + dx * dx <= r * r:
+                    n |= e[r + dz:r + dz + m.shape[0], r + dx:r + dx + m.shape[1]]
+        return n
+
+    def stretto(self, m, quanto):
+        return ~self.largo(~m, quanto)
+
+    def lente(self, fondo, i, j):
+        """Dall'occhio in fuori finché la superficie è dolce: lo scalino fra viso e montatura ferma."""
+        g = np.zeros_like(fondo)
+        for asse in (0, 1):
+            d = np.abs(np.diff(fondo, axis=asse))
+            g = np.maximum(g, np.maximum(np.pad(d, [(0, 1 - asse), (0, asse)]), np.pad(d, [(1 - asse, 0), (asse, 0)])))
+        m = np.zeros(fondo.shape, bool)
+        m[i, j], coda = True, [(i, j)]
+        while coda:
+            i, j = coda.pop()
+            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if 0 <= a < m.shape[0] and 0 <= b < m.shape[1] and not m[a, b] and g[a, b] < .0006:
+                    m[a, b] = True
+                    coda.append((a, b))
+        m = self.stretto(self.largo(m, .003), .0025)                          # tondo, senza buchini
+        lati = np.ptp(np.argwhere(m), 0) * self.P * 1000
+        print(f"  lente {lati[1]:.0f} x {lati[0]:.0f} mm")
+        if not (25 < lati[1] < 62 and 18 < lati[0] < 52):
+            raise SystemExit("occhiali: non trovo il contorno delle lenti")
+        return m
+
+    def dentro(self, p):
+        return (np.abs(p[..., 0] - self.c[0]) < self.L * self.P) & (np.abs(p[..., 2] - self.c[2]) < self.H * self.P) & (p[..., 1] < self.c[1] + .06)
+
+    def togli(self, B):
+        """La montatura rientra nella testa e davanti le si mette la pelle ricostruita (un blocchetto pieno, che poi si salda col resto)."""
+        v = punti_di(B)
+        r = self.quadretto(v)
+        s = self.sotto[r[:, 0], r[:, 1]]
+        k = self.dentro(v) & self.largo(self.orlo, .001)[r[:, 0], r[:, 1]] & (v[:, 1] < s - .0004)
+        v[k, 1] = s[k] + .005
+        B.data.vertices.foreach_set("co", v.astype(np.float32).ravel())
+        B.data.update()
+        celle = self.largo(self.orlo, .002) & (self.sotto < self.c[1] + .016)
+        bm = bmesh.new()
+        n = {}
+        for i in range(0, celle.shape[0] - 2, 2):
+            for j in range(0, celle.shape[1] - 2, 2):
+                if celle[i, j] and celle[i + 2, j] and celle[i, j + 2] and celle[i + 2, j + 2]:
+                    f = []
+                    for a in ((i, j), (i, j + 2), (i + 2, j + 2), (i + 2, j)):
+                        if a not in n:
+                            n[a] = bm.verts.new((self.X[a], self.sotto[a], self.Z[a]))
+                        f.append(n[a])
+                    bm.faces.new(f)
+        e = bmesh.ops.extrude_face_region(bm, geom=list(bm.faces), use_keep_orig=True)
+        for x in e["geom"]:
+            if isinstance(x, bmesh.types.BMVert):
+                x.co.y += .012
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        me = bpy.data.meshes.new("pelle_sotto")
+        bm.to_mesh(me)
+        bm.free()
+        K = bpy.data.objects.new("pelle_sotto", me)
+        bpy.context.scene.collection.objects.link(K)
+        return K
+
+    def dipingi(self, p, ok, nuovo, c_e):
+        """Nella texture, dove c'era la montatura, la pelle."""
+        q = np.nan_to_num(p, nan=9.)
+        r = self.quadretto(q.reshape(-1, 3)).reshape(*q.shape[:2], 2)
+        peso = np.clip(sfoca(self.largo(self.via, .0006).astype(float), 1.2) * 1.4, 0, 1)[r[..., 0], r[..., 1]]
+        k = (ok & self.dentro(q) & (q[..., 1] < self.sotto[r[..., 0], r[..., 1]] + .006) & (q[..., 1] < self.c[1] + .022)) * peso
+        nuovo[:] = nuovo * (1 - k[..., None]) + self.colore[r[..., 0], r[..., 1]] * k[..., None]
+        c_e[k > .3] = 1
+        return k
+
+    def nuovi(self, B):
+        """Due cerchi, il ponte e le stanghette, sullo stesso contorno."""
+        V, T = [], []
+
+        def tubo(linea, su, largo, alto, chiuso=False):
+            """Una striscia a sezione rettangolare: linea [n, 3], su = direzione dell'altezza, per ogni punto."""
+            linea = np.array(linea, float)
+            avanti = np.roll(linea, -1, 0) - np.roll(linea, 1, 0) if chiuso else np.gradient(linea, axis=0)
+            avanti /= np.linalg.norm(avanti, axis=1)[:, None]
+            su = np.broadcast_to(np.asarray(su, float), linea.shape)
+            su = su - avanti * (su * avanti).sum(1)[:, None]
+            su = su / np.linalg.norm(su, axis=1)[:, None]
+            lato = np.cross(avanti, su)
+            base, n = len(V), len(linea)
+            for i in range(n):
+                V.extend(linea[i] + lato[i] * a * largo / 2 + su[i] * b * alto / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)))
+            for i in range(n if chiuso else n - 1):
+                a, b = base + i * 4, base + (i + 1) % n * 4
+                for k in range(4):
+                    T.extend([(a + k, a + (k + 1) % 4, b + (k + 1) % 4), (a + k, b + (k + 1) % 4, b + k)])
+            if not chiuso:
+                a, b = base, base + (n - 1) * 4
+                T.extend([(a, a + 2, a + 1), (a, a + 3, a + 2), (b, b + 1, b + 2), (b, b + 2, b + 3)])
+
+        # quanto sta avanti la montatura: una curva dolce sui punti dell'originale
+        anello = [self.largo(l, .003) & ~self.largo(l, .001) for l in self.lenti]
+        a = anello[0] | anello[1]
+        x = self.X[a] - self.c[0]
+        M = np.stack([np.ones(len(x)), x, x * x], 1)
+        k = np.linalg.lstsq(M, self.davanti[a], rcond=None)[0]
+        resto = np.abs(M @ k - self.davanti[a])
+        k = np.linalg.lstsq(M[resto < .003], self.davanti[a][resto < .003], rcond=None)[0]
+        piano = lambda x: k[0] + k[1] * (x - self.c[0]) + k[2] * (x - self.c[0]) ** 2 + .0012
+        giri = []
+        for l in self.lenti:
+            z, x = self.Z[l], self.X[l]
+            cx, cz = (x.min() + x.max()) / 2, (z.min() + z.max()) / 2
+            t = np.arange(180) / 180 * 2 * np.pi
+            raggi = np.arange(0, .045, self.P / 2)
+            r = []
+            for c_, s_ in zip(np.cos(t), np.sin(t)):
+                q = self.quadretto(np.stack([cx + raggi * c_, 0 * raggi, cz + raggi * s_], 1))
+                fuori = ~l[q[:, 0], q[:, 1]]
+                r.append(raggi[np.argmax(fuori)])
+            F = np.fft.rfft(r)
+            F[9:] = 0                                                         # senza seghettature
+            r = np.fft.irfft(F, 180)[::6] + .0018
+            t = t[::6]
+            x, z = cx + r * np.cos(t), cz + r * np.sin(t)
+            giro = np.stack([x, piano(x), z], 1)
+            giri.append(giro)
+            radiale = giro - [cx, 0, cz]
+            radiale[:, 1] = 0
+            tubo(giro, radiale, .0036, .0040, True)
+        # il ponte: dove i due cerchi sono più vicini, un po' sopra la metà
+        a, b = (g[np.argmin(np.abs(g[:, 2] - (g[:, 2].min() + .72 * np.ptp(g[:, 2]))) + 9 * (m * (g[:, 0] - g[:, 0].mean()) < 0))] for g, m in zip(giri, (1, -1)))
+        u = np.linspace(0, 1, 6)[:, None]
+        ponte = a * (1 - u) + b * u + np.array([0, 0, .0022]) * (4 * u * (1 - u))
+        q = self.quadretto(ponte)
+        ponte[:, 1] = np.minimum(ponte[:, 1], self.sotto[q[:, 0], q[:, 1]] - .0008)
+        tubo(ponte, (0, 0, 1), .0034, .0040)
+        # le stanghette: dall'angolo, lungo la tempia, fin dietro l'orecchio o dentro i capelli
+        albero = BVHTree.FromObject(B, bpy.context.evaluated_depsgraph_get())
+        for g, m in zip(giri, (-1, 1)):
+            p = g[np.argmin(np.abs(g[:, 2] - (g[:, 2].min() + .74 * np.ptp(g[:, 2]))) + 9 * (m * (g[:, 0] - g[:, 0].mean()) < 0))]
+            linea = [p, p + [m * .0035, .0012, .0004]]
+            ys = np.arange(p[1] + .010, self.c[1] + .100, .008)
+            lato = []
+            for i, y in enumerate(ys):
+                h = albero.ray_cast(Vector((self.c[0] + m * .2, y, p[2])), Vector((-m, 0, 0)))[0]
+                lato.append(m * (h.x - self.c[0]) if h else 0)
+            da = m * (linea[-1][0] - self.c[0])
+            for y, l in zip(ys, lato):
+                if l > da + .007 and y > p[1] + .03:                          # capelli od orecchio: ci entra
+                    linea.append([self.c[0] + m * (da + .001), y + .004, p[2]])
+                    break
+                da = max(l + .0012, da - .0006)
+                linea.append([self.c[0] + m * da, y, p[2]])
+            tubo(linea, (0, 0, 1), .0024, .0042)
+        G = oggetto("occhiali", np.array(V), np.array(T))
+        bm = bmesh.new()
+        bm.from_mesh(G.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(G.data)
+        bm.free()
+        u = G.data.uv_layers.new(name=B.data.uv_layers[0].name)
+        u.data.foreach_set("uv", np.full(len(G.data.loops) * 2, .5 * MARGINE, np.float32))
+        solo(G)
+        bpy.ops.object.shade_smooth()
+        return G
+
+
+class Bocca:
+    """La bocca si apre: un taglio lungo la linea delle labbra (la riga più scura fra gli angoli, vista da davanti), e dietro l'interno e i denti."""
+
+    def __init__(self, A, punti, pelle):
+        self.da, self.a = sorted((punti[0], punti[2]), key=lambda p: p[0])
+        x = np.linspace(self.da[0], self.a[0], 46)[2:-2]
+        dz = np.arange(-20, 21) * .0004
+        corda = np.interp(x, [self.da[0], self.a[0]], [self.da[2], self.a[2]])
+        A.data.calc_loop_triangles()
+        albero = BVHTree.FromPolygons([tuple(q) for q in punti_di(A)], [tuple(t.vertices) for t in A.data.loop_triangles])
+        q = np.array([albero.ray_cast(Vector((a, -5, c + d)), Vector((0, 1, 0)))[0] or (a, self.da[1], c + d) for a, c in zip(x, corda) for d in dz], float)
+        lum = (il_piu_vicino(A, q)[0] * pelle).mean(1).reshape(len(x), len(dz))
+        costo = lum / np.median(lum) + (dz / .008) ** 2 * .15
+        # il cammino più scuro che non salta
+        salto = np.abs(np.subtract.outer(np.arange(len(dz)), np.arange(len(dz)))) * .05
+        tot, chi = costo[0], []
+        for c in costo[1:]:
+            k = (tot + salto).argmin(1)
+            chi.append(k)
+            tot = (tot + salto).min(1) + c
+        i = [int(tot.argmin())]
+        for k in chi[::-1]:
+            i.append(int(k[i[-1]]))
+        z = corda + dz[i[::-1]]
+        self.u = lambda x: (np.asarray(x) - self.da[0]) / (self.a[0] - self.da[0]) * 2 - 1
+        self.curva = np.polyfit(np.r_[-1, self.u(x), 1], np.r_[self.da[2], z, self.a[2]], 4, w=np.r_[4, np.ones(len(x)), 4])
+        self.profondo = np.polyfit(self.u(x), q.reshape(len(x), len(dz), 3)[np.arange(len(x)), i[::-1], 1], 2)
+        print(f"  bocca {1000 * (self.a[0] - self.da[0]):.0f} mm, la linea si scosta di {1000 * np.abs(np.polyval(self.curva, self.u(x)) - corda).max():.1f} mm")
+
+    def linea(self, x):
+        return np.polyval(self.curva, np.clip(self.u(x), -1, 1))
+
+    def davanti(self, x):
+        return np.polyval(self.profondo, np.clip(self.u(x), -1, 1))
+
+    def taglia(self, B):
+        """Torna per ogni vertice di B: 1 labbro di sopra, -1 di sotto, 0 il resto; e chi sta fermo con la testa (denti, fondo della bocca)."""
+        bm = bmesh.new()
+        bm.from_mesh(B.data)
+        uv = bm.loops.layers.uv.active
+        qui = lambda p: self.da[0] < p.x < self.a[0] and abs(p.z) < .016 and p.y < self.davanti(p.x) + .012
+        for x in bm.verts:
+            x.co.z -= float(self.linea(x.co.x))                              # la linea diventa dritta
+        facce = [f for f in bm.faces if qui(f.calc_center_median()) and f.normal.y < .2]
+        geom = list({e for f in facce for e in (*f.verts, *f.edges)}) + facce
+        r = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, 0), plane_no=(0, 0, 1), dist=.0003)
+        sulla = {x for x in r["geom_cut"] if isinstance(x, bmesh.types.BMVert)}
+        for x in sulla:
+            x.co.z = 0
+        bordo = [e for e in bm.edges if e.verts[0] in sulla and e.verts[1] in sulla and len(e.link_faces) == 2]
+        bordo = [e for e in bordo if (e.link_faces[0].calc_center_median().z > 0) != (e.link_faces[1].calc_center_median().z > 0)]
+        bmesh.ops.split_edges(bm, edges=bordo)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+        lati = [e for e in bm.edges if e.is_boundary and all(abs(x.co.z) < 1e-6 and x.co.y < self.davanti(x.co.x) + .02 for x in e.verts)]
+        labbro = {}
+        for x in bm.verts:
+            if self.da[0] - .002 < x.co.x < self.a[0] + .002 and abs(x.co.z) < .035 and x.co.y < self.davanti(x.co.x) + .02:
+                labbro[x] = np.sign(np.mean([f.calc_center_median().z for f in x.link_faces]))
+        for x in {x for e in lati for x in e.verts}:                          # gli angoli restano uniti
+            if len({f.calc_center_median().z > 0 for e in x.link_edges if e in lati for f in e.link_faces}) > 1:
+                labbro[x] = 0
+
+        def pezzo(punti, quadretto):
+            f = bm.faces.new(punti)
+            f.smooth = True
+            for l in f.loops:
+                l[uv].uv = ((quadretto + .5) * MARGINE, .5 * MARGINE)
+        # l'interno: da ogni labbro un foglio scuro che rientra
+        fermi, copia, fondo = set(), {}, {}
+        for e in lati:
+            su = e.link_faces[0].calc_center_median().z > 0
+            a, b = sorted(e.verts, key=lambda x: x.co.x)
+            for x in (a, b):
+                if x not in copia:
+                    copia[x] = bm.verts.new(x.co)
+                    labbro[copia[x]] = labbro.get(x, 0)
+                    c = (self.da[0] + self.a[0]) / 2
+                    fondo[x] = bm.verts.new((c + (x.co.x - c) * .8, x.co.y + .020, 0))
+                    fermi.add(fondo[x])
+            giro = [copia[a], copia[b], fondo[b], fondo[a]]                   # quello di sopra guarda in giù, quello di sotto in su
+            pezzo(giro[::-1] if su else giro, 1)
+        # i denti di sopra: una striscia dietro il labbro
+        colonne = []
+        for x in np.linspace(self.da[0], self.a[0], 9)[1:-1]:
+            y = float(self.davanti(x)) + .0055
+            colonne.append([bm.verts.new((x, y, z)) for z in (.004, -.0045)])
+            fermi.update(colonne[-1])
+        for (a, b), (c, d) in zip(colonne, colonne[1:]):
+            pezzo([a, b, d, c], 2)
+        for x in bm.verts:
+            x.co.z += float(self.linea(x.co.x))
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+        bm.verts.index_update()
+        L, F = np.zeros(len(bm.verts)), np.zeros(len(bm.verts), bool)
+        for x, k in labbro.items():
+            L[x.index] = k
+        F[[x.index for x in fermi]] = True
+        bm.to_mesh(B.data)
+        bm.free()
+        print(f"  tagliata in {len(lati) // 2} pezzi")
+        return L, F
 
 
 def allarga(a, ok):
@@ -779,20 +1190,24 @@ def mani(P, cartella, tono):
 
 
 # ---------- tutto nell'FBX ----------
-def vicini(q, W, largo):
-    """Pesi dei punti W attorno al più vicino a ogni q, larghi "largo" metri, e la distanza del più vicino."""
+def vicini(q, W, largo, vietati=None):
+    """Pesi dei punti W attorno al più vicino a ogni q, larghi "largo" metri, e la distanza del più vicino. vietati [q, W]: chi non si guarda."""
     d = np.sqrt(((q[:, None] - W[None]) ** 2).sum(2))
+    if vietati is not None:
+        d = d + vietati
     m = d.min(1)
     w = np.exp(-(d - m[:, None]) ** 2 / (2 * largo ** 2))
     return w / w.sum(1)[:, None], m
 
 
-def scrivi(P, V, B, loro, nostri, uv, distendi):
+def scrivi(P, V, B, loro, nostri, uv, distendi, labbro, fermi):
     c = P.c
     me = B.data
     me.calc_loop_triangles()
     vb = punti_di(B)
     T, Lo = np.array([x.vertices[:] for x in me.loop_triangles]), np.array([x.loops[:] for x in me.loop_triangles])
+    _, i, n = np.unique(np.sort(T, 1), axis=0, return_inverse=True, return_counts=True)
+    T, Lo = (x[n[i.ravel()] == 1] for x in (T, Lo))                           # due facce sugli stessi tre punti (un lembo piegato): via tutte e due
     vn = a_unity(vb)
     nomi = list(c.w)
     W = np.zeros((len(c.v), len(nomi)))
@@ -807,13 +1222,23 @@ def scrivi(P, V, B, loro, nostri, uv, distendi):
     testa = np.maximum(gradino(d, .018, .035), gradino(vn[:, 1], P.occhio[1] - .10, P.occhio[1] - .06))[:, None]
     solo_testa = np.zeros(len(nomi))
     solo_testa[nomi.index("DEF-head")] = 1
+    testa[fermi] = 1                                                         # occhiali e denti: attaccati alla testa, senza espressioni
     wn = wn * (1 - testa) + solo_testa * testa
     # espressioni: ogni punto del viso nuovo cade su un punto del nostro (occhi su occhi, bocca su bocca) e ne prende il movimento
     f = piega(np.r_[loro, loro + [0, .06, 0]], np.r_[nostri, nostri + [0, .06, 0]])
     q = a_unity(f(vb))
-    fronte = np.where((vn[:, 2] > P.occhio[2] - .075) & (vn[:, 1] > P.occhio[1] - .16) & (np.abs(vn[:, 0]) < .075))[0]
+    fronte = np.where((vn[:, 2] > P.occhio[2] - .075) & (vn[:, 1] > P.occhio[1] - .16) & (np.abs(vn[:, 0]) < .075) & ~fermi)[0]
     pf = pv[(V[pv, 2] > P.occhio[2] - .10)]
-    k, d = vicini(q[fronte], V[pf], .0022)
+    shapes = [o for o in c.fbx.oggetti if o.nome == "Geometry" and o.p(2) == "Shape"]
+    moto = {}
+    for o in shapes:
+        moto[o.id] = np.zeros((len(c.v), 3))
+        np.add.at(moto[o.id], o.f("Indexes").p(0), o.f("Vertices").p(0).reshape(-1, 3))
+    # le labbra: quello di sotto prende solo da chi scende con la mandibola, quello di sopra solo dagli altri
+    giu = -next(moto[o.id] for o in shapes if o.etichetta.startswith("AK_25"))[pf][:, 2]
+    giu = giu / giu.max()
+    vietati = ((labbro[fronte] < 0)[:, None] & (giu < .30)) | ((labbro[fronte] > 0)[:, None] & (giu > .12))
+    k, d = vicini(q[fronte], V[pf], .0022, vietati)
     k = k * (1 - gradino(d, .012, .030))[:, None]
     # corpo + testa
     corpo_t = ~P.pelle
@@ -826,12 +1251,9 @@ def scrivi(P, V, B, loro, nostri, uv, distendi):
     nn = np.array([l.vector[:] for l in me.corner_normals]) if hasattr(me, "corner_normals") else np.array([l.normal[:] for l in me.loops])
     nn = a_unity(nn)[Lo]
     mt = next(i for i, n in enumerate(c.mat) if "head" in n)
-    shapes = [o for o in c.fbx.oggetti if o.nome == "Geometry" and o.p(2) == "Shape"]
     forme = {}
     for o in shapes:
-        d_ = np.zeros((len(c.v), 3))
-        np.add.at(d_, o.f("Indexes").p(0), o.f("Vertices").p(0).reshape(-1, 3))
-        x = forme[o.etichetta[:5]] = k @ d_[pf]
+        x = forme[o.etichetta[:5]] = k @ moto[o.id][pf]
         i = np.where(np.linalg.norm(x, axis=1) > .02)[0]
         if not len(i):
             i, x = np.array([0]), np.zeros((len(fronte), 3))
@@ -877,15 +1299,34 @@ def uno(L, nome, a, voce, teste):
     for x0, x1, z0, z1 in D.get("via", []):
         sporge |= (q[:, 0] > x0) & (q[:, 0] < x1) & (q[:, 2] > z0) & (q[:, 2] < z1)
     loro, nostri, taglio, capelli = su_rocketbox(A, D, P)
-    B, estremi = fondi(A, P, V, D, taglio, capelli, voce.get("fondo", 1), sporge)
+    occhiali = Occhiali(A, loro[:2], np.array(D.get("pelle", (1, 1, 1)))) if D.get("occhiali") else None
+    bocca = Bocca(A, loro[3:6], np.array(D.get("pelle", (1, 1, 1))))
+    B, estremi = fondi(A, P, V, D, taglio, capelli, voce.get("fondo", 1), sporge, occhiali)
     alleggerisci(B, D.get("triangoli", TRIANGOLI))
     u, li, v, grande = stendi(B, A if D.get("foulard") else None)
-    uv = ingrandisci(B, u, li, v, (loro[0] + loro[1]) / 2 + [0, 0, -.025], grande)
+    viso = (loro[0] + loro[1]) / 2 + [0, 0, -.025]
+    uv = ingrandisci(B, u, li, v, viso, grande)
+    if not largo_del_viso(uv, li, v, viso) >= .03:                           # stesa male (di solito gli occhiali): più lento, ma senza pieghe
+        u, li, v, grande = stendi(B, A if D.get("foulard") else None, "MINIMUM_STRETCH")
+        uv = ingrandisci(B, u, li, v, viso, grande)
+        print(f"  stesa di nuovo, viso {largo_del_viso(uv, li, v, viso):.3f}")
+    if not np.isfinite(uv).all() or largo_del_viso(uv, li, v, viso) < .01:
+        raise SystemExit(f"{nome}: la texture della testa non si stende (viso {largo_del_viso(uv, li, v, viso):.3f}); prova con \"salda\" o altri \"triangoli\"")
+    uv = MARGINE + (1 - MARGINE) * uv                                        # un margine a sinistra e in basso, per i colori di montatura, bocca e denti
+    B.data.uv_layers[0].data.foreach_set("uv", uv.astype(np.float32).ravel())
     tex = os.path.join(a.cartella, nome + "_tex")
-    tono = texture(A, B, P, V, D, taglio, estremi, capelli, loro[2], loro[6], tex)
+    tono = texture(A, B, P, V, D, taglio, estremi, capelli, loro[2], loro[6], tex, occhiali)
     if not voce.get("guanti"):
         mani(P, tex, tono)
-    nt, nc = scrivi(P, V, B, loro, nostri, uv, D.get("distendi", {}))
+    G = occhiali.nuovi(B) if occhiali else None
+    labbro, fermi = bocca.taglia(B)
+    if G:
+        labbro, fermi = np.r_[labbro, np.zeros(len(G.data.vertices))], np.r_[fermi, np.ones(len(G.data.vertices), bool)]
+        solo(B, G)
+        bpy.ops.object.join()
+    uv = np.empty(len(B.data.loops) * 2, np.float32)
+    B.data.uv_layers[0].data.foreach_get("uv", uv)
+    nt, nc = scrivi(P, V, B, loro, nostri, uv.reshape(-1, 2).astype(np.float64), D.get("distendi", {}), labbro, fermi)
     P.c.fbx.salva(file)
     print(f"[ANZIANO] {nome}: testa {voce['testa']} {nt} triangoli, corpo {nc}")
 

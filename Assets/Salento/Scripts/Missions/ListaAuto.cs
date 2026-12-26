@@ -11,6 +11,20 @@ namespace Salento.Missions
         public int model;
         public string paese, via;
         public bool gira, fatta;
+        /// <summary>Il cavallo di ritorno (CavalloDiRitorno.cs): di chi è l'auto rubata adesso, se ha il localizzatore, se la si è nascosta e non l'ha
+        /// cercata nessuno, se è stata ridata al padrone invece che portata a Don Mimmo.</summary>
+        public string padrone;
+        public bool localizzatore, pulita, resa;
+        /// <summary>L'auto già rubata per questa voce: a risalirci l'antifurto non suona più e il padrone resta quello. Non si salva.</summary>
+        internal Core.Car presa;
+    }
+
+    /// <summary>L'auto rubata lasciata in campagna per vedere se la cercano: com'è, dov'è e quante ore mancano. model 0 = nessuna.</summary>
+    [Serializable]
+    public class AutoNascosta
+    {
+        public int model;
+        public float x, y, z, giro, salute, r, g, b, ore;
     }
 
     /// <summary>

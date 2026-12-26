@@ -40,6 +40,7 @@ namespace Salento
             go.AddComponent<Sbornia>();
             go.AddComponent<SalentoJobs>();
             go.AddComponent<AutoSuCommissione>();
+            go.AddComponent<CavalloDiRitorno>();
             go.AddComponent<SalentoRadio>();
             go.AddComponent<SalentoAudio>();
             go.AddComponent<SalentoChatter>();
