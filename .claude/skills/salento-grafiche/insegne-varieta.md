@@ -74,16 +74,16 @@ Trovate leggendo i nomi, ancora da disegnare: si parte da qui. Chi ne disegna un
 
 | Paese | Negozio → idea |
 |---|---|
-| Marchi con una sede sola | McRonald's → fattoria; Vecchio West → cactus col cappello; Foot Docker → piede sul molo; Sephola → seppia; Thon → tonno; Penna Market → penna d'oca nel carrello; La Feltrinello → pennarello; Goldenboint → cane golden; Geix → geco; Napabijri → pinguino; Timbelland → boscaiolo; Original Marinai → berretto da marinaio; Súper Omega → mantello; Kika Milano → Duomo col rossetto; Euronix → banconota; Giocoleria → clave in aria; Todos → toro da rodeo |
+| Marchi con una sede sola | McRonald's → fattoria; Vecchio West → cactus col cappello; Foot Docker → piede sul molo; Sephola → seppia; Thon → tonno; Penna Market → penna d'oca nel carrello; La Feltrinello → pennarello; Goldenboint → cane golden; Geix → geco; Napabijri → pinguino; Timbelland → boscaiolo; Súper Omega → mantello; Kika Milano → Duomo col rossetto; Euronix → banconota; Giocoleria → clave in aria; Todos → toro da rodeo |
 | Lecce | Yuma Izakaya → tenda di stoffa e lanterne |
 | Melpignano | Tucson → porte del saloon |
-| Tricase, Corsano | Hi Tech → microchip; Del Viale → viale alberato; Biuti & Stail → boccetta di smalto |
-| Otranto, Castro, Leuca | Arbor Vitae → albero della vita; La Chianchetta → lastricato di chianche |
-| Soleto, Cutrofiano, Corigliano | Schin → tubetto di crema; Divini Vini → ali e aureola |
-| Casarano, Ugento, Torre San Giovanni | Numero 3 → palla da biliardo e stecca; In Cattedrale → rosone |
-| Porto Cesareo, San Cataldo | Claudietta → specchio da camerino; Tarandini → salsicce in fila |
+| Tricase, Corsano | Del Viale → viale alberato; Biuti & Stail → boccetta di smalto |
+| Castro | La Chianchetta → lastricato di chianche |
+| Cutrofiano | Divini Vini → ali e aureola |
+| Casarano, Ugento, Torre San Giovanni | Numero 3 → palla da biliardo e stecca |
+| Porto Cesareo | Claudietta → specchio da camerino |
 | Salice, Aradeo | La Cucina → mestoli appesi; Silver → cucchiaino; La Puccia Carda → guanto da forno |
-| Tuglie, Santa Maria, San Foca | La Ricreazione → astuccio; La Caffetteria → macchina dell'espresso; Birrette → cassa di birra; Cuncetta → grembiule |
+| Santa Maria, San Foca | La Caffetteria → macchina dell'espresso; Cuncetta → grembiule |
 
 ## 2. Le misure del gioco
 

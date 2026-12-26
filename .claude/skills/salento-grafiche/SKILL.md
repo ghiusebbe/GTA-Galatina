@@ -18,7 +18,7 @@ materiale e luce. Un disegno piatto (SVG, sfumature a mano) l'utente l'ha boccia
 Perché due: Blender rende bene legno, marmo e neon grandi, ma sugli stemmi piccoli veniva plastica. Il rilievo 2D dà il cromo
 satinato e lo smalto degli stemmi già nel gioco.
 
-Una funzione per insegna in `Tools/insegne_vere.py` (le nuove vanno qui), `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`; i pezzi in `insegne_officina.py` e `insegne_sagome.py`.
+Una funzione per insegna in `Tools/insegne_vere.py` e `insegne_vere_giro9.py` (le nuove vanno qui), `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`; i pezzi in `insegne_officina.py` e `insegne_sagome.py`.
 `Tools/insegne_prove.py` disegna in parallelo e controlla (foglio, schegge, muri), `Tools/insegne_installa.py` le mette nel gioco. A dicembre 2026 sono state rifatte **tutte** col metodo nuovo, tranne le 6 di Galatina
 fatte con Nano Banana (non si toccano). I disegni di prima (`insegne_galatina.py`, `insegne_paesi.py`) sono stati tolti: restano nella storia di git.
 **Quali sono fatte**: `Docs/Salento/INSEGNE.md`, scritto da `Tools/insegne_elenco.py` guardando i file nel gioco (non si modifica a mano, si rifà da solo

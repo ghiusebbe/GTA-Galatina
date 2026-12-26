@@ -1,7 +1,7 @@
 # Insegne che sembrano vere (il metodo, da dicembre 2026)
 
 È il metodo per ogni insegna. Attrezzi in `Tools/insegne_officina.py` (materiali, lettere, luci) e `Tools/insegne_sagome.py` (sagome e montaggi già pronti: con questi una funzione sta in 6-12 righe).
-Una funzione per insegna in `Tools/insegne_vere.py` (le nuove vanno qui) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 401 da guardare e da cui copiare i pezzi.
+Una funzione per insegna in `Tools/insegne_vere.py`, `insegne_vere_giro9.py` (le nuove vanno qui, o in un file `insegne_vere_giro<n>.py` se sono tante) e, divise per zona, `insegne_vere_galatina.py`, `_lecce`, `_costa`, `_paesi`: 451 da guardare e da cui copiare i pezzi.
 Nomi, misure, muri e catene restano quelli di `insegne-varieta.md`.
 
 ## Che cosa vuole l'utente (dalle sue correzioni, in ordine)
@@ -33,6 +33,10 @@ Già usate per intero (non rifarle uguali): occhiali luminosi, capannone coi den
 etichetta di cuoio, centrino smerlato, pala di fico d'India, nuvola di bolle, cinque cubi, cartellone del cinema con le lettere mobili, tre cassonetti da edicola, tavola di poppa,
 lunetta con la mimosa, fagiolo rosa col corsivo cromato, lettere col ghiaccio dietro, maiolica, targa del commercialista, banca di marmo con la scritta a pennello, display a led, lamiera a stampino con la freccia,
 scritta sull'intonaco, tondo «1» sulla fascia da supermercato, corsivo tagliato sul contorno, telone arcobaleno, ferro battuto, corten traforato, ghisa ovale, vetro nero dorato, tenda da sole, lavagna, piastrelle, plexiglas sui distanziali.
+Dal nono giro: mille lucine contate più una, tubi di rame a lettere, cementine, tavola dei daltonici, farfalla di pasta pizzicata, chiave della porta di città, mano che indica, astuccio con la cerniera, albero coi rami a tetto,
+mantovana coi gigli, pacco di giornali di costa, nome tagliato dal bordo, bollino della frutta, tetto a pagoda, riccioli rococò, tessuto scozzese, fondi di bottiglia a piombo, coccio greco, carta da pacchi col cartellino, polistirolo col pennarello,
+etichetta della bilancia, stella cometa, insegna doppia, piadina piegata, galletti segnavento, sipario, schedario a cassettini, salsiccia legata, parete di foglie, violino, coda del diavolo al neon, gradoni dell'anfiteatro, cartella della tombola,
+pagina strappata, frontale della cucina con le fiammelle, cornice appesa storta, bustina di fiammiferi, tela allacciata alla zappa, fasi della luna, facciata di Miami, siepe di cipressi, tubetto di crema, cassa di birra, microchip, rosone, spicchio di formaggino, berretto da marinaio.
 
 ## Scrivere una funzione
 
@@ -92,6 +96,9 @@ Il telo largo 3,2 è la tela, non l'insegna: tenersi entro x ±1,48. L'altezza d
 | Fiori, lettere o cerchi tagliati di netto in alto | escono dalla tela: `disegna` lo dice da sé («TAGLIATA»); abbassare tutto o allargare la tela |
 | Due figure alla stessa quota che si accavallano: buchi neri | distanziarle, o `z + .002` alla seconda |
 | Il nome storpiato va bene, ma colori e figura sono quelli della marca vera (supermercato in rosso, bersaglio) | cambiare colori e figura: niente loghi quasi veri |
+| Neon rosa su fondo rosa, bronzo su pietra chiara, verde su legno coi nodi: il nome sparisce | il fondo dietro al nome sempre di un altro tono: scuro sotto il neon, lettere scure sulla pietra, legno verniciato sotto il verde |
+| Una parola che deve venire larga (o alta) e resta normale | `lettere` tiene le proporzioni: la si stira con `piega=lambda x, y: (x * 2, y)` |
+| La sagoma dell'oggetto ne ricorda un altro (la stanghetta degli occhiali sembrava un coltello) | cambiare idea, non ritoccarla: se a 250 px non si capisce subito, non si capirà |
 | Alone grigio attorno a un cassonetto di giorno | `alone` .03-.05; solo neon, led e luce dietro vanno oltre .5 |
 
 ## Il giro
