@@ -53,7 +53,7 @@ namespace Salento.Missions
 
         static readonly Posto s_quaderno = Piatta(-0.235f, 0.088f, -6f);
         // dove la sinistra stringe le carte e verso dove guardano: chi gioca le tiene basse sotto gli occhi, l'altro dritte davanti al petto
-        static readonly Vector3[] s_ventaglio = { new Vector3(-0.045f, 0.94f, -0.315f), new Vector3(-0.035f, 0.985f, -0.335f) };
+        static readonly Vector3[] s_ventaglio = { new Vector3(-0.045f, 0.94f, -0.315f), new Vector3(-0.035f, 0.985f, -0.265f) };
         static readonly Vector3[] s_faccia = { new Vector3(0.06f, 0.80f, -0.60f).normalized, new Vector3(0.10f, 0.42f, -0.90f).normalized };
         const float Alzata = 0.032f;                    // quanto esce dal ventaglio la carta scelta
         const float GradiCarta = 25f, Perno = 0.07f;       // il perno del ventaglio sta ben sotto le carte: di ognuna se ne vedono due terzi
@@ -66,7 +66,7 @@ namespace Salento.Missions
 
         static Vector3 SuVentaglio(int chi) => Vector3.ProjectOnPlane(Vector3.up * 0.35f + Vector3.forward * (chi == 0 ? 1f : 0.2f), s_faccia[chi]).normalized;
 
-        protected override Vector3 Pugno => new Vector3(-0.045f, 0.858f, -0.30f);
+        protected override Vector3 Pugno => new Vector3(-0.045f, 0.872f, -0.24f);
 
         protected override void Ventaglio(int chi, out Vector3 dove, out Vector3 su, out Vector3 faccia)
         {

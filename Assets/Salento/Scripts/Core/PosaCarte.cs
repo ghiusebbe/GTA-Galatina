@@ -72,7 +72,9 @@ namespace Salento.Core
 
         static readonly Vector3 s_posata = new Vector3(0.2f, 0f, -0.055f);      // la destra a riposo (il polso), rispetto a chi è seduto; l'altezza è Polso sopra il piano
         const float Polso = 0.037f, Spalla = 0.11f, GomitoPosato = 0.063f, GradiAlzata = 14f;
-        const int Alzate = 5;
+        const int Alzate = 6;
+        const float Storce = 32f;                 // quanto si gira il petto per allungarsi dall'altra parte
+        float m_storce;
 
         /// <summary>Mette seduto un personaggio; 'sedile' è il centro della sedia, a terra. null se lo scheletro è un altro.</summary>
         public static PosaCarte Siedi(Ped ped, Vector3 sedile, Quaternion giro)
@@ -346,7 +348,8 @@ namespace Salento.Core
                 polso = Vector3.Lerp(polso, transform.TransformPoint(new Vector3(0.2f, 0f, 0.14f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
             }
 
-            Arto(m_clavicolaD, m_dx, polso, giro, destra, su, avanti, crolla, alto + GomitoPosato, dt);
+            var tronco = new Tronco(m_schiena.position, m_petto.position, Quaternion.AngleAxis(-m_storce, su) * destra);
+            Arto(m_clavicolaD, m_dx, polso, giro, destra, su, avanti, crolla, alto + GomitoPosato, tronco, dt);
             for (int i = Indice; i < Braccio; i++)
             {
                 Quaternion dito = m_pinza[i];
@@ -362,8 +365,8 @@ namespace Salento.Core
             Quaternion manoS = Verso(avanti * 0.9f + destra * 0.42f - su * 0.1f, -su) * sciolta;
             Passa(m_sx, dt, ref polsoS, ref manoS);
             polsoS += su * (respiro * 0.001f);
-            if (crolla > 0f) polsoS = Vector3.Lerp(polsoS, transform.TransformPoint(new Vector3(-0.2f, 0f, 0.14f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
-            Arto(m_clavicolaS, m_sx, polsoS, manoS, destra, su, avanti, crolla, alto + GomitoPosato, dt);
+            if (crolla > 0f) polsoS = Vector3.Lerp(polsoS, transform.TransformPoint(new Vector3(-0.232f, 0f, 0.135f)) + su * (alto + Polso + Manica - transform.position.y), crolla);
+            Arto(m_clavicolaS, m_sx, polsoS, manoS, destra, su, avanti, crolla, alto + GomitoPosato, tronco, dt);
             for (int i = Indice; i < Braccio; i++) m_sinistro[i].localRotation = PassaDito(m_sx, i, m_posateS[i], m_posateS[i]);
             Sporge(m_sx);
             Appoggia(m_sinistro, m_sx.Posata(0f, dt));
@@ -377,7 +380,7 @@ namespace Salento.Core
             if (Parla) giu += Mathf.Sin(t * 7f) * 2.2f + Mathf.Sin(t * 3.1f) * 2f;
             m_su = Insegue(m_su, lato + (Mathf.PerlinNoise(t * 0.3f, m_fase) - 0.5f) * 6f, ref m_suVa, 9f, dt);
             m_giu = Insegue(m_giu, giu, ref m_giuVa, 9f, dt);
-            Gira(m_collo, Quaternion.AngleAxis(m_su * 0.4f, su) * Quaternion.AngleAxis(m_giu * 0.4f, destra));
+            Gira(m_collo, Quaternion.AngleAxis(m_su * 0.4f + m_storce, su) * Quaternion.AngleAxis(m_giu * 0.4f, destra));      // il petto si gira, lo sguardo no
             Gira(m_testa, Quaternion.AngleAxis(m_su * 0.6f, su) * Quaternion.AngleAxis(m_giu * 0.6f, destra));
             if (ondeggia > 0f) Gira(m_testa, Quaternion.AngleAxis(Mathf.Sin(t * 0.71f + 1f) * 11f * ondeggia, avanti));
         }
@@ -398,6 +401,13 @@ namespace Salento.Core
         /// </summary>
         void Busto(Vector3 polso, Vector3 destra)
         {
+            // per arrivare dalla parte sinistra porta avanti la spalla, se no il braccio passerebbe nel petto
+            m_storce = Storce * Passo((0.1f - Vector3.Dot(polso - transform.position, destra)) / 0.36f);
+            if (m_storce > 0f)
+            {
+                Gira(m_schiena2, Quaternion.AngleAxis(-m_storce * 0.5f, transform.up));
+                Gira(m_petto, Quaternion.AngleAxis(-m_storce * 0.5f, transform.up));
+            }
             Vector3 spalla = m_destro[0].position, perno = m_schiena.position;
             float lungo = ((m_destro[1].position - spalla).magnitude + (m_destro[2].position - m_destro[1].position).magnitude) * Teso;
             const float Morbido = 0.045f;
@@ -415,8 +425,34 @@ namespace Salento.Core
             Gira(m_schiena2, Quaternion.AngleAxis(a * 0.4f, destra));
         }
 
+        /// <summary>L'ingombro del busto, dal bacino al collo: un cilindro ovale che segue la schiena.</summary>
+        readonly struct Tronco
+        {
+            const float Largo = 0.205f, Fondo = 0.16f, Avanti = 0.025f, Alto = 0.46f;
+            readonly Vector3 m_da, m_asse, m_destra, m_avanti;
+
+            public Tronco(Vector3 da, Vector3 petto, Vector3 destra)
+            {
+                m_da = da;
+                m_asse = (petto - da).normalized;
+                m_destra = Vector3.ProjectOnPlane(destra, m_asse).normalized;
+                m_avanti = Vector3.Cross(m_destra, m_asse);
+            }
+
+            /// <summary>Quanto costa tenere lì un pezzo di braccio grosso 'raggio': niente se sta fuori, poi sempre di più.</summary>
+            public float Entra(Vector3 p, float raggio)
+            {
+                p -= m_da;
+                float h = Vector3.Dot(p, m_asse), x = Vector3.Dot(p, m_destra) / Largo, z = (Vector3.Dot(p, m_avanti) - Avanti) / Fondo;
+                float r = Mathf.Sqrt(x * x + z * z) + 0.0001f;
+                float fuori = r * (r - 1f) / Mathf.Sqrt(x * x / (Largo * Largo) + z * z / (Fondo * Fondo) + 0.0001f);
+                float dentro = Mathf.Max(0f, raggio - fuori) * Mathf.Clamp01((Alto - h) / 0.08f) * 2000f;      // un centimetro pesa come venti gradi di polso
+                return dentro * dentro;
+            }
+        }
+
         /// <summary>Spalla e gomito portano il polso sul bersaglio, col gomito in basso e in fuori (a chi è sdraiato sul tavolo ci si appoggia sopra); poi si gira la mano.</summary>
-        static void Arto(Transform clavicola, Mossa m, Vector3 polso, Quaternion giro, Vector3 destra, Vector3 su, Vector3 avanti, float sdraiato, float appoggio, float dt)
+        static void Arto(Transform clavicola, Mossa m, Vector3 polso, Quaternion giro, Vector3 destra, Vector3 su, Vector3 avanti, float sdraiato, float appoggio, in Tronco tronco, float dt)
         {
             Transform[] b = m.b;
             float lato = m.lato;
@@ -440,21 +476,33 @@ namespace Salento.Core
             }
             else
             {
-                // dove il polso resterebbe troppo piegato si alza il gomito in fuori, come per versare: quanto basta, e senza scatti
+                // dove il polso resterebbe troppo piegato, o il braccio passerebbe nel busto, si alza il gomito in fuori: quanto basta, e senza scatti
                 Vector3 dita = giro * m.verso;
+                Tronco t = tronco;
                 int meglio = 0;
                 float meno = float.MaxValue;
                 for (int i = -1; i <= Alzate; i++) { float c = Costa(i); if (c < meno) { meno = c; meglio = i; } }
                 float prima = Costa(meglio - 1), dopo = Costa(meglio + 1), curva = prima - 2f * meno + dopo;
                 float alza = Mathf.Clamp((meglio + (curva > 0.0001f ? Mathf.Clamp(0.5f * (prima - dopo) / curva, -0.5f, 0.5f) : 0f)) * GradiAlzata, -GradiAlzata, Alzate * GradiAlzata);
-                m.gomitoSu = m.viva && dt > 0f ? Insegue(m.gomitoSu, alza, ref m.gomitoVa, 7f, dt) : alza;
+                // se la mano è partita di corsa e il gomito è rimasto indietro, contro il busto, si sbriga
+                float svelto = 7f + 9f * Passo(Entra(Gomito(m.gomitoSu)) / 300f);
+                m.gomitoSu = m.viva && dt > 0f ? Insegue(m.gomitoSu, alza, ref m.gomitoVa, svelto, dt) : alza;
                 polo = Quaternion.AngleAxis(m.gomitoSu * lato, v) * polo;
+
+                Vector3 Gomito(float gradi) => s + v * x + Quaternion.AngleAxis(gradi * lato, v) * polo * raggio;
+
+                float Entra(Vector3 punta)
+                {
+                    Vector3 ulna = s + v * d - punta;
+                    return t.Entra(Vector3.Lerp(s, punta, 0.55f), 0.044f) + t.Entra(Vector3.Lerp(s, punta, 0.8f), 0.052f) + t.Entra(punta, 0.056f)
+                        + t.Entra(punta + ulna * 0.3f, 0.052f) + t.Entra(punta + ulna * 0.65f, 0.042f);
+                }
 
                 float Costa(int i)
                 {
-                    Vector3 ulna = v * (d - x) - Quaternion.AngleAxis(i * GradiAlzata * lato, v) * polo * raggio;
-                    float piega = Mathf.Max(0f, Vector3.Angle(ulna, dita) - 25f), su2 = i * GradiAlzata * 0.45f;
-                    return piega * piega + su2 * su2;
+                    Vector3 punta = Gomito(i * GradiAlzata);
+                    float piega = Mathf.Max(0f, Vector3.Angle(s + v * d - punta, dita) - 25f), su2 = i * GradiAlzata * 0.45f;
+                    return piega * piega + su2 * su2 + Entra(punta);
                 }
             }
             Vector3 gomito = s + v * x + polo * raggio;

@@ -236,7 +236,7 @@ namespace Salento.Missions
         static readonly Vector3 s_sopra = new Vector3(0.10f, 0.92f, -0.30f).normalized;      // da che parte guarda il mazzo in mano: in su, un po' verso di lui
 
         /// <summary>Il mazzo in mano a k. Per mescolare sta di traverso, che la destra ci arriva dritta; per dare le carte si raddrizza.</summary>
-        Posto InPugno(int k, bool mescola) => Gira(k, new Posto(Pugno, Quaternion.LookRotation(s_sopra, Vector3.ProjectOnPlane(new Vector3(mescola ? -0.55f : 0.2f, 0f, 1f), s_sopra).normalized)));
+        Posto InPugno(int k, bool mescola) => Gira(k, new Posto(Pugno, Quaternion.LookRotation(s_sopra, Vector3.ProjectOnPlane(new Vector3(mescola ? -0.9f : 0.1f, 0f, 1f), s_sopra).normalized)));
 
         /// <summary>La cima di una pila: lì si prende, e lì si posa.</summary>
         static Posto Cima(Transform pila) => new Posto(pila.localPosition + pila.localRotation * Vector3.forward * pila.localScale.z, pila.localRotation);
@@ -295,7 +295,9 @@ namespace Salento.Missions
             }
             Pila(m_mezzo, 0);
             Mazzo(tutte);
-            Artiglia(k, m_mazzo, 0.2f);
+            // la sinistra lo raddrizza da sola, con la destra pronta lì sopra
+            Posto alta = Cima(m_mazzo);
+            Sposta(new[] { m_mezzo }, 0, 0f, 0.4f, 0f, new Posto(alta.p + new Vector3(0f, 0.04f, 0f), alta.q));
             pugno = InPugno(k, false);
             TieneIlMazzo(k, pugno, 0.45f);
             yield return Fino(Sposta(new[] { m_mazzo }, 0, 0f, 0.45f, 0f, pugno), 0.9f);

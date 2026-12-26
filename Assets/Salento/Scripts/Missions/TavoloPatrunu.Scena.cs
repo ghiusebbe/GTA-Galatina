@@ -153,7 +153,7 @@ namespace Salento.Missions
         }
 
         // chi gioca tiene le carte basse sotto gli occhi, gli altri dritte davanti al petto; il perno è lontano, se no dieci carte fanno una ruota
-        static readonly Vector3[] s_ventaglio = { new Vector3(-0.045f, 0.94f, -0.405f), new Vector3(-0.035f, 0.965f, -0.405f) };
+        static readonly Vector3[] s_ventaglio = { new Vector3(-0.045f, 0.94f, -0.405f), new Vector3(-0.035f, 0.965f, -0.335f) };
         static readonly Vector3[] s_faccia = { new Vector3(0.04f, 0.80f, -0.60f).normalized, new Vector3(0.10f, 0.42f, -0.90f).normalized };
         const float GradiCarta = 9.5f, Perno = 0.11f, Alzata = 0.035f;
 
@@ -167,7 +167,7 @@ namespace Salento.Missions
             return Da(k, new Posto(s_ventaglio[t] - su * Perno + verso * (Perno + Alto * 0.42f + alza * Alzata) + f * (i * 0.0011f), Quaternion.LookRotation(f, verso)));
         }
 
-        protected override Vector3 Pugno => new Vector3(-0.045f, 0.858f, -0.385f);
+        protected override Vector3 Pugno => new Vector3(-0.045f, 0.872f, -0.325f);
 
         protected override void Ventaglio(int k, out Vector3 dove, out Vector3 su, out Vector3 faccia)
         {
