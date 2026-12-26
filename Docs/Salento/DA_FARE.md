@@ -199,6 +199,7 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
 - [ ] **Stemma sul serbatoio delle moto**: Ducatti 601 (461) e Monstro (521)
   - Scritto il 24/12/2026 in una sessione cloud, **non provato in gioco**. `Stemmi.cs` non dà errori con le librerie di Unity 2021.3, le sole trovate dal cloud; compilare con la 6000.6.3. La posizione è stata guardata in Blender coi due modelli veri.
   - Da guardare: lo stemma sui due lati, dritto e non affondato nella vernice; che le altre moto siano rimaste come prima.
+  - 26/12/2026: stemmi anche per Aprilla (468, 522), Cagivo (581), Moto Guzzo (463, 586), Gilerra (523), Quaddo (il quad 471, sul pannello davanti) e l'auto Chia Riu (428). Montati in Blender sui modelli veri, **non provati in gioco**.
   - Pegiò, Renò, Vulva e Gip hanno lo stemma ma nessun veicolo.
 - [ ] **Insegne nuove a Galatina**: 65 negozi, nove delle quali a bandiera (Dekko, L'Albero di Osiride, La Tana della Volpe...)
   - Messe il 24/12/2026 in una sessione cloud al posto dei pannelli disegnati dallo script, **non provate in gioco**.
@@ -230,7 +231,10 @@ Ordine consigliato: prima le basi (1), perché tutto il resto si giudica male fi
     - Yamamai (Otranto), Fusci Fusci (Lecce) e Ultima Edicola (Torre San Giovanni): il muro lì è basso;
     - la ragnatela di Fasdweb, le corde della racchetta di Tezenys e le stecche de Il Rinascimento: sono fili sottili, da lontano possono tremolare;
     - i 22 negozi che hanno cambiato nome per averne uno solo in tutta la catena (Primigi Bottega → Plimigi, United Colors of Benettone → Benettone, Bojo Panino → Buio Burger...).
-  - Lo stesso giorno riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
+  - Sesto giro, 26/12/2026: altre 24 in 12 paesi (4 a Lecce, 3 a Nardò e Tuglie, 2 a Casarano, Copertino, Corigliano, Soleto e Porto Cesareo, una negli altri). **Non provate in gioco.** Da guardare:
+    - Rooftop (Porto Cesareo), lettere sole col gatto: che si leggano sul colore di quella casa;
+    - le canne di Seno del Canneto (Gallipoli) e il pennacchio di Al Fanfulla (Lecce): sono fili sottili, da lontano possono tremolare.
+  - Il 24/12/2026 riletti tutti i nomi automatici dei negozi e corretti circa 800: parole con una lettera sbagliata (La Penisora → La Penisola, Maccheloni → Maccheroni) e articoli sbagliati (Il Scoglio → Lo Scoglio). Regola: si storpiano cognomi e marche, non le parole.
   - Quali sono fatte e quali vengono dopo: [INSEGNE.md](INSEGNE.md). Gli altri 2.500 locali tengono il pannello composto: un'immagine ciascuno peserebbe più di 300 MB.
 - [ ] **Loghi dei paesi che mancavano**: Santa Maria al Bagno, Santa Caterina, Aradeo, Casarano, Torre San Giovanni, Corsano
   - Fatti il 24/12/2026 in una sessione cloud, **non provati in gioco**. Ora ogni paese ha il suo.
