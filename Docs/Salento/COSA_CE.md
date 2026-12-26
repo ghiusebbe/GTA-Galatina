@@ -13,11 +13,11 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
 
 - Generata a runtime da `world.json`.
 - **Costa** vera da OpenStreetMap: circa 2.000 punti, allineata ai paesi di mare.
-- **Dove finisce la mappa** (a nord e a ovest, sulla terra) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. Se una strada va oltre, c'è un cantiere che non finisce mai. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
+- **Dove finisce la mappa** (sulla terra: a nord sopra Casalabate, a ovest oltre Torre Colimena) non ci sono montagne finte: la campagna continua, ma corrono uno dopo l'altro campi fotovoltaici recintati, muri a secco alti, muri di masseria e canali con le canne. La litoranea, poco sopra Casalabate, si ferma a un cantiere che non finisce mai. Chi passa lo stesso si ritrova sulla strada più vicina; in mare aperto la barca vira da sola.
 - **29 paesi**: Galatina, Lecce, Gallipoli, Otranto, Leuca, Casarano, Soleto, Aradeo, Tuglie, Salice Salentino... con le marine di San Foca, Santa Maria al Bagno e Santa Caterina, e Torre Colimena in fondo a nord-ovest.
 - **Superstrade** a doppia carreggiata (SS101 Lecce–Gallipoli, SS16 Lecce–Maglie–Otranto, SS274 Gallipoli–Leuca) con guard-rail, svincoli, cavalcavia e cartelli come quelli veri.
-- **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa, da San Cataldo a Otranto, Leuca, Gallipoli e Porto Cesareo.
-- **46 stradine di campagna** dove passano quelle vere (Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, alle torri sulla costa di Porto Cesareo e a qualche spiaggia.
+- **Statali, provinciali e litoranee**: da un paese ai vicini si va quasi sempre diretti, e lungo tutta la costa: da sopra Casalabate a Frigole, San Cataldo, Otranto, Leuca, Gallipoli e Porto Cesareo.
+- **51 stradine di campagna** dove passano quelle vere (Vernole, Leverano, Presicce, Minervino, Alezio...), fino a Punta Palascia, all'uliveto di nonna, a Casalabate, alle torri sulla costa di Porto Cesareo e di Nardò e a qualche spiaggia.
 - **Ferrovia** con 19 stazioni (tutti i paesi del gioco che ce l'hanno nella realtà): binari con traversine, ghiaia ed erbacce, passaggi a livello con le sbarre.
 - **Ponti e sottopassi** dove ci sono davvero: cavalcavia su terrapieni d'erba con travi, piloni e reti, ponti di ferro su spalle di tufo per il treno. A Otranto la tangenziale passa su due viadotti alti più di 20 metri, coi piloni nella valle e le stradine sotto.
 - **Stazione di Lecce** vera: atrio che si attraversa a piedi, orologio, pensiline sulle quattro banchine, lo scalo e i tronchini in fondo ai binari.

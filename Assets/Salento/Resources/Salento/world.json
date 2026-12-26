@@ -7,13 +7,59 @@
   "startPoi": "galatina_stazione",
 
   "confine": [
-    { "lat": 40.4417, "lon": 18.7500 },
-    { "lat": 40.4417, "lon": 17.7108 },
-    { "lat": 39.6500, "lon": 17.7108 }
+    { "lat": 40.5200, "lon": 18.7500 },
+    { "lat": 40.5200, "lon": 17.7000 },
+    { "lat": 39.6500, "lon": 17.7000 }
   ],
 
   "coastline": [
-    { "lat": 40.450000, "lon": 17.700000 },
+    { "lat": 40.550000, "lon": 17.666000 },
+    { "lat": 40.550000, "lon": 18.053070 },
+    { "lat": 40.543117, "lon": 18.064113 },
+    { "lat": 40.543416, "lon": 18.066129 },
+    { "lat": 40.542085, "lon": 18.066603 },
+    { "lat": 40.542193, "lon": 18.068617 },
+    { "lat": 40.541180, "lon": 18.068294 },
+    { "lat": 40.541967, "lon": 18.069005 },
+    { "lat": 40.540733, "lon": 18.069593 },
+    { "lat": 40.540811, "lon": 18.071607 },
+    { "lat": 40.539986, "lon": 18.071325 },
+    { "lat": 40.540647, "lon": 18.071974 },
+    { "lat": 40.539503, "lon": 18.072602 },
+    { "lat": 40.538382, "lon": 18.077421 },
+    { "lat": 40.535159, "lon": 18.075427 },
+    { "lat": 40.531431, "lon": 18.079103 },
+    { "lat": 40.527503, "lon": 18.079002 },
+    { "lat": 40.525357, "lon": 18.080806 },
+    { "lat": 40.521460, "lon": 18.086527 },
+    { "lat": 40.520781, "lon": 18.089440 },
+    { "lat": 40.519292, "lon": 18.089989 },
+    { "lat": 40.516403, "lon": 18.097612 },
+    { "lat": 40.515280, "lon": 18.097623 },
+    { "lat": 40.514266, "lon": 18.100659 },
+    { "lat": 40.512644, "lon": 18.101750 },
+    { "lat": 40.509610, "lon": 18.110971 },
+    { "lat": 40.506753, "lon": 18.114196 },
+    { "lat": 40.506697, "lon": 18.115944 },
+    { "lat": 40.501501, "lon": 18.117803 },
+    { "lat": 40.499016, "lon": 18.120542 },
+    { "lat": 40.498595, "lon": 18.123273 },
+    { "lat": 40.497097, "lon": 18.122790 },
+    { "lat": 40.492976, "lon": 18.126748 },
+    { "lat": 40.487439, "lon": 18.140482 },
+    { "lat": 40.485447, "lon": 18.154022 },
+    { "lat": 40.483037, "lon": 18.155620 },
+    { "lat": 40.481036, "lon": 18.160423 },
+    { "lat": 40.480586, "lon": 18.170150 },
+    { "lat": 40.477557, "lon": 18.174198 },
+    { "lat": 40.473633, "lon": 18.176440 },
+    { "lat": 40.469544, "lon": 18.185124 },
+    { "lat": 40.468054, "lon": 18.193327 },
+    { "lat": 40.468694, "lon": 18.200657 },
+    { "lat": 40.464775, "lon": 18.205918 },
+    { "lat": 40.463107, "lon": 18.212247 },
+    { "lat": 40.456264, "lon": 18.217199 },
+    { "lat": 40.452671, "lon": 18.222594 },
     { "lat": 40.450000, "lon": 18.229871 },
     { "lat": 40.449177, "lon": 18.233932 },
     { "lat": 40.437384, "lon": 18.250226 },
@@ -2255,7 +2301,8 @@
     { "lat": 40.300631, "lon": 17.727825 },
     { "lat": 40.301199, "lon": 17.727684 },
     { "lat": 40.301259, "lon": 17.712323 },
-    { "lat": 40.303485, "lon": 17.699607 }
+    { "lat": 40.303485, "lon": 17.699607 },
+    { "lat": 40.304417, "lon": 17.665975 }
   ],
 
   "towns": [
@@ -2377,7 +2424,9 @@
     {"id": "st_torre_uluzzo", "name": "Sterrata di Torre Uluzzo", "kind": "sterrata", "muretti": 0.15, "width": 5, "pendenza": 0.14, "towns": [], "da": "litoranea_cesareo", "passa": [40.15963, 17.957228]},
     {"id": "st_torre_inserraglio", "name": "Sterrata di Torre Inserraglio", "kind": "sterrata", "muretti": 0.15, "width": 5, "towns": [], "da": "litoranea_cesareo", "passa": [40.185335, 17.926724]},
     {"id": "st_torre_santisidoro", "name": "Via di Torre Sant'Isidoro", "kind": "provinciale", "muretti": 0.15, "width": 6, "towns": [], "da": "litoranea_cesareo", "passa": [40.216744, 17.923229]},
-    {"id": "st_torre_squillace", "name": "Sterrata di Torre Squillace", "kind": "sterrata", "muretti": 0.15, "width": 5, "towns": [], "da": "litoranea_cesareo", "passa": [40.235492, 17.910744]}
+    {"id": "st_torre_squillace", "name": "Sterrata di Torre Squillace", "kind": "sterrata", "muretti": 0.15, "width": 5, "towns": [], "da": "litoranea_cesareo", "passa": [40.235492, 17.910744]},
+    { "id": "litoranea_casalabate", "name": "Litoranea Frigole–Casalabate", "kind": "litoranea", "muretti": 0.15, "width": 7, "towns": [], "da": "st_frigole", "passa": [40.4389, 18.2365, 40.4507, 18.2222, 40.4563, 18.1935, 40.4662, 18.1795, 40.479, 18.1631, 40.4803, 18.1450, 40.4887, 18.1228, 40.4972, 18.1203, 40.5054, 18.1011, 40.5155, 18.0838, 40.5300, 18.0680, 40.5450, 18.0440] },
+    { "id": "st_casalabate", "name": "Strada Squinzano–Casalabate", "kind": "provinciale", "muretti": 0.4, "width": 6, "towns": [], "da": "st_squinzano", "passa": [40.4455, 18.0700, 40.4590, 18.1100, 40.4760, 18.1190], "a": "litoranea_casalabate", "verso": [40.4887, 18.1228] }
   ],
 
   "pois": [

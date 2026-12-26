@@ -216,6 +216,7 @@ passa la linea finisce in un cantiere, al massimo una volta (lo controlla il val
 **Allungare la mappa**: sposta `OVEST` e `NORD` in `costa_osm.py` (un chilometro di gioco oltre il nuovo `confine`), poi in ordine:
 `costa_osm.py --allunga` (aggiunge solo i pezzi nuovi, la costa di prima non si muove), `confine` e strade nuove in `world.json`, `genera_suolo.py --tieni`
 (tiene il suolo di prima), `punte.py`, `genera_minimappa.py --solo-strade`, `genera_rilievo.py`, poi i passi 3 in poi di "Aggiungere una strada" e `segnali_strade.py`.
+Alla fine `luoghi_mossi.py` confronta la parte vecchia anche se la griglia è cresciuta: deve dire "luoghi col terreno cambiato: 0".
 
 ## Aggiungere una strada fra i paesi
 
