@@ -31,6 +31,21 @@ def texture(nome, sotto, quanto, seme, n=256, chiazze=260, fuga=0.0, corsi=8, pe
     return roccia.immagine(nome, t * (1 - 0.42 * np.clip(ombra, 0, 1) + 0.10 * luce)[..., None], os.path.join(kit.HERE, "textures"))
 
 
+def eroso(nome, seme, n=256, buche=0.16, forza=0.42, corsi=10, fuga=0.10, macchie=0.022, chiaro=0.12):
+    """muro di pietra tenera mangiata dal vento: buchi fitti e scuri con l'orlo chiaro, i corsi dei conci che si indovinano appena."""
+    rng = np.random.default_rng(seme)
+    a = 0.9 * roccia.nuvole(rng, n, 7) + 0.30 * roccia.nuvole(rng, n, 40) + 0.45 * roccia.nuvole(rng, n, 2.0)
+    s = np.clip((np.quantile(a, buche) - a) * 2.2 + 0.35, 0, 1)
+    orlo = np.clip(np.roll(s, 2, 0) - s, 0, 1)                      # il bordo di sotto del buco prende luce
+    y, x = np.mgrid[0:n, 0:n]
+    corso = y * corsi // n
+    storto = (1.2 * roccia.nuvole(rng, n, 120)).astype(int)
+    riga = (((y + storto) * corsi % n) < corsi * 1.6) | ((((x + (corso % 2) * (n // 12) + corso * 31) * 6) % n < 9))
+    riga = riga & (roccia.nuvole(rng, n, 90) > -0.3)
+    t = np.array(kit.COLORS[nome]) * (1 + macchie * roccia.nuvole(rng, n, 2400) + 0.05 * roccia.nuvole(rng, n, 26) + rng.normal(0, 0.025, (n, n)))[..., None]
+    return roccia.immagine(nome, t * (1 - forza * s + chiaro * orlo - fuga * riga)[..., None], os.path.join(kit.HERE, "textures"))
+
+
 def rumore(seme, lu, lz=None, n=5):
     """macchie morbide sul muro: rende f(u, z), circa fra -1 e 1; lu, lz = grandezza delle macchie in metri."""
     rng, lz = np.random.default_rng(seme), lz or lu
