@@ -136,6 +136,7 @@ La versione corta è nel [README](../../README.md). Qui c'è tutto, argomento pe
   Lungo la stessa sterrata, sul pianoro, c'è la **Torre dell'Orte**: un fortino quadrato, largo e basso, coi cespugli che pendono dai muri, la stalla addossata e il vecchio recinto.
 - Più a sud, fra Punta Palascia e Porto Badisco, una sterrata lascia la litoranea e finisce a pochi passi dalla **Torre Sant'Emiliano**: tonda, di pietra, squarciata in alto e scavata alla base, sul ciglio della rupe.
 - Sul ciglio della Serra, sopra la litoranea fra Castro e Tricase Porto, una sterrata e un sentiero arrivano alla **Torre del Sasso**: quadrata, mezza crollata, con la finestrella ad arco da cui si vede il cielo. Sul mucchio di pietre si sale a piedi.
+- Sotto la litoranea ionica, a ponente di Leuca, una sterrata a tornante scende fino a **Torre Vado**: tonda, intonacata, con le finestre ad arco e i merli, dentro un cortile col muro merlato e i fichi d'India.
 - A sud di Gallipoli, sulla sterrata di Punta Pizzo, c'è la **Torre del Pizzo**: tonda, bianca di calce e tutta scrostata, con la scala che le gira attorno e si può salire fino alla porta verde.
 - Fra Taviano e Racale una stradina sale a **Castelforte**, il castello abbandonato sulla collina: torre merlata, logge sulla pianura, scala di pietra e giardino selvatico. Si gira tutto attorno, dentro non si entra.
 - A sud di Otranto, da una sterrata della strada di Punta Palascia, si arriva alla **Cava di bauxite**: terra rossa scavata dalla pioggia e in fondo il laghetto verde fra le canne. Si scende dai viottoli e ci si nuota.
