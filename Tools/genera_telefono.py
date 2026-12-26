@@ -40,6 +40,8 @@ VOLTI = {
     "mamma_nzina": ("@caricamento_2.jpg", 0, .45, .3, 1), "ninetta": ("@caricamento_2.jpg", .55, .3, .95, .95),
     "spada": ("@caricamento_2.jpg", 0, .05, .35, .6), "zio_cosimo": ("anteprime/maglie_duomo.jpg", .1, .1, .9, .9),
     "folla_uomo_02": ("anteprime/galatina_torre_orologio.jpg", .1, .1, .9, .9), "pescatore_01": ("@caricamento_3.jpg", .45, .3, .85, .8),
+    "parcheggio_pippi": ("anteprime/gallipoli_cattedrale.jpg", .1, .1, .9, .9), "parcheggio_vitu": ("anteprime/gallipoli_cattedrale.jpg", 0, .1, .6, .9),
+    "parcheggio_gigi": ("anteprime/gallipoli_cattedrale.jpg", .4, .1, 1, .9),
 }
 SENZA_FACCIA = {"taxi": ("taxi", (190, 142, 20)), "privato": ("user", (64, 58, 56))}
 SFONDI = [("caricamento_2.jpg", .645, 0, .915, .985), ("caricamento_3.jpg", .16, 0, .43, 1), ("caricamento_1.jpg", .62, 0, .89, 1)]

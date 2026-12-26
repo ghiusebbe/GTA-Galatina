@@ -304,28 +304,37 @@ namespace Salento.Missions
             yield return Paga(me, lui, auto, prezzo);
         }
 
-        /// <summary>Le battute una alla volta, con la bocca e le mani di chi parla.</summary>
-        IEnumerator Parlano(List<DialogueLine> righe, Ped me, Ped lui)
+        IEnumerator Parlano(List<DialogueLine> righe, Ped me, Ped lui) => Dicono(righe, m_chi.Nome, lui, me, () => m_fase == Fase.Scambio && Regge(me, lui));
+
+        /// <summary>Le battute una alla volta, con la bocca e le mani di chi parla: quelle a nome suo le dice lui, le altre l'altro. Chi gioca le mani
+        /// le tiene ferme. 'regge' si chiede a ogni fotogramma: quando risponde falso si smette a metà.</summary>
+        internal static IEnumerator Dicono(List<DialogueLine> righe, string nome, Ped lui, Ped altro, System.Func<bool> regge)
         {
             foreach (var l in righe)
             {
-                if (m_fase != Fase.Scambio || !Regge(me, lui)) yield break;
-                bool sua = l.speaker == m_chi.Nome;
-                Ped chi = sua ? lui : me, altro = sua ? me : lui;
+                if (!regge()) break;
+                Ped chi = l.speaker == nome ? lui : altro;
                 MissionManager.Instance.ShowSubtitle(l);
-                chi.IsTalking = true;
-                altro.IsTalking = false;
+                lui.IsTalking = chi == lui;
+                altro.IsTalking = chi == altro;
                 var faccia = Faccia.Of(chi);
                 if (faccia != null) faccia.Parla(l.text, l.Durata);
-                if (sua) lui.Gesto(Gesti.Scegli("parla", "", lui.Donna) ?? "A piedi", 0f, 0.3f);
-                for (float fino = Time.time + l.Durata; Time.time < fino && m_fase == Fase.Scambio && Regge(me, lui);) yield return null;
+                if (chi != Ped.Instance) chi.Gesto(Gesti.Scegli("parla", "", chi.Donna) ?? "A piedi", 0f, 0.3f);
+                for (float fino = Time.time + l.Durata; Time.time < fino && regge();) yield return null;
             }
-            if (me != null) me.IsTalking = false;
-            if (lui != null) { lui.IsTalking = false; if (!lui.IsDead) lui.Gesto("A piedi", 0f, 0.3f); }
+            Zitto(lui);
+            Zitto(altro);
+        }
+
+        static void Zitto(Ped p)
+        {
+            if (p == null) return;
+            p.IsTalking = false;
+            if (p != Ped.Instance && !p.IsDead) p.Gesto("A piedi", 0f, 0.3f);
         }
 
         /// <summary>Si può continuare a parlare: tutti vivi, vicini e senza botte.</summary>
-        static bool Regge(Ped me, Ped lui) => me != null && lui != null && !me.IsDead && !lui.IsDead && lui.Health >= lui.MaxHealth && !me.IsInCraft
+        internal static bool Regge(Ped me, Ped lui) => me != null && lui != null && !me.IsDead && !lui.IsDead && lui.Health >= lui.MaxHealth && !me.IsInCraft
             && (me.transform.position - lui.transform.position).sqrMagnitude < 14f * 14f;
 
         void Attaccano(Ped me)
@@ -582,7 +591,7 @@ namespace Salento.Missions
         {
             var me = Ped.Instance;
             var mm = MissionManager.Instance;
-            if (m_fase == Fase.Niente || m_lui == null || me == null || me.IsInCraft || mm == null || !Hud.Adesso || PlayerController.UiOpen || PlayerController.CutsceneActive || !string.IsNullOrEmpty(mm.CurrentObjective)) return;
+            if (m_fase == Fase.Niente || m_lui == null || me == null || me.IsInCraft || mm == null || !Hud.Adesso || PlayerController.UiOpen || PlayerController.CutsceneActive || !string.IsNullOrEmpty(mm.CurrentObjective) || GuerraParcheggi.Urge) return;
             if (m_fase == Fase.Botte)
             {
                 int n = InPiedi();

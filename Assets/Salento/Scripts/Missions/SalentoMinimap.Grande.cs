@@ -18,7 +18,7 @@ namespace Salento.Missions
         // ------------------------------------------------------------------ che cosa si segna
 
         /// <summary>I gruppi dell'elenco a destra, nell'ordine in cui si vedono.</summary>
-        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Bacheche, Treni, Tamburelli, Barche, Jet, Luoghi, Botteghe }
+        enum Gruppo { Missioni, Secondarie, Obiettivo, Nemici, Taglie, Pattuglie, Scommesse, Mangiare, Ferramenta, Officine, Bacheche, Treni, Parcheggi, Tamburelli, Barche, Jet, Luoghi, Botteghe }
 
         /// <summary>Un'icona sulla mappa.</summary>
         struct Segno
@@ -40,6 +40,7 @@ namespace Salento.Missions
             ("Scommesse", "scommesse", new Color32(142, 68, 190, 255)), ("Bar e pasticcerie", "mangiare", new Color32(142, 68, 190, 255)),
             ("Ferramenta", "ferramenta", new Color32(142, 68, 190, 255)), ("Officine", "officina", new Color32(142, 68, 190, 255)),
             ("Bacheche delle taglie", "taglie", new Color32(142, 68, 190, 255)), ("Stazioni", "treno", new Color32(142, 68, 190, 255)),
+            ("Parcheggi abusivi", "parcheggio", new Color32(62, 160, 74, 255)),
             ("Tamburelli", "tamburello", new Color32(226, 120, 14, 255)), ("Barche", "barca", new Color32(18, 142, 176, 255)),
             ("Jet", "aereo", new Color32(92, 112, 58, 255)),
             ("Luoghi", "piazza", new Color32(134, 92, 62, 255)), ("Botteghe", "negozio", new Color32(112, 116, 128, 255)),
@@ -129,6 +130,16 @@ namespace Salento.Missions
                 }
             }
 
+            // i parcheggi: verdi i propri, grigi quelli degli altri, rossi (e sul bordo della minimappa) quando c'è da correre
+            var guerra = GuerraParcheggi.Instance;
+            for (int i = 0; guerra != null && i < guerra.Quanti; i++)
+            {
+                var q = guerra.Segno(i);
+                Aggiungi(Gruppo.Parcheggi, q.nome, q.sotto, q.dove, q.guaio);
+                if (q.guaio) Colora(Mathf.FloorToInt(Time.time * 3f) % 2 == 0 ? new Color32(224, 44, 38, 255) : new Color32(240, 184, 20, 255));
+                else if (!q.mio) Colora(new Color32(112, 116, 128, 255));
+            }
+
             // inizio delle missioni disponibili (la posizione vera del cerchio a terra)
             if (mm != null && mm.ActiveMission == null)
                 for (int giro = 0; giro < 2; giro++)
@@ -146,7 +157,7 @@ namespace Salento.Missions
                 for (int i = 0; i < nemici.Count; i++) Aggiungi(Gruppo.Nemici, "Nemico", mm.ActiveMission.title, nemici[i], true);
                 if (nemici.Count == 0 && mm.CurrentTarget.HasValue) Aggiungi(Gruppo.Obiettivo, "Obiettivo", mm.ActiveMission.title, mm.CurrentTarget.Value, true);
             }
-            else if (SalentoJobs.Meta.HasValue)
+            else if (SalentoJobs.Meta.HasValue && SalentoJobs.Meta != GuerraParcheggi.Meta)
                 Aggiungi(Gruppo.Obiettivo, "Obiettivo", "Lavoro", SalentoJobs.Meta.Value, true);
             else if (acts != null)
             {
@@ -159,11 +170,16 @@ namespace Salento.Missions
             for (int i = 0; i < m_patrolPos.Count; i++)
             {
                 Aggiungi(Gruppo.Pattuglie, "Carabinieri", "Ti stanno cercando", m_patrolPos[i], true);
-                if (Mathf.FloorToInt(Time.time * 6f) % 2 != 0) continue;
-                var s = m_segni[m_segni.Count - 1];
-                s.colore = new Color32(224, 44, 38, 255);
-                m_segni[m_segni.Count - 1] = s;
+                if (Mathf.FloorToInt(Time.time * 6f) % 2 == 0) Colora(new Color32(224, 44, 38, 255));
             }
+        }
+
+        /// <summary>L'ultima icona aggiunta, di un altro colore.</summary>
+        void Colora(Color32 colore)
+        {
+            var s = m_segni[m_segni.Count - 1];
+            s.colore = colore;
+            m_segni[m_segni.Count - 1] = s;
         }
 
         /// <summary>I luoghi che non cambiano mai: monumenti, chiese, botteghe. Si preparano alla prima apertura.</summary>

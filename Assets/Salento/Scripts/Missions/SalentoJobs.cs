@@ -40,7 +40,7 @@ namespace Salento.Missions
         static TassistaAbusivo Taxi => TassistaAbusivo.Instance;
 
         /// <summary>Dove portano le due mappe fuori dalle missioni: il lavoro in corso o l'auto da portare a Don Mimmo.</summary>
-        public static Vector3? Meta => Instance != null && Instance.Active ? Instance.Target : AutoSuCommissione.Instance != null ? AutoSuCommissione.Instance.Target : null;
+        public static Vector3? Meta => Instance != null && Instance.Active ? Instance.Target : GuerraParcheggi.Urge ? GuerraParcheggi.Meta : AutoSuCommissione.Instance != null ? AutoSuCommissione.Instance.Target : null;
 
         void Awake() { Instance = this; }
         void OnDestroy() { if (Instance == this) Instance = null; }

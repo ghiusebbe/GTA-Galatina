@@ -19,6 +19,7 @@ BRISCOLA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "bris
 PATRUNU = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "patrunu.json")
 CAVALLO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "cavallo_di_ritorno.json")
 TASSISTA = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "tassista.json")
+PARCHEGGI = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "parcheggi.json")
 TELEFONO = os.path.join(ROOT, "Assets", "Salento", "Resources", "Salento", "telefono.json")
 
 # (regex, messaggio): valgono per tutto il dialetto
@@ -166,6 +167,21 @@ def main():
                     battute(f"tassista:{c['id']}:{quando}", righe, "lecce")
         for quando in ("prima", "ancora"):
             battute("tassista:" + quando, d["tassista"][quando], "lecce")
+
+    if os.path.exists(PARCHEGGI):
+        d = json.load(open(PARCHEGGI, encoding="utf-8"))
+        for p in d["parcheggi"]:    # i parcheggiatori di prima sono di Gallipoli, quelli di chi gioca di Galatina
+            for di, zn in (("padrone", "gallipoli"), ("mio", "galatina")):
+                for quando, righe in p[di].items():
+                    if not isinstance(righe, list) or not righe:
+                        continue
+                    nome = f"parcheggi:{p['id']}:{di}:{quando}"
+                    if isinstance(righe[0], str):       # sopra la testa: solo testo
+                        for i, testo in enumerate(righe, 1):
+                            stampa(f"{nome}#{i}", p[di]["nome"], testo, controlla(testo.replace("{io}", ""), zn, avvisi))
+                    elif "text" in righe[0]:
+                        battute(nome, righe, zn)
+        battute("parcheggi:vigile", d["vigile"]["prende"], "galatina")
 
     if os.path.exists(FRASI):
         d = json.load(open(FRASI, encoding="utf-8"))

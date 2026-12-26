@@ -42,6 +42,7 @@ namespace Salento
             go.AddComponent<AutoSuCommissione>();
             go.AddComponent<CavalloDiRitorno>();
             go.AddComponent<TassistaAbusivo>();
+            go.AddComponent<GuerraParcheggi>();
             go.AddComponent<SalentoRadio>();
             go.AddComponent<SalentoAudio>();
             go.AddComponent<SalentoChatter>();
