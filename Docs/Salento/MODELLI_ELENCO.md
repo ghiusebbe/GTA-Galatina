@@ -157,6 +157,7 @@ Questo elenco vede solo il ramo in cui sei: `bash Tools/modelli_in_corso.sh` gua
 
 | Luogo | id | Ramo | Cominciato |
 |---|---|---|---|
+| Fra Taviano e Racale: Castelforte | `taviano_castelforte` | `claude/affectionate-turing-ca8mls` | 26/12/2026 |
 
 ## Fatti
 
