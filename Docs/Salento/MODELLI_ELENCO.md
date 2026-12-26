@@ -111,7 +111,7 @@ Le chiesette che sulla mappa non hanno un nome non sono scritte qui: dove non c'
 - ✅ Torre Colimena · Torre Lapillo · Torre Chianca (Porto Cesareo) · Torre Castiglione (ruderi) · Torre Cesarea · Santa Caterina · Quattro Colonne · Torre San Giovanni (faro) · Roca Vecchia · San Foca · Torre Uluzzo · Torre dell'Alto · Torre Inserraglio · Torre Sant'Isidoro · Torre Squillace · Torre del Serpe · Torre dell'Orso · Torre dell'Orte · Torre del Pizzo · Torre Sant'Emiliano
 - ❌ Le altre 32 della costa fra Torre Specchiolla (Casalabate) e Torre delle Saline
 
-**Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora c'è Squinzano)
+**Paesi nuovi** (tabelle in "Da fare"; si comincia solo quando il paese è in `main`: per ora ci sono Squinzano, Frigole e San Pancrazio)
 - ❌ 22 per primi, 20 in più, 29 scelti nella seconda ricerca e 33 minori: Squinzano, Frigole, San Pancrazio, Calimera, Cellino, Presicce, Ruffano, Borgagne, Casalabate, Torre Santa Susanna, Monteruga, Carmiano, Poggiardo, Acaya, Taviano, Avetrana, Abbazia di Cerrate
 
 **Uguali in tutti i paesi**
@@ -521,7 +521,7 @@ I paesi sono quelli approvati in [DA_FARE.md](DA_FARE.md), "Paesi nuovi". **Squi
 | Squinzano (**in gioco**) | Chiesa madre di San Nicola | 40.435355, 18.042944 | 4 |  |
 | Squinzano (**in gioco**) | Santuario della Santissima Annunziata | 40.440983, 18.045625 | 1 | nella categoria del paese 44 foto, ma una ventina sono scattate dallo spazio |
 | Frigole (**in gioco**) | Chiesa di Santa Maria Goretti | 40.425402, 18.241424 | da cercare | 10 foto nella categoria della borgata |
-| San Pancrazio Salentino | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
+| San Pancrazio Salentino (**in gioco**) | Chiesa dei Santi Pancrazio e Francesco d'Assisi | 40.418832, 17.839296 | 1 |  |
 | Calimera | Chiesa madre di San Brizio | 40.250962, 18.280508 | 1 | 17 foto nella categoria del paese |
 | Cellino San Marco | Palazzo Baronale | 40.471291, 17.966242 | 1 | a 90 m dalla chiesa; 15 foto nella categoria del paese |
 | Cellino San Marco | Chiesa dei Santi Marco e Caterina | 40.472027, 17.965932 | 1 |  |
@@ -580,8 +580,8 @@ L'utente ha chiesto altri modelli per gli stessi paesi. Prima quelli in campagna
 | Fra Taviano e Racale | Chiesa di Santa Marina | da cercare | 1 | del 1704, con grandi arcate sulla facciata e un affresco ancora visibile: fra le più belle. Metà è nel comune di Racale, quindi quasi di sicuro fuori dal paese |
 | Squinzano (**in gioco**) | Chiesa di Santa Maria delle Grazie col convento | 40.439241, 18.038187 | 6 | chiesa del Cinquecento, chiostro, piazzale davanti |
 | Squinzano (**in gioco**) | Monumento ai Caduti | 40.438109, 18.040437 | da cercare | pista da ricontrollare: l'Italia con le ali e il figlio caduto, di Maccagnani, 1928; punto da controllare; skill `salento-monumenti-statue` |
-| San Pancrazio Salentino | Castello arcivescovile | 40.417147, 17.838052 | 1 | palazzo lungo con la scala esterna, su una piazzetta; punto da controllare |
-| San Pancrazio Salentino | Municipio | 40.418351, 17.839115 | 1 | rosso con le cornici bianche e l'orologio in cima |
+| San Pancrazio Salentino (**in gioco**) | Castello arcivescovile | 40.417147, 17.838052 | 1 | palazzo lungo con la scala esterna, su una piazzetta; punto da controllare |
+| San Pancrazio Salentino (**in gioco**) | Municipio | 40.418351, 17.839115 | 1 | rosso con le cornici bianche e l'orologio in cima |
 | Calimera | Monumento ai Caduti | 40.252710, 18.279364 | da cercare | pista da ricontrollare: Vittoria di bronzo di Antonio Bortone; skill `salento-monumenti-statue` |
 | Presicce | Cappella degli Arditi | da cercare | 1 | piccola, con una facciata barocca carica di rilievi; forse 39.899564, 18.260381 |
 | Presicce | Casa Turrita (Torre di San Vincenzo) | da cercare | 1 | casa-torre di metà Cinquecento col portale ad arco |
@@ -617,8 +617,8 @@ Chiesette, monumenti ai caduti e posti con poche notizie: si fanno se passa un'a
 | Squinzano (**in gioco**) | Villa Cleopazzo | 40.433522, 18.037263 | da cercare | oggi biblioteca comunale |
 | Frigole | Masseria Libertini | da cercare | da cercare | nella piazza del borgo |
 | Frigole | Idrovore della bonifica | da cercare | da cercare | il punto di Wikidata cade in un allevamento di pesci |
-| San Pancrazio Salentino | Monumento ai Caduti | 40.416754, 17.839227 | da cercare |  |
-| San Pancrazio Salentino | Cappella della Santissima Annunziata | 40.419190, 17.838674 | da cercare |  |
+| San Pancrazio Salentino (**in gioco**) | Monumento ai Caduti | 40.416754, 17.839227 | da cercare |  |
+| San Pancrazio Salentino (**in gioco**) | Cappella della Santissima Annunziata | 40.419190, 17.838674 | da cercare |  |
 | Calimera | Cappella di Sant'Antonio | 40.251692, 18.279651 | 1 | stretta, fra le case |
 | Calimera | Cappella del Carmine | 40.252877, 18.279026 | 1 | la foto è solo dell'interno |
 | Calimera | Chiesa del Crocifisso | 40.250654, 18.280688 | 1 |  |

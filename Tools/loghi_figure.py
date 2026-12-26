@@ -653,6 +653,82 @@ def folaga():
     scatta("folaga")
 
 
+@figura
+def bombardiere():
+    """Il quadrimotore del campo d'aviazione di San Pancrazio (1943-45), senza insegne: verde oliva, pancia lucida, code gialle."""
+    scena(26, -34)
+    oliva, lamiera = materiale(tinta("#7f8747"), .1, .55, tinta("#626a35"), (4, 4, 4), .25, .3), materiale(tinta("#c9ced2"), .7, .32, tinta("#9da4aa"), (3, 3, 3), .2, .1)
+    giallo, nero = materiale(tinta("#f4b92c"), 0, .45, tinta("#cf8f16"), (3, 3, 3), .2, .2), materiale(tinta("#2a2c2e"), .2, .4, sporco=0)
+    vetro = materiale(tinta("#8fd0e8"), 0, .08, tinta("#5aa3c4"), (2, 2, 2), 0, 0, lucido=.8)
+    tubo([(-1.50, 0, .02), (-1.30, 0, .02), (-.80, 0, .04), (0, 0, .05), (.80, 0, .08), (1.35, 0, .15), (1.72, 0, .20)], [.15, .27, .335, .345, .29, .18, .09], oliva)
+    palla(-1.46, 0, .02, .235, vetro, (1.05, .98, .98))                                  # il muso a vetri
+    palla(-.92, 0, .30, .20, vetro, (1.35, .85, .75))                                    # la cabina
+
+    def ala(x0, x1, corda, punta, mezza, z, su, spesso, mat):
+        for s in (-1, 1):
+            q = [(x0, 0, z), (x1, 0, z), (x1 - (corda - punta) * .35, s * mezza, z + su), (x0 + (corda - punta) * .65, s * mezza, z + su)]
+            pp = [(a, b, c + k * spesso * (1 if i < 2 else .45)) for k in (-.5, .5) for i, (a, b, c) in enumerate(q)]
+            f = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+            mesh(pp, f if s < 0 else [g[::-1] for g in f], mat)
+    ala(-.52, .22, .74, .36, 2.05, .27, .10, .12, oliva)
+    ala(1.18, 1.62, .44, .34, .74, .24, .0, .06, oliva)
+    for s in (-1, 1):                                                                    # le due code tonde
+        pp = [(1.42 + .33 * math.cos(a), .24 + .02 + .40 * math.sin(a)) for a in [2 * math.pi * i / 28 for i in range(28)]]
+        lastra(pp, s * .74 - .03, .06, giallo)
+        for y in (.66, 1.24):
+            z = .27 + .10 * y / 2.05 - .03
+            tubo([(-.98, s * y, z), (-.90, s * y, z), (-.55, s * y, z), (-.05, s * y, z)], [.15, .175, .165, .05], lamiera)
+            palla(-1.03, s * y, z, .075, giallo, (1.3, 1, 1))
+            for i in range(3):
+                a = math.radians(24 + 120 * i + 31 * y)
+                for r0, r1, m in ((.05, .31, nero), (.31, .38, giallo)):
+                    u, v = (math.cos(a), math.sin(a)), (-math.sin(a) * .035, math.cos(a) * .035)
+                    p = [(s * y + u[0] * r + k * v[0], z + u[1] * r + k * v[1]) for r, k in ((r0, -1), (r1, -1), (r1, 1), (r0, 1))]
+                    q = [(-1.06, a_, b_) for a_, b_ in p] + [(-1.035, a_, b_) for a_, b_ in p]
+                    mesh(q, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], m)
+    tubo([(.60, 0, .075), (.66, 0, .078), (.72, 0, .08), (.78, 0, .082)], [.322, .320, .316, .310], giallo)
+    scatta("bombardiere")
+
+
+@figura
+def focara():
+    """La focara di Sant'Antonio alla Macchia, il 17 gennaio: fascine di vite e sarmenti accatastate, con la fiamma in cima."""
+    scena(10)
+    r = random.Random(7)
+    legni = [materiale(tinta(c), 0, .95, tinta(d), (8, 8, 8), .3, .5) for c, d in (("#8a5a30", "#5e3a1c"), ("#a87342", "#79502a"), ("#6d4524", "#4a2d15"))]
+    for giro, (q, z, n) in enumerate(((.98, .16, 22), (.84, .42, 19), (.68, .68, 16), (.50, .92, 12), (.32, 1.12, 8))):
+        for i in range(n):                                                               # le fascine, a corona, un po' storte
+            a = 2 * math.pi * (i + .5 * (giro % 2)) / n
+            c, s = math.cos(a), math.sin(a)
+            g, h = r.uniform(-.10, .10), r.uniform(.24, .33)
+            p = [(q * k * c - g * s * e, q * k * s + g * c * e, z + h * e) for k, e in ((1.07, -.55), (1.0, 0), (.80, .6))]
+            tubo(p, [.075, .085, .06], legni[r.randrange(3)])
+    tornito([(.86, 0), (.80, .5), (.45, 1.0), (.1, 1.3)], 24, legni[2])
+    rosso, arancio, oro, bianco = (materiale(tinta(c), 0, .6, sporco=0, acceso=e) for c, e in (("#e0331a", .75), ("#ff7a14", 1.0), ("#ffc02e", 1.25), ("#fff2b8", 1.6)))
+
+    def fiamma(x, z, larga, alta, y, mat, piega=0.):
+        su = [(.50, 0), (.56, .16), (.47, .36), (.30, .55), (.17, .74), (.03, 1.0)]
+        giu = [(-.10, .72), (-.20, .56), (-.38, .40), (-.55, .20), (-.50, 0)]
+        p = (su + giu)[::-1]
+        for _ in range(2):                                                               # gli spigoli si arrotondano, la punta resta
+            p = [q for i, v in enumerate(p) for u in (p[(i + 1) % len(p)],)
+                 for q in ((v,) if v[1] == 1 else ((.75 * v[0] + .25 * u[0], .75 * v[1] + .25 * u[1]),)) + (() if u[1] == 1 else ((.25 * v[0] + .75 * u[0], .25 * v[1] + .75 * u[1]),))]
+        lastra([(x + larga * a + piega * b * b, z + alta * b) for a, b in p], y, .03, mat)
+    fiamma(-.52, .70, .62, 1.05, -.66, rosso, -.16)
+    fiamma(.55, .66, .62, 1.12, -.66, rosso, .18)
+    fiamma(0, .70, 1.10, 1.95, -.70, rosso, .06)
+    fiamma(-.30, .66, .50, .98, -.76, arancio, -.10)
+    fiamma(.34, .64, .50, 1.00, -.76, arancio, .12)
+    fiamma(.02, .64, .72, 1.42, -.80, arancio, .05)
+    fiamma(-.03, .62, .52, 1.00, -.86, oro, .03)
+    fiamma(.0, .62, .28, .62, -.92, bianco)
+    for x, z, k in ((-.62, 2.05, .055), (.60, 2.12, .045), (.34, 2.48, .05), (-.30, 2.42, .04)):   # le faville
+        palla(x, -.7, z, k, oro)
+    for x, y, k, s in ((-.95, -.45, .17, 1), (.98, -.42, .19, 2), (-.55, -.86, .15, 3), (.50, -.90, .16, 4), (0, -1.0, .13, 5)):
+        palla(x, y, .02, k, scoglio("#b9a988"), (1.2, 1, .8), .3, s, 3, False, -.05)
+    scatta("focara")
+
+
 if __name__ == "__main__":
     os.makedirs(USCITA, exist_ok=True)
     chieste = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")] if "--" in sys.argv else []
